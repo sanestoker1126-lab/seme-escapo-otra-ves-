@@ -88,6 +88,9 @@
     /* V58 · Cada tramo declara su ancho lateral (`sideWidth`; 0 = mundo trazado entero a mano, sin sectores
        procedurales: mar y órbita). Los mundos con sectores tienen un medio ancho mínimo (`minHalf`) para que el
        arte 16:9 del tramo quepa casi completo en su altura. */
+    /* V63: las misiones especiales (Huentitán, Metro L3) usan storyIndex −1, que no tiene capítulo en la historia: el
+       cartel del tramo leía `chapter.title` de undefined y la misión fallaba al empezar. Se arma un capítulo propio. */
+    const specialChapter = (def) => ({ title: String(def.label || 'MISIÓN ESPECIAL'), line: def.bg === 'metro' ? 'Cruza la estación, cambia las señales y llega antes que el tren.' : def.bg === 'barranca' ? 'Baja por la barranca: miradores, tótems de eco y corrientes térmicas te esperan.' : '¡Adelante, Sofía!', driver: 'Misión especial · tus récords se guardan aparte.' });
     let y = 0, maxHalf = 0, anySides = false;
     seq.forEach((def, i) => {
       const m = def.map, drawW = m.width * S, drawH = m.height * S;
@@ -99,7 +102,7 @@
         theme: def.theme, roomTheme: def.room, map: m, scale: S, x0: -drawW / 2, drawW, drawH, startY: y, endY: y + drawH,
         skin: def.skin || (def.theme === 'escuela' ? 'concrete' : 'stone_rocks'), artPainted: def.art === 'painted', bg: def.bg || null,
         sideWidth, parallax: def.parallax || null, gravity: def.gravity || 1,
-        storyIndex: def.storyIndex ?? i, chapter: ST.CHAPTERS[def.storyIndex ?? i], surfaces: [], stairs: [], movers: [], crumbles: [], belts: [], bouncers: [],
+        storyIndex: def.storyIndex ?? i, chapter: ST.CHAPTERS[def.storyIndex ?? i] || specialChapter(def), surfaces: [], stairs: [], movers: [], crumbles: [], belts: [], bouncers: [],
         zips: [], mids: [], side: { '-1': [], '1': [] }
       });
       y += drawH;

@@ -6,11 +6,11 @@
   const NS = root.CAMION = root.CAMION || {};
 
   NS.CONFIG = {
-    version: '62.2.0',
+    version: '63.0.0',
     // V60 · Créditos: nombres y roles de quienes hicieron el juego. Vacíos a propósito (no se inventan nombres): el rodillo
     // de créditos solo muestra los roles que tengan al menos un nombre escrito aquí.
     credits: [{ role: 'CREADO POR', names: [] }, { role: 'HISTORIA', names: [] }, { role: 'PRUEBAS DE JUEGO', names: [] }],
-    build: 'v62-3-0-guadalajara-ruta6',
+    build: 'v63-0-0-pulido-pro',
 
     sim: {
       fixedDt: 1 / 60,      // paso fijo de simulación (60 Hz), independiente de la tasa de refresco
@@ -70,7 +70,23 @@
       bounceVy: -820,       // toldo rebotador
       bounceHeldVy: -960,
       stompVy: -380,
-      stompHeldVy: -540
+      stompHeldVy: -540,
+      // V63 · Pulido profesional de colisiones (no cambian la altura ni el alcance de los saltos):
+      cornerNudge: 9,       // corrección de esquina: si la cabeza roza el canto de un techo por ≤ 9 u, se desliza al lado y sigue subiendo
+      dashLedgePop: 16,     // dash contra un borde cuyo canto queda ≤ 16 u sobre los pies: sube al borde en vez de chocar
+      curbStep: 10          // caminando, un bordillo sólido de ≤ 10 u se sube solo (sin saltar)
+    },
+
+    /* V63 · Sensación por mundo. Solo modifican aceleraciones y fricciones (cómo se SIENTE el control), nunca la altura
+       del salto, la velocidad máxima ni la gravedad: el diseño de cada nivel (alcances verificados) se conserva.
+       Las claves son el `theme` del tramo; 'cascadas_01'… usan la clave 'cascadas'. */
+    // accel: × aceleración · friction: exponente de la retención (>1 frena antes, <1 desliza más).
+    feel: {
+      escuela:     { groundAccel: 1.0,  airAccel: 1.0,  groundFriction: 1.0,  airFriction: 1.0,  note: 'precisa: pasillos y escaleras' },
+      guadalajara: { groundAccel: 1.04, airAccel: 1.02, groundFriction: 1.0,  airFriction: 1.0,  note: 'ágil: calles abiertas y azoteas' },
+      submarino:   { groundAccel: 0.94, airAccel: 0.96, groundFriction: 1.15, airFriction: 1.25, note: 'arena húmeda en las islas' },
+      espacial:    { groundAccel: 0.9,  airAccel: 0.92, groundFriction: 0.45, airFriction: 0.6,  note: 'inercia lunar: cuesta frenar' },
+      cascadas:    { groundAccel: 1.06, airAccel: 1.1,  groundFriction: 1.0,  airFriction: 1.0,  note: 'obby: control aéreo fino' }
     },
 
     fall: {
@@ -118,7 +134,16 @@
       wadeJump: 0.92,
       // V58 · Mar abierto (zonas con `sea`): flotación neutra por debajo de `seaBand` u de la superficie.
       seaBand: 40,
-      seaDrag: 3.2          // freno vertical sin entrada (se queda a la profundidad donde está)
+      seaDrag: 3.2,         // freno vertical sin entrada (se queda a la profundidad donde está)
+      // V63 · Nado profesional
+      entryKeep: 0.42,      // fracción de la velocidad de caída que se conserva al zambullirse (clavado más hondo)...
+      entryMax: 340,        // ...con un tope, para no tocar el fondo de las pozas bajas
+      strokeGlide: 110,     // la brazada también impulsa hacia donde apunta el joystick
+      glideMax: 1.35,       // tope de la velocidad horizontal tras la brazada (× swimMove)
+      breachVy: 250,        // subiendo más rápido que esto con ARRIBA/SALTAR sostenido, sale del agua de un brinco (delfín)
+      breachJump: 0.78,     // altura de ese brinco (× salto completo)
+      bobAmp: 2.2,          // flotando quieta en la superficie, Sofía se mece con el oleaje
+      bobHz: 0.45
     },
 
     // V58 · Tirolesas. Velocidades en u/s. La mano queda `hang` u sobre la caja de Sofía.
@@ -164,6 +189,12 @@
 
     cats: { cooldown: 7, range: 330, gemRange: 360, fetchSpeed: 560 },
 
-    camera: { easeX: 4.6, easeY: 3.35, lookAheadVx: 0.24, focusY: 0.42, leadVy: 0.105 }
+    camera: { easeX: 4.6, easeY: 3.35, lookAheadVx: 0.24, focusY: 0.42, leadVy: 0.105,
+      lookDown: 0.16,       // V63: sostener BAJAR quieta en el suelo baja la mirada (fracción de la altura visible)...
+      lookDownDelay: 0.45   // ...tras este tiempo, para no mover la cámara al bajar de una tarima
+    },
+
+    // V63 · Analógico: radio muerto del mando y velocidad mínima al inclinar poco la palanca.
+    analog: { deadzone: 0.18, walkMin: 0.38 }
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

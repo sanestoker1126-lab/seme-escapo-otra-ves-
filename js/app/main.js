@@ -318,7 +318,7 @@
   /** Aplica las opciones a cada módulo (se llama al arrancar y tras cada cambio). */
   function applyOptions() {
     G.assist.catsHelp = opt.catsHelp; G.assist.relaxed = opt.relaxed; G.assist.contracts = contractMode();
-    R.setOptions({ shake: { normal: 1, suave: 0.45, no: 0 }[opt.shake], landingRing: opt.landingRing, ninaLook: opt.ninaLook });
+    R.setOptions({ shake: { normal: 1, suave: 0.45, no: 0 }[opt.shake], landingRing: opt.landingRing, ninaLook: opt.ninaLook, grade: opt.quality !== 'rendimiento' });   // V63: en RENDIMIENTO sin gradación de cine
     if (CR) CR.setOptions({ shake: { normal: 1, suave: 0.45, no: 0 }[opt.shake] });
     if (MXR) MXR.setOptions({ shake: { normal: 1, suave: 0.45, no: 0 }[opt.shake] });
     if (NS.ToxiPlayer && NS.ToxiPlayer.setLook) NS.ToxiPlayer.setLook(opt.ninaLook);
@@ -559,8 +559,37 @@
   root.addEventListener('camion:survive-ready', wireSurviveCallbacks);
   wireSurviveCallbacks();
 
+  /* V63 · Controles de cada mundo: al empezar una misión, un aviso breve con lo que cambia en ese mundo (después del
+     cartel del tramo, para no taparlo). El texto se adapta a mando, teclado o pantalla táctil. */
+  let bossScanT = 0, hintTimer = 0;
+  const CONTROL_HINTS = {
+    escuela: 'LA ESCUELA · Suelta SALTAR antes para un salto corto · ↓ en tarimas para bajar · el DASH rompe cajas',
+    guadalajara: 'GUADALAJARA · Los toldos rebotan (mantén SALTAR para subir más) · DASH contra un borde bajo: lo subes de un impulso',
+    submarino: 'EL SUBMARINO · SALTAR = brazada hacia donde apuntas · ↑/↓ bucear · mantén SALTAR al subir: ¡salto de delfín!',
+    espacial: 'LUNA HUECA · Gravedad baja e inercia: frena con tiempo · mantén SALTAR cayendo para el propulsor',
+    parafalls: 'CASCADAS · Mantén SALTAR cayendo = paracaídas · PATADA dos veces = Puñetazo Blox · ↓ junto a un plano = construir',
+    huentitan: 'HUENTITÁN · Cuerdas y tirolesas: SALTAR te suelta con impulso, ↓ te deja caer',
+    metro_l3: 'METRO L3 · Mantén ↓ quieta para mirar abajo antes de saltar a las vías'
+  };
+  function controlHint() {
+    const base = CONTROL_HINTS[G.missionId];
+    if (!base) return null;
+    const b = document.body.classList;
+    const dev = b.contains('padOn') ? 'Mando: inclina poco la palanca para caminar despacio' : b.contains('keysOn') ? 'Teclado: mantén ↓ quieta para mirar abajo' : 'Joystick: inclínalo poco para caminar despacio';
+    return base + ' · ' + dev;
+  }
+  const hintsShown = new Set();   // una vez por misión y sesión: los reintentos no lo repiten
+  function scheduleControlHint() {
+    clearTimeout(hintTimer);
+    const text = controlHint();
+    if (!text || hintsShown.has(G.missionId)) return;
+    hintsShown.add(G.missionId);
+    hintTimer = setTimeout(() => { if (G.state === 'playing' && !chase && !cross) ui.toast(text, 2, 6); }, 3900);
+  }
+
   function afterStart() {
     seenFoeKinds.clear();
+    scheduleControlHint();
     ui.show(null);
     acc = 0;
     R.enterWorld(G.missionId);
@@ -915,6 +944,13 @@
       if (audio.setFever) {
         const P = G.state === 'playing' ? G.P : null;
         audio.setFever(!!(P && (P.recreo || P.fiestaTapatia || P.mareaPoseidon || P.supernova || P.hyperBlox || P.espirituBarranca || P.trenExpres)));
+      }
+      // V63: sumergida, la mezcla se apaga (pasabajos); con un jefe en pantalla, la banda sintetizada sube de intensidad.
+      if (audio.setUnderwater) audio.setUnderwater(!!(G.state === 'playing' && G.P && G.P.water && G.P.submerged));
+      if (audio.setIntensity && (bossScanT -= real) <= 0) {
+        bossScanT = 0.3;
+        const P = G.state === 'playing' ? G.P : null;
+        audio.setIntensity(P && G.world && G.world.foes.some((f) => f.isBoss && !f.dead && f.bossIntroStart != null && Math.abs(f.y - P.y) < 520 && Math.abs(f.x - P.x) < 700) ? 2 : 0);
       }
       ui.tick(real);
       tickFps(real);

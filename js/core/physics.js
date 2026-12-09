@@ -4,6 +4,9 @@
      3) dash   4) BAJAR (solo superficies atravesables)   5) salto con buffer y coyote time
      6) gravedad (vértice suave, caída rápida, salto variable)   7) mover X y resolver sólidos
      8) mover Y, resolver sólidos (suelo/techo), asistencia de escalón y aterrizaje en plataformas de un sentido
+   V63 · Pulido profesional: corrección de esquina al golpear un techo con el canto de la cabeza, subida automática a
+   bordes bajos (dash) y bordillos (caminando), sensación de control por mundo (CONFIG.feel), palanca analógica
+   (inp.moveMag) y nado con clavado, brazada dirigida, oleaje en la superficie y salto de delfín.
    Los cuerpos usan centro (x,y) y tamaño (w,h). Las plataformas de un sentido usan {x1,x2,y}; los sólidos {x1,y1,x2,y2}.
    Velocidad terminal (980 u/s ≈ 16 u/paso) < grosor mínimo de los sólidos (14 u), y el aterrizaje compara el pie
    anterior con la superficie, así que no hay túnel aunque se caiga a máxima velocidad. */
@@ -71,13 +74,58 @@
 
   const solidActive = (s) => !s.broken && !s.open;
 
-  function resolveX(P, W, prevX, ev) {
-    const hw = P.w / 2, top = P.y - P.h / 2 + 0.5, bot = P.y + P.h / 2 - 0.5;
+  /** V63: ¿cabe una caja de centro (x,y) y tamaño (w,h) sin tocar ningún sólido activo? (margen de 0,25 u) */
+  function boxFree(W, x, y, w, h) {
+    const x1 = x - w / 2 + 0.25, x2 = x + w / 2 - 0.25, y1 = y - h / 2 + 0.25, y2 = y + h / 2 - 0.25;
     for (const s of W.solids) {
       if (!solidActive(s)) continue;
+      if (x2 > s.x1 && x1 < s.x2 && y2 > s.y1 && y1 < s.y2) return false;
+    }
+    return true;
+  }
+
+  /* V63 · Sensación por mundo: CONFIG.feel según el tema del tramo donde está Sofía (se guarda en la escena). */
+  const NO_FEEL = Object.freeze({ groundAccel: 1, airAccel: 1, groundFriction: 1, airFriction: 1 });
+  function feelOf(W, P) {
+    if (!W.scenes || !W.scenes.length) return NO_FEEL;
+    const sc = W.sceneAt ? W.scenes[W.sceneAt(P.y)] : W.scenes[0];
+    if (!sc) return NO_FEEL;
+    if (sc._feel === undefined) {
+      const F = NS.CONFIG.feel || {}, th = String(sc.theme || '');
+      sc._feel = F[th] || F[th.replace(/_\d+$/, '')] || NO_FEEL;
+    }
+    return sc._feel;
+  }
+
+  /** V63 · Inclinación de la palanca (0..1). Sin dato (teclado, botones) vale 1. */
+  function moveMagOf(inp) {
+    const m = inp && inp.moveMag;
+    if (!(m >= 0) || m >= 1) return 1;
+    const A = NS.CONFIG.analog || { walkMin: 0.38 };
+    return Math.max(A.walkMin, m);
+  }
+
+  // Muros del mundo, paredes de cuartos, rejas y orillas de las pozas nunca se «suben» solos.
+  const NO_POP = new Set(['wall', 'roomwall', 'gate', 'bank']);
+  /* popMax (V63): si el sólido es un borde cuyo canto queda a lo más popMax u sobre los pies y arriba hay espacio,
+     Sofía sube al canto en vez de chocar (dash contra una cornisa, bordillos al caminar). */
+  function resolveX(P, W, prevX, ev, popMax) {
+    const hw = P.w / 2;
+    for (const s of W.solids) {
+      if (!solidActive(s)) continue;
+      const top = P.y - P.h / 2 + 0.5, bot = P.y + P.h / 2 - 0.5;
       if (bot <= s.y1 || top >= s.y2) continue;
       if (P.x + hw <= s.x1 || P.x - hw >= s.x2) continue;
       if (s.breakable && P.dashT > 0) { s.broken = true; ev.push({ type: 'crate', solid: s }); continue; }
+      if (popMax > 0 && !s.breakable && !NO_POP.has(s.kind)) {
+        const foot = P.y + P.h / 2, rise = foot - s.y1;
+        if (rise > 0 && rise <= popMax && boxFree(W, P.x, s.y1 - P.h / 2 - 0.01, P.w, P.h)) {
+          P.y = s.y1 - P.h / 2 - 0.01;
+          if (P.vy > 0) P.vy = 0;
+          ev.push({ type: 'ledgePop', solid: s, rise, dash: P.dashT > 0 });
+          continue;
+        }
+      }
       const fromLeft = prevX + hw <= s.x1 + 0.01, fromRight = prevX - hw >= s.x2 - 0.01;
       if (fromLeft) P.x = s.x1 - hw;
       else if (fromRight) P.x = s.x2 + hw;
@@ -89,7 +137,7 @@
     }
   }
 
-  function resolveY(P, W, prevY, ev) {
+  function resolveY(P, W, prevY, ev, nudge) {
     const hw = P.w / 2 - 0.5;
     for (const s of W.solids) {
       if (!solidActive(s)) continue;
@@ -102,6 +150,17 @@
         if (P.vy > 0) P.vy = 0;
         P.ground = s;
       } else if (prevTop >= s.y2 - 0.75) {
+        /* V63 · Corrección de esquina: subiendo, si solo el canto de la cabeza toca el techo (≤ nudge u de
+           solapamiento horizontal) y al lado hay hueco, Sofía se desliza hacia el hueco y conserva el salto. */
+        if (nudge > 0 && P.vy < 0) {
+          const inL = (P.x + P.w / 2) - s.x1, inR = s.x2 - (P.x - P.w / 2);
+          const nx = inL <= nudge && inL <= inR ? s.x1 - P.w / 2 - 0.01 : inR <= nudge ? s.x2 + P.w / 2 + 0.01 : null;
+          if (nx !== null && boxFree(W, nx, P.y, P.w, P.h)) {
+            ev.push({ type: 'cornerNudge', solid: s, dx: nx - P.x });
+            P.x = nx;
+            continue;
+          }
+        }
         P.y = s.y2 + P.h / 2;
         if (P.vy < 0) { P.vy = 0; ev.push({ type: 'bonk', solid: s }); }
       } else {
@@ -191,7 +250,8 @@
     const PH = NS.CONFIG.phys, WT = NS.CONFIG.water;
     if (P.water !== z) {
       ev.push({ type: 'waterEnter', zone: z, vy: P.vy, x: P.x });
-      if (P.vy > 0) P.vy *= WT.entryDamp;
+      // V63 · Clavado: conserva parte de la caída (las zambullidas altas llegan más hondo), con tope para pozas bajas.
+      if (P.vy > 0) P.vy = Math.min(WT.entryMax || Infinity, P.vy * (WT.entryKeep != null ? WT.entryKeep : WT.entryDamp));
       P.kickT = 0; P.coyote = 0; P.jumpBuffer = 0; P.airDashes = PH.airDashes; P.dropT = 0;
       if (P.dashT > 0) P.dashT = Math.min(P.dashT, 0.06);
       P.water = z; P.waterT = 0;
@@ -224,6 +284,8 @@
         impulse = true;
       } else if (P.swimCD <= 0) {
         P.vy = Math.min(P.vy, -WT.stroke); P.swimCD = WT.strokeCD;
+        // V63 · La brazada también empuja hacia donde apunta el joystick (se nada «a brazadas», no solo hacia arriba).
+        if (dir && WT.strokeGlide) { const lim = WT.swimMove * (WT.glideMax || 1.35); P.vx = Math.max(-lim, Math.min(lim, P.vx + dir * WT.strokeGlide)); }
         ev.push({ type: 'stroke' }); impulse = true;
       }
     }
@@ -231,7 +293,7 @@
     if (P.dashT > 0) P.vx = P.face * Math.max(Math.abs(P.vx) * Math.pow(0.25, dt), WT.swimMove);
     else {
       // V58.3: una corriente marina fuerte suma su arrastre (P.flowX, lo pone obstacles.js): sin nadar, se la lleva.
-      const target = dir * WT.swimMove * (stunned ? 0.4 : 1) + (P.flowX || 0);
+      const target = dir * WT.swimMove * moveMagOf(inp) * (stunned ? 0.4 : 1) + (P.flowX || 0);
       const dv = target - P.vx, stepv = WT.swimAccel * dt;
       P.vx += Math.abs(dv) <= stepv ? dv : Math.sign(dv) * stepv;
       if (dir && !stunned) P.face = dir;
@@ -241,7 +303,9 @@
       if (down) P.vy = Math.min(WT.diveMax, P.vy + WT.diveAccel * dt);
       else if (up && !atSurface) P.vy = Math.max(-WT.riseMax, P.vy - WT.riseAccel * dt);
       else if (!z.sea || P.y <= floatY + WT.seaBand) {
-        P.vy += (floatY - P.y) * WT.buoyK * dt;
+        // V63 · Oleaje: flotando quieta en la superficie, el punto de equilibrio sube y baja suavemente.
+        const bob = !dir && atSurface && WT.bobAmp ? Math.sin(P.waterT * Math.PI * 2 * (WT.bobHz || 0.45)) * WT.bobAmp : 0;
+        P.vy += (floatY + bob - P.y) * WT.buoyK * dt;
         P.vy *= Math.max(0, 1 - WT.buoyDamp * dt);
       } else {
         // V58 · Mar abierto: con el traje de buzo la flotación es neutra. Sin entrada, Sofía se queda donde está
@@ -261,6 +325,11 @@
     // V58 · Desagües: huecos del fondo por los que el agua cae en cascada. Buceando por uno se sale por abajo.
     const inDrain = !!(z.drains && z.drains.some((d) => P.x - P.w / 2 >= d.x1 - 0.5 && P.x + P.w / 2 <= d.x2 + 0.5));
     if (!inDrain && P.y + P.h / 2 > z.y2) { P.y = z.y2 - P.h / 2; if (P.vy > 0) P.vy = 0; }
+    // V63 · Salto de delfín: subiendo rápido (brazada) con SALTAR sostenido, al llegar a la superficie sale de un brinco.
+    if (WT.breachVy && P.leapT <= 0 && inp.jumpHeld && !stunned && P.dashT <= 0 && P.waterT > 0.25 && P.vy < -WT.breachVy && P.y <= floatY + 3) {
+      P.vy = PH.jump * (WT.breachJump || 0.78); P.noCut = false; P.leapT = 0.45;
+      ev.push({ type: 'waterJump', zone: z, x: P.x, breach: true });
+    }
     if (P.leapT <= 0 && P.y < floatY - 7) { P.y = floatY - 7; if (P.vy < 0) P.vy *= 0.3; }
     P.submerged = P.y - P.h / 2 > z.y + 3;
     // Orilla a la altura del agua: nadar contra ella la sube.
@@ -520,23 +589,29 @@
     const dir = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
     if (inp.jumpPressed) P.jumpBuffer = PH.jumpBuffer;
 
-    // 2) Movimiento horizontal.
+    // 2) Movimiento horizontal (V63: con la sensación del mundo y la inclinación de la palanca).
     const hyperMul = P.hyperBlox ? 1.2 : 1;
+    const feel = feelOf(W, P), mag = moveMagOf(inp);
     if (P.dashT <= 0) {
       if (dir !== 0) {
         const airCtrl = P.parachute ? 1.35 : P.jetpack ? 1.28 : 1;
-        let accel = PH.move * (onGround ? PH.groundAccel : PH.airAccel * airCtrl) * hyperMul;
+        // La sensación del mundo solo cambia el arranque: en el tope se usa la aceleración base, así la velocidad
+        // máxima (y con ella el alcance de cada salto) es idéntica en todos los mundos.
+        const fk = Math.abs(P.vx) < PH.move * hyperMul || Math.sign(P.vx) !== dir ? (onGround ? feel.groundAccel : feel.airAccel) : 1;
+        let accel = PH.move * (onGround ? PH.groundAccel : PH.airAccel * airCtrl) * fk * hyperMul;
         if (slip) accel *= PH.slipAccel; else if (wet) accel *= 0.65;
         if (P.wade) accel *= NS.CONFIG.water.wadeMul;   // V52: el tope de velocidad es blando; frena la aceleración
         if (stunned) accel *= 0.3;
         const turning = Math.sign(P.vx) === -dir && Math.abs(P.vx) > 40;
-        P.vx += dir * accel * (turning ? PH.turnBoost : 1) * dt;
+        // V63: con la palanca poco inclinada no se acelera más allá de su tope (el freno blando de abajo lo asienta).
+        const atAnalogCap = mag < 1 && Math.sign(P.vx) === dir && Math.abs(P.vx) >= PH.move * hyperMul * mag;
+        if (!atAnalogCap) P.vx += dir * accel * (turning ? PH.turnBoost : 1) * dt;
         if (!stunned) P.face = dir;
       } else {
-        P.vx *= Math.pow(onGround ? (slip ? PH.slipFriction : wet ? 0.04 : PH.groundFriction) : PH.airFriction, dt);
+        P.vx *= Math.pow(onGround ? (slip ? PH.slipFriction : wet ? 0.04 : PH.groundFriction) : PH.airFriction, dt * (onGround ? (slip ? 1 : feel.groundFriction) : feel.airFriction));
         if (Math.abs(P.vx) < 2) P.vx = 0;
       }
-      const cap = PH.move * hyperMul * (stunned ? 0.4 : 1) * (P.wade ? NS.CONFIG.water.wadeMul : 1);
+      const cap = PH.move * hyperMul * (stunned ? 0.4 : 1) * (P.wade ? NS.CONFIG.water.wadeMul : 1) * (dir !== 0 ? mag : 1);
       if (Math.abs(P.vx) > cap) P.vx = Math.sign(P.vx) * Math.max(cap, Math.abs(P.vx) * Math.pow(0.02, dt));
     }
 
@@ -630,13 +705,15 @@
     const prevX = P.x, prevY = P.y, prevFoot = prevY + P.h / 2;
     P.prevFoot = prevFoot;
     P.x += P.vx * dt;
-    resolveX(P, W, prevX, ev);
+    // V63: un dash sube a cornisas bajas; caminando (sin saltar) se suben bordillos.
+    const popMax = P.dashT > 0 ? (PH.dashLedgePop || 0) : (onGround && dir !== 0 && P.vy >= 0 && P.ground ? (PH.curbStep || 0) : 0);
+    resolveX(P, W, prevX, ev, popMax);
 
     // 8) Eje Y.
     P.y += P.vy * dt;
     const jumpedNow = P.ground === null && prevGround !== null && P.vy < 0;
     P.ground = null;
-    resolveY(P, W, prevY, ev);
+    resolveY(P, W, prevY, ev, PH.cornerNudge || 0);
     if (!P.ground && !jumpedNow) {
       const step = stepAssist(P, W, prevGround, prevFoot, inp);
       if (step) { P.y = step.y - P.h / 2; P.vy = 0; P.ground = step; }
@@ -727,5 +804,5 @@
     return Object.assign({ ax, ay, len }, extra || {});
   }
 
-  NS.Physics = { createPlayer, updatePlatforms, stepPlayer, updateState, isSlippery, waterAt, floatYOf, makeZip, zipY, makeRope, ropeTip };
+  NS.Physics = { createPlayer, updatePlatforms, stepPlayer, updateState, isSlippery, waterAt, floatYOf, makeZip, zipY, makeRope, ropeTip, feelOf, boxFree };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

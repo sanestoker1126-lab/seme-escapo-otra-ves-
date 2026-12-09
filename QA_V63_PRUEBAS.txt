@@ -1,0 +1,15 @@
+V63.0.0 · PRUEBAS
+- [x] node tests/physics.test.js → 36/36 (salto, velocidad tope en suelo y aire por mundo, dash, esquina, cornisa,
+      bordillo, orillas, túnel a velocidad terminal, analógico, flotación/oleaje, clavado, brazada, delfín y 7 misiones
+      simuladas 20 s con entrada pseudoaleatoria sin errores ni NaN).
+- [x] Valores base medidos con el physics.js/config.js de V62.3 (commit c8364b0): suelo 406,28 · aire 365,00 · salto 126,794.
+- [x] Chromium (Playwright): las 7 misiones (Escuela, Guadalajara, Submarino, Espacio, Cascadas, Huentitán, Metro L3)
+      arrancan y se juegan 3 s sin errores de consola. La Calzada y la Pista de Cross: 5 s sin errores.
+- [x] Huentitán y Metro L3: el fallo al empezar se reproduce en V62.3 y queda corregido en V63.
+- [x] Bajo el agua el bus queda en pasabajos 820 Hz y al salir vuelve a ~20 kHz; salto de delfín en el juego real.
+- [x] Píxeles del lienzo: apertura (franja superior casi negra a 0,1 s) y victoria (barra oscura + luz central).
+- [x] Joystick táctil: 30 % → 0,22 · 50 % → 0,67 · 100 % → 1. Mando simulado: zona muerta, 0,4 → 0,27, cruceta → 1,
+      vibración «dual-rumble».
+- [x] TypeScript: tsc --strict sin errores y 5/5 pruebas de contratos Guadalajara.
+- [x] node --check en todos los js/ y sw.js; git diff --check limpio.
+- [ ] No probado: un mando físico ni un teléfono real (solo simulados); la compilación C# (dotnet no está instalado).

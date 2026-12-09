@@ -1,0 +1,43 @@
+V63.0.0 · PULIDO PROFESIONAL (física, controles, audio y cine por mundo)
+
+1. FÍSICA Y COLISIONES (js/core/physics.js, js/core/config.js)
+   - Corrección de esquina (phys.cornerNudge = 9 u): subiendo, si solo el canto de la cabeza toca un techo y al lado hay
+     hueco, Sofía se desliza hacia el hueco y conserva el salto. Un techo de lleno sigue frenando igual.
+   - Subida a bordes (phys.dashLedgePop = 16 u): un DASH contra una cornisa cuyo canto queda a ≤ 16 u sobre los pies la
+     sube en vez de chocar. Bordillos (phys.curbStep = 10 u): caminando se suben solos. Nunca aplica a muros del mundo,
+     paredes de cuartos, rejas ni orillas de pozas, ni si arriba no cabe Sofía (boxFree).
+   - Sensación por mundo (CONFIG.feel): solo cambia el ARRANQUE y el frenado. En el tope se usa la aceleración base, así
+     que la velocidad máxima (406,28 u/s en suelo, 365 en el aire) y la altura del salto (126,79 u) son idénticas a V62.3
+     en todos los mundos: los alcances de los niveles no cambian. Verificado contra el código de V62.3.
+   - Palanca analógica (inp.moveMag, CONFIG.analog): poco inclinada, el tope baja proporcionalmente (mínimo 38 %).
+   - Nado: clavado que conserva el 42 % de la caída (tope 340 u/s), brazada con impulso lateral (110 u/s), oleaje al
+     flotar quieta (±2,2 u) y salto de delfín (brazada + SALTAR sostenido al llegar a la superficie subiendo > 250 u/s).
+   - Cámara: sostener BAJAR quieta en el suelo baja la mirada (camera.lookDown) tras 0,45 s.
+
+2. CONTROLES (js/app/input.js, js/app/main.js, js/app/audio.js)
+   - Mando: zona muerta radial (0,18) y respuesta proporcional; la cruceta va siempre a fondo. En menús la palanca exige
+     0,5 para navegar. Vibración del mando con la Gamepad API (dual-rumble) cuando el teléfono vibraría.
+   - Joystick táctil: inclinación proporcional (a fondo desde el 65 % del recorrido).
+   - Aviso de controles por mundo al empezar cada misión (una vez por sesión), adaptado a mando, teclado o pantalla.
+
+3. AUDIO (js/app/audio.js)
+   - Bus maestro: efectos con reverberación sintetizada por mundo (ROOM_VERB) + música/ambiente secos → pasabajos →
+     compresor/limitador → salida. Sin archivos nuevos.
+   - Bajo el agua: pasabajos a 820 Hz y más eco; al salir vuelve a 20 kHz.
+   - Banda sintetizada con intensidad: frente a un jefe, bajo en octavas, redoble y charles más densos y filtro abierto.
+     (Las pistas MP3 de Escuela, Guadalajara y Mar no se alteran: su contenido no se puede rearmonizar sin chocar.)
+
+4. IMAGEN Y CINE (js/app/render.js)
+   - Gradación por misión (GRADE): viñeta y luz de arriba/abajo, pintadas una vez en un lienzo en caché.
+   - Bajo el agua: velo verde azulado según la profundidad y rayos de luz desde la superficie (respeta movimiento reducido).
+   - Apertura de nivel: fundido desde negro y barras de cine que se retiran (1,9 s).
+   - Estirar y aplastar a Sofía al aterrizar y en el dash por el suelo (solo en el suelo).
+   - Victoria: barras con entrada suave, luz cálida y fundido final.
+   - En calidad RENDIMIENTO la gradación y el velo se omiten.
+
+5. CORRECCIONES
+   - Barranca de Huentitán y Metro L3 fallaban al empezar: su tramo usa storyIndex −1 y el cartel leía el título de un
+     capítulo inexistente («Cannot read properties of undefined (reading 'title')»). Se arma un capítulo propio
+     (js/core/world.js). El error también ocurre en V62.3 (comprobado).
+   - sw.js: la lista CODE se regenera desde el HTML; toxifamilia.js y toxifamilia_cinematic.js estaban precargados con
+     ?v=61.0.0 mientras el HTML los pide con ?v=61.1.0.

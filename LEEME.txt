@@ -1,4 +1,4 @@
-¡SE ME FUE EL CAMIÓN! · versión 62.2.0 · EDICIÓN PREMIUM
+¡SE ME FUE EL CAMIÓN! · versión 63.0.0 · EDICIÓN PREMIUM · PULIDO PRO
 
 CÓMO JUGAR
 - En la computadora: abre una terminal en esta carpeta y escribe
@@ -12,11 +12,31 @@ CÓMO JUGAR
 
 CONTROLES
 - Teclado: flechas o A/D para moverse, ESPACIO, W, K o flecha arriba para saltar (bajo el agua, brazada),
-  S o flecha abajo para bajar, SHIFT, J o L para DASH, X o U para patear, C o E para las gatas, P o ESC para pausa.
+  S o flecha abajo para bajar (sostenida y quieta, mira hacia abajo), SHIFT, J o L para DASH, X o U para patear, C o E para las gatas, P o ESC para pausa.
   En la portada, ENTER o ESPACIO para empezar. En los menús, ENTER acepta y ESC regresa.
 - Teléfono: joystick a la izquierda y botones a la derecha (se pueden agrandar o poner para zurdos en Opciones).
 - Mando (Xbox, PlayStation u otro compatible): palanca o cruceta para moverse, A saltar, X patear, B o gatillo
   derecho DASH, cruceta abajo bajar, Y gatas, START pausa. En los menús, la cruceta elige, A acepta y B regresa.
+
+QUÉ HAY DE NUEVO EN V63.0.0 · PULIDO PROFESIONAL
+- Controles por mundo: al empezar cada misión aparece un aviso con lo que cambia ahí (brazada y salto de delfín en el
+  Submarino, propulsor en la Luna, paracaídas y Puñetazo Blox en las Cascadas, cuerdas en Huentitán…).
+- Palanca analógica: con el mando o el joystick de la pantalla, inclinar poco camina despacio (a fondo, igual que antes).
+  La palanca del mando tiene zona muerta circular; en los menús pide una inclinación clara para no saltar de opción.
+- El mando vibra (si es compatible) cuando el teléfono vibraría: golpes, caídas duras, órdenes a las gatas.
+- Colisiones más justas: si la cabeza roza el canto de un techo, Sofía se desliza al lado y sigue subiendo; el DASH
+  contra una cornisa baja la sube de un impulso; caminando se suben solos los bordillos de hasta 10 u.
+- Sensación por mundo: la Luna tiene inercia (cuesta frenar), las Cascadas dan más control en el aire y la arena de
+  las islas frena un poco más. La altura del salto y la velocidad máxima NO cambian (los niveles siguen igual).
+- Nado: los clavados altos llegan más hondo, la brazada empuja hacia donde apuntas, Sofía se mece con el oleaje y,
+  con SALTAR sostenido al subir rápido, sale del agua de un brinco (salto de delfín).
+- Cámara: mantén ABAJO quieta en el suelo para mirar hacia abajo antes de dejarte caer.
+- Sonido: compresor/limitador general (ya no satura con muchos efectos a la vez), eco propio de cada mundo (Metro,
+  Escuela, Mar, Luna…), todo se oye apagado bajo el agua y la banda sintetizada sube de intensidad frente a un jefe.
+- Imagen: gradación de cine por mundo (viñeta y luz), rayos de luz y velo bajo el agua, apertura de nivel con barras
+  de cine, aplaste de Sofía al aterrizar y una victoria con luz cálida y fundido. En RENDIMIENTO la gradación se apaga.
+- Corregido: Barranca de Huentitán y Metro L3 fallaban al empezar (su tramo no tenía capítulo de historia).
+- Pruebas automáticas de física: node tests/physics.test.js (36 pruebas).
 
 QUÉ HAY DE NUEVO EN LA EDICIÓN PREMIUM (V62.2.0)
 - Calidad gráfica a elegir en Opciones: AUTOMÁTICA (el juego se ajusta solo), MÁXIMA (nitidez completa)

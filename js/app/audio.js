@@ -62,12 +62,55 @@
        volumen de un <audio> no se puede cambiar desde la página (siempre suena al 100 %): la música se oía ~16 dB más
        fuerte de lo previsto, tapaba los efectos, y la opción «Volumen de música» no hacía nada. Si Web Audio no está, se
        usa el volumen del elemento como antes (hasta 1). */
+    /* V63 · Bus maestro profesional. Todo el audio pasa por:
+         efectos → [seco + reverberación de la sala del mundo] ┐
+         música, ambientes y motor (secos) ───────────────────┴→ pasabajos «bajo el agua» → compresor/limitador → salida
+       La reverberación es una respuesta de impulso sintetizada (ruido con caída exponencial), así que no hay archivos
+       nuevos. El compresor evita que varios efectos a la vez saturen (antes se sumaban sin control y podían recortar). */
+    const ROOM_VERB = { escuela: 0.17, guadalajara: 0.07, submarino: 0.24, espacial: 0.2, metro: 0.3, huentitan: 0.12, cascadas: 0.13, parafalls: 0.13, calzada: 0.05, cross: 0.04, menu: 0.06 };
+    let bus = null, busFailed = false, underwater = false;
+    function impulse(sec, decay) {
+      const n = Math.max(1, Math.floor(AC.sampleRate * sec)), b = AC.createBuffer(2, n, AC.sampleRate);
+      for (let c = 0; c < 2; c++) {
+        const ch = b.getChannelData(c);
+        for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, decay) * (i < AC.sampleRate * 0.012 ? i / (AC.sampleRate * 0.012) : 1);
+      }
+      return b;
+    }
+    function buildBus() {
+      if (bus || busFailed || !AC) return bus;
+      try {
+        const sfxIn = AC.createGain(), dryIn = AC.createGain(), wet = AC.createGain(), conv = AC.createConvolver(), lp = AC.createBiquadFilter(), comp = AC.createDynamicsCompressor();
+        conv.buffer = impulse(1.8, 2.8);
+        lp.type = 'lowpass'; lp.frequency.value = 20000; lp.Q.value = 0.8;
+        comp.threshold.value = -12; comp.knee.value = 8; comp.ratio.value = 5; comp.attack.value = 0.003; comp.release.value = 0.2;
+        wet.gain.value = verbFor(theme);
+        sfxIn.connect(lp); sfxIn.connect(conv); conv.connect(wet); wet.connect(lp);
+        dryIn.connect(lp); lp.connect(comp); comp.connect(AC.destination);
+        bus = { sfxIn, dryIn, wet, lp, comp };
+      } catch (_) { busFailed = true; bus = null; }
+      return bus;
+    }
+    const verbFor = (th) => (ROOM_VERB[th] != null ? ROOM_VERB[th] : 0.08) + (inRoom ? 0.06 : 0) + (underwater ? 0.1 : 0);
+    /** Destino de los efectos (con reverberación) y de lo seco (música, ambientes, motor). */
+    const sfxOut = () => (buildBus() ? bus.sfxIn : AC.destination);
+    const dryOut = () => (buildBus() ? bus.dryIn : AC.destination);
+    function retuneBus() {
+      if (!bus || !AC) return;
+      const t = AC.currentTime;
+      try {
+        bus.wet.gain.setTargetAtTime(verbFor(theme), t, 0.25);
+        bus.lp.frequency.setTargetAtTime(underwater ? 820 : 20000, t, underwater ? 0.06 : 0.14);
+      } catch (_) { /* parámetros no disponibles */ }
+    }
+    /** V63: sumergida, todo se oye apagado (pasabajos) y con más eco; al salir vuelve la claridad. */
+    function setUnderwater(on) { on = !!on; if (on === underwater) return; underwater = on; retuneBus(); }
     function wire(a, v) {
       if (AC && !a._wired) {
         a._wired = true;
         try {
           const node = AC.createMediaElementSource(a), g = AC.createGain();
-          node.connect(g); g.connect(AC.destination); a._node = node; a._g = g; a.volume = 1;
+          node.connect(g); g.connect(a.loop ? dryOut() : sfxOut()); a._node = node; a._g = g; a.volume = 1;
         } catch (_) { a._g = null; }
       }
       setVol(a, v);
@@ -94,7 +137,7 @@
         o.type = type; o.frequency.setValueAtTime(f, t);
         if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d);
         g.gain.setValueAtTime(Math.max(0.0002, vol * sfxK), t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-        o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.02);
+        o.connect(g); g.connect(sfxOut()); o.start(t); o.stop(t + d + 0.02);
       } catch (_) { /* audio no disponible */ }
     }
     // V52 · Ruido filtrado (agua): un búfer de ruido blanco por un pasabanda que barre de f0 a f1.
@@ -111,10 +154,31 @@
         src.buffer = noiseBuf; bp.type = 'bandpass'; bp.Q.value = q;
         bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(Math.max(60, f1), t + d);
         g.gain.setValueAtTime(Math.max(0.0002, vol * sfxK), t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-        src.connect(bp); bp.connect(g); g.connect(AC.destination); src.start(t); src.stop(t + d + 0.02);
+        src.connect(bp); bp.connect(g); g.connect(sfxOut()); src.start(t); src.stop(t + d + 0.02);
       } catch (_) { /* audio no disponible */ }
     }
-    function vibrate(ms) { if (opt.vib && navigator.vibrate) try { navigator.vibrate(ms); } catch (_) {} }
+    function vibrate(ms) {
+      if (!opt.vib) return;
+      if (navigator.vibrate) try { navigator.vibrate(ms); } catch (_) {}
+      padRumble(ms);
+    }
+    /* V63 · Vibración del mando (Gamepad API «dual-rumble»): misma intención que la del teléfono, escalada por duración. */
+    function padRumble(ms) {
+      try {
+        const list = navigator.getGamepads ? navigator.getGamepads() : null;
+        if (!list) return;
+        const d = Array.isArray(ms) ? ms.reduce((a, b, i) => a + (i % 2 ? 0 : b), 0) : +ms || 0;
+        if (d <= 0) return;
+        for (const gp of list) {
+          const va = gp && gp.vibrationActuator;
+          if (va && va.playEffect) {
+            const k = Math.min(1, d / 60);
+            va.playEffect('dual-rumble', { startDelay: 0, duration: Math.min(450, Math.round(d * 1.6)), strongMagnitude: 0.25 + 0.6 * k, weakMagnitude: 0.35 + 0.4 * k }).catch(() => {});
+            break;
+          }
+        }
+      } catch (_) { /* el mando no vibra */ }
+    }
     const VIB = { hurt: 40, hard: 60, clank: 25, bossHit: 30, crumble: 15, splashBig: 25, explosionBig: 60, landing: 30, crash: 30 };
 
     function localAudio(src, loop = false, volume = 0.18) {
@@ -345,7 +409,9 @@
          · cross     → Rock Freestyle Moto (144 BPM, Em–G–A–B)
          · calzada   → Acción Urbana Nocturna (140 BPM, Dm–Bb–C–A)
        Además, `setFever(on)` añade chispas armónicas en modos especiales (Recreo, Fiesta, Marea, Supernova, Hyper Blox). */
-    let feverOn = false;
+    let feverOn = false, intensity = 0;
+    /** V63 · Intensidad de la banda sintetizada: 0 normal, 2 jefe a la vista (más percusión, bajo en octavas, filtro abierto). */
+    function setIntensity(n) { intensity = Math.max(0, Math.min(2, n | 0)); }
     function musicTone(f, d, type = 'triangle', vol = 0.04, slide = 0, when = 0, cutoff = 0) {
       if (!AC || !musicK) return;
       try {
@@ -359,7 +425,7 @@
           lp.type = 'lowpass'; lp.frequency.setValueAtTime(cutoff, t);
           o.connect(lp); lp.connect(g);
         } else o.connect(g);
-        g.connect(AC.destination); o.start(t); o.stop(t + d + 0.02);
+        g.connect(dryOut()); o.start(t); o.stop(t + d + 0.02);
       } catch (_) {}
     }
     function musicDrum(kind, vol = 0.035) {
@@ -376,7 +442,7 @@
           src.buffer = noiseBuf; hp.type = 'highpass'; hp.frequency.setValueAtTime(1400, t);
           g.gain.setValueAtTime(Math.max(0.0002, vol * musicK), t);
           g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
-          src.connect(hp); hp.connect(g); g.connect(AC.destination); src.start(t); src.stop(t + 0.1);
+          src.connect(hp); hp.connect(g); g.connect(dryOut()); src.start(t); src.stop(t + 0.1);
         } catch (_) {}
       } else if (kind === 'hat') {
         musicTone(6800, 0.03, 'square', vol * 0.28, -2200);
@@ -451,8 +517,10 @@
         const lNote = tr.lead[n % tr.lead.length];
         const pNote = tr.pad[Math.floor((n % 16) / 4) % tr.pad.length];
         const roomMul = inRoom ? 0.5 : 1;
-        // Bajo
-        if (bNote) musicTone(midiHz(bNote) * roomMul, 0.21, tr.bassType, 0.048, 0, 0, tr.cutoff);
+        const hot = intensity >= 2, cut = tr.cutoff + (hot ? 650 : 0);
+        // Bajo (con un jefe, octava arriba en los contratiempos: empuja sin cambiar la armonía)
+        if (bNote) musicTone(midiHz(bNote) * roomMul, 0.21, tr.bassType, 0.048, 0, 0, cut);
+        if (hot && bNote && n % 2 === 1) musicTone(midiHz(bNote + 12) * roomMul, 0.1, tr.bassType, 0.022, 0, 0, cut);
         // Acorde/pad cada compás de 4 pasos
         if (n % 4 === 0 && pNote) {
           musicTone(midiHz(pNote) * roomMul, 0.52, 'triangle', 0.024, 0, 0, 1200);
@@ -461,13 +529,14 @@
         // Melodía principal
         if (lNote) {
           const leadF = midiHz(lNote + (feverOn ? 12 : 0)) * roomMul;
-          musicTone(leadF, 0.19, tr.leadType, inRoom ? 0.02 : 0.032, 0, 0, tr.cutoff + 700);
+          musicTone(leadF, 0.19, tr.leadType, inRoom ? 0.02 : 0.032, 0, 0, cut + 700);
         }
         // Percusión
         if (!inRoom) {
           if (n % 4 === 0 || (theme === 'cross' && n % 8 === 6)) musicDrum('kick', 0.04);
           if (n % 4 === 2) musicDrum('snare', 0.026);
-          if (n % 2 === 1 || feverOn) musicDrum('hat', 0.018);
+          if (hot && n % 8 === 7) musicDrum('snare', 0.014);           // redoble suave antes del compás
+          if (n % 2 === 1 || feverOn || hot) musicDrum('hat', hot && n % 2 === 0 ? 0.011 : 0.018);
         }
         return;
       }
@@ -490,7 +559,7 @@
     const stop = () => halt(true);          // fin de partida / menú: la próxima vez empieza desde el inicio
     const pause = () => halt(false);        // pausa: se retoma donde iba
     const resume = () => start();
-    function setTramo(i, room, th) { tramo = i; inRoom = !!room; if (th) theme = th; if (playing) syncTracks(); }
+    function setTramo(i, room, th) { tramo = i; inRoom = !!room; if (th) theme = th; retuneBus(); if (playing) syncTracks(); }
     function setFever(on) { feverOn = !!on; }
     function trackInfo() { const tr = TRACKS[theme]; return { theme, synth: !!tr, name: tr ? tr.name : (theme === 'submarino' ? 'CHINOS DE SEDA · MAR' : 'TEMA PRINCIPAL · GUADALAJARA'), fever: feverOn }; }
     function setVolumes(m, s) {
@@ -515,7 +584,7 @@
           g.gain.value = 0.0001; lp.type = 'lowpass'; lp.Q.value = 2.2; trem.gain.value = 0.72; lfoG.gain.value = 0.28;
           o1.type = 'sawtooth'; o2.type = 'square'; lfo.type = 'sine';
           lfo.connect(lfoG); lfoG.connect(trem.gain);
-          o1.connect(lp); o2.connect(lp); lp.connect(trem); trem.connect(g); g.connect(AC.destination);
+          o1.connect(lp); o2.connect(lp); lp.connect(trem); trem.connect(g); g.connect(dryOut());
           o1.start(); o2.start(); lfo.start();
           eng = { g, lp, o1, o2, lfo };
         }
@@ -538,7 +607,8 @@
 
     /** Para QA: cómo suena cada pista ahora (ganancia, si pasa por Web Audio y el volumen del elemento). */
     const levels = () => Object.fromEntries([['music', musicEl], ['ambience', ambienceEl]].map(([k, a]) => [k, a ? { src: a._src, gain: getVol(a), wired: !!a._g, volume: a.volume } : null]));
-    return { ensure, sfx, bossCue, start, stop, pause, resume, setTramo, setFever, trackInfo, setVolumes, vibrate, suspend, engine, levels, leveled, get context() { return AC; }, assets: AUDIO, LOUD };
+    const busInfo = () => (bus ? { reverb: +bus.wet.gain.value.toFixed(3), lowpass: Math.round(bus.lp.frequency.value), underwater, compressor: true } : { failed: busFailed });
+    return { ensure, sfx, bossCue, start, stop, pause, resume, setTramo, setFever, trackInfo, setVolumes, vibrate, suspend, engine, levels, leveled, setUnderwater, setIntensity, busInfo, get context() { return AC; }, assets: AUDIO, LOUD };
   }
 
   NS.Audio = { createAudio };

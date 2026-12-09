@@ -7,10 +7,13 @@
 
   function createInput(opts = {}) {
     const held = { left: false, right: false, up: false, down: false, jump: false, dash: false, kick: false, cats: false, gas: false, reverse: false };
-    const stick = { left: false, right: false, up: false, down: false, upSoft: false, downSoft: false };
+    const stick = { left: false, right: false, up: false, down: false, upSoft: false, downSoft: false, mag: 1 };
     const edge = { jump: false, dash: false, kick: false, down: false, cats: false, pause: false };
     // V59.1.0 · Mando (Gamepad API, distribución estándar). Lo sostenido va aparte y se suma en snapshot().
-    const pad = { left: false, right: false, up: false, down: false, jump: false, active: false };
+    const pad = { left: false, right: false, up: false, down: false, jump: false, active: false, mag: 1, digital: false };
+    // V63 · Analógico: radio muerto y respuesta del mando y del joystick táctil (CONFIG.analog).
+    const AN = () => (NS.CONFIG && NS.CONFIG.analog) || { deadzone: 0.18, walkMin: 0.38 };
+    const ramp = (v, dz) => Math.max(0, Math.min(1, (Math.abs(v) - dz) / Math.max(0.01, 1 - dz)));
     const listeners = [];
     const on = (el, type, fn, o) => { el.addEventListener(type, fn, o); listeners.push([el, type, fn, o]); };
     const $ = (id) => document.getElementById(id);
@@ -61,7 +64,7 @@
     const base = $('stickBase'), knob = $('stickKnob');
     let pointer = null;
     function releaseStick() {
-      pointer = null; stick.left = stick.right = stick.up = stick.down = stick.upSoft = stick.downSoft = false;
+      pointer = null; stick.left = stick.right = stick.up = stick.down = stick.upSoft = stick.downSoft = false; stick.mag = 1;
       if (knob) { knob.style.left = '50%'; knob.style.top = '50%'; }
       if (base) base.classList.remove('pressed');
     }
@@ -71,6 +74,8 @@
       const nx = dx * k, ny = dy * k, th = max * 0.20;         // zona muerta más chica: responde antes
       knob.style.left = `calc(50% + ${nx}px)`; knob.style.top = `calc(50% + ${ny}px)`;
       stick.left = nx < -th; stick.right = nx > th;
+      // V63: cuánto se inclina el joystick (de la zona muerta al tope): poco inclinado, Sofía camina despacio.
+      stick.mag = Math.max(0, Math.min(1, (Math.abs(nx) - th) / Math.max(1, max * 0.65 - th)));   // a fondo desde el 65 % del recorrido
       // Empujar el stick hacia ARRIBA salta (flanco): permite mover y saltar con el mismo pulgar.
       const up = ny < -max * 0.6;
       if (up && !stick.up && !isCross()) edge.jump = true;   // V62.1: en Cross, arriba es GAS (el salto va en su botón)
@@ -91,7 +96,7 @@
 
     function releaseAll() {
       for (const k in held) held[k] = false;
-      pad.left = pad.right = pad.up = pad.down = pad.jump = false;
+      pad.left = pad.right = pad.up = pad.down = pad.jump = false; pad.mag = 1;
       for (const k in edge) edge[k] = false;
       releaseStick();
       for (const b of buttons) { b.classList.remove('pressed'); b.setAttribute('aria-pressed', 'false'); }
@@ -105,7 +110,9 @@
         jumpPressed: edge.jump, jumpHeld: held.jump || stick.up || pad.jump, dashPressed: edge.dash, kickPressed: edge.kick, downPressed: edge.down, catsPressed: edge.cats,
         gasHeld: held.gas || stick.up || (!isCross() && (held.jump || pad.jump)),
         reverseHeld: held.reverse || (isCross() && (stick.downSoft || pad.down)),
-        upHeld: held.up || stick.upSoft || pad.up, downHeld: held.down || stick.downSoft || pad.down   // V52: nadar
+        upHeld: held.up || stick.upSoft || pad.up, downHeld: held.down || stick.downSoft || pad.down,   // V52: nadar
+        // V63 · Inclinación de la palanca: el teclado y la cruceta siempre van a fondo (1).
+        moveMag: (held.left || held.right || pad.digital) ? 1 : (stick.left || stick.right) ? stick.mag : (pad.left || pad.right) ? pad.mag : 1
       };
       if (s.left && s.right) { s.left = false; s.right = false; }
       edge.jump = edge.dash = edge.kick = edge.down = edge.cats = false;
@@ -127,11 +134,15 @@
     }
     function poll(now = (typeof performance !== 'undefined' ? performance.now() : Date.now())) {
       const gp = readPad();
-      if (!gp) { padPrev = []; pad.left = pad.right = pad.up = pad.down = pad.jump = false; return; }
+      if (!gp) { padPrev = []; pad.left = pad.right = pad.up = pad.down = pad.jump = false; pad.mag = 1; pad.digital = false; return; }
       const btn = (i) => { const x = gp.buttons[i]; return !!x && (x.pressed || x.value > 0.5); };
       const tap = (i) => btn(i) && !padPrev[i];
       const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
-      const left = btn(PAD.LEFT) || ax < -0.35, right = btn(PAD.RIGHT) || ax > 0.35;
+      // V63: radio muerto radial (la palanca suelta a veces queda en 0,1–0,15) y respuesta proporcional.
+      const dz = AN().deadzone, rad = Math.hypot(ax, ay), live = rad > dz;
+      const left = btn(PAD.LEFT) || (live && ax < -dz), right = btn(PAD.RIGHT) || (live && ax > dz);
+      pad.digital = btn(PAD.LEFT) || btn(PAD.RIGHT);
+      pad.mag = live ? ramp(ax, dz) : 0;
       const up = btn(PAD.UP) || ay < -0.5, down = btn(PAD.DOWN) || ay > 0.5;
       const any = left || right || up || down || gp.buttons.some((x) => x && x.pressed);
       if (any && !pad.active) { pad.active = true; if (typeof document !== 'undefined' && document.body) document.body.classList.add('padOn'); if (opts.onPadActive) opts.onPadActive(); }
@@ -147,7 +158,9 @@
       } else if (panel) {
         pad.left = pad.right = pad.up = pad.down = pad.jump = false;
         // Dirección con repetición al sostener (0,4 s y luego cada 0,14 s).
-        const dir = up ? 'up' : down ? 'down' : left ? 'left' : right ? 'right' : null;
+        // En los menús la palanca pide una inclinación clara (0,5) para no saltar de opción por accidente.
+        const navL = btn(PAD.LEFT) || ax < -0.5, navR = btn(PAD.RIGHT) || ax > 0.5;
+        const dir = up ? 'up' : down ? 'down' : navL ? 'left' : navR ? 'right' : null;
         if (dir !== navDir) { navDir = dir; navNext = now + 400; if (dir && opts.onPadNav) opts.onPadNav(dir); }
         else if (dir && now >= navNext) { navNext = now + 140; if (opts.onPadNav) opts.onPadNav(dir); }
         if (tap(PAD.START) && panel === 'pausePanel') edge.pause = true;

@@ -5895,12 +5895,104 @@
     if (P.kickT > 0 && !drawHdFx('slash', P.x + P.face * 29, P.y - 9, 1 - P.kickT / 0.22, 85, P.face, 0.88)) { const k = P.kickT / 0.22; line(P.x + P.face * 16, P.y - 9, P.x + P.face * 58, P.y - 9, '#ffd35a', 0.35 * k, 3); ring(P.x + P.face * 58, P.y - 9, 9, 9, '#ffe9a8', 0.5 * k, 2); }
   }
 
+  /* ---------- V63 · Cine y gradación por mundo ----------
+     Todo en píxeles de pantalla, después del mundo y antes del HUD propio de cada misión. La viñeta y la luz de cada
+     mundo se pintan UNA vez en un lienzo del tamaño de la pantalla (se rehace solo si cambia el tamaño o el mundo):
+     cada fotograma cuesta un único drawImage. Calidad baja (< 0,62) o la opción «gradación» apagada lo omiten. */
+  const GRADE = {
+    escuela:     { vig: '#050c18', vigA: 0.42, top: '#ffe7ad', topA: 0.06, bot: '#0a1730', botA: 0.18 },
+    guadalajara: { vig: '#1a0b06', vigA: 0.34, top: '#ffc982', topA: 0.08, bot: '#2b1320', botA: 0.12 },
+    submarino:   { vig: '#00121e', vigA: 0.48, top: '#8cecff', topA: 0.07, bot: '#000c18', botA: 0.24 },
+    espacial:    { vig: '#04030d', vigA: 0.52, top: '#c6cbff', topA: 0.05, bot: '#0d0a26', botA: 0.2 },
+    parafalls:   { vig: '#052022', vigA: 0.28, top: '#eafff6', topA: 0.09, bot: '#0b2f33', botA: 0.1 },
+    huentitan:   { vig: '#07160d', vigA: 0.38, top: '#e7ffc4', topA: 0.07, bot: '#0f2416', botA: 0.16 },
+    metro_l3:    { vig: '#05050c', vigA: 0.5, top: '#ffd38d', topA: 0.04, bot: '#090912', botA: 0.24 }
+  };
+  let gradeCache = null;
+  function gradeLayer(key) {
+    const g = GRADE[key] || GRADE.escuela, id = key + ':' + cw + 'x' + ch;
+    if (gradeCache && gradeCache.id === id) return gradeCache.c;
+    const c = document.createElement('canvas'); c.width = Math.max(1, cw); c.height = Math.max(1, ch);
+    const x = c.getContext('2d'), cx = cw / 2, cy = ch * 0.46, R = Math.hypot(cw, ch) * 0.56;
+    const v = x.createRadialGradient(cx, cy, Math.min(cw, ch) * 0.34, cx, cy, R);
+    v.addColorStop(0, hexA(g.vig, 0)); v.addColorStop(0.62, hexA(g.vig, g.vigA * 0.35)); v.addColorStop(1, hexA(g.vig, g.vigA));
+    x.fillStyle = v; x.fillRect(0, 0, cw, ch);
+    const l = x.createLinearGradient(0, 0, 0, ch);
+    l.addColorStop(0, hexA(g.top, g.topA)); l.addColorStop(0.32, hexA(g.top, 0)); l.addColorStop(0.7, hexA(g.bot, 0)); l.addColorStop(1, hexA(g.bot, g.botA));
+    x.fillStyle = l; x.fillRect(0, 0, cw, ch);
+    gradeCache = { id, c };
+    return c;
+  }
+  function drawCinemaGrade(G) {
+    if (ropt.grade === false || qScale < 0.62 || G.room) return;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(gradeLayer(G.missionId), 0, 0);
+    ctx.restore();
+  }
+  /** Sumergida: velo verde azulado, rayos de luz que bajan desde la superficie y bordes más oscuros. */
+  function drawUnderwaterScreen(G, T, M) {
+    const P = G.P;
+    if (!P || !P.water || !P.submerged || G.room || ropt.grade === false) return;
+    const z = P.water, sea = !!z.sea;
+    const depthU = Math.max(0, P.y - z.y), k = Math.min(1, depthU / 260);
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    fillRect(0, 0, cw, ch, '#0b5d78', (sea ? 0.05 : 0.1) + k * 0.08);
+    if (qScale >= 0.7) {
+      // Rayos: franjas inclinadas desde la superficie (que se ve en pantalla en M.f) que se mecen despacio.
+      const surfY = Math.max(-ch * 0.2, Math.min(ch, z.y * M.d + M.f));
+      const calm = !!(REDUCED && REDUCED.matches);
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 4; i++) {
+        const sway = calm ? 0 : Math.sin(T * (0.35 + i * 0.11) + i * 1.7) * cw * 0.05;
+        const x0 = cw * (0.14 + i * 0.24) + sway, w0 = cw * (0.05 + (i % 2) * 0.03), len = ch * (0.55 + (i % 3) * 0.12);
+        const gr = ctx.createLinearGradient(0, surfY, 0, surfY + len);
+        gr.addColorStop(0, 'rgba(190,250,255,' + (0.11 - k * 0.06) + ')'); gr.addColorStop(1, 'rgba(190,250,255,0)');
+        ctx.fillStyle = gr; ctx.beginPath();
+        ctx.moveTo(x0, surfY); ctx.lineTo(x0 + w0, surfY); ctx.lineTo(x0 + w0 * 2.6 + len * 0.18, surfY + len); ctx.lineTo(x0 + w0 * 0.4 + len * 0.18, surfY + len);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    ctx.restore();
+  }
+  /** Apertura de nivel: fundido desde negro y barras de cine que se retiran (1,9 s). */
+  function drawLevelIntro(G) {
+    const t = G.run && G.state === 'playing' ? G.run.t : 99;
+    if (t >= 1.9) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (t < 0.45) fillRect(0, 0, cw, ch, '#03060b', 1 - t / 0.45);
+    const p = Math.max(0, Math.min(1, (t - 0.55) / 1.35)), e = 1 - (1 - p) * (1 - p) * (1 - p);
+    const bar = Math.max(24, ch * 0.1) * (1 - e);
+    if (bar > 0.5) { fillRect(0, 0, cw, bar, '#03060b', 0.95); fillRect(0, ch - bar, cw, bar, '#03060b', 0.95); }
+  }
+  /** Estirar y aplastar a Sofía (solo en el suelo: en el aire deformaría la marca de aterrizaje que se dibuja con ella). */
+  function drawPlayerSquash(G, T) {
+    const P = G.P, calm = !!(REDUCED && REDUCED.matches);
+    let sx = 1, sy = 1;
+    if (!calm && P.ground && !P.water && !P.dead && !P.zip && !P.rope) {
+      if (P.landT > 0) { const k = Math.min(1, P.landT / 0.24); sx = 1 + 0.12 * k; sy = 1 - 0.1 * k; }
+      else if (P.dashT > 0) { sx = 1.07; sy = 0.95; }
+    }
+    if (sx === 1 && sy === 1) { drawPlayer(G, T); return; }
+    const foot = P.y + P.h / 2;
+    ctx.save(); ctx.translate(P.x, foot); ctx.scale(sx, sy); ctx.translate(-P.x, -foot);
+    try { drawPlayer(G, T); } finally { ctx.restore(); }
+  }
+
   function drawCinematic(G, T) {
     if (G.state !== 'victory') return;
     const p = Math.max(0, Math.min(1, G.timers.victory / 2.4));
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    fillRect(0, 0, cw, Math.max(28, ch * 0.09), '#050a10', 0.92);
-    fillRect(0, ch - Math.max(28, ch * 0.09), cw, Math.max(28, ch * 0.09), '#050a10', 0.92);
+    // V63: las barras entran con suavidad, una luz cálida acompaña la salida y al final la imagen se funde a negro.
+    const bin = 1 - Math.pow(1 - Math.min(1, p / 0.16), 3), bh = Math.max(28, ch * 0.11) * bin;
+    if (qScale >= 0.7) {
+      const glowA = Math.sin(Math.min(1, p / 0.8) * Math.PI) * 0.22, gl = ctx.createRadialGradient(cw / 2, ch * 0.55, 0, cw / 2, ch * 0.55, Math.max(cw, ch) * 0.6);
+      gl.addColorStop(0, 'rgba(255,214,140,' + glowA + ')'); gl.addColorStop(1, 'rgba(255,214,140,0)');
+      ctx.fillStyle = gl; ctx.fillRect(0, 0, cw, ch);
+    }
+    if (p > 0.82) fillRect(0, 0, cw, ch, '#03060b', Math.min(1, (p - 0.82) / 0.18) * 0.85);
+    fillRect(0, 0, cw, bh, '#050a10', 0.94);
+    fillRect(0, ch - bh, cw, bh, '#050a10', 0.94);
     const phrases = G.world.portal ? ['¡VENGAN, GATAS!', 'EL PORTAL SE ABRE…', 'LAS CASCADAS QUEDAN ATRÁS'] :
       G.missionId === 'submarino' ? ['¡A LA ESCOTILLA!', 'LA CÁMARA SE SELLA…', 'RUMBO A LA SUPERFICIE'] :
       G.missionId === 'espacial' ? ['¡TODAS AL MÓDULO!', 'DESPEGUE LUNAR…', 'REGRESO DE LA ÓRBITA'] :
@@ -6110,7 +6202,7 @@
     }
     drawFoes(G, V, T);
     drawCompanions(G, T);
-    drawPlayer(G, T);
+    drawPlayerSquash(G, T);
     drawWaters(G, V, true);
     drawWaterFx(G, V);
     drawParticles(G, V);
@@ -6118,6 +6210,8 @@
     drawSchoolAtmosphere(G,V,T);
     if (s25 && !G.room) drawSchoolNear(G, V, T);
     if (DL) DL.draw(ctx, G, V, T, 'front', dlo);   // V60.3: primer plano (se apaga cerca del centro de la pantalla)
+    drawUnderwaterScreen(G, T, WM);   // V63
+    drawCinemaGrade(G);               // V63
     drawContractFx(G, T, WM);
     drawParafallsHud(G, T);
     drawEspacialHud(G, T);
@@ -6131,6 +6225,7 @@
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       fillRect(0, 0, cw, ch, '#050a10', Math.max(0, Math.min(1, a * 1.15)));
     }
+    drawLevelIntro(G);   // V63
     drawCinematic(G, T);
   }
 

@@ -187,7 +187,9 @@
       const lookX = U.clamp(P.vx * CC.lookAheadVx, -v.w * 0.13, v.w * 0.13) + (P.face || 1) * Math.min(34, v.w * 0.035);
       const tx = P.x + lookX - v.w / 2;
       const lead = U.clamp(P.vy * CC.leadVy, -v.h * 0.075, v.h * 0.11);
-      const ty = P.y - v.h * CC.focusY + lead;
+      // V63: sostener BAJAR quieta en el suelo asoma la cámara hacia abajo (ver lo que hay antes de dejarse caer).
+      const look = (G.lookT || 0) > (CC.lookDownDelay || 0.45) ? v.h * (CC.lookDown || 0) : 0;
+      const ty = P.y - v.h * CC.focusY + lead + look;
       const { bx, by } = cameraBounds();
       if (snap) { G.cam.x = U.clamp(tx, bx[0], bx[1]); G.cam.y = U.clamp(ty, by[0], by[1]); return; }
       const ex = 1 - Math.exp(-dt * CC.easeX), ey = 1 - Math.exp(-dt * CC.easeY);
@@ -941,6 +943,7 @@
           }
         }
         if (G.state === 'playing') {
+          G.lookT = (inp.downHeld && P.ground && !P.water && Math.abs(P.vx) < 24 && P.dashT <= 0) ? (G.lookT || 0) + dt : 0;
           const evs = PHY.stepPlayer(P, W, input, dt, []);
           for (const e of evs) handlePhysicsEvent(e);
           updateRegion();
@@ -1267,7 +1270,10 @@
           message('waterHint', '¡AL AGUA! ↑ SUBE · ↓ BUCEA · SALTAR SALE · DASH IMPULSO', 30, 1);
           break;
         }
-        case 'waterJump': waterFx('splashM', e.x, e.zone.y); waterFx('drop', e.x - 10, e.zone.y - 6); emit('sfx', { name: 'splash' }); break;
+        case 'waterJump': waterFx('splashM', e.x, e.zone.y); waterFx('drop', e.x - 10, e.zone.y - 6); if (e.breach) { waterFx('drop', e.x + 12, e.zone.y - 10); waterFx('ripple', e.x, e.zone.y); } emit('sfx', { name: 'splash' }); break;
+        // V63: subir a un borde con el dash (o un bordillo caminando) levanta polvo; la corrección de esquina es invisible.
+        case 'ledgePop': if (e.dash || e.rise > 6) burst(P.x - P.face * 8, P.y + P.h / 2, 0xcfd8dc, e.dash ? 8 : 4); break;
+        case 'cornerNudge': break;
         case 'waterExit': if (e.climb) { waterFx('drop', e.x, e.zone.y - 8); emit('sfx', { name: 'drip' }); } break;
         case 'stroke': waterFx('bubble', P.x + P.face * 6, P.y - 14); emit('sfx', { name: 'swim' }); break;
         case 'swimDash': waterFx('bubbles', P.x - P.face * 22, P.y); emit('sfx', { name: 'dash' }); break;
