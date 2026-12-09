@@ -1,0 +1,44 @@
+/* ================= V61 · EL INICIO =================
+   1) Menú en el orden de la historia (M1, M2, LA CALZADA, M3, M4, M5) y una fila aparte «EXTRAS · DESAFÍOS» para
+      PISTA DE CROSS, BARRANCA DE HUENTITÁN y METRO LÍNEA 3 (ui.js les pone la clase .extra y van al final del DOM).
+      La rejilla pasa a 6 columnas: cada misión de la historia ocupa 3 (dos por fila) y cada extra 2 (tres por fila).
+      El rótulo de la fila es el ::after de #missions (no es un botón: no cambia la navegación ni el número de hijos).
+   2) Logo de dos renglones sin encimarse: en retrato el acento de «CAMIÓN» se metía en la «U» de «FUE» y el «¡»
+      tocaba «EL» (interlineado .9). Solo cambia el interlineado cuando el logo se parte en dos renglones.
+   3) Teléfono en retrato (hasta 600 px de ancho): el botón JUGAR quedaba debajo del pliegue (hacía falta desplazar el
+      menú). Ahora es una barra fija abajo; el menú reserva ese espacio para que lo último siga alcanzándose. */
+
+/* 1 · Historia + EXTRAS */
+#menu .missionGrid{grid-template-columns:repeat(6,minmax(0,1fr))}
+#menu #missions .mission:nth-child(n){grid-column:span 3;width:auto;justify-self:stretch}
+#menu #missions .mission.extra{grid-column:span 2;order:2}
+#menu #missions::after{content:'EXTRAS · DESAFÍOS';order:1;grid-column:1/-1;margin:4px 0 -3px;padding-top:9px;border-top:1px solid #ffffff1f;
+  color:#cfe0f2;font-size:10px;font-weight:950;letter-spacing:.15em;line-height:1.2}
+#menu #missions .mission.extra{min-height:clamp(64px,8vh,84px)}
+#menu #missions .mission.extra .mName{font-size:13px;line-height:1.05}
+#menu #missions .mission.extra .mMeta{font-size:8.5px;letter-spacing:.06em}
+@media(orientation:landscape) and (max-height:550px){
+  #menu #missions::after{margin:1px 0 -2px;padding-top:5px;font-size:8.5px}
+  #menu #missions .mission.extra .mName{font-size:11px}
+}
+
+/* 2 · Logo en dos renglones (título y cabecera del menú en retrato) */
+@media(orientation:portrait){
+  .tLogo{line-height:1.06}
+  #menu .menuBrand h1{line-height:1.08}
+}
+
+/* 3 · Barra JUGAR fija en teléfonos en retrato (en tabletas en retrato JUGAR ya cabe sin desplazar: se queda en su sitio) */
+@media(orientation:portrait) and (max-width:600px){
+  /* Sin «contain: layout» (V60.15): con él, .menuBody sería el bloque contenedor del botón fijo y no la pantalla. */
+  #menu .menuBody{contain:style}
+  #menu.menu{padding-bottom:calc(max(10px,env(safe-area-inset-bottom)) + 74px)}
+  #menu #start{position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));z-index:20;width:min(calc(100vw - 24px),520px);
+    margin:0 auto;min-height:54px;padding:10px;font-size:14px;box-shadow:0 -14px 26px 8px #070c17d6,0 3px 0 #0007}
+  #menu #missions .mission.extra .mName{font-size:11.5px}
+  #menu #missions .mission.extra .mMeta{display:none}
+  /* La entrada V60 de .menuBody anima transform con fill-mode both: mientras dura body.menuEnter (1,1 s), .menuBody es el
+     bloque contenedor de la barra fija y esta aparecía 60-70 px más abajo y luego brincaba. Aquí entra solo con opacidad. */
+  body.menuEnter #menu .menuBody{animation-name:v61Fade}
+}
+@keyframes v61Fade{from{opacity:0}to{opacity:1}}

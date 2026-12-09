@@ -1,0 +1,888 @@
+/* ¡Se me fue el camión! — MISIÓN ESPECIAL · PISTA DE CROSS (terracería, montañas de tierra y trucos).
+   Sofía lleva la moto azul de Doña Tóxica a las pistas de terracería a las afueras de Guadalajara:
+   montañas de tierra continuas para rampear, equilibrar la moto en el aire, hacer backflips, frontflips,
+   superman, sin manos, látigo y caballitos, encadenar combos y caer limpio hasta cruzar la meta.
+   Lógica pura y determinista (sin DOM): las pruebas de Node simulan física, rampas, trucos y victorias.
+
+   CONTROLES (mismo snapshot de entrada que el resto del juego)
+     right / left        en suelo: acelerar / frenar (y caballito) · en el aire: inclinar adelante (frontflip) / atrás (backflip)
+     jumpPressed         en suelo/rampa: impulso de salto (super salto en cresta) · en el aire alto: truco ESTRELLA
+     dashPressed         NITRO (sube la velocidad para volar montañas grandes y zanjas; se recarga con trucos)
+     kickPressed         en el aire: truco SUPERMAN
+     catsPressed         en el aire: truco SIN MANOS (con porra de Luna y Morita)
+     downPressed         en el aire: truco LÁTIGO (tailwhip) */
+(function (root) {
+  'use strict';
+  const NS = root.CAMION = root.CAMION || {};
+  const TAU = Math.PI * 2;
+
+  const TUNE = Object.freeze({
+    vMin: 0,
+    vCruise: 390,
+    vMax: 635,
+    vBoost: 880,
+    accel: 760,
+    brake: 680,
+    airDragX: 0.11,
+    groundDrag: 0.48,
+    gravity: 890,
+    slopeGravity: 260,
+    jumpVy: 345,
+    rampJumpBonus: 145,
+    launchBoost: 1.28,
+    coyote: 0.14,
+    jumpBuffer: 0.14,
+    airTorque: 23.0,
+    maxAngVel: 7.4,
+    flipRad: Math.PI * 1.70,
+    perfectRad: 0.56,
+    cleanRad: 1.05,
+    roughRad: 1.42,
+    nitroMax: 100,
+    boostCost: 30,
+    boostTime: 1.5,
+    trickMinH: 32,
+    wheelieMinV: 150,
+    crashRespawn: 1.1,
+    slowmo: 0.45
+  });
+
+  const TRICKS = Object.freeze({
+    superman: { id: 'superman', name: 'SUPERMAN', pts: 220, dur: 0.42 },
+    nohander: { id: 'nohander', name: 'SIN MANOS', pts: 250, dur: 0.42 },
+    whip:     { id: 'whip',     name: 'LÁTIGO',    pts: 280, dur: 0.40 },
+    star:     { id: 'star',     name: 'ESTRELLA',  pts: 240, dur: 0.40 }
+  });
+
+  const TRACKS = Object.freeze([
+    {
+      id: 'lomas',
+      title: 'LOMAS DE TERRACERÍA',
+      subtitle: 'Tarde dorada en las lomas · montañas suaves para rampear y aprender combos',
+      length: 7200,
+      sky: 'afternoon',
+      parScore: 4200,
+      parTime: 26,
+      features: [
+        { kind: 'mound', x: 760, w: 460, h: 95 },
+        { kind: 'ramp', x: 1480, w: 560, h: 155, peak: 0.56 },
+        { kind: 'tabletop', x: 2340, w: 720, h: 145, r1: 0.28, r2: 0.68 },
+        { kind: 'whoops', x: 3260, count: 4, step: 170, h: 46 },
+        { kind: 'mega', x: 4240, w: 860, h: 235, peak: 0.52 },
+        { kind: 'mound', x: 5280, w: 520, h: 135 },
+        { kind: 'ramp', x: 6020, w: 660, h: 195, peak: 0.55 }
+      ],
+      gaps: [
+        { x1: 4720, x2: 4920, depth: 220 }
+      ],
+      mud: [
+        { x1: 2040, x2: 2210 },
+        { x1: 5650, x2: 5830 }
+      ],
+      boostPads: [1220, 3980, 5860],
+      checkpoints: [2220, 4050, 5800]
+    },
+    {
+      id: 'canon',
+      title: 'CAÑÓN DE LOS SALTOS',
+      subtitle: 'Atardecer en el cañón · rampas dobles, zanjas profundas y grandes vuelos',
+      length: 8800,
+      sky: 'sunset',
+      parScore: 6200,
+      parTime: 32,
+      features: [
+        { kind: 'ramp', x: 740, w: 540, h: 165, peak: 0.58 },
+        { kind: 'mega', x: 1650, w: 820, h: 245, peak: 0.54 },
+        { kind: 'mound', x: 2820, w: 540, h: 145 },
+        { kind: 'tabletop', x: 3600, w: 780, h: 175, r1: 0.26, r2: 0.66 },
+        { kind: 'whoops', x: 4580, count: 5, step: 165, h: 52 },
+        { kind: 'mega', x: 5720, w: 920, h: 275, peak: 0.54 },
+        { kind: 'ramp', x: 6960, w: 640, h: 205, peak: 0.56 },
+        { kind: 'mega', x: 7800, w: 760, h: 230, peak: 0.52 }
+      ],
+      gaps: [
+        { x1: 2120, x2: 2370, depth: 250 },
+        { x1: 6240, x2: 6540, depth: 270 }
+      ],
+      mud: [
+        { x1: 1290, x2: 1470 },
+        { x1: 4380, x2: 4530 },
+        { x1: 7450, x2: 7620 }
+      ],
+      boostPads: [1480, 3360, 5500, 7600],
+      checkpoints: [2620, 5360, 7420]
+    },
+    {
+      id: 'freestyle',
+      title: 'VOLCÁN DEL FREESTYLE',
+      subtitle: 'Parque nocturno iluminado · montañas gigantes para dobles giros y récords',
+      length: 10200,
+      sky: 'twilight',
+      parScore: 8600,
+      parTime: 38,
+      features: [
+        { kind: 'mega', x: 820, w: 820, h: 250, peak: 0.54 },
+        { kind: 'tabletop', x: 2020, w: 760, h: 185, r1: 0.25, r2: 0.65 },
+        { kind: 'whoops', x: 2980, count: 5, step: 160, h: 54 },
+        { kind: 'mega', x: 4160, w: 940, h: 295, peak: 0.54 },
+        { kind: 'ramp', x: 5440, w: 660, h: 220, peak: 0.56 },
+        { kind: 'mega', x: 6460, w: 960, h: 305, peak: 0.53 },
+        { kind: 'tabletop', x: 7860, w: 760, h: 195, r1: 0.24, r2: 0.64 },
+        { kind: 'mega', x: 8960, w: 900, h: 275, peak: 0.52 }
+      ],
+      gaps: [
+        { x1: 1290, x2: 1550, depth: 260 },
+        { x1: 4690, x2: 5000, depth: 290 },
+        { x1: 7000, x2: 7340, depth: 300 }
+      ],
+      mud: [
+        { x1: 2770, x2: 2920 },
+        { x1: 5980, x2: 6150 },
+        { x1: 8620, x2: 8780 }
+      ],
+      boostPads: [600, 3920, 5240, 6220, 8780],
+      checkpoints: [1820, 3860, 6160, 8560]
+    }
+  ]);
+
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  function wrapAngle(a) {
+    a = ((a + Math.PI) % TAU + TAU) % TAU - Math.PI;
+    return a;
+  }
+  const smoothstep = (u) => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+
+  /** Contribucion de altura de una figura de terracería en x (y >= 0 hacia arriba). */
+  function featureHeight(f, x) {
+    if (f.kind === 'whoops') {
+      const total = f.count * f.step;
+      if (x < f.x || x > f.x + total) return 0;
+      const u = ((x - f.x) % f.step) / f.step;
+      return f.h * 0.5 * (1 - Math.cos(TAU * u));
+    }
+    const x0 = f.x - f.w * 0.5, x1 = f.x + f.w * 0.5;
+    if (x <= x0 || x >= x1) return 0;
+    const u = (x - x0) / f.w;
+    if (f.kind === 'mound') {
+      return f.h * 0.5 * (1 - Math.cos(TAU * u));
+    }
+    if (f.kind === 'tabletop') {
+      const r1 = f.r1 || 0.28, r2 = f.r2 || 0.68;
+      if (u < r1) return f.h * smoothstep(u / r1);
+      if (u <= r2) return f.h;
+      return f.h * smoothstep((1 - u) / (1 - r2));
+    }
+    // 'ramp' y 'mega': subida con buen labio de despegue y bajada más fluida para recibir el salto.
+    const pk = f.peak || 0.54;
+    if (u <= pk) {
+      const t = u / pk;
+      return f.h * (0.35 * smoothstep(t) + 0.65 * Math.pow(t, 1.45));
+    }
+    const d = (u - pk) / (1 - pk);
+    return f.h * Math.cos(d * Math.PI * 0.5) * (1 - 0.18 * d);
+  }
+
+  /** Construye el trazado jugable de una pista: muestreador de altura, cristales en arco sobre cada montaña, nitro y metas. */
+  function buildTrack(trackIndex) {
+    const idx = clamp(trackIndex | 0, 0, TRACKS.length - 1);
+    const spec = TRACKS[idx];
+    const gaps = (spec.gaps || []).map((g) => Object.assign({}, g));
+    const mud = (spec.mud || []).map((m) => Object.assign({}, m));
+    const boostPads = (spec.boostPads || []).slice();
+    const checkpoints = (spec.checkpoints || []).map((x, i) => ({ id: 'cp' + (i + 1), x, index: i + 1, done: false }));
+
+    function gapAt(x) {
+      for (const g of gaps) if (x >= g.x1 && x <= g.x2) return g;
+      return null;
+    }
+
+    function groundY(x) {
+      if (x < 0) return 0;
+      const g = gapAt(x);
+      if (g) {
+        const u = (x - g.x1) / Math.max(1, g.x2 - g.x1);
+        const edge = Math.min(u, 1 - u);
+        if (edge < 0.08) {
+          const t = edge / 0.08;
+          return -g.depth * smoothstep(t);
+        }
+        return -g.depth;
+      }
+      // Ondulación suave de terracería en todo el recorrido (se aplana en salida y meta).
+      const env = smoothstep(Math.min(x / 320, (spec.length - x) / 360));
+      let h = (14 + 12 * Math.sin(x * 0.0042) + 6 * Math.sin(x * 0.0115)) * env;
+      for (const f of spec.features) h += featureHeight(f, x);
+      return Math.max(0, h);
+    }
+
+    function slopeAt(x) {
+      if (gapAt(x)) return 0;
+      const dx = 4;
+      const y1 = groundY(x - dx), y2 = groundY(x + dx);
+      return (y2 - y1) / (2 * dx);
+    }
+
+    function slopeAngle(x) {
+      return -Math.atan(slopeAt(x));
+    }
+
+    // Pickups deterministas: arcos de cristales sobre montañas y zanjas, más latas de nitro antes de grandes saltos.
+    const pickups = [];
+    let pid = 0;
+    for (const f of spec.features) {
+      if (f.kind === 'whoops') {
+        for (let k = 0; k < f.count; k++) {
+          const gx = f.x + (k + 0.5) * f.step;
+          pickups.push({ id: ++pid, kind: 'gem', x: gx, y: groundY(gx) + 56, got: false });
+        }
+        continue;
+      }
+      const pkX = f.kind === 'tabletop' ? f.x : f.x + (f.peak ? (f.peak - 0.5) * f.w : 0);
+      const lift = f.kind === 'mega' ? 170 : f.kind === 'ramp' ? 135 : 95;
+      const span = f.kind === 'mega' ? 240 : 165;
+      for (let k = -2; k <= 2; k++) {
+        const gx = pkX + k * (span * 0.45) + (f.kind === 'ramp' || f.kind === 'mega' ? 75 : 0);
+        const arc = (1 - (k * k) / 6.5) * lift;
+        const base = Math.max(0, groundY(gx));
+        pickups.push({ id: ++pid, kind: 'gem', x: Math.round(gx), y: Math.round(base + 54 + arc), got: false });
+      }
+      if (f.kind === 'mega' || f.kind === 'ramp') {
+        const nx = Math.round(f.x - f.w * 0.44);
+        if (nx > 300 && !gapAt(nx)) pickups.push({ id: ++pid, kind: 'nitro', x: nx, y: Math.round(groundY(nx) + 46), got: false });
+      }
+    }
+    // Cristales flotantes sobre las zanjas (guían el arco ideal del vuelo).
+    for (const g of gaps) {
+      const mid = (g.x1 + g.x2) * 0.5, base = Math.max(groundY(g.x1 - 30), groundY(g.x2 + 30));
+      for (let k = -1; k <= 1; k++) {
+        const gx = mid + k * 70;
+        pickups.push({ id: ++pid, kind: 'gem', x: Math.round(gx), y: Math.round(base + 115 + (k === 0 ? 42 : 12)), got: false });
+      }
+    }
+    pickups.sort((a, b) => a.x - b.x);
+
+    return {
+      index: idx, id: spec.id, title: spec.title, subtitle: spec.subtitle,
+      length: spec.length, sky: spec.sky, parScore: spec.parScore, parTime: spec.parTime,
+      features: spec.features, gaps, mud, boostPads, checkpoints, pickups,
+      groundY, slopeAt, slopeAngle, gapAt
+    };
+  }
+
+  function createMotocross(opts = {}) {
+    const DIFF = {
+      facil:   { lives: 5, angleTol: 0.14, speedMul: 0.96, scoreMul: 0.85, nitroGain: 1.25 },
+      normal:  { lives: 4, angleTol: 0,    speedMul: 1.0,  scoreMul: 1.0,  nitroGain: 1.0 },
+      dificil: { lives: 3, angleTol: -0.08, speedMul: 1.06, scoreMul: 1.15, nitroGain: 0.9 }
+    };
+    const S = {
+      state: 'idle',
+      t: 0,
+      difficulty: DIFF[opts.difficulty] ? opts.difficulty : 'normal',
+      practice: !!opts.practice,
+      trackIndex: 0,
+      track: null,
+      P: null,
+      cam: { x: 0, y: 0 },
+      fx: [],
+      callouts: [],
+      events: [],
+      timeScale: 1,
+      slowT: 0,
+      shakeT: 0,
+      flashT: 0,
+      respawnX: 160,
+      stats: null,
+      TUNE,
+      TRACKS,
+      TRICKS
+    };
+    const D = () => DIFF[S.difficulty];
+    const upg = opts.upgrades || {};
+    const emit = (type, data) => { S.events.push(Object.assign({ type }, data || {})); };
+
+    function addFx(x, y, vx, vy, color, r, life, grav = 420) {
+      if (S.fx.length > 140) S.fx.shift();
+      S.fx.push({ x, y, vx, vy, color, r, life, maxLife: life, grav });
+    }
+    function dirtSpray(x, y, n, speed = 1) {
+      for (let i = 0; i < n; i++) {
+        const s = ((i * 73 + Math.round(S.t * 100)) % 100) / 100;
+        addFx(x - 18 + (s - 0.5) * 18, y + 4, -(70 + s * 190) * speed, (60 + ((i * 41) % 100) * 1.9) * speed,
+          i % 3 === 0 ? '#d89b5c' : i % 3 === 1 ? '#9d5b2d' : '#c97e42', 3 + (i % 4) * 1.4, 0.35 + s * 0.3, 520);
+      }
+    }
+    function sparkBurst(x, y, n, color) {
+      for (let i = 0; i < n; i++) {
+        const a = (i / Math.max(1, n)) * TAU;
+        const sp = 90 + (i % 3) * 65;
+        addFx(x, y, Math.cos(a) * sp, Math.sin(a) * sp + 40, color || '#ffe066', 2.6 + (i % 2), 0.32 + (i % 3) * 0.1, 240);
+      }
+    }
+    function pushCallout(text, color = '#ffe588', big = false) {
+      S.callouts.push({ text, color, big, t: 0, dur: big ? 1.55 : 1.1 });
+      if (S.callouts.length > 5) S.callouts.shift();
+    }
+
+    function makePlayer(x) {
+      const gy = S.track.groundY(x);
+      return {
+        x, y: gy, vx: 120, vy: 0,
+        angle: S.track.slopeAngle(x), angVel: 0,
+        grounded: true,
+        coyoteT: 0, jumpBufT: 0,
+        nitro: 55, boostT: 0, boostPadCD: 0,
+        wheelSpin: 0, susp: 0,
+        wheelieT: 0, wheelieTick: 0,
+        airT: 0, maxAirH: 0, flipAcc: 0, airBackflips: 0, airFrontflips: 0,
+        airTricks: [], airPts: 0, airMult: 1,
+        trick: null, trickT: 0, trickDur: 0,
+        crashT: 0, invT: 0, mudSlow: false,
+        lives: D().lives + (upg.extraLives || 0),
+        maxLives: D().lives + (upg.extraLives || 0),
+        lastLand: null, lastLandT: 0
+      };
+    }
+
+    function newRun(runOpts = {}) {
+      S.trackIndex = clamp(runOpts.track | 0, 0, TRACKS.length - 1);
+      S.track = buildTrack(S.trackIndex);
+      S.state = 'playing';
+      S.t = 0; S.timeScale = 1; S.slowT = 0; S.shakeT = 0; S.flashT = 0;
+      S.events.length = 0; S.fx.length = 0; S.callouts.length = 0;
+      S.respawnX = 160;
+      S.P = makePlayer(160);
+      S.cam.x = 0; S.cam.y = S.P.y;
+      S.stats = {
+        track: S.trackIndex, trackId: S.track.id, score: 0, gems: 0,
+        tricks: 0, flips: 0, perfects: 0, bestCombo: 0, crashes: 0,
+        wheelieTime: 0, airTime: 0, maxHeight: 0, t: 0,
+        difficulty: S.difficulty, practice: S.practice
+      };
+      emit('chapter', { index: S.trackIndex, total: TRACKS.length, track: S.track });
+      emit('message', { text: '¡A RAMPEAR! ⚡ ACELERA · ↶ ATRÁS / ↷ ADELANTE PARA MANIOBRAR', priority: 2 });
+    }
+
+    function retry() {
+      if (!S.track) { newRun({ track: S.trackIndex }); return; }
+      const cp = S.respawnX || 160;
+      S.state = 'playing';
+      S.slowT = 0; S.timeScale = 1; S.shakeT = 0; S.flashT = 0;
+      S.fx.length = 0; S.callouts.length = 0;
+      S.P = makePlayer(cp);
+      S.cam.x = Math.max(0, cp - 240);
+      S.cam.y = S.P.y;
+      emit('message', { text: 'DE VUELTA A LA TERRACERÍA · ¡A FONDO!', priority: 2 });
+    }
+
+    function addAirTrick(id, label, pts, isFlip) {
+      const P = S.P;
+      const already = P.airTricks.includes(id);
+      const val = already ? Math.round(pts * 0.65) : pts;
+      P.airTricks.push(id);
+      P.airPts += val;
+      const uniqueCount = new Set(P.airTricks).size;
+      P.airMult = Math.min(5, 1 + Math.max(0, uniqueCount - 1) + Math.floor((P.airBackflips + P.airFrontflips) / 2));
+      pushCallout((isFlip ? '★ ' : '✦ ') + label + ' +' + val, isFlip ? '#ffd84d' : '#8ef7ff', isFlip);
+      emit('sfx', { name: isFlip ? 'flip' : 'trick' });
+      emit('trick', { id, label, pts: val, isFlip, mult: P.airMult });
+    }
+
+    function triggerCrash(reason) {
+      const P = S.P;
+      if (P.crashT > 0 || S.state !== 'playing') return;
+      P.crashT = TUNE.crashRespawn;
+      P.vx *= 0.25; P.vy = 0; P.angVel = 0;
+      P.airPts = 0; P.airTricks.length = 0; P.airMult = 1;
+      P.airBackflips = 0; P.airFrontflips = 0; P.flipAcc = 0;
+      P.trick = null; P.trickT = 0;
+      P.lives = Math.max(0, P.lives - 1);
+      S.stats.crashes++;
+      S.shakeT = Math.max(S.shakeT, 0.35);
+      S.flashT = 0.22;
+      S.slowT = 0.28;
+      dirtSpray(P.x, Math.max(0, P.y), 18, 1.35);
+      pushCallout(reason === 'gap' ? '¡CAÍSTE A LA ZANJA!' : '¡CAÍDA EN TIERRA!', '#ff7d6b', true);
+      emit('crash', { reason, lives: P.lives });
+      emit('sfx', { name: 'crashDirt' });
+    }
+
+    function recoverFromCrash() {
+      const P = S.P;
+      if (P.lives <= 0) {
+        S.state = 'gameover';
+        emit('gameover', { stats: summary(), track: S.trackIndex, reason: 'crash' });
+        return;
+      }
+      // Reaparece antes del salto si no pasó por el checkpoint, o en el checkpoint más cercano hacia atrás.
+      let rx = Math.max(S.respawnX, P.x - 320);
+      if (S.track.gapAt(rx) || S.track.gapAt(rx + 90) || S.track.gapAt(rx - 90)) rx = S.respawnX;
+      P.x = rx;
+      P.y = S.track.groundY(rx);
+      P.vx = 180; P.vy = 0;
+      P.angle = S.track.slopeAngle(rx); P.angVel = 0;
+      P.grounded = true; P.crashT = 0; P.invT = 1.1;
+      P.airT = 0; P.flipAcc = 0; P.trick = null; P.trickT = 0;
+      P.nitro = Math.max(P.nitro, 35);
+      emit('message', { text: '¡ARRIBA! CASCO ' + P.lives + '/' + P.maxLives + ' · EQUILIBRA AL ATERRIZAR', priority: 2 });
+    }
+
+    function calcRank(st) {
+      const par = S.track.parScore * D().scoreMul;
+      if (st.score >= par * 1.15 && st.crashes === 0) return 'S';
+      if (st.score >= par * 0.85 && st.crashes <= 1) return 'A';
+      if (st.score >= par * 0.5) return 'B';
+      return 'C';
+    }
+
+    function calcStars(st) {
+      const par = S.track.parScore * D().scoreMul;
+      let stars = 1;
+      if (st.score >= par * 0.72 || st.tricks >= 5) stars = 2;
+      if (st.score >= par && st.crashes <= 1) stars = 3;
+      return stars;
+    }
+
+    function summary() {
+      const st = Object.assign({}, S.stats);
+      st.rank = calcRank(st);
+      st.stars = calcStars(st);
+      st.trackTitle = S.track ? S.track.title : '';
+      return st;
+    }
+
+    function finishTrack() {
+      if (S.state !== 'playing') return;
+      S.state = 'won';
+      S.slowT = 0.7;
+      const P = S.P;
+      // Si cruzó la meta volando con trucos, ¡también se acreditan!
+      if (!P.grounded && P.airPts > 0) {
+        const gain = Math.round(P.airPts * P.airMult * 1.25);
+        S.stats.score += gain;
+        S.stats.tricks += P.airTricks.length;
+        S.stats.flips += P.airBackflips + P.airFrontflips;
+        S.stats.bestCombo = Math.max(S.stats.bestCombo, gain);
+      }
+      // Bono por cascos intactos y velocidad.
+      const timeBonus = Math.max(0, Math.round((S.track.parTime + 18 - S.stats.t) * 28));
+      const cleanBonus = S.stats.crashes === 0 ? 500 : 0;
+      S.stats.score += timeBonus + cleanBonus;
+      sparkBurst(P.x, P.y + 40, 26, '#ffe066');
+      const sum = summary();
+      emit('victory', { stats: sum, stars: sum.stars, rank: sum.rank, track: S.trackIndex, nextTrack: S.trackIndex + 1 < TRACKS.length ? S.trackIndex + 1 : null });
+    }
+
+    function step(dtReal, inp) {
+      if (S.state !== 'playing') return;
+      inp = inp || {};
+      if (S.slowT > 0) { S.slowT -= dtReal; S.timeScale += (TUNE.slowmo - S.timeScale) * Math.min(1, dtReal * 10); }
+      else S.timeScale += (1 - S.timeScale) * Math.min(1, dtReal * 6);
+      const dt = dtReal * S.timeScale;
+      S.t += dt; S.stats.t += dtReal;
+      if (S.shakeT > 0) S.shakeT = Math.max(0, S.shakeT - dtReal);
+      if (S.flashT > 0) S.flashT = Math.max(0, S.flashT - dtReal);
+
+      // Actualiza partículas y carteles flotantes.
+      for (let i = S.fx.length - 1; i >= 0; i--) {
+        const f = S.fx[i];
+        f.life -= dt;
+        if (f.life <= 0) { S.fx.splice(i, 1); continue; }
+        f.vy -= f.grav * dt;
+        f.x += f.vx * dt; f.y += f.vy * dt;
+      }
+      for (let i = S.callouts.length - 1; i >= 0; i--) {
+        S.callouts[i].t += dtReal;
+        if (S.callouts[i].t >= S.callouts[i].dur) S.callouts.splice(i, 1);
+      }
+
+      const P = S.P, TR = S.track, d = D();
+      if (P.invT > 0) P.invT = Math.max(0, P.invT - dt);
+      if (P.lastLandT > 0) P.lastLandT = Math.max(0, P.lastLandT - dtReal);
+      if (P.boostPadCD > 0) P.boostPadCD = Math.max(0, P.boostPadCD - dt);
+      P.susp = Math.max(0, P.susp - dt * 4.5);
+
+      if (P.crashT > 0) {
+        P.crashT -= dtReal;
+        if (P.crashT <= 0) recoverFromCrash();
+        return;
+      }
+
+      // Nitro activado por el jugador.
+      if (inp.dashPressed && P.nitro >= TUNE.boostCost && P.boostT <= 0) {
+        P.nitro = Math.max(0, P.nitro - TUNE.boostCost);
+        P.boostT = TUNE.boostTime + (upg.dashBonus || 0) * 0.25;
+        P.vx = Math.max(P.vx + 130, TUNE.vCruise + 180);
+        S.shakeT = Math.max(S.shakeT, 0.14);
+        emit('sfx', { name: 'nitro' });
+        emit('boost', {});
+      }
+      if (P.boostT > 0) {
+        P.boostT = Math.max(0, P.boostT - dt);
+        addFx(P.x - 36, P.y + 18, -P.vx * 0.35 - 90, 20, '#ff8e3c', 5.5, 0.22, -40);
+      }
+
+      if (inp.jumpPressed) P.jumpBufT = TUNE.jumpBuffer;
+      else P.jumpBufT = Math.max(0, P.jumpBufT - dt);
+
+      const maxV = (P.boostT > 0 ? TUNE.vBoost : TUNE.vMax) * d.speedMul;
+      const inMud = P.grounded && TR.mud.some((m) => P.x >= m.x1 && P.x <= m.x2);
+      P.mudSlow = inMud;
+
+      if (P.grounded) {
+        P.coyoteT = TUNE.coyote;
+        const slopeNow = TR.slopeAt(P.x);
+        const gAngle = TR.slopeAngle(P.x);
+        // Manejo simplificado: ACELERAR (gasHeld o → en suelo) + ATRÁS (←) + ADELANTE (→).
+        const gas = !!(inp.gasHeld || inp.right || P.boostT > 0);
+        const leanBack = !!inp.left;
+        const leanFwd = !!(inp.right && inp.gasHeld);
+
+        // Aceleración / freno en terracería.
+        const effMax = inMud ? maxV * 0.72 : maxV;
+        if (gas) {
+          const thrust = (P.boostT > 0 ? TUNE.accel * 1.65 : TUNE.accel) * (inMud ? 0.65 : 1) * (leanFwd ? 1.08 : 1);
+          P.vx += thrust * dt;
+          // En rampas grandes, si traes nitro lleno y aceleras, se activa solo para volar sin botones extra.
+          if (slopeNow > 0.24 && P.vx > 340 && P.nitro >= 60 && P.boostT <= 0) {
+            P.nitro = Math.max(0, P.nitro - TUNE.boostCost);
+            P.boostT = TUNE.boostTime * 0.85;
+            emit('sfx', { name: 'nitro' });
+            emit('boost', {});
+          }
+        } else if (leanBack) {
+          // Sin acelerar, ATRÁS frena suavemente para acomodarse antes de una loma.
+          P.vx = Math.max(0, P.vx - TUNE.brake * 0.65 * dt);
+        } else {
+          P.vx *= Math.pow(TUNE.groundDrag, dt);
+        }
+        // Gravedad de pendiente (subir frena poco para nunca atorarse en lomas, bajar embala la moto).
+        P.vx -= clamp(slopeNow, -0.85, 0.85) * TUNE.slopeGravity * dt;
+        P.vx = clamp(P.vx, 0, effMax);
+
+        // Caballito (wheelie) al inclinar ATRÁS con velocidad (y sin perder empuje si también aceleras).
+        const wantWheelie = leanBack && P.vx >= TUNE.wheelieMinV && !inMud;
+        if (wantWheelie) {
+          const target = gAngle - 0.48;
+          P.angle += (target - P.angle) * Math.min(1, dt * 10);
+          P.wheelieT += dt;
+          P.wheelieTick += dt;
+          S.stats.wheelieTime += dt;
+          if (P.wheelieTick >= 0.45) {
+            P.wheelieTick = 0;
+            S.stats.score += 45;
+            P.nitro = Math.min(TUNE.nitroMax, P.nitro + 5 * d.nitroGain);
+            pushCallout('CABALLITO +45', '#a9ff8e', false);
+            emit('sfx', { name: 'wheelie' });
+          }
+        } else if (leanFwd) {
+          const target = gAngle + 0.14;
+          P.angle += wrapAngle(target - P.angle) * Math.min(1, dt * 12);
+          P.wheelieT = 0; P.wheelieTick = 0;
+        } else {
+          P.angle += wrapAngle(gAngle - P.angle) * Math.min(1, dt * 15);
+          P.wheelieT = 0; P.wheelieTick = 0;
+        }
+        P.angVel = 0;
+
+        // Polvo de terracería en la llanta trasera.
+        if (P.vx > 130 && Math.floor(S.t * 30) % 2 === 0) {
+          addFx(P.x - 24, P.y + 4, -P.vx * 0.25 - 40, 45 + (P.vx / maxV) * 65,
+            inMud ? '#5c3c24' : '#c68952', inMud ? 4.5 : 3.5, 0.34, 240);
+        }
+
+        // Bandas de impulso (boost pads) antes de montañas grandes.
+        if (P.boostPadCD <= 0) {
+          for (const bx of TR.boostPads) {
+            if (Math.abs(P.x - bx) < 42) {
+              P.boostPadCD = 0.7;
+              P.vx = Math.max(P.vx + 190, TUNE.vMax * 1.12);
+              P.boostT = Math.max(P.boostT, 0.65);
+              P.nitro = Math.min(TUNE.nitroMax, P.nitro + 14);
+              pushCallout('¡IMPULSO TURBO!', '#ffba52', false);
+              emit('sfx', { name: 'nitro' });
+              sparkBurst(P.x, P.y + 12, 10, '#ffcb57');
+              break;
+            }
+          }
+        }
+
+        // Avance horizontal y despegue automático en crestas o por salto activo.
+        const prevX = P.x;
+        P.x += P.vx * dt;
+        const nextGap = TR.gapAt(P.x);
+        const nextGY = TR.groundY(P.x);
+        const slopeNext = TR.slopeAt(P.x);
+        const vyAlong = P.vx * slopeNow;
+
+        // ¿Salto activo del jugador (teclado/pruebas) o despegue natural por rampa/cresta/zanja?
+        const crestDrop = !nextGap && P.vx > 215 && (P.y + vyAlong * dt - 0.5 * TUNE.gravity * dt * dt > nextGY + 1.5);
+        const rampLip = !nextGap && P.vx > 225 && slopeNow > 0.14 && slopeNext < slopeNow - 0.07;
+        const enteredGap = !!nextGap;
+
+        if (P.jumpBufT > 0 && (!inp.gasHeld || slopeNow > 0.12)) {
+          P.jumpBufT = 0; P.coyoteT = 0; P.grounded = false;
+          const onRamp = slopeNow > 0.1;
+          P.vy = Math.max(vyAlong * TUNE.launchBoost, 0) + TUNE.jumpVy + (onRamp ? TUNE.rampJumpBonus : 0);
+          P.y = Math.max(P.y, TR.groundY(prevX)) + 4;
+          P.airT = 0; P.maxAirH = 0; P.flipAcc = 0; P.airBackflips = 0; P.airFrontflips = 0;
+          P.airTricks.length = 0; P.airPts = 0; P.airMult = 1; P.trick = null; P.trickT = 0;
+          dirtSpray(P.x, P.y, 10, 1);
+          if (onRamp) pushCallout('¡SUPER RAMPA!', '#ffe066', false);
+          emit('launch', { x: P.x, y: P.y, vy: P.vy, boost: onRamp });
+          emit('sfx', { name: 'ramp' });
+        } else if (enteredGap || crestDrop || rampLip) {
+          P.jumpBufT = 0;
+          P.grounded = false;
+          const mult = slopeNow > 0.14 ? TUNE.launchBoost : 1.08;
+          const extra = gas && slopeNow > 0.14 ? 95 : (slopeNow > 0.16 ? 70 : 0);
+          P.vy = Math.max(vyAlong * mult + extra, enteredGap ? Math.max(vyAlong, 110) : vyAlong);
+          P.y = Math.max(P.y, TR.groundY(prevX)) + 2;
+          P.airT = 0; P.maxAirH = 0; P.flipAcc = 0; P.airBackflips = 0; P.airFrontflips = 0;
+          P.airTricks.length = 0; P.airPts = 0; P.airMult = 1; P.trick = null; P.trickT = 0;
+          if (P.vy > 175) {
+            dirtSpray(P.x, P.y, 9, 0.95);
+            emit('launch', { x: P.x, y: P.y, vy: P.vy, boost: extra > 0 });
+            emit('sfx', { name: 'ramp' });
+          }
+        } else {
+          P.y = nextGY;
+          P.vy = vyAlong;
+        }
+      } else {
+        // ---------- EN EL AIRE: inclinación ATRÁS / ADELANTE, flips y nivelado suave ----------
+        P.coyoteT = Math.max(0, P.coyoteT - dt);
+        if (P.jumpBufT > 0 && P.coyoteT > 0 && !inp.gasHeld) {
+          // Salto de cortesía justo al salir de la cresta de la montaña.
+          P.jumpBufT = 0; P.coyoteT = 0;
+          P.vy = Math.max(P.vy + 190, TUNE.jumpVy + 90);
+          pushCallout('¡SUPER RAMPA!', '#ffe066', false);
+          emit('sfx', { name: 'ramp' });
+        }
+
+        P.airT += dt;
+        S.stats.airTime += dt;
+        const clearance = P.y - Math.max(0, TR.groundY(P.x));
+        if (clearance > P.maxAirH) P.maxAirH = clearance;
+        if (clearance > S.stats.maxHeight) S.stats.maxHeight = Math.round(clearance);
+
+        // Física de vuelo (mantener ACELERAR en el aire conserva mejor el impulso horizontal).
+        P.vx *= Math.pow(1 - (inp.gasHeld ? TUNE.airDragX * 0.45 : TUNE.airDragX), dt);
+        if (P.boostT > 0) P.vx = Math.min(maxV, P.vx + 220 * dt);
+        P.vy -= TUNE.gravity * dt;
+        P.x += P.vx * dt;
+        P.y += P.vy * dt;
+
+        // Control de inclinación en el aire (↶ ATRÁS = backflip, ↷ ADELANTE = frontflip).
+        if (inp.left) P.angVel -= TUNE.airTorque * dt;
+        else if (inp.right) P.angVel += TUNE.airTorque * dt;
+        else {
+          P.angVel *= Math.pow(0.025, dt);
+          // Auto-nivelado suave hacia la pendiente del terreno cuando sueltas ATRÁS/ADELANTE estando casi derecha.
+          const gAng = TR.gapAt(P.x) ? 0 : TR.slopeAngle(P.x);
+          const diff = wrapAngle(gAng - P.angle);
+          if (Math.abs(diff) < 1.15 && Math.abs(P.angVel) < 2.2) {
+            P.angle = wrapAngle(P.angle + diff * Math.min(1, dt * 3.2));
+          }
+        }
+        P.angVel = clamp(P.angVel, -TUNE.maxAngVel, TUNE.maxAngVel);
+        const dAng = P.angVel * dt;
+        P.angle = wrapAngle(P.angle + dAng);
+        P.flipAcc += dAng;
+
+        // Detección de backflip / frontflip completos.
+        if (P.flipAcc <= -TUNE.flipRad) {
+          P.flipAcc += TAU;
+          P.airBackflips++;
+          const n = P.airBackflips;
+          addAirTrick('backflip', n >= 2 ? 'DOBLE BACKFLIP' : 'BACKFLIP', n >= 2 ? 550 : 350, true);
+          sparkBurst(P.x, P.y + 20, 12, '#ffd84d');
+        } else if (P.flipAcc >= TUNE.flipRad) {
+          P.flipAcc -= TAU;
+          P.airFrontflips++;
+          const n = P.airFrontflips;
+          addAirTrick('frontflip', n >= 2 ? 'DOBLE FRONTFLIP' : 'FRONTFLIP', n >= 2 ? 600 : 400, true);
+          sparkBurst(P.x, P.y + 20, 12, '#8ef7ff');
+        }
+
+        // Trucos con botones en el aire.
+        if (P.trickT > 0) {
+          P.trickT = Math.max(0, P.trickT - dt);
+          if (P.trickT <= 0) P.trick = null;
+        }
+        if (P.trickT <= 0 && clearance >= TUNE.trickMinH) {
+          let chosen = null;
+          if (inp.kickPressed) chosen = TRICKS.superman;
+          else if (inp.catsPressed) chosen = TRICKS.nohander;
+          else if (inp.downPressed) chosen = TRICKS.whip;
+          else if (inp.jumpPressed && P.airT > 0.18 && clearance >= 55) chosen = TRICKS.star;
+          if (chosen) {
+            P.trick = chosen.id; P.trickT = chosen.dur; P.trickDur = chosen.dur;
+            addAirTrick(chosen.id, chosen.name, chosen.pts, false);
+            sparkBurst(P.x, P.y + 24, 9, chosen.id === 'nohander' ? '#ffd97d' : '#96f2ff');
+          }
+        }
+
+        // Comprobación de caída a una zanja o aterrizaje en la tierra.
+        const g = TR.gapAt(P.x);
+        if (g && P.y < -45) {
+          triggerCrash('gap');
+        } else if (!g) {
+          const gy = TR.groundY(P.x);
+          if (P.y <= gy) {
+            P.y = gy;
+            P.grounded = true;
+            const gAngle = TR.slopeAngle(P.x);
+            const diff = Math.abs(wrapAngle(P.angle - gAngle));
+            const tol = d.angleTol;
+
+            if (P.airT >= 0.34) {
+              if (diff <= TUNE.perfectRad + tol) {
+                const base = P.airPts > 0 ? Math.round(P.airPts * P.airMult * 1.5) : 90;
+                S.stats.score += base;
+                S.stats.perfects++;
+                S.stats.tricks += P.airTricks.length;
+                S.stats.flips += P.airBackflips + P.airFrontflips;
+                S.stats.bestCombo = Math.max(S.stats.bestCombo, base);
+                P.nitro = Math.min(TUNE.nitroMax, P.nitro + (18 + P.airTricks.length * 6) * d.nitroGain);
+                P.vx = Math.min(maxV, P.vx + 70);
+                P.susp = 1; P.lastLand = 'perfect'; P.lastLandT = 1.25;
+                dirtSpray(P.x, P.y, 14, 1.1);
+                sparkBurst(P.x, P.y + 12, 14, '#ffe66d');
+                pushCallout(P.airPts > 0 ? '¡ATERRIZAJE PERFECTO! +' + base : '¡SALTO PERFECTO! +' + base, '#a9ff8e', true);
+                emit('land', { quality: 'perfect', gain: base, tricks: P.airTricks.length });
+                emit('sfx', { name: 'perfectLand' });
+              } else if (diff <= TUNE.cleanRad + tol) {
+                const base = P.airPts > 0 ? Math.round(P.airPts * P.airMult) : 45;
+                S.stats.score += base;
+                S.stats.tricks += P.airTricks.length;
+                S.stats.flips += P.airBackflips + P.airFrontflips;
+                S.stats.bestCombo = Math.max(S.stats.bestCombo, base);
+                P.nitro = Math.min(TUNE.nitroMax, P.nitro + (10 + P.airTricks.length * 4) * d.nitroGain);
+                P.susp = 0.85; P.lastLand = 'clean'; P.lastLandT = 1.0;
+                dirtSpray(P.x, P.y, 10, 0.9);
+                if (P.airPts > 0) pushCallout('¡LIMPIO! +' + base, '#9ef5ff', false);
+                emit('land', { quality: 'clean', gain: base, tricks: P.airTricks.length });
+                emit('sfx', { name: 'landing' });
+              } else if (diff <= TUNE.roughRad + tol) {
+                const base = Math.round(P.airPts * 0.5);
+                S.stats.score += base;
+                S.stats.tricks += P.airTricks.length;
+                S.stats.flips += P.airBackflips + P.airFrontflips;
+                P.vx *= 0.78;
+                P.susp = 1; P.lastLand = 'rough'; P.lastLandT = 1.0;
+                S.shakeT = Math.max(S.shakeT, 0.16);
+                dirtSpray(P.x, P.y, 12, 1.0);
+                pushCallout(base > 0 ? 'ATERRIZAJE TORPE +' + base : '¡CASI TE CAES!', '#ffb86b', false);
+                emit('land', { quality: 'rough', gain: base, tricks: P.airTricks.length });
+                emit('sfx', { name: 'hard' });
+              } else {
+                triggerCrash('flip');
+              }
+            }
+            if (P.crashT <= 0) {
+              P.angle = gAngle; P.angVel = 0; P.vy = P.vx * TR.slopeAt(P.x);
+              P.airT = 0; P.flipAcc = 0; P.airPts = 0; P.airTricks.length = 0; P.airMult = 1;
+              P.airBackflips = 0; P.airFrontflips = 0; P.trick = null; P.trickT = 0;
+            }
+          }
+        }
+      }
+
+      // Giro visual de llantas.
+      P.wheelSpin += (P.vx / 26) * dt;
+
+      // Recogida de cristales y latas de nitro.
+      const grabR = 54 + (upg.magnetBonus || 0) * 18;
+      for (const pk of TR.pickups) {
+        if (pk.got) continue;
+        if (pk.x < P.x - 140) continue;
+        if (pk.x > P.x + 140) break;
+        if (Math.hypot(pk.x - P.x, pk.y - (P.y + 32)) <= grabR) {
+          pk.got = true;
+          if (pk.kind === 'gem') {
+            S.stats.gems++; S.stats.score += 50;
+            sparkBurst(pk.x, pk.y, 6, '#84f6ff');
+            emit('sfx', { name: 'gem' });
+          } else if (pk.kind === 'nitro') {
+            P.nitro = Math.min(TUNE.nitroMax, P.nitro + 36);
+            pushCallout('+NITRO', '#ffba52', false);
+            sparkBurst(pk.x, pk.y, 8, '#ffba52');
+            emit('sfx', { name: 'power' });
+          }
+        }
+      }
+
+      // Puntos de control (checkpoints).
+      for (const cp of TR.checkpoints) {
+        if (!cp.done && P.x >= cp.x) {
+          cp.done = true;
+          S.respawnX = cp.x;
+          if (P.lives < P.maxLives) P.lives++;
+          pushCallout('CHECKPOINT ' + cp.index, '#98ffb0', false);
+          emit('checkpoint', { index: cp.index, x: cp.x });
+          emit('sfx', { name: 'checkpoint' });
+        }
+      }
+
+      // Meta final.
+      if (P.x >= TR.length) finishTrack();
+
+      // Cámara suave que se adelanta a la moto y mantiene visibles las montañas de aterrizaje en vuelos altos.
+      const lookX = P.x - 240 + clamp(P.vx * 0.22, 0, 140);
+      S.cam.x += (Math.max(0, lookX) - S.cam.x) * Math.min(1, dt * 8);
+      const gyCam = TR.gapAt(P.x) ? 0 : TR.groundY(P.x);
+      const targetCamY = P.grounded ? (P.y + 10) : (gyCam + Math.min(175, Math.max(0, P.y - gyCam) * 0.42) + 8);
+      S.cam.y += (targetCamY - S.cam.y) * Math.min(1, dt * 5.5);
+    }
+
+    function drainEvents() { const out = S.events.slice(); S.events.length = 0; return out; }
+
+    Object.assign(S, { newRun, retry, step, drainEvents, summary, triggerCrash });
+    return S;
+  }
+
+  /** Guarda avance al llegar a una pista. */
+  function applyCheckpoint(save, trackIndex) {
+    if (!save || typeof save !== 'object') return;
+    if (!save.missions) save.missions = {};
+    save.missions.motocross = Math.max(save.missions.motocross | 0, Math.min(TRACKS.length, (trackIndex | 0) + 1));
+  }
+
+  /** Guarda victoria de una pista de cross: récords, mejor rango, banco de cristales y progreso. */
+  function applyVictory(save, stats) {
+    if (!save || typeof save !== 'object' || !stats) return;
+    if (!save.missions) save.missions = {};
+    if (!save.cleared) save.cleared = {};
+    if (!save.ranks) save.ranks = {};
+    if (!save.motocross || typeof save.motocross !== 'object') {
+      save.motocross = { wins: 0, bestScore: 0, bestCombo: 0, bestTricks: 0, trackScores: {}, trackRanks: {} };
+    }
+    const m = save.motocross;
+    if (!m.trackScores) m.trackScores = {};
+    if (!m.trackRanks) m.trackRanks = {};
+    const tid = stats.trackId || (TRACKS[stats.track | 0] && TRACKS[stats.track | 0].id) || 'lomas';
+    const order = { C: 1, B: 2, A: 3, S: 4 };
+    m.wins = (m.wins | 0) + 1;
+    m.bestScore = Math.max(m.bestScore | 0, stats.score | 0);
+    m.bestCombo = Math.max(m.bestCombo | 0, stats.bestCombo | 0);
+    m.bestTricks = Math.max(m.bestTricks | 0, stats.tricks | 0);
+    m.trackScores[tid] = Math.max(m.trackScores[tid] | 0, stats.score | 0);
+    const rank = stats.rank || 'B';
+    if ((order[rank] || 0) > (order[m.trackRanks[tid]] || 0)) m.trackRanks[tid] = rank;
+    if ((order[rank] || 0) > (order[save.ranks.motocross] || 0)) save.ranks.motocross = rank;
+    m.lastRank = rank;
+    save.missions.motocross = Math.max(save.missions.motocross | 0, Math.min(TRACKS.length, (stats.track | 0) + 2));
+    if (TRACKS.every((t) => (m.trackScores[t.id] | 0) > 0) || (stats.track | 0) >= TRACKS.length - 1) {
+      save.cleared.motocross = (save.cleared.motocross | 0) + 1;
+      // La última pista abre el nivel narrativo que continúa a la carrera.
+      save.missions.puente_grande = Math.max(save.missions.puente_grande | 0, 1);
+    }
+    const banked = (stats.gems | 0) + Math.floor((stats.score | 0) / 350);
+    save.bank = (save.bank | 0) + banked;
+    if (NS.Progress) NS.Progress.add(save, 'gems', banked);
+    return banked;
+  }
+
+  NS.Motocross = { createMotocross, buildTrack, applyCheckpoint, applyVictory, wrapAngle, TUNE, TRACKS, TRICKS };
+})(typeof globalThis !== 'undefined' ? globalThis : window);

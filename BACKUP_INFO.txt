@@ -1,0 +1,9 @@
+Respaldo fuente del proyecto ¡Se me fue el camión!
+Release: V60.6.2 · Parafalls
+Fecha: 2026-12-07
+Rama de origen: feature/v59-3-0-juego-completo
+
+Incluye la carpeta de trabajo del repositorio y sus modificaciones locales existentes.
+Pruebas reportadas: 243/243.
+
+Exclusiones: historial .git, APKs compilados anteriores, android/app/build, cachés .gradle/node_modules/.cache/coverage, android/keystore.properties (datos de firma) y android/local.properties (ruta local de SDK).

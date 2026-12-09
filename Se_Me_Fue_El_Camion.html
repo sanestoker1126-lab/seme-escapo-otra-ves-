@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101725">
+<title>¡Se me fue el camión! | Plataformas 2.5D</title>
+<link rel="stylesheet" href="css/game.css?v=58.8.1">
+<link rel="stylesheet" href="css/toxifamilia_style.css?v=58.8.17">
+<link rel="stylesheet" href="css/toxifamilia.css?v=61.0.0">
+<link rel="stylesheet" href="css/release_visual.css?v=60.7.0">
+<link rel="stylesheet" href="css/v60_pro.css?v=60.16.0">
+<link rel="stylesheet" href="css/v60_2_cine.css?v=60.3.0">
+<link rel="stylesheet" href="css/v61_inicio.css?v=61.0.0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<div id="wrap"><canvas id="game" aria-label="Juego de plataformas: Sofía baja por la ciudad con Luna y Morita para alcanzar el camión"></canvas></div>
+
+<section id="survivePanel" class="survivePanel" hidden aria-label="Puente Grande: Sobrevive">
+ <button id="surviveBack" class="surviveBack" type="button">← VOLVER A MISIONES</button>
+ <iframe id="surviveFrame" title="Puente Grande: Sobrevive" src="about:blank" allow="autoplay"></iframe>
+</section>
+
+<div id="hud">
+ <div class="pill hudRoute"><span id="hudWorld" class="hudWorld">LA ESCUELA</span><b id="hudTramo">TRAMO 1/17</b> <span class="sub">· <span id="hudTime">0:00</span></span><br><span id="objective" class="sub objective">OBJETIVO: SIGUE BAJANDO</span><br><span class="sub">PTS <b id="score">0</b><b id="combo" style="color:#d9ff65"></b></span><div class="routeTrack" aria-hidden="true"><i id="routeFill"></i></div></div>
+ <div id="rightHud">
+ <div class="pill hudVitals"><span class="hudGem">◆ <b id="gems">0</b> <small>CRISTALES</small></span><br><span class="sub">VIDA <b id="life">♥ ♥ ♥</b></span><span class="hudItems"><span class="sub">OBJETOS <b id="items">0/6</b></span> <span id="keyBadge"></span></span><span class="sub hudCats" id="catsHud">GATAS LISTAS</span></div>
+  <span id="builderHud" class="sub hudBuilder" hidden aria-live="polite"></span>
+  <button id="pause" aria-label="Pausa">Ⅱ</button>
+ </div>
+</div>
+<div id="flash"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="banner" hidden aria-live="polite"><div class="tag" id="bannerTag"></div><h2 id="bannerTitle"></h2><p id="bannerLine"></p><p class="driver" id="bannerDriver"></p></div>
+<div id="bubble" hidden aria-live="polite"><span class="who">LETRERO</span><span id="bubbleText"></span></div>
+<div id="card" hidden aria-live="polite"><div class="tag" id="cardTag"></div><h3 id="cardTitle"></h3><p id="cardText"></p></div>
+
+<!-- V60 · Pantalla de título: la Ruta 6 se va y Sofía, Luna y Morita corren tras ella. Carga real y «toca para empezar»
+     (el toque también desbloquea el audio del navegador). -->
+<section id="title" class="panel title" hidden aria-labelledby="titleLogo">
+ <div class="tSky" aria-hidden="true"><i class="tGlow"></i><i class="tStars"></i></div>
+ <div class="tStage" aria-hidden="true">
+  <img class="tFacade" src="assets/scenes/school_pro/school_exit_facade.webp" alt="" decoding="async">
+  <div class="tStreet"></div>
+  <div class="tBus"><img src="assets/scenes/school_pro/school_bus.png" alt="" decoding="async"><i class="tSmoke"></i></div>
+  <div class="tRunners">
+   <div class="tSofia"><img src="assets/player/sofia/run_01.png" alt=""><img src="assets/player/sofia/run_02.png" alt=""><img src="assets/player/sofia/run_03.png" alt=""><img src="assets/player/sofia/run_04.png" alt=""></div>
+   <div class="tCat luna"><img src="assets/companions/luna_walk_v38_01.png" alt=""><img src="assets/companions/luna_walk_v38_02.png" alt=""><img src="assets/companions/luna_walk_v38_03.png" alt=""><img src="assets/companions/luna_walk_v38_04.png" alt=""></div>
+   <div class="tCat morita"><img src="assets/companions/morita_walk_v38_01.png" alt=""><img src="assets/companions/morita_walk_v38_02.png" alt=""><img src="assets/companions/morita_walk_v38_03.png" alt=""><img src="assets/companions/morita_walk_v38_04.png" alt=""></div>
+  </div>
+ </div>
+ <div class="tCopy">
+  <div class="tEyebrow">LA AVENTURA DE SOFÍA, LUNA Y MORITA</div>
+  <h1 id="titleLogo" class="tLogo"><span class="l1">¡SE ME FUE</span> <span class="l2">EL CAMIÓN!</span></h1>
+  <div class="tLoad" aria-hidden="true"><i id="titleBar"></i></div>
+  <button class="primary tStart" id="titleStart" type="button" disabled>CARGANDO…</button>
+  <p class="tHint" id="titleHint">ENTER · ESPACIO · BOTÓN A · O TOCA LA PANTALLA</p>
+ </div>
+ <p class="tFoot" id="titleVersion"></p>
+</section>
+
+<div id="menu" class="panel menu" data-selection="escuela">
+ <header class="menuHead">
+  <div class="menuBrand">
+   <div class="eyebrow">LA AVENTURA DE SOFÍA · 6 MISIONES + 3 EXTRAS</div>
+   <h1>¡SE ME FUE <span>EL CAMIÓN!</span></h1>
+  </div>
+  <div class="menuStats">
+   <div class="menuStat menuPct" title="Porcentaje del juego completado">
+    <b id="menuPct">0 %</b><small>COMPLETADO</small>
+    <div class="pctBar" aria-hidden="true"><i id="menuPctBar"></i></div>
+   </div>
+   <div class="menuStat menuBank" title="Cristales guardados en el banco para la tienda">
+    <b id="menuBank">0 ◆</b><small>BANCO</small>
+   </div>
+   <div class="menuStat" title="Objetos de la mochila recuperados">
+    <b id="collectionCount">0 / 6</b><small>OBJETOS</small>
+    <div id="collection" class="pips" aria-hidden="true"></div>
+   </div>
+  </div>
+ </header>
+ <div class="menuBody">
+  <section class="menuCol menuWorldsCol" aria-labelledby="missionsLabel">
+   <div class="label" id="missionsLabel">ELIGE TU MUNDO <span class="worldAvailability">HISTORIA · 29 PARADAS</span></div>
+   <div id="missions" class="missionGrid"></div>
+  </section>
+  <section class="menuCol menuPlayCol" aria-labelledby="tramosLabel">
+   <div class="worldHero" aria-hidden="true"><div class="worldHeroCopy"><span id="worldKicker">MUNDO 01</span><strong id="worldTitle">LA ESCUELA</strong><span id="worldDesc">Corre tras la ruta 6.</span><span id="worldTrack" class="worldTrack">♪ TEMA PRINCIPAL · LA ESCUELA</span></div><div class="heroCast"><img src="assets/ui/worlds_v21/luna.webp" alt="" decoding="async"><img src="assets/ui/worlds_v21/sofia.webp" alt="" decoding="async"><img src="assets/ui/worlds_v21/morita.webp" alt="" decoding="async"></div></div>
+   <div class="label" id="tramosLabel">PARADAS</div>
+   <div id="tramos" role="group" aria-labelledby="tramosLabel"></div>
+   <p class="tramoInfo" id="tramoInfo" aria-live="polite"></p>
+   <button class="primary" id="start" disabled>CARGANDO…</button>
+   <p class="menuMeta"><button class="chip" id="optDiff" type="button"></button><span id="diffHelp"></span></p>
+   <p class="menuMeta" id="records"></p>
+   <p class="menuNotice" id="menuNotice" hidden></p>
+  </section>
+ </div>
+ <nav class="menuFoot menuActions" aria-label="Más opciones">
+  <button class="opt ghost cineBtn" id="btnStory" type="button">🎬 PELÍCULA</button>
+  <button class="opt ghost" id="btnHowto" type="button">? CÓMO JUGAR</button>
+  <button class="opt ghost" id="btnOptions" type="button">⚙ OPCIONES</button>
+  <button class="opt ghost achBtn" id="btnProgress" type="button">🏆 LOGROS</button>
+  <button class="opt ghost shopBtn" id="btnShop" type="button">🛒 MEJORAS</button>
+ </nav>
+</div>
+
+<!-- V60.2 · La película: todas las cinemáticas del juego en orden de la historia (las que ya se vieron). -->
+<section id="cineCard" class="panel cineCard" hidden role="dialog" aria-modal="true" aria-labelledby="cineCardTitle">
+ <div class="cineCardBody">
+  <small id="cineCardKicker">CAPÍTULO 01</small>
+  <h2 id="cineCardTitle"></h2>
+  <p id="cineCardLine"></p>
+  <i class="cineCardBar" aria-hidden="true"><i id="cineCardBarFill"></i></i>
+ </div>
+ <div class="cineCardActions"><button class="opt ghost" id="cineCardExit" type="button">✕ SALIR</button><button class="primary" id="cineCardNext" type="button">▶ VER</button></div>
+</section>
+<div id="cineBar" class="cineBar" hidden aria-hidden="true"></div>
+
+<div id="shopPanel" class="panel shop" hidden>
+ <img class="shopKeeper" src="assets/cinematica/toxica/toxica_pie_03.webp" alt="Doña Tóxica" width="148" height="239" loading="lazy" decoding="async">
+ <div class="eyebrow">LA TIENDA DE DOÑA TÓXICA · MEJORAS PERMANENTES</div>
+ <h1>MEJO<span>RAS</span></h1>
+ <p class="shopBank"><b id="shopBank">0</b> <small>CRISTALES EN EL BANCO</small></p>
+ <p class="shopHelp">Los cristales se guardan en el banco al llegar a cada parada y al terminar una misión. Si caes antes de la parada, los que traías se pierden.</p>
+ <div id="shopList" class="shopList"></div>
+ <p class="shopMsg" id="shopMsg" aria-live="polite"></p>
+ <button class="primary secondary" id="shopBack" type="button">VOLVER AL MENÚ</button>
+</div>
+
+<!-- V60 · Carrera de Sofía: porcentaje completado, estadísticas y los 26 logros (js/core/progress.js). -->
+<div id="progressPanel" class="panel progress" hidden role="dialog" aria-modal="true" aria-labelledby="progressTitle">
+ <div class="eyebrow">LA CARRERA DE SOFÍA · LOGROS Y ESTADÍSTICAS</div>
+ <h1 id="progressTitle">PROGRE<span>SO</span></h1>
+ <div class="progTop">
+  <div class="progPct"><b id="progPct">0 %</b><small>COMPLETADO</small><div class="pctBar" aria-hidden="true"><i id="progPctBar"></i></div></div>
+  <ul class="progParts" id="progParts"></ul>
+ </div>
+ <dl class="progStats" id="progStats"></dl>
+ <div class="label achLabel">LOGROS <span id="progAchCount"></span></div>
+ <ul class="achGrid" id="achGrid"></ul>
+ <div class="panelActions progActions">
+  <button class="opt" id="btnCredits" type="button">✦ CRÉDITOS</button>
+  <button class="primary secondary" id="progressBack" type="button">VOLVER AL MENÚ</button>
+ </div>
+</div>
+
+<!-- V60 · Créditos: rodillo que sube solo (se puede saltar). Solo datos comprobables del juego. -->
+<div id="credits" class="panel credits" hidden role="dialog" aria-modal="true" aria-label="Créditos">
+ <div class="creditsViewport" id="creditsViewport"><div class="creditsRoll" id="creditsRoll"></div></div>
+ <div class="creditsActions">
+  <button class="primary" id="creditsNext" type="button" hidden>▶ ESCENA POST-CRÉDITOS</button>
+  <button class="primary secondary" id="creditsBack" type="button">SALTAR</button>
+ </div>
+</div>
+
+<div id="cinematic" class="panel cinematic" hidden>
+ <div class="letterbox top"></div>
+ <div id="cineScene" class="cineScene">
+  <div class="cineGrade"></div>
+  <div class="cineActors" aria-hidden="true"><img class="cineSofia" src="assets/player/sofia/run_01.png"><img class="cineCat luna" src="assets/companions/luna.png"><img class="cineCat morita" src="assets/companions/morita.png"></div>
+  <div class="cineCaption"><div class="eyebrow" id="cineTag"></div><h2 id="cineTitle"></h2><p id="cineText"></p></div>
+  <div class="cineProgress"><i id="cineProgressBar"></i></div>
+ </div>
+ <div class="cineFooter"><div id="cineDots" class="cineDots"></div><div class="cineButtons"><button class="opt" id="cineSkip">SALTAR</button><button class="primary" id="cineNext">SIGUIENTE ESCENA</button></div></div>
+ <div class="letterbox bottom"></div>
+</div>
+
+<div id="poseidonMeter" hidden><div><b id="poseidonStatus"></b><span id="poseidonHp"></span></div><div class="poseidonTrack"><i id="poseidonFill"></i></div></div>
+<section id="bossCinematic" class="panel bossCinematic" hidden role="dialog" aria-modal="true" aria-labelledby="bossCineTitle">
+ <div class="letterbox top"></div>
+ <div id="bossCineScene" class="bossCineScene" aria-live="polite">
+  <img id="poseidonCineBackdrop" hidden alt="">
+  <img id="poseidonCinePortrait" hidden alt="Poseidón con su tridente">
+  <div class="bossCineHeader"><span id="bossCineStage"></span><b id="bossCineBoss"></b></div>
+  <div class="bossCineImpact" aria-hidden="true"><i></i><b id="bossCineWord">¡GRR!</b></div>
+  <div class="bossCineCaption"><div class="eyebrow" id="bossCineTag"></div><h2 id="bossCineTitle"></h2><p id="bossCineText"></p><div id="bossCineCue" class="bossCineCue"></div></div>
+  <div class="bossCineProgress"><i id="bossCineProgressBar"></i></div>
+ </div>
+ <div class="bossCineFooter"><div><span id="bossCineStep"></span><div id="bossCineDots" class="cineDots"></div></div><div class="bossCineButtons"><button class="opt" id="bossCineSkip">SALTAR</button><button class="primary" id="bossCineNext">SIGUIENTE</button></div></div>
+ <div class="letterbox bottom"></div>
+</section>
+
+<div id="guide" class="panel guide" hidden>
+ <div class="eyebrow">GUÍA RÁPIDA · OBJETIVO Y CONTROLES</div>
+ <h1>¿QUÉ<br><span>HAGO?</span></h1>
+ <p><b>Tu misión:</b> baja desde la escuela hasta la parada de la ruta 6 al final del recorrido. <b>Cada tramo es una misión</b>: el cartel del inicio y la línea MISIÓN del marcador dicen qué hacer (vencer al jefe, derrotar enemigos, juntar cristales, recuperar un objeto en la zona oculta o llegar antes de que se acabe el tiempo). Si bajas al tramo siguiente sin cumplirla, la misión falla y la repites desde la última parada, sin perder vidas. Cada tramo tiene además un objetivo <b>opcional</b> que deja una medalla ✓★ en el menú.</p>
+ <p class="guideControls"><b>Efectos de tramo:</b> <b>NOCHE</b> solo ilumina alrededor de Sofía; con <b>LLUVIA</b> el piso moja y cuesta frenar; con <b>VIENTO</b> llegan ráfagas anunciadas con flechas que te empujan de lado: espera en suelo firme o sáltalas a favor.</p>
+ <p class="guideControls"><b>Misión especial · La Calzada:</b> entre Guadalajara y el mar, el retén detiene a la Ruta 6 y Sofía toma la moto de su mamá en el Parque Agua Azul. <b>→</b> acelera, <b>←</b> frena, <b>↑ ↓</b> cambian de carril, <b>✦ NITRO</b> rompe vallas y embiste con fuerza, <b>◒ PATADA</b> golpea al vehículo de al lado y <b>🐾 GATAS</b> lanza a Luna contra un perseguidor. Toma las rampas con velocidad y, contra el tráiler, embístelo cuando abra las puertas.</p>
+ <p class="guideControls"><b>Misión especial · Pista de Cross (Terracería):</b> tres pistas de tierra con montañas para rampear y hacer trucos. En el suelo, <b>→</b> acelera, <b>←</b> frena o levanta <b>CABALLITO</b>, <b>↑</b> impulsa en las rampas y <b>✦ NITRO</b> acelera a fondo. En el aire, <b>← / →</b> inclinan la moto para hacer <b>BACKFLIPS</b> y <b>FRONTFLIPS</b>; <b>X</b> hace <b>SUPERMAN</b>, <b>C/E</b> hace <b>SIN MANOS</b>, <b>↓</b> hace <b>LÁTIGO</b> y <b>↑</b> en lo alto hace <b>ESTRELLA</b>. Endereza la moto con la pendiente para un <b>ATERRIZAJE PERFECTO</b> y multiplica tu combo.</p>
+ <p class="guideControls"><b>Línea 3 del Metro y Barranca Verde:</b> en el túnel del Metro los semáforos y los faros avisan la llegada del tren L3; resguárdate en los <b>REFUGIOS</b> verdes hasta que pase. En <b>Barranca Verde</b> desciende entre repisas de roca y lianas antes de llegar a la Plaza de las Jacarandas.</p>
+ <div class="guideSteps"><div><b>1 · AVANZA</b><span>Salta entre techos, balcones y plataformas. Sigue bajando por la ruta.</span></div><div><b>2 · DEFIÉNDETE</b><span>Patea o cae sobre enemigos. Usa DASH; espera a que el jefe se maree si resiste.</span></div><div><b>3 · EXPLORA</b><span>Pulsa BAJAR en una trampilla para encontrar llaves, poderes y objetos opcionales.</span></div><div><b>4 · LLEGA</b><span>Derrota al jefe y alcanza el camión. Recuperar los seis objetos mejora el final.</span></div></div>
+ <p class="guideControls"><b>Nuevo:</b> las <b>tejas flojas</b> se caen medio segundo después de pisarlas, las <b>bandas eléctricas</b> te arrastran y las <b>sombrillas</b> te hacen rebotar. Los jefes retroceden y contraatacan tras cada golpe: esquiva y vuelve a golpear. Vencerlos te da un corazón.</p>
+ <p class="guideControls"><b>Agua:</b> caer al lago no hace daño. Sofía flota y nada: <b>↓</b> bucea, <b>↑</b> sube, <b>SALTAR</b> en la superficie sale del agua y bajo el agua da una brazada, <b>DASH</b> es un impulso. Sumergida, los enemigos no la alcanzan. Nadando contra una orilla baja, sube sola.</p>
+ <p class="guideControls"><b>Nuevo en V58:</b> cada nivel mide el doble. <b>Tirolesas:</b> salta bajo el cable o sal por la orilla y te cuelgas sola; SALTAR te suelta con impulso y BAJAR te deja caer. <b>Vehículos</b> (camiones, carritos, trenes, balsas, mantas, naves) cruzan los huecos y los <b>peces trampolín</b> te lanzan. A mitad de cada nivel hay una <b>parada intermedia</b>. En el mar se bucea a cualquier profundidad y se baja por los desagües; en órbita la gravedad es menor.</p>
+ <p class="guideControls"><b>Peligros del mar y de la Luna:</b> en el mar hay <b>corrientes fuertes</b>: cuando ves flechas en el agua, te arrastran de lado más rápido de lo que nadas; sal nadando hacia arriba o abajo, o con DASH. En la Luna caen <b>asteroides</b>: una mira roja con «!» marca dónde caerá la roca; quítate de ahí antes de un segundo.</p>
+ <p class="guideControls"><b>GATAS (C / E · botón 🐾):</b> si hay un enemigo cerca, Luna se lanza contra él; si no, Morita te trae los cristales cercanos. Se recargan en unos segundos.</p>
+ <p class="guideControls"><b>PARAFALLS · TALLER BLOX:</b> recoge tablones dentro de las grutas. Junto a cada plano, usa BAJAR (S/↓ o botón táctil) para construir un puente, elevador móvil o pasadizo. El taller guarda hasta 4 tablones; no consume cristales y tus construcciones se conservan al reintentar.</p>
+ <p class="guideControls"><b>PC:</b> A/D o ←/→ mover · Espacio/W saltar · X/U patear · Shift/J dash · S/↓ bajar · C/E gatas · P pausa.<br><b>Móvil:</b> joystick para moverte (empújalo hacia ARRIBA para saltar) y botones SALTAR, PATEAR, DASH, BAJAR y GATAS; puedes tocar varios a la vez.<br><b>Mando:</b> palanca o cruceta mover · A saltar · X patear · B o gatillo derecho dash · cruceta abajo bajar · Y gatas · START pausa. En los menús, la cruceta elige, A acepta y B regresa.</p>
+ <div class="panelActions pair"><button class="primary" id="guidePlay">JUGAR HISTORIA</button><button class="primary secondary" id="guideBack">VOLVER AL MENÚ</button></div>
+</div>
+
+<div id="intro" class="panel" hidden>
+ <div class="card"><div class="eyebrow" id="introTag"></div><h1 id="introTitle"></h1><p id="introText"></p></div>
+ <button class="primary" id="introNext">SIGUIENTE</button>
+ <button class="primary secondary" id="introSkip">SALTAR HISTORIA</button>
+ <div id="introDots"></div>
+</div>
+
+<div id="pausePanel" class="panel" hidden>
+ <div class="eyebrow">PAUSA</div>
+ <h1>¿UN<br><span>RESPIRO?</span></h1>
+ <div class="pauseMission" id="pauseMission" hidden><span class="pmWhere" id="pauseWhere"></span><b id="pauseGoal"></b><small id="pauseBonus" hidden></small></div>
+ <p id="pauseHelp">Cada tramo es una misión: mira la línea MISIÓN del marcador. Cúmplela antes de bajar al tramo siguiente y alcanza el camión. Los objetos y los opcionales dan medallas.</p>
+ <div class="pauseActions"><button class="primary" id="resumeBtn">CONTINUAR</button><button class="primary secondary" id="restartBtn">VOLVER A LA ÚLTIMA PARADA</button><button class="primary secondary" id="quitBtn">MENÚ PRINCIPAL</button></div>
+ <div class="row"><button class="opt" id="poptMusic"></button><button class="opt" id="poptSfx"></button><button class="opt" id="poptVib"></button><button class="opt" id="poptMore">⚙ OPCIONES</button></div>
+</div>
+
+<div id="optionsPanel" class="panel options" hidden>
+ <div class="eyebrow">AJUSTES · SE GUARDAN EN ESTE DISPOSITIVO</div>
+ <h1>OPCIO<span>NES</span></h1>
+ <div class="label">JUEGO</div>
+ <div class="optRow"><span>Dificultad</span><button class="opt" data-opt="difficulty"></button></div>
+ <div class="optRow"><span>Misiones de cada tramo <small>(obligatorias: sin cumplirla no se avanza)</small></span><button class="opt" data-opt="misiones"></button></div>
+ <div class="optRow"><span>Modo relajado <small>(los golpes empujan pero no quitan vidas)</small></span><button class="opt" data-opt="relaxed"></button></div>
+ <div class="optRow"><span>Las gatitas distraen enemigos</span><button class="opt" data-opt="catsHelp"></button></div>
+ <div class="optRow"><span>Anillo que marca dónde caes</span><button class="opt" data-opt="landingRing"></button></div>
+ <div class="optRow"><span>Modo práctica <small>(sin guardar progreso)</small></span><button class="opt" data-opt="freeSelect"></button></div>
+ <div class="optRow"><span>Cinemáticas</span><button class="opt" data-opt="cinematics"></button></div>
+ <div class="optRow"><span>Ropa de calle de Sofía <small>(Guadalajara y la isla del mar; en la escuela va de uniforme, en el agua de buzo y en la Luna de astronauta)</small></span><button class="opt" data-opt="ninaLook"></button></div>
+ <div class="label">SONIDO</div>
+ <div class="optRow"><span>Volumen de música</span><button class="opt" data-opt="musicVol"></button></div>
+ <div class="optRow"><span>Volumen de efectos</span><button class="opt" data-opt="sfxVol"></button></div>
+ <div class="optRow"><span>Vibración</span><button class="opt" data-opt="vib"></button></div>
+ <div class="label">PANTALLA Y CONTROLES</div>
+ <div class="optRow"><span>Cámara</span><button class="opt" data-opt="zoom"></button></div>
+ <div class="optRow"><span>Sacudida de pantalla</span><button class="opt" data-opt="shake"></button></div>
+ <div class="optRow"><span>Tamaño de los botones</span><button class="opt" data-opt="ctlSize"></button></div>
+ <div class="optRow"><span>Tamaño del texto <small>(marcador, avisos y letreros)</small></span><button class="opt" data-opt="textSize"></button></div>
+ <div class="optRow"><span>Controles para zurdos <small>(joystick a la derecha)</small></span><button class="opt" data-opt="lefty"></button></div>
+ <div class="optRow"><span>Mostrar FPS</span><button class="opt" data-opt="fps"></button></div>
+ <button class="primary secondary danger" id="optReset">BORRAR PROGRESO</button>
+ <div class="panelActions"><button class="primary" id="optBack">LISTO</button></div>
+</div>
+<div id="fpsMeter" aria-hidden="true"></div>
+
+<div id="result" class="panel" hidden>
+ <div class="eyebrow" id="resultTag"></div>
+ <h1 id="resultTitle"></h1>
+ <div id="resultStars"></div>
+ <p id="resultText"></p>
+ <div id="resultItems"></div>
+ <div class="panelActions resultActions">
+  <button class="primary" id="nextSchoolMission" hidden>CONTINUAR · GUADALAJARA</button>
+  <button class="primary" id="retry">VOLVER A INTENTAR</button>
+  <button class="primary secondary" id="back">MENÚ</button>
+ </div>
+</div>
+
+<div id="touch">
+ <div class="cluster"><div id="stickBase" role="application" aria-label="Joystick virtual"><div id="stickKnob"></div><span id="stickLabel">MOVER</span></div></div>
+ <div class="actionCluster">
+  <button class="ctl action jump" data-key="jump" aria-label="Saltar"><span>↑</span><small>SALTAR</small></button>
+  <button class="ctl action kick" data-key="kick" aria-label="Patear"><span>◒</span><small>PATEAR</small></button>
+  <button class="ctl action dash" data-key="dash" aria-label="Dash"><span>✦</span><small>DASH</small></button>
+  <button class="ctl down" data-key="down" aria-label="Bajar o entrar"><span>↓</span><small>BAJAR</small></button>
+  <button class="ctl action cats" data-key="cats" aria-label="Ordenar a las gatitas: Luna ataca o Morita trae cristales"><span>🐾</span><small>GATAS</small></button>
+ </div>
+ <div class="crossControls" aria-label="Controles de Pista de Cross">
+  <div class="crossLean">
+   <button class="ctl crossBtn back" data-key="left" aria-label="Inclinar atrás"><span>↶</span><small>ATRÁS</small></button>
+   <button class="ctl crossBtn fwd" data-key="right" aria-label="Inclinar adelante"><span>↷</span><small>ADELANTE</small></button>
+  </div>
+  <button class="ctl crossBtn gas" data-key="gas" aria-label="Acelerar"><span>⚡</span><small>ACELERAR</small></button>
+ </div>
+</div>
+
+<!-- Núcleo sin DOM (probado con node --test) -->
+<script src="js/core/util.js?v=58.8.1"></script>
+<script src="js/core/config.js?v=61.0.0"></script>
+<script src="js/core/parafalls_data.js?v=58.8.13"></script>
+<script src="js/core/levels.js?v=61.0.0"></script>
+<script src="js/core/story.js?v=61.0.0"></script>
+<script src="js/core/toxifamilia_style.js?v=60.7.0"></script>
+<script src="js/core/toxifamilia.js?v=61.1.0"></script>
+<script src="js/core/physics.js?v=60.10.0"></script>
+<script src="js/core/enemies.js?v=60.16.0"></script>
+<script src="js/core/obstacles.js?v=58.8.1"></script>
+<script src="js/core/contracts.js?v=60.8.0"></script>
+<script src="js/core/upgrades.js?v=58.8.27"></script>
+<script src="js/core/progress.js?v=60.0.0"></script>
+<script src="js/core/world.js?v=58.8.42"></script>
+<script src="js/core/parafalls_builds.js?v=61.0.0"></script>
+<script src="js/core/parafalls_roblox.js?v=61.0.0"></script>
+<script src="js/core/espacial_orbital.js?v=60.10.0"></script>
+<script src="js/core/escuela_posada.js?v=60.11.0"></script>
+<script src="js/core/guadalajara_tapatio.js?v=60.12.0"></script>
+<script src="js/core/submarino_abisal.js?v=60.13.0"></script>
+<script src="js/core/huentitan_metro.js?v=60.16.0"></script>
+<script src="js/core/game.js?v=61.0.0"></script>
+<script src="js/core/chase.js?v=60.0.0"></script>
+<script src="js/core/motocross.js?v=60.9.0"></script>
+<script src="js/core/interp.js?v=60.7.0"></script>
+<!-- Capa de navegador -->
+<script src="js/app/art_data.js?v=60.9.0"></script>
+<script src="js/app/art_secretos.js?v=58.8.6"></script>
+<script src="js/app/art_extra.js?v=58.8.29"></script>
+<script src="js/app/art_production.js?v=58.8.1"></script>
+<script src="assets/player/sofia_roblox/sofia_atlas_data.js?v=58.8.36"></script>
+<script src="assets/player/sofia_roblox/sofia_parafalls_adapter.js?v=58.8.36"></script>
+<script src="js/app/parafalls_roblox_atlases.js?v=58.8.14"></script>
+<script src="js/app/render.js?v=61.0.0"></script>
+<script src="js/app/depth_layers.js?v=60.9.0"></script>
+<script src="js/app/chase_render.js?v=60.4.0"></script>
+<script src="js/app/motocross_render.js?v=60.9.0"></script>
+<script src="js/app/input.js?v=60.9.0"></script>
+<script src="js/app/audio.js?v=60.16.0"></script>
+<script src="js/app/ui.js?v=61.1.0"></script>
+<script src="js/app/main.js?v=61.1.0"></script>
+<script src="js/app/toxifamilia_cinematic.js?v=61.1.0"></script>
+<script src="js/app/puente_grande_bridge.js?v=1.2.0"></script>
+</body>
+</html>

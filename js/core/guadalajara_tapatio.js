@@ -1,0 +1,477 @@
+/* ¡Se me fue el camión! — MISIÓN 2 · GUADALAJARA: VIDA TAPATÍA INTERACTIVA (V60.12.0 · lógica pura sin DOM).
+   Aislado exclusivamente a `missionId === 'guadalajara'` (14 tramos tapatíos).
+   No modifica plataformas, colisiones ni velocidades base de la campaña grabada.
+
+   Dinámicas tapatías:
+   · Carritos de Tejuino y Tortas Ahogadas (14 totales, 1 por tramo): recuperan +1 ♥ (o Escudo Tapatío),
+     +250 PTS × racha, +2 cristales y +28 carga ¡FIESTA TAPATÍA!.
+   · Bocinas de Mariachi (14 totales, 1 por tramo): tocan fanfarria de trompetas, lanzan notas doradas y
+     aturden por 2,6 s a los enemigos cercanos (+280 PTS × racha, +2 cristales, +30 carga Fiesta).
+   · Paradas Exprés Ruta 6 (14 totales, 1 por tramo): registran el paso del camión, recargan dash aéreo,
+     +180 PTS × racha, +1 cristal y +20 carga Fiesta.
+   · Huacales de Naranjas (14 totales, 1 por tramo): al patearlos/dash estallan en frutas que golpean
+     enemigos cercanos (+200 PTS × racha, +2 cristales, +22 carga Fiesta).
+   · Toldos Tapatíos (14 totales, 1 por tramo): al saltar manteniendo SALTAR rebotan hacia arriba (vy = -670).
+   · ¡MODO FIESTA TAPATÍA! (9 s al llegar a 100): lluvia de pétalos de jacaranda y chispas doradas,
+     aura violeta/dorada, imán de cristales (185 u), puntuación ×2 y dash potenciado (2 HP). */
+(function (root) {
+  'use strict';
+  const NS = root.CAMION = root.CAMION || {};
+
+  const FIESTA_MAX = 100;
+  const FIESTA_DUR = 9.0;
+  const STREAK_TTL = 7.5;
+
+  const STALL_TYPES = [
+    { label: 'TEJUINO', stripe: '#e11d48', accent: '#fde047' },
+    { label: 'TORTAS AHOGADAS', stripe: '#dc2626', accent: '#fb923c' },
+    { label: 'ELOTES', stripe: '#16a34a', accent: '#facc15' }
+  ];
+
+  function isGuadalajaraWorld(W) {
+    return !!(W && W.scenes && W.scenes.length >= 10 && W.scenes[0] && W.scenes[0].id === 'guadalajara');
+  }
+
+  function build(W) {
+    if (!isGuadalajaraWorld(W)) return null;
+
+    const stalls = [];
+    const mariachis = [];
+    const stops = [];
+    const crates = [];
+    const awnings = [];
+    const lights = [];
+
+    for (let sc = 0; sc < W.scenes.length; sc++) {
+      const scene = W.scenes[sc];
+      const plats = W.platforms
+        .filter((p) => p.scene === sc && p.region === 'main' && !p.drop && p.w >= 110 && p.y >= scene.startY + 40 && p.y <= scene.endY - 90)
+        .sort((a, b) => a.y - b.y || a.x1 - b.x1);
+      if (!plats.length) continue;
+
+      const pickPlat = (frac, used) => {
+        const targetY = scene.startY + (scene.endY - scene.startY) * frac;
+        let best = null, bestD = Infinity;
+        for (const pl of plats) {
+          if (used && used.has(pl.id)) continue;
+          const d = Math.abs(pl.y - targetY);
+          if (d < bestD) { bestD = d; best = pl; }
+        }
+        return best || plats[0];
+      };
+
+      const used = new Set();
+
+      // 1) Carrito de Tejuino / Tortas Ahogadas (el primero visible al iniciar Tramo 1)
+      const pStall = pickPlat(sc === 0 ? 0.10 : 0.22, used);
+      used.add(pStall.id);
+      const stInfo = STALL_TYPES[sc % STALL_TYPES.length];
+      const sx = sc === 0
+        ? Math.max(pStall.x1 + 44, Math.min(pStall.x2 - 44, 230 - 110))
+        : pStall.x1 + pStall.w * (sc % 2 === 0 ? 0.35 : 0.65);
+      stalls.push({
+        id: 'stall_' + sc,
+        scene: sc,
+        x: Math.round(sx),
+        y: Math.round(pStall.y),
+        label: stInfo.label,
+        stripe: stInfo.stripe,
+        accent: stInfo.accent,
+        used: false,
+        steamPhase: sc * 1.1
+      });
+
+      // 2) Bocina de Mariachi
+      const pMar = pickPlat(sc === 0 ? 0.38 : 0.48, used);
+      used.add(pMar.id);
+      mariachis.push({
+        id: 'mar_' + sc,
+        scene: sc,
+        x: Math.round(pMar.x1 + pMar.w * (sc % 2 === 0 ? 0.72 : 0.28)),
+        y: Math.round(pMar.y),
+        played: false,
+        waveT: 0,
+        waveR: 0
+      });
+
+      // 3) Parada Exprés Ruta 6
+      const pStop = pickPlat(sc === 0 ? 0.14 : 0.66, used);
+      used.add(pStop.id);
+      const stopX = sc === 0
+        ? Math.max(pStop.x1 + 36, Math.min(pStop.x2 - 36, 230 + 115))
+        : pStop.x1 + pStop.w * 0.5;
+      stops.push({
+        id: 'stop_' + sc,
+        scene: sc,
+        x: Math.round(stopX),
+        y: Math.round(pStop.y),
+        checked: false,
+        pulse: sc * 0.8
+      });
+
+      // 4) Huacal de Naranjas
+      const pCrate = pickPlat(sc === 0 ? 0.58 : 0.34, used);
+      used.add(pCrate.id);
+      crates.push({
+        id: 'crate_' + sc,
+        scene: sc,
+        x: Math.round(pCrate.x1 + pCrate.w * (sc % 2 === 0 ? 0.26 : 0.74)),
+        y: Math.round(pCrate.y),
+        smashed: false
+      });
+
+      // 5) Toldo Tapatío saltarín
+      const pAwn = pickPlat(sc === 0 ? 0.76 : 0.80, used);
+      awnings.push({
+        id: 'awn_' + sc,
+        scene: sc,
+        x: Math.round(pAwn.x1 + pAwn.w * (sc % 2 === 0 ? 0.8 : 0.2)),
+        y: Math.round(pAwn.y),
+        w: 66,
+        color: ['#ec4899', '#8b5cf6', '#f59e0b', '#06b6d4'][sc % 4],
+        squish: 0,
+        cd: 0
+      });
+
+      // 6) Guirnaldas de focos cálidos / sombrillas tapatías (2 por tramo, excepto Metro subterráneo)
+      if (scene.id !== 'metro') {
+        for (let k = 0; k < 2; k++) {
+          const ly = Math.round(scene.startY + (scene.endY - scene.startY) * (k === 0 ? 0.24 : 0.68));
+          lights.push({
+            scene: sc,
+            x1: Math.round(scene.x0 + 60),
+            x2: Math.round(scene.x0 + scene.drawW - 60),
+            y: ly,
+            sag: 28 + (k % 2) * 10,
+            umbrellas: scene.id === 'tlaquepaque' || scene.id === 'centro_historico' || scene.id === 'mercado_tapatio',
+            seed: sc * 5 + k
+          });
+        }
+      }
+    }
+
+    return {
+      stalls,
+      mariachis,
+      stops,
+      crates,
+      awnings,
+      lights,
+      notes: [],
+      petals: [],
+      stallsGot: 0,
+      mariachisPlayed: 0,
+      stopsChecked: 0,
+      cratesSmashed: 0,
+      streak: 0,
+      maxStreak: 0,
+      streakT: 0,
+      fiesta: 0,
+      fiestaMax: FIESTA_MAX,
+      fiestaT: 0,
+      fiestaCount: 0,
+      score: 0,
+      t: 0,
+      callout: '',
+      calloutT: 0,
+      calloutColor: '#facc15'
+    };
+  }
+
+  function addStreak(T, n = 1) {
+    T.streak = Math.min(5, (T.streak || 0) + n);
+    if (T.streak > T.maxStreak) T.maxStreak = T.streak;
+    T.streakT = STREAK_TTL;
+    return Math.max(1, T.streak);
+  }
+
+  function spawnPetals(T, x, y, count = 16) {
+    const cols = ['#c084fc', '#a855f7', '#ffd84d', '#fb7185', '#38bdf8'];
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (i % 3) * 0.22;
+      const spd = 65 + (i % 5) * 38;
+      T.petals.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 85,
+        rot: i * 0.6,
+        vr: (i % 2 === 0 ? 1 : -1) * 6,
+        col: cols[i % cols.length],
+        life: 0.95 + (i % 4) * 0.2
+      });
+    }
+    if (T.petals.length > 90) T.petals.splice(0, T.petals.length - 90);
+  }
+
+  function spawnNotes(T, x, y) {
+    const syms = ['♪', '♫', '🎺'];
+    for (let i = 0; i < 6; i++) {
+      T.notes.push({
+        x: x + (i - 2.5) * 14,
+        y: y - 20,
+        vx: (i - 2.5) * 28,
+        vy: -75 - (i % 3) * 24,
+        sym: syms[i % syms.length],
+        life: 1.2
+      });
+    }
+    if (T.notes.length > 30) T.notes.splice(0, T.notes.length - 30);
+  }
+
+  function addFiesta(T, amount, x, y, emit) {
+    if (!T) return false;
+    if (T.fiestaT > 0) {
+      T.fiestaT = Math.min(FIESTA_DUR + 2.5, T.fiestaT + amount * 0.03);
+      return false;
+    }
+    T.fiesta = Math.min(FIESTA_MAX, (T.fiesta || 0) + amount);
+    if (T.fiesta >= FIESTA_MAX) {
+      T.fiesta = 0;
+      T.fiestaT = FIESTA_DUR;
+      T.fiestaCount += 1;
+      T.callout = '🎺 ★ ¡FIESTA TAPATÍA! IMÁN + GOLPE ×2 ★';
+      T.calloutT = 2.5;
+      T.calloutColor = '#ffd84d';
+      spawnPetals(T, x, y, 26);
+      if (emit) emit('gdlFiesta', { count: T.fiestaCount });
+      return true;
+    }
+    return false;
+  }
+
+  function grantPoints(G, T, basePts, extraGems = 0) {
+    const mult = Math.max(1, T.streak || 1) * (T.fiestaT > 0 ? 2 : 1);
+    const pts = Math.round(basePts * mult);
+    T.score += pts;
+    if (G && G.run) {
+      G.run.score = (G.run.score || 0) + pts;
+      if (extraGems > 0) G.run.gems = (G.run.gems || 0) + extraGems;
+    }
+    return pts;
+  }
+
+  function onFoeDefeated(G, foe, emit) {
+    const T = G && G.run && G.run.guadalajaraTapatio;
+    if (!T || G.room) return;
+    addStreak(T, 1);
+    addFiesta(T, foe && foe.isBoss ? 45 : 15, foe ? foe.x : G.P.x, foe ? foe.y : G.P.y, emit);
+  }
+
+  function step(G, dt, inp, emit) {
+    const T = G && G.run && G.run.guadalajaraTapatio;
+    if (!T || !G.P || !G.world || G.room) return;
+    const P = G.P, W = G.world;
+    T.t += dt;
+
+    if (T.calloutT > 0) T.calloutT = Math.max(0, T.calloutT - dt);
+    if (T.streakT > 0) {
+      T.streakT = Math.max(0, T.streakT - dt);
+      if (T.streakT === 0) T.streak = 0;
+    }
+
+    // Modo ¡FIESTA TAPATÍA!
+    if (T.fiestaT > 0) {
+      T.fiestaT = Math.max(0, T.fiestaT - dt);
+      for (const pk of W.pickups) {
+        if (pk.got || pk.type !== 'gem' || pk.region !== 'main') continue;
+        const dx = P.x - pk.x, dy = P.y - pk.y;
+        const d = Math.hypot(dx, dy);
+        if (d > 1 && d < 185) {
+          const pull = Math.min(d, 370 * dt);
+          pk.x += (dx / d) * pull;
+          pk.y += (dy / d) * pull;
+        }
+      }
+    }
+
+    // Pétalos y notas musicales
+    for (let i = T.petals.length - 1; i >= 0; i--) {
+      const pt = T.petals[i];
+      pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 260 * dt; pt.rot += pt.vr * dt; pt.life -= dt;
+      if (pt.life <= 0) T.petals.splice(i, 1);
+    }
+    for (let i = T.notes.length - 1; i >= 0; i--) {
+      const n = T.notes[i];
+      n.x += n.vx * dt; n.y += n.vy * dt; n.life -= dt;
+      if (n.life <= 0) T.notes.splice(i, 1);
+    }
+
+    const px = P.x, py = P.y;
+    const attacking = P.kickT > 0 || P.dashT > 0;
+
+    // 1) Carritos de Tejuino / Tortas Ahogadas
+    for (const st of T.stalls) {
+      st.steamPhase += dt * 2.8;
+      if (st.used) continue;
+      const dist = Math.hypot(px - st.x, py - (st.y - 26));
+      if (dist < (attacking ? 68 : 42)) {
+        st.used = true;
+        T.stallsGot += 1;
+        addStreak(T, 1);
+        const pts = grantPoints(G, T, 250, 2);
+        spawnPetals(T, st.x, st.y - 28, 12);
+        let gift = '+4 CRISTALES';
+        if (P.hp < P.maxHp) { P.hp = Math.min(P.maxHp, P.hp + 1); gift = '+1 ♥ BIEN FRÍO'; }
+        else if (G && G.run) G.run.gems = (G.run.gems || 0) + 2;
+        addFiesta(T, 28, st.x, st.y - 28, emit);
+        T.callout = '🥤 ' + st.label + ' · ' + gift + ' · +' + pts;
+        T.calloutT = 1.8;
+        T.calloutColor = '#fbbf24';
+        if (emit) emit('gdlStall', { stall: st, gift, pts });
+      }
+    }
+
+    // 2) Bocinas de Mariachi
+    for (const m of T.mariachis) {
+      if (m.waveT > 0) { m.waveT = Math.max(0, m.waveT - dt); m.waveR += 270 * dt; }
+      if (m.played) continue;
+      const dist = Math.hypot(px - m.x, py - (m.y - 24));
+      if (attacking && dist < 72) {
+        m.played = true;
+        m.waveT = 1.2;
+        m.waveR = 16;
+        T.mariachisPlayed += 1;
+        addStreak(T, 1);
+        let stunned = 0;
+        for (const f of W.foes) {
+          if (f.dead || f.scene !== m.scene || f.region !== 'main') continue;
+          if (Math.hypot(f.x - m.x, f.y - m.y) < 420) {
+            f.stunT = Math.max(f.stunT || 0, 2.6);
+            stunned += 1;
+          }
+        }
+        const pts = grantPoints(G, T, 280, 2);
+        spawnNotes(T, m.x, m.y - 20);
+        addFiesta(T, 30, m.x, m.y - 24, emit);
+        T.callout = stunned > 0
+          ? '🎺 ¡SON DE MARIACHI! ' + stunned + ' ATURDIDO' + (stunned > 1 ? 'S' : '') + ' · +' + pts
+          : '🎺 ¡VIVA GUADALAJARA! · +' + pts;
+        T.calloutT = 1.9;
+        T.calloutColor = '#fde047';
+        if (emit) emit('gdlMariachi', { mariachi: m, stunned, pts });
+      }
+    }
+
+    // 3) Paradas Exprés Ruta 6
+    for (const s of T.stops) {
+      s.pulse += dt * 3;
+      if (s.checked) continue;
+      const dist = Math.hypot(px - s.x, py - (s.y - 28));
+      if (dist < 44) {
+        s.checked = true;
+        T.stopsChecked += 1;
+        addStreak(T, 1);
+        P.airDashes = Math.max(P.airDashes || 0, 1);
+        const pts = grantPoints(G, T, 180, 1);
+        addFiesta(T, 20, s.x, s.y - 28, emit);
+        T.callout = '🚏 PARADA RUTA 6 (' + T.stopsChecked + '/' + T.stops.length + ') · +' + pts;
+        T.calloutT = 1.5;
+        T.calloutColor = '#38bdf8';
+        if (emit) emit('gdlStop', { stop: s, pts });
+      }
+    }
+
+    // 4) Huacales de Naranjas (estallan al patear/dash y golpean enemigos cercanos)
+    for (const cr of T.crates) {
+      if (cr.smashed) continue;
+      const dist = Math.hypot(px - cr.x, py - (cr.y - 16));
+      if (attacking && dist < 66) {
+        cr.smashed = true;
+        T.cratesSmashed += 1;
+        addStreak(T, 1);
+        let hits = 0;
+        for (const f of W.foes) {
+          if (f.dead || f.scene !== cr.scene || f.region !== 'main') continue;
+          if (Math.hypot(f.x - cr.x, f.y - cr.y) < 170) {
+            f.hp = Math.max(0, (f.hp || 1) - 1);
+            f.hurtT = 0.35;
+            f.stunT = Math.max(f.stunT || 0, 1.2);
+            if (f.hp <= 0) { f.dead = true; f.deadT = 0.01; if (G.run) G.run.kills = (G.run.kills || 0) + 1; }
+            hits += 1;
+          }
+        }
+        const pts = grantPoints(G, T, 200 + hits * 80, 2);
+        spawnPetals(T, cr.x, cr.y - 14, 14);
+        addFiesta(T, 22, cr.x, cr.y - 16, emit);
+        T.callout = hits > 0 ? '🍊 ¡LLUVIA DE NARANJAS! ×' + hits + ' · +' + pts : '🍊 HUACAL DEL MERCADO · +' + pts;
+        T.calloutT = 1.6;
+        T.calloutColor = '#fb923c';
+        if (emit) emit('gdlCrate', { crate: cr, hits, pts });
+      }
+    }
+
+    // 5) Toldos Tapatíos (rebote al caer manteniendo SALTAR para no alterar saltos de ruta fija)
+    for (const aw of T.awnings) {
+      if (aw.squish > 0) aw.squish = Math.max(0, aw.squish - dt * 4);
+      if (aw.cd > 0) aw.cd = Math.max(0, aw.cd - dt);
+      const foot = P.y + (P.h || 62) / 2;
+      if (aw.cd <= 0 && !P.ground && inp && inp.jumpHeld && Math.abs(P.x - aw.x) < aw.w * 0.55 && Math.abs(foot - aw.y) < 20 && P.vy > 40) {
+        aw.cd = 0.45;
+        aw.squish = 1;
+        P.ground = null;
+        P.vy = -670;
+        P.airTopFoot = foot;
+        P.airDashes = Math.max(P.airDashes || 0, 1);
+        const pts = grantPoints(G, T, 100, 0);
+        if (emit) emit('gdlAwningBounce', { awning: aw, pts });
+      }
+    }
+
+    P.fiestaTapatia = T.fiestaT > 0;
+  }
+
+  function summary(T) {
+    if (!T) return null;
+    const sPct = T.stallsGot / (T.stalls.length || 1);
+    const mPct = T.mariachisPlayed / (T.mariachis.length || 1);
+    const stPct = T.stopsChecked / (T.stops.length || 1);
+    const cPct = T.cratesSmashed / (T.crates.length || 1);
+    const pct = Math.min(100, Math.round((sPct * 0.30 + mPct * 0.30 + stPct * 0.22 + cPct * 0.18) * 100));
+    const rank = pct >= 75 ? 'S' : pct >= 50 ? 'A' : pct >= 25 ? 'B' : 'C';
+    const bonusBank = T.stallsGot * 2 + T.mariachisPlayed * 2 + T.stopsChecked + T.cratesSmashed + (rank === 'S' ? 14 : rank === 'A' ? 8 : 0);
+    return {
+      pct,
+      rank,
+      stallsGot: T.stallsGot,
+      stallsTotal: T.stalls.length,
+      mariachisPlayed: T.mariachisPlayed,
+      mariachisTotal: T.mariachis.length,
+      stopsChecked: T.stopsChecked,
+      stopsTotal: T.stops.length,
+      cratesSmashed: T.cratesSmashed,
+      cratesTotal: T.crates.length,
+      maxStreak: T.maxStreak,
+      fiestaCount: T.fiestaCount,
+      score: T.score,
+      bonusBank
+    };
+  }
+
+  function applyVictory(save, sum) {
+    if (!save || !sum) return 0;
+    if (!save.guadalajaraTapatio || typeof save.guadalajaraTapatio !== 'object') {
+      save.guadalajaraTapatio = { bestPct: 0, bestStalls: 0, bestMariachis: 0, bestStops: 0, bestCrates: 0, bestStreak: 0, bestRank: 'C' };
+    }
+    const o = save.guadalajaraTapatio;
+    const rankOrd = { C: 0, B: 1, A: 2, S: 3 };
+    if (sum.pct > (o.bestPct || 0)) o.bestPct = sum.pct;
+    if (sum.stallsGot > (o.bestStalls || 0)) o.bestStalls = sum.stallsGot;
+    if (sum.mariachisPlayed > (o.bestMariachis || 0)) o.bestMariachis = sum.mariachisPlayed;
+    if (sum.stopsChecked > (o.bestStops || 0)) o.bestStops = sum.stopsChecked;
+    if (sum.cratesSmashed > (o.bestCrates || 0)) o.bestCrates = sum.cratesSmashed;
+    if (sum.maxStreak > (o.bestStreak || 0)) o.bestStreak = sum.maxStreak;
+    if ((rankOrd[sum.rank] || 0) > (rankOrd[o.bestRank] || 0)) o.bestRank = sum.rank;
+    const bonus = sum.bonusBank | 0;
+    if (bonus > 0) save.bank = (save.bank | 0) + bonus;
+    return bonus;
+  }
+
+  NS.GuadalajaraTapatio = {
+    build,
+    step,
+    onFoeDefeated,
+    summary,
+    applyVictory,
+    isGuadalajaraWorld
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

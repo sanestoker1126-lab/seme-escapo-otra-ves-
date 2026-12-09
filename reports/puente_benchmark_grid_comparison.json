@@ -1,0 +1,118 @@
+{
+  "vertical": [
+    {
+      "scene": "01_titulo",
+      "beforeFps": 60.07,
+      "afterFps": 60.18,
+      "deltaFps": 0.11,
+      "beforeP95": 16.7,
+      "afterP95": 16.7,
+      "beforeCanvas": 691200,
+      "afterCanvas": 584546,
+      "beforeHeap": 15568387,
+      "afterHeap": 15823140,
+      "beforeErrors": 0,
+      "afterErrors": 0
+    },
+    {
+      "scene": "02_inicio_transicion",
+      "beforeFps": 44.69,
+      "afterFps": 56.94,
+      "deltaFps": 12.25,
+      "beforeP95": 33.4,
+      "afterP95": 33.3,
+      "beforeCanvas": 691200,
+      "afterCanvas": 486824,
+      "beforeHeap": 15997151,
+      "afterHeap": 16660773,
+      "beforeErrors": 0,
+      "afterErrors": 0
+    },
+    {
+      "scene": "03_gameplay_activo",
+      "beforeFps": 44.13,
+      "afterFps": 58.16,
+      "deltaFps": 14.03,
+      "beforeP95": 33.4,
+      "afterP95": 16.8,
+      "beforeCanvas": 691200,
+      "afterCanvas": 398763,
+      "beforeHeap": 16018074,
+      "afterHeap": 17880435,
+      "beforeErrors": 0,
+      "afterErrors": 0
+    },
+    {
+      "scene": "04_pantalla_final",
+      "beforeFps": 42.07,
+      "afterFps": 60.36,
+      "deltaFps": 18.29,
+      "beforeP95": 33.4,
+      "afterP95": 16.8,
+      "beforeCanvas": 691200,
+      "afterCanvas": 398763,
+      "beforeHeap": 15813089,
+      "afterHeap": 16357663,
+      "beforeErrors": 0,
+      "afterErrors": 0
+    }
+  ],
+  "horizontal": [
+    {
+      "scene": "01_titulo",
+      "beforeFps": 60.05,
+      "afterFps": 60.19,
+      "deltaFps": 0.14,
+      "beforeP95": 16.8,
+      "afterP95": 16.7,
+      "beforeCanvas": 414720,
+      "afterCanvas": 350551,
+      "beforeHeap": 15571731,
+      "afterHeap": 15818124,
+      "beforeErrors": 0,
+      "afterErrors": 0
+    },
+    {
+      "scene": "02_inicio_transicion",
+      "beforeFps": 58.73,
+      "afterFps": 60.05,
+      "deltaFps": 1.32,
+      "beforeP95": 16.8,
+      "afterP95": 16.8,
+      "beforeCanvas": 414720,
+      "afterCanvas": 291772,
+      "beforeHeap": 15771907,
+      "afterHeap": 15851643,
+      "beforeErrors": 0,
+      "afterErrors": 0
+    },
+    {
+      "scene": "03_gameplay_activo",
+      "beforeFps": 58.61,
+      "afterFps": 60.13,
+      "deltaFps": 1.52,
+      "beforeP95": 16.8,
+      "afterP95": 16.8,
+      "beforeCanvas": 414720,
+      "afterCanvas": 291772,
+      "beforeHeap": 15878937,
+      "afterHeap": 16194676,
+      "beforeErrors": 0,
+      "afterErrors": 0
+    },
+    {
+      "scene": "04_pantalla_final",
+      "beforeFps": 60.32,
+      "afterFps": 60.17,
+      "deltaFps": -0.15,
+      "beforeP95": 16.7,
+      "afterP95": 16.7,
+      "beforeCanvas": 414720,
+      "afterCanvas": 291772,
+      "beforeHeap": 15456588,
+      "afterHeap": 16480998,
+      "beforeErrors": 0,
+      "afterErrors": 0
+    }
+  ]
+}

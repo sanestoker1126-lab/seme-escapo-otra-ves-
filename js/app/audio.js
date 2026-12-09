@@ -1,0 +1,542 @@
+/* ¡Se me fue el camión! — audio (V50).
+   La música/ambientes usan archivos locales con fallback WebAudio para móviles que bloqueen audio.
+   V50: volumen de música y efectos ajustable, la vibración ya no depende de tener los efectos encendidos,
+   y pausar ya no reinicia la canción desde el principio. */
+(function (root) {
+  'use strict';
+  const NS = root.CAMION = root.CAMION || {};
+
+  function createAudio(opt) {
+    let AC = null, timer = null, step = 0, tramo = 0, inRoom = false, playing = false, lastOtherCatAt = -Infinity;
+    const lastBossCueAt = Object.create(null);
+    const fades = new Set();
+    let musicEl = null, ambienceEl = null, theme = 'escuela', musicK = 1, sfxK = 1;
+    const MUSIC_VOL = 0.16; // banda sonora de fondo, bajita: deja oír los SFX del juego
+    const AMB_VOL = 0.10;
+    const AUDIO = {
+      music: 'assets/audio/cancion_fondo_v40.mp3',
+      // V58.3 · Banda sonora del mundo marino: «Chinos de Seda» (aportada por el autor), solo del minuto 1:30 al 3:00,
+      // procesada antes para que quede de fondo: sin graves bajo 45 Hz ni agudos sobre 7 kHz, compresión suave,
+      // −23 LUFS (≈ 3 dB por debajo de cancion_fondo_v40) y entrada/salida suaves para el bucle.
+      mar: 'assets/audio/mar_chinos_de_seda_fondo_v58_3.mp3',
+      school: 'assets/audio/ambiente_escuela_v24.mp3',
+      // V59.2.0: bucle nuevo, sin los cláxones agudos del original (2,5 s de ruido a −12 dBFS cada 12 s, más fuerte que la
+      // música) y sin el chasquido de su unión; solo el rumor de la calle con un coche que pasa, a −24 LUFS.
+      city: 'assets/audio/ambiente_calles_guadalajara_v59_2.mp3',
+      luna: 'assets/audio/luna_maullido_v24.mp3',
+      morita: 'assets/audio/morita_maullido_v24.mp3',
+      lunaPurr: 'assets/audio/luna_ronroneo_v31.mp3',
+      moritaPurr: 'assets/audio/morita_ronroneo_v31.mp3',
+      lunaAlert: 'assets/audio/luna_alerta_v31.mp3',
+      moritaAlert: 'assets/audio/morita_alerta_v31.mp3',
+      motor: 'assets/audio/motor_camion_guadalajara_v25.mp3',
+      otroGato: 'assets/audio/sofia_otro_gato_usuario_v38.mp3',
+      bossIntro: 'assets/audio/boss_intro_v37.mp3',
+      bossWindup: 'assets/audio/boss_windup_v37.mp3',
+      bossHit: 'assets/audio/boss_hit_v37.mp3',
+      bossDefeat: 'assets/audio/boss_defeat_v37.mp3'
+    };
+    const ROOTS = [110, 98, 123, 131, 104, 147];
+    /* V59.2.0 · Sonoridad medida de cada archivo: [LUFS integrados, pico verdadero en dBFS] (ffmpeg ebur128). Cada sonido
+       se tocaba con un volumen fijo, como si todos los archivos sonaran igual, y no: las alertas de las gatas quedaban
+       ~30 dB más fuertes que la entrada del jefe, y el ambiente de la escuela 32 dB más bajo que el de la calle (no se oía).
+       Ahora cada archivo se lleva a una referencia de su clase (ambientes −24 LUFS, efectos −16 LUFS) y el volumen de cada
+       llamada queda como la intención relativa; el pico nunca pasa de −1 dBFS. La música no se toca: la del mar va 3 dB
+       abajo de la principal a propósito (V58.3). */
+    const LOUD = {
+      [AUDIO.school]: [-44.5, -28.9], [AUDIO.city]: [-24.4, -6.1],
+      [AUDIO.luna]: [-7.5, 1.1], [AUDIO.morita]: [-7.4, 0.1], [AUDIO.lunaPurr]: [-35.2, -11.8], [AUDIO.moritaPurr]: [-33.0, -18.3],
+      [AUDIO.lunaAlert]: [-4.1, 0.1], [AUDIO.moritaAlert]: [-6.0, 0.0], [AUDIO.motor]: [-16.9, -1.1], [AUDIO.otroGato]: [-15.9, -2.8],
+      [AUDIO.bossIntro]: [-35.5, -19.2], [AUDIO.bossWindup]: [-10.4, 0.1], [AUDIO.bossHit]: [-14.8, -0.2], [AUDIO.bossDefeat]: [-5.9, 0.6]
+    };
+    const REF_AMB = -24, REF_SFX = -16;
+    /** Ganancia para tocar `src` con el volumen `vol`: compensa su sonoridad hacia `ref` y limita su pico a −1 dBFS. */
+    function leveled(src, vol, ref) {
+      const m = LOUD[src];
+      if (!m) return vol;
+      return Math.min(vol * Math.pow(10, (ref - m[0]) / 20), Math.pow(10, (-1 - m[1]) / 20));
+    }
+    /** Volumen de una pista en bucle (música o ambiente) con el volumen de música del jugador. */
+    function trackVol(src) { return (src === AUDIO.music || src === AUDIO.mar ? MUSIC_VOL : leveled(src, AMB_VOL, REF_AMB)) * musicK; }
+    /* V59.2.0 · Las pistas y los efectos grabados pasan por Web Audio, cada uno con su ganancia. En iPhone y iPad el
+       volumen de un <audio> no se puede cambiar desde la página (siempre suena al 100 %): la música se oía ~16 dB más
+       fuerte de lo previsto, tapaba los efectos, y la opción «Volumen de música» no hacía nada. Si Web Audio no está, se
+       usa el volumen del elemento como antes (hasta 1). */
+    function wire(a, v) {
+      if (AC && !a._wired) {
+        a._wired = true;
+        try {
+          const node = AC.createMediaElementSource(a), g = AC.createGain();
+          node.connect(g); g.connect(AC.destination); a._node = node; a._g = g; a.volume = 1;
+        } catch (_) { a._g = null; }
+      }
+      setVol(a, v);
+    }
+    function setVol(a, v) {
+      if (!a) return;
+      if (a._g) { try { a._g.gain.value = Math.max(0, v); return; } catch (_) { /* sigue con el volumen del elemento */ } }
+      a.volume = Math.max(0, Math.min(1, v));
+    }
+    const getVol = (a) => (a ? (a._g ? a._g.gain.value : a.volume) : 0);
+    function unwire(a) { if (a && a._g) { try { a._node.disconnect(); a._g.disconnect(); } catch (_) { /* ya desconectado */ } a._g = null; } }
+
+    function ensure() {
+      try {
+        if (!AC) { const C = root.AudioContext || root.webkitAudioContext; if (C) AC = new C(); }
+        if (AC && AC.state === 'suspended') AC.resume();
+      } catch (_) { AC = null; }
+      return AC;
+    }
+    function tone(f, d, type = 'square', vol = 0.06, slide = 0, when = 0) {
+      if (!AC) return;
+      try {
+        const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain();
+        o.type = type; o.frequency.setValueAtTime(f, t);
+        if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d);
+        g.gain.setValueAtTime(Math.max(0.0002, vol * sfxK), t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.02);
+      } catch (_) { /* audio no disponible */ }
+    }
+    // V52 · Ruido filtrado (agua): un búfer de ruido blanco por un pasabanda que barre de f0 a f1.
+    let noiseBuf = null;
+    function noise(d, vol = 0.06, f0 = 1200, f1 = 400, when = 0, q = 1.2) {
+      if (!AC) return;
+      try {
+        if (!noiseBuf) {
+          noiseBuf = AC.createBuffer(1, Math.floor(AC.sampleRate * 0.8), AC.sampleRate);
+          const ch = noiseBuf.getChannelData(0);
+          for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+        }
+        const t = AC.currentTime + when, src = AC.createBufferSource(), bp = AC.createBiquadFilter(), g = AC.createGain();
+        src.buffer = noiseBuf; bp.type = 'bandpass'; bp.Q.value = q;
+        bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(Math.max(60, f1), t + d);
+        g.gain.setValueAtTime(Math.max(0.0002, vol * sfxK), t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        src.connect(bp); bp.connect(g); g.connect(AC.destination); src.start(t); src.stop(t + d + 0.02);
+      } catch (_) { /* audio no disponible */ }
+    }
+    function vibrate(ms) { if (opt.vib && navigator.vibrate) try { navigator.vibrate(ms); } catch (_) {} }
+    const VIB = { hurt: 40, hard: 60, clank: 25, bossHit: 30, crumble: 15, splashBig: 25, explosionBig: 60, landing: 30, crash: 30 };
+
+    function localAudio(src, loop = false, volume = 0.18) {
+      try {
+        const a = new Audio(src); a.preload = 'auto'; a.loop = loop; a._src = src;
+        wire(a, volume);
+        return a;
+      } catch (_) { return null; }
+    }
+    function playLocal(src, volume = 0.55) {
+      try {
+        if (!AC) ensure();
+        const a = localAudio(src, false, leveled(src, volume, REF_SFX) * sfxK); if (!a) return false;
+        if (a._g) a.addEventListener('ended', () => unwire(a), { once: true });   // libera sus nodos al terminar
+        const p = a.play(); if (p && p.catch) p.catch(() => {}); return true;
+      } catch (_) { return false; }
+    }
+    function fadeElement(a, from, to, duration, done) {
+      if (!a) return;
+      setVol(a, from);
+      const started = Date.now();
+      const id = setInterval(() => {
+        const p = Math.min(1, (Date.now() - started) / duration);
+        setVol(a, from + (to - from) * p);
+        if (p >= 1) { clearInterval(id); fades.delete(id); if (done) done(); }
+      }, 40);
+      fades.add(id);
+    }
+    // V50: el ambiente depende del tema del tramo (antes, del índice: al agregar niveles se desfasaba).
+    // V58.3: en el mar no suena el ambiente de calle (tráfico bajo el agua); solo su banda sonora de fondo.
+    // V60.14: cada mundo tiene su propia atmósfera y banda sonora (espacial, parafalls, cross y calzada usan temas musicales propios).
+    const SYNTH_THEMES = new Set(['espacial', 'parafalls', 'cross', 'calzada', 'huentitan', 'metro']);
+    function chooseAmbience() {
+      if (theme === 'submarino' || theme === 'menu' || theme === 'espacial' || theme === 'parafalls' || theme === 'cross' || theme === 'huentitan' || theme === 'metro') return null;
+      return theme === 'escuela' ? AUDIO.school : AUDIO.city;
+    }
+    function chooseMusic() {
+      if (SYNTH_THEMES.has(theme)) return null;
+      return theme === 'submarino' ? AUDIO.mar : AUDIO.music;
+    }
+    const leaving = new Set();   // pistas que se están desvaneciendo: se pausan también si el juego se detiene a la mitad
+    /** Cambia una pista en bucle por otra con un fundido corto; null la apaga. Devuelve la pista que queda. */
+    function swapTrack(cur, src) {
+      if (cur && src && cur.src.endsWith(src)) { if (AC && !cur._wired) wire(cur, getVol(cur)); return cur; }
+      if (!cur && !src) return null;
+      const vol = src ? trackVol(src) : 0;
+      const next = src ? localAudio(src, true, cur ? 0 : vol) : null;
+      if (cur) {
+        if (next) { const p = next.play(); if (p && p.catch) p.catch(() => {}); fadeElement(next, 0, vol, 420); }
+        leaving.add(cur);
+        fadeElement(cur, getVol(cur), 0, 420, () => { cur.pause(); unwire(cur); leaving.delete(cur); });
+      }
+      return next;
+    }
+    function syncTracks() {
+      if (!opt.music || !playing) return;
+      musicEl = swapTrack(musicEl, chooseMusic());
+      ambienceEl = swapTrack(ambienceEl, chooseAmbience());
+      for (const a of [musicEl, ambienceEl]) {
+        if (!a) continue;
+        if (!fades.size) setVol(a, trackVol(a._src));
+        const p = a.play(); if (p && p.catch) p.catch(() => {});
+      }
+      resetMusicTimer();
+    }
+
+    const SFX = {
+      jump: () => tone(300, 0.14, 'square', 0.05, 320),
+      land: () => tone(110, 0.1, 'triangle', 0.07, -50),
+      dash: () => tone(500, 0.16, 'sawtooth', 0.04, -380),
+      kick: () => { tone(180, 0.08, 'square', 0.05, -70); tone(460, 0.1, 'triangle', 0.04, 0, 0.04); },
+      drop: () => tone(240, 0.1, 'triangle', 0.05, -120),
+      bounce: () => { tone(220, 0.12, 'triangle', 0.07, 440); tone(660, 0.1, 'square', 0.03, 0, 0.06); },
+      gem: () => { tone(880, 0.07, 'square', 0.04); tone(1320, 0.09, 'square', 0.04, 0, 0.06); },
+      hurt: () => tone(220, 0.3, 'sawtooth', 0.07, -150),
+      crumble: () => { tone(150, 0.12, 'triangle', 0.05, -60); tone(95, 0.18, 'sawtooth', 0.03, -30, 0.05); },
+      power: () => { tone(520, 0.1, 'triangle', 0.06); tone(780, 0.1, 'triangle', 0.06, 0, 0.09); tone(1040, 0.16, 'triangle', 0.06, 0, 0.18); },
+      stomp: () => { tone(200, 0.08, 'square', 0.07, -80); tone(420, 0.1, 'square', 0.05, 0, 0.05); },
+      shoot: () => tone(340, 0.12, 'sawtooth', 0.035, -200),
+      perfect: () => { tone(660, 0.08, 'triangle', 0.06); tone(990, 0.14, 'triangle', 0.06, 0, 0.07); },
+      hard: () => tone(70, 0.25, 'sawtooth', 0.09, -30),
+      alert: () => tone(980, 0.06, 'square', 0.03, 200),
+      potShake: () => tone(160, 0.2, 'triangle', 0.04, 30),
+      potBreak: () => { tone(140, 0.12, 'sawtooth', 0.05, -60); tone(90, 0.16, 'triangle', 0.05, 0, 0.04); },
+      spark: () => tone(1800, 0.05, 'sawtooth', 0.02, -900),
+      clank: () => { tone(160, 0.1, 'square', 0.07); tone(120, 0.14, 'square', 0.05, 0, 0.05); },
+      key: () => { [784, 988, 1175].forEach((f, i) => tone(f, 0.12, 'triangle', 0.06, 0, i * 0.07)); },
+      gate: () => { tone(200, 0.2, 'sawtooth', 0.04, 120); tone(400, 0.2, 'triangle', 0.05, 0, 0.15); },
+      item: () => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.16, 'triangle', 0.06, 0, i * 0.08)); },
+      door: () => tone(180, 0.3, 'triangle', 0.05, -90),
+      checkpoint: () => { tone(660, 0.1, 'square', 0.04); tone(880, 0.16, 'square', 0.04, 0, 0.1); },
+      chapter: () => { tone(392, 0.18, 'triangle', 0.05); tone(523, 0.24, 'triangle', 0.05, 0, 0.14); },
+      honk: () => { tone(330, 0.32, 'square', 0.05); tone(415, 0.32, 'square', 0.04); },
+      win: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.25, 'square', 0.06, 0, i * 0.14)); },
+      lose: () => { [392, 330, 262, 196].forEach((f, i) => tone(f, 0.28, 'triangle', 0.07, 0, i * 0.18)); },
+      bossIntro: () => { tone(78, 0.32, 'sawtooth', 0.06, -24); tone(660, 0.14, 'triangle', 0.025, 240, 0.12); },
+      bossWindup: () => { tone(170, 0.18, 'sawtooth', 0.035, 240); tone(520, 0.1, 'triangle', 0.025, 0, 0.1); },
+      bossHit: () => { tone(130, 0.12, 'square', 0.05, -70); tone(420, 0.06, 'triangle', 0.025, -100, 0.03); },
+      bossDefeat: () => { [392, 523, 784].forEach((f, i) => tone(f, 0.18, 'triangle', 0.04, 0, i * 0.12)); },
+      ui: () => tone(880, 0.05, 'square', 0.03),
+      // V52 · Agua.
+      splash: () => { noise(0.32, 0.09, 1800, 380); tone(420, 0.08, 'sine', 0.03, -200, 0.02); },
+      splashBig: () => { noise(0.5, 0.13, 1400, 220); noise(0.3, 0.06, 3000, 900, 0.06); tone(160, 0.18, 'sine', 0.05, -80); },
+      swim: () => { noise(0.16, 0.05, 900, 500); tone(300, 0.06, 'sine', 0.02, 160, 0.02); },
+      wade: () => noise(0.12, 0.045, 2400, 900),
+      drip: () => { tone(1300, 0.05, 'sine', 0.03, 400); tone(900, 0.06, 'sine', 0.025, 300, 0.07); },
+      // V58 · Tirolesa (enganche metálico y zumbido del cable) y orden a las gatitas.
+      zip: () => { tone(1200, 0.05, 'square', 0.03, -300); noise(0.35, 0.035, 2600, 1800, 0.04); },
+      zipOff: () => tone(520, 0.08, 'triangle', 0.04, -180),
+      cats: () => { tone(740, 0.08, 'triangle', 0.05, 220); tone(988, 0.12, 'triangle', 0.04, 0, 0.07); },
+      // V58.3 · Corriente marina (rumor grave de agua) y asteroide (silbido de aviso; golpe y polvo al caer).
+      current: () => { noise(0.9, 0.07, 380, 160, 0, 0.8); noise(0.6, 0.035, 900, 300, 0.15); },
+      meteorWarn: () => { tone(1400, 0.5, 'sine', 0.025, -900); tone(700, 0.08, 'square', 0.02, 0, 0.02); },
+      meteorImpact: () => { noise(0.45, 0.12, 900, 120); tone(90, 0.3, 'sawtooth', 0.06, -40); },
+      metroWarn: () => { tone(880, 0.16, 'triangle', 0.05); tone(660, 0.22, 'triangle', 0.045, 0, 0.22); tone(880, 0.16, 'triangle', 0.045, 0, 0.48); tone(140, 0.32, 'sawtooth', 0.03, -25, 0.62); },
+      metroPass: () => { noise(0.85, 0.17, 560, 95); tone(96, 0.48, 'sawtooth', 0.05, -24); tone(186, 0.28, 'triangle', 0.035, -18, 0.05); },
+      // V58.9 · La Calzada: sirena, derrape, choques, explosiones, nitro y rampas.
+      siren: () => { for (let i = 0; i < 3; i++) { tone(760, 0.22, 'sawtooth', 0.025, 260, i * 0.44); tone(1020, 0.22, 'sawtooth', 0.025, -260, i * 0.44 + 0.22); } },
+      skid: () => noise(0.18, 0.035, 3200, 1400),
+      crash: () => { noise(0.3, 0.12, 1600, 200); tone(110, 0.18, 'square', 0.06, -50); },
+      explosion: () => { noise(0.6, 0.16, 900, 80); tone(70, 0.4, 'sawtooth', 0.07, -30); },
+      explosionBig: () => { noise(1.1, 0.2, 700, 50); noise(0.6, 0.1, 2400, 300, 0.1); tone(55, 0.8, 'sawtooth', 0.08, -25); },
+      nitro: () => { noise(0.7, 0.07, 600, 2600); tone(220, 0.5, 'sawtooth', 0.04, 440); },
+      ramp: () => { tone(300, 0.25, 'triangle', 0.05, 380); noise(0.25, 0.05, 1200, 2400); },
+      landing: () => { noise(0.25, 0.12, 500, 120); tone(80, 0.2, 'square', 0.06, -30); },
+      // V60.7 · Pista de Cross (terracería): trucos, giros, aterrizaje limpio y caídas en tierra.
+      trick: () => { tone(587, 0.08, 'triangle', 0.055, 240); tone(880, 0.11, 'square', 0.035, 180, 0.06); },
+      flip: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.1, 'triangle', 0.055, 0, i * 0.045)); },
+      perfectLand: () => { noise(0.18, 0.08, 700, 220); tone(660, 0.09, 'triangle', 0.06); tone(990, 0.15, 'triangle', 0.06, 0, 0.06); },
+      crashDirt: () => { noise(0.45, 0.14, 900, 140); tone(120, 0.24, 'sawtooth', 0.07, -65); },
+      wheelie: () => tone(210, 0.11, 'sawtooth', 0.03, 95),
+      // V60.8 · Parafalls Roblox Obby: paracaídas, aros del cielo, balizas, resortes, cajas, puñetazo y Hyper Blox.
+      parachute: () => { noise(0.24, 0.065, 1600, 520); tone(380, 0.12, 'sine', 0.035, 180, 0.03); },
+      skyRing: () => { tone(740, 0.08, 'triangle', 0.055, 180); tone(1110, 0.12, 'triangle', 0.05, 120, 0.05); },
+      beacon: () => { [440, 587, 880, 1175].forEach((f, i) => tone(f, 0.14, 'triangle', 0.055, 0, i * 0.055)); },
+      springPad: () => { tone(240, 0.16, 'triangle', 0.07, 540); tone(540, 0.12, 'square', 0.035, 240, 0.05); },
+      airdrop: () => { noise(0.16, 0.09, 1200, 280); [523, 784, 1047].forEach((f, i) => tone(f, 0.1, 'square', 0.04, 0, i * 0.05)); },
+      hyperBlox: () => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.16, 'triangle', 0.06, 80, i * 0.055)); },
+      bloxPunch: () => { noise(0.14, 0.1, 900, 180); tone(190, 0.11, 'sawtooth', 0.065, -90); tone(620, 0.09, 'triangle', 0.045, 220, 0.03); },
+      // V60.10 · El Espacio · Luna Hueca: propulsor jetpack, células solares, aros gravitacionales, satélites, meteoritos y Supernova.
+      jetpackPulse: () => { noise(0.16, 0.055, 1900, 420); tone(260, 0.11, 'sawtooth', 0.028, 120); },
+      spaceCell: () => { [587, 784, 1175].forEach((f, i) => tone(f, 0.12, 'triangle', 0.055, 60, i * 0.05)); },
+      spaceRing: () => { tone(660, 0.09, 'sine', 0.055, 260); tone(990, 0.12, 'triangle', 0.048, 220, 0.045); },
+      spaceSat: () => { [494, 659, 988, 1319].forEach((f, i) => tone(f, 0.11, 'sine', 0.048, 0, i * 0.055)); },
+      meteorParry: () => { noise(0.15, 0.095, 1100, 220); tone(220, 0.1, 'sawtooth', 0.06, 360); tone(880, 0.13, 'triangle', 0.055, 180, 0.04); },
+      supernovaOn: () => { [440, 554, 659, 880, 1109, 1319].forEach((f, i) => tone(f, 0.18, 'triangle', 0.058, 90, i * 0.05)); },
+      // V60.11 · La Escuela · Posada Escolar: piñatas, casilleros, timbres, pelotas y Hora del Recreo.
+      pinataHit: () => { noise(0.09, 0.08, 1400, 300); tone(320, 0.08, 'triangle', 0.055, 120); },
+      pinataBreak: () => { noise(0.18, 0.11, 1800, 350); [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.12, 'triangle', 0.055, 40, i * 0.04)); },
+      lockerOpen: () => { noise(0.11, 0.09, 950, 200); tone(180, 0.09, 'square', 0.045, 90); tone(460, 0.08, 'triangle', 0.04, 120, 0.04); },
+      schoolBell: () => { for (let i = 0; i < 6; i++) tone(i % 2 === 0 ? 1180 : 1420, 0.055, 'square', 0.04, 0, i * 0.055); },
+      ballKick: () => { tone(165, 0.11, 'sine', 0.085, -85); noise(0.07, 0.05, 700, 160); },
+      recreoStart: () => { [587, 740, 880, 1175, 1480].forEach((f, i) => tone(f, 0.15, 'triangle', 0.06, 60, i * 0.055)); },
+      // V60.12 · Guadalajara · Vida Tapatía: tejuino, mariachi, parada Ruta 6, huacal y Fiesta Tapatía.
+      tejuinoSip: () => { tone(440, 0.09, 'sine', 0.055, 220); tone(660, 0.11, 'triangle', 0.05, 160, 0.06); },
+      mariachiFanfare: () => { [523, 659, 784, 784, 1047].forEach((f, i) => tone(f, i === 4 ? 0.22 : 0.09, 'sawtooth', 0.045, 0, i * 0.075)); },
+      rutaStop: () => { tone(587, 0.08, 'triangle', 0.055, 0); tone(880, 0.11, 'triangle', 0.05, 0, 0.065); },
+      crateBurst: () => { noise(0.14, 0.095, 1100, 240); tone(210, 0.1, 'square', 0.045, -70); },
+      fiestaStart: () => { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, 0.16, 'triangle', 0.058, 70, i * 0.05)); },
+      // V60.13 · El Submarino · Aventura Abisal: perla, aro de burbujas, cofre, caracola y Marea de Poseidón.
+      pearlGet: () => { [659, 880, 1319].forEach((f, i) => tone(f, 0.12, 'sine', 0.055, 60, i * 0.05)); },
+      bubbleRing: () => { tone(420, 0.09, 'sine', 0.055, 320); tone(760, 0.1, 'sine', 0.045, 240, 0.045); },
+      chestOpen: () => { noise(0.12, 0.08, 1000, 260); [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.11, 'triangle', 0.05, 0, i * 0.045)); },
+      conchWave: () => { tone(260, 0.28, 'sine', 0.065, 140); tone(390, 0.24, 'triangle', 0.045, 90, 0.06); },
+      mareaStart: () => { [392, 494, 587, 784, 988, 1175].forEach((f, i) => tone(f, 0.16, 'sine', 0.058, 80, i * 0.05)); },
+      // V60.16 · Barranca de Huentitán y Metro Línea 3: mirador, pitaya, eco del cañón, torniquete, señal y modo especial.
+      miradorPing: () => { [587, 880, 1175].forEach((f, i) => tone(f, 0.13, 'triangle', 0.055, 40, i * 0.05)); },
+      pitayaPop: () => { tone(520, 0.08, 'sine', 0.055, 260); tone(880, 0.09, 'triangle', 0.045, 140, 0.045); },
+      canyonEcho: () => { [330, 494, 659].forEach((f, i) => tone(f, 0.24, 'triangle', 0.055 - i * 0.012, 60, i * 0.08)); },
+      turnstileBeep: () => { tone(980, 0.06, 'square', 0.042); tone(1480, 0.09, 'triangle', 0.045, 0, 0.055); },
+      signalSwitch: () => { tone(240, 0.1, 'sawtooth', 0.045, 180); tone(740, 0.15, 'square', 0.04, 220, 0.06); },
+      expressStart: () => { [440, 554, 659, 880, 1109, 1319].forEach((f, i) => tone(f, 0.15, 'triangle', 0.058, 90, i * 0.045)); }
+    };
+    const FILE_SFX = {
+      luna: [AUDIO.luna, 0.56], morita: [AUDIO.morita, 0.56],
+      lunaPurr: [AUDIO.lunaPurr, 0.28], moritaPurr: [AUDIO.moritaPurr, 0.30],
+      lunaAlert: [AUDIO.lunaAlert, 0.62], moritaAlert: [AUDIO.moritaAlert, 0.64],
+      motor: [AUDIO.motor, 0.72], otroGato: [AUDIO.otroGato, 0.92],
+      bossIntro: [AUDIO.bossIntro, 0.68], bossWindup: [AUDIO.bossWindup, 0.62],
+      bossHit: [AUDIO.bossHit, 0.72], bossDefeat: [AUDIO.bossDefeat, 0.72]
+    };
+    function sfx(name) {
+      if (VIB[name]) vibrate(VIB[name]);
+      if (!opt.sfx) return;
+      if (name === 'otroGato') {
+        const now = Date.now();
+        if (now - lastOtherCatAt < 7000) return;
+        lastOtherCatAt = now;
+      }
+      if (FILE_SFX[name]) { playLocal(FILE_SFX[name][0], FILE_SFX[name][1]); return; }
+      if (!AC) ensure();
+      const f = SFX[name]; if (f) f();
+    }
+
+    function bossCue(kind, phase, scene = 0) {
+      if (!opt.sfx) return;
+      const effect = { intro: 'bossIntro', windup: 'bossWindup', hit: 'bossHit', defeat: 'bossDefeat' }[phase];
+      if (!effect) return;
+      const cooldown = phase === 'windup' ? 850 : phase === 'hit' ? 210 : 0;
+      const now = Date.now();
+      if (phase === 'windup' && now - (lastBossCueAt.intro || 0) < 1350) return;
+      if (cooldown && now - (lastBossCueAt[phase] || 0) < cooldown) return;
+      lastBossCueAt[phase] = now;
+      sfx(effect);
+      if (!AC) ensure();
+      if (!AC) return;
+      const profiles = {
+        dog: [104, 'sawtooth'], bravo: [76, 'sawtooth'], kid: [245, 'triangle'],
+        chile: [430, 'sawtooth'], bat: [515, 'triangle'], pigeon: [640, 'triangle'], rat: [735, 'square'],
+        maestro: [92, 'sawtooth'], pulpo_abismo: [128, 'square'], marciano: [372, 'square']   // V58.7
+      };
+      const p = profiles[kind] || [220, 'triangle'];
+      const semitone = ((Math.abs(Number(scene) || 0) % 5) - 2) / 12;
+      const f = p[0] * Math.pow(2, semitone), type = p[1];
+      if (phase === 'intro') { tone(f * 0.72, 0.16, type, 0.018, -f * 0.12); tone(f * 1.42, 0.12, 'triangle', 0.022, f * 0.16, 0.13); }
+      else if (phase === 'windup') { tone(f, 0.13, type, 0.018, f * 0.65); tone(f * 1.35, 0.09, 'triangle', 0.018, 0, 0.11); }
+      else if (phase === 'hit') tone(f * 1.65, 0.065, type, 0.018, -f * 0.7);
+      else { [1.25, 1.55, 2.05].forEach((m, i) => tone(f * m, 0.12, 'triangle', 0.016, 0, i * 0.085)); }
+    }
+
+    /* V60.14 · Banda sonora dinámica por mundo (Web Audio multi-voz: bajo, armonía, melodía y percusión).
+       Escala con `musicK` (volumen de música del jugador) y se sincroniza al BPM de cada mundo:
+         · espacial  → Synthwave Cósmico (118 BPM, Am–F–C–G)
+         · parafalls → Chiptune Pop Brillante Roblox Obby (134 BPM, C–G–Am–F)
+         · cross     → Rock Freestyle Moto (144 BPM, Em–G–A–B)
+         · calzada   → Acción Urbana Nocturna (140 BPM, Dm–Bb–C–A)
+       Además, `setFever(on)` añade chispas armónicas en modos especiales (Recreo, Fiesta, Marea, Supernova, Hyper Blox). */
+    let feverOn = false;
+    function musicTone(f, d, type = 'triangle', vol = 0.04, slide = 0, when = 0, cutoff = 0) {
+      if (!AC || !musicK) return;
+      try {
+        const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain();
+        o.type = type; o.frequency.setValueAtTime(f, t);
+        if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d);
+        g.gain.setValueAtTime(Math.max(0.0002, vol * musicK), t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        if (cutoff > 0) {
+          const lp = AC.createBiquadFilter();
+          lp.type = 'lowpass'; lp.frequency.setValueAtTime(cutoff, t);
+          o.connect(lp); lp.connect(g);
+        } else o.connect(g);
+        g.connect(AC.destination); o.start(t); o.stop(t + d + 0.02);
+      } catch (_) {}
+    }
+    function musicDrum(kind, vol = 0.035) {
+      if (!AC || !musicK) return;
+      if (kind === 'kick') musicTone(135, 0.11, 'sine', vol * 1.4, -95);
+      else if (kind === 'snare') {
+        try {
+          if (!noiseBuf) {
+            noiseBuf = AC.createBuffer(1, Math.floor(AC.sampleRate * 0.8), AC.sampleRate);
+            const ch = noiseBuf.getChannelData(0);
+            for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+          }
+          const t = AC.currentTime, src = AC.createBufferSource(), hp = AC.createBiquadFilter(), g = AC.createGain();
+          src.buffer = noiseBuf; hp.type = 'highpass'; hp.frequency.setValueAtTime(1400, t);
+          g.gain.setValueAtTime(Math.max(0.0002, vol * musicK), t);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+          src.connect(hp); hp.connect(g); g.connect(AC.destination); src.start(t); src.stop(t + 0.1);
+        } catch (_) {}
+      } else if (kind === 'hat') {
+        musicTone(6800, 0.03, 'square', vol * 0.28, -2200);
+      }
+    }
+    const midiHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+    const TRACKS = {
+      espacial: {
+        name: 'LUNA HUECA · SYNTHWAVE', stepMs: 254,
+        bass: [45, 45, 57, 45, 41, 41, 53, 41, 48, 48, 60, 48, 43, 43, 55, 43],
+        lead: [69, 0, 72, 76, 74, 72, 69, 0, 65, 0, 69, 72, 76, 0, 74, 0, 72, 0, 76, 79, 81, 79, 76, 0, 74, 72, 71, 67, 69, 0, 0, 0],
+        pad:  [57, 53, 60, 55],
+        leadType: 'triangle', bassType: 'sawtooth', cutoff: 1400
+      },
+      parafalls: {
+        name: 'CASCADAS DEL CIELO · OBBY POP', stepMs: 224,
+        bass: [48, 60, 48, 60, 43, 55, 43, 55, 45, 57, 45, 57, 41, 53, 43, 55],
+        lead: [72, 76, 79, 84, 0, 79, 76, 72, 74, 79, 83, 79, 0, 74, 71, 74, 76, 72, 69, 72, 76, 79, 76, 0, 77, 76, 74, 72, 74, 76, 79, 0],
+        pad:  [60, 67, 69, 65],
+        leadType: 'square', bassType: 'triangle', cutoff: 2600
+      },
+      cross: {
+        name: 'PISTA DE CROSS · FREESTYLE ROCK', stepMs: 208,
+        bass: [40, 40, 40, 47, 43, 43, 43, 50, 45, 45, 45, 52, 47, 47, 50, 47],
+        lead: [64, 0, 67, 64, 71, 0, 69, 67, 64, 67, 71, 74, 76, 0, 74, 71, 69, 0, 71, 69, 76, 0, 74, 71, 71, 74, 76, 79, 76, 0, 0, 0],
+        pad:  [52, 55, 57, 59],
+        leadType: 'sawtooth', bassType: 'sawtooth', cutoff: 1900
+      },
+      calzada: {
+        name: 'LA CALZADA · PERSECUCIÓN NOCTURNA', stepMs: 214,
+        bass: [38, 50, 38, 50, 34, 46, 34, 46, 36, 48, 36, 48, 33, 45, 37, 49],
+        lead: [62, 65, 69, 0, 70, 69, 65, 62, 65, 69, 72, 0, 74, 72, 69, 65, 67, 70, 74, 0, 76, 74, 72, 69, 69, 72, 73, 76, 74, 0, 0, 0],
+        pad:  [50, 46, 48, 45],
+        leadType: 'sawtooth', bassType: 'square', cutoff: 1700
+      },
+      huentitan: {
+        name: 'BARRANCA DE HUENTITÁN · AVENTURA', stepMs: 218,
+        bass: [43, 55, 43, 50, 39, 51, 39, 46, 41, 53, 41, 48, 38, 50, 42, 50],
+        lead: [67, 70, 74, 0, 79, 77, 74, 70, 72, 74, 75, 0, 79, 75, 74, 70, 69, 72, 77, 0, 81, 79, 77, 74, 74, 77, 78, 81, 79, 0, 0, 0],
+        pad:  [55, 51, 53, 50],
+        leadType: 'triangle', bassType: 'triangle', cutoff: 2100
+      },
+      metro: {
+        name: 'METRO LÍNEA 3 · EXPRÉS NOCTURNO', stepMs: 198,
+        bass: [36, 48, 36, 48, 44, 56, 44, 56, 46, 58, 46, 58, 43, 55, 47, 55],
+        lead: [72, 0, 75, 72, 79, 0, 77, 75, 72, 75, 79, 82, 84, 0, 82, 79, 75, 0, 77, 75, 82, 0, 79, 77, 79, 82, 83, 86, 84, 0, 0, 0],
+        pad:  [48, 56, 58, 55],
+        leadType: 'square', bassType: 'sawtooth', cutoff: 2300
+      }
+    };
+    function resetMusicTimer() {
+      if (timer) { clearInterval(timer); timer = null; }
+      if (!playing) return;
+      const tr = TRACKS[theme];
+      const ms = tr ? tr.stepMs : 230;
+      timer = setInterval(musicTick, ms);
+    }
+    function musicTick() {
+      if (!opt.music || !AC || !playing) return;
+      const n = step++;
+      // Capa festiva sutil encima de MP3 cuando un modo especial (Recreo/Fiesta/Marea) está activo
+      if (musicEl && !musicEl.paused) {
+        if (feverOn && n % 2 === 0) {
+          const arp = [72, 76, 79, 84, 79, 76];
+          musicTone(midiHz(arp[(n >> 1) % arp.length]), 0.11, 'triangle', 0.018);
+        }
+        return;
+      }
+      const tr = TRACKS[theme];
+      if (tr) {
+        const bNote = tr.bass[n % tr.bass.length];
+        const lNote = tr.lead[n % tr.lead.length];
+        const pNote = tr.pad[Math.floor((n % 16) / 4) % tr.pad.length];
+        const roomMul = inRoom ? 0.5 : 1;
+        // Bajo
+        if (bNote) musicTone(midiHz(bNote) * roomMul, 0.21, tr.bassType, 0.048, 0, 0, tr.cutoff);
+        // Acorde/pad cada compás de 4 pasos
+        if (n % 4 === 0 && pNote) {
+          musicTone(midiHz(pNote) * roomMul, 0.52, 'triangle', 0.024, 0, 0, 1200);
+          musicTone(midiHz(pNote + 7) * roomMul, 0.52, 'sine', 0.018, 0, 0, 1400);
+        }
+        // Melodía principal
+        if (lNote) {
+          const leadF = midiHz(lNote + (feverOn ? 12 : 0)) * roomMul;
+          musicTone(leadF, 0.19, tr.leadType, inRoom ? 0.02 : 0.032, 0, 0, tr.cutoff + 700);
+        }
+        // Percusión
+        if (!inRoom) {
+          if (n % 4 === 0 || (theme === 'cross' && n % 8 === 6)) musicDrum('kick', 0.04);
+          if (n % 4 === 2) musicDrum('snare', 0.026);
+          if (n % 2 === 1 || feverOn) musicDrum('hat', 0.018);
+        }
+        return;
+      }
+      // Respaldo melódico si el navegador bloqueó el MP3
+      const r = ROOTS[tramo % ROOTS.length] * (inRoom ? 0.5 : 1), sc = [0, 3, 5, 7, 10, 12];
+      if (n % 4 === 0) musicTone(r, 0.4, 'triangle', 0.05);
+      if (n % 2 === 0) musicTone(r * 2 * Math.pow(2, sc[(n * 3 + Math.floor(n / 8)) % 6] / 12), 0.18, inRoom ? 'triangle' : 'square', inRoom ? 0.025 : 0.018);
+      if (n % 8 === 6) musicTone(r * 4, 0.1, 'square', 0.012);
+    }
+    function start() { if (!opt.music) return; ensure(); playing = true; syncTracks(); }
+    function halt(rewind) {
+      playing = false;
+      if (timer) { clearInterval(timer); timer = null; }
+      for (const id of fades) clearInterval(id);
+      fades.clear();
+      for (const a of [musicEl, ambienceEl]) if (a) { try { a.pause(); if (rewind) a.currentTime = 0; } catch (_) {} }
+      for (const a of leaving) { try { a.pause(); } catch (_) {} }
+      leaving.clear();
+    }
+    const stop = () => halt(true);          // fin de partida / menú: la próxima vez empieza desde el inicio
+    const pause = () => halt(false);        // pausa: se retoma donde iba
+    const resume = () => start();
+    function setTramo(i, room, th) { tramo = i; inRoom = !!room; if (th) theme = th; if (playing) syncTracks(); }
+    function setFever(on) { feverOn = !!on; }
+    function trackInfo() { const tr = TRACKS[theme]; return { theme, synth: !!tr, name: tr ? tr.name : (theme === 'submarino' ? 'CHINOS DE SEDA · MAR' : 'TEMA PRINCIPAL · GUADALAJARA'), fever: feverOn }; }
+    function setVolumes(m, s) {
+      musicK = Math.max(0, Math.min(1, m)); sfxK = Math.max(0, Math.min(1, s));
+      if (musicEl && !fades.size) setVol(musicEl, trackVol(musicEl._src));
+      if (ambienceEl && !fades.size) setVol(ambienceEl, trackVol(ambienceEl._src));
+    }
+    function suspend() { pause(); engine(false); try { if (AC && AC.state === 'running') AC.suspend(); } catch (_) {} }
+
+    /* V58.8.30 · Motor de la moto (La Calzada): sonido continuo sintetizado cuyo tono sigue la velocidad. Diente de sierra
+       y cuadrada (a una quinta) por un pasabajos, con un pulso de cilindros; con nitro sube el tono y se abre el filtro.
+       Respeta EFECTOS y su volumen; main.js lo apaga al pausar, perder, ganar, salir o al entrar una cinemática. */
+    let eng = null;
+    function engine(on, speed = 0, boost = false) {
+      if (!on || !opt.sfx) { engineOff(); return; }
+      if (!AC) ensure();
+      if (!AC) return;
+      try {
+        if (!eng) {
+          const g = AC.createGain(), lp = AC.createBiquadFilter(), trem = AC.createGain(), lfoG = AC.createGain();
+          const o1 = AC.createOscillator(), o2 = AC.createOscillator(), lfo = AC.createOscillator();
+          g.gain.value = 0.0001; lp.type = 'lowpass'; lp.Q.value = 2.2; trem.gain.value = 0.72; lfoG.gain.value = 0.28;
+          o1.type = 'sawtooth'; o2.type = 'square'; lfo.type = 'sine';
+          lfo.connect(lfoG); lfoG.connect(trem.gain);
+          o1.connect(lp); o2.connect(lp); lp.connect(trem); trem.connect(g); g.connect(AC.destination);
+          o1.start(); o2.start(); lfo.start();
+          eng = { g, lp, o1, o2, lfo };
+        }
+        const t = AC.currentTime, s = Math.max(0, Math.min(1.3, speed)), f = 40 + s * 72 + (boost ? 24 : 0);
+        eng.o1.frequency.setTargetAtTime(f, t, 0.09);
+        eng.o2.frequency.setTargetAtTime(f * 1.5, t, 0.09);
+        eng.lfo.frequency.setTargetAtTime(f / 4, t, 0.09);
+        eng.lp.frequency.setTargetAtTime(360 + s * 950 + (boost ? 800 : 0), t, 0.1);
+        eng.g.gain.setTargetAtTime(Math.max(0.0001, (0.02 + s * 0.022 + (boost ? 0.012 : 0)) * sfxK), t, 0.12);
+      } catch (_) { eng = null; }
+    }
+    function engineOff() {
+      if (!eng) return;
+      const e = eng; eng = null;
+      try {
+        e.g.gain.setTargetAtTime(0.0001, AC.currentTime, 0.07);
+        setTimeout(() => { try { e.o1.stop(); e.o2.stop(); e.lfo.stop(); e.g.disconnect(); } catch (_) {} }, 450);
+      } catch (_) { /* audio no disponible */ }
+    }
+
+    /** Para QA: cómo suena cada pista ahora (ganancia, si pasa por Web Audio y el volumen del elemento). */
+    const levels = () => Object.fromEntries([['music', musicEl], ['ambience', ambienceEl]].map(([k, a]) => [k, a ? { src: a._src, gain: getVol(a), wired: !!a._g, volume: a.volume } : null]));
+    return { ensure, sfx, bossCue, start, stop, pause, resume, setTramo, setFever, trackInfo, setVolumes, vibrate, suspend, engine, levels, leveled, get context() { return AC; }, assets: AUDIO, LOUD };
+  }
+
+  NS.Audio = { createAudio };
+})(typeof globalThis !== 'undefined' ? globalThis : window);

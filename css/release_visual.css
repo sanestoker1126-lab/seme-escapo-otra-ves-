@@ -1,0 +1,280 @@
+/* V58.7.3: visual-only overlay; no hitboxes or input changes. */
+:root{--release-ink:#101827;--release-gold:#ffcb78;--release-blue:#83ddf4;--release-border:#c4d8ed38}
+#menu.panel{background:linear-gradient(150deg,#111d31f5,#111827ee 62%,#1e2939f5);border:1px solid var(--release-border);box-shadow:0 20px 70px #050b1499,inset 0 1px #ffffff13;color:#f1f5ff}
+#menu .menuBrand h1{color:#f5f7ff;text-shadow:0 2px 8px #0008;letter-spacing:-.035em}
+#menu .menuBrand h1 span{color:var(--release-gold)}
+#menu .eyebrow,#menu .label{color:#a8bfd4;letter-spacing:.12em}
+#menu .menuStat{background:#101827d9;border:1px solid #a9c9e72c;color:#f3e0ba}
+#missions .mission{--mission-art:none;background-image:linear-gradient(90deg,#101828ed,#10182899 68%,#10182848),var(--mission-art);background-size:cover;background-position:center;border:1px solid #b6d9ed40;border-radius:12px;box-shadow:inset 0 1px #ffffff12;color:#f5f7ff;text-shadow:0 1px 3px #000;min-height:48px}
+#missions .mission:nth-child(1){--mission-art:url('../assets/scenes/school_pro/01_aulas_superiores.webp')}
+#missions .mission:nth-child(2){--mission-art:url('../assets/scenes/guadalajara_pro_v2/bg_guadalajara_pro_v2.webp')}
+#missions .mission:nth-child(3){--mission-art:url('../assets/parallax/marino/abyss_v7/02_marino_base_ciudad.webp')}
+#missions .mission:nth-child(4){--mission-art:url('../assets/parallax/espacial/depth_v5/background/page_02.webp')}
+#missions .mission[aria-pressed="true"],#missions .mission.selected,#missions .mission.active,#missions .mission.sel{border-color:var(--release-gold);box-shadow:0 0 0 1px #ffcb7866,inset 0 0 18px #ffcb7818}
+#menu #start{background:linear-gradient(160deg,#ffdf99,#e8a34d);color:#1b1820;border:1px solid #ffe5b3;box-shadow:0 4px 15px #0005;font-weight:850;letter-spacing:.06em}
+#menu #start:disabled{opacity:.55;filter:saturate(.45)}
+#hud .pill{background:linear-gradient(145deg,#101b2be8,#1b2b3edb);border:1px solid #a9c9e74a;box-shadow:0 4px 16px #0006,inset 0 1px #ffffff10;color:#e8f3ff;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #000}
+#hud .pill b{color:#ffe0a3}#hud #life{color:#ff8793}#hud #gems{color:#92e7ff}
+#touch .ctl{--action:#83ddf4;border:1px solid color-mix(in srgb,var(--action),transparent 40%);background:radial-gradient(ellipse at 35% 20%,#36536ed9,#101b2ee8 75%);box-shadow:inset 0 1px #ffffff28,0 4px 12px #0005;color:#f3f7ff;touch-action:none}
+#touch .ctl.jump{--action:#88dbf5}#touch .ctl.kick{--action:#ffac82}#touch .ctl.dash{--action:#c7a7ff}#touch .ctl.down{--action:#9ed9b8}#touch .ctl.cats{--action:#ffd98c}
+#touch .ctl span{font-size:0;display:block;width:clamp(18px,4vw,30px);height:clamp(18px,4vw,30px);background-position:center;background-size:contain;background-repeat:no-repeat;margin:auto}
+#touch .ctl.jump span{background-image:url('../assets/ui/jump.svg')}#touch .ctl.kick span{background-image:url('../assets/ui/kick.svg')}#touch .ctl.dash span{background-image:url('../assets/ui/dash.svg')}#touch .ctl.down span{background-image:url('../assets/ui/down.svg')}#touch .ctl.cats span{background-image:url('../assets/ui/cats.svg')}
+#touch .ctl small{color:#eaf4ff;font-weight:800;letter-spacing:.045em;text-shadow:0 1px 3px #000}
+#touch .ctl:active,#touch .ctl.pressed,#touch .ctl.active{background:#344c64;box-shadow:inset 0 0 0 2px var(--action),0 0 10px #ffffff20}
+#stickBase{background:radial-gradient(circle,#1a344765,#142234be);border-color:#b0d9ed60;box-shadow:inset 0 0 0 1px #ffffff1c,0 4px 14px #0004}
+#stickKnob{background:radial-gradient(circle at 32% 25%,#9cb9d5,#344e69 70%);border-color:#d4ecff8c;box-shadow:0 3px 10px #0008}
+button:focus-visible{outline:2px solid #ffdf99;outline-offset:2px}
+@media(max-height:500px){#missions .mission{min-height:38px}#touch .ctl span{width:21px;height:21px}}
+@media(prefers-reduced-motion:reduce){#menu *,#touch *{animation:none!important;transition:none!important}}
+
+/* R3: compact, world-specific HUD, readable silhouettes, unobtrusive mobile controls. */
+#hud{--hudAccent:#e7c98c;--hudInk:#0c1c27;gap:6px;padding-top:max(8px,env(safe-area-inset-top))}
+body[data-world="submarino"] #hud{--hudAccent:#8ee9ef;--hudInk:#082631}
+body[data-world="espacial"] #hud{--hudAccent:#c8b6ff;--hudInk:#201a36}
+#hud .pill{background:linear-gradient(100deg,color-mix(in srgb,var(--hudInk),transparent 12%),color-mix(in srgb,var(--hudInk),transparent 30%));border:0;border-left:2px solid var(--hudAccent);border-radius:4px 12px 12px 4px;padding:5px 9px;box-shadow:0 3px 10px #0003;font-size:9px;letter-spacing:.045em;line-height:1.35}
+#hud .pill b{font-size:12px;color:var(--hudAccent)}#hud .objective{font-size:8.5px;color:#eff5f8}#hud .hudItems:not([hidden]),#hud .hudCats{display:block}#hud .hudItems[hidden]{display:none!important}#hud .hudCats{font-size:8px;opacity:.82}#rightHud{gap:5px}#pause{border:1px solid #b1e7e65e;background:#0c2634b8;min-width:40px;min-height:40px}
+#touch .ctl{background:radial-gradient(ellipse at 35% 22%,#19374c8c,#071923a8 80%);border:1.5px solid color-mix(in srgb,var(--action),transparent 25%);box-shadow:inset 0 0 0 3px #091a2a28,0 3px 8px #0004}
+#touch .ctl small{font-size:8px;letter-spacing:.055em}#touch .ctl span{margin:0;filter:drop-shadow(0 1px 2px #000)}
+#touch .ctl.cats.ready{box-shadow:0 0 0 2px #ffdd8055,0 3px 8px #0004}
+#stickBase{background:radial-gradient(circle,#0f293f33,#081b2b88);border:1.5px solid #a5d2e26b;box-shadow:inset 0 0 0 3px #ffffff0a}
+#stickKnob{background:radial-gradient(circle at 32% 25%,#b4d3edc7,#2c6079ad 74%);border:1.5px solid #d4ecff90;box-shadow:0 3px 8px #0005}
+body[data-diving="true"] #touch .ctl.jump{--action:#8befff}body[data-diving="true"] #touch .ctl.down{--action:#90d9ee}
+@media (orientation:portrait){#touch .actionCluster{--a:54px;--j:66px;gap:7px}#touch .ctl{width:54px;height:54px}#touch .ctl.jump{width:66px;height:66px}#touch .ctl.down{width:54px;height:54px}#touch .ctl.cats{width:48px;height:48px;left:-55px}body.lefty #touch .ctl.cats{left:auto;right:-55px}#stickBase{width:112px;height:112px}#stickKnob{width:48px;height:48px}}
+@media (max-width:360px){#hud .pill{font-size:8px;padding:4px 6px}#hud .pill b{font-size:11px}#hud .objective{font-size:8px}#touch .actionCluster{--a:52px;--j:60px;gap:5px}#touch .ctl.jump{width:60px;height:60px}#stickBase{width:100px;height:100px}}
+
+/* School identity: enamel school colors, simple wayfinding, compact HUD. */
+body[data-world="escuela"] #hud{--hudAccent:#f5d9a0;--hudInk:#27323e}body[data-world="escuela"] #hud .pill{border-left-color:#bc6253}body[data-world="escuela"] #touch .ctl{background:radial-gradient(ellipse at 32% 18%,#536b7c99,#1f2f40a8 75%)}
+
+/* V58.8.21 — Adventure edition: art-led selector, compact HUD, no blur or live CSS filters. */
+#menu{--accent:#ffd580;--worldArt:url('../assets/ui/worlds_v21/escuela.webp')}
+#menu[data-selection=guadalajara]{--accent:#ffc18e;--worldArt:url('../assets/ui/worlds_v21/guadalajara.webp')}
+#menu[data-selection=submarino]{--accent:#75eee7;--worldArt:url('../assets/ui/worlds_v21/submarino.webp')}
+#menu[data-selection=espacial]{--accent:#c6b7ff;--worldArt:url('../assets/ui/worlds_v21/espacial.webp')}
+#menu[data-selection=parafalls]{--accent:#a9f8b9;--worldArt:url('../assets/ui/worlds_v21/parafalls.webp')}
+#menu.menu{width:min(94vw,960px);max-height:94dvh;gap:14px;padding:20px 24px 16px;border-radius:22px;border:1px solid #71889d60;background:linear-gradient(145deg,#182a3d,#101c2e 54%,#101b2a);box-shadow:0 22px 70px #020712bb;scrollbar-width:thin;scrollbar-color:#72869b #122335}
+#menu .menuHead{align-items:center;border-bottom:1px solid #8aa5bf30;padding-bottom:12px;gap:10px}
+#menu .menuBrand .eyebrow{font-size:10px;letter-spacing:.16em;color:#9fb8ce}
+#menu .menuBrand h1{font-size:clamp(30px,4.4vw,49px);line-height:.94;margin:6px 0 0;letter-spacing:-.055em;text-shadow:0 3px #0006;color:#f7f8fa}
+#menu .menuBrand h1 span{color:#ffd580;display:inline;text-shadow:none}
+#menu .menuStat{border-radius:12px;background:#0a1422;border:1px solid #647d9650;padding:9px 13px}
+#menu .menuStat b{color:#ffd580;font-size:20px}#menu .pip.got{background:#ffd580;box-shadow:none}
+#menu .menuBody{display:grid;grid-template-columns:1fr 1.15fr;gap:20px;min-height:0}
+#menu .label{display:flex;justify-content:space-between;color:#c3d4e5;font-size:10px;letter-spacing:.13em;line-height:1.2;margin-bottom:8px}
+#menu .worldAvailability{font-size:9px;color:#91a9c0;letter-spacing:.05em}
+#menu .missionGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#menu #missions .mission{--cardAccent:#ffd580;min-height:90px;border-radius:10px;border:1px solid #b2c9df44;box-shadow:none;display:grid;grid-template-rows:auto 1fr auto;align-items:end;gap:3px;padding:8px 10px;background-image:linear-gradient(180deg,#09142212 4%,#09142235 38%,#091422ed 100%),var(--cardArt);background-position:center;background-size:cover;text-shadow:0 1px 3px #000}
+#menu #missions .mission::before{display:none}
+#menu #missions .mission[data-m=escuela]{--cardArt:url('../assets/ui/worlds_v21/escuela.webp')}
+#menu #missions .mission[data-m=guadalajara]{--cardArt:url('../assets/ui/worlds_v21/guadalajara.webp');--cardAccent:#ffc18e}
+#menu #missions .mission[data-m=submarino]{--cardArt:url('../assets/ui/worlds_v21/submarino.webp');--cardAccent:#75eee7}
+#menu #missions .mission[data-m=espacial]{--cardArt:url('../assets/ui/worlds_v21/espacial.webp');--cardAccent:#c6b7ff}
+#menu #missions .mission[data-m=parafalls]{--cardArt:url('../assets/ui/worlds_v21/parafalls.webp');--cardAccent:#a9f8b9;grid-column:1/-1;width:100%;min-height:76px;background-position:center 48%}
+#menu #missions .mission.sel{border-color:var(--cardAccent);box-shadow:0 0 0 1px var(--cardAccent),inset 0 -3px var(--cardAccent)}
+#menu .mission .mNum{background:#0b1524dc;color:var(--cardAccent);border-radius:4px;padding:2px 6px;font-size:9px;letter-spacing:.1em}
+#menu .mission .mName{font-size:14px;font-weight:900;letter-spacing:-.015em;color:#fff;line-height:1.05}
+#menu .mission .mMeta{font-size:9px;letter-spacing:.08em;color:#d8e4ee}
+#menu .worldHero{position:relative;overflow:hidden;min-height:134px;border:1px solid #b3c6db48;border-radius:12px;background-image:linear-gradient(90deg,#091422e8 0%,#09142299 48%,#09142212 100%),var(--worldArt);background-position:center;background-size:cover;margin-bottom:12px;display:flex;align-items:flex-end;padding:13px;isolation:isolate}
+#menu .worldHeroCopy{display:flex;flex-direction:column;gap:5px;position:relative;z-index:2;max-width:67%}
+#worldKicker{font-size:9px;font-weight:900;letter-spacing:.15em;color:var(--accent)}#worldTitle{font-size:clamp(21px,3vw,32px);font-weight:950;letter-spacing:-.055em;line-height:1;color:#fff;text-shadow:0 2px 6px #0009}#worldDesc{font-size:11px;color:#e1eaf1;font-weight:650;line-height:1.25;text-shadow:0 1px 3px #000}
+#menu .heroCast{position:absolute;right:8px;bottom:5px;display:flex;align-items:flex-end;justify-content:center;gap:2px;width:37%;height:88%;pointer-events:none;z-index:1}
+#menu .heroCast img{height:auto;width:27%;object-fit:contain;max-height:52%}#menu .heroCast img:nth-child(2){width:47%;max-height:100%}
+#menu:not([data-selection=escuela]) .heroCast{display:none}#menu:not([data-selection=escuela]) .worldHeroCopy{max-width:90%}
+#menu #tramos{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+#menu .tramo{width:100%;height:35px;min-width:0;background:#24394f;color:#e7f1fa;border:1px solid #91a9c344;border-radius:7px;box-shadow:none;font-size:12px;font-weight:850}
+#menu .tramo:hover,#menu .tramo:focus-visible{border-color:var(--accent);background:#38526c}#menu .tramo.new{border-bottom:2px solid var(--accent)}#menu .tramo.new:after{color:var(--accent);font-size:8px}
+#menu #start{background:var(--accent);color:#132333;border:0;border-radius:10px;min-height:48px;font-size:13px;font-weight:950;letter-spacing:.035em;box-shadow:0 3px 0 #0006;margin-top:10px}
+#menu .menuMeta{font-size:10px;line-height:1.3;color:#b4c8d9;margin-top:7px;gap:5px 8px}#menu .chip{font-size:9px;min-height:32px;border:1px solid #7593ad70;border-radius:7px;padding:5px 9px;color:#e2ebf4;background:#1a2c40}
+#menu .menuFoot{padding-top:10px;gap:8px}#menu .menuFoot .opt{background:#1b2d40;border:1px solid #91a9c33d;border-radius:8px;min-height:38px;color:#d8e6f3;letter-spacing:.04em}
+#hud{--hudAccent:#ffd580;--hudInk:#112438}body[data-world=guadalajara] #hud{--hudAccent:#ffc18e;--hudInk:#302333}body[data-world=submarino] #hud{--hudAccent:#75eee7;--hudInk:#0e3445}body[data-world=espacial] #hud{--hudAccent:#c6b7ff;--hudInk:#22243c}body[data-world=cascadas] #hud{--hudAccent:#a9f8b9;--hudInk:#173e42}
+#hud .pill{border:1px solid #b3c6db50;border-top:2px solid var(--hudAccent);border-left:1px solid #b3c6db50;border-radius:9px;padding:6px 9px;background:color-mix(in srgb,var(--hudInk) 88%,transparent);box-shadow:0 3px 10px #0004;font-size:10px;line-height:1.35}
+#hud>.pill{flex:none;width:min(248px,51vw);max-width:51vw}#hud .hudWorld{display:block;font-size:8px;font-weight:950;letter-spacing:.14em;color:var(--hudAccent);margin-bottom:2px}#hud #hudTramo{font-size:13px;color:#fff}#hud .objective{font-size:9px;color:#f3e8cf;letter-spacing:.025em}#hud .routeTrack{height:3px;margin-top:5px;border-radius:5px;background:#ffffff28;overflow:hidden}#hud .routeTrack i{display:block;width:0;height:100%;background:var(--hudAccent);border-radius:5px}#hud .hudGem{font-size:12px;color:#8df3e8;font-weight:900}#hud .hudGem small{font-size:8px;color:#c3d5e4}#hud #life{font-size:15px;letter-spacing:0;color:#ff9caa}#hud #gems{font-size:15px;color:#c2fffa}#hud .hudCats{font-size:9px;color:#e7dcb8}#pause{border-radius:9px;background:#122438dd;color:#f6f8fb;border:1px solid #9bb4ca6a;min-width:42px;min-height:42px}
+#banner{border-top:3px solid #ffd580;border-radius:12px;background:#142335ef}#banner .tag{color:#ffd580}#banner h2{color:#fff4dd}#card{border-radius:12px;background:#282434f5}#toast{border-radius:9px;text-shadow:none}
+#touch .ctl{border-width:2px;background:#15283bb5;box-shadow:inset 0 -3px #0003,0 3px 9px #0005}#touch .ctl.jump{background:#224d65ba}#touch .ctl.kick{background:#6b3e36b8}#touch .ctl.dash{background:#42366cb8}#touch .ctl.down{background:#28554eb8}#touch .ctl.cats{background:conic-gradient(#15283bea calc(var(--cd,0)*360deg),#ae834d9e 0)}#touch .ctl small{font-size:9px}#stickBase{background:radial-gradient(circle,#324e6a30,#102338a0);border-color:#a8bdce8c}#stickKnob{background:radial-gradient(circle at 35% 25%,#cfdeeb,#41637a 78%)}
+body .panel:not(#menu):not(#cinematic):not(#bossCinematic){border-radius:17px;background:linear-gradient(145deg,#192c42fa,#111c2ef5);border-color:#95b0c85c}body .panel:not(#menu) .primary:not(.secondary):not(.danger){background:#ffd580;color:#132333}body .panel:not(#menu) .primary.secondary{background:#2a4158;color:#e6f0fa}body .panel:not(#menu) h1 span{color:#ffd580}
+.toxi-dialogo .toxi-caption{border:1px solid #b6cce36b;border-left:4px solid #ffd580;background:#102034e8;border-radius:10px;box-shadow:0 4px 16px #0005}.toxi-dialogo .toxi-title{color:#fff4dc}.toxi-dialogo .toxi-eyebrow{color:#ffd580}
+@media(min-width:760px) and (min-height:560px){#menu #missions .mission{min-height:122px}#menu #missions .mission[data-m=parafalls]{min-height:100px}#menu .worldHero{min-height:192px}#menu #tramos{gap:7px}#menu .tramo{height:44px}#menu .mission .mName{font-size:17px}}
+@media(orientation:landscape) and (max-height:550px){#menu.menu{width:min(96vw,880px);padding:10px 14px;gap:8px;max-height:96dvh}#menu .menuHead{padding-bottom:6px}#menu .menuBrand h1{font-size:clamp(22px,4vw,33px);margin-top:3px}#menu .menuStat{padding:5px 8px}#menu .menuStat b{font-size:15px}#menu .menuStat small{font-size:8px}#menu .menuBody{gap:13px;grid-template-columns:1fr 1.1fr}#menu .label{font-size:9px;margin-bottom:5px}#menu .missionGrid{gap:5px}#menu #missions .mission{min-height:55px;padding:5px 7px;gap:2px}#menu #missions .mission[data-m=parafalls]{min-height:47px}#menu .mission .mName{font-size:12px}#menu .mission .mMeta{font-size:8px}#menu .mission .mNum{font-size:8px;padding:1px 5px}#menu .worldHero{min-height:80px;padding:8px 10px;margin-bottom:7px}#worldTitle{font-size:21px}#worldDesc{font-size:10px}#menu .worldHeroCopy{gap:3px}#worldKicker{font-size:8px}#menu .tramo{height:28px;font-size:11px}#menu #start{min-height:36px;margin-top:6px;padding:7px;font-size:12px}#menu .menuMeta{margin-top:5px;font-size:9px}#menu .chip{min-height:24px;padding:3px 7px}#menu .menuFoot{padding-top:5px}#menu .menuFoot .opt{min-height:30px;padding:5px;font-size:10px}}
+@media(orientation:portrait){#menu.menu{width:min(94vw,460px);padding:14px 13px 12px;gap:10px}#menu .menuHead{padding-bottom:8px}#menu .menuBrand h1{font-size:clamp(25px,7.4vw,36px)}#menu .menuBrand h1 span{display:block}#menu .menuBrand .eyebrow{font-size:8px;letter-spacing:.08em}#menu .menuStat{padding:7px 8px}#menu .menuStat b{font-size:16px}#menu .menuBody{grid-template-columns:1fr;gap:10px}#menu #missions .mission{min-height:68px;padding:6px 8px}#menu #missions .mission[data-m=parafalls]{min-height:53px}#menu .mission .mName{font-size:12px}#menu .worldHero{min-height:96px;margin-bottom:8px;padding:8px 10px}#menu .worldHeroCopy{gap:3px}#worldTitle{font-size:23px}#worldDesc{font-size:10px}#menu .tramo{height:32px}#menu #start{min-height:40px;margin-top:7px;padding:8px}#menu .menuFoot{padding-top:7px}#menu .menuFoot .opt{min-height:33px;font-size:9px}#hud .pill{padding:5px 6px}#hud>.pill{width:49vw;max-width:49vw}#hud #hudTramo{font-size:11px}#hud .objective{font-size:8px}#hud .hudWorld{font-size:7px}#hud .hudCats{font-size:8px}#hud #life{font-size:12px}#hud #gems{font-size:13px}#rightHud{gap:4px}#pause{min-width:36px;min-height:36px;padding:6px 9px}}
+@media(prefers-reduced-motion:reduce){#menu *,#touch *{transition:none!important;animation:none!important}}
+/* Chapter ribbon sits above the action, not over the player. */
+#banner{top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);width:min(38vw,365px);padding:7px 10px 8px;text-align:left;border-top-width:2px;border-radius:9px;animation:routeIn .3s ease-out both;background:#142335ed;box-shadow:0 3px 12px #0006}
+#banner .tag{font-size:8px;letter-spacing:.15em}#banner h2{font-size:clamp(13px,2.15vw,22px);margin:3px 0 4px;line-height:1.05;letter-spacing:-.025em}#banner p{font-size:10px;line-height:1.25;margin:0;text-shadow:none}#banner .driver{font-size:9px;margin-top:4px}#banner.out{animation:fadeOut .35s ease-in both}
+@keyframes routeIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+body.bannerOn #toast{top:calc(max(10px,env(safe-area-inset-top)) + 101px)}
+@media(orientation:portrait){#banner{top:100px;width:min(88vw,340px);padding:8px 11px}#banner h2{font-size:17px}#banner p{font-size:11px}body.bannerOn #toast{top:204px}}
+@media(orientation:landscape) and (max-width:700px){#banner{top:95px;width:min(60vw,320px)}body.bannerOn #toast{top:185px}}
+
+/* V58.8.23 – combate de Poseidón */
+#poseidonMeter{position:fixed;z-index:5;top:clamp(72px,16vh,108px);left:50%;transform:translateX(-50%);width:min(52vw,420px);padding:7px 12px;background:#071c2aee;border:1px solid #6cc4d8;border-radius:10px;box-shadow:0 3px 18px #06142199;color:#d7f9ff;pointer-events:none;font-size:10px;letter-spacing:.06em}#poseidonMeter>div:first-child{display:flex;justify-content:space-between;gap:6px;margin-bottom:5px}.poseidonTrack{height:7px;border-radius:9px;overflow:hidden;background:#183648}.poseidonTrack i{display:block;height:100%;background:linear-gradient(90deg,#e3a748,#8cf4ed);transition:width .18s}body:not(.playing) #poseidonMeter{display:none}#poseidonCinePortrait:not([hidden]){position:absolute;top:15%;left:50%;transform:translateX(-50%);height:46%;max-width:70%;object-fit:contain;filter:drop-shadow(0 8px 18px #04131c);z-index:0}#bossCinematic[data-kind="poseidon"] .bossCineScene{--bossAccent:#62e3e8;--bossAccent2:#ffdd8e}#bossCinematic[data-kind="poseidon"] .bossCineImpact{opacity:.25}#bossCinematic[data-kind="drone"] .bossCineScene{--bossAccent:#c56bff;--bossAccent2:#a8ff6a}#bossCinematic[data-kind="drone"] .bossCineImpact{opacity:.25} @media(max-width:560px){#poseidonMeter{width:66vw;top:100px;font-size:9px}}
+
+#poseidonCineBackdrop:not([hidden]){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.52;z-index:-1}body.poseidonFight:not(.bannerOn) #toast{top:calc(max(8px,env(safe-area-inset-top)) + 132px)}body.poseidonFight #poseidonMeter{top:clamp(85px,15vh,110px);width:min(48vw,410px)}@media(orientation:portrait){body.poseidonFight #poseidonMeter{top:96px;width:min(78vw,420px)}}
+/* V58.9 · Misión especial LA CALZADA y V60.7 · PISTA DE CROSS: tarjetas especiales en par entre M2 y M3. */
+#menu[data-selection=calzada]{--accent:#ffcf4a;--worldArt:url('../assets/scenes/generated/plaza_jacarandas_noche.webp')}
+#menu[data-selection=motocross]{--accent:#ff9e4a;--worldArt:url('../assets/motocross/pista_cross.webp')}
+#menu #missions .mission[data-m=calzada]{--cardArt:url('../assets/scenes/guadalajara_pro_v2/transit_street.webp');--art:url('../assets/scenes/guadalajara_pro_v2/transit_street.webp');--cardAccent:#ffcf4a;min-height:70px;background-position:center 60%}
+#menu #missions .mission[data-m=motocross]{--cardArt:url('../assets/motocross/pista_cross.webp');--art:url('../assets/motocross/pista_cross.webp');--cardAccent:#ff9e4a;min-height:70px;background-position:center 52%}
+#menu #missions .mission.special .mNum{background:#ffcf4a;color:#1a1206}
+#menu #missions .mission[data-m=motocross] .mNum{background:#ff9e4a;color:#1f0f05}
+@media(orientation:landscape) and (max-height:550px){#menu #missions .mission[data-m=calzada],#menu #missions .mission[data-m=motocross]{min-height:48px}}
+@media(orientation:portrait){#menu #missions .mission[data-m=calzada],#menu #missions .mission[data-m=motocross]{min-height:56px}}
+body.chaseMode #hud>.pill,body.chaseMode #rightHud .pill{display:none}
+body.chaseMode #hud{justify-content:flex-end}
+body.chaseMode #bubble{display:none}
+/* V58.8.24 / V60.7 · El arte, el color y el ancho van por misión (data-m), no por posición. */
+#menu #missions .mission:nth-child(n){grid-column:auto;width:auto;justify-self:stretch}
+#menu #missions .mission[data-m=parafalls]{grid-column:1/-1;width:100%}
+#missions .mission[data-m=escuela]{--mission-art:url('../assets/scenes/school_pro/01_aulas_superiores.webp');border-left:4px solid #c5ff77}
+#missions .mission[data-m=guadalajara]{--mission-art:url('../assets/scenes/guadalajara_pro_v2/bg_guadalajara_pro_v2.webp');border-left:4px solid #ffae78}
+#missions .mission[data-m=calzada]{--mission-art:url('../assets/scenes/guadalajara_pro_v2/transit_street.webp');border-left:4px solid #ffcf4a}
+#missions .mission[data-m=motocross]{--mission-art:url('../assets/motocross/pista_cross.webp');border-left:4px solid #ff9e4a}
+#missions .mission[data-m=submarino]{--mission-art:url('../assets/parallax/marino/abyss_v7/02_marino_base_ciudad.webp');border-left:4px solid #76efdb}
+#missions .mission[data-m=espacial]{--mission-art:url('../assets/parallax/espacial/depth_v5/background/page_02.webp');border-left:4px solid #b89aff}
+/* V58.8.24 · Contratos de tramo: reloj urgente y medallas en las paradas del menú. */
+#hud .objective.urgent{color:#ff8a7a;animation:objUrgent .6s ease-in-out infinite alternate}
+@keyframes objUrgent{from{opacity:1}to{opacity:.45}}
+#menu .tramo.medal{position:relative}
+#menu .tramo.medal::before{content:'✓';position:absolute;left:3px;bottom:1px;font-size:8px;color:#b6ff8a}
+#menu .tramo.medal2::before{content:'✓★';color:#ffcf4a}
+@media(prefers-reduced-motion:reduce){#hud .objective.urgent{animation:none}}
+/* V58.8.27 · Tienda de mejoras, banco y calificaciones. */
+#shopPanel{max-width:min(94vw,560px)}
+#shopPanel .shopBank{font-size:15px;margin:4px 0}#shopPanel .shopBank b{font-size:26px;color:#7ff0ff}
+#shopPanel .shopHelp{font-size:11px;opacity:.85;margin:0 0 8px}
+#shopPanel .shopList{display:grid;gap:7px;max-height:52dvh;overflow:auto;padding-right:2px}
+#shopPanel .shopRow{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:9px;padding:8px 10px;border-radius:10px;background:#16273acc;border:1px solid #9bb4ca33}
+#shopPanel .shopRow.maxed{opacity:.7}
+#shopPanel .shopIcon{font-size:22px;text-align:center}
+#shopPanel .shopInfo{display:flex;flex-direction:column;gap:2px;text-align:left}
+#shopPanel .shopInfo b{font-size:12px;letter-spacing:.06em}#shopPanel .shopInfo small{font-size:10px;opacity:.85}#shopPanel .shopInfo i{font-style:normal;font-size:9px;color:#ffcf4a;letter-spacing:.08em}
+#shopPanel .shopBuy{min-width:86px;min-height:36px}
+#shopPanel .shopMsg{min-height:16px;font-size:12px;color:#b6ff8a;margin:6px 0}
+#menu #missions .mission .mRank,.rankBadge{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;font-weight:950;font-size:13px;background:#334;color:#fff}
+#menu #missions .mission .mRank{position:absolute;top:6px;right:6px}
+.rS{background:linear-gradient(135deg,#ffe07a,#ff9d2e)!important;color:#2a1500!important}.rA{background:#55d38a!important;color:#062211!important}.rB{background:#5aa7ff!important;color:#061a33!important}.rC{background:#8a93a3!important}
+#menu #missions .mission{position:relative}
+/* V58.8.38 · Menú de inicio: nada se encima. El cuerpo ya no se encoge por debajo de su contenido (antes las tarjetas
+   se montaban 33–125 px sobre los botones de abajo en horizontal y en tabletas); si de verdad no cabe, el panel se
+   desplaza. Las tarjetas y la portada se miden con la altura de la pantalla y los cuatro botones de abajo van en una
+   fila (salvo en vertical), así cabe sin desplazarse en las pantallas comunes. */
+#menu.menu{overflow-y:auto}
+#menu .menuBody{flex:0 0 auto}
+@media(min-width:760px) and (min-height:560px){#menu #missions .mission{min-height:clamp(70px,12.5vh,122px)}#menu #missions .mission[data-m=parafalls]{min-height:clamp(58px,10vh,100px)}#menu .worldHero{min-height:clamp(118px,23vh,192px)}#menu .tramo{height:clamp(34px,5.6vh,44px)}}
+@media(orientation:landscape){#menu .menuFoot{flex-wrap:nowrap}#menu .menuFoot .opt{flex:1 1 0}}
+@media(orientation:landscape) and (max-height:550px){#menu #missions .mission{min-height:46px}#menu #missions .mission[data-m=parafalls]{min-height:42px}#menu .worldHero{min-height:72px}}
+@media(orientation:landscape) and (max-height:380px){#menu .menuBrand .eyebrow{display:none}#menu .menuBrand h1{font-size:22px}#menu #missions .mission{min-height:41px}#menu #missions .mission[data-m=parafalls]{min-height:37px}#menu .worldHero{min-height:62px}#menu #start{min-height:32px}}
+/* V58.8.39 · El objetivo del HUD recorta el texto largo con «…»; con la línea justa, ese recorte se comía los acentos
+   de las mayúsculas («MISION» en vez de «MISIÓN»). Un poco de aire arriba los deja enteros sin mover el diseño. */
+#hud .objective{line-height:1.45;padding-top:1px;margin-top:-1px}
+/* V58.8.39 · Aviso de enemigos en teléfono vertical: con left:50% en posición absoluta, el navegador le daba solo la
+   mitad derecha de la pantalla para acomodarse (195 de 390 px) y el texto salía en 3–4 renglones angostos. Ahora mide
+   lo que su texto (hasta el 88 % de la pantalla que ya tenía de máximo). */
+#toast{width:max-content}
+
+/* V58.8.40 · La tienda es de Doña Tóxica: ella atiende en la esquina del panel, con su sonrisa de medio lado (debajo
+   de la línea de arriba, para no partirla en dos renglones). El panel es una columna: la lista de mejoras ocupa el
+   espacio que sobra y se desplaza por dentro, así «VOLVER AL MENÚ» siempre se ve (antes, en teléfono horizontal había
+   que desplazar todo el panel para encontrarlo). */
+#shopPanel{display:flex;flex-direction:column}
+#shopPanel>*{flex:0 0 auto}
+#shopPanel .shopList{flex:1 1 auto;min-height:0;max-height:none}
+#shopPanel .shopKeeper{position:absolute;top:34px;right:16px;width:auto;height:112px;pointer-events:none;filter:drop-shadow(0 6px 10px #0008)}
+#shopPanel h1,#shopPanel .shopBank{padding-right:88px}
+@media(max-height:520px){#shopPanel{padding:12px 16px}#shopPanel h1{font-size:30px;margin:2px 0}#shopPanel .shopBank{margin:0}#shopPanel .shopBank b{font-size:20px}
+ #shopPanel .shopHelp{font-size:10px;margin-bottom:5px}#shopPanel .shopMsg{min-height:0;margin:3px 0}#shopPanel .shopKeeper{height:76px;top:24px}#shopPanel h1,#shopPanel .shopBank,#shopPanel .shopHelp{padding-right:62px}}
+
+/* V58.8.43 · Interfaz: nada importante queda cortado ni escondido.
+   1) El objetivo del HUD ya no se corta con «…» («MISIÓN: RECUPERA AUDÍFONOS (ZO…»): si no cabe, pasa a un segundo
+      renglón (máximo dos). El <br> que lo seguía sobra porque ahora es un bloque. */
+#hud .objective{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;white-space:normal;text-overflow:clip;max-width:100%;overflow:hidden;overflow-wrap:anywhere}
+#hud .objective+br{display:none}
+/* 2) Los botones de cada panel van en un pie fijo: aunque el texto sea largo (resultado, opciones, guía), siempre se
+      ven sin desplazarse. El degradado de arriba avisa que hay más texto debajo. */
+.panel .panelActions{position:sticky;bottom:0;z-index:2;margin-top:6px;padding:6px 0 14px;background:linear-gradient(180deg,#111c2e00,#111c2ef7 14px)}
+/* El navegador fija el pie dentro del relleno del panel: sin relleno abajo, el pie queda pegado al borde y el texto
+   ya no se asoma por debajo de los botones; el pie pone su propio margen inferior. */
+#guide.panel,#optionsPanel.panel,#result.panel{padding-bottom:0}
+.panel .panelActions.pair{display:flex;gap:8px}
+.panel .panelActions.pair .primary{flex:1 1 0;min-width:0;font-size:13px;padding-left:8px;padding-right:8px}
+/* 3) El juego se oscurece detrás de los menús y resultados: el panel destaca y no se ve el letrero de la escuela
+      recortado en las orillas. Sin filtros ni desenfoque (caros en teléfonos). */
+body.panelOn:not(.world-arrival) #wrap:after{background:radial-gradient(ellipse at 50% 45%,#050a1566 0%,#050a15a6 62%,#02040bdd 125%)}
+/* En la portada (menú principal) el oscurecimiento es más suave: el mundo de fondo es parte de la presentación. */
+body.panelOn[data-panel=menu]:not(.world-arrival) #wrap:after{background:radial-gradient(ellipse at 50% 45%,#050a1524 0%,#050a1566 62%,#02040bc4 125%)}
+/* Pausa: la misión del tramo actual en una tarjeta (dónde vas, la misión con su avance y el opcional). */
+#pausePanel .pauseMission{display:flex;flex-direction:column;gap:3px;margin:8px 0 6px;padding:9px 12px;border-radius:10px;background:#0b1626d9;border:1px solid #9bb4ca33;border-left:3px solid #ffd580;text-align:left}
+#pausePanel .pauseMission[hidden]{display:none}
+#pausePanel .pmWhere{font-size:9px;font-weight:900;letter-spacing:.14em;color:#8fe3ef}
+#pausePanel #pauseGoal{font-size:13px;font-weight:900;letter-spacing:.02em;color:#fff4dd;line-height:1.25}
+#pausePanel #pauseBonus{font-size:11px;font-weight:700;color:#c9d6e2;line-height:1.3}
+/* Pausa: los cuatro botones rápidos en una cuadrícula pareja (antes 3 + 1 en escritorio). */
+#pausePanel .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#pausePanel .row .opt{width:100%;min-height:40px}
+/* 4) Teléfono horizontal: los títulos de los paneles en un renglón (sobra ancho y falta alto), el resultado más ancho
+      con sus botones en fila, y los botones de parada y dificultad del menú con tamaño de dedo (antes 28 y 24 px). */
+@media(orientation:landscape) and (max-height:520px){
+ #pausePanel .row{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #pausePanel .pauseMission{margin:4px 0 2px;padding:6px 10px;gap:2px}#pausePanel #pauseGoal{font-size:12px}#pausePanel #pauseBonus{font-size:10px}
+ #pausePanel .row .opt{font-size:10.5px;padding:6px 4px;white-space:nowrap}
+ #pausePanel .pauseActions{display:flex;gap:8px;margin-top:8px}#pausePanel .pauseActions .primary{flex:1 1 0;min-width:0;margin-top:0;padding:9px 6px;font-size:12px;line-height:1.15}#pausePanel .row{margin:8px 0 2px}
+ .panel h1 br{display:none}.panel h1 br+span::before{content:' '}
+ .panel h1{font-size:clamp(24px,4.4vw,34px);line-height:1}
+ #result.panel{width:min(92vw,720px)}
+ #resultStars{font-size:22px;margin:0}
+ #result .resultActions{display:flex;gap:8px}
+ #result .resultActions .primary{flex:1 1 0;min-width:0;margin-top:0;padding:9px 8px;font-size:12px;line-height:1.15}
+}
+@media(orientation:landscape) and (max-height:550px){#menu .tramo{height:34px}#menu .chip{min-height:32px;padding:4px 9px}}
+/* En teléfonos horizontales bajitos (≤380 px: 640×360, 667×375, 740×360) el menú se pasaba 5–19 px desde antes: con el
+   contador de objetos en una línea, sin el renglón secundario de las tarjetas («3 PARADAS») y con la descripción del
+   mundo en un renglón, cabe sin desplazarse. */
+@media(orientation:landscape) and (max-height:380px){#menu .menuStat{grid-auto-flow:column;align-items:center;gap:6px;padding:4px 8px}#menu .mission .mMeta{display:none}#worldDesc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;line-clamp:1;overflow:hidden}#menu[data-selection=escuela] .worldHeroCopy{max-width:61%}}
+/* 6) Cinemáticas (la del jefe y la de historia) en teléfonos horizontales bajitos (≤440 px): la escena tenía una
+      altura mínima (310 y 280 px) y, con las franjas y el pie, no cabía: en 640×360 los botones SALTAR/SIGUIENTE
+      quedaban fuera o cortados. Ahora la escena se ajusta al alto disponible y el pie es un poco más delgado. */
+@media(orientation:landscape) and (max-height:440px){.bossCineScene,.cineScene{min-height:0}.bossCineFooter,.cineFooter{padding:6px 12px}.bossCineButtons .primary,.bossCineButtons .opt{padding:8px 14px}}
+/* 5) En pantallas anchas el resultado es un poco más ancho: el texto ocupa menos renglones y cabe sin desplazarse. */
+@media(min-width:760px) and (min-height:521px){#result.panel{width:min(92vw,600px)}}
+
+/* V59.1.0 · Mando: mientras se juega con mando, los controles táctiles se ocultan (un toque en la pantalla los devuelve)
+   y en los menús el botón enfocado lleva el anillo (con el mando no hay teclado que active :focus-visible). */
+body.padOn #touch{opacity:0;transition:opacity .3s}
+body.padOn .panel button:focus{outline:2px solid #ffdf99;outline-offset:2px}
+
+/* V59.2.0 · Opción «Tamaño del texto: grande» (accesibilidad): marcador, avisos y letreros ~25 % más grandes. En el
+   teléfono vertical la letra del marcador era de 7–8 px (el objetivo, la línea que dice qué hacer, de 8 px). Las reglas
+   llevan body.bigText para ganarle a las de cada tamaño de pantalla. En vertical el marcador se ensancha (cabe en el
+   hueco hasta la vida) y el letrero del tramo baja para no encimarse; en horizontal el ancho no cambia (al lado está
+   el letrero) y el objetivo usa sus dos renglones. */
+body.bigText #hud .pill{font-size:12px}
+body.bigText #hud .pill b{font-size:14px}
+body.bigText #hud .hudWorld{font-size:10px}
+body.bigText #hud #hudTramo{font-size:15px}
+body.bigText #hud .objective{font-size:11px}
+body.bigText #hud .hudGem{font-size:14px}
+body.bigText #hud .hudGem small{font-size:10px}
+body.bigText #hud #life,body.bigText #hud #gems{font-size:18px}
+body.bigText #hud .hudCats{font-size:11px}
+body.bigText #toast{font-size:13px}
+body.bigText #bubble{font-size:14px}
+body.bigText #bubble .who{font-size:11px}
+body.bigText #banner .tag{font-size:10px}
+body.bigText #banner p{font-size:12.5px}
+body.bigText #banner .driver{font-size:11.5px}
+@media(orientation:portrait){
+ body.bigText #hud>.pill{width:53vw;max-width:53vw}
+ body.bigText #hud .pill{font-size:10.5px}
+ body.bigText #hud .pill b{font-size:12.5px}
+ body.bigText #hud .hudWorld{font-size:9px}
+ body.bigText #hud #hudTramo{font-size:13px}
+ body.bigText #hud .objective{font-size:10px}
+ body.bigText #hud #life{font-size:15px}
+ body.bigText #hud #gems{font-size:16px}
+ body.bigText #hud .hudCats{font-size:10px}
+ body.bigText #banner{top:124px}
+ body.bigText.bannerOn #toast{top:230px}
+}
+
+/* V60.6.2 · Taller Roblox contextual de Parafalls. */
+#builderHud{display:block;align-self:flex-start;max-width:min(42vw,170px);padding:6px 8px;border:1px solid #a9f8b980;border-radius:9px;background:#123e42e8;color:#d6ffe5;font-size:8px;font-weight:950;line-height:1.3;letter-spacing:.035em;text-align:center;overflow-wrap:anywhere;box-shadow:0 3px 10px #0004}
+#touch .ctl.down.buildReady{border-color:#d2ffd1;background:#236548e8;box-shadow:0 0 16px #8dffbf75,inset 0 -3px #0003,0 3px 9px #0005}
+#touch .ctl.down.buildReady small{color:#efffee;font-weight:1000}

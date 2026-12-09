@@ -1,0 +1,168 @@
+{
+  "generatedAt": "2026-12-09T05:47:54.665Z",
+  "url": "http://127.0.0.1:8765/puente_grande_sobrevive.html",
+  "durationPerSceneMs": 5000,
+  "requestedViewport": {
+    "width": 915,
+    "height": 412,
+    "deviceScaleFactor": 1,
+    "isMobile": true,
+    "hasTouch": true
+  },
+  "browser": {
+    "executable": "/usr/bin/chromium",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36"
+  },
+  "pageErrors": [],
+  "measurements": [
+    {
+      "label": "01_titulo",
+      "state": "TITLE",
+      "frames": 301,
+      "elapsedMs": 5012.3,
+      "fps": 60.05,
+      "frameMs": {
+        "min": 16.5,
+        "p50": 16.7,
+        "p95": 16.7,
+        "max": 16.8
+      },
+      "buckets": {
+        "le16_7": 236,
+        "le33_4": 64,
+        "gt33_4": 0
+      },
+      "canvas": {
+        "width": 960,
+        "height": 432,
+        "cssWidth": 915,
+        "cssHeight": 412
+      },
+      "viewport": {
+        "innerWidth": 915,
+        "innerHeight": 412,
+        "devicePixelRatio": 1,
+        "visualWidth": 915,
+        "visualHeight": 412
+      },
+      "memory": {
+        "usedJSHeapSize": 15563577,
+        "totalJSHeapSize": 17886181,
+        "jsHeapSizeLimit": 4395630592
+      },
+      "errors": []
+    },
+    {
+      "label": "02_inicio_transicion",
+      "state": "PLAY",
+      "frames": 298,
+      "elapsedMs": 5015.3,
+      "fps": 59.42,
+      "frameMs": {
+        "min": 16.5,
+        "p50": 16.7,
+        "p95": 16.8,
+        "max": 33.4
+      },
+      "buckets": {
+        "le16_7": 179,
+        "le33_4": 118,
+        "gt33_4": 0
+      },
+      "canvas": {
+        "width": 960,
+        "height": 432,
+        "cssWidth": 915,
+        "cssHeight": 412
+      },
+      "viewport": {
+        "innerWidth": 915,
+        "innerHeight": 412,
+        "devicePixelRatio": 1,
+        "visualWidth": 915,
+        "visualHeight": 412
+      },
+      "memory": {
+        "usedJSHeapSize": 16136530,
+        "totalJSHeapSize": 18148682,
+        "jsHeapSizeLimit": 4395630592
+      },
+      "errors": []
+    },
+    {
+      "label": "03_gameplay_activo",
+      "state": "PLAY",
+      "frames": 296,
+      "elapsedMs": 5013.8,
+      "fps": 59.04,
+      "frameMs": {
+        "min": 16.6,
+        "p50": 16.7,
+        "p95": 16.8,
+        "max": 33.4
+      },
+      "buckets": {
+        "le16_7": 156,
+        "le33_4": 138,
+        "gt33_4": 1
+      },
+      "canvas": {
+        "width": 960,
+        "height": 432,
+        "cssWidth": 915,
+        "cssHeight": 412
+      },
+      "viewport": {
+        "innerWidth": 915,
+        "innerHeight": 412,
+        "devicePixelRatio": 1,
+        "visualWidth": 915,
+        "visualHeight": 412
+      },
+      "memory": {
+        "usedJSHeapSize": 16283448,
+        "totalJSHeapSize": 18673008,
+        "jsHeapSizeLimit": 4395630592
+      },
+      "errors": []
+    },
+    {
+      "label": "04_pantalla_final",
+      "state": "OVER",
+      "frames": 301,
+      "elapsedMs": 5006,
+      "fps": 60.13,
+      "frameMs": {
+        "min": 16.5,
+        "p50": 16.7,
+        "p95": 16.8,
+        "max": 33.3
+      },
+      "buckets": {
+        "le16_7": 148,
+        "le33_4": 152,
+        "gt33_4": 0
+      },
+      "canvas": {
+        "width": 960,
+        "height": 432,
+        "cssWidth": 915,
+        "cssHeight": 412
+      },
+      "viewport": {
+        "innerWidth": 915,
+        "innerHeight": 412,
+        "devicePixelRatio": 1,
+        "visualWidth": 915,
+        "visualHeight": 412
+      },
+      "memory": {
+        "usedJSHeapSize": 15419041,
+        "totalJSHeapSize": 16838169,
+        "jsHeapSizeLimit": 4395630592
+      },
+      "errors": []
+    }
+  ],
+  "limitation": "El nivel independiente no expone un estado de cinemática separado; 02_t_inicio_transicion mide los primeros cinco segundos tras startRun y 03_gameplay_activo el tramo siguiente."
+}
