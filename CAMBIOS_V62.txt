@@ -1,0 +1,54 @@
+¡SE ME FUE EL CAMIÓN! · CAMBIOS DE LA VERSIÓN 62.0.0 · «EDICIÓN PREMIUM»
+Base: 61.0.0 (release 61.0.0, build v61-0-0). Fecha: 2026-12-09.
+
+RESUMEN
+La 62.0.0 no añade mundos nuevos: pule lo que ya había para que el juego se sienta terminado.
+Corrige tres fallos que se veían a simple vista (el extra del Puente deformado en vertical, el contador
+de mundos y la partida sin conexión), y añade dos ajustes que un juego de este tamaño ya pedía:
+calidad gráfica elegible y respaldo de partida en archivo.
+
+1. EXTRAS · «PUENTE GRANDE: SOBREVIVE»
+   - El lienzo ya no se estira: mantiene su proporción 4:3 y se centra con barras negras.
+   - En vertical aparece un aviso de rotación con animación de teléfono; si estabas jugando, el juego
+     se pausa solo y el botón «VOLVER A MISIONES» cierra el extra limpiamente (mensaje puente_grande_close
+     al juego principal).
+   - Pantalla de título reorganizada para que nada se pise: presentación, título, subtítulo, dificultad,
+     «TOCA PARA EMPEZAR» con pulso suave, Sofía decorativa a la derecha, récords, estadísticas, ayuda
+     y botones alineados al pie. Los botones RANKING LOCAL y BORRAR DATOS ahora miden lo mismo y el texto
+     queda centrado dentro de cada uno (antes «RANKING LOCAL · L» se cortaba).
+   - HUD legible: barra de experiencia más alta, textos con contorno negro y un velo degradado arriba.
+
+2. MENÚ Y RESULTADOS
+   - El contador dice «MUNDO xx / 06» (antes 05, aunque hay seis mundos de historia).
+   - Cabecera: «SOFÍA · 6 MUNDOS + 4 EXTRAS» con etiqueta PREMIUM.
+   - Portada con insignia «EDICIÓN PREMIUM · 6 MUNDOS + 4 EXTRAS» y pie «V62.0.0 · EDICIÓN PREMIUM».
+   - Pantalla de derrota: el rótulo del tramo y el botón de reintentar usan la misma numeración.
+   - Créditos: sección «IDEA Y DIRECCIÓN» (Stoker) y sello «EDICIÓN PREMIUM · V62.0.0» bajo GRACIAS POR JUGAR.
+
+3. OPCIONES
+   - Calidad gráfica: AUTOMÁTICA (por defecto, el juego mide y ajusta), MÁXIMA (1.0) y RENDIMIENTO (0.7).
+     Con una opción manual, el ajuste automático deja de cambiar la resolución.
+   - DATOS Y RESPALDO: EXPORTAR descarga se-me-fue-el-camion-v62.0.0-partida.json con la partida completa
+     (juego, formato, versión, fecha y datos). IMPORTAR lee ese archivo, valida que traiga misiones,
+     pide confirmación y reemplaza el progreso con un aviso en pantalla.
+
+4. SIN CONEXIÓN Y PWA
+   - El service worker (caché 62.0.0) precarga ahora puente_grande_sobrevive.html, spatial_grid.js y el puente
+     del extra, y ya no lleva una lista de scripts escrita a mano: la genera leyendo el HTML real, así que
+     no vuelve a desincronizarse.
+   - Las navegaciones ignoran la cadena de consulta (?v=...), de modo que el iframe del Puente encuentra
+     su copia guardada.
+   - Manifiesto con descripción, id y categorías para que la instalación se vea bien en Android.
+
+5. DOCUMENTACIÓN
+   - LEEME.txt reescrito para la 62.0.0 (cómo jugar, controles, novedades, opciones, extras y créditos).
+   - Este archivo y QA_V62_PRUEBAS.txt.
+
+ARCHIVOS TOCADOS
+   Se_Me_Fue_El_Camion.html · puente_grande_sobrevive.html · sw.js · manifest.webmanifest
+   css/v62_premium.css (nuevo) · js/app/ui.js · js/app/main.js · js/app/puente_grande_bridge.js
+   js/core/config.js · LEEME.txt · CAMBIOS_V62.txt (nuevo) · QA_V62_PRUEBAS.txt (nuevo)
+
+CÓMO VOLVER A LA 61.0.0
+   Descomprime el ZIP de la 61.0.0 y borra el caché del navegador (o cambia de perfil). El progreso guardado
+   es compatible en ambos sentidos: la clave camion-v36-save no cambió.

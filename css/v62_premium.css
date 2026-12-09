@@ -1,0 +1,26 @@
+/* ================= V62 · EDICIÓN PREMIUM =================
+   1) Insignia «EDICIÓN PREMIUM» en la portada y en la cabecera del menú (mismo lenguaje visual que los paneles).
+   2) Barra de JUGAR con velo degradado para que el contenido no se lea por debajo del botón fijo.
+   3) Fila de DATOS en Opciones (exportar / importar partida) y botón de calidad gráfica.
+   4) Respeta prefers-reduced-motion: las animaciones nuevas se apagan. */
+
+.tBadge{display:inline-flex;align-items:center;gap:7px;align-self:center;margin:10px 0 0;padding:5px 13px 4px;border-radius:999px;
+  border:1px solid #ffd1668f;background:linear-gradient(180deg,#33230fd9,#1b1309d9);color:#ffe3a3;
+  font-size:clamp(8px,1vw,10px);font-weight:950;letter-spacing:.24em;line-height:1.1;text-transform:uppercase;
+  box-shadow:0 6px 20px #0007,inset 0 1px #fff2;animation:tFade .7s 1.05s both}
+.tBadge b{color:#ffd166;font-weight:1000}
+.tBadge:before{content:'★';color:#ffd166;font-size:1.15em;line-height:1}
+
+.premiumTag{display:inline-block;margin-left:7px;padding:2px 7px 1px;border-radius:999px;border:1px solid #ffd1667a;
+  background:#3a2810c7;color:#ffe3a3;font-size:8.5px;font-weight:950;letter-spacing:.18em;vertical-align:1px}
+
+/* Opciones · fila de datos */
+.optRowWide{align-items:flex-start}
+.optPair{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-end}
+.optPair .opt{min-width:0;padding:9px 11px;font-size:10.5px;letter-spacing:.03em}
+.optNote{margin:2px 0 0;font-size:10.5px;line-height:1.4;color:#8fa6bb}
+
+@media(prefers-reduced-motion:reduce){.tBadge{animation:none!important}}
+
+/* Créditos · sello de edición bajo «GRACIAS POR JUGAR» */
+.crMeta{margin:-18px 0 70px;text-align:center;font-size:clamp(9px,1.1vw,11px);font-weight:900;letter-spacing:.3em;color:#7f93a8}

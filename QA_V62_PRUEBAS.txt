@@ -1,0 +1,47 @@
+QA · ¡SE ME FUE EL CAMIÓN! 62.0.0 · EDICIÓN PREMIUM
+Fecha: 2026-12-09 · Entorno: Chromium sin GPU (headless), servidor local python3 -m http.server
+Resoluciones: 412×915 (retrato, 2x) y 915×412 (horizontal, 2x), emulando teléfono táctil.
+
+RESULTADO GLOBAL
+Todas las comprobaciones pasan. Ningún error de JavaScript en consola durante las pruebas
+(portada, menú, opciones, tienda, progreso, guía, pausa, cinemática, resultado, derrota, créditos,
+extras y sesiones de juego de 45 segundos en ambas orientaciones).
+
+1. PUENTE GRANDE: SOBREVIVE (extra en iframe)
+   - Horizontal: lienzo completo, sin deformación; título y botones alineados; los textos caben dentro
+     de sus botones (antes «RANKING LOCAL · L» se recortaba) y los dos botones miden lo mismo.
+   - Vertical: aparece el aviso de rotación, se pausa la partida si estaba en curso y «VOLVER A MISIONES»
+     regresa al juego. Capturas: puente_land_final.png, puente_port_final.png.
+   - Sin conexión: el extra abre desde el caché (lienzo 1920×864, sin errores). Captura: puente_offline.png.
+
+2. MENÚ Y CONTADORES
+   - «MUNDO xx / 06» correcto con los seis mundos; cabecera «SOFÍA · 6 MUNDOS + 4 EXTRAS» con etiqueta PREMIUM.
+   - Portada con insignia de edición premium y pie «V62.0.0 · EDICIÓN PREMIUM».
+
+3. OPCIONES
+   - Calidad AUTOMÁTICA → lienzo 560×1244 en reposo y subida a 824×1830 en MÁXIMA; RENDIMIENTO 577×1281.
+   - La calidad manual no la sobrescribe el ajuste automático.
+   - EXPORTAR descarga se-me-fue-el-camion-v62.0.0-partida.json con las claves juego, formato, version,
+     exportado y partida.
+   - IMPORTAR restaura el archivo y muestra «PARTIDA IMPORTADA · V62.0.0»; un archivo sin misiones se rechaza.
+
+4. SIN CONEXIÓN (service worker 62.0.0)
+   - Tras una visita con red: 647 archivos en caché (incluye puente_grande_sobrevive.html, spatial_grid.js,
+     puente_grande_bridge.js?v=62.0.0, ui.js/main.js/config.js?v=62.0.0 y v62_premium.css).
+   - Con la red apagada, el juego recarga y muestra «V62.0.0 · EDICIÓN PREMIUM» y el botón de empezar.
+   - Las navegaciones ignoran ?v=..., por eso el iframe del Puente encuentra su copia.
+
+5. RENDIMIENTO
+   - Sesiones de 45 s en retrato y horizontal: 0 errores; 27,6 y 27,8 fps con el ajuste automático en 0,68.
+   - La base 61.0.0 da el mismo resultado en este entorno sin GPU, así que la 62 no introduce regresión.
+   - En un teléfono real el juego sube la calidad hasta donde el dispositivo aguanta; si va justo, se puede
+     fijar RENDIMIENTO en Opciones.
+
+6. TEXTOS Y ORTOGRAFÍA
+   - Revisados los rótulos nuevos (insignia, etiqueta PREMIUM, fila de datos, aviso de rotación, créditos).
+   - La pantalla de derrota numera el tramo igual en el rótulo y en el botón.
+
+PENDIENTE RECOMENDADO (no bloquea la entrega)
+   - Probar en un teléfono Android real con instalación PWA y medir batería en el Puente.
+   - Repetir el recorrido completo de los seis mundos jugando (las pruebas usaron estados de QA para
+     abrir resultado y derrota sin recorrer la campaña entera).

@@ -1,4 +1,4 @@
-¡SE ME FUE EL CAMIÓN! · versión 61.0.0
+¡SE ME FUE EL CAMIÓN! · versión 62.0.0 · EDICIÓN PREMIUM
 
 CÓMO JUGAR
 - En la computadora: abre una terminal en esta carpeta y escribe
@@ -8,6 +8,7 @@ CÓMO JUGAR
 - En Android: copia la carpeta al teléfono y ábrela con una app de servidor web local
   (por ejemplo «Simple HTTP Server»); luego abre la dirección que te dé en Chrome.
 - Una vez abierto con conexión, el juego queda guardado y se puede jugar sin internet.
+  El juego guarda todo (progreso, récords, mejoras y logros) en este navegador y este dispositivo.
 
 CONTROLES
 - Teclado: flechas o A/D para moverse, ESPACIO, W, K o flecha arriba para saltar (bajo el agua, brazada),
@@ -16,3 +17,31 @@ CONTROLES
 - Teléfono: joystick a la izquierda y botones a la derecha (se pueden agrandar o poner para zurdos en Opciones).
 - Mando (Xbox, PlayStation u otro compatible): palanca o cruceta para moverse, A saltar, X patear, B o gatillo
   derecho DASH, cruceta abajo bajar, Y gatas, START pausa. En los menús, la cruceta elige, A acepta y B regresa.
+
+QUÉ HAY DE NUEVO EN LA EDICIÓN PREMIUM (V62.0.0)
+- Calidad gráfica a elegir en Opciones: AUTOMÁTICA (el juego se ajusta solo), MÁXIMA (nitidez completa)
+  o RENDIMIENTO (más fluidez en teléfonos modestos).
+- Datos y respaldo: EXPORTAR guarda la partida en un archivo JSON que puedes llevar a otro teléfono,
+  y IMPORTAR la restaura (pide confirmación antes de reemplazar el progreso actual).
+- Puente Grande: Sobrevive se juega en horizontal: si giras el teléfono en vertical, el juego avisa,
+  se pausa solo y ofrece volver a misiones sin perder la partida.
+- Sin conexión más confiable: se guardan también el extra del Puente, el puente entre el juego y el extra
+  y la hoja de estilos nueva, así que todo abre aunque no haya internet.
+- Contador de mundos corregido (6 mundos de historia y 4 extras) y pantalla de victoria más clara.
+
+OPCIONES Y ACCESIBILIDAD
+- Calidad gráfica, tamaño de los controles, modo zurdo, volumen de música y efectos, vibración,
+  velocidad de texto y modo relajado, todo desde Opciones.
+- Respaldo de partida desde Opciones › DATOS Y RESPALDO.
+
+EXTRAS
+- Pista de Cross, Puente Grande: Sobrevive (horizontal), Barranca de Huentitán y Metro L3.
+- Los extras se abren desde el menú y no interfieren con la campaña: sus récords y logros son aparte.
+
+CRÉDITOS
+- Idea y dirección: Stoker. Protagonistas: Sofía, Luna y Morita. Reparto: Doña Tóxica y Papito Estoker.
+- Los créditos completos, con jefes y mundos, están en el menú › CRÉDITOS.
+
+NOTAS
+- El juego no pide cuenta ni conexión: todo vive en tu dispositivo.
+- Si borras los datos del navegador, se borra la partida. Usa EXPORTAR para tener un respaldo.

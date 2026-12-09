@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="css/v60_pro.css?v=60.16.0">
 <link rel="stylesheet" href="css/v60_2_cine.css?v=60.3.0">
 <link rel="stylesheet" href="css/v61_inicio.css?v=61.0.0">
+<link rel="stylesheet" href="css/v62_premium.css?v=62.0.0">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 </head>
@@ -54,6 +55,7 @@
  <div class="tCopy">
   <div class="tEyebrow">LA AVENTURA DE SOFÍA, LUNA Y MORITA</div>
   <h1 id="titleLogo" class="tLogo"><span class="l1">¡SE ME FUE</span> <span class="l2">EL CAMIÓN!</span></h1>
+  <div class="tBadge"><b>EDICIÓN PREMIUM</b> · 6 MUNDOS + 4 EXTRAS</div>
   <div class="tLoad" aria-hidden="true"><i id="titleBar"></i></div>
   <button class="primary tStart" id="titleStart" type="button" disabled>CARGANDO…</button>
   <p class="tHint" id="titleHint">ENTER · ESPACIO · BOTÓN A · O TOCA LA PANTALLA</p>
@@ -64,7 +66,7 @@
 <div id="menu" class="panel menu" data-selection="escuela">
  <header class="menuHead">
   <div class="menuBrand">
-   <div class="eyebrow">LA AVENTURA DE SOFÍA · 6 MISIONES + 3 EXTRAS</div>
+   <div class="eyebrow">SOFÍA · 6 MUNDOS + 4 EXTRAS <span class="premiumTag">PREMIUM</span></div>
    <h1>¡SE ME FUE <span>EL CAMIÓN!</span></h1>
   </div>
   <div class="menuStats">
@@ -240,6 +242,11 @@
  <div class="optRow"><span>Tamaño del texto <small>(marcador, avisos y letreros)</small></span><button class="opt" data-opt="textSize"></button></div>
  <div class="optRow"><span>Controles para zurdos <small>(joystick a la derecha)</small></span><button class="opt" data-opt="lefty"></button></div>
  <div class="optRow"><span>Mostrar FPS</span><button class="opt" data-opt="fps"></button></div>
+ <div class="optRow"><span>Calidad gráfica <small>(automática ajusta el detalle para mantener 60 FPS)</small></span><button class="opt" data-opt="quality"></button></div>
+ <div class="label">DATOS Y RESPALDO</div>
+ <div class="optRow optRowWide"><span>Partida guardada <small>(cristales, mejoras, logros y paradas)</small></span><div class="optPair"><button class="opt" id="optExport" type="button">⬇ EXPORTAR</button><button class="opt" id="optImport" type="button">⬆ IMPORTAR</button></div></div>
+ <input id="optImportFile" type="file" accept="application/json,.json" hidden>
+ <p class="optNote" id="optDataNote">Exporta un archivo de respaldo o cárgalo en otro teléfono para seguir tu partida. Importar reemplaza el progreso actual.</p>
  <button class="primary secondary danger" id="optReset">BORRAR PROGRESO</button>
  <div class="panelActions"><button class="primary" id="optBack">LISTO</button></div>
 </div>
@@ -278,7 +285,7 @@
 
 <!-- Núcleo sin DOM (probado con node --test) -->
 <script src="js/core/util.js?v=58.8.1"></script>
-<script src="js/core/config.js?v=61.0.0"></script>
+<script src="js/core/config.js?v=62.0.0"></script>
 <script src="js/core/parafalls_data.js?v=58.8.13"></script>
 <script src="js/core/levels.js?v=61.0.0"></script>
 <script src="js/core/story.js?v=61.0.0"></script>
@@ -316,9 +323,9 @@
 <script src="js/app/motocross_render.js?v=60.9.0"></script>
 <script src="js/app/input.js?v=60.9.0"></script>
 <script src="js/app/audio.js?v=60.16.0"></script>
-<script src="js/app/ui.js?v=61.1.0"></script>
-<script src="js/app/main.js?v=61.1.0"></script>
+<script src="js/app/ui.js?v=62.0.0"></script>
+<script src="js/app/main.js?v=62.0.0"></script>
 <script src="js/app/toxifamilia_cinematic.js?v=61.1.0"></script>
-<script src="js/app/puente_grande_bridge.js?v=1.2.0"></script>
+<script src="js/app/puente_grande_bridge.js?v=62.0.0"></script>
 </body>
 </html>

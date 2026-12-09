@@ -34,6 +34,8 @@
       if (typeof callbacks.onReady === 'function') callbacks.onReady(data);
       return;
     }
+    // V62 · El aviso «gira el teléfono» del extra permite volver a las misiones sin salir de la app.
+    if (data.type === 'puente_grande_close') { close(); return; }
     if (data.type !== 'puente_grande_victory' && data.type !== 'puente_grande_gameover') return;
     if (settled) return;
     settled = true;

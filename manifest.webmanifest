@@ -1,10 +1,13 @@
 {
  "name": "¡Se me fue el camión!",
  "short_name": "El Camión",
+ "description": "Plataformas 2.5D: Sofía, Luna y Morita bajan por Guadalajara para alcanzar la Ruta 6. 6 mundos, 4 extras y modo sin conexión.",
+ "id": "./",
  "start_url": "Se_Me_Fue_El_Camion.html",
  "scope": "./",
  "display": "fullscreen",
  "orientation": "any",
+ "categories": ["games", "entertainment"],
  "background_color": "#101725",
  "theme_color": "#101725",
  "lang": "es-MX",

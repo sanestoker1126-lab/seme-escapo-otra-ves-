@@ -35,6 +35,7 @@
     if (HUENTITAN) MENU.push({ M: HUENTITAN, start: 'huentitan', num: '🌿', extra: true });
     if (METRO_L3) MENU.push({ M: METRO_L3, start: 'metro_l3', num: '🚇', extra: true });
     const STORY_STOPS = TOTAL_LEVELS + (CHASE ? CHASE.levels.length : 0);
+    const STORY_WORLDS = MENU.filter((e) => !e.extra).length;   // V62: eran 6 (5 misiones + La Calzada) y el menú decía /05
     const missionArg = (v) => (v === 'calzada' || v === 'motocross' || v === 'huentitan' || v === 'metro_l3' || v === 'puente_grande' ? v : Number(v));
     const CINEMATIC = [
       { tag: 'CAPÍTULO 01 · DESPUÉS DE LA POSADA', title: 'EL ÚLTIMO CAMIÓN SE FUE', text: 'Terminó tarde la posada de la escuela. Sofía llegó a la azotea justo para ver cómo la ruta 6 partía sin ella.', bg: 'assets/scenes/school_miguel_hidalgo/01_aulas_superiores.webp' },
@@ -439,7 +440,7 @@
         } else menuEl.classList.add('swap');
       }
       menuEl.dataset.selection = M.id;
-      $('worldKicker').textContent = E.extra ? 'EXTRA · DESAFÍO' : M.special ? 'MISIÓN ESPECIAL' : 'MUNDO ' + String(E.start + 1).padStart(2, '0') + ' / 05';
+      $('worldKicker').textContent = E.extra ? 'EXTRA · DESAFÍO' : M.special ? 'MISIÓN ESPECIAL' : 'MUNDO ' + String(E.start + 1).padStart(2, '0') + ' / ' + String(STORY_WORLDS).padStart(2, '0');
       $('worldTitle').textContent = worldNames[M.id] || missionName(M);
       $('worldDesc').textContent = worldDescriptions[M.id] || '';
       if ($('worldTrack')) $('worldTrack').textContent = worldTracks[M.id] || '♪ BANDA SONORA ORIGINAL';
@@ -573,7 +574,8 @@
       relaxed: (v) => (v ? 'SÍ' : 'NO'), freeSelect: (v) => (v ? 'SÍ' : 'NO'), cinematics: (v) => (v ? 'VER' : 'SALTAR'), fps: (v) => (v ? 'SÍ' : 'NO'),
       difficulty: (v) => (C.difficulty[v] || C.difficulty.normal).label,
       ninaLook: (v) => ({ original: 'ORIGINAL', rosa: 'ROSA' }[v] || 'ORIGINAL'),
-      misiones: (v) => (v === 'opcionales' ? 'OPCIONALES' : 'OBLIGATORIAS')
+      misiones: (v) => (v === 'opcionales' ? 'OPCIONALES' : 'OBLIGATORIAS'),
+      quality: (v) => ({ alta: 'MÁXIMA', rendimiento: 'RENDIMIENTO', auto: 'AUTOMÁTICA' }[v] || 'AUTOMÁTICA')   // V62
     };
     function paintOpts(opt) {
       for (const pre of ['', 'p']) {
@@ -761,7 +763,7 @@
         show('result');
         return;
       }
-      $('resultTag').textContent = 'TE QUEDASTE EN EL TRAMO ' + (s.tramo + 1);
+      $('resultTag').textContent = 'TE QUEDASTE EN EL TRAMO ' + tr;   // V62: misma numeración que el botón de reintentar
       $('resultTitle').innerHTML = 'SE FUE<br><span>OTRA VEZ…</span>';
       $('resultText').innerHTML = 'Tiempo ' + fmtTime(s.time) + ' · ' + s.score + ' pts' + (e.newScore ? ' (¡récord!)' : '') + ' · ' + plural(s.gems, 'cristal', 'cristales') + ' · ' + s.depth + ' m<br>' + (G.checkpoint?.abyss ? 'Reaparecerás en la baliza de rescate ' + (G.checkpoint.index + 1) + '.' : 'La ruta sigue abierta. Reaparecerás en la parada del tramo ' + tr + '.');
       if (s.practice) $('resultText').innerHTML += '<br><small>Práctica · el progreso y los récords de campaña se conservan.</small>';
@@ -960,13 +962,15 @@
       const worlds = MENU.map((E) => worldNames[E.M.id] + ' · ' + E.M.levels.length + (E.M.special ? ' TRAMOS' : E.M.levels.length === 1 ? ' PARADA' : ' PARADAS'));
       return '<div class="crLogo"><span>¡SE ME FUE</span> <span>EL CAMIÓN!</span></div><p class="crSub">LA AVENTURA DE SOFÍA, LUNA Y MORITA</p>' +
         people.map((r) => sec(r.role, r.names)).join('') +
+        sec('IDEA Y DIRECCIÓN', ['STOKER']) +
         sec('PROTAGONISTAS', ['SOFÍA', 'LUNA Y MORITA, SUS GATITAS']) +
         sec('LA TOXIFAMILIA', ['DOÑA TÓXICA', 'PAPITO ESTOKER']) +
         '<section><h3>JEFES</h3>' + CREDIT_BOSSES.map(([w, b]) => '<p><b>' + esc(w) + '</b><br>' + esc(b) + '</p>').join('') + '</section>' +
         sec('LOS MUNDOS', worlds) +
         sec('MÚSICA DEL MUNDO MARINO', ['«CHINOS DE SEDA», APORTADA POR EL AUTOR']) +
         sec('ARTE APORTADO POR EL AUTOR', ['LA SOFÍA CÚBICA DE LAS CASCADAS', 'SOFÍA EN LA MOTO AZUL', 'LAS 30 POSES DE DOÑA TÓXICA', 'EL GUION DE LA TOXIFAMILIA · ARCHIVO 01']) +
-        '<div class="crEnd">GRACIAS POR JUGAR</div>';
+        '<div class="crEnd">GRACIAS POR JUGAR</div>' +
+        '<p class="crMeta">EDICIÓN PREMIUM · V62.0.0</p>';
     }
     function showCredits(o = {}) {
       creditsFrom = o.from || 'menu'; creditsPost = !!o.postCredits; creditsDone = false; creditsY = 0;
@@ -1028,7 +1032,15 @@
     /* ---------- Cableado de botones ---------- */
     function bind() {
       $('start').onclick = () => playSelected();
-      if ($('titleVersion')) $('titleVersion').textContent = 'V' + C.version;
+      if ($('titleVersion')) $('titleVersion').textContent = 'V' + C.version + ' · EDICIÓN PREMIUM';
+      // V62 · Respaldo de partida: exporta un JSON o carga el de otro dispositivo.
+      if ($('optExport')) $('optExport').onclick = () => { cb.click(); if (cb.exportSave) cb.exportSave(); };
+      if ($('optImport')) $('optImport').onclick = () => { cb.click(); const f = $('optImportFile'); if (f) f.click(); };
+      if ($('optImportFile')) $('optImportFile').onchange = (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file && cb.importSave) cb.importSave(file);
+        e.target.value = '';
+      };
       // V60 · logros, créditos y título.
       if ($('btnProgress')) $('btnProgress').onclick = () => { cb.click(); showProgress(); };
       if ($('progressBack')) $('progressBack').onclick = () => { cb.click(); cb.menu(); };

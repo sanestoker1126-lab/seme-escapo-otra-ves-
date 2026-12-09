@@ -44,7 +44,8 @@
     ctlSize: ['chico', 'normal', 'grande'], textSize: ['normal', 'grande'], lefty: [false, true], landingRing: [true, false],
     catsHelp: [true, false], relaxed: [false, true], freeSelect: [false, true], cinematics: [true, false], fps: [false, true],
     ninaLook: ['original', 'rosa'],   // V58.6: ropa de calle (Guadalajara y la isla); el uniforme, el buzo y el astronauta van por nivel
-    misiones: ['obligatorias', 'opcionales']   // V58.8.24: contratos de tramo (js/core/contracts.js)
+    misiones: ['obligatorias', 'opcionales'],   // V58.8.24: contratos de tramo (js/core/contracts.js)
+    quality: ['auto', 'alta', 'rendimiento']    // V62: resolución fija o adaptativa
   };
   const readOpt = (k, def) => {
     const raw = store.get('camion-opt-' + k, null);
@@ -63,7 +64,8 @@
     catsHelp: readOpt('catsHelp', true), relaxed: readOpt('relaxed', false), freeSelect: readOpt('freeSelect', false),
     cinematics: readOpt('cinematics', true), fps: readOpt('fps', false),
     ninaLook: readOpt('ninaLook', 'original'),
-    misiones: readOpt('misiones', 'obligatorias')
+    misiones: readOpt('misiones', 'obligatorias'),
+    quality: readOpt('quality', 'auto')
   };
   const contractMode = () => (opt.misiones === 'opcionales' ? 'opcional' : true);
   if (!C.difficulty[opt.difficulty]) opt.difficulty = 'normal';
@@ -143,7 +145,9 @@
       return r;
     },
     click: () => { audio.ensure(); audio.sfx('ui'); },
-    titleStart: () => leaveTitle()
+    titleStart: () => leaveTitle(),
+    exportSave: () => exportSave(),          // V62 · respaldo de partida
+    importSave: (file) => importSave(file)
   });
   /* V60 · Título → menú: el toque desbloquea el audio del navegador y arranca la música del menú. */
   let titleOn = false;
@@ -326,6 +330,12 @@
     body.classList.toggle('bigText', opt.textSize === 'grande');   // V59.2.0: marcador, avisos y letreros más grandes
     body.classList.toggle('showFps', !!opt.fps);
     audio.setVolumes(opt.musicVol / 100, opt.sfxVol / 100);
+    // V62 · Calidad gráfica: MÁXIMA (1.0) y RENDIMIENTO (0.7) fijan la resolución; AUTOMÁTICA deja que el bucle
+    // adapte el detalle a los FPS. Antes de este cambio la resolución solo se ajustaba sola.
+    if (opt.quality === 'alta' || opt.quality === 'rendimiento') {
+      quality = opt.quality === 'alta' ? 1 : 0.7;
+      R.setQuality(quality);
+    }
     resize();
   }
 
@@ -369,6 +379,50 @@
     ui.paintMenu(G, opt);
     refreshCineMenu();
     ui.toast('PROGRESO BORRADO', 2, 2);
+  }
+
+  /* V62 · EDICIÓN PREMIUM · Respaldo de la partida: un JSON legible con versión y fecha. Sirve para cambiar de
+     teléfono, guardar una copia o recuperar el progreso si el navegador borra los datos. */
+  function exportSave() {
+    try {
+      const payload = {
+        juego: 'Se me fue el camión',
+        formato: 1,
+        version: C.version,
+        exportado: new Date().toISOString(),
+        partida: G.save
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'se-me-fue-el-camion-v' + C.version + '-partida.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      root.setTimeout(() => URL.revokeObjectURL(url), 4000);
+      ui.toast('PARTIDA EXPORTADA', 3, 2);
+    } catch (_) { ui.toast('NO SE PUDO EXPORTAR', 3, 5); }
+  }
+  function importSave(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const raw = JSON.parse(String(reader.result));
+        const save = raw && raw.partida ? raw.partida : raw;
+        if (!save || typeof save !== 'object' || Array.isArray(save) || !save.missions || typeof save.missions !== 'object') throw new Error('formato');
+        if (!root.confirm('¿Reemplazar tu partida actual por la del archivo? El progreso de este dispositivo se perderá.')) return;
+        G.save = save;
+        if (NS.Progress) NS.Progress.ensure(G.save);
+        store.set(SAVE_KEY, JSON.stringify(G.save));
+        ui.paintMenu(G, opt);
+        refreshCineMenu();
+        ui.toast('PARTIDA IMPORTADA · V' + C.version, 3, 2);
+      } catch (_) { ui.toast('ARCHIVO NO VÁLIDO', 3, 5); }
+    };
+    reader.onerror = () => ui.toast('NO SE PUDO LEER EL ARCHIVO', 3, 5);
+    reader.readAsText(file);
   }
 
   function startRun(mission, tramo, skipIntro) {
@@ -889,6 +943,7 @@
   function adaptQuality(frameElapsed, now) {
     const ms = Math.max(0.1, Math.min(250, frameElapsed * 1000));
     PERF.frame = ms; PERF.ema += (ms - PERF.ema) * 0.08; PERF.fps = 1000 / Math.max(1, PERF.ema); PERF.frames++;
+    if (opt.quality !== 'auto') return;   // V62 · calidad fija elegida en Opciones: no se toca sola
     if (now < PERF.cooldown) return;
     if (PERF.ema > 18) { PERF.slow++; PERF.fast = 0; qGood = 0; }
     else if (PERF.ema < 13) { PERF.fast++; PERF.slow = 0; qGood++; }
