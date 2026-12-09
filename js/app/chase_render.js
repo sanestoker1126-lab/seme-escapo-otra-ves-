@@ -545,11 +545,11 @@
     ctx.save();
     ctx.translate(x, ground);
     if (f.dead) { ctx.rotate(Math.sin(f.spin) * 0.35); }
-    if (f.kind === 'moto') { moto(f, k, T); ctx.restore(); return; }
-    if (RIDERS[f.kind]) { rider(f, k, T, S); ctx.restore(); if (!f.dead && f.state === 'stunned') stars(x, ground - K.h * k - 10 * k, k, T); if (!f.dead) telegraph(f, L, T, x, ground - K.h * k - 6 * k, k); return; }
-    if (f.kind === 'truck') { truck(f, k, len, h, T, S); ctx.restore(); return; }
+    if (f.kind === 'moto') { moto(f, k, T); ctx.restore(); if (f.dead) wreckFx(x, ground, len, h, k, T, f.x); return; }
+    if (RIDERS[f.kind]) { rider(f, k, T, S); ctx.restore(); if (f.dead) wreckFx(x, ground, len, h, k, T, f.x); if (!f.dead && f.state === 'stunned') stars(x, ground - K.h * k - 10 * k, k, T); if (!f.dead) telegraph(f, L, T, x, ground - K.h * k - 6 * k, k); return; }
+    if (f.kind === 'truck') { truck(f, k, len, h, T, S); ctx.restore(); if (f.dead) wreckFx(x, ground, len, h, k, T, f.x); return; }
     if (DUEL_ART[f.kind]) {
-      duelBoss(f, k, T, L); ctx.restore();
+      duelBoss(f, k, T, L); ctx.restore(); if (f.dead) wreckFx(x, ground, len, h, k, T, f.x);
       const top = ground - h - (f.z || 0) * L.k * 0.55 - 10 * k;
       if (!f.dead && f.state === 'dizzy') stars(x, top, k, T);
       if (!f.dead) telegraph(f, L, T, x, top, k);
@@ -590,8 +590,20 @@
     wheel(-len * 0.3, -wr * 0.95, wr, T, f.v); wheel(len * 0.3, -wr * 0.95, wr, T, f.v);
     if (f.dead) smoke(0, -h, k, T, f.x);
     ctx.restore();
+    if (f.dead) wreckFx(x, ground, len, h, k, T, f.x);
     if (!f.dead && !f.civil) telegraph(f, L, T, x, ground - h - 10 * k, k);
     if (!f.dead && f.state === 'stunned') stars(x, ground - h - 14 * k, k, T);
+  }
+  function wreckFx(x, ground, len, h, k, T, seed) {
+    // El humo ya existe; estas capas hacen legible la carrocería destruida y sus brasas.
+    const pulse = 0.5 + 0.5 * Math.sin(T * 13 + seed * 0.01);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    glow(x - len * 0.12, ground - h * 0.35, 34 * k, 'rgba(255,105,30,' + (0.18 + pulse * 0.18) + ')');
+    ctx.fillStyle = 'rgba(25,25,28,0.72)';
+    ctx.beginPath(); ctx.moveTo(x - len * 0.42, ground - h * 0.22); ctx.lineTo(x - len * 0.12, ground - h * 0.55); ctx.lineTo(x + len * 0.16, ground - h * 0.28); ctx.lineTo(x + len * 0.43, ground - h * 0.18); ctx.lineTo(x + len * 0.25, ground - h * 0.02); ctx.lineTo(x - len * 0.38, ground - h * 0.04); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#ffb347'; ctx.lineWidth = Math.max(1, 2 * k); ctx.lineCap = 'round';
+    for (let i = 0; i < 4; i++) { const q = (T * (2.5 + i * 0.4) + seed * 0.003 + i * 1.7) % 1; const sx = x + (i - 1.5) * len * 0.18; const sy = ground - h * (0.2 + (i % 2) * 0.16); ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + Math.sin(q * 8) * 12 * k, sy - (8 + q * 30) * k); ctx.stroke(); }
+    ctx.restore();
   }
   /** Niño de las piedras o Maestro Enojón en su moto: el cuadro sale del estado (aviso, ataque, persecución). */
   function rider(f, k, T, S) {
@@ -813,8 +825,8 @@
     // la cola de la moto nueva (punto de apoyo medido en la celda); en el choque y de frente no van.
     const lu = img(LUNA), mo = img(MORITA), cs = 28 * k, seat = pose !== SM.crash && pose !== SM.turnDown;
     const [[mx, my], [lx, ly]] = SM.rack;
-    if (seat && ok(mo)) ctx.drawImage(mo, (mx - AX) * s - cs / 2, (my - AY) * s - cs * 0.9 + bob, cs, cs);
-    if (seat && ok(lu) && !(S.cats.t > 0)) ctx.drawImage(lu, (lx - AX) * s - cs / 2, (ly - AY) * s - cs * 0.9 + bob, cs, cs);
+    if (seat && S.helpers && S.helpers.morita && ok(mo)) ctx.drawImage(mo, (mx - AX) * s - cs / 2, (my - AY) * s - cs * 0.9 + bob, cs, cs);
+    if (seat && S.helpers && S.helpers.luna && ok(lu) && !(S.cats.t > 0)) ctx.drawImage(lu, (lx - AX) * s - cs / 2, (ly - AY) * s - cs * 0.9 + bob, cs, cs);
     ctx.globalAlpha = 1;
     // V58.8.42: destello de daño con la silueta de la pose (antes, un óvalo rojo encima de toda la moto).
     if (P.hurtT > 0) {
@@ -948,7 +960,8 @@
 
   /* ---------- HUD de la misión ---------- */
   function hud(S, L, T) {
-    const P = S.P, k = Math.max(0.8, Math.min(1.25, L.W / 900));
+    // En vertical estrecho mantenemos un mínimo de lectura premium; el ancho de los paneles sigue limitado por el layout.
+    const P = S.P, k = Math.max(0.88, Math.min(1.25, L.W / 900));
     const pad = 12 * k, top = 10 * k;
     ctx.save();
     // Panel izquierdo: carrocería, nitro y gatas.
@@ -1069,14 +1082,20 @@
     }
     if (S.state === 'playing') bossCard(S, L, dtR);
     if (S.state !== 'finale' || (S.finale && S.finale.t < 1)) hud(S, L, T);
-    // Final: la imagen se funde a blanco mientras el camión cae hacia la presa.
+    // Final: entrada cinematográfica de Sofía, salto y caída a la barranca.
     if (S.state === 'finale' || S.state === 'won') {
       const F = S.finale || {}, t = F.t || 9, after = F.splash ? t - F.splashT : -1;
+      const cine = Math.min(1, t / 0.55);
+      const bar = L.H * 0.075 * cine;
+      ctx.fillStyle = 'rgba(0,0,0,0.92)'; ctx.fillRect(0, 0, L.W, bar); ctx.fillRect(0, L.H - bar, L.W, bar);
       if (!F.splash && t > 0.3) {
         const ty = L.H * (L.portrait ? 0.16 : 0.14) + 8;
         ctx.fillStyle = 'rgba(255,240,200,0.92)'; ctx.font = '900 ' + Math.round(Math.min(38, L.W / 16)) + 'px system-ui,sans-serif'; ctx.textAlign = 'center';
         ctx.strokeStyle = '#1a1020'; ctx.lineWidth = 6; ctx.strokeText('¡SALTO A LA BARRANCA!', L.W / 2, ty); ctx.fillText('¡SALTO A LA BARRANCA!', L.W / 2, ty); ctx.textAlign = 'left';
+        ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.font = '800 ' + Math.round(Math.min(20, L.W / 34)) + 'px system-ui,sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(t < 1.35 ? 'SOFÍA: ¡AGÁRRATE, LUNA! ¡MORITA, ABRE CAMINO!' : 'SOFÍA: ¡POR FIN TE ALCANCÉ!', L.W / 2, ty + 34); ctx.textAlign = 'left';
       }
+      if (F.splash && after > 0.15) { ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.font = '900 ' + Math.round(Math.min(28, L.W / 22)) + 'px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('¡LA CALZADA QUEDA ATRÁS!', L.W / 2, L.H * 0.22); ctx.textAlign = 'left'; }
       const w = after < 0 ? 0 : Math.max(0, Math.min(1, (after - 0.5) / 0.9));
       if (w > 0) { ctx.fillStyle = 'rgba(255,255,255,' + w + ')'; ctx.fillRect(0, 0, L.W, L.H); }
     }

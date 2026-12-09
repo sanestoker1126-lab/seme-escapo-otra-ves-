@@ -21,6 +21,13 @@
   const FIESTA_MAX = 100;
   const FIESTA_DUR = 9.0;
   const STREAK_TTL = 7.5;
+  const ROUTE_BEATS = [
+    { at: 0, title: 'ACTO I · LA SALIDA', text: 'La Ruta 6 se está yendo. Activa la primera señal y consigue que el camión vuelva a verte.' },
+    { at: 4, title: 'ACTO II · EL CENTRO SE CIERRA', text: 'Los Zopilotes bloquearon los portales. Usa el mariachi y los huacales para abrir el corredor.' },
+    { at: 8, title: 'ACTO III · LA RUTA FANTASMA', text: 'El camión cambió de recorrido. Sigue las paradas azules: cada registro revela el siguiente atajo.' },
+    { at: 12, title: 'ACTO IV · FIESTA DE EMERGENCIA', text: 'El mercado y el parque son la última oportunidad. Llena la Fiesta Tapatía para cruzar la ciudad a toda velocidad.' },
+    { at: 16, title: 'ACTO V · ÚLTIMA PARADA', text: 'La Plaza de las Jacarandas está delante. Derrota al guardián y alcanza la Ruta 6 antes del cierre.' }
+  ];
 
   const STALL_TYPES = [
     { label: 'TEJUINO', stripe: '#e11d48', accent: '#fde047' },
@@ -174,7 +181,11 @@
       t: 0,
       callout: '',
       calloutT: 0,
-      calloutColor: '#facc15'
+      calloutColor: '#facc15',
+      routeBeats: ROUTE_BEATS.map(() => false),
+      routeBeat: -1,
+      lastScene: -1,
+      routeGoal: 'SIGUE LAS PARADAS AZULES'
     };
   }
 
@@ -262,6 +273,21 @@
     if (!T || !G.P || !G.world || G.room) return;
     const P = G.P, W = G.world;
     T.t += dt;
+
+    // Cinco actos convierten el recorrido largo en una persecución con propósito.
+    const scene = Number.isFinite(G.tramo) ? G.tramo : 0;
+    if (scene !== T.lastScene) {
+      T.lastScene = scene;
+      const beat = ROUTE_BEATS.reduce((best, item, i) => item.at <= scene ? i : best, -1);
+      if (beat >= 0 && !T.routeBeats[beat]) {
+        T.routeBeats[beat] = true;
+        T.routeBeat = beat;
+        T.callout = ROUTE_BEATS[beat].title;
+        T.calloutT = 3.8;
+        T.calloutColor = '#facc15';
+        if (emit) emit('gdlBeat', { beat, chapter: ROUTE_BEATS[beat], scene });
+      }
+    }
 
     if (T.calloutT > 0) T.calloutT = Math.max(0, T.calloutT - dt);
     if (T.streakT > 0) {
@@ -428,7 +454,9 @@
     const cPct = T.cratesSmashed / (T.crates.length || 1);
     const pct = Math.min(100, Math.round((sPct * 0.30 + mPct * 0.30 + stPct * 0.22 + cPct * 0.18) * 100));
     const rank = pct >= 75 ? 'S' : pct >= 50 ? 'A' : pct >= 25 ? 'B' : 'C';
-    const bonusBank = T.stallsGot * 2 + T.mariachisPlayed * 2 + T.stopsChecked + T.cratesSmashed + (rank === 'S' ? 14 : rank === 'A' ? 8 : 0);
+    const acts = (T.routeBeats || []).filter(Boolean).length;
+    const routeComplete = acts >= ROUTE_BEATS.length;
+    const bonusBank = T.stallsGot * 2 + T.mariachisPlayed * 2 + T.stopsChecked + T.cratesSmashed + (routeComplete ? 10 : 0) + (rank === 'S' ? 14 : rank === 'A' ? 8 : 0);
     return {
       pct,
       rank,
@@ -442,6 +470,9 @@
       cratesTotal: T.crates.length,
       maxStreak: T.maxStreak,
       fiestaCount: T.fiestaCount,
+      acts,
+      actsTotal: ROUTE_BEATS.length,
+      routeComplete,
       score: T.score,
       bonusBank
     };

@@ -239,6 +239,9 @@
       explosionBig: () => { noise(1.1, 0.2, 700, 50); noise(0.6, 0.1, 2400, 300, 0.1); tone(55, 0.8, 'sawtooth', 0.08, -25); },
       nitro: () => { noise(0.7, 0.07, 600, 2600); tone(220, 0.5, 'sawtooth', 0.04, 440); },
       ramp: () => { tone(300, 0.25, 'triangle', 0.05, 380); noise(0.25, 0.05, 1200, 2400); },
+      // V62.2 · Cross: respuesta del acelerador y despegue sobre terracería.
+      crossThrottle: () => { noise(0.12, 0.035, 420, 150); tone(92, 0.11, 'sawtooth', 0.035, 42); },
+      crossJump: () => { noise(0.18, 0.045, 820, 2100); tone(180, 0.18, 'triangle', 0.045, 260); },
       landing: () => { noise(0.25, 0.12, 500, 120); tone(80, 0.2, 'square', 0.06, -30); },
       // V60.7 · Pista de Cross (terracería): trucos, giros, aterrizaje limpio y caídas en tierra.
       trick: () => { tone(587, 0.08, 'triangle', 0.055, 240); tone(880, 0.11, 'square', 0.035, 180, 0.06); },

@@ -32,7 +32,7 @@
       why: 'Llueve y el piso de los pasillos moja. El Maestro Enojón no te deja subir al camión sin pelear.' },
     // MISIÓN 2 · GUADALAJARA
     guadalajara: { main: { type: 'jefe' }, bonus: { type: 'intacto' }, mod: null,
-      why: 'El dueño del perro cree que tú lo asustaste. Vence su reto y te dirá por dónde se fue la Ruta 6.' },
+      why: 'Los Zopilotes desviaron la Ruta 6 y cerraron sus señales. Cruza Guadalajara, reactiva los registros azules y derrota al guardián de la Plaza de las Jacarandas para recuperar el camión.' },
     gdl_noche: { main: { type: 'objeto' }, bonus: { type: 'cristales', n: 30 }, mod: 'noche',
       why: 'Se fue la luz en la colonia. Tus audífonos —con la llave USB 4— cayeron a la alcantarilla: bájate por ellos.' },
     azoteas: { main: { type: 'objeto' }, bonus: { type: 'intacto' }, mod: 'viento',

@@ -1117,6 +1117,11 @@
                 emit('sfx', { name: 'tejuinoSip' });
                 if (G.companions) { G.companions.action = 'excited'; G.companions.actionT = 0.8; }
                 message('gdlStall', '🥤 ' + payload.stall.label + ' · ' + payload.gift, 1.4, 2);
+              } else if (evName === 'gdlBeat') {
+                G.shakeT = Math.max(G.shakeT, 0.16);
+                burst(P.x, P.y - 30, 0xffd84d, 26);
+                emit('sfx', { name: payload.beat === 0 ? 'rutaStop' : 'mariachiFanfare' });
+                message('gdlBeat' + payload.beat, payload.chapter.title + ' · ' + payload.chapter.text, 2.4, 4);
               } else if (evName === 'gdlMariachi') {
                 addCombo(1);
                 G.shakeT = Math.max(G.shakeT, 0.14);

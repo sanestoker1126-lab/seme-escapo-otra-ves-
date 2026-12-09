@@ -805,7 +805,7 @@
       const ep = e.escuelaPosada;
       const posadaLine = ep ? '<br><b>POSADA ESCOLAR (' + ep.rank + ' · ' + ep.pct + '%):</b> Piñatas ' + ep.pinatasBroken + '/' + ep.pinatasTotal + ' · Casilleros ' + ep.lockersOpened + '/' + ep.lockersTotal + ' · Timbres ' + ep.bellsRung + '/' + ep.bellsTotal + (ep.ballGoals ? ' · Goles ' + ep.ballGoals : '') + (ep.maxStreak >= 2 ? ' · Racha máx. ' + ep.maxStreak : '') : '';
       const gt = e.guadalajaraTapatio;
-      const tapatioLine = gt ? '<br><b>RUTA TAPATÍA (' + gt.rank + ' · ' + gt.pct + '%):</b> Tejuinos ' + gt.stallsGot + '/' + gt.stallsTotal + ' · Mariachis ' + gt.mariachisPlayed + '/' + gt.mariachisTotal + ' · Paradas R6 ' + gt.stopsChecked + '/' + gt.stopsTotal + (gt.cratesSmashed ? ' · Huacales ' + gt.cratesSmashed : '') + (gt.maxStreak >= 2 ? ' · Racha máx. ' + gt.maxStreak : '') : '';
+      const tapatioLine = gt ? '<br><b>RUTA TAPATÍA (' + gt.rank + ' · ' + gt.pct + '%):</b> Actos ' + (gt.acts || 0) + '/' + (gt.actsTotal || 5) + (gt.routeComplete ? ' · RUTA 6 REACTIVADA' : '') + ' · Tejuinos ' + gt.stallsGot + '/' + gt.stallsTotal + ' · Mariachis ' + gt.mariachisPlayed + '/' + gt.mariachisTotal + ' · Paradas R6 ' + gt.stopsChecked + '/' + gt.stopsTotal + (gt.cratesSmashed ? ' · Huacales ' + gt.cratesSmashed : '') + (gt.maxStreak >= 2 ? ' · Racha máx. ' + gt.maxStreak : '') : '';
       const sa = e.submarinoAbisal;
       const abisalLine = sa ? '<br><b>AVENTURA ABISAL (' + sa.rank + ' · ' + sa.pct + '%):</b> Perlas ' + sa.pearlsGot + '/' + sa.pearlsTotal + ' · Aros ' + sa.ringsHit + '/' + sa.ringsTotal + ' · Cofres ' + sa.chestsOpened + '/' + sa.chestsTotal + (sa.conchesBlown ? ' · Caracolas ' + sa.conchesBlown : '') + (sa.maxStreak >= 2 ? ' · Racha máx. ' + sa.maxStreak : '') : '';
       const hm = e.huentitanMetro;
@@ -970,7 +970,7 @@
         sec('MÚSICA DEL MUNDO MARINO', ['«CHINOS DE SEDA», APORTADA POR EL AUTOR']) +
         sec('ARTE APORTADO POR EL AUTOR', ['LA SOFÍA CÚBICA DE LAS CASCADAS', 'SOFÍA EN LA MOTO AZUL', 'LAS 30 POSES DE DOÑA TÓXICA', 'EL GUION DE LA TOXIFAMILIA · ARCHIVO 01']) +
         '<div class="crEnd">GRACIAS POR JUGAR</div>' +
-        '<p class="crMeta">EDICIÓN PREMIUM · V62.1.0</p>';
+        '<p class="crMeta">EDICIÓN PREMIUM · V62.2.0</p>';
     }
     function showCredits(o = {}) {
       creditsFrom = o.from || 'menu'; creditsPost = !!o.postCredits; creditsDone = false; creditsY = 0;

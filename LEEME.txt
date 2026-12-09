@@ -1,4 +1,4 @@
-¡SE ME FUE EL CAMIÓN! · versión 62.1.0 · EDICIÓN PREMIUM
+¡SE ME FUE EL CAMIÓN! · versión 62.2.0 · EDICIÓN PREMIUM
 
 CÓMO JUGAR
 - En la computadora: abre una terminal en esta carpeta y escribe
@@ -18,7 +18,7 @@ CONTROLES
 - Mando (Xbox, PlayStation u otro compatible): palanca o cruceta para moverse, A saltar, X patear, B o gatillo
   derecho DASH, cruceta abajo bajar, Y gatas, START pausa. En los menús, la cruceta elige, A acepta y B regresa.
 
-QUÉ HAY DE NUEVO EN LA EDICIÓN PREMIUM (V62.1.0)
+QUÉ HAY DE NUEVO EN LA EDICIÓN PREMIUM (V62.2.0)
 - Calidad gráfica a elegir en Opciones: AUTOMÁTICA (el juego se ajusta solo), MÁXIMA (nitidez completa)
   o RENDIMIENTO (más fluidez en teléfonos modestos).
 - Datos y respaldo: EXPORTAR guarda la partida en un archivo JSON que puedes llevar a otro teléfono,

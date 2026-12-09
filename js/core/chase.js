@@ -55,6 +55,20 @@
     { id: 'trailer', x: 53000, title: 'EL TRÁILER BLINDADO',
       line: 'El tráiler de Los Zopilotes bloquea la Calzada. Cuando abra las puertas, embístelo por detrás.' }
   ]);
+  // V62.2 · Diálogos breves de «Atrápame / La Calzada».
+  const ROAD_DIALOGUE = Object.freeze({
+    sedan: ['COCHE: ¡Aguas, muchacha! · SOFÍA: ¡Voy de paso, permiso!', 'COCHE: ¡No me rebases! · SOFÍA: ¡El camión no espera!'],
+    taxi: ['TAXI: ¡Súbete o quítate! · SOFÍA: ¡Hoy manejo yo!', 'TAXI: ¡Esta avenida es mía! · SOFÍA: ¡Entonces sígueme!'],
+    vocho: ['VOCHO: ¡Cuidado con la pintura! · SOFÍA: ¡No pienso rayarte!', 'VOCHO: ¡Pícale, niña! · SOFÍA: ¡Eso intento!'],
+    patrol: ['PATRULLA: ¡Detén la moto! · SOFÍA: ¡Primero alcáncenme!', 'PATRULLA: ¡Última advertencia! · SOFÍA: ¡La última la decide la meta!'],
+    suv: ['CAMIONETA: ¡Los Zopilotes mandan aquí! · SOFÍA: ¡Hoy cambian de dueño!', 'CAMIONETA: ¡Te vamos a cerrar! · SOFÍA: ¡Hay tres carriles, elijan uno!'],
+    moto: ['MOTO: ¡Te voy a cerrar el paso! · SOFÍA: ¡Inténtalo sin caerte!', 'MOTO: ¡Estas tachuelas son para ti! · SOFÍA: ¡Yo salto más alto!'],
+    kid: ['NIÑO: ¡Piedra va! · SOFÍA: ¡Pues yo cambio de carril!', 'NIÑO: ¡No te escaparás! · SOFÍA: ¡Mira cómo acelero!'],
+    maestro: ['MAESTRO: ¡Te voy a dar un reglazo! · SOFÍA: ¡Levanta la regla y te paso!', 'MAESTRO: ¡Frena ahora! · SOFÍA: ¡Ni soñando!'],
+    mjefe: ['MAESTRO: ¡Esta moto roja te alcanza! · SOFÍA: ¡La mía conoce la ruta!', 'MAESTRO: ¡No pasarás! · SOFÍA: ¡Ya pasé la primera curva!'],
+    cuchara: ['SEÑORA: ¡Te voy a servir un cucharazo! · SOFÍA: ¡Yo prefiero nitro!', 'SEÑORA: ¡Frena, muchacha! · SOFÍA: ¡La meta está adelante!'],
+    truck: ['TRÁILER: ¡La Calzada termina aquí! · SOFÍA: ¡Todavía me queda un salto!', 'TRÁILER: ¡No pasarás mis puertas! · SOFÍA: ¡Cuando se abran, será mi turno!']
+  });
   /* V58.8.37 · Duelos en la Calzada: misma mecánica avisada (golpe con el arma, embestida y salto con media vida);
      cambian el arma, los textos y el lugar. La Señora de la Cuchara es otro personaje: no es Doña Tóxica. */
   const DUELS = Object.freeze({
@@ -109,12 +123,13 @@
 
     // Tramo 1 · patrullas: tres oleadas que salen por detrás + tráfico que estorba.
     // Tramo 1: patrullas y El Maestro Enojón se alternan (el maestro llega después de la primera patrulla).
-    const waves = hard ? [[9800, 'patrol', 1], [12400, 'maestro', 1], [15200, 'patrol', 2], [18000, 'maestro', 1], [20600, 'patrol', 2]]
+    const waves = hard ? [[9800, 'patrol', 2], [12400, 'maestro', 2], [15200, 'patrol', 3], [18000, 'maestro', 2], [20600, 'patrol', 1]]
       : easy ? [[10400, 'patrol', 1], [14200, 'maestro', 1], [18400, 'patrol', 1]]
-      : [[9800, 'patrol', 1], [12600, 'maestro', 1], [16000, 'patrol', 2], [19600, 'maestro', 1]];
+      : [[9800, 'patrol', 2], [12600, 'maestro', 2], [16000, 'patrol', 2], [19600, 'maestro', 1]];
     waves.forEach(([x, kind, count]) => triggers.push({ x, kind, count, done: false }));
+    const trafficChance = (x, base) => base * (1.18 - clamp(x / BOSS_X, 0, 1) * 0.78);
     for (let x = 9600; x < 23400; x += 1100 + Math.round(R() * 400)) {
-      if (R() < 0.55) traffic.push({ kind: civilian(), x, lane: Math.floor(R() * LANES), v: 280 + R() * 90 });
+      if (R() < trafficChance(x, 0.55)) traffic.push({ kind: civilian(), x, lane: Math.floor(R() * LANES), v: 280 + R() * 90 });
       else if (R() < 0.5) row(x, 'cone', oneLane());
       else row(x, 'barrier', oneLane());
     }
@@ -146,7 +161,7 @@
     triggers.push({ x: 50200, kind: 'moto', count: 1, done: false });
     triggers.push({ x: 51200, kind: 'maestro', count: easy ? 0 : 1, done: false });
     for (let x = 39000; x < 52500; x += 1300 + Math.round(R() * 400)) {
-      if (R() < 0.45) traffic.push({ kind: civilian(), x, lane: Math.floor(R() * LANES), v: 300 + R() * 80 });
+      if (R() < trafficChance(x, 0.45)) traffic.push({ kind: civilian(), x, lane: Math.floor(R() * LANES), v: 300 + R() * 80 });
       else row(x, R() < 0.5 ? 'barrier' : 'cone', R() < 0.35 ? twoLanes() : oneLane());
     }
     [41000, 45800, 51500].forEach((x) => add({ kind: 'nitro', x, lane: Math.floor(R() * LANES) }));
@@ -170,11 +185,16 @@
       state: 'idle', t: 0, seed: opts.seed || 6, difficulty: DIFF[opts.difficulty] ? opts.difficulty : 'normal',
       practice: !!opts.practice, events: [], P: null, course: null, foes: [], fx: [], debris: [], projectiles: [],
       section: 0, checkpoint: 0, deaths: opts.deaths || 0, timeScale: 1, slowT: 0, shakeT: 0, flashT: 0,
-      boss: null, mb: null, shift: 0, finale: null, cam: { x: 0 }, stats: null, cats: { cd: 0, t: 0, target: null }, TUNE, SECTIONS, LANES
+      boss: null, mb: null, shift: 0, finale: null, cam: { x: 0 }, stats: null, cats: { cd: 0, t: 0, target: null },
+      helpers: { luna: false, morita: false }, TUNE, SECTIONS, LANES
     };
     const D = () => DIFF[S.difficulty];
     let rnd = rng((S.seed * 7919) ^ 0x5eed);
     const emit = (type, data) => { S.events.push(Object.assign({ type }, data || {})); };
+    function roadDialogue(kind) {
+      const lines = ROAD_DIALOGUE[kind] || ROAD_DIALOGUE.sedan;
+      return lines[Math.floor(rnd() * lines.length)];
+    }
     const msgCD = Object.create(null);
     const message = (key, text, priority = 2, cd = 2.4) => {
       if (msgCD[key] && S.t < msgCD[key]) return;
@@ -202,6 +222,7 @@
         wobbleT: 0, wobbleDir: 1, hurtT: 0, tilt: 0, laneCD: 0
       };
       S.section = start; S.checkpoint = start; S.boss = null; S.finale = null; S.mb = null; S.shift = 0;
+      S.helpers = { luna: false, morita: false };
       S.timeScale = 1; S.slowT = 0; S.shakeT = 0; S.flashT = 0;
       S.cats = { cd: 0, t: 0, target: null };
       S.stats = Object.assign({ score: 0, takedowns: 0, nearMiss: 0, jumps: 0, gems: 0, hits: 0, startSection: start, t: 0 }, o.carry || {});
@@ -264,7 +285,7 @@
       if (!tr.count) return;
       const say = { patrol: '¡PATRULLAS! NO DEJES QUE SE TE EMPAREJEN', suv: '¡LOS ZOPILOTES! VIGILA LOS BARRILES', moto: '¡MOTOS! TIRAN TACHUELAS EN EL CARRIL MARCADO',
         kid: '¡EL NIÑO DE LAS PIEDRAS! CUANDO MARQUE TU CARRIL, CÁMBIATE', maestro: '¡EL MAESTRO ENOJÓN! SI LEVANTA LA REGLA, ALÉJATE UN CARRIL O PATÉALO' };
-      message('spawn' + tr.kind, say[tr.kind], 3, 6);
+      message('spawn' + tr.kind, say[tr.kind] + ' · ' + roadDialogue(tr.kind), 3, 6);
       emit('sfx', { name: tr.kind === 'patrol' ? 'siren' : 'alert' });
     }
     function spawnBoss() {
@@ -403,6 +424,10 @@
         // Tráfico: avanza en su carril; frena un poco si la moto lo alcanza (no cambia de carril).
         f.x += f.v * dt;
         if (f.bumpT > 0) { f.bumpT -= dt; f.ly += (f.bumpLane - f.ly) * Math.min(1, dt * 6); } else f.ly += (f.lane - f.ly) * Math.min(1, dt * 6);
+        if (!f.talked && Math.abs(f.x - P.x) < 330) {
+          f.talked = true;
+          message('trafficTalk', roadDialogue(f.kind), 1, 6.5);
+        }
         return;
       }
       const dx = f.x - P.x;
@@ -582,6 +607,8 @@
       if (f.hp <= 0) {
         f.dead = true; f.deadT = 0; S.stats.takedowns++; S.stats.score += f.kind === 'suv' ? 900 : 600;
         explode(f.x, f.ly, false);
+        // Chatarra incandescente adicional: el vehículo queda reconocible mientras se aleja.
+        sparks(f.x - KIND[f.kind].len * 0.25, f.ly, 8, '#ff9f42');
         emit('takedown', { foe: f, total: S.stats.takedowns });
         message('td', '¡DERRIBO! ' + ({ patrol: 'PATRULLA', suv: 'CAMIONETA', moto: 'MOTO', kid: 'EL NIÑO DE LAS PIEDRAS', maestro: 'EL MAESTRO ENOJÓN' }[f.kind] || '') + ' FUERA', 3, 0.6);
         P_nitro(15);
@@ -613,7 +640,19 @@
       if (S.slowT > 0) { S.slowT -= dtReal; S.timeScale += (TUNE.slowmo - S.timeScale) * Math.min(1, dtReal * 10); }
       else S.timeScale += (1 - S.timeScale) * Math.min(1, dtReal * 5);
       const dt = dtReal * S.timeScale;
+      const previousT = S.t;
       S.t += dt; S.stats.t += dtReal;
+      // Las ayudantes se conocen por separado para que cada llegada tenga su propio momento.
+      if (!S.helpers.luna && previousT < 1.8 && S.t >= 1.8) {
+        S.helpers.luna = true;
+        message('helperLuna', '¡LUNA SE UNE! PUEDE DISTRAER A LOS PERSEGUIDORES', 3, 8);
+        emit('sfx', { name: 'luna' });
+      }
+      if (!S.helpers.morita && previousT < 4.2 && S.t >= 4.2) {
+        S.helpers.morita = true;
+        message('helperMorita', '¡MORITA LLEGÓ! TRAE CRISTALES Y ABRE CAMINO', 3, 8);
+        emit('sfx', { name: 'morita' });
+      }
       const P = S.P;
       if (S.state === 'finale') { finaleStep(dt); return; }
 
@@ -673,7 +712,7 @@
         else {
           const cands = S.foes.filter((f) => !f.dead && !f.civil && Math.abs(f.x - P.x) < TUNE.catsRange);
           cands.sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x));
-          if (cands[0]) { S.cats.target = cands[0]; S.cats.t = 0.55; S.cats.cd = TUNE.catsCooldown; S.cats.from = { x: P.x, ly: P.ly }; emit('cats', { target: cands[0] }); message('cats', '¡LUNA AL ATAQUE!', 2, 1); }
+          if (cands[0] && S.helpers.luna) { S.cats.target = cands[0]; S.cats.t = 0.55; S.cats.cd = TUNE.catsCooldown; S.cats.from = { x: P.x, ly: P.ly }; emit('cats', { target: cands[0] }); message('cats', S.helpers.morita ? '¡LUNA Y MORITA AL ATAQUE!' : '¡LUNA AL ATAQUE!', 2, 1); }
           else message('catsNone', 'NO HAY PERSEGUIDORES CERCA', 1, 1.5);
         }
       }

@@ -303,15 +303,23 @@
     const upg = opts.upgrades || {};
     const emit = (type, data) => { S.events.push(Object.assign({ type }, data || {})); };
 
-    function addFx(x, y, vx, vy, color, r, life, grav = 420) {
+    function addFx(x, y, vx, vy, color, r, life, grav = 420, kind = 'spark') {
       if (S.fx.length > 140) S.fx.shift();
-      S.fx.push({ x, y, vx, vy, color, r, life, maxLife: life, grav });
+      S.fx.push({ x, y, vx, vy, color, r, life, maxLife: life, grav, kind });
     }
     function dirtSpray(x, y, n, speed = 1) {
       for (let i = 0; i < n; i++) {
         const s = ((i * 73 + Math.round(S.t * 100)) % 100) / 100;
         addFx(x - 18 + (s - 0.5) * 18, y + 4, -(70 + s * 190) * speed, (60 + ((i * 41) % 100) * 1.9) * speed,
-          i % 3 === 0 ? '#d89b5c' : i % 3 === 1 ? '#9d5b2d' : '#c97e42', 3 + (i % 4) * 1.4, 0.35 + s * 0.3, 520);
+          i % 3 === 0 ? '#d89b5c' : i % 3 === 1 ? '#9d5b2d' : '#c97e42', 3 + (i % 4) * 1.4, 0.35 + s * 0.3, 520, 'dust');
+      }
+    }
+    function dustCloud(x, y, n = 8, speed = 1) {
+      for (let i = 0; i < n; i++) {
+        const s = ((i * 47 + Math.round(S.t * 80)) % 100) / 100;
+        addFx(x - 20 + (s - 0.5) * 28, y + 2 + s * 8,
+          -(25 + s * 90) * speed, (18 + (i % 4) * 16) * speed,
+          i % 2 ? '#b97843' : '#e0ad70', 5 + (i % 3) * 2.2, 0.48 + s * 0.22, 180, 'cloud');
       }
     }
     function sparkBurst(x, y, n, color) {
@@ -342,7 +350,7 @@
         crashT: 0, invT: 0, mudSlow: false,
         lives: D().lives + (upg.extraLives || 0),
         maxLives: D().lives + (upg.extraLives || 0),
-        lastLand: null, lastLandT: 0
+        lastLand: null, lastLandT: 0, dustT: 0, throttleT: 0
       };
     }
 
@@ -502,6 +510,8 @@
       if (P.invT > 0) P.invT = Math.max(0, P.invT - dt);
       if (P.lastLandT > 0) P.lastLandT = Math.max(0, P.lastLandT - dtReal);
       if (P.boostPadCD > 0) P.boostPadCD = Math.max(0, P.boostPadCD - dt);
+      P.dustT = Math.max(0, P.dustT - dtReal);
+      P.throttleT = Math.max(0, P.throttleT - dtReal);
       P.susp = Math.max(0, P.susp - dt * 4.5);
 
       if (P.crashT > 0) {
@@ -598,7 +608,18 @@
         // Polvo de terracería en la llanta trasera.
         if (P.vx > 130 && Math.floor(S.t * 30) % 2 === 0) {
           addFx(P.x - 24, P.y + 4, -P.vx * 0.25 - 40, 45 + (P.vx / maxV) * 65,
-            inMud ? '#5c3c24' : '#c68952', inMud ? 4.5 : 3.5, 0.34, 240);
+            inMud ? '#5c3c24' : '#c68952', inMud ? 4.5 : 3.5, 0.34, 240, 'dust');
+        }
+        // V62.2 · Respuesta premium del acelerador: una ráfaga visible y un golpe
+        // de llanta con enfriamiento para que el efecto no se dispare cada frame.
+        if (gas && P.vx > 115 && P.dustT <= 0) {
+          const burst = P.vx > 300 ? 7 : 4;
+          dirtSpray(P.x - 8, P.y + 3, burst, Math.min(1.45, P.vx / 290));
+          P.dustT = P.vx > 300 ? 0.16 : 0.25;
+          if (P.throttleT <= 0) {
+            emit('sfx', { name: 'crossThrottle' });
+            P.throttleT = 0.42;
+          }
         }
 
         // Bandas de impulso (boost pads) antes de montañas grandes.
@@ -638,8 +659,10 @@
           P.airT = 0; P.maxAirH = 0; P.flipAcc = 0; P.airBackflips = 0; P.airFrontflips = 0;
           P.airTricks.length = 0; P.airPts = 0; P.airMult = 1; P.trick = null; P.trickT = 0;
           dirtSpray(P.x, P.y, 10, 1);
+          dustCloud(P.x, P.y, 7, 1.05);
           if (onRamp) pushCallout('¡SUPER RAMPA!', '#ffe066', false);
           emit('launch', { x: P.x, y: P.y, vy: P.vy, boost: onRamp });
+          emit('sfx', { name: 'crossJump' });
           emit('sfx', { name: 'ramp' });
         } else if (enteredGap || crestDrop || rampLip) {
           P.jumpBufT = 0;
@@ -652,7 +675,9 @@
           P.airTricks.length = 0; P.airPts = 0; P.airMult = 1; P.trick = null; P.trickT = 0;
           if (P.vy > 175) {
             dirtSpray(P.x, P.y, 9, 0.95);
+            dustCloud(P.x, P.y, 6, 0.9);
             emit('launch', { x: P.x, y: P.y, vy: P.vy, boost: extra > 0 });
+            emit('sfx', { name: 'crossJump' });
             emit('sfx', { name: 'ramp' });
           }
         } else {
@@ -757,7 +782,7 @@
                 P.nitro = Math.min(TUNE.nitroMax, P.nitro + (18 + P.airTricks.length * 6) * d.nitroGain);
                 P.vx = Math.min(maxV, P.vx + 70);
                 P.susp = 1; P.lastLand = 'perfect'; P.lastLandT = 1.25;
-                dirtSpray(P.x, P.y, 14, 1.1);
+                dirtSpray(P.x, P.y, 14, 1.1); dustCloud(P.x, P.y, 10, 1.25);
                 sparkBurst(P.x, P.y + 12, 14, '#ffe66d');
                 pushCallout(P.airPts > 0 ? '¡ATERRIZAJE PERFECTO! +' + base : '¡SALTO PERFECTO! +' + base, '#a9ff8e', true);
                 emit('land', { quality: 'perfect', gain: base, tricks: P.airTricks.length });
@@ -770,7 +795,7 @@
                 S.stats.bestCombo = Math.max(S.stats.bestCombo, base);
                 P.nitro = Math.min(TUNE.nitroMax, P.nitro + (10 + P.airTricks.length * 4) * d.nitroGain);
                 P.susp = 0.85; P.lastLand = 'clean'; P.lastLandT = 1.0;
-                dirtSpray(P.x, P.y, 10, 0.9);
+                dirtSpray(P.x, P.y, 10, 0.9); dustCloud(P.x, P.y, 7, 0.95);
                 if (P.airPts > 0) pushCallout('¡LIMPIO! +' + base, '#9ef5ff', false);
                 emit('land', { quality: 'clean', gain: base, tricks: P.airTricks.length });
                 emit('sfx', { name: 'landing' });
@@ -782,7 +807,7 @@
                 P.vx *= 0.78;
                 P.susp = 1; P.lastLand = 'rough'; P.lastLandT = 1.0;
                 S.shakeT = Math.max(S.shakeT, 0.16);
-                dirtSpray(P.x, P.y, 12, 1.0);
+                dirtSpray(P.x, P.y, 12, 1.0); dustCloud(P.x, P.y, 9, 1.05);
                 pushCallout(base > 0 ? 'ATERRIZAJE TORPE +' + base : '¡CASI TE CAES!', '#ffb86b', false);
                 emit('land', { quality: 'rough', gain: base, tricks: P.airTricks.length });
                 emit('sfx', { name: 'hard' });

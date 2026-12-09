@@ -1,69 +1,20 @@
-¡SE ME FUE EL CAMIÓN! · CAMBIOS DE LAS VERSIONES 62.0.0 Y 62.1.0 · «EDICIÓN PREMIUM»
-Base: 61.0.0 (release 61.0.0, build v61-0-0). Fecha: 2026-12-09.
 
-RESUMEN
-La 62.0.0 no añade mundos nuevos: pule lo que ya había para que el juego se sienta terminado.
-Corrige tres fallos que se veían a simple vista (el extra del Puente deformado en vertical, el contador
-de mundos y la partida sin conexión), y añade dos ajustes que un juego de este tamaño ya pedía:
-calidad gráfica elegible y respaldo de partida en archivo.
 
-1. EXTRAS · «PUENTE GRANDE: SOBREVIVE»
-   - El lienzo ya no se estira: mantiene su proporción 4:3 y se centra con barras negras.
-   - En vertical aparece un aviso de rotación con animación de teléfono; si estabas jugando, el juego
-     se pausa solo y el botón «VOLVER A MISIONES» cierra el extra limpiamente (mensaje puente_grande_close
-     al juego principal).
-   - Pantalla de título reorganizada para que nada se pise: presentación, título, subtítulo, dificultad,
-     «TOCA PARA EMPEZAR» con pulso suave, Sofía decorativa a la derecha, récords, estadísticas, ayuda
-     y botones alineados al pie. Los botones RANKING LOCAL y BORRAR DATOS ahora miden lo mismo y el texto
-     queda centrado dentro de cada uno (antes «RANKING LOCAL · L» se cortaba).
-   - HUD legible: barra de experiencia más alta, textos con contorno negro y un velo degradado arriba.
+7. V62.2 · PASADA FINAL DE PULIDO
+   - El identificador de compilación pasa a `v62-2-0-cross-polish` para que el diagnóstico y los respaldos distingan la entrega final.
+   - El HUD de La Calzada conserva un mínimo tipográfico ligeramente mayor en teléfonos estrechos, sin ampliar los paneles ni invadir los controles táctiles.
+   - El HTML y el service worker renuevan `chase.js`, `chase_render.js` y `audio.js` a `?v=62.2.0`; se evita que una instalación offline conserve versiones viejas después de actualizar.
+   - La cabecera del service worker queda alineada con la edición Premium entregada.
 
-2. MENÚ Y RESULTADOS
-   - El contador dice «MUNDO xx / 06» (antes 05, aunque hay seis mundos de historia).
-   - Cabecera: «SOFÍA · 6 MUNDOS + 4 EXTRAS» con etiqueta PREMIUM.
-   - Portada con insignia «EDICIÓN PREMIUM · 6 MUNDOS + 4 EXTRAS» y pie «V62.0.0 · EDICIÓN PREMIUM».
-   - Pantalla de derrota: el rótulo del tramo y el botón de reintentar usan la misma numeración.
-   - Créditos: sección «IDEA Y DIRECCIÓN» (Stoker) y sello «EDICIÓN PREMIUM · V62.0.0» bajo GRACIAS POR JUGAR.
+8. V62.2 · ATRÁPAME / LA CALZADA — PULIDO PREMIUM
+   - Las oleadas arrancan más densas y bajan progresivamente hacia el tráiler; el tráfico civil también se despeja al acercarse al jefe.
+   - Luna y Morita se presentan de una en una y cada una queda disponible después de su encuentro, en vez de aparecer juntas desde el primer fotograma.
+   - Los vehículos derribados conservan una lectura más clara: humo, metal doblado, brasas y chispas procedurales durante su salida de cuadro.
+   - La llegada de Sofía incorpora barras de cine, subtítulos por fases y un cierre visual de la Calzada sin generar imágenes nuevas.
 
-3. OPCIONES
-   - Calidad gráfica: AUTOMÁTICA (por defecto, el juego mide y ajusta), MÁXIMA (1.0) y RENDIMIENTO (0.7).
-     Con una opción manual, el ajuste automático deja de cambiar la resolución.
-   - DATOS Y RESPALDO: EXPORTAR descarga se-me-fue-el-camion-v62.1.0-partida.json con la partida completa
-     (juego, formato, versión, fecha y datos). IMPORTAR lee ese archivo, valida que traiga misiones,
-     pide confirmación y reemplaza el progreso con un aviso en pantalla.
-
-4. SIN CONEXIÓN Y PWA
-   - El service worker (caché 62.0.0) precarga ahora puente_grande_sobrevive.html, spatial_grid.js y el puente
-     del extra, y ya no lleva una lista de scripts escrita a mano: la genera leyendo el HTML real, así que
-     no vuelve a desincronizarse.
-   - Las navegaciones ignoran la cadena de consulta (?v=...), de modo que el iframe del Puente encuentra
-     su copia guardada.
-   - Manifiesto con descripción, id y categorías para que la instalación se vea bien en Android.
-
-5. V62.1 · PISTA DE CROSS CON CONTROLES COMPLETOS
-   - Botones nuevos: ACELERAR (grande), REVERSA, RAMPA (salto) y NITRO, más la fila de trucos
-     LÁTIGO · SUPERMAN · SIN MANOS, que existían en el juego pero no tenían botón en el teléfono.
-   - El joystick vuelve a la pista: arriba acelera, abajo frena y da reversa, a los lados inclina la moto
-     para los caballitos y los giros en el aire.
-   - Reversa de verdad: la moto frena y luego retrocede hasta unos 28 km/h, con la pendiente en contra.
-     Las bandas de impulso y el nitro no se activan yendo marcha atrás.
-   - Se puede saltar acelerando (antes el salto exigía soltar el gas).
-   - Teclado: ARRIBA/W/ESPACIO aceleran, ABAJO/S frenan y retroceden, K salta; el resto igual.
-   - HUD: en vertical, puntos, cristales, nitro y velocidad pasan a una tira bajo el panel de la pista
-     (antes desaparecían), y la ayuda de controles se oculta para no quedar debajo de los botones.
-   - Ayuda de la pista y guía reescritas con los controles nuevos; el tamaño de controles de Opciones
-     también escala este bloque.
-
-6. DOCUMENTACIÓN
-   - LEEME.txt reescrito para la 62.0.0 (cómo jugar, controles, novedades, opciones, extras y créditos).
-   - Este archivo y QA_V62_PRUEBAS.txt.
-
-ARCHIVOS TOCADOS
-   Se_Me_Fue_El_Camion.html · puente_grande_sobrevive.html · sw.js · manifest.webmanifest
-   css/v62_premium.css (nuevo) · js/app/ui.js · js/app/main.js · js/app/puente_grande_bridge.js
-   js/app/input.js · js/app/motocross_render.js · js/core/motocross.js · js/core/config.js
-   LEEME.txt · CAMBIOS_V62.txt (nuevo) · QA_V62_PRUEBAS.txt (nuevo)
-
-CÓMO VOLVER A LA 61.0.0
-   Descomprime el ZIP de la 61.0.0 y borra el caché del navegador (o cambia de perfil). El progreso guardado
-   es compatible en ambos sentidos: la clave camion-v36-save no cambió.
+9. V62.3 · GUADALAJARA — RUTA 6 / CAMPAÑA ÉPICA
+   - Guadalajara deja de ser un recorrido genérico: ahora tiene cinco actos narrativos, desde la salida hasta la Plaza de las Jacarandas.
+   - Las paradas azules, mariachis, puestos, huacales y la Fiesta Tapatía forman parte de un objetivo común: reconstruir y reactivar la Ruta 6.
+   - Cada acto aparece al entrar en su zona con título, texto de misión, efecto visual y audio; el HUD muestra el acto actual y el objetivo.
+   - El resultado registra los actos completados y entrega una recompensa adicional si se reactiva la ruta completa.
+   - Se reutilizaron los fondos de Guadalajara, Mercado Tapatío, Línea 3, Tlaquepaque, Parque, Barranca y Plaza de las Jacarandas, además del audio y efectos existentes.

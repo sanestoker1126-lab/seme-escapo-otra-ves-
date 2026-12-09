@@ -30,23 +30,23 @@
   /* Un capítulo por tramo. `line` aparece al entrar; `driver` es lo que se oye del camión a lo lejos. */
   const CHAPTERS = [
     { title: 'AZOTEAS Y AULAS', line: 'Sofía, Luna y Morita buscan el camino hacia el patio. Cruza la barda con el columpio y baja por los balcones.', driver: 'A lo lejos: ¡Ruta 6, ya nos vamos!' },
-    { title: 'EL CENTRO DE GUADALAJARA', line: 'El camión dobló hacia el centro. Los balcones coloniales son el atajo.', driver: 'Se oye el claxon en la avenida. Todavía hay tiempo.' },
+    { title: 'EL CENTRO DE GUADALAJARA', line: 'Los Zopilotes cambiaron los letreros de la Ruta 6 y cerraron el corredor. Reactiva las paradas azules para reconstruir el recorrido.', driver: 'Se oye el claxon en la avenida. ¡La ruta está siendo desviada!' },
     { title: 'EL PATIO ESCOLAR', line: 'Cruza los patios y las canchas. El niño de las piedras anda cerca; usa las gatitas para abrirte camino.', driver: 'El camión se detuvo en el semáforo. ¡Más rápido!' },
     { title: 'CALLES BAJAS DE JALISCO', line: 'Ya oscureció. Los cables chispean y las palomas no duermen.', driver: '¡Ahí va! Dobló hacia las Arcadas.' },
     { title: 'AZOTEAS DE LA COLONIA', line: 'Por la calle no llega: cruza de azotea en azotea. Ojo, las tejas viejas se desmoronan.', driver: 'Desde arriba se alcanza a ver el camión en el semáforo.' },
     { title: 'CONSERJERÍA Y SALIDA', line: 'Empieza a llover. Baja hasta el portón y esquiva los ataques del Maestro Enojón para alcanzar el camión.', driver: '¡Ruta 6! Última llamada.' },
-    { title: 'CENTRO HISTÓRICO', line: 'Las torres de la Catedral aparecen entre las azoteas. Cruza los portales antes del cierre.', driver: 'El camión avanza por la avenida. ¡No pierdas el paso!' },
+    { title: 'CENTRO HISTÓRICO', line: 'Las torres de la Catedral aparecen entre las azoteas. El centro es un laberinto: usa la música, los puestos y los huacales para abrirte paso.', driver: 'El camión avanza por la avenida. ¡No pierdas el paso!' },
     { title: 'LOS PORTALES', line: 'Los portales siguen iluminados y el kiosco brilla. Alguien conocido la está esperando…', driver: 'El camión rodea la plaza. ¡Por los portales es más corto!' },
     { title: 'ZAPOPAN · PLAZA DE LAS AMÉRICAS', line: 'La ruta corta por Zapopan. La Basílica está iluminada y las gatitas conocen el camino.', driver: 'El motor espera al otro lado de la plaza.' },
     { title: 'LAS ARCADAS DE CANTERA', line: 'La terminal está abajo. El chofer ya encendió el motor.', driver: '¡Último aviso para la ruta 6!' },
-    { title: 'LÍNEA 3 · ESTACIÓN SUBTERRÁNEA', line: 'Atajo bajo tierra. Las bandas eléctricas te llevan… a donde ellas quieren.', driver: 'Arriba retumba la avenida: el camión todavía no arranca.' },
+    { title: 'LÍNEA 3 · ESTACIÓN SUBTERRÁNEA', line: 'La señal de la superficie se perdió. Baja por la Línea 3, recupera el atajo y vuelve a salir antes de que el último tren cierre las puertas.', driver: 'Arriba retumba la avenida: el camión todavía no arranca.' },
     // V58.8.30: sin horas que choquen con la historia (todo pasa esa noche, antes de la medianoche).
     { title: 'MERCADO TAPATÍO', line: 'Los últimos puestos bajan sus toldos. Corta camino entre los carritos antes de que cierren.', driver: '¡La ruta 6 salió de la terminal!' },
     { title: 'PARQUE METROPOLITANO', line: 'Cruza el parque junto al lago: el camión sigue su ruta por la avenida.', driver: '¡Última vuelta antes de la Plaza de las Jacarandas!' },
     { title: 'TLAQUEPAQUE', line: 'Sombrillas de colores cuelgan sobre el callejón. ¡Rebota en ellas para cruzar!', driver: 'El chofer se detuvo por un café de olla. ¡Aprovecha!' },
     { title: 'ANDÉN DEL TREN LIGERO', line: 'El tren se va; Sofía usa el andén como atajo hacia la ruta 6.', driver: '¡La terminal está muy cerca!' },
     { title: 'BARRANCA VERDE', line: 'El atajo baja a una barranca entre raíces, repisas y el cauce. Sigue las lianas y vuelve al camino que lleva a la Plaza.', driver: '¡La Ruta 6 ya entra a la plaza! Sigue bajando.' },
-    { title: 'PLAZA DE LAS JACARANDAS', line: 'El último guardián espera en la plaza. Después, solo queda llegar a la terminal.', driver: '¡Corre, el camión está por arrancar!' },
+    { title: 'PLAZA DE LAS JACARANDAS', line: 'Todas las señales apuntan a la plaza. El último guardián protege el desvío: derrótalo y devuelve la Ruta 6 a su recorrido.', driver: '¡Corre, el camión está por arrancar!' },
     // V53 · Misiones adicionales (17 submarino, 18 espacial).
     { title: 'LA ISLA', line: 'La ruta hacia el fondo marino empieza arriba, en la isla. Baja por sus cascadas y escaleras hasta la roca grande y salta al mar.', driver: 'Burbujas y un claxon lejano bajo el agua…' },
     { title: 'LUNA HUECA', line: 'Ni el espacio la detiene: baja de la estación por las cavernas de cristal. Al fondo, el Emperador Marciano custodia el módulo de regreso.', driver: 'La estación avisa: el módulo de regreso espera en la base.' },

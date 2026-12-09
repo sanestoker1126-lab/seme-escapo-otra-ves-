@@ -527,9 +527,14 @@
   function drawFx(S, sx, sy, k) {
     for (const f of S.fx) {
       const a = Math.max(0, Math.min(1, f.life / f.maxLife));
-      ctx.globalAlpha = a;
+      ctx.globalAlpha = f.kind === 'cloud' ? a * 0.48 : f.kind === 'dust' ? a * 0.78 : a;
       ctx.fillStyle = f.color;
       ctx.beginPath(); ctx.arc(sx(f.x), sy(f.y), f.r * k, 0, TAU); ctx.fill();
+      if (f.kind === 'cloud') {
+        // Segunda mancha suave para dar volumen a la nube sin imágenes externas.
+        ctx.globalAlpha = a * 0.22;
+        ctx.beginPath(); ctx.arc(sx(f.x + 7), sy(f.y - 3), f.r * 1.45 * k, 0, TAU); ctx.fill();
+      }
     }
     ctx.globalAlpha = 1;
   }

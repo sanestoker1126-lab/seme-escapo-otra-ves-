@@ -3511,7 +3511,7 @@
     }
   }
 
-  /* V60.12 · HUD compacto Tapatío (tejuinos, mariachis, paradas R6, huacales y barra ¡FIESTA TAPATÍA!). */
+  /* V60.12 · HUD compacto Tapatío + V62.3 · objetivo narrativo de Ruta 6. */
   function drawGuadalajaraHud(G, T) {
     const D = G.run && G.run.guadalajaraTapatio;
     if (G.missionId !== 'guadalajara' || !D || G.state !== 'playing' || G.room) return;
@@ -3535,14 +3535,14 @@
       rr(bx, by, bw, bh, 11); ctx.stroke();
 
       const rowY = by + (compact ? 14 : 16);
-      const summary = '🥤 ' + D.stallsGot + '/' + D.stalls.length + '   🎺 ' + D.mariachisPlayed + '/' + D.mariachis.length + '   🚏 ' + D.stopsChecked + '/' + D.stops.length + (D.cratesSmashed ? '   🍊 ' + D.cratesSmashed : '') + (D.streak > 1 ? '   ×' + D.streak : '');
+      const summary = 'RUTA 6  ·  🥤 ' + D.stallsGot + '/' + D.stalls.length + '   🎺 ' + D.mariachisPlayed + '/' + D.mariachis.length + '   🚏 ' + D.stopsChecked + '/' + D.stops.length + (D.cratesSmashed ? '   🍊 ' + D.cratesSmashed : '') + (D.streak > 1 ? '   ×' + D.streak : '');
       text(summary, bx + bw / 2, rowY, compact ? 9.6 : 11, fiestaOn ? '#fff2a8' : '#f5edff', 'center', 900);
 
       const gx = bx + 12, gy = by + (compact ? 26 : 29), gw = bw - 24, gh = 10;
       fillRR(gx, gy, gw, gh, 5, 'rgba(255,255,255,0.16)');
       const frac = fiestaOn ? Math.max(0, Math.min(1, D.fiestaT / 9)) : Math.max(0, Math.min(1, D.fiesta / (D.fiestaMax || 100)));
       if (frac > 0.01) fillRR(gx, gy, Math.max(6, gw * frac), gh, 5, fiestaOn ? '#ffd84d' : '#a855f7');
-      const lbl = fiestaOn ? '★ ¡FIESTA TAPATÍA ×2! ★' : '🎺 FIESTA TAPATÍA';
+      const lbl = fiestaOn ? '★ ¡FIESTA TAPATÍA ×2! ★' : (D.routeBeat >= 0 ? 'ACTO ' + (D.routeBeat + 1) + '/5 · ' + D.routeGoal : '🎺 FIESTA TAPATÍA');
       const darkLabel = fiestaOn || frac > 0.68;
       if (!darkLabel) {
         ctx.font = '900 7.6px system-ui,-apple-system,Segoe UI,sans-serif';
