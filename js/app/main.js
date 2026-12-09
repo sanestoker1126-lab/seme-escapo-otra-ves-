@@ -173,7 +173,7 @@
   const CALZADA_CINE_KEY = 'camion-cinematic-calzada-seen';
   const CTL_MODES = {
     chase: { jump: ['↑', 'CARRIL ↑'], down: ['↓', 'CARRIL ↓'], kick: ['◒', 'PATADA'], dash: ['✦', 'NITRO'], cats: ['🐾', 'GATAS'], stick: 'MANEJAR' },
-    cross: { jump: ['↑', 'RAMPA'], down: ['🌀', 'LÁTIGO'], kick: ['★', 'SUPERMAN'], dash: ['✦', 'NITRO'], cats: ['🐾', 'SIN MANOS'], stick: 'INCLINAR' }
+    cross: { jump: ['↑', 'RAMPA'], down: ['🌀', 'LÁTIGO'], kick: ['★', 'SUPERMAN'], dash: ['✦', 'NITRO'], cats: ['🐾', 'SIN MANOS'], stick: 'MOTOR' }
   };
   const ctlSaved = new Map();
   function relabelControls(mode) {
@@ -248,7 +248,7 @@
     for (const e of list) {
       switch (e.type) {
         case 'message': ui.toast(e.text, e.priority, 2.4); break;
-        case 'chapter': ui.chapter(e.index, { title: e.track.title, line: e.track.subtitle, driver: 'Rampea las montañas de tierra y cae alineada para multiplicar tu combo.' }, e.total, true); break;
+        case 'chapter': ui.chapter(e.index, { title: e.track.title, line: e.track.subtitle, driver: 'Acelera con ⚡, frena y retrocede con ↺, salta con ↑. Joystick: arriba gas, abajo reversa, a los lados inclinas. En el aire: LÁTIGO, SUPERMAN o SIN MANOS.' }, e.total, true); break;
         case 'sfx': audio.sfx(e.name); break;
         case 'boost': audio.vibrate && audio.vibrate(20); break;
         case 'crash': ui.hurtFlash(); audio.vibrate && audio.vibrate(45); break;

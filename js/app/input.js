@@ -6,7 +6,7 @@
   const NS = root.CAMION = root.CAMION || {};
 
   function createInput(opts = {}) {
-    const held = { left: false, right: false, up: false, down: false, jump: false, dash: false, kick: false, cats: false, gas: false };
+    const held = { left: false, right: false, up: false, down: false, jump: false, dash: false, kick: false, cats: false, gas: false, reverse: false };
     const stick = { left: false, right: false, up: false, down: false, upSoft: false, downSoft: false };
     const edge = { jump: false, dash: false, kick: false, down: false, cats: false, pause: false };
     // V59.1.0 · Mando (Gamepad API, distribución estándar). Lo sostenido va aparte y se suma en snapshot().
@@ -20,17 +20,24 @@
       ArrowUp: 'jump', KeyW: 'jump', Space: 'jump', KeyK: 'jump',
       ArrowDown: 'down', KeyS: 'down', ShiftLeft: 'dash', ShiftRight: 'dash', KeyJ: 'dash', KeyL: 'dash', KeyX: 'kick', KeyU: 'kick', KeyC: 'cats', KeyE: 'cats'
     };
+    /* V62.1 · Pista de Cross: el teclado deja de compartir tecla entre gas y salto. Con el modo activo,
+       ARRIBA/W/ESPACIO aceleran, ABAJO/S frenan y dan reversa, y el salto manual queda en K (como en los botones). */
+    const isCross = () => !!(typeof document !== 'undefined' && document.body && document.body.classList.contains('crossMode'));
+    const CROSS_KEYS = { Space: 'gas', ArrowUp: 'gas', KeyW: 'gas', ArrowDown: 'reverse', KeyS: 'reverse' };
+    const keyFor = (code) => (isCross() && CROSS_KEYS[code]) || KEYMAP[code];
+    const downKeys = new Map();   // código → acción, para soltarla aunque el modo cambie a mitad de pulsación
     on(window, 'keydown', (e) => {
       if (e.code === 'F2') { e.preventDefault(); if (opts.onDebug) opts.onDebug(); return; }
       if (e.code === 'KeyP' || e.code === 'Escape') { e.preventDefault(); if (!e.repeat) edge.pause = true; return; }
-      const k = KEYMAP[e.code];
+      const k = keyFor(e.code);
       if (!k) return;
       e.preventDefault();
       if (!held[k] && !e.repeat) { if (k === 'jump') edge.jump = true; if (k === 'dash') edge.dash = true; if (k === 'kick') edge.kick = true; if (k === 'down') edge.down = true; if (k === 'cats') edge.cats = true; }
       held[k] = true;
+      downKeys.set(e.code, k);
       if (opts.onActivity) opts.onActivity();
     });
-    on(window, 'keyup', (e) => { const k = KEYMAP[e.code]; if (k) held[k] = false; });
+    on(window, 'keyup', (e) => { const k = downKeys.get(e.code) || KEYMAP[e.code]; downKeys.delete(e.code); if (k) held[k] = false; });
 
     // Botones táctiles: captura de puntero y multitáctil.
     const buttons = Array.from(document.querySelectorAll('[data-key]'));
@@ -66,11 +73,11 @@
       stick.left = nx < -th; stick.right = nx > th;
       // Empujar el stick hacia ARRIBA salta (flanco): permite mover y saltar con el mismo pulgar.
       const up = ny < -max * 0.6;
-      if (up && !stick.up) edge.jump = true;
+      if (up && !stick.up && !isCross()) edge.jump = true;   // V62.1: en Cross, arriba es GAS (el salto va en su botón)
       stick.up = up;
       // BAJAR en el stick: solo empuje recto y deliberado, para no caer por las plataformas al correr.
       const down = ny > max * 0.74 && Math.abs(nx) < max * 0.4;
-      if (down && !stick.down) edge.down = true;
+      if (down && !stick.down && !isCross()) edge.down = true;   // V62.1: en Cross, abajo es REVERSA
       stick.down = down;
       // V52 · Nadar: arriba/abajo sostenidos en cualquier ángulo (bucear en diagonal es natural).
       stick.upSoft = ny < -max * 0.45;
@@ -96,7 +103,8 @@
       const s = {
         left: held.left || stick.left || pad.left, right: held.right || stick.right || pad.right,
         jumpPressed: edge.jump, jumpHeld: held.jump || stick.up || pad.jump, dashPressed: edge.dash, kickPressed: edge.kick, downPressed: edge.down, catsPressed: edge.cats,
-        gasHeld: held.gas || held.jump || stick.up || pad.jump,
+        gasHeld: held.gas || stick.up || (!isCross() && (held.jump || pad.jump)),
+        reverseHeld: held.reverse || (isCross() && (stick.downSoft || pad.down)),
         upHeld: held.up || stick.upSoft || pad.up, downHeld: held.down || stick.downSoft || pad.down   // V52: nadar
       };
       if (s.left && s.right) { s.left = false; s.right = false; }

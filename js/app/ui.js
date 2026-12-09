@@ -970,7 +970,7 @@
         sec('MÚSICA DEL MUNDO MARINO', ['«CHINOS DE SEDA», APORTADA POR EL AUTOR']) +
         sec('ARTE APORTADO POR EL AUTOR', ['LA SOFÍA CÚBICA DE LAS CASCADAS', 'SOFÍA EN LA MOTO AZUL', 'LAS 30 POSES DE DOÑA TÓXICA', 'EL GUION DE LA TOXIFAMILIA · ARCHIVO 01']) +
         '<div class="crEnd">GRACIAS POR JUGAR</div>' +
-        '<p class="crMeta">EDICIÓN PREMIUM · V62.0.0</p>';
+        '<p class="crMeta">EDICIÓN PREMIUM · V62.1.0</p>';
     }
     function showCredits(o = {}) {
       creditsFrom = o.from || 'menu'; creditsPost = !!o.postCredits; creditsDone = false; creditsY = 0;

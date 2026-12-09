@@ -1,4 +1,4 @@
-¡SE ME FUE EL CAMIÓN! · versión 62.0.0 · EDICIÓN PREMIUM
+¡SE ME FUE EL CAMIÓN! · versión 62.1.0 · EDICIÓN PREMIUM
 
 CÓMO JUGAR
 - En la computadora: abre una terminal en esta carpeta y escribe
@@ -18,7 +18,7 @@ CONTROLES
 - Mando (Xbox, PlayStation u otro compatible): palanca o cruceta para moverse, A saltar, X patear, B o gatillo
   derecho DASH, cruceta abajo bajar, Y gatas, START pausa. En los menús, la cruceta elige, A acepta y B regresa.
 
-QUÉ HAY DE NUEVO EN LA EDICIÓN PREMIUM (V62.0.0)
+QUÉ HAY DE NUEVO EN LA EDICIÓN PREMIUM (V62.1.0)
 - Calidad gráfica a elegir en Opciones: AUTOMÁTICA (el juego se ajusta solo), MÁXIMA (nitidez completa)
   o RENDIMIENTO (más fluidez en teléfonos modestos).
 - Datos y respaldo: EXPORTAR guarda la partida en un archivo JSON que puedes llevar a otro teléfono,
@@ -28,6 +28,9 @@ QUÉ HAY DE NUEVO EN LA EDICIÓN PREMIUM (V62.0.0)
 - Sin conexión más confiable: se guardan también el extra del Puente, el puente entre el juego y el extra
   y la hoja de estilos nueva, así que todo abre aunque no haya internet.
 - Contador de mundos corregido (6 mundos de historia y 4 extras) y pantalla de victoria más clara.
+- Pista de Cross con controles completos: ACELERAR, REVERSA, RAMPA, NITRO y los trucos LÁTIGO, SUPERMAN
+  y SIN MANOS, más un joystick que acelera (arriba), da reversa (abajo) e inclina la moto (a los lados).
+  En el teclado: ARRIBA/W/ESPACIO aceleran, ABAJO/S frenan y retroceden, K salta y SHIFT/J/L usa el nitro.
 
 OPCIONES Y ACCESIBILIDAD
 - Calidad gráfica, tamaño de los controles, modo zurdo, volumen de música y efectos, vibración,

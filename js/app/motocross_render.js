@@ -567,6 +567,7 @@
     const rw = compact ? Math.min(170, W * 0.42) : 216;
     const rh = compact ? 64 : 74;
     const rx = W - pad - pauseReserve - rw;
+    let hudBottom = pad + lh;
     if (rx > pad + lw + 6) {
       rr(rx, pad, rw, rh, 11, 'rgba(14,22,36,0.84)', 'rgba(125,235,255,0.48)', 1.5);
       ctx.textAlign = 'left';
@@ -583,12 +584,29 @@
       ctx.textAlign = 'left'; ctx.fillStyle = '#ffd59a'; ctx.font = '800 9px system-ui,sans-serif';
       ctx.fillText(P.boostT > 0 ? '✦ NITRO ACTIVO' : '✦ NITRO', rx + 11, pad + rh - 9);
       ctx.textAlign = 'right'; ctx.fillStyle = '#cfe4f7'; ctx.font = '800 ' + (compact ? 10 : 11) + 'px system-ui,sans-serif';
-      ctx.fillText(Math.round(P.vx * 0.16) + ' km/h', rx + rw - 11, pad + rh - 9);
+      ctx.fillText(Math.round(Math.abs(P.vx) * 0.16) + ' km/h', rx + rw - 11, pad + rh - 9);
+    } else {
+      // V62.1 · En vertical no caben dos paneles: el segundo pasa a una tira bajo el primero.
+      const ry = pad + lh + 6, rh2 = 44;
+      rr(pad, ry, lw, rh2, 10, 'rgba(14,22,36,0.84)', 'rgba(125,235,255,0.48)', 1.5);
+      ctx.textAlign = 'left'; ctx.fillStyle = '#ffe58a'; ctx.font = '900 12px system-ui,sans-serif';
+      ctx.fillText(String(st.score) + ' PTS', pad + 10, ry + 17);
+      ctx.textAlign = 'right'; ctx.fillStyle = '#8ef5ff'; ctx.font = '900 11px system-ui,sans-serif';
+      ctx.fillText('◆ ' + st.gems, pad + lw - 10, ry + 17);
+      const nbx = pad + 10, nby = ry + 23, nbw = lw - 20;
+      rr(nbx, nby, nbw, 8, 4, 'rgba(255,255,255,0.14)');
+      const nf2 = Math.max(0, Math.min(1, P.nitro / S.TUNE.nitroMax));
+      rr(nbx, nby, Math.max(0, nbw * nf2), 8, 4, P.boostT > 0 ? '#fff08a' : nf2 >= 0.3 ? '#ff9436' : '#6c7c8f');
+      ctx.textAlign = 'left'; ctx.fillStyle = '#ffd59a'; ctx.font = '800 8px system-ui,sans-serif';
+      ctx.fillText(P.boostT > 0 ? '✦ NITRO ACTIVO' : '✦ NITRO', pad + 10, ry + rh2 - 4);
+      ctx.textAlign = 'right'; ctx.fillStyle = '#cfe4f7'; ctx.font = '800 9px system-ui,sans-serif';
+      ctx.fillText(Math.round(Math.abs(P.vx) * 0.16) + ' km/h', pad + lw - 10, ry + rh2 - 4);
+      hudBottom = ry + rh2;
     }
 
     // Banner de combo activo mientras Sofía está en el aire con trucos acumulados.
     if (!P.grounded && P.airPts > 0) {
-      const cy = pad + lh + (compact ? 18 : 26);
+      const cy = hudBottom + (compact ? 18 : 26);
       const label = P.airTricks.slice(-3).map((id) => ({ backflip: 'BACKFLIP', frontflip: 'FRONTFLIP', superman: 'SUPERMAN', nohander: 'SIN MANOS', whip: 'LÁTIGO', star: 'ESTRELLA' }[id] || id.toUpperCase())).join(' + ');
       const total = Math.round(P.airPts * P.airMult);
       const cw = Math.min(W - 32, Math.max(200, label.length * 9 + 110));
@@ -616,13 +634,13 @@
     }
 
     // Ayuda breve de controles al inicio de la pista (se apaga sola).
-    if (st.t < 6.5 && S.state === 'playing') {
+    if (st.t < 6.5 && S.state === 'playing' && W > H * 1.05) {   // V62.1: en vertical la ayuda quedaría bajo los botones
       const a = st.t > 5 ? (6.5 - st.t) / 1.5 : 0.92;
       ctx.save(); ctx.globalAlpha = Math.max(0, a);
-      const tw = Math.min(W - 24, 460);
+      const tw = Math.min(W - 24, 560);
       rr(W / 2 - tw / 2, H - (compact ? 38 : 44), tw, 26, 8, 'rgba(12,18,30,0.78)', 'rgba(255,212,120,0.4)', 1);
       ctx.textAlign = 'center'; ctx.fillStyle = '#f5ecd4'; ctx.font = '800 ' + (compact ? 9 : 11) + 'px system-ui,sans-serif';
-      ctx.fillText('⚡ ACELERA (↑ / ESPACIO) · ↶ ATRÁS (←) · ↷ ADELANTE (→)', W / 2, H - (compact ? 22 : 27));
+      ctx.fillText('⚡ GAS · ↺ REVERSA · ↑ RAMPA · ✦ NITRO · ←→ INCLINA · TRUCOS EN EL AIRE', W / 2, H - (compact ? 22 : 27));
       ctx.restore();
     }
     ctx.textAlign = 'left';

@@ -23,6 +23,8 @@
     vBoost: 880,
     accel: 760,
     brake: 680,
+    vRev: 175,
+    revAccel: 520,
     airDragX: 0.11,
     groundDrag: 0.48,
     gravity: 890,
@@ -509,7 +511,7 @@
       }
 
       // Nitro activado por el jugador.
-      if (inp.dashPressed && P.nitro >= TUNE.boostCost && P.boostT <= 0) {
+      if (inp.dashPressed && P.vx > 40 && P.nitro >= TUNE.boostCost && P.boostT <= 0) {   // V62.1: el nitro no empuja en reversa
         P.nitro = Math.max(0, P.nitro - TUNE.boostCost);
         P.boostT = TUNE.boostTime + (upg.dashBonus || 0) * 0.25;
         P.vx = Math.max(P.vx + 130, TUNE.vCruise + 180);
@@ -533,14 +535,20 @@
         P.coyoteT = TUNE.coyote;
         const slopeNow = TR.slopeAt(P.x);
         const gAngle = TR.slopeAngle(P.x);
-        // Manejo simplificado: ACELERAR (gasHeld o → en suelo) + ATRÁS (←) + ADELANTE (→).
-        const gas = !!(inp.gasHeld || inp.right || P.boostT > 0);
-        const leanBack = !!inp.left;
-        const leanFwd = !!(inp.right && inp.gasHeld);
+        // V62.1 · Manejo con botones propios: ACELERAR (gasHeld), REVERSA/FRENO (reverseHeld),
+        // ATRÁS (←) y ADELANTE (→). La reversa frena primero y luego retrocede despacio.
+        const rev = !!inp.reverseHeld;
+        const gas = !!(inp.gasHeld || (inp.right && !rev) || P.boostT > 0);
+        const leanBack = !!inp.left && !rev;
+        const leanFwd = !!(inp.right && inp.gasHeld && !rev);
 
-        // Aceleración / freno en terracería.
+        // Aceleración / freno / reversa en terracería.
         const effMax = inMud ? maxV * 0.72 : maxV;
-        if (gas) {
+        const revMax = TUNE.vRev * d.speedMul;
+        if (rev) {
+          if (P.vx > 20) P.vx = Math.max(0, P.vx - TUNE.brake * 1.35 * dt);
+          else P.vx = Math.max(-revMax, P.vx - TUNE.revAccel * (inMud ? 0.7 : 1) * dt);
+        } else if (gas) {
           const thrust = (P.boostT > 0 ? TUNE.accel * 1.65 : TUNE.accel) * (inMud ? 0.65 : 1) * (leanFwd ? 1.08 : 1);
           P.vx += thrust * dt;
           // En rampas grandes, si traes nitro lleno y aceleras, se activa solo para volar sin botones extra.
@@ -557,8 +565,10 @@
           P.vx *= Math.pow(TUNE.groundDrag, dt);
         }
         // Gravedad de pendiente (subir frena poco para nunca atorarse en lomas, bajar embala la moto).
-        P.vx -= clamp(slopeNow, -0.85, 0.85) * TUNE.slopeGravity * dt;
-        P.vx = clamp(P.vx, 0, effMax);
+        // En reversa la pendiente empuja hacia la moto, no a favor: se invierte el signo.
+        const slopeDir = P.vx < 0 ? -1 : 1;
+        P.vx -= clamp(slopeNow, -0.85, 0.85) * TUNE.slopeGravity * dt * slopeDir;
+        P.vx = clamp(P.vx, -revMax, effMax);
 
         // Caballito (wheelie) al inclinar ATRÁS con velocidad (y sin perder empuje si también aceleras).
         const wantWheelie = leanBack && P.vx >= TUNE.wheelieMinV && !inMud;
@@ -592,7 +602,7 @@
         }
 
         // Bandas de impulso (boost pads) antes de montañas grandes.
-        if (P.boostPadCD <= 0) {
+        if (P.boostPadCD <= 0 && P.vx > 60) {   // V62.1: la banda de impulso no lanza la moto si va en reversa
           for (const bx of TR.boostPads) {
             if (Math.abs(P.x - bx) < 42) {
               P.boostPadCD = 0.7;
@@ -620,7 +630,7 @@
         const rampLip = !nextGap && P.vx > 225 && slopeNow > 0.14 && slopeNext < slopeNow - 0.07;
         const enteredGap = !!nextGap;
 
-        if (P.jumpBufT > 0 && (!inp.gasHeld || slopeNow > 0.12)) {
+        if (P.jumpBufT > 0) {   // V62.1: el salto ya no exige soltar el gas (botón RAMPA propio)
           P.jumpBufT = 0; P.coyoteT = 0; P.grounded = false;
           const onRamp = slopeNow > 0.1;
           P.vy = Math.max(vyAlong * TUNE.launchBoost, 0) + TUNE.jumpVy + (onRamp ? TUNE.rampJumpBonus : 0);
@@ -652,7 +662,7 @@
       } else {
         // ---------- EN EL AIRE: inclinación ATRÁS / ADELANTE, flips y nivelado suave ----------
         P.coyoteT = Math.max(0, P.coyoteT - dt);
-        if (P.jumpBufT > 0 && P.coyoteT > 0 && !inp.gasHeld) {
+        if (P.jumpBufT > 0 && P.coyoteT > 0) {
           // Salto de cortesía justo al salir de la cresta de la montaña.
           P.jumpBufT = 0; P.coyoteT = 0;
           P.vy = Math.max(P.vy + 190, TUNE.jumpVy + 90);

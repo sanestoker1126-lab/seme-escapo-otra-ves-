@@ -1,4 +1,4 @@
-QA · ¡SE ME FUE EL CAMIÓN! 62.0.0 · EDICIÓN PREMIUM
+QA · ¡SE ME FUE EL CAMIÓN! 62.1.0 · EDICIÓN PREMIUM
 Fecha: 2026-12-09 · Entorno: Chromium sin GPU (headless), servidor local python3 -m http.server
 Resoluciones: 412×915 (retrato, 2x) y 915×412 (horizontal, 2x), emulando teléfono táctil.
 
@@ -16,19 +16,19 @@ extras y sesiones de juego de 45 segundos en ambas orientaciones).
 
 2. MENÚ Y CONTADORES
    - «MUNDO xx / 06» correcto con los seis mundos; cabecera «SOFÍA · 6 MUNDOS + 4 EXTRAS» con etiqueta PREMIUM.
-   - Portada con insignia de edición premium y pie «V62.0.0 · EDICIÓN PREMIUM».
+   - Portada con insignia de edición premium y pie «V62.1.0 · EDICIÓN PREMIUM».
 
 3. OPCIONES
    - Calidad AUTOMÁTICA → lienzo 560×1244 en reposo y subida a 824×1830 en MÁXIMA; RENDIMIENTO 577×1281.
    - La calidad manual no la sobrescribe el ajuste automático.
-   - EXPORTAR descarga se-me-fue-el-camion-v62.0.0-partida.json con las claves juego, formato, version,
+   - EXPORTAR descarga se-me-fue-el-camion-v62.1.0-partida.json con las claves juego, formato, version,
      exportado y partida.
-   - IMPORTAR restaura el archivo y muestra «PARTIDA IMPORTADA · V62.0.0»; un archivo sin misiones se rechaza.
+   - IMPORTAR restaura el archivo y muestra «PARTIDA IMPORTADA · V62.1.0»; un archivo sin misiones se rechaza.
 
-4. SIN CONEXIÓN (service worker 62.0.0)
+4. SIN CONEXIÓN (service worker 62.1.0)
    - Tras una visita con red: 647 archivos en caché (incluye puente_grande_sobrevive.html, spatial_grid.js,
-     puente_grande_bridge.js?v=62.0.0, ui.js/main.js/config.js?v=62.0.0 y v62_premium.css).
-   - Con la red apagada, el juego recarga y muestra «V62.0.0 · EDICIÓN PREMIUM» y el botón de empezar.
+     puente_grande_bridge.js?v=62.1.0, ui.js/main.js/config.js?v=62.1.0 y v62_premium.css).
+   - Con la red apagada, el juego recarga y muestra «V62.1.0 · EDICIÓN PREMIUM» y el botón de empezar.
    - Las navegaciones ignoran ?v=..., por eso el iframe del Puente encuentra su copia.
 
 5. RENDIMIENTO
@@ -40,6 +40,18 @@ extras y sesiones de juego de 45 segundos en ambas orientaciones).
 6. TEXTOS Y ORTOGRAFÍA
    - Revisados los rótulos nuevos (insignia, etiqueta PREMIUM, fila de datos, aviso de rotación, créditos).
    - La pantalla de derrota numera el tramo igual en el rótulo y en el botón.
+
+7. PISTA DE CROSS (V62.1)
+   - Siete botones visibles en horizontal y en vertical: ACELERAR, REVERSA, RAMPA, NITRO, LÁTIGO, SUPERMAN
+     y SIN MANOS; todos dentro de la pantalla (probado a 915×412 y 412×915) y el joystick a la izquierda.
+   - Tocar ACELERAR 1,2 s lleva la moto a ~630 (máximo normal). Tocar REVERSA baja de 632 a 227 en 1,5 s
+     y, si se mantiene, llega a −165 (unos 28 km/h marcha atrás) y la posición x disminuye.
+   - Joystick arriba acelera (655); el botón RAMPA y la tecla K saltan incluso con el gas apretado
+     (vy +346 desde parado). El nitro no funciona en reversa y las bandas de impulso tampoco.
+   - Teclado en la pista: ESPACIO/W/ARRIBA aceleran sin saltar, ABAJO/S frenan y retroceden.
+   - HUD en vertical: puntos, cristales, barra de nitro y km/h visibles en una tira bajo el panel de pista;
+     la ayuda de controles solo se dibuja en horizontal para no quedar debajo de los botones.
+   - Al salir de la pista, el juego normal recupera sus botones y ESPACIO vuelve a saltar (comprobado).
 
 PENDIENTE RECOMENDADO (no bloquea la entrega)
    - Probar en un teléfono Android real con instalación PWA y medir batería en el Puente.

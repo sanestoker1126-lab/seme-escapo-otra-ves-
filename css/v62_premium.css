@@ -24,3 +24,44 @@
 
 /* Créditos · sello de edición bajo «GRACIAS POR JUGAR» */
 .crMeta{margin:-18px 0 70px;text-align:center;font-size:clamp(9px,1.1vw,11px);font-weight:900;letter-spacing:.3em;color:#7f93a8}
+
+/* ================= V62.1 · CONTROLES DE LA PISTA DE CROSS =================
+   Izquierda: joystick (arriba gas, abajo reversa, lados inclinan la moto).
+   Derecha: fila de trucos (LÁTIGO · SUPERMAN · SIN MANOS) y un bloque de cuatro:
+   RAMPA y NITRO arriba, REVERSA y ACELERAR (grande) abajo. */
+body.crossMode #touch .cluster{display:flex!important}          /* el joystick vuelve a la pista */
+body.crossMode #touch .actionCluster{display:none!important}
+body.crossMode #touch .crossControls{display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-end;width:auto;gap:8px;pointer-events:none}
+body.crossMode.lefty #touch .crossControls{align-items:flex-start}
+body.crossMode #touch .crossControls{transform:scale(var(--ctl-scale,1));transform-origin:bottom right}
+body.crossMode.lefty #touch .crossControls{transform-origin:bottom left}
+body.crossMode #touch .crossTricks{display:flex;gap:7px;pointer-events:auto}
+body.crossMode #touch .crossTricks .crossBtn{width:60px;height:52px;border-radius:15px;gap:2px}
+body.crossMode #touch .crossTricks .crossBtn span{font-size:19px}
+body.crossMode #touch .crossTricks .crossBtn small{font-size:8px;letter-spacing:.02em}
+body.crossMode #touch .crossTricks .crossBtn.whip{--action:#8adfff;border-color:#8adfff88;background:radial-gradient(ellipse at 35% 20%,#1e3d55e8,#0c1a28e8 82%)}
+body.crossMode #touch .crossTricks .crossBtn.superman{--action:#ffd275;border-color:#ffd27588;background:radial-gradient(ellipse at 35% 20%,#4a3814e8,#20180ae8 82%)}
+body.crossMode #touch .crossTricks .crossBtn.nohands{--action:#c7a7ff;border-color:#c7a7ff88;background:radial-gradient(ellipse at 35% 20%,#3b2c5ee8,#1a1330e8 82%)}
+body.crossMode #touch .crossMain{display:grid;grid-template-columns:78px 108px;grid-template-rows:64px 90px;gap:8px;pointer-events:auto}
+body.crossMode #touch .crossMain .crossBtn{width:auto;height:auto;border-radius:20px}
+body.crossMode #touch .crossMain .crossBtn span{font-size:26px}
+body.crossMode #touch .crossMain .crossBtn small{font-size:9.5px}
+body.crossMode #touch .crossMain .crossBtn.jump{grid-area:1/1;--action:#88dbf5;border-color:#88dbf599}
+body.crossMode #touch .crossMain .crossBtn.dash{grid-area:1/2;--action:#c7a7ff;border-color:#c7a7ff99}
+body.crossMode #touch .crossMain .crossBtn.reverse{grid-area:2/1;--action:#8adfff;border-color:#8adfff99;background:radial-gradient(ellipse at 35% 20%,#123a52e8,#0a1a26e8 82%)}
+body.crossMode #touch .crossMain .crossBtn.reverse span{font-size:30px;color:#d6f4ff}
+body.crossMode #touch .crossMain .crossBtn.gas{grid-area:2/2;width:100%;height:100%;border-radius:24px}
+body.crossMode #touch .crossMain .crossBtn.gas span{font-size:32px}
+body.crossMode #touch .crossMain .crossBtn.gas small{font-size:11px}
+@media(max-height:460px){
+  body.crossMode #touch .crossTricks .crossBtn{width:52px;height:44px;border-radius:13px}
+  body.crossMode #touch .crossTricks .crossBtn span{font-size:16px}
+  body.crossMode #touch .crossMain{grid-template-columns:66px 92px;grid-template-rows:54px 74px;gap:6px}
+  body.crossMode #touch .crossMain .crossBtn span{font-size:22px}
+  body.crossMode #touch .crossMain .crossBtn.gas span{font-size:26px}
+  body.crossMode #touch #stickBase{width:104px;height:104px}
+}
+@media(max-width:400px){
+  body.crossMode #touch .crossTricks .crossBtn{width:54px;height:46px}
+  body.crossMode #touch .crossMain{grid-template-columns:70px 96px;grid-template-rows:58px 80px;gap:7px}
+}
