@@ -134,6 +134,7 @@
       if (!AC) return;
       try {
         const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain();
+        f *= pitchK; slide *= pitchK;   // V63.1: variación de tono del efecto en curso (ver sfx)
         o.type = type; o.frequency.setValueAtTime(f, t);
         if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d);
         g.gain.setValueAtTime(Math.max(0.0002, vol * sfxK), t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
@@ -151,6 +152,7 @@
           for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
         }
         const t = AC.currentTime + when, src = AC.createBufferSource(), bp = AC.createBiquadFilter(), g = AC.createGain();
+        f0 *= pitchK; f1 *= pitchK;
         src.buffer = noiseBuf; bp.type = 'bandpass'; bp.Q.value = q;
         bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(Math.max(60, f1), t + d);
         g.gain.setValueAtTime(Math.max(0.0002, vol * sfxK), t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
@@ -363,9 +365,35 @@
       bossIntro: [AUDIO.bossIntro, 0.68], bossWindup: [AUDIO.bossWindup, 0.62],
       bossHit: [AUDIO.bossHit, 0.72], bossDefeat: [AUDIO.bossDefeat, 0.72]
     };
+    /* V63.1 · Efectos más vivos:
+       · variación de tono (±3,5 %) en los efectos que se repiten mucho, para que no suenen a máquina;
+       · cristales seguidos (menos de 0,7 s entre uno y otro) suben por la escala mayor, como una melodía;
+       · pasos («step:<material>») muy suaves según la superficie, con pie izquierdo y derecho alternados. */
+    let pitchK = 1, gemRun = 0, lastGemAt = -1e9, stepFoot = 0;
+    const HUMANIZE = new Set(['jump', 'land', 'kick', 'stomp', 'dash', 'drop', 'bounce', 'swim', 'wade', 'shoot', 'crumble', 'clank']);
+    const GEM_SCALE = [0, 2, 4, 5, 7, 9, 11, 12];
+    const STEP = {
+      concrete: () => noise(0.05, 0.02, 1900, 800, 0, 1.4),
+      stone: () => noise(0.055, 0.021, 1500, 620, 0, 1.3),
+      tile: () => { noise(0.035, 0.017, 3300, 1600, 0, 1.6); tone(2100, 0.02, 'sine', 0.004, -400); },
+      wood: () => { tone(150, 0.05, 'triangle', 0.016, -40); noise(0.04, 0.012, 900, 420, 0, 1.2); },
+      metal: () => { noise(0.04, 0.014, 4200, 2600, 0, 2.4); tone(620, 0.035, 'square', 0.0045, -120); },
+      sand: () => noise(0.085, 0.02, 720, 300, 0, 0.7),
+      cloth: () => noise(0.06, 0.014, 520, 260, 0, 0.8)
+    };
     function sfx(name) {
       if (VIB[name]) vibrate(VIB[name]);
       if (!opt.sfx) return;
+      if (name.charCodeAt(0) === 115 && name.startsWith('step:')) {   // 's'
+        if (opt.steps === false) return;
+        if (!AC) ensure();
+        const fn = STEP[name.slice(5)];
+        if (!fn) return;
+        stepFoot ^= 1;
+        pitchK = (stepFoot ? 1.03 : 0.97) * (1 + (Math.random() - 0.5) * 0.05);
+        try { fn(); } finally { pitchK = 1; }
+        return;
+      }
       if (name === 'otroGato') {
         const now = Date.now();
         if (now - lastOtherCatAt < 7000) return;
@@ -373,7 +401,14 @@
       }
       if (FILE_SFX[name]) { playLocal(FILE_SFX[name][0], FILE_SFX[name][1]); return; }
       if (!AC) ensure();
-      const f = SFX[name]; if (f) f();
+      const f = SFX[name]; if (!f) return;
+      if (name === 'gem') {
+        const now = Date.now();
+        gemRun = now - lastGemAt < 700 ? Math.min(GEM_SCALE.length - 1, gemRun + 1) : 0;
+        lastGemAt = now;
+        pitchK = Math.pow(2, GEM_SCALE[gemRun] / 12);
+      } else if (HUMANIZE.has(name)) pitchK = 1 + (Math.random() - 0.5) * 0.07;
+      try { f(); } finally { pitchK = 1; }
     }
 
     function bossCue(kind, phase, scene = 0) {

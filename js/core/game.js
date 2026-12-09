@@ -185,7 +185,7 @@
     function updateCamera(dt, snap) {
       const P = G.P, v = G.view, CC = C.camera;
       const lookX = U.clamp(P.vx * CC.lookAheadVx, -v.w * 0.13, v.w * 0.13) + (P.face || 1) * Math.min(34, v.w * 0.035);
-      const tx = P.x + lookX - v.w / 2;
+      const tx = P.x + lookX - v.w / 2 + (snap ? 0 : (G.camBias || 0));   // V63.1: encuadre de jefes
       const lead = U.clamp(P.vy * CC.leadVy, -v.h * 0.075, v.h * 0.11);
       // V63: sostener BAJAR quieta en el suelo asoma la cámara hacia abajo (ver lo que hay antes de dejarse caer).
       const look = (G.lookT || 0) > (CC.lookDownDelay || 0.45) ? v.h * (CC.lookDown || 0) : 0;
@@ -199,6 +199,47 @@
       const top = P.y - P.h / 2, bottom = P.y + P.h / 2;
       if (top < G.cam.y + v.h * 0.1) G.cam.y = U.clamp(top - v.h * 0.1, by[0], by[1]);
       if (bottom > G.cam.y + v.h * 0.86) G.cam.y = U.clamp(bottom - v.h * 0.86, by[0], by[1]);
+    }
+
+    /* V63.1 · Encuadre de jefes: con un jefe vivo cerca (mismo cuarto, a menos de una pantalla), la cámara se corre
+       hacia él hasta un 18 % del ancho visible, para ver a Sofía y al jefe a la vez. Se suaviza (no salta) y se apaga
+       en cuanto el jefe cae o Sofía se aleja. Sofía nunca sale del encuadre: el corrimiento es menor que el margen. */
+    function updateBossFraming(dt) {
+      const W = G.world, P = G.P, v = G.view;
+      if (!W._bosses || W._bossesN !== W.foes.length) { W._bosses = W.foes.filter((f) => f.isBoss); W._bossesN = W.foes.length; }
+      let target = 0, best = Infinity;
+      for (const f of W._bosses) {
+        if (f.dead || (f.region || 'main') !== G.region) continue;
+        const dx = f.x - P.x, dy = f.y - P.y;
+        if (Math.abs(dx) > v.w * 0.95 || Math.abs(dy) > v.h * 0.45) continue;
+        const d = Math.abs(dx) + Math.abs(dy);
+        if (d < best) { best = d; target = U.clamp(dx * 0.4, -v.w * 0.18, v.w * 0.18); }
+      }
+      G.camBias = (G.camBias || 0) + (target - (G.camBias || 0)) * (1 - Math.exp(-dt * 2.2));
+      if (Math.abs(G.camBias) < 0.05 && !target) G.camBias = 0;
+    }
+
+    /* V63.1 · Pasos: corriendo en el suelo, cada zancada (≈ 96 u) suena según la superficie que se pisa. */
+    const STEP_MAT = { wood_table: 'wood', scaffold: 'metal', concrete: 'concrete', tiles_a: 'tile', tiles_b: 'tile', brick: 'stone',
+      stone_long: 'stone', stone_rocks: 'stone', stone_slim: 'stone', stone_moss: 'stone' };
+    function stepMaterial(g) {
+      if (!g) return null;
+      if (g.kind === 'bounce' || g.kind === 'umbrella' || g.kind === 'awning') return 'cloth';
+      if (g.kind === 'belt' || g.kind === 'moving') return 'metal';
+      if (g === G.world.street || g.kind === 'street') return 'concrete';
+      const sc = G.world.scenes[G.tramo], th = sc && sc.theme;
+      if (th === 'espacial') return 'metal';
+      if (th === 'submarino') return 'sand';
+      return STEP_MAT[g.skin] || (th === 'escuela' ? 'concrete' : 'stone');
+    }
+    function footsteps(dt) {
+      const P = G.P;
+      if (!P.ground || P.water || P.wade || P.dashT > 0 || Math.abs(P.vx) < 70 || P.dead) { P.stepAcc = 40; return; }
+      P.stepAcc = (P.stepAcc || 0) + Math.abs(P.vx) * dt;
+      if (P.stepAcc < 96) return;
+      P.stepAcc -= 96;
+      const mat = stepMaterial(P.ground);
+      if (mat) emit('sfx', { name: 'step:' + mat });
     }
 
     const onScreen = (x, y, m = 0) => x > G.cam.x - m && x < G.cam.x + G.view.w + m && y > G.cam.y - m && y < G.cam.y + G.view.h + m;
@@ -254,6 +295,7 @@
         if (pk) pk.got = true;
       }
       G.region = 'main'; G.room = null; G.tramo = startTramo; G.transition = null;
+      G.camBias = 0;
       G.timers = { dying: 0, victory: 0 }; G.shakeT = 0; G.fx = []; G.waterFx = []; G.bubbleT = 0; G.msgCD = Object.create(null); G.events.length = 0;
       G.companions = { warningT: 0, meowCD: 0, senseCD: 0.8, assistCD: 4.2, warningCat: 'luna', warningKind: '', nextCat: 'luna', action: 'idle', actionT: 0, purrNext: 3.4, agents: createCompanionAgents(G.P),
         cmdCD: 0, cmdMax: catsCooldown(), lastCmd: '' };
@@ -944,7 +986,9 @@
         }
         if (G.state === 'playing') {
           G.lookT = (inp.downHeld && P.ground && !P.water && Math.abs(P.vx) < 24 && P.dashT <= 0) ? (G.lookT || 0) + dt : 0;
+          updateBossFraming(dt);
           const evs = PHY.stepPlayer(P, W, input, dt, []);
+          footsteps(dt);
           for (const e of evs) handlePhysicsEvent(e);
           updateRegion();
           if (!G.room) {

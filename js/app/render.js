@@ -5957,6 +5957,7 @@
   }
   /** Apertura de nivel: fundido desde negro y barras de cine que se retiran (1,9 s). */
   function drawLevelIntro(G) {
+    if (ropt.cine === false) return;
     const t = G.run && G.state === 'playing' ? G.run.t : 99;
     if (t >= 1.9) return;
     ctx.setTransform(1, 0, 0, 1, 0, 0);

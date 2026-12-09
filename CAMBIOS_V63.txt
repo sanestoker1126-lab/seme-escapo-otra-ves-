@@ -41,3 +41,15 @@ V63.0.0 · PULIDO PROFESIONAL (física, controles, audio y cine por mundo)
      (js/core/world.js). El error también ocurre en V62.3 (comprobado).
    - sw.js: la lista CODE se regenera desde el HTML; toxifamilia.js y toxifamilia_cinematic.js estaban precargados con
      ?v=61.0.0 mientras el HTML los pide con ?v=61.1.0.
+
+V63.1.0 · MÁS PULIDO
+1. Barrido de errores: 312 partidas simuladas de 30 s (3 dificultades × con/sin contratos × cada tramo de las 7 misiones ×
+   2 semillas) y los 26 tramos dibujados en Chromium en vertical y horizontal: sin errores. Perfil de dibujo en régimen
+   estable: ≈ 5,5 ms por fotograma en el tramo más pesado (el resto es la primera decodificación de imágenes).
+2. Pasos por superficie (game.js → «step:<material>», audio.js): zancada de 96 u; material por piel de la plataforma,
+   tipo (toldo, banda, tarima móvil, calle) y mundo (Luna = metal, isla = arena). Pie izquierdo/derecho alternados.
+3. Efectos vivos (audio.js): ±3,5 % de tono en efectos repetidos; cristales seguidos (< 0,7 s) suben por la escala mayor.
+4. Encuadre de jefes (game.js · updateBossFraming): la cámara se corre hasta el 18 % del ancho hacia el jefe vivo más
+   cercano del mismo cuarto; se suaviza y vuelve sola.
+5. Mando desconectado (main.js): pausa la partida (también La Calzada y Cross) y devuelve los controles táctiles.
+6. Opciones: controlHints, steps y cineFx (se guardan como camion-opt-<nombre>).

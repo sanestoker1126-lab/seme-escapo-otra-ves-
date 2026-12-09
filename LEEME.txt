@@ -1,4 +1,4 @@
-¡SE ME FUE EL CAMIÓN! · versión 63.0.0 · EDICIÓN PREMIUM · PULIDO PRO
+¡SE ME FUE EL CAMIÓN! · versión 63.1.0 · EDICIÓN PREMIUM · PULIDO PRO
 
 CÓMO JUGAR
 - En la computadora: abre una terminal en esta carpeta y escribe
@@ -17,6 +17,14 @@ CONTROLES
 - Teléfono: joystick a la izquierda y botones a la derecha (se pueden agrandar o poner para zurdos en Opciones).
 - Mando (Xbox, PlayStation u otro compatible): palanca o cruceta para moverse, A saltar, X patear, B o gatillo
   derecho DASH, cruceta abajo bajar, Y gatas, START pausa. En los menús, la cruceta elige, A acepta y B regresa.
+
+QUÉ HAY DE NUEVO EN V63.1.0
+- Pasos de Sofía que suenan según el piso: concreto, piedra, azulejo, madera, metal, arena de la isla y toldos.
+- Los efectos repetidos (salto, patada, aterrizaje…) varían un poco de tono, y los cristales seguidos suben por la
+  escala como una melodía.
+- Frente a un jefe la cámara se corre hacia él para ver a Sofía y al jefe a la vez.
+- Si el mando se desconecta a media partida, el juego se pausa y avisa.
+- Opciones nuevas: «Avisos de controles», «Pasos de Sofía» y «Efectos de cine» (viñeta, barras y luz bajo el agua).
 
 QUÉ HAY DE NUEVO EN V63.0.0 · PULIDO PROFESIONAL
 - Controles por mundo: al empezar cada misión aparece un aviso con lo que cambia ahí (brazada y salto de delfín en el

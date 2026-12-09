@@ -45,7 +45,8 @@
     catsHelp: [true, false], relaxed: [false, true], freeSelect: [false, true], cinematics: [true, false], fps: [false, true],
     ninaLook: ['original', 'rosa'],   // V58.6: ropa de calle (Guadalajara y la isla); el uniforme, el buzo y el astronauta van por nivel
     misiones: ['obligatorias', 'opcionales'],   // V58.8.24: contratos de tramo (js/core/contracts.js)
-    quality: ['auto', 'alta', 'rendimiento']    // V62: resolución fija o adaptativa
+    quality: ['auto', 'alta', 'rendimiento'],   // V62: resolución fija o adaptativa
+    cineFx: [true, false], controlHints: [true, false], steps: [true, false]   // V63.1: efectos de cine, avisos de controles, pasos
   };
   const readOpt = (k, def) => {
     const raw = store.get('camion-opt-' + k, null);
@@ -65,7 +66,8 @@
     cinematics: readOpt('cinematics', true), fps: readOpt('fps', false),
     ninaLook: readOpt('ninaLook', 'original'),
     misiones: readOpt('misiones', 'obligatorias'),
-    quality: readOpt('quality', 'auto')
+    quality: readOpt('quality', 'auto'),
+    cineFx: readOpt('cineFx', true), controlHints: readOpt('controlHints', true), steps: readOpt('steps', true)
   };
   const contractMode = () => (opt.misiones === 'opcionales' ? 'opcional' : true);
   if (!C.difficulty[opt.difficulty]) opt.difficulty = 'normal';
@@ -318,7 +320,7 @@
   /** Aplica las opciones a cada módulo (se llama al arrancar y tras cada cambio). */
   function applyOptions() {
     G.assist.catsHelp = opt.catsHelp; G.assist.relaxed = opt.relaxed; G.assist.contracts = contractMode();
-    R.setOptions({ shake: { normal: 1, suave: 0.45, no: 0 }[opt.shake], landingRing: opt.landingRing, ninaLook: opt.ninaLook, grade: opt.quality !== 'rendimiento' });   // V63: en RENDIMIENTO sin gradación de cine
+    R.setOptions({ shake: { normal: 1, suave: 0.45, no: 0 }[opt.shake], landingRing: opt.landingRing, ninaLook: opt.ninaLook, cine: opt.cineFx, grade: opt.cineFx && opt.quality !== 'rendimiento' });   // V63: en RENDIMIENTO sin gradación de cine
     if (CR) CR.setOptions({ shake: { normal: 1, suave: 0.45, no: 0 }[opt.shake] });
     if (MXR) MXR.setOptions({ shake: { normal: 1, suave: 0.45, no: 0 }[opt.shake] });
     if (NS.ToxiPlayer && NS.ToxiPlayer.setLook) NS.ToxiPlayer.setLook(opt.ninaLook);
@@ -582,7 +584,7 @@
   function scheduleControlHint() {
     clearTimeout(hintTimer);
     const text = controlHint();
-    if (!text || hintsShown.has(G.missionId)) return;
+    if (!text || !opt.controlHints || hintsShown.has(G.missionId)) return;
     hintsShown.add(G.missionId);
     hintTimer = setTimeout(() => { if (G.state === 'playing' && !chase && !cross) ui.toast(text, 2, 6); }, 3900);
   }
@@ -1002,6 +1004,17 @@
   }
   root.addEventListener('resize', resize);
   root.addEventListener('orientationchange', () => setTimeout(resize, 120));
+  // V63.1: si el mando se desconecta (batería, Bluetooth) a media partida, el juego se pausa en vez de seguir sin control.
+  root.addEventListener('gamepaddisconnected', () => {
+    if (navigator.getGamepads && [...navigator.getGamepads()].some((g) => g && g.connected)) return;   // queda otro mando
+    input.releaseAll();
+    let paused = false;
+    if (cross && cross.state === 'playing') { cross.state = 'paused'; audio.pause(); showPause(); paused = true; }
+    else if (chase && chase.state === 'playing') { chase.state = 'paused'; audio.pause(); showPause(); paused = true; }
+    else if (!chase && !cross && (G.state === 'playing' || G.state === 'transition')) { G.pause(); audio.pause(); showPause(); paused = true; }
+    document.body.classList.remove('padOn'); if (input.pad) input.pad.active = false;   // los botones táctiles vuelven
+    ui.toast(paused ? 'MANDO DESCONECTADO · JUEGO EN PAUSA' : 'MANDO DESCONECTADO', 3, 3);
+  });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       input.releaseAll();

@@ -13,3 +13,13 @@ V63.0.0 · PRUEBAS
 - [x] TypeScript: tsc --strict sin errores y 5/5 pruebas de contratos Guadalajara.
 - [x] node --check en todos los js/ y sw.js; git diff --check limpio.
 - [ ] No probado: un mando físico ni un teléfono real (solo simulados); la compilación C# (dotnet no está instalado).
+
+V63.1.0
+- [x] node tests/physics.test.js → 39/39 (se suman pasos al correr, silencio quieta y encuadre de jefe acotado y reversible).
+- [x] Barrido Node: 312 partidas × 30 s sin excepciones ni NaN. Barrido Chromium: 26 tramos × 2 orientaciones sin errores.
+- [x] Opciones nuevas visibles, alternan y se guardan; «Efectos de cine» en NO quita las barras de la apertura (píxel
+      superior [3,7,11] → [23,61,127]).
+- [x] Mando desconectado con la partida en curso → estado «paused», panel de pausa y aviso.
+- [x] La Calzada, Cross, mando simulado y TypeScript 5/5 siguen bien.
+- [ ] Los pasos y la escala de cristales no se pueden «escuchar» en esta prueba automática: se verificó que se emiten
+      y que el contexto de audio corre sin errores, no cómo suenan en un teléfono.

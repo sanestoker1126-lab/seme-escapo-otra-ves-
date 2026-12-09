@@ -575,7 +575,8 @@
       difficulty: (v) => (C.difficulty[v] || C.difficulty.normal).label,
       ninaLook: (v) => ({ original: 'ORIGINAL', rosa: 'ROSA' }[v] || 'ORIGINAL'),
       misiones: (v) => (v === 'opcionales' ? 'OPCIONALES' : 'OBLIGATORIAS'),
-      quality: (v) => ({ alta: 'MÁXIMA', rendimiento: 'RENDIMIENTO', auto: 'AUTOMÁTICA' }[v] || 'AUTOMÁTICA')   // V62
+      quality: (v) => ({ alta: 'MÁXIMA', rendimiento: 'RENDIMIENTO', auto: 'AUTOMÁTICA' }[v] || 'AUTOMÁTICA'),   // V62
+      cineFx: (v) => (v ? 'SÍ' : 'NO'), controlHints: (v) => (v ? 'SÍ' : 'NO'), steps: (v) => (v ? 'SÍ' : 'NO')   // V63.1
     };
     function paintOpts(opt) {
       for (const pre of ['', 'p']) {

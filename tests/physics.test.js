@@ -221,6 +221,42 @@ for (const m of missions) {
   });
 }
 
+/* ---------- V63.1 · Pasos y encuadre de jefes (game.js) ---------- */
+test('corriendo en el suelo suenan pasos con material, a ritmo de zancada', () => {
+  const G = NS.Game.createGame({});
+  G.newRun({ mission: 0, seed: 7 });
+  let steps = [], t = 0;
+  for (let i = 0; i < 240; i++) {
+    G.step(DT, { right: i < 120, left: i >= 120 });
+    for (const e of G.drainEvents()) if (e.type === 'sfx' && /^step:/.test(e.name)) steps.push(e.name);
+  }
+  assert(steps.length >= 4, 'muy pocos pasos: ' + steps.length);
+  assert(steps.length <= 4 * 16, 'demasiados pasos: ' + steps.length);
+  assert(steps.every((n) => /^step:(concrete|stone|tile|wood|metal|sand|cloth)$/.test(n)), 'material desconocido: ' + steps.join(','));
+});
+test('quieta o en el aire no suenan pasos', () => {
+  const G = NS.Game.createGame({});
+  G.newRun({ mission: 0, seed: 7 });
+  let n = 0;
+  for (let i = 0; i < 120; i++) { G.step(DT, {}); for (const e of G.drainEvents()) if (e.type === 'sfx' && /^step:/.test(e.name)) n++; }
+  assert(n === 0, 'sonaron pasos estando quieta: ' + n);
+});
+test('con un jefe cerca la cámara se corre hacia él (acotado) y vuelve al alejarse', () => {
+  const G = NS.Game.createGame({});
+  G.newRun({ mission: 0, seed: 7 });
+  const P = G.P, boss = G.world.foes.find((f) => f.isBoss);
+  assert(boss, 'la misión no tiene jefe');
+  const real = { x: boss.x, y: boss.y, region: boss.region };
+  boss.x = P.x + G.view.w * 0.6; boss.y = P.y; boss.region = G.region; boss.frozenForTest = true;
+  for (let i = 0; i < 180; i++) { boss.x = P.x + G.view.w * 0.6; boss.y = P.y; G.step(DT, {}); G.drainEvents(); }
+  assert(G.camBias > G.view.w * 0.1, 'no encuadró al jefe: ' + G.camBias);
+  assert(G.camBias <= G.view.w * 0.18 + 0.01, 'se corrió demasiado: ' + G.camBias);
+  boss.dead = true;
+  for (let i = 0; i < 240; i++) { G.step(DT, {}); G.drainEvents(); }
+  assert(Math.abs(G.camBias) < 2, 'no volvió: ' + G.camBias);
+  Object.assign(boss, real);
+});
+
 let fail = 0;
 for (const t of tests) {
   try { t.fn(); console.log('✓', t.name); }
