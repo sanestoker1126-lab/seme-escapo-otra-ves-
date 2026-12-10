@@ -78,6 +78,7 @@
       sky: 'afternoon',
       parScore: 4200,
       parTime: 26,
+      mission: { id: 'collector', label: 'COLECTA 12 CRISTALES', metric: 'gems', target: 12, bonus: 650 },
       features: [
         { kind: 'mound', x: 760, w: 460, h: 95 },
         { kind: 'ramp', x: 1480, w: 560, h: 155, peak: 0.56 },
@@ -105,6 +106,7 @@
       sky: 'sunset',
       parScore: 6200,
       parTime: 32,
+      mission: { id: 'perfect-landings', label: 'LOGRA 3 ATERRIZAJES PERFECTOS', metric: 'perfects', target: 3, bonus: 800 },
       features: [
         { kind: 'ramp', x: 740, w: 540, h: 165, peak: 0.58 },
         { kind: 'mega', x: 1650, w: 820, h: 245, peak: 0.54 },
@@ -135,6 +137,7 @@
       sky: 'twilight',
       parScore: 8600,
       parTime: 38,
+      mission: { id: 'air-master', label: 'ENCADENA 12 TRUCOS AÉREOS', metric: 'tricks', target: 12, bonus: 1000 },
       features: [
         { kind: 'mega', x: 820, w: 820, h: 250, peak: 0.54 },
         { kind: 'tabletop', x: 2020, w: 760, h: 185, r1: 0.25, r2: 0.65 },
@@ -278,7 +281,7 @@
 
     return {
       index: idx, id: spec.id, title: spec.title, subtitle: spec.subtitle,
-      length: spec.length, sky: spec.sky, parScore: spec.parScore, parTime: spec.parTime,
+      length: spec.length, sky: spec.sky, parScore: spec.parScore, parTime: spec.parTime, mission: spec.mission,
       features: spec.features, gaps, mud, boostPads, checkpoints, pickups,
       groundY, slopeAt, slopeAngle, gapAt
     };
@@ -380,7 +383,8 @@
         track: S.trackIndex, trackId: S.track.id, score: 0, gems: 0,
         tricks: 0, flips: 0, perfects: 0, bestCombo: 0, crashes: 0,
         wheelieTime: 0, airTime: 0, maxHeight: 0, t: 0,
-        difficulty: S.difficulty, practice: S.practice
+        difficulty: S.difficulty, practice: S.practice, missionProgress: 0,
+        missionComplete: false, missionBonus: 0
       };
       emit('chapter', { index: S.trackIndex, total: TRACKS.length, track: S.track });
       emit('message', { text: '¡A RAMPEAR! ⚡ ACELERA · ↶ ATRÁS / ↷ ADELANTE PARA MANIOBRAR', priority: 2 });
@@ -467,11 +471,28 @@
       return stars;
     }
 
+    function updateMission() {
+      const mission = S.track && S.track.mission;
+      if (!mission || !S.stats) return;
+      const progress = Math.min(mission.target, S.stats[mission.metric] | 0);
+      S.stats.missionProgress = progress;
+      if (!S.stats.missionComplete && progress >= mission.target) {
+        S.stats.missionComplete = true;
+        S.stats.missionBonus = mission.bonus | 0;
+        S.stats.score += mission.bonus | 0;
+        pushCallout('¡DESAFÍO COMPLETADO! +' + mission.bonus, '#a9ff8e', true);
+        emit('mission', { id: mission.id, label: mission.label, bonus: mission.bonus, target: mission.target });
+        emit('sfx', { name: 'power' });
+      }
+    }
+
     function summary() {
+      updateMission();
       const st = Object.assign({}, S.stats);
       st.rank = calcRank(st);
       st.stars = calcStars(st);
       st.trackTitle = S.track ? S.track.title : '';
+      st.mission = S.track ? S.track.mission : null;
       return st;
     }
 
@@ -903,6 +924,7 @@
           }
         }
       }
+      updateMission();
 
       // Puntos de control (checkpoints).
       for (const cp of TR.checkpoints) {
