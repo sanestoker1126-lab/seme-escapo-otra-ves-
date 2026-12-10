@@ -108,3 +108,11 @@ V63.4.0 · TRAMOS JUSTOS Y PANTALLA MÁS LIMPIA
    de partida nunca se reprueban (G.run.startTramo). Subir de verdad (escaleras, nadando) sigue cambiando de tramo.
    Prueba nueva en tests/physics.test.js: falla con el código anterior (11 tramos) y pasa con el nuevo.
 2. UI (js/app/ui.js): el letrero (burbuja de abajo) espera a que se retire la tarjeta del tramo.
+
+V63.5.0 · TARJETAS DE TRAMO CON ILUSTRACIÓN (La Calzada)
+   - calzada_avenida_arranque, obra_rampas_zanjas y calzada_trailer_final (de assets_calzada_2.zip), a 960×540 WebP
+     (75–91 KB), de fondo en la tarjeta de su tramo bajo un velo oscuro degradado (el texto se lee igual). El tramo de
+     las patrullas no la lleva: su panorámica es de noche y el tramo se juega de día. Se precargan al entrar a la Calzada.
+   - Revisado: menú en 900×412 y 740×360: la fila de extras se ve cortada, pero el menú se desplaza y Metro Línea 3 se
+     alcanza y se puede tocar (no era un error). Rendimiento estable de Guadalajara tramos 1 y 4: 2,7 y 3,2 ms por dibujo
+     (el pico de 12,8 ms del recorrido era la decodificación de imágenes del primer cuadro). Ningún sonido pedido falta.

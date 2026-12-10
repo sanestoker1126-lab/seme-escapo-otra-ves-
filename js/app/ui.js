@@ -206,6 +206,9 @@
       $('bannerLine').textContent = ch.line;
       $('bannerDriver').textContent = ch.driver;
       const el = $('banner'); el.hidden = false; el.classList.remove('out'); bannerT = 3.6; document.body.classList.add('bannerOn');
+      // V63.4: ilustración opcional del tramo de fondo (con velo oscuro para que el texto se lea igual).
+      el.classList.toggle('art', !!ch.art);
+      el.style.backgroundImage = ch.art ? 'linear-gradient(180deg,#050d164d 0%,#050d168c 45%,#071827cc 100%), url("' + ch.art + '")' : '';
       placeToast();
     }
     /* V58.8.35: con la tarjeta del capítulo a la vista, el aviso va justo debajo de su borde real. Antes bajaba a una

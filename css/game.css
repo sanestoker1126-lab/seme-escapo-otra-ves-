@@ -23,6 +23,8 @@ body.bannerOn #toast{top:calc(27% + 92px)}
 #toast{position:absolute;z-index:6;top:calc(max(10px,env(safe-area-inset-top)) + 92px);left:50%;transform:translateX(-50%);max-width:88vw;text-align:center;padding:8px 14px;border:1px solid #8bf5f044;border-radius:999px;background:#061523b8;font-size:11px;font-weight:950;letter-spacing:.12em;color:#efffff;text-shadow:0 2px 12px #00dfffa0;pointer-events:none;transition:opacity .18s;opacity:0}
 #banner{position:absolute;z-index:6;left:50%;top:27%;transform:translate(-50%,-50%);width:min(88vw,420px);padding:12px 16px 12px;border-radius:18px;background:linear-gradient(180deg,#050d16d9,#071827c4);border:1px solid #a7e9ef33;box-shadow:0 16px 50px #0009;text-align:center;pointer-events:none;animation:bannerIn .45s ease-out both}
 #banner.out{animation:fadeOut .35s ease-in both}
+/* V63.4 · Tarjeta de tramo con ilustración (La Calzada): la imagen cubre la tarjeta bajo un velo oscuro. */
+#banner.art{background-size:cover;background-position:center 40%;border-color:#ffd56b55;box-shadow:0 16px 50px #000a,inset 0 0 0 1px #ffffff14}
 #banner .tag{color:var(--cyan);font-size:10px;letter-spacing:.3em;font-weight:900}
 #banner h2{margin:5px 0 6px;font-size:clamp(22px,6.4vw,34px);line-height:.95;letter-spacing:-.04em;color:var(--lime);text-shadow:0 4px 24px #000c}
 #banner p{margin:0 auto;font-size:13px;line-height:1.4;color:#e6f3f2;text-shadow:0 2px 10px #000;max-width:360px}

@@ -203,7 +203,7 @@
       if (G.world) G.state = 'menu';
       relabelControls('chase');
       ui.show(null);
-      R.preload(CR.urls(), 3).catch(() => {});
+      R.preload(CR.urls().concat(Object.values(CALZADA_CARD_ART)), 3).catch(() => {});
       audio.setTramo(0, false, 'calzada');
       if (opt.music) audio.start();
       audio.sfx('motor'); audio.sfx('honk');
@@ -222,6 +222,9 @@
   }
   function retryChase() { if (!chase) return; chase.retry(); ui.show(null); if (opt.music) audio.start(); audio.sfx('motor'); handleChaseEvents(chase.drainEvents()); }
 
+  // V63.4 · Tarjetas de tramo de La Calzada con las panorámicas aportadas (solo donde el arte coincide con el juego:
+  // «patrullas de noche» no se usa porque ese tramo es de día).
+  const CALZADA_CARD_ART = Object.freeze({ arranque: 'assets/calzada/tarjetas/arranque.webp', rampas: 'assets/calzada/tarjetas/rampas.webp', trailer: 'assets/calzada/tarjetas/trailer.webp' });
   function startCross(trackIndex) {
     if (!NS.Motocross || !MXR) return;
     audio.ensure();
@@ -287,7 +290,7 @@
       if (counts) { PRG.chaseEvent(G.save, e); if (e.type === 'takedown' || e.type === 'bossDefeated' || e.type === 'cats') check = true; }
       switch (e.type) {
         case 'message': ui.toast(e.text, e.priority, 2); break;
-        case 'chapter': ui.chapter(e.index, { title: e.section.title, line: e.section.line, driver: e.index === 4 ? 'Al fondo, la barranca. Del otro lado sigue el camino a Puente Grande.' : 'Sirenas a lo lejos. ¡No te detengas!' }, e.total, true); if (chase.t > 0.5) audio.sfx('chapter'); break;
+        case 'chapter': ui.chapter(e.index, { title: e.section.title, line: e.section.line, art: CALZADA_CARD_ART[e.section.id] || null, driver: e.index === 4 ? 'Al fondo, la barranca. Del otro lado sigue el camino a Puente Grande.' : 'Sirenas a lo lejos. ¡No te detengas!' }, e.total, true); if (chase.t > 0.5) audio.sfx('chapter'); break;
         case 'checkpoint': audio.sfx('checkpoint'); if (!chase.practice) { NS.Chase.applyCheckpoint(G.save, e.section); saveNow(); } ui.toast('PUNTO DE REAPARICIÓN · TRAMO ' + (e.section + 1), 2, 1.6); break;
         case 'sfx': audio.sfx(e.name); break;
         case 'hurt': audio.sfx('hurt'); ui.hurtFlash(); audio.vibrate && audio.vibrate(40); break;
