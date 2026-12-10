@@ -511,6 +511,7 @@
     { set: 'espacio', title: 'RUMBO A LA LUNA', kicker: 'EL ESPACIO · LLEGADA', line: 'Una cápsula en el fondo del mar lleva a la estación sobre el cráter.' },
     { boss: 'drone', title: 'EL EMPERADOR MARCIANO', kicker: 'EL ESPACIO · JEFE', line: 'Frente al módulo de regreso a la Tierra, algo flota y cierra el paso.' },
     { set: 'parafalls', title: 'EL PORTAL DE PARAFALLS', kicker: 'CASCADAS DEL CIELO · LLEGADA', line: 'De vuelta en la Tierra, una luz entre las cascadas abre un portal.' },
+    { boss: 'guardian_rey', title: 'EL GRAN GUARDIÁN', kicker: 'CASCADAS DEL CIELO · JEFE', line: 'Frente al portal, el niño que nunca se fue de las cascadas cierra el paso.' },
     { set: 'puente_grande', title: 'PUENTE GRANDE: SOBREVIVE', kicker: 'PUENTE GRANDE · DESAFÍO FINAL', line: 'La Toxifamilia espera frente a los muros. Sofía debe resistir nueve hordas para abrir la puerta.' },
     { set: 'epilogo', title: 'JUSTO A TIEMPO', kicker: 'ESCENA FINAL', line: 'A 500 metros del muro de Puente Grande, las seis llaves llegan a su destino.' }
   ];
@@ -749,7 +750,7 @@
             const introIndex = ui.bossCinematicIndex(e.foe.kind);
             const seenKey = 'camion-boss-cinematic-v38-scene-' + introIndex;
             const sessionKey = (G.run.practice ? 'practice:' : 'story:') + introIndex;
-            const allowCine = sceneIndex < 2 || e.foe.kind === 'poseidon';
+            const allowCine = sceneIndex < 2 || e.foe.kind === 'poseidon' || e.foe.kind === 'guardian_rey';
             const firstIntro = introIndex != null && opt.cinematics && allowCine &&
               !bossCinematicSeen.has(sessionKey) && (e.foe.kind==='poseidon'||store.get(seenKey, '0') !== '1');
             const showing = firstIntro && ui.showBossCinematic(e.foe, () => {
@@ -779,7 +780,9 @@
             G.shakeT = Math.max(G.shakeT || 0, 0.22);
             audio.bossCue(e.foe.kind, 'defeat', e.foe.scene);
             setTimeout(() => audio.sfx('otroGato'), 1450);
-            ui.toast(ST.MESSAGES.bossDefeated + ': ' + e.foe.bossName, 4, 2.2);
+            // V63.7: el Gran Guardián vuelve a ser niño y el portal de las cascadas se enciende.
+            if (e.foe.kind === 'guardian_rey') ui.toast('¡EL GRAN GUARDIÁN VUELVE A SER NIÑO! · EL PORTAL SE ENCIENDE', 4, 3.2);
+            else ui.toast(ST.MESSAGES.bossDefeated + ': ' + e.foe.bossName, 4, 2.2);
           } else { audio.sfx('stomp'); audio.sfx('otroGato'); }
           break;
         case 'sign': ui.sign(e.sign.text); break;

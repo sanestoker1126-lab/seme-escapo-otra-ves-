@@ -60,7 +60,15 @@
     // V58.7 · El Pulpo del Abismo (jefe de la zona secreta del mar): embiste con los tentáculos de cerca y de lejos
     // alterna un abanico de tinta y un chorro de agua. Solo lastima al contacto durante la embestida.
     pulpo_abismo: { flyer: true, w: 54, h: 46, hp: 8, speed: 64, sight: 460, near: 210, windup: 0.8, charge: 0.62, recover: 1.15, chargeMul: 2.5,
-                    shotSpeed: 155, jetSpeed: 265, cooldown: 2.1, contactRequiresCharge: true, stomp: true, dash: 'dizzy', hitK: 1.2 }
+                    shotSpeed: 155, jetSpeed: 265, cooldown: 2.1, contactRequiresCharge: true, stomp: true, dash: 'dizzy', hitK: 1.2 },
+    // V63.7 · El Gran Guardián de la Cascada (jefe final de Parafalls): el niño que más tiempo se quedó jugando entre
+    // las cascadas. Levanta el puño y embiste; de lejos arroja bloques de agua en arco; con media vida alza los dos
+    // brazos, golpea la repisa y manda dos olas por el piso que se saltan. Como los guardianes, solo lastima al
+    // contacto mientras embiste. Todos sus ataques tienen aviso.
+    guardian_rey: { walker: true, w: 40, h: 54, hp: 10, speed: 40, chargeMul: 3.2, sight: 300, windup: 0.72, charge: 0.85, recover: 1.25,
+                    stomp: true, dash: 'dizzy', minPlatform: 200, hitKW: 1.3, hitKH: 1.2, contactRequiresCharge: true,
+                    throwNear: 150, throwRange: 460, throwWindup: 0.62, throwCD: 2.1, stoneSpeed: 255,
+                    slamWindup: 0.85, waveSpeed: 215, slamCD: 6.0 }
   };
   // V58: los peces solo existen en su estanque; ahí Sofía sí los alcanza (y ellos a ella) aunque esté buceando.
   const AQUATIC = new Set(['piranha', 'shark', 'pulpo', 'poseidon', 'pulpito', 'buzito', 'pulpo_abismo']);
@@ -568,6 +576,66 @@
             }
             ev.push({ type: 'shoot', foe: f });
             f.cool = 1.1 * f.reaction; setState(f, 'patrol');
+          }
+        } else if (f.state === 'windup') {
+          if (f.stateT >= T.windup * f.reaction) { setState(f, 'charge'); ev.push({ type: 'foeCharge', foe: f }); }
+        } else if (f.state === 'charge') {
+          const hitEdge = walk(f, W, f.spd * T.chargeMul, dt);
+          if (hitEdge || f.stateT >= T.charge) { setState(f, 'dizzy'); f.cool = 1.4 * f.reaction; }
+        } else if (f.state === 'dizzy') {
+          if (f.stateT >= T.recover) { setState(f, 'patrol'); f.dir *= -1; }
+        }
+        break;
+      }
+      case 'guardian_rey': {
+        // Primer golpe de olas: no antes de 3 s de haberse enojado (nunca recién empieza la fase II).
+        f.slamCD = Math.max(0, (f.slamCD ?? T.slamCD * 0.5) - dt);
+        if (f.state === 'recoil') {
+          // Enojado, tras recibir un golpe a veces responde con las olas en vez de embestir (si no, el
+          // contraataque encadenado no dejaba ver nunca la fase II).
+          const slamNext = f.enraged && f.slamCD <= 0;
+          recoil(f, P, dt, ev, slamNext ? 'slam' : 'windup');
+          if (f.state === 'slam') { f.slamCD = T.slamCD; ev.push({ type: 'foeAlert', foe: f }); }
+          break;
+        }
+        if (f.state === 'patrol') {
+          if (walk(f, W, f.spd * (f.enraged ? 0.85 : 0.7), dt)) f.dir *= -1;
+          const sameLv = samePlatform(f, P), ready = sameLv && visible && !P.dead && f.cool <= 0;
+          if (ready && f.enraged && f.slamCD <= 0 && adx < 420) {
+            f.dir = Math.sign(dx) || f.dir; f.slamCD = T.slamCD; setState(f, 'slam'); ev.push({ type: 'foeAlert', foe: f });
+          } else if (ready && (f.throws | 0) >= 2 && adx < T.throwRange) {
+            // Tras dos lanzamientos seguidos embiste aunque Sofía esté lejos: la pelea no se traba a distancia
+            // (la embestida es lo que lo deja mareado y abierto al contraataque).
+            f.dir = Math.sign(dx) || f.dir; f.throws = 0; setState(f, 'windup'); ev.push({ type: 'foeAlert', foe: f });
+          } else if (ready && adx >= T.throwNear && adx < T.throwRange && clearLine(W, f.x, f.y - f.h * 0.9, P.x, P.y - 10)) {
+            f.dir = Math.sign(dx) || f.dir; f.throws = (f.throws | 0) + 1; setState(f, 'aim'); ev.push({ type: 'foeAlert', foe: f });
+          } else if (ready && adx < T.sight && (Math.sign(dx) === f.dir || adx < 90)) {
+            f.dir = Math.sign(dx) || f.dir; f.throws = 0; setState(f, 'windup'); ev.push({ type: 'foeAlert', foe: f });
+          }
+        } else if (f.state === 'aim') {
+          f.dir = Math.sign(dx) || f.dir;
+          if (f.stateT >= T.throwWindup * f.reaction) {
+            // Apunta a donde estaba Sofía al soltarlo (no adonde va): moverse después del aviso basta para esquivarlo.
+            // Vuelo fijo (~0,9 s con vy −175 y g 560) y velocidad lateral según la distancia, acotada.
+            const hx = f.x + f.dir * 18, hy = f.y - f.h * 0.92, g = 560, vy = -175;
+            const drop = Math.max(0, (P.y + P.h / 2) - hy), tf = (-vy + Math.sqrt(vy * vy + 2 * g * drop)) / g;
+            const vx = Math.max(140, Math.min(T.stoneSpeed * 1.9, Math.abs(P.x - hx) / Math.max(0.4, tf))) * f.shotMul;
+            // Enojado arroja dos: uno a Sofía y otro más corto (alejarse del jefe sigue siendo seguro).
+            for (const k of f.enraged ? [1, 0.62] : [1]) {
+              W.shots.push({ kind: 'bloque', x: hx, y: hy, vx: f.dir * vx * k, vy, g, r: 9, life: 3.4, from: f.id, floorY: f.plat ? f.plat.y : f.y });
+            }
+            ev.push({ type: 'shoot', foe: f });
+            f.cool = T.throwCD * f.reaction; setState(f, 'patrol');
+          }
+        } else if (f.state === 'slam') {
+          if (f.stateT >= T.slamWindup * f.reaction) {
+            const pl = f.plat, y = f.y - 13, sp = T.waveSpeed * f.shotMul;
+            for (const d of [-1, 1]) {
+              W.shots.push({ kind: 'ola', x: f.x + d * f.w * 0.6, y, vx: d * sp, vy: 0, g: 0, r: 12, life: 2.8, from: f.id,
+                minX: pl ? pl.x1 : -Infinity, maxX: pl ? pl.x2 : Infinity });
+            }
+            ev.push({ type: 'shoot', foe: f }, { type: 'bossSlam', foe: f });
+            f.cool = 1.2 * f.reaction; setState(f, 'patrol');
           }
         } else if (f.state === 'windup') {
           if (f.stateT >= T.windup * f.reaction) { setState(f, 'charge'); ev.push({ type: 'foeCharge', foe: f }); }

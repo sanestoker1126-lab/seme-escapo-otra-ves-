@@ -125,3 +125,33 @@ V63.6.0 · CEREMONIA DE RESULTADOS
    - Revisado sin cambios: victoria real (último tramo, jefe vencido, meta) en Escuela y Guadalajara, horizontal y
      vertical: el panel cabe en 900×412 sin desplazar. Derrota por misión: explica qué faltó y reintenta sin perder vidas.
    - Pendiente de decidir: Cascadas del Cielo (la última misión antes de Puente Grande) no tiene jefe.
+
+V63.7.0 · JEFE FINAL DE CASCADAS DEL CIELO: EL GRAN GUARDIÁN DE LA CASCADA
+   Historia: el niño que más tiempo se quedó jugando entre las cascadas. Ya olvidó su casa y custodia el portal rumbo a
+   Puente Grande; al vencerlo vuelve a ser niño y el portal se enciende (encaja con el cierre de story.js: «Los
+   guardianes de las cascadas vuelven a ser niños y el portal se apaga»). Hecho con el mismo niño de bloques de los
+   guardianes del mundo, más grande, con corona de tres bloques de agua y capa de cascada (vectorial: no hubo arte nuevo).
+   - enemies.js · tipo guardian_rey (10 de vida, caja de daño 44×74 u, más baja que la cabeza dibujada: perdona). Ataques,
+     todos con aviso y con «!»:
+       · Embestida: puño arriba 0,72 s → carga (3,2× durante 0,85 s) → mareado 1,25 s = momento de contraatacar.
+         De frente bloquea patada y DASH mientras avisa o embiste (como los demás jefes que embisten).
+       · Bloque de agua: lo levanta sobre la cabeza 0,62 s y lo arroja en arco a donde estaba Sofía al soltarlo (antes de
+         ajustarlo caía siempre a ~234 u, como la piedra del niño); moverse después del aviso basta. Sombra en el piso
+         donde va a caer. Enojado arroja dos (uno a Sofía y otro más corto).
+       · Olas (fase II, media vida): alza los dos brazos 0,85 s, golpea la repisa y manda dos olas por el piso, una a
+         cada lado; se saltan y se acaban en la orilla. Espera 6 s entre golpes; también puede responder así a un golpe.
+       · Tras dos lanzamientos seguidos embiste aunque Sofía esté lejos (si no, la pelea se trababa a distancia).
+       · Como los guardianes, tocarlo solo lastima mientras embiste.
+   - levels.js · el jefe vive en la repisa del portal (tramo 3) y su orilla izquierda es una parada intermedia: al caer
+     en la pelea se reaparece ahí, a > 250 u del jefe.
+   - contracts.js · el contrato del tramo 3 pasa a «VENCE AL GRAN GUARDIÁN DE LA CASCADA»; las balizas, a reto extra.
+   - game.js · el portal no se cruza con el jefe vivo, también con los contratos apagados. Si Sofía cae de la repisa,
+     la corriente la regresa por la orilla lejana al jefe y con 1,2 s de invulnerabilidad (antes podía aparecer frente
+     a su embestida). Al golpear la repisa: salpicadura, temblor y aviso «¡OLAS EN LA REPISA! SÁLTALAS».
+   - render.js · su dibujo con poses (puño arriba, bloque sobre la cabeza, brazos en V), ojos que brillan enojado,
+     barra de vida azul en la fase II; al vencerlo se encoge, la corona sale volando y se esfuma en destellos. Bloque y
+     olas con contorno azul marino oscuro: el piso de la arena es cian brillante y sin contorno no se veían. El portal se
+     ve sellado (apagado y sin rótulo) mientras el jefe vive.
+   - ui.js/main.js/game.css · cinemática de 3 escenas sobre «portal_reveal» (ya estaba en caché), capítulo nuevo en la
+     película, HUD con el aviso del momento (¡SALTA! · VA A EMBESTIR / ESQUIVA EL BLOQUE / ¡SALTA LAS OLAS! / ¡AHORA!),
+     aviso al vencerlo («VUELVE A SER NIÑO · EL PORTAL SE ENCIENDE»). audio.js: su voz en los avisos de jefe.

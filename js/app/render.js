@@ -2250,9 +2250,12 @@
         const tot = rx ? rx.beacons.length : 0;
         const charge = tot > 0 ? lit / tot : 0;
         const supercharged = tot > 0 && lit >= tot;
-        const pulse = .58 + .22 * Math.sin(T * (3 + charge * 2));
+        // V63.7 · Mientras el Gran Guardián lo custodia, el portal está sellado: casi apagado y sin rótulo (su barra de
+        // vida ocupa ese lugar). Al vencerlo se enciende.
+        const sealed = W.foes.some((f) => f.kind === 'guardian_rey' && !f.dead);
+        const pulse = (.58 + .22 * Math.sin(T * (3 + charge * 2))) * (sealed ? 0.4 : 1);
         // Columna de luz ascendente proporcional a las Balizas Blox encendidas.
-        if (charge > 0) {
+        if (charge > 0 && !sealed) {
           const beamW = 28 + charge * 42;
           const bg = ctx.createLinearGradient(0, gate.y - 240, 0, gate.y);
           bg.addColorStop(0, 'rgba(118,246,255,0)');
@@ -2267,7 +2270,7 @@
           ring(gate.x, gate.y - 48, 28 - i * 5 + Math.sin(T * 4 + i) * 2, 40 - i * 7, col, Math.max(0.18, pulse - i * .08), supercharged ? 3 : 2.5);
         }
         fillRect(gate.x - 52, gate.y - 5, 104, 5, supercharged ? '#ffe56e' : '#99f7e8');
-        if (tot > 0) {
+        if (tot > 0 && !sealed) {
           const lbl = supercharged ? '★ PORTAL SOBRECARGADO ★' : 'PORTAL BLOX · ' + lit + '/' + tot + ' BALIZAS';
           fillRR(gate.x - 86, gate.y - 134, 172, 20, 7, 'rgba(12,20,36,0.85)');
           text(lbl, gate.x, gate.y - 124, 9.5, supercharged ? '#ffe56e' : '#8ef7ff', 'center', 900);
@@ -4427,7 +4430,8 @@
   }
 
   const BOSS_GLOW = { dog: '#ff984f', kid: '#ff6868', chile: '#ff593f', bat: '#b48cff', pigeon: '#63d9ed', bravo: '#ff625b', rat: '#d9ff65', piranha: '#76ffca', shark: '#6cefff', drone: '#b69bff', pulpo: '#d58bff', poseidon: '#7ff0ff',
-    maestro: '#ffd34a', pulpo_abismo: '#ff7ad9', marciano: '#b6ff5a' };   // V58.7
+    maestro: '#ffd34a', pulpo_abismo: '#ff7ad9', marciano: '#b6ff5a',   // V58.7
+    guardian_rey: '#7fe6ff' };   // V63.7
   function drawBossFX(f, T) {
     if (!f.isBoss) return;
     const color = BOSS_GLOW[f.kind] || '#ffd35a', cx = f.x;
@@ -4942,6 +4946,101 @@
     ctx.restore();
   }
 
+  /* V63.7 · El Gran Guardián de la Cascada (jefe final de Parafalls). El mismo niño de bloques que los guardianes,
+     más grande, con corona de bloques de agua y una capa de cascada. Poses con aviso claro: puño arriba = embestida;
+     bloque sobre la cabeza = lanzamiento; dos brazos arriba = golpe con olas. Al vencerlo se encoge, la corona sale
+     volando y vuelve a ser un niño (se esfuma en destellos). Los primitivos reinician globalAlpha: la opacidad se pasa
+     a cada trazo (`A`). */
+  function drawGuardianKing(f, T) {
+    const dead = f.dead, dT = dead ? f.deadT : 0;
+    if (dead && dT > 1.25) return;
+    const A = dead ? Math.max(0, Math.min(1, (1.25 - dT) / 0.45)) : f.flash > 0 ? 0.72 : 1;
+    const st = f.state, tell = st === 'windup', charge = st === 'charge', dazed = st === 'dizzy', aim = st === 'aim', slam = st === 'slam';
+    const rage = !!f.enraged && !dead;
+    if (!dead) drawBossFX(f, T);
+    const k = dead ? 1.75 - Math.min(1, dT / 0.7) * 0.75 : 1.75;
+    const step = (st === 'patrol' || charge) && !dead ? Math.sin(T * (charge ? 13 : 5) + f.phase) : 0;
+    const coat = rage ? '#2b4f9f' : '#1f7590', trim = '#ffd76a', skin = '#c98e65', light = '#e5ae87', hair = '#342b36';
+    ctx.save(); ctx.translate(f.x, f.y);
+    if (f.flash > 0 && !dead) { const pu = Math.sin(Math.min(1, f.flash / 0.2) * Math.PI) * 0.1; ctx.scale(1 + pu, 1 - pu); }
+    ctx.scale(f.dir * k, k);
+    ellipse(0, 1, 19, 3.4, '#0d2533', 0.4 * A);
+    // Capa de cascada: franjas de agua que caen detrás del cuerpo (más agitadas enojado).
+    for (let i = 0; i < 5; i++) {
+      const x = -16 + i * 3.2, w = 3.4, sway = Math.sin(T * (rage ? 7 : 4) + i * 1.3 + f.phase) * 1.6;
+      fillRR(x + sway - 3, -33, w, 30 - (i % 2) * 4, 1.5, i % 2 ? '#7fdcff' : '#3fb6ea', 0.55 * A);
+      circle(x + sway - 1.3, -3 - (i % 2) * 4 + Math.sin(T * 9 + i) * 1.2, 1.4, '#e8fbff', 0.7 * A);
+    }
+    function leg(x, swing) {
+      const lift = Math.max(0, swing) * 3;
+      fillRect(x + swing * 3, -17 - lift, 9, 14, '#2c3a5c', A);
+      fillRR(x + swing * 3 - 1, -5 - lift, 12, 5, 1, '#1f2840', A);
+      fillRect(x + swing * 3, -2 - lift, 11, 2, '#7fdcff', A);
+    }
+    leg(-10, step); leg(2, -step);
+    const lean = charge ? 2.5 : tell ? -2 : slam ? -1 : 0;
+    ctx.translate(lean, dazed ? 2 : 0);
+    // Torso con faja dorada y la gema de agua.
+    fillRR(-12, -34, 25, 18, 2, coat, A);
+    fillRect(-12, -34, 5, 18, '#173d5a', A); fillRect(-12, -23, 25, 3, trim, A);
+    fillRR(-1, -31, 7, 7, 1.5, '#7fe6ff', A); fillRect(0, -30, 2.5, 2.5, '#ffffff', 0.85 * A);
+    function arm(px, py, ang, back) {
+      ctx.save(); ctx.translate(px, py); ctx.rotate(ang);
+      fillRect(-3, 0, 7, 10, back ? '#1a5f78' : coat, A); fillRect(-3, 7, 7, 2, trim, A); fillRR(-3, 9, 7, 7, 1, back ? skin : light, A);
+      ctx.restore();
+    }
+    const aF = aim || slam ? -2.85 : tell ? -1.95 : charge ? -1.45 : step * 0.38;
+    const aB = slam ? -3.55 : aim ? -3.3 : step * -0.3;   // en V: el brazo de atrás se abre hacia atrás
+    arm(-10, -32, aB, true);
+    // Cabeza, pelo y ojos (enojado: brillan como el agua).
+    fillRR(-9, -52, 22, 18, 2, light, A);
+    fillRect(-9, -49, 5, 14, skin, A); fillRect(-10, -53, 22, 5, hair, A);
+    fillRect(-10, -50, 5, 10, hair, A); fillRect(4, -50, 8, 3, hair, A);
+    const eye = rage ? '#7ff6ff' : '#322b38';
+    fillRect(4, -45, 3, dazed ? 1 : 3, eye, A); fillRect(10, -45, 2, dazed ? 1 : 3, eye, A);
+    if (rage) { circle(5.5, -43.5, 3.2, '#7ff6ff', 0.25 * A); circle(11, -43.5, 3, '#7ff6ff', 0.25 * A); }
+    fillRect(6, -38, 4, 1.5, '#874e4c', A);
+    arm(11, -31, aF, false);
+    // Corona de tres bloques de agua (sale volando al vencerlo).
+    const cUp = dead ? dT * 46 : 0, cA = dead ? Math.max(0, 1 - dT / 0.8) : 1;
+    for (let i = 0; i < 3; i++) {
+      const bx = -8 + i * 7.5, by = -61 - (i === 1 ? 3 : 0) - cUp * (0.7 + i * 0.25) + Math.sin(T * 3 + i) * 0.8;
+      fillRR(bx, by, 6.5, 6.5, 1, i === 1 ? '#57c8ff' : '#3a9fe0', cA * A);
+      fillRect(bx + 1, by + 1, 2.5, 2, '#e8fbff', 0.8 * cA * A);
+    }
+    // Bloque que va a lanzar, sobre la cabeza.
+    if (aim) {
+      const lift = Math.min(1, f.stateT / 0.3);
+      fillRR(-5, -80 - lift * 4, 16, 16, 2, '#3aa7e0', A); fillRect(-3, -78 - lift * 4, 6, 4, '#e8fbff', 0.75 * A);
+      ring(3, -72 - lift * 4, 12 + Math.sin(T * 14) * 1.5, 12 + Math.sin(T * 14) * 1.5, '#bff3ff', 0.55 * A, 1.4);
+    }
+    if (slam) {
+      const q = Math.min(1, f.stateT / 0.5);
+      for (let i = 0; i < 4; i++) circle(-8 + i * 7, -72 - q * 6 + Math.sin(T * 12 + i) * 2, 2.2, '#bff3ff', 0.8 * A);
+    }
+    if (tell || aim || slam) bang(1, aim ? -94 : -70, T);
+    if (dazed) { for (let i = 0; i < 3; i++) circle(Math.cos(T * 7 + i * 2.1) * 13, -64 + Math.sin(T * 7 + i * 2.1) * 3, 2, '#ffe68b', A); }
+    ctx.restore();
+    // Al vencerlo: destello blanco y chispas de agua mientras vuelve a ser niño.
+    if (dead) {
+      const p = Math.min(1, dT / 1.25);
+      circle(f.x, f.y - 40, 26 + p * 30, '#ffffff', 0.4 * (1 - p));
+      for (let i = 0; i < 10; i++) {
+        const a = i * 0.628 + T * 2, r = 18 + p * 46;
+        circle(f.x + Math.cos(a) * r, f.y - 40 + Math.sin(a) * r * 0.75, 2.2, i % 2 ? '#bff3ff' : '#ffe68b', 1 - p);
+      }
+      return;
+    }
+    // Barra de vida con el nombre (como los demás jefes).
+    const vis = f.h * 1.72;
+    ctx.font = '900 7px system-ui,-apple-system,Segoe UI,sans-serif';
+    const bw = Math.max(58, Math.min(104, f.w + 18), ctx.measureText(f.bossName).width + 12), by = f.y - vis - 7;
+    fillRR(f.x - bw / 2, by - 17, bw, 14, 5, '#132330', 0.88);
+    text(f.bossName, f.x, by - 10, 7, '#fff0bd');
+    fillRR(f.x - bw / 2, by, bw, 5, 2, '#251c24', 0.95);
+    fillRR(f.x - bw / 2, by, bw * Math.max(0, f.hp / f.maxHp), 5, 2, rage ? '#5fd6ff' : '#ff6868', 1);
+  }
+
   function drawFoes(G, V, T) {
     const t9 = T * 9;
     for (const f of G.world.foes) {
@@ -4949,6 +5048,7 @@
       // V58.7: los del atlas nuevo terminan su animación de derrota (el maestro cae y queda noqueado) antes de esfumarse.
       if (f.region !== G.region) continue;
       if (f.kind === 'guardian') { if (!f.dead || f.deadT <= .45) drawGuardian(f, T); continue; }
+      if (f.kind === 'guardian_rey') { drawGuardianKing(f, T); continue; }
       const extra = !!f.skin && extraReady(f.skin);   // V58.8.28: arte alterno
       const atlas = !extra && atlasReady(f.kind), life = extra ? EXTRA_LIFE : atlas ? atlasLife(f) : 0.45;
       if (f.dead && f.deadT > life) continue;
@@ -5149,6 +5249,37 @@
         ctx.save(); ctx.translate(s.x, s.y); ctx.rotate((T * 8 + s.x * 0.04) % (Math.PI * 2));
         fillRR(-11, -8, 22, 16, 2, '#b3262e'); fillRect(-9, -6, 18, 3, '#f6ecd2'); fillRect(-11, -8, 4, 16, '#7a1418');
         ctx.restore();
+      }
+      else if (s.kind === 'bloque') {
+        // V63.7 · Bloque de agua del Gran Guardián: cubo azul con contorno oscuro (se lee sobre el piso cian de la
+        // arena) y una sombra en el piso donde va a caer, que se oscurece al acercarse.
+        if (s.floorY !== undefined && s.g > 0) {
+          const dy = s.floorY - s.y, disc = s.vy * s.vy + 2 * s.g * dy;
+          if (dy > 0 && disc >= 0) {
+            const tl = (-s.vy + Math.sqrt(disc)) / s.g, lx = s.x + s.vx * tl, q = Math.max(0, Math.min(1, 1 - tl / 0.9));
+            ellipse(lx, s.floorY - 1, 13 + q * 5, 3.5 + q, '#06213a', 0.25 + q * 0.4);
+            ring(lx, s.floorY - 1, 15 + q * 6, 4.5 + q * 1.5, '#ffffff', 0.25 + q * 0.45, 1.4);
+          }
+        }
+        for (let k = 1; k <= 3; k++) circle(s.x - s.vx * 0.022 * k, s.y - s.vy * 0.022 * k, 3.4 - k * 0.6, '#e8fbff', 0.75 - k * 0.15);
+        ctx.save(); ctx.translate(s.x, s.y); ctx.rotate((T * 7 + s.x * 0.03) % (Math.PI * 2));
+        fillRR(-12, -12, 24, 24, 3.5, '#0b2a4a'); fillRR(-10, -10, 20, 20, 2.5, '#1f7fd6');
+        fillRect(-10, -10, 20, 5, '#5cc6ff'); fillRect(-7, -7, 6, 3, '#ffffff', 0.9);
+        ctx.restore();
+      }
+      else if (s.kind === 'ola') {
+        // V63.7 · Ola del golpe del Gran Guardián: cresta de agua con espuma que corre por la repisa (se salta).
+        // Azul profundo con contorno marino: se distingue del piso cian brillante de la arena.
+        const dd = Math.sign(s.vx) || 1, base = s.y + 13, top = s.y - 16 + Math.sin(T * 16 + s.x * 0.05) * 1.5;
+        ellipse(s.x - dd * 8, base, 26, 4, '#06213a', 0.45);
+        ctx.beginPath(); ctx.moveTo(s.x - dd * 34, base);
+        ctx.quadraticCurveTo(s.x - dd * 12, top - 2, s.x + dd * 5, top);
+        ctx.quadraticCurveTo(s.x + dd * 17, top + 5, s.x + dd * 12, base); ctx.closePath();
+        ctx.globalAlpha = 0.95; ctx.fillStyle = '#1d6fd1'; ctx.fill();
+        ctx.lineWidth = 2.5; ctx.strokeStyle = '#0b2a4a'; ctx.stroke();
+        ctx.globalAlpha = 1;
+        for (let k = 0; k < 4; k++) circle(s.x + dd * (4 - k * 6), top + 2 + k * 1.5, 3 - k * 0.4, '#f2fdff', 0.9 - k * 0.15);
+        for (let k = 1; k <= 3; k++) circle(s.x - dd * (30 + k * 8), base - 3 - Math.abs(Math.sin(T * 10 + k)) * 6, 2, '#bff3ff', 0.6 - k * 0.15);
       }
       else if (s.kind === 'grito') {
         // Onda del grito del maestro corriendo por el piso: arcos amarillos (se saltan).

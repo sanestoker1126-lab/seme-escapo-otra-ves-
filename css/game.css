@@ -176,6 +176,7 @@ body.bossCineOn #hud,body.bossCineOn #touch,body.bossCineOn #flash,body.bossCine
 .bossCineScene:before{content:'';position:absolute;z-index:-1;inset:-10%;background:radial-gradient(ellipse at 50% 34%,#ffb54722,transparent 50%),repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 5px);animation:bossScan 5s linear infinite}
 #bossCinematic[data-kind="dog"] .bossCineScene{--bossAccent:#ff984f;--bossAccent2:#ffe27a}
 #bossCinematic[data-kind="kid"] .bossCineScene{--bossAccent:#ff6969;--bossAccent2:#68dce8}
+#bossCinematic[data-kind="guardian_rey"] .bossCineScene{--bossAccent:#7fe6ff;--bossAccent2:#ffd76a}
 .bossCineHeader{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:8px;color:#d6e8ec;font-size:clamp(8px,2vw,11px);font-weight:950;letter-spacing:.18em}
 .bossCineHeader b{max-width:58%;text-align:right;color:var(--bossAccent2);font-size:clamp(8px,2vw,10px)}
 .bossCineImpact{position:absolute;left:50%;top:35%;width:min(54vw,370px);aspect-ratio:1;transform:translate(-50%,-50%);display:grid;place-items:center;pointer-events:none}

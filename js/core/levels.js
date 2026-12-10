@@ -1039,6 +1039,7 @@
   const PARAFALLS_SCALE = 1.2;
   const WATERFALL_CHECKPOINTS = { 1: { id: 'P01_01', x: 165 }, 2: { id: 'P02_01', x: 150 }, 3: { id: 'P03_02', x: 740 } };
   const WATERFALL_EXITS = { 1: { id: 'P01_13', x: 430 }, 2: { id: 'P02_17', x: 740 }, 3: { id: 'P03_15', x: 468 } };
+  const WATERFALL_ARENA_STOP = { 3: 214 };
   const WATERFALL_POSTS = new Set(['P01_04', 'P01_07', 'P02_02', 'P02_10', 'P03_01', 'P03_10']);
   function waterfallTrace(page) {
     const offset = (page - 1) * PARAFALLS_DATA.sceneHeight;
@@ -1047,6 +1048,9 @@
       const opts = { guardianPost: WATERFALL_POSTS.has(p.id) };
       if (p.id === cp.id) { opts.start = true; opts.startX = cp.x; }
       if (p.id === ex.id) opts.exit = true;
+      // V63.7 · La repisa del portal es la arena del Gran Guardián: su orilla izquierda es una parada intermedia
+      // (al caer en la pelea se reaparece ahí y no hasta arriba de las cascadas).
+      if (p.id === ex.id && WATERFALL_ARENA_STOP[page]) { opts.mid = true; opts.midX = WATERFALL_ARENA_STOP[page]; }
       return [p.x, p.x + p.w, p.y - offset, opts];
     });
     surfaces.sort((a, b) => a[2] - b[2] || a[0] - b[0]);
@@ -1060,7 +1064,9 @@
     id: 'parafalls_' + (i + 1), label: ['EL DESCENSO INICIAL', 'LAS CASCADAS MEDIAS', 'LA PLATAFORMA FINAL'][i],
     file: PARAFALLS_DIR + `scene_0${i + 1}.webp`, map, art: 'painted', stairsPainted: true, seamlessPainted: true,
     tint: 0xffffff, wash: 0x11374a, shade: 0.02, theme: 'cascadas_0' + (i + 1), room: 'gruta',
-    storyIndex: 19 + i, sideWidth: 0, foes: [], obstacles: [], foeBudget: 0, obstacleBudget: 0, sideFoes: 0, isNew: true
+    storyIndex: 19 + i, sideWidth: 0, foes: [], obstacles: [], foeBudget: 0, obstacleBudget: 0, sideFoes: 0, isNew: true,
+    // V63.7 · Jefe final de la misión: custodia el portal en la repisa circular.
+    ...(i === 2 ? { boss: { kind: 'guardian_rey', name: 'EL GRAN GUARDIÁN DE LA CASCADA', hp: 10, size: [44, 74] }, final: true } : {})
   }));
 
   /* ============ V58.1 · Escuela Benito Juárez (paquete «Plataformas alineadas V3») ============

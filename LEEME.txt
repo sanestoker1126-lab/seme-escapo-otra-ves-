@@ -1,4 +1,4 @@
-¡SE ME FUE EL CAMIÓN! · versión 63.6.0 · EDICIÓN PREMIUM · PULIDO PRO
+¡SE ME FUE EL CAMIÓN! · versión 63.7.0 · EDICIÓN PREMIUM · PULIDO PRO
 
 CÓMO JUGAR
 - En la computadora: abre una terminal en esta carpeta y escribe
@@ -19,6 +19,12 @@ CONTROLES
   derecho DASH, cruceta abajo bajar, Y gatas, START pausa. En los menús, la cruceta elige, A acepta y B regresa.
 - Pista de Cross con mando: RT acelera (suave o a fondo según cuánto lo aprietes), LT o abajo reversa, la palanca
   inclina la moto poco o mucho, A salta, B o RB nitro; en el aire X SUPERMAN, Y o LB SIN MANOS, abajo LÁTIGO.
+
+QUÉ HAY DE NUEVO EN V63.7.0 · JEFE FINAL DE CASCADAS DEL CIELO
+- El Gran Guardián de la Cascada custodia el portal rumbo a Puente Grande. Levanta el puño antes de embestir (salta
+  por encima y pégale cuando se maree), lanza bloques de agua a donde estás (muévete al verlo levantarlo; su sombra
+  marca dónde cae) y, con media vida, golpea la repisa y manda dos olas por el piso (sáltalas). El Puñetazo Blox
+  (PATADA dos veces) le quita el doble. Al vencerlo vuelve a ser niño y el portal se enciende.
 
 QUÉ HAY DE NUEVO EN V63.6.0
 - Al ganar una misión, la Calzada o una pista de Cross, las estrellas aparecen una por una con su nota (con las tres,

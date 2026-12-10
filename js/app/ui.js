@@ -78,6 +78,15 @@
           { tag: 'EL QUE TOMÓ LA BASE', word: '¡JA, JA!', title: 'EL EMPERADOR MARCIANO', text: 'Con su capa y su bastón de cristal, el Emperador custodia el módulo. Antes de cada disparo, su bastón carga una orbe morada.', cue: 'BASTÓN BRILLANDO = ORBE EN CAMINO.' },
           { tag: 'PLAN DE BATALLA', word: '¡ESQUIVA!', title: 'MUÉVETE CUANDO BRILLE', text: 'Cuando cargue, sal de la línea del disparo. Con media vida lanza tres orbes en abanico: busca el hueco. Pégale con PATADA, un pisotón o DASH.', cue: 'CARGA → ESQUIVA → CONTRAATAQUE' }
         ]
+      },
+      // V63.7 · Jefe final de Parafalls: el niño que más tiempo se quedó jugando entre las cascadas.
+      guardian_rey: {
+        kind: 'guardian_rey', saveIndex: 4, stage: 'MISIÓN 5 · CASCADAS DEL CIELO', boss: 'JEFE FINAL · EL GRAN GUARDIÁN DE LA CASCADA',
+        scenes: [
+          { tag: 'LA REPISA CIRCULAR', word: '¡SPLASH!', title: 'EL PORTAL ESTÁ CERRADO', text: 'Al fondo de las cascadas brilla el portal rumbo a Puente Grande. Una figura con corona de bloques de agua salta desde lo alto y cae frente a él.', cue: 'EL AGUA DEJA DE CAER POR UN SEGUNDO.' },
+          { tag: 'EL QUE NUNCA SE FUE', word: '¡NO PASAS!', title: 'EL GRAN GUARDIÁN', text: 'Es el niño que más tiempo se quedó jugando aquí: ya olvidó su casa y cuida el portal para que nadie se vaya. Si lo vences, recordará quién es.', cue: 'PUÑO EN ALTO = EMBESTIDA.' },
+          { tag: 'PLAN DE BATALLA', word: '¡SALTA!', title: 'ESQUIVA Y CONTRAATACA', text: 'Salta su embestida y esquiva los bloques de agua. Con media vida golpea la repisa y manda dos olas: sáltalas. Cuando se maree, usa el Puñetazo Blox (PATADA dos veces) o cae encima.', cue: 'AVISO → SALTO → PUÑETAZO BLOX' }
+        ]
       }
     };
     let toastT = 0, toastPri = -1, bannerT = 0, bubbleT = 0, cardT = 0, introIndex = 0, introThen = null;
@@ -358,6 +367,12 @@
       const cc = r.contract, CTS = NS.Contracts;
       if (cc && CTS && !G.room && !cc.mainDone) set('objective', CTS.goalText(cc));
       else if (cc && CTS && !G.room && cc.bonus && !cc.bonusDone && !(G.world.schoolMission && P.y > G.world.bounds.streetY - 210)) set('objective', CTS.bonusText(cc));
+      // V63.7 · En la arena del Gran Guardián el HUD lee su aviso del momento (como el del maestro en la escuela).
+      if (boss && boss.kind === 'guardian_rey' && !G.room && boss.plat && Math.abs(P.y + P.h / 2 - boss.y) < 70 && P.x > boss.plat.x1 - 30 && P.x < boss.plat.x2 + 30) {
+        set('objective', ({ windup: '¡SALTA! · VA A EMBESTIR', charge: '¡SALTA! · EMBESTIDA', aim: boss.enraged ? 'DOS BLOQUES DE AGUA · ESQUÍVALOS' : 'ESQUIVA EL BLOQUE DE AGUA',
+          slam: '¡SALTA LAS OLAS!', dizzy: '¡AHORA! · PUÑETAZO BLOX O PISOTÓN', recoil: 'SE PREPARA OTRA VEZ' })[boss.state] ||
+          (boss.enraged ? 'FASE II · CUIDADO CON LAS OLAS' : 'VENCE AL GRAN GUARDIÁN · ' + boss.hp + '/' + boss.maxHp));
+      }
       const urgent = !!(cc && !cc.mainDone && cc.main.type === 'contrarreloj' && cc.main.t - cc.t < 10);
       if ($('objective').classList) $('objective').classList.toggle('urgent', urgent);
       set('hudTime', fmtTime(r.t));
@@ -668,7 +683,7 @@
       const c = bossCineData.scenes[bossCineIndex], word = $('bossCineWord');
       $('bossCinematic').dataset.kind = bossCineData.kind;
       const bg = { dog: 'assets/scenes/school_miguel_hidalgo/02_patio_escolar.webp', kid: 'assets/scenes/guadalajara_pro_v2/bg_centro_historico_pro_v2.webp',
-        drone: 'assets/cinematica/llegadas/estacion_lunar.webp' }[bossCineData.kind] || 'assets/cinematica/marino/fondo_santuario.webp';
+        drone: 'assets/cinematica/llegadas/estacion_lunar.webp', guardian_rey: 'assets/cinematica/parafalls/portal_reveal.webp' }[bossCineData.kind] || 'assets/cinematica/marino/fondo_santuario.webp';
       const stage = $('bossCineScene');
       stage.style.backgroundImage = 'linear-gradient(180deg,rgba(4,14,26,.48),rgba(4,12,24,.9)),url("' + bg + '")';
       stage.style.backgroundSize = 'cover'; stage.style.backgroundPosition = 'center';

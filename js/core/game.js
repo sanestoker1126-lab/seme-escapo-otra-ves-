@@ -1246,7 +1246,12 @@
           if (W.portal && !G.room && P.ground === W.street) {
             // La corriente inferior devuelve a Sofía a un extremo seguro de la repisa final.
             const ledge = W.portal.plat;
-            P.x = ledge.x1 + 35; P.y = ledge.y - P.h / 2; P.vy = P.vx = 0;
+            // V63.7: si el Gran Guardián sigue en pie, regresa por la orilla más lejana a él y con un respiro
+            // de invulnerabilidad (antes podía aparecer justo frente a su embestida).
+            const keeper = W.foes.find((f) => f.kind === 'guardian_rey' && !f.dead && f.plat === ledge);
+            const farRight = keeper && keeper.x < (ledge.x1 + ledge.x2) / 2;
+            P.x = farRight ? ledge.x2 - 35 : ledge.x1 + 35; P.y = ledge.y - P.h / 2; P.vy = P.vx = 0;
+            if (keeper) P.invuln = Math.max(P.invuln, 1.2);
             P.prevFoot = P.airTopFoot = ledge.y;
             P.ground = ledge;
             updateCamera(0, true);
@@ -1255,7 +1260,10 @@
           if (!G.room && atGoal && U.overlap(U.bodyRect(P), W.goal)) {
             const guard=W.schoolFinal&&W.foes.find(f=>f.id===W.schoolFinal.bossId&&!f.dead);
             const seaGuard=W.poseidonArena&&W.foes.find(f=>f.id===W.poseidonArena.bossId&&!f.dead);
+            // V63.7 · El Gran Guardián custodia el portal de las cascadas (también con los contratos apagados).
+            const portalGuard=W.portal&&W.foes.find(f=>f.kind==='guardian_rey'&&f.isBoss&&!f.secret&&!f.dead);
             if(seaGuard)message('poseidonLocked','ESCOTILLA SELLADA · VENCE A POSEIDÓN',4,3);
+            else if(portalGuard)message('portalLocked','EL GRAN GUARDIÁN CUSTODIA EL PORTAL · VÉNCELO PARA CRUZAR',4,3);
             else if(guard)message('schoolBusLocked','EL MAESTRO CUSTODIA EL CAMIÓN · VÉNCELO PARA SUBIR',4,3);
             else {
               // V58.8.24: el último tramo también es una misión: hay que cumplirla antes de subir.
@@ -1472,6 +1480,13 @@
         case 'shotBroken': addScore(C.scoring.shotBreak); burst(e.shot.x, e.shot.y, 0xff7a5a, 8); emit('sfx', { name: 'stomp' }); break;
         case 'shotHit': burst(e.shot.x, e.shot.y, 0xffb07a, 5); break;
         case 'shoot': emit('sfx', { name: 'shoot' }); companionAlert('projectile'); break;
+        case 'bossSlam':
+          // V63.7 · El Gran Guardián golpea la repisa: salpica, tiembla y avisa que las olas se saltan.
+          emit('sfx', { name: 'splashBig' });
+          burst(e.foe.x - 22, e.foe.y - 4, 0x8fe8ff, 10); burst(e.foe.x + 22, e.foe.y - 4, 0xdff9ff, 10);
+          G.shakeT = Math.max(G.shakeT, 0.2);
+          message('guardianWave', '¡OLAS EN LA REPISA! SÁLTALAS', 8, 1);
+          break;
         case 'foeSeen': emit('enemyDiscovered', { foe: e.foe }); break;
         case 'foeAlert':
           if (e.foe?.isBoss) emit('bossWindup', { foe: e.foe });

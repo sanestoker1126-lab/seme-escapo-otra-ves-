@@ -74,8 +74,9 @@
       why: 'Enciende las balizas Blox y mantén SALTAR al caer para abrir tu paracaídas entre las cascadas.' },
     parafalls_2: { main: { type: 'aros', n: 3 }, bonus: { type: 'balizas', n: 2 }, mod: 'viento',
       why: 'El viento de las cascadas empuja. Planea por los aros del cielo y enciende las balizas del mirador.' },
-    parafalls_3: { main: { type: 'balizas', n: 2 }, bonus: { type: 'intacto' }, mod: null,
-      why: 'Activa las balizas finales para cargar el Portal de Parafalls y volver rumbo a Puente Grande.' }
+    // V63.7: el último tramo termina con el jefe final; las balizas del portal pasan a ser el reto extra.
+    parafalls_3: { main: { type: 'jefe' }, bonus: { type: 'balizas', n: 2 }, mod: null,
+      why: 'El Gran Guardián de la Cascada custodia el portal. Véncelo para que vuelva a ser niño y cruza rumbo a Puente Grande.' }
   };
 
   const DIFF_TIME = { facil: 1.4, normal: 1, dificil: 0.82 };
