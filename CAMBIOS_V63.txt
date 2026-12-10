@@ -76,3 +76,24 @@ V63.2.0 · CROSS: SUSPENSIÓN Y EJES
      la compresión se interpola entre pasos como la posición.
    - Sonidos nuevos: crossSettle (la moto se asienta tras el brinquito) y suspBottom (tope de horquilla, con
      vibración de 50 ms). Aviso de mando y texto del capítulo con los controles del Cross.
+
+V63.3.0 · LA CALZADA CON ARTE APORTADO (assets_calzada.zip y assets_calzada_2.zip)
+
+1. USADO
+   - assets/calzada/vehiculos/: patrulla_persecucion, trafico_sedan, trafico_taxi y trafico_vocho (perfil lateral). Los
+     PNG venían con fondo blanco sin transparencia (el sedán además con un cuadriculado gris pintado). Recorte: relleno
+     desde el borde de los píxeles blancos o gris claro neutros, más el blanco encerrado bajo la carrocería (entre las
+     llantas y la sombra pintada); borde suavizado, 420 px de ancho, WebP con alfa (≈ 20 KB cada uno). El arte mira a la
+     izquierda y el juego lo voltea. La patrulla conserva el parpadeo rojo/azul encima de su torreta pintada.
+   - assets/calzada/fx/nitro_llama.webp: fx_nitro_moto (fondo negro) recortado y volteado; se dibuja en modo aditivo con
+     la punta caliente en el escape. Si una imagen no carga, se dibuja la versión anterior por código.
+2. NO USADO TODAVÍA (decisión pendiente)
+   - sofia_moto_idle/acelerando/nitro/salto: muestran a otra Sofía (casco, traje oscuro, moto de cross) distinta de la
+     Sofía del juego (cabello largo, falda roja, moto azul de su mamá con 21 poses).
+   - maestro_moto_roja, nino_piedras_moto, senora_cuchara_scooter, moto_zopilotes: una sola pose cada uno, en un estilo
+     más realista que las hojas animadas actuales (12 a 30 cuadros por personaje).
+   - trailer_blindado_*: vistas en 3/4 (frente o trasera), no de perfil como la Calzada.
+   - calzada_avenida_arranque, calzada_patrullas_noche, calzada_trailer_final, obra_rampas_zanjas: panoramas en perspectiva
+     (punto de fuga al centro); el fondo de la Calzada se desplaza de lado. Podrían servir para las tarjetas de tramo.
+   - fx_chispas_trailer, fx_explosion_controlada, fx_polvo_aterrizaje, fx_polvo_rueda, fx_nitro_moto_procedural,
+     trafico_pack_3_coches y vehiculos_persecucion_spritesheet (hojas de referencia, según su LEEME).

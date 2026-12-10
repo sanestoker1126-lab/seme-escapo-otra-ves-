@@ -60,8 +60,18 @@
     tree: { src: 'assets/calzada/parallax/jacarandas.webp', cell: [17, 8, 478, 624, 248], m: 175, step: 760, odds: 0.6 },
     lamp: { src: 'assets/calzada/parallax/faroles.webp', cell: [49, 8, 157, 624, 17], m: 150, step: 980, odds: 0.75 }
   });
-  const urls = () => [SOFIA_MOTO.src, LUNA, MORITA, SOFIA, ...FONDOS, ...RIDER_URLS, MJEFE.src, SENORA.src,
-    STREET.cars.src, STREET.people.src, STREET.tree.src, STREET.lamp.src];
+  /* V63.3 · Tráfico y patrullas con arte aportado (assets/calzada/vehiculos): perfiles recortados del fondo blanco.
+     El arte mira a la izquierda y se voltea (el tráfico avanza a la derecha). w = ancho del dibujo / largo del vehículo;
+     foot = fracción de la altura que queda bajo el contacto de las llantas (la sombra pintada de la patrulla). */
+  const VEH_ART = Object.freeze({
+    patrol: { src: 'assets/calzada/vehiculos/patrulla_persecucion.webp', w: 1.02, foot: 0.037, bar: [-0.1, 0.92] },
+    sedan: { src: 'assets/calzada/vehiculos/trafico_sedan.webp', w: 1.04, foot: 0 },
+    taxi: { src: 'assets/calzada/vehiculos/trafico_taxi.webp', w: 1.0, foot: 0 },
+    vocho: { src: 'assets/calzada/vehiculos/trafico_vocho.webp', w: 1.04, foot: 0 }
+  });
+  const NITRO_FLAME = Object.freeze({ src: 'assets/calzada/fx/nitro_llama.webp', aspect: 212 / 512, tip: [0.97, 0.52] });
+  const urls = () => [NITRO_FLAME.src, SOFIA_MOTO.src, LUNA, MORITA, SOFIA, ...FONDOS, ...RIDER_URLS, MJEFE.src, SENORA.src,
+    STREET.cars.src, STREET.people.src, STREET.tree.src, STREET.lamp.src, ...Object.values(VEH_ART).map((v) => v.src)];
   /* V58.8.30 · Llantas que giran. [cx, cy, r] de cada llanta (trasera, delantera) en píxeles del cuadro, medidas sobre el
      arte (anillo oscuro con transparencia afuera; ver CHANGELOG). La moto de Sofía tiene rines de rayos: se arma una vez una
      textura limpia del rin con su mitad de abajo (sin escape ni bota) repitiendo el periodo de los rayos (°), y se gira solo
@@ -555,6 +565,28 @@
       if (!f.dead) telegraph(f, L, T, x, top, k);
       return;
     }
+    const VA = VEH_ART[f.kind], vim = VA ? img(VA.src) : null;
+    if (VA && ok(vim)) {
+      const w = len * VA.w, ih = w * (vim.naturalHeight || vim.height) / (vim.naturalWidth || vim.width);
+      const bob = f.dead ? 0 : Math.sin(T * 17 + f.x * 0.013) * 0.6 * k;   // la carrocería vibra un poco sobre el piso
+      ctx.save(); ctx.scale(-1, 1);
+      ctx.drawImage(vim, -w / 2, -ih * (1 - VA.foot) + bob, w, ih);
+      ctx.restore();
+      if (f.kind === 'patrol' && !f.dead) {
+        // Torreta: el arte la trae encendida fija; encima alterna rojo y azul.
+        const on = Math.floor(T * 8) % 2, bx = VA.bar[0] * w, by = -ih * VA.bar[1] + bob;
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        glow(bx - 10 * k, by, 40 * k, on ? 'rgba(255,40,60,0.55)' : 'rgba(40,100,255,0.35)');
+        glow(bx + 10 * k, by, 40 * k, on ? 'rgba(40,100,255,0.35)' : 'rgba(255,40,60,0.55)');
+        ctx.restore();
+      }
+      if (f.dead) smoke(0, -h, k, T, f.x);
+      ctx.restore();
+      if (f.dead) wreckFx(x, ground, len, h, k, T, f.x);
+      if (!f.dead && !f.civil) telegraph(f, L, T, x, ground - Math.max(h, ih * 0.9) - 10 * k, k);
+      if (!f.dead && f.state === 'stunned') stars(x, ground - Math.max(h, ih * 0.9) - 14 * k, k, T);
+      return;
+    }
     const civilColor = CIVIL_COLORS[hash(String(f.id)) % CIVIL_COLORS.length];
     const body = f.kind === 'patrol' ? '#f1f3f7' : f.kind === 'suv' ? '#15161b' : f.kind === 'taxi' ? '#f4d23a' : f.kind === 'vocho' ? '#7fc243' : civilColor;
     const low = f.kind === 'patrol' ? '#1b2b5e' : f.kind === 'suv' ? '#0a0b0e' : shade(body, -0.25);
@@ -775,8 +807,16 @@
     const x = L.sx(P.x), ground = L.laneY(P.ly) + 26 * L.k * sc;
     const y = ground - P.z * L.k * 0.55;
     shadow(x, ground, len * (0.45 - Math.min(0.22, P.z / 1600)), 8 * k * (1 - Math.min(0.6, P.z / 800)));
-    // Nitro: llamarada por el escape trasero y estela.
-    if (P.boostT > 0) {
+    // Nitro: llamarada por el escape trasero y estela. V63.3: llama pintada (aditiva, la punta caliente en el escape).
+    const flame = P.boostT > 0 ? img(NITRO_FLAME.src) : null;
+    if (flame && ok(flame)) {
+      const fw = len * (1.05 + 0.1 * Math.sin(T * 37) + 0.05 * Math.sin(T * 61)), fh = fw * NITRO_FLAME.aspect;
+      const ex = x - len * 0.42, ey = y - h * 0.24;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = Math.min(1, P.boostT * 4) * (0.82 + 0.18 * Math.sin(T * 53));
+      ctx.drawImage(flame, ex - fw * NITRO_FLAME.tip[0], ey - fh * NITRO_FLAME.tip[1], fw, fh);
+      ctx.restore();
+    } else if (P.boostT > 0) {
       for (let i = 0; i < 3; i++) {
         const fl = 34 + Math.sin(T * 40 + i) * 10;
         const g = ctx.createLinearGradient(x - len / 2, 0, x - len / 2 - fl * k * 2, 0);

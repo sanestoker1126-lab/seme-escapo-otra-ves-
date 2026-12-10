@@ -41,3 +41,10 @@ V63.2.0
       Vibración del mando: tope de horquilla 80 ms y asentamiento 19 ms. Sin errores de consola (horizontal y vertical).
 - [x] Fuera del Cross (Escuela y Guadalajara) el mando sigue igual: 0,4 → 0,268, RT hace DASH, LT nada.
 - [ ] No probado: un mando físico ni un teléfono real (solo simulados).
+
+V63.3.0
+- [x] Recorte revisado a mano sobre magenta y sobre gris oscuro: sin halo blanco; el blanco encerrado bajo la patrulla
+      (19 683 px) se quitó.
+- [x] Chromium (Playwright): La Calzada con patrullas, taxi y nitro; sin errores de consola; dibujo + paso ≈ 1,5–1,8 ms
+      por cuadro en esta máquina.
+- [x] node tests/physics.test.js 39/39 · node tests/motocross.test.js 8/8 · node --check · git diff --check.
