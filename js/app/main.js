@@ -225,6 +225,15 @@
   // V63.4 · Tarjetas de tramo de La Calzada con las panorámicas aportadas (solo donde el arte coincide con el juego:
   // «patrullas de noche» no se usa porque ese tramo es de día).
   const CALZADA_CARD_ART = Object.freeze({ arranque: 'assets/calzada/tarjetas/arranque.webp', rampas: 'assets/calzada/tarjetas/rampas.webp', trailer: 'assets/calzada/tarjetas/trailer.webp' });
+  /** V63.6 · Una nota por estrella ganada, al ritmo en que aparecen (la escalera de cristales sube de tono sola). */
+  let starTimers = [];
+  function starChime(n) {
+    for (const t of starTimers) clearTimeout(t);
+    starTimers = [];
+    const k = Math.max(0, Math.min(3, n | 0)), step = ui.STAR_STEP || 0.32;
+    for (let i = 0; i < k; i++) starTimers.push(setTimeout(() => audio.sfx('gem'), (0.35 + i * step) * 1000 + 120));
+    if (k === 3) starTimers.push(setTimeout(() => audio.sfx('perfectLand'), (0.35 + 3 * step) * 1000 + 160));
+  }
   function startCross(trackIndex) {
     if (!NS.Motocross || !MXR) return;
     audio.ensure();
@@ -275,6 +284,7 @@
           if (!cross.practice) { banked = NS.Motocross.applyVictory(G.save, e.stats); saveNow(); }
           ui.showCrossResult({ won: true, stats: e.stats, stars: e.stars, rank: e.rank, nextTrack: e.nextTrack,
             nextMission: e.nextTrack == null && !cross.practice ? 'puente_grande' : null, banked, bank: G.save.bank });
+          starChime(e.stars);
           break;
         }
         default: break;
@@ -312,7 +322,7 @@
           audio.sfx('win'); audio.sfx('luna'); audio.sfx('morita');
           let achievements = [];
           if (!chase.practice) { NS.Chase.applyVictory(G.save, e.stats); if (PRG) achievements = PRG.check(G.save); saveNow(); }
-          const show = () => ui.showChaseResult({ won: true, stats: e.stats, stars: e.stars, best: G.save.chase, achievements });
+          const show = () => { ui.showChaseResult({ won: true, stats: e.stats, stars: e.stars, best: G.save.chase, achievements }); starChime(e.stars || 1); };
           if (opt.cinematics && NS.ToxiPlayer && NS.ToxiPlayer.play({ set: 'calzada_fin', finishLabel: 'CONTINUAR', onDone: show })) break;
           show();
           break;
@@ -697,7 +707,7 @@
         case 'dying': audio.stop(); audio.sfx('lose'); break;
         case 'gameover': ui.showGameOver(e, G); break;
         case 'victoryStart': audio.stop(); if (G.mission < 2) { audio.sfx('honk'); audio.sfx('motor'); } audio.sfx('win'); audio.sfx('luna'); audio.sfx('morita'); break;
-        case 'victory': ui.showVictory(e); refreshCineMenu(); break;
+        case 'victory': ui.showVictory(e); starChime(e.stars); refreshCineMenu(); break;
         case 'gem': audio.sfx('gem'); break;
         case 'power': audio.sfx('power'); break;
         case 'key': audio.sfx('key'); break;

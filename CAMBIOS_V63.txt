@@ -116,3 +116,12 @@ V63.5.0 · TARJETAS DE TRAMO CON ILUSTRACIÓN (La Calzada)
    - Revisado: menú en 900×412 y 740×360: la fila de extras se ve cortada, pero el menú se desplaza y Metro Línea 3 se
      alcanza y se puede tocar (no era un error). Rendimiento estable de Guadalajara tramos 1 y 4: 2,7 y 3,2 ms por dibujo
      (el pico de 12,8 ms del recorrido era la decodificación de imágenes del primer cuadro). Ningún sonido pedido falta.
+
+V63.6.0 · CEREMONIA DE RESULTADOS
+   - ui.js/game.css: estrellas con entrada escalonada (0,35 s + 0,32 s por estrella, rebote) en los tres resultados
+     (misión, Calzada, Cross); la calificación late una vez. prefers-reduced-motion: sin animación.
+   - main.js: una nota de cristal por estrella al mismo ritmo (la escalera de cristales sube de tono sola) y un acorde
+     con 3 estrellas.
+   - Revisado sin cambios: victoria real (último tramo, jefe vencido, meta) en Escuela y Guadalajara, horizontal y
+     vertical: el panel cabe en 900×412 sin desplazar. Derrota por misión: explica qué faltó y reintenta sin perder vidas.
+   - Pendiente de decidir: Cascadas del Cielo (la última misión antes de Puente Grande) no tiene jefe.

@@ -1,4 +1,4 @@
-¡SE ME FUE EL CAMIÓN! · versión 63.5.0 · EDICIÓN PREMIUM · PULIDO PRO
+¡SE ME FUE EL CAMIÓN! · versión 63.6.0 · EDICIÓN PREMIUM · PULIDO PRO
 
 CÓMO JUGAR
 - En la computadora: abre una terminal en esta carpeta y escribe
@@ -19,6 +19,10 @@ CONTROLES
   derecho DASH, cruceta abajo bajar, Y gatas, START pausa. En los menús, la cruceta elige, A acepta y B regresa.
 - Pista de Cross con mando: RT acelera (suave o a fondo según cuánto lo aprietes), LT o abajo reversa, la palanca
   inclina la moto poco o mucho, A salta, B o RB nitro; en el aire X SUPERMAN, Y o LB SIN MANOS, abajo LÁTIGO.
+
+QUÉ HAY DE NUEVO EN V63.6.0
+- Al ganar una misión, la Calzada o una pista de Cross, las estrellas aparecen una por una con su nota (con las tres,
+  cierra con un acorde) y la calificación late. Con «reducir movimiento» del sistema aparecen sin animación.
 
 QUÉ HAY DE NUEVO EN V63.5.0
 - La Calzada: las tarjetas del Arranque, las Rampas de la Obra y el Tráiler Blindado llevan de fondo su panorámica.

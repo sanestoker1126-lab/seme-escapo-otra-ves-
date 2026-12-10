@@ -114,6 +114,15 @@ p{font-size:14px;line-height:1.5;color:#c6d9dc}
 #introDots i.on{background:var(--lime)}
 #resultStars{font-size:30px;letter-spacing:.1em;color:#28485a;margin:4px 0}
 #resultStars .on{color:#ffe27a;text-shadow:0 0 14px #ffe27a88}
+/* V63.6 · Ceremonia de estrellas: cada una entra con un rebote (las no ganadas solo aparecen apagadas). */
+#resultStars span{display:inline-block}
+#resultStars .pop{animation:starPop .5s cubic-bezier(.2,1.6,.4,1) both}
+#resultStars .pop.off{animation-name:starDim;animation-duration:.35s}
+@keyframes starPop{0%{opacity:0;transform:scale(.2) rotate(-35deg)}60%{opacity:1;transform:scale(1.4) rotate(8deg)}100%{opacity:1;transform:none}}
+@keyframes starDim{from{opacity:0}to{opacity:1}}
+#result .rankBadge{animation:rankPulse .6s ease-out 1.5s both}
+@keyframes rankPulse{0%{transform:scale(1)}40%{transform:scale(1.35);box-shadow:0 0 18px currentColor}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#resultStars .pop,#result .rankBadge{animation:none}}
 #resultText small{color:#8eacb9}
 
 /* Controles táctiles (v21) */

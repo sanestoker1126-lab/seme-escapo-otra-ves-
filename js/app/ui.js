@@ -784,6 +784,8 @@
       $('retry').dataset.mode = 'retry';
       show('result');
     }
+    const STAR_STEP = 0.32;   // V63.6: segundos entre estrella y estrella en el resultado
+    const starsHtml = (n) => [0, 1, 2].map((i) => '<span class="' + (i < n ? 'on pop' : 'pop off') + '" style="animation-delay:' + (0.35 + i * STAR_STEP).toFixed(2) + 's">★</span>').join('');
     function showVictory(e) {
       const s = e.summary;
       const nextButton = $('nextSchoolMission');
@@ -800,7 +802,8 @@
       $('resultTag').textContent = e.mission === 0 ? 'ESCUELA BENITO JUÁREZ · RUTA 6' : (e.mission === 'huentitan' ? 'BARRANCA DE HUENTITÁN · GUADALAJARA' : e.mission === 'metro_l3' ? 'METRO LÍNEA 3 · MI TREN' : (MISSIONS[e.mission]?.label || 'TERMINAL ARCADAS · RUTA 6'));
       $('resultTitle').innerHTML = e.mission===0?'¡ESCUELA<br><span>SUPERADA!</span>':e.mission==='huentitan'?'¡BARRANCA<br><span>SUPERADA!</span>':e.mission==='metro_l3'?'¡METRO L3<br><span>SUPERADO!</span>':e.ending.title;
       $('resultText').innerHTML = esc(e.mission===0?'Sofía, Luna y Morita cruzaron el portón y alcanzaron la Ruta 6. El viaje continúa por Guadalajara.':e.ending.text) + '<br><br>Tiempo ' + fmtTime(s.time) + (e.newTime ? ' (¡mejor tiempo!)' : '') + ' · ' + s.score + ' pts' + (e.newScore ? ' (¡récord!)' : '') + ' · ' + plural(s.gems, 'cristal', 'cristales') + ' · ' + plural(s.kills, 'enemigo', 'enemigos') + (s.totalBosses > 0 ? ' · jefes ' + s.bosses + '/' + s.totalBosses : '') + (s.totalSecrets ? ' · zona secreta ' + (s.secrets ? 'encontrada' : 'sin encontrar') : '') + (s.practice ? '<br><small>Práctica · el progreso y los récords de campaña se conservan.</small>' : s.relaxed ? '<br><small>Modo relajado activo: los récords cuentan igual, pero sin perder vidas.</small>' : '') + (e.fullRun ? '' : '<br><small>Empezaste en un tramo intermedio: el mejor tiempo solo cuenta desde el tramo 1.</small>');
-      $('resultStars').innerHTML = '<span class="on">★</span>'.repeat(e.stars) + '<span>★</span>'.repeat(3 - e.stars);
+      // V63.6: las estrellas ganadas aparecen una por una (main.js toca una nota por cada una con el mismo ritmo).
+      $('resultStars').innerHTML = starsHtml(e.stars);
       // V58 · Llaves USB (los seis objetos) y escena post-créditos.
       const keysLine = '<br><b>LLAVES USB RECUPERADAS: ' + (e.keys || 0) + ' / ' + (e.totalKeys || 6) + '</b>' +
         (e.postCredits ? ' · ¡ESCENA POST-CRÉDITOS DESBLOQUEADA!' : e.lastMission ? ' · Reúne las seis para ver la escena final.' : '') +
@@ -857,7 +860,7 @@
         $('resultText').innerHTML = esc('El Maestro Enojón se quedó sin moto, la Señora de la Cuchara sin scooter, el tráiler de Los Zopilotes quedó atrás y la moto de mamá voló sobre la barranca. La corriente de la presa llevó a Sofía, Luna y Morita hasta el mar.') + '<br><br>' + line +
           (e.best && e.best.bestTime ? '<br><small>Mejor tiempo completo ' + fmtTime(e.best.bestTime) + ' · récord ' + (e.best.bestScore || 0) + ' pts</small>' : '') +
           (s.practice ? '<br><small>Práctica · el progreso y los récords de campaña se conservan.</small>' : '');
-        $('resultStars').innerHTML = '<span class="on">★</span>'.repeat(e.stars || 1) + '<span>★</span>'.repeat(3 - (e.stars || 1));
+        $('resultStars').innerHTML = starsHtml(e.stars || 1);
         $('retry').textContent = 'JUGAR OTRA VEZ'; $('retry').dataset.mode = 'again'; $('retry').dataset.mission = 'calzada'; delete $('retry').dataset.tramo;
         if (e.best && e.best.lastRank) $('resultText').innerHTML += '<br><span class="rankBadge r' + e.best.lastRank + '">' + e.best.lastRank + '</span> <b>CALIFICACIÓN ' + e.best.lastRank + '</b>';
         $('resultText').innerHTML += achLine(e.achievements);
@@ -907,7 +910,7 @@
           (e.rank ? '<br><span class="rankBadge r' + e.rank + '">' + e.rank + '</span> <b>CALIFICACIÓN ' + e.rank + '</b>' : '') +
           (e.banked != null ? '<br><small>+' + (e.banked | 0) + ' cristales al banco · total ' + (e.bank | 0) + ' ◆</small>' : '') +
           (s.practice ? '<br><small>Práctica · el progreso y los récords se conservan.</small>' : '');
-        $('resultStars').innerHTML = '<span class="on">★</span>'.repeat(e.stars || 1) + '<span>★</span>'.repeat(3 - (e.stars || 1));
+        $('resultStars').innerHTML = starsHtml(e.stars || 1);
         $('retry').textContent = 'CORRER ESTA PISTA OTRA VEZ';
         $('retry').dataset.mode = 'again'; $('retry').dataset.mission = 'motocross'; $('retry').dataset.tramo = String(s.track | 0);
       } else {
@@ -1148,7 +1151,7 @@
       }, true);
     })();
 
-    return { showCineCard, achievement, menuNotice, showProgress, showCredits, titleProgress, titleReady, show, toast, chapter, sign, itemCard, hurtFlash, tick, clearOverlays, hud, paintMenu, paintOpts, showIntro, showCinematic, showBossCinematic, bossCinematicIndex: kind => BOSS_CINEMATICS[kind]?.saveIndex, showOptions, bossCinematicActive: () => activePanel === 'bossCinematic', showGuide: () => show('guide'), showGameOver, showVictory, showChaseResult, showCrossResult, showShop, setLoading, setPlaying, fmtTime, paintPause, padNav, usingPad };
+    return { STAR_STEP, showCineCard, achievement, menuNotice, showProgress, showCredits, titleProgress, titleReady, show, toast, chapter, sign, itemCard, hurtFlash, tick, clearOverlays, hud, paintMenu, paintOpts, showIntro, showCinematic, showBossCinematic, bossCinematicIndex: kind => BOSS_CINEMATICS[kind]?.saveIndex, showOptions, bossCinematicActive: () => activePanel === 'bossCinematic', showGuide: () => show('guide'), showGameOver, showVictory, showChaseResult, showCrossResult, showShop, setLoading, setPlaying, fmtTime, paintPause, padNav, usingPad };
   }
 
   NS.UI = { createUI };

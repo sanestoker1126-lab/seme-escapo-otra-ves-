@@ -55,3 +55,7 @@ V63.4.0
 - [x] node tests/physics.test.js 40/40 (la prueba nueva falla con el game.js anterior: 39/40).
 - [x] Barrido Node: 312 partidas (3 dificultades × contratos sí/no × todos los tramos × 2 semillas) sin excepciones.
 - [x] Letrero: oculto con la tarjeta a la vista (0,8–2,5 s) y aparece al retirarse (3,5 s).
+
+V63.6.0
+- [x] Chromium: estrellas visibles a 0,2 s → 0/3, 0,5 s → 1, 0,8 s → 2, 1,1 s → 3; notas a 0,47 / 0,79 / 1,11 s y
+      acorde a 1,47 s. Sin errores de consola. physics 40/40 · motocross 8/8.
