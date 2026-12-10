@@ -69,3 +69,15 @@ tsc --strict --target ES2022 --module commonjs --outDir /tmp/gdl-ts-tests \
   typescript/tests/guadalajara_tapatio.contracts.test.ts
 node /tmp/gdl-ts-tests/tests/guadalajara_tapatio.contracts.test.js
 ```
+
+## Build del proyecto web y PWA
+
+El proyecto usa Vite para empaquetar las tres entradas HTML (`index.html`, `Se_Me_Fue_El_Camion.html` y `puente_grande_sobrevive.html`). El runtime JavaScript sigue usando scripts clásicos durante la migración, por lo que el paso posterior `scripts/copy-runtime-assets.mjs` conserva `js/`, `assets/`, `css/`, `sw.js` y los iconos dentro de `dist/`.
+
+```bash
+npm install
+npm run build
+npm test
+```
+
+`npm run build` ejecuta primero `tsc --noEmit` en modo estricto. Después genera el paquete Vite y copia los recursos que todavía se cargan dinámicamente. `npm test` compila y ejecuta el runner de contratos en un subdirectorio CommonJS temporal.
