@@ -742,7 +742,8 @@
             e.foe.bossIntroStart = animT;
             G.shakeT = Math.max(G.shakeT || 0, 0.1);
             audio.bossCue(e.foe.kind, 'intro', e.foe.scene);
-            ui.toast('JEFE SECRETO: ' + e.foe.bossName, 4, 2.6);
+            // V64: tarjeta de entrada de cine (con cámara lenta breve) en vez del aviso de texto.
+            if (ui.bossCard(G, e.foe)) { slowMo(0.4, 0.8); audio.sfx('epicBoom'); } else ui.toast('JEFE SECRETO: ' + e.foe.bossName, 4, 2.6);
           } else if (e.foe?.isBoss) {
             if ((e.foe.scene | 0) < G.tramo) break; // jefe de un tramo ya superado que asoma arriba: sin aviso
             e.foe.bossIntroStart = animT;
@@ -762,7 +763,9 @@
               input.releaseAll(); G.shakeT = 0; G.pause(); audio.pause();
             } else {
               G.shakeT = Math.max(G.shakeT || 0, 0.1);
-              ui.toast((G.world.scenes[e.foe.scene]?.def?.final ? 'JEFE FINAL: ' : 'JEFE: ') + e.foe.bossName, 4, 2.5);
+              // V64: sin cinemática (ya vista o apagada), la tarjeta de entrada presenta al jefe.
+              if (ui.bossCard(G, e.foe)) { slowMo(0.4, 0.8); audio.sfx('epicBoom'); }
+              else ui.toast((G.world.scenes[e.foe.scene]?.def?.final ? 'JEFE FINAL: ' : 'JEFE: ') + e.foe.bossName, 4, 2.5);
             }
             audio.bossCue(e.foe.kind, 'intro', sceneIndex);
           } else if (e.foe && !seenFoeKinds.has(e.foe.kind)) {
@@ -780,8 +783,11 @@
             G.shakeT = Math.max(G.shakeT || 0, 0.22);
             audio.bossCue(e.foe.kind, 'defeat', e.foe.scene);
             setTimeout(() => audio.sfx('otroGato'), 1450);
+            // V64: el golpe final se ve: destello, cámara lenta y sello «¡VENCIDO!».
             // V63.7: el Gran Guardián vuelve a ser niño y el portal de las cascadas se enciende.
-            if (e.foe.kind === 'guardian_rey') ui.toast('¡EL GRAN GUARDIÁN VUELVE A SER NIÑO! · EL PORTAL SE ENCIENDE', 4, 3.2);
+            const sub = e.foe.kind === 'guardian_rey' ? 'VUELVE A SER NIÑO · EL PORTAL SE ENCIENDE' : '';
+            if (ui.bossDown(G, e.foe, sub)) { slowMo(0.3, 1.1); audio.sfx('epicBoom'); }
+            else if (sub) ui.toast('¡EL GRAN GUARDIÁN ' + sub + '!', 4, 3.2);
             else ui.toast(ST.MESSAGES.bossDefeated + ': ' + e.foe.bossName, 4, 2.2);
           } else { audio.sfx('stomp'); audio.sfx('otroGato'); }
           break;
@@ -883,6 +889,10 @@
   let hitStop = 0;
   const HIT_STOP = { foe: 0.045, boss: 0.08, bossDown: 0.16 };
   const impact = (s) => { if (opt.shake !== 'no' && !MANUAL) hitStop = Math.max(hitStop, s); };
+  // V64 · Cámara lenta breve (entrada y derrota de un jefe): la simulación avanza a `k` de la velocidad durante
+  // `s` segundos reales. Afecta a todos por igual (también a los jefes), así que no regala ni quita ventaja.
+  let slowT = 0, slowK = 1;
+  const slowMo = (k, s) => { if (MANUAL) return; slowK = k; slowT = Math.max(slowT, s); };
   const LIVE_STATES = new Set(['playing', 'transition', 'dying', 'victory']);
   function frame(now) {
     const frameElapsed = Math.max(0, (now - last) / 1000);
@@ -955,7 +965,12 @@
       }
       if (!MANUAL) {
         if (hitStop > 0 && G.state === 'playing') hitStop = Math.max(0, hitStop - real);
-        else { hitStop = 0; acc += real; }
+        else {
+          hitStop = 0;
+          const k = slowT > 0 && G.state === 'playing' ? slowK : 1;
+          if (slowT > 0) slowT = Math.max(0, slowT - real);
+          acc += real * k;
+        }
         const steps = Math.min(MAX_STEPS, Math.floor(acc / DT));
         for (let i = 0; i < steps; i++) {
           if (interp && i === steps - 1) interp.captureGame(G);

@@ -1,0 +1,34 @@
+V64.0.0 · ÉPICO (presentación de jefes y logo)
+
+Motivo: los jefes entraban con un aviso de texto pequeño y una barrita flotante, y el logo del título era texto plano.
+Se aplica a los 23 jefes del juego (13 tipos) sin tocar su comportamiento ni la física.
+
+1. BARRA GRANDE DEL JEFE (Se_Me_Fue_El_Camion.html #bossBar, css/v64_epico.css, js/app/ui.js updateBossBar)
+   - Arriba al centro: «JEFE / JEFE FINAL / JEFE SECRETO», nombre, título (p. ej. «EL TERROR DEL RECREO») y la vida en
+     segmentos (uno por golpe), con marca en la mitad. El daño deja una franja clara que se vacía después (estela).
+   - Con media vida: chip «FASE II» y barra roja. Con 25 % o menos, la barra late. Cada golpe sacude la barra.
+   - Elige al jefe ya presentado más cercano a la vista; al vencerlo se desvanece. Con Poseidón sigue su medidor propio.
+   - Con la barra grande, render.js ya no dibuja la barrita flotante (f.hudBar). El aviso (#toast) baja bajo la barra.
+   - Color de acento por jefe (BOSS_ACCENT) y título por jefe (BOSS_EPITHET), los 13 tipos cubiertos.
+
+2. TARJETA DE ENTRADA (#bossCard)
+   - Al aparecer un jefe sin cinemática (ya vista, apagada o jefe secreto): franjas de cine, nombre grande que «cae» con
+     el espaciado, título debajo, golpe grave (sfx epicBoom) y cámara lenta breve (40 % durante 0,8 s). Dura 2,6 s.
+   - Las cinemáticas de jefe existentes tienen prioridad: si se muestra la cinemática, no sale la tarjeta.
+   - Mientras está la tarjeta, la barra espera y entra con su animación al terminar (antes la franja la cortaba).
+
+3. SELLO «¡VENCIDO!» (#bossDown)
+   - Golpe final: destello blanco, sello inclinado con el nombre del jefe, cámara lenta (30 % durante 1,1 s) y epicBoom.
+     El Gran Guardián añade «VUELVE A SER NIÑO · EL PORTAL SE ENCIENDE». Dura 2,5 s, algo abajo del centro para no tapar
+     el aviso de logro.
+
+4. LOGO DEL TÍTULO
+   - Relleno degradado crema → oro → naranja, contorno grueso, extrusión 3D y un brillo que lo recorre.
+
+5. CÁMARA LENTA (js/app/main.js slowMo)
+   - Solo escala el tiempo de simulación del bucle real; en modo QA manual está apagada (como el hitStop).
+
+Notas:
+   - Todo es pointer-events:none: no bloquea los controles táctiles.
+   - Con «reducir movimiento» del sistema no hay animaciones ni destello.
+   - Fuera de la partida (menús, pausa, victoria) la barra, la tarjeta y el sello se ocultan.

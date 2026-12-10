@@ -5031,7 +5031,8 @@
       }
       return;
     }
-    // Barra de vida con el nombre (como los demás jefes).
+    // Barra de vida con el nombre (como los demás jefes; V64: salvo con la barra grande en pantalla).
+    if (f.hudBar) return;
     const vis = f.h * 1.72;
     ctx.font = '900 7px system-ui,-apple-system,Segoe UI,sans-serif';
     const bw = Math.max(58, Math.min(104, f.w + 18), ctx.measureText(f.bossName).width + 12), by = f.y - vis - 7;
@@ -5226,7 +5227,7 @@
         for (let i = 0; i < 3; i++) { const a = T * 5 + i * 2.1; circle(f.x + Math.cos(a) * 10, f.y - f.h - 9 + Math.sin(a) * 3, 2.2, '#ffe27a'); }
         text('¿?', f.x, f.y - f.h - 20, 7, '#fff3a8');
       }
-      if (f.isBoss) {
+      if (f.isBoss && !f.hudBar) {   // V64: con la barra grande en pantalla no se repite sobre la cabeza
         // V58.7: con el atlas nuevo el cuerpo se ve más alto que su caja: la barra va sobre la cabeza que se ve.
         const vis = atlas ? f.h * (ATLAS_VIS[f.kind] || 1.2) : f.h, flyer = !!NS.Enemies.TYPES[f.kind].flyer;
         ctx.font = '900 7px system-ui,-apple-system,Segoe UI,sans-serif';

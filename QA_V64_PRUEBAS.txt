@@ -1,0 +1,15 @@
+V64.0.0 · PRUEBAS
+- [x] node tests/physics.test.js → 40/40 · node tests/motocross.test.js → 8/8 · node tests/parafalls_boss.test.js → 10/10.
+- [x] node --check en todos los js/core, js/app y sw.js; git diff --check limpio.
+- [x] HTML ↔ sw.js: las referencias ?v= coinciden (css/v64_epico.css va en EXTRA_CODE, como v62_premium.css).
+- [x] Chromium (Playwright), 900×412 y 412×860, El Maestro Enojón:
+      tarjeta de entrada, barra con golpe, FASE II con media vida, sello «¡VENCIDO!»; sin errores de consola.
+- [x] Bucle real (sin modo manual): con la tarjeta, 1 s real ≈ 0,53 s de juego; con el golpe final (tecla X real),
+      1 s real ≈ 0,28 s de juego. 3 s después la tarjeta, el sello y la barra están ocultos y el estado es «playing».
+- [x] Gran Guardián con cinemáticas encendidas: sale su cinemática y NO la tarjeta.
+- [x] Corregido en pruebas: el aviso de consejos se encimaba con la barra (ahora baja); en vertical la franja de cine
+      cortaba la barra a la mitad (ahora la barra espera a la tarjeta); el sello tapaba el aviso de logro (ahora más abajo).
+- [x] Logo: la capa de relleno coincide con el contorno/extrusión en horizontal y vertical (captura a 2×).
+- [ ] No probado en un teléfono real ni en Safari/Firefox. La espera de la barra usa :has() (Safari 15.4+, Firefox 121+);
+      en un navegador sin :has() la barra simplemente no espera a la tarjeta.
+- [ ] No probados uno por uno los 23 jefes en el navegador; los títulos y colores de los 13 tipos se revisaron en el código.

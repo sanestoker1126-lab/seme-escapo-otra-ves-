@@ -283,6 +283,8 @@
       ui: () => tone(880, 0.05, 'square', 0.03),
       // V52 · Agua.
       splash: () => { noise(0.32, 0.09, 1800, 380); tone(420, 0.08, 'sine', 0.03, -200, 0.02); },
+      // V64 · Golpe de bajo de las tarjetas de jefe y del «¡VENCIDO!» (grave + polvo de ruido).
+      epicBoom: () => { tone(62, 0.55, 'sine', 0.13, -30); tone(124, 0.22, 'triangle', 0.05, -60); noise(0.4, 0.07, 700, 110); },
       splashBig: () => { noise(0.5, 0.13, 1400, 220); noise(0.3, 0.06, 3000, 900, 0.06); tone(160, 0.18, 'sine', 0.05, -80); },
       swim: () => { noise(0.16, 0.05, 900, 500); tone(300, 0.06, 'sine', 0.02, 160, 0.02); },
       wade: () => noise(0.12, 0.045, 2400, 900),

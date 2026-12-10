@@ -1,0 +1,106 @@
+/* ¡Se me fue el camión! — V64 · ÉPICO
+   1) Logotipo de la portada: capa de atrás oscura (contorno grueso + extrusión 3D) y, encima, el mismo texto con relleno
+      dorado degradado y un destello que lo cruza (::after con data-t; el relleno va en la capa de enfrente porque
+      text-shadow pintaría encima de un degradado recortado al texto).
+   2) Jefes: barra en pantalla (#bossBar), tarjeta de entrada con franjas de cine (#bossCard) y sello de derrota
+      (#bossDown). Color de acento por jefe en --bc (ui.js). Nada de esto recibe toques (pointer-events:none). */
+
+/* ---------- 1 · Logotipo ---------- */
+#title .tLogo{transform:rotate(-2.5deg);letter-spacing:-.03em;filter:drop-shadow(0 .1em .16em #000a)}
+#title .tLogo span{position:relative;color:#2a0d2c;-webkit-text-stroke:.13em #2a0d2c;
+  text-shadow:0 .035em 0 #2a0d2c,0 .07em 0 #2a0d2c,0 .105em 0 #2a0d2c,0 .14em 0 #1a0820,0 .2em .22em #0009}
+#title .tLogo span::after{content:attr(data-t);position:absolute;inset:0;text-align:inherit;white-space:nowrap;
+  -webkit-text-stroke:0;text-shadow:none;color:transparent;-webkit-background-clip:text;background-clip:text;
+  background-image:linear-gradient(100deg,transparent 35%,#ffffffd9 47%,#ffffff 50%,#ffffffd9 53%,transparent 65%),
+    linear-gradient(180deg,#ffffff 0%,#fff3d6 38%,#ffe3a3 50%,#ffc95a 62%,#ff9a3d 100%);
+  background-size:280% 100%,100% 100%;background-repeat:no-repeat;background-position:160% 0,0 0;
+  animation:v64Sweep 4.2s ease-in-out 1.8s infinite}
+#title .tLogo .l2::after{background-image:linear-gradient(100deg,transparent 35%,#ffffffd9 47%,#ffffff 50%,#ffffffd9 53%,transparent 65%),
+    linear-gradient(180deg,#fff6c9 0%,#ffd84d 42%,#ffb21f 58%,#ff7a1a 100%);animation-delay:2.1s}
+#title .tLogo .l2{animation:tDrop .75s cubic-bezier(.18,1.35,.4,1) .5s both}   /* sin tShine: el destello va en ::after */
+@keyframes v64Sweep{0%,62%{background-position:160% 0,0 0}100%{background-position:-60% 0,0 0}}
+
+/* ---------- 2 · Barra de jefe ---------- */
+#bossBar{--bc:#ffd35a;position:fixed;z-index:6;left:50%;top:clamp(66px,15.5vh,104px);transform:translateX(-50%);
+  width:min(58vw,500px);pointer-events:none;color:#fff;text-align:center;filter:drop-shadow(0 4px 10px #000b);
+  animation:bbIn .45s cubic-bezier(.2,1.4,.4,1) both}
+#bossBar[hidden]{display:none}
+#bossBar .bbHead{display:flex;align-items:baseline;justify-content:center;gap:8px;margin-bottom:3px;line-height:1}
+#bossBar .bbKick{font-size:9px;font-weight:900;letter-spacing:.22em;color:var(--bc)}
+#bossBar .bbName{font-size:clamp(12px,1.7vw,16px);font-weight:1000;letter-spacing:.06em;text-transform:uppercase;
+  text-shadow:0 2px 0 #000,0 0 10px #0009}
+#bossBar .bbPhase{display:none;font-size:9px;font-weight:1000;letter-spacing:.16em;padding:2px 6px;border-radius:4px;
+  background:#ff3d5a;color:#fff;animation:bbPulse .7s ease-in-out infinite alternate}
+#bossBar.rage .bbPhase{display:inline-block}
+#bossBar .bbTrack{position:relative;height:12px;border-radius:3px;background:#12060fcc;overflow:hidden;
+  border:2px solid #f6e3b0;box-shadow:0 0 0 2px #2a0d2c,inset 0 2px 4px #000c;--seg:10%}
+#bossBar .bbTrack::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(90deg,transparent 0 calc(var(--seg) - 2px),#000a calc(var(--seg) - 2px) var(--seg))}
+#bossBar .bbGhost,#bossBar .bbFill{position:absolute;left:0;top:0;bottom:0;width:100%}
+#bossBar .bbGhost{background:#fff5d0;transition:width .55s ease-in .35s}
+#bossBar .bbFill{background:var(--bc);background:linear-gradient(180deg,color-mix(in srgb,var(--bc) 70%,#fff) 0%,var(--bc) 45%,color-mix(in srgb,var(--bc) 60%,#000) 100%);
+  transition:width .12s ease-out}
+#bossBar.rage .bbFill{background:linear-gradient(180deg,#ff9aa8 0%,#ff3d5a 45%,#8a0f2a 100%)}
+#bossBar.low .bbFill{animation:bbLow .45s ease-in-out infinite alternate}
+#bossBar .bbMid{position:absolute;top:-2px;bottom:-2px;width:3px;margin-left:-1px;background:#fff;box-shadow:0 0 6px #fff;opacity:.85}
+#bossBar.rage .bbMid{opacity:.25}
+#bossBar .bbEpi{margin-top:3px;font-size:9px;font-weight:800;letter-spacing:.2em;color:#ffffffb8;text-shadow:0 1px 0 #000}
+#bossBar.hit .bbTrack{animation:bbShake .18s linear}
+#bossBar.down{animation:bbOut .3s ease-in both}
+@keyframes bbIn{from{opacity:0;transform:translate(-50%,-14px) scaleX(.6)}to{opacity:1;transform:translateX(-50%)}}
+@keyframes bbOut{to{opacity:0;transform:translate(-50%,-10px)}}
+@keyframes bbPulse{from{opacity:.65}to{opacity:1;box-shadow:0 0 8px #ff3d5a}}
+@keyframes bbLow{from{filter:brightness(1)}to{filter:brightness(1.6)}}
+@keyframes bbShake{0%,100%{transform:none}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+body:not(.playing) #bossBar{display:none}
+@media(max-width:560px){#bossBar{width:78vw;top:104px}}
+@media(orientation:landscape) and (max-height:380px){#bossBar{top:58px}#bossBar .bbEpi{display:none}}
+
+/* ---------- 3 · Tarjeta de entrada ---------- */
+#bossCard{--bc:#ffd35a;position:fixed;inset:0;z-index:7;pointer-events:none;display:grid;place-items:center}
+#bossCard[hidden]{display:none}
+#bossCard .bcBar{position:absolute;left:0;right:0;height:13vh;background:#000;animation:bcBarIn .35s cubic-bezier(.2,.9,.3,1) both}
+#bossCard .bcBar.top{top:0;transform-origin:top}#bossCard .bcBar.bot{bottom:0;transform-origin:bottom}
+#bossCard .bcBody{text-align:center;padding:14px 6vw;width:100%;
+  background:linear-gradient(90deg,transparent,#000c 18%,#000c 82%,transparent);animation:bcBody 2.6s ease both}
+#bossCard .bcKick{display:inline-flex;align-items:center;gap:10px;font-size:clamp(10px,1.5vw,14px);font-weight:900;letter-spacing:.4em;color:var(--bc)}
+#bossCard .bcKick::before,#bossCard .bcKick::after{content:'';width:clamp(24px,8vw,90px);height:2px;background:linear-gradient(90deg,transparent,var(--bc))}
+#bossCard .bcKick::after{transform:scaleX(-1)}
+#bossCard .bcName{margin:4px 0 2px;font-size:clamp(28px,6.4vw,74px);font-weight:1000;line-height:.95;color:#fff;text-transform:uppercase;
+  -webkit-text-stroke:.03em #000;text-shadow:0 .05em 0 color-mix(in srgb,var(--bc) 55%,#000),0 .1em 0 #000,0 0 .5em color-mix(in srgb,var(--bc) 60%,transparent);
+  animation:bcName .9s cubic-bezier(.15,1.2,.35,1) .12s both}
+#bossCard .bcEpi{font-size:clamp(11px,1.7vw,16px);font-weight:800;letter-spacing:.22em;color:#ffffffd0;animation:bcEpi .5s ease .55s both}
+@keyframes bcBarIn{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes bcBody{0%{opacity:0}8%,82%{opacity:1}100%{opacity:0}}
+@keyframes bcName{from{opacity:0;letter-spacing:.6em;transform:scale(1.25)}to{opacity:1;letter-spacing:.02em;transform:none}}
+@keyframes bcEpi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#bossCard.out .bcBar{animation:bcBarOut .4s ease-in both}
+@keyframes bcBarOut{to{transform:scaleY(0)}}
+
+/* ---------- 4 · Sello de derrota ---------- */
+#bossDown{--bc:#ffd35a;position:fixed;inset:0;z-index:7;pointer-events:none;display:grid;place-items:center}
+#bossDown[hidden]{display:none}
+#bossDown .bdFlash{position:absolute;inset:0;background:#fff;animation:bdFlash .45s ease-out both}
+#bossDown .bdStamp{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 26px 12px;transform:rotate(-6deg);
+  background:radial-gradient(ellipse at center,#000b 0%,#0008 55%,transparent 75%);animation:bdStamp 2.4s cubic-bezier(.2,1.5,.35,1) .1s both}
+#bossDown small{font-size:clamp(10px,1.6vw,15px);font-weight:900;letter-spacing:.25em;color:var(--bc);text-shadow:0 2px 0 #000}
+#bossDown b{font-size:clamp(40px,9vw,104px);font-weight:1000;line-height:.9;color:#fff4c2;-webkit-text-stroke:.035em #3a0d18;
+  text-shadow:0 .05em 0 #c4381c,0 .1em 0 #7a1612,0 .15em 0 #3a0d18,0 0 .4em #ffb34d}
+#bossDown span{font-size:clamp(9px,1.4vw,13px);font-weight:800;letter-spacing:.18em;color:#fff;text-shadow:0 1px 0 #000}
+@keyframes bdFlash{from{opacity:.85}to{opacity:0}}
+@keyframes bdStamp{0%{opacity:0;transform:rotate(-6deg) scale(2.6)}14%{opacity:1;transform:rotate(-6deg) scale(.94)}22%,80%{opacity:1;transform:rotate(-6deg) scale(1)}100%{opacity:0;transform:rotate(-6deg) scale(1.06)}}
+
+@media (prefers-reduced-motion:reduce){
+  #title .tLogo span::after,#bossBar,#bossBar .bbPhase,#bossBar.low .bbFill,#bossBar.hit .bbTrack,#bossCard .bcBar,#bossCard .bcName,#bossCard .bcEpi,#bossDown .bdFlash{animation:none}
+  #bossCard .bcBody{animation:bcBody 2.6s steps(1) both}
+  #bossDown .bdStamp{animation:none;opacity:1}
+  #bossDown .bdFlash{opacity:0}
+}
+body:not(.playing) #bossCard,body:not(.playing) #bossDown{display:none}
+/* El aviso (#toast) baja bajo la barra del jefe para no encimarse; el sello va algo abajo del centro para no tapar los logros. */
+body.playing.bossBarOn:not(.bannerOn) #toast{top:calc(max(8px,env(safe-area-inset-top)) + 136px)}
+@media(orientation:landscape) and (max-height:380px){body.playing.bossBarOn:not(.bannerOn) #toast{top:112px}}
+@media(max-width:560px){body.playing.bossBarOn:not(.bannerOn) #toast{top:172px}}
+#bossDown{padding-top:16vh}
+/* Mientras corre la tarjeta de entrada, la barra espera (la franja de cine la cortaría a la mitad); al terminar entra con su animación. */
+body:has(#bossCard:not([hidden])) #bossBar{animation:none;visibility:hidden}

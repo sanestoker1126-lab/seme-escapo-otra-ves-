@@ -255,6 +255,7 @@
     function hurtFlash() { const el = $('flash'); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); }
 
     function tick(dt) {
+      tickBossFx(dt);
       if (activePanel === 'cinematic') {
         cinematicT -= dt;
         const bar = $('cineProgressBar');
@@ -282,8 +283,96 @@
     }
     function clearOverlays() {
       toastT = 0; bannerT = 0; bubbleT = 0; cardT = 0; toastPri = -1; queue.length = 0; pendingSign = null;
+      bossCardT = 0; bossDownT = 0; if ($('bossCard')) $('bossCard').hidden = true; if ($('bossDown')) $('bossDown').hidden = true;
       $('toast').style.opacity = '0'; $('banner').hidden = true; document.body.classList.remove('bannerOn'); $('bubble').hidden = true; $('card').hidden = true;
       placeToast();
+    }
+
+    /* ---------- V64 · Presentación de jefes (barra en pantalla, tarjeta de entrada y sello de derrota) ----------
+       Mismos colores que el brillo de cada jefe en render.js (BOSS_GLOW). El título se elige por arte (skin) o por tipo. */
+    const BOSS_ACCENT = { dog: '#ff984f', kid: '#ff6868', chile: '#ff593f', bat: '#b48cff', pigeon: '#63d9ed', bravo: '#ff625b', rat: '#d9ff65',
+      shark: '#6cefff', drone: '#b69bff', pulpo: '#d58bff', poseidon: '#7ff0ff', maestro: '#ffd34a', pulpo_abismo: '#ff7ad9', marciano: '#b6ff5a',
+      guardian_rey: '#7fe6ff' };
+    const BOSS_EPITHET = { dog: 'EL TERROR DE LA AZOTEA', kid: 'EL RIVAL DEL BARRIO', chile: 'PICOSO Y SIN PIEDAD', bat: 'SEÑOR DE LA OSCURIDAD',
+      pigeon: 'REINA DE LOS TECHOS', bravo: 'COLMILLOS DE ACERO', rat: 'REY DE LAS ALCANTARILLAS', maestro: 'EL TERROR DEL RECREO',
+      poseidon: 'SEÑOR DE LOS SIETE MARES', pulpo_abismo: 'LO QUE DUERME EN EL ABISMO', marciano: 'COMANDANTE DE LA FLOTA',
+      emperador_marciano: 'TIRANO DE LA LUNA HUECA', drone: 'VIGÍA DE LA ESTACIÓN', guardian_rey: 'EL NIÑO QUE NUNCA SE FUE' };
+    function bossInfo(G, f) {
+      const W = G.world, last = W && W.scenes ? W.scenes.length - 1 : 0, sc = W && W.scenes ? W.scenes[f.scene] : null;
+      const kicker = f.secret ? 'JEFE SECRETO' : (sc && sc.def && sc.def.final) || f.scene === last ? 'JEFE FINAL' : 'JEFE';
+      return { kicker, name: f.bossName || 'JEFE', epi: BOSS_EPITHET[f.skin] || BOSS_EPITHET[f.kind] || '', color: BOSS_ACCENT[f.kind] || '#ffd35a' };
+    }
+    let barFoe = null, barHp = -1, barDeadAt = 0, bossCardT = 0, bossDownT = 0;
+    /** Barra del jefe más cercano ya presentado (bossIntroStart) que esté a la vista. Marca f.hudBar para que render.js
+        no dibuje además la barrita sobre su cabeza. Al vencerlo se vacía y se retira. Poseidón conserva su medidor. */
+    function updateBossBar(G, poseidonOn) {
+      const el = $('bossBar'), W = G.world, P = G.P;
+      if (!el || !W) return;
+      let f = null, best = Infinity;
+      for (const q of W.foes) {
+        if (!q.isBoss) continue;
+        q.hudBar = false;
+        if (poseidonOn || G.state !== 'playing' || G.room || q.dead || q.region !== G.region || q.bossIntroStart == null) continue;
+        const dx = Math.abs(q.x - P.x), dy = Math.abs(q.y - P.y);
+        if (dx > G.view.w * 0.9 || dy > G.view.h * 0.8) continue;
+        if (dx + dy < best) { best = dx + dy; f = q; }
+      }
+      const now = (root.performance || Date).now();
+      if (!f && barFoe && barFoe.dead && !poseidonOn) {
+        if (!barDeadAt) barDeadAt = now;
+        if (now - barDeadAt < 1600) f = barFoe;
+      }
+      document.body.classList.toggle('bossBarOn', !!f && !f.dead);
+      if (!f) { if (!el.hidden) el.hidden = true; barFoe = null; barDeadAt = 0; return; }
+      f.hudBar = true;
+      if (f !== barFoe || el.hidden) {
+        const b = bossInfo(G, f), max = Math.max(1, f.maxHp | 0);
+        barFoe = f; barHp = f.hp; barDeadAt = f.dead ? barDeadAt : 0;
+        el.className = ''; el.hidden = true; void el.offsetWidth; el.hidden = false;
+        el.style.setProperty('--bc', b.color);
+        $('bossBarKick').textContent = b.kicker; $('bossBarName').textContent = b.name; $('bossBarEpi').textContent = b.epi;
+        $('bossBarTrack').style.setProperty('--seg', (100 / max) + '%');
+        $('bossBarMid').style.left = (100 * Math.floor(max / 2) / max) + '%';
+        const w = (100 * Math.max(0, f.hp) / max) + '%';
+        $('bossBarFill').style.width = w; $('bossBarGhost').style.width = w;
+      }
+      const max = Math.max(1, f.maxHp | 0), hp = Math.max(0, f.dead ? 0 : f.hp), w = (100 * hp / max) + '%';
+      if ($('bossBarFill').style.width !== w) { $('bossBarFill').style.width = w; $('bossBarGhost').style.width = w; }
+      if (hp < barHp) { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }
+      barHp = hp;
+      el.classList.toggle('rage', !!f.enraged && !f.dead);
+      el.classList.toggle('low', hp > 0 && hp / max <= 0.25);
+      el.classList.toggle('down', !!f.dead);
+    }
+    /** Tarjeta de entrada: franjas de cine, «— JEFE FINAL —», el nombre en grande y su título. 2,6 s, no bloquea. */
+    function bossCard(G, f) {
+      const el = $('bossCard');
+      if (!el || !f) return false;
+      const b = bossInfo(G, f);
+      el.style.setProperty('--bc', b.color);
+      $('bossCardKick').textContent = b.kicker; $('bossCardName').textContent = b.name; $('bossCardEpi').textContent = b.epi;
+      el.classList.remove('out'); el.hidden = true; void el.offsetWidth; el.hidden = false;
+      bossCardT = 2.6;
+      return true;
+    }
+    /** Sello de derrota: destello blanco y «¡VENCIDO!» con el nombre arriba y una línea opcional abajo. */
+    function bossDown(G, f, sub) {
+      const el = $('bossDown');
+      if (!el || !f) return false;
+      el.style.setProperty('--bc', bossInfo(G, f).color);
+      $('bossDownName').textContent = f.bossName || ''; $('bossDownSub').textContent = sub || '';
+      el.hidden = true; void el.offsetWidth; el.hidden = false;
+      if (bossCardT > 0) { bossCardT = 0; $('bossCard').hidden = true; }
+      bossDownT = 2.5;
+      return true;
+    }
+    function tickBossFx(dt) {
+      if (bossCardT > 0) {
+        bossCardT -= dt;
+        if (bossCardT < 0.4) $('bossCard').classList.add('out');
+        if (bossCardT <= 0) $('bossCard').hidden = true;
+      }
+      if (bossDownT > 0) { bossDownT -= dt; if (bossDownT <= 0) $('bossDown').hidden = true; }
     }
 
     /* ---------- HUD ---------- */
@@ -314,6 +403,7 @@
       }
       const arena=G.world.poseidonArena, showBoss=arena&&!G.room&&P.y>=arena.entryY-90&&boss?.kind==='poseidon';
       const meter=$('poseidonMeter');document.body.classList.toggle('poseidonFight',!!showBoss);if(meter){meter.hidden=!showBoss;if(showBoss){set('poseidonStatus',boss.state==='dizzy'?'¡CONTRAATACA!':boss.state==='windup'?'¡ESQUIVA EL TRIDENTE!':boss.state==='aim'?'¡ESQUIVA LA OLA!':boss.enraged?'FASE II · FURIA DEL MAR':'POSEIDÓN · REY DEL MAR');set('poseidonHp',boss.hp+' / '+boss.maxHp);$('poseidonFill').style.width=(100*boss.hp/boss.maxHp)+'%';}}
+      updateBossBar(G, !!showBoss);   // V64
       const itemRow = $('items').closest('.hudItems'); if(itemRow) itemRow.hidden = G.world.totalItems === 0 && !r.keys.size;
       const builderState = G.missionId === 'parafalls' ? r.parafallsBuild : null;
       const builderHud = $('builderHud');
@@ -1166,7 +1256,7 @@
       }, true);
     })();
 
-    return { STAR_STEP, showCineCard, achievement, menuNotice, showProgress, showCredits, titleProgress, titleReady, show, toast, chapter, sign, itemCard, hurtFlash, tick, clearOverlays, hud, paintMenu, paintOpts, showIntro, showCinematic, showBossCinematic, bossCinematicIndex: kind => BOSS_CINEMATICS[kind]?.saveIndex, showOptions, bossCinematicActive: () => activePanel === 'bossCinematic', showGuide: () => show('guide'), showGameOver, showVictory, showChaseResult, showCrossResult, showShop, setLoading, setPlaying, fmtTime, paintPause, padNav, usingPad };
+    return { STAR_STEP, bossCard, bossDown, showCineCard, achievement, menuNotice, showProgress, showCredits, titleProgress, titleReady, show, toast, chapter, sign, itemCard, hurtFlash, tick, clearOverlays, hud, paintMenu, paintOpts, showIntro, showCinematic, showBossCinematic, bossCinematicIndex: kind => BOSS_CINEMATICS[kind]?.saveIndex, showOptions, bossCinematicActive: () => activePanel === 'bossCinematic', showGuide: () => show('guide'), showGameOver, showVictory, showChaseResult, showCrossResult, showShop, setLoading, setPlaying, fmtTime, paintPause, padNav, usingPad };
   }
 
   NS.UI = { createUI };
