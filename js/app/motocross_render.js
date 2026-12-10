@@ -431,8 +431,12 @@
     }
 
     ctx.save();
-    ctx.translate(bx, by + P.susp * 7 * k);
+    ctx.translate(bx, by);
     ctx.rotate(P.angle);
+    // V63.2 · Horquilla: la compresión (P.suspX, u) aplasta la moto desde el punto de contacto (las llantas no se
+    // hunden en la tierra) y el rebote la estira. Se aplica en el marco de la moto para que siga la pendiente.
+    const sX = typeof P.suspX === 'number' ? Math.max(-7, Math.min(20, P.suspX)) : P.susp * 10;
+    if (sX) ctx.scale(1 + sX * 0.003, 1 - sX * 0.0075);
 
     // Transformación acrobática para LÁTIGO (tailwhip) o efecto visual de trucos en el aire.
     const trickFrac = P.trickT > 0 && P.trickDur > 0 ? Math.sin((P.trickT / P.trickDur) * Math.PI) : 0;

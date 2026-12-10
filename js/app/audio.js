@@ -181,7 +181,7 @@
         }
       } catch (_) { /* el mando no vibra */ }
     }
-    const VIB = { hurt: 40, hard: 60, clank: 25, bossHit: 30, crumble: 15, splashBig: 25, explosionBig: 60, landing: 30, crash: 30 };
+    const VIB = { hurt: 40, hard: 60, suspBottom: 50, clank: 25, bossHit: 30, crumble: 15, splashBig: 25, explosionBig: 60, landing: 30, crash: 30 };
 
     function localAudio(src, loop = false, volume = 0.18) {
       try {
@@ -308,6 +308,9 @@
       // V62.2 · Cross: respuesta del acelerador y despegue sobre terracería.
       crossThrottle: () => { noise(0.12, 0.035, 420, 150); tone(92, 0.11, 'sawtooth', 0.035, 42); },
       crossJump: () => { noise(0.18, 0.045, 820, 2100); tone(180, 0.18, 'triangle', 0.045, 260); },
+      // V63.2 · Suspensión: la moto se asienta tras el rebote leve, y la horquilla hace tope en una caída fuerte.
+      crossSettle: () => { noise(0.1, 0.04, 360, 140); tone(96, 0.08, 'triangle', 0.035, -18); },
+      suspBottom: () => { tone(58, 0.2, 'square', 0.07, -22); noise(0.14, 0.07, 260, 90); tone(430, 0.05, 'triangle', 0.03, -220, 0.02); },
       landing: () => { noise(0.25, 0.12, 500, 120); tone(80, 0.2, 'square', 0.06, -30); },
       // V60.7 · Pista de Cross (terracería): trucos, giros, aterrizaje limpio y caídas en tierra.
       trick: () => { tone(587, 0.08, 'triangle', 0.055, 240); tone(880, 0.11, 'square', 0.035, 180, 0.06); },

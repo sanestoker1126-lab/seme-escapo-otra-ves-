@@ -1,4 +1,4 @@
-¡SE ME FUE EL CAMIÓN! · versión 63.1.0 · EDICIÓN PREMIUM · PULIDO PRO
+¡SE ME FUE EL CAMIÓN! · versión 63.2.0 · EDICIÓN PREMIUM · PULIDO PRO
 
 CÓMO JUGAR
 - En la computadora: abre una terminal en esta carpeta y escribe
@@ -17,6 +17,17 @@ CONTROLES
 - Teléfono: joystick a la izquierda y botones a la derecha (se pueden agrandar o poner para zurdos en Opciones).
 - Mando (Xbox, PlayStation u otro compatible): palanca o cruceta para moverse, A saltar, X patear, B o gatillo
   derecho DASH, cruceta abajo bajar, Y gatas, START pausa. En los menús, la cruceta elige, A acepta y B regresa.
+- Pista de Cross con mando: RT acelera (suave o a fondo según cuánto lo aprietes), LT o abajo reversa, la palanca
+  inclina la moto poco o mucho, A salta, B o RB nitro; en el aire X SUPERMAN, Y o LB SIN MANOS, abajo LÁTIGO.
+
+QUÉ HAY DE NUEVO EN V63.2.0 · CROSS
+- Suspensión real en la moto: al caer, la horquilla se comprime según la fuerza del golpe, regresa con un rebote leve
+  y se asienta en menos de un segundo. Con una caída fuerte la moto da un brinquito pequeño (unas pocas unidades);
+  con una enorme la horquilla hace tope (golpe metálico y vibración).
+- Ejes calibrados: inclinar la moto pide más palanca que caminar, así que un pulgar algo chueco al acelerar ya no la
+  voltea. La inclinación es proporcional (media palanca gira aprox. un tercio; a fondo, igual que el botón).
+- Mando: el gatillo RT es acelerador analógico y LT reversa; el nitro pasa a B o RB.
+- Los tiempos de las pistas no cambian: manejando solo con gas, las 3 pistas tardan lo mismo que en V63.1 (±0,2 s).
 
 QUÉ HAY DE NUEVO EN V63.1.0
 - Pasos de Sofía que suenan según el piso: concreto, piedra, azulejo, madera, metal, arena de la isla y toldos.

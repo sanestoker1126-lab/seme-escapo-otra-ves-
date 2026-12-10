@@ -23,3 +23,21 @@ V63.1.0
 - [x] La Calzada, Cross, mando simulado y TypeScript 5/5 siguen bien.
 - [ ] Los pasos y la escala de cristales no se pueden «escuchar» en esta prueba automática: se verificó que se emiten
       y que el contexto de audio corre sin errores, no cómo suenan en un teléfono.
+
+V63.2.0
+- [x] node tests/motocross.test.js → 8/8: compresión 7–20 u y rebote menor a la mitad que se asienta en < 1 s; golpe
+      suave sin brinquito y fuerte con uno solo (0,5–10 u); el brinquito no suma puntos; tope de horquilla; horquilla
+      en reposo al reaparecer; curva de inclinación (media palanca = 0,5^1,6 ≈ 0,33); acelerador analógico; las 3 pistas
+      solo con gas: ganadas, sin choques y a lo más 4 % más lentas que V63.1.
+- [x] Pruebas con errores sembrados a propósito: amortiguación débil, sin brinquito, sin reinicio al reaparecer, sin
+      curva y sin acelerador analógico → cada una hace fallar su prueba. (Quitar «el rebote no puntúa» no la hace
+      fallar: el brinquito dura menos de 0,34 s y de todos modos no alcanzaría a puntuar.)
+- [x] Medido solo con gas (fácil/normal/difícil × 3 pistas) contra el motocross.js de V63.1: mismos resultados, a lo
+      más +0,2 s; la pista 2 en difícil termina en «gameover» igual que antes (el piloto automático no salta).
+- [x] node tests/physics.test.js → 39/39; tsc --strict y 5/5 contratos; node --check; git diff --check.
+- [x] Chromium (Playwright, mando simulado): en Cross, palanca 0,2 no hace nada, 0,3 inclina apenas (0,06), −0,6 →
+      −0,52, 1 → 1; RT a medias → gas 0,47; RT ya no da nitro; B nitro; A salta; LT reversa; palanca arriba con 0,15 de
+      ladeo acelera sin inclinar. Joystick táctil: arriba con 30 % de ladeo acelera sin inclinar; 60 % → 0,45.
+      Vibración del mando: tope de horquilla 80 ms y asentamiento 19 ms. Sin errores de consola (horizontal y vertical).
+- [x] Fuera del Cross (Escuela y Guadalajara) el mando sigue igual: 0,4 → 0,268, RT hace DASH, LT nada.
+- [ ] No probado: un mando físico ni un teléfono real (solo simulados).

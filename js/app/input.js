@@ -7,13 +7,16 @@
 
   function createInput(opts = {}) {
     const held = { left: false, right: false, up: false, down: false, jump: false, dash: false, kick: false, cats: false, gas: false, reverse: false };
-    const stick = { left: false, right: false, up: false, down: false, upSoft: false, downSoft: false, mag: 1 };
+    const stick = { left: false, right: false, up: false, down: false, upSoft: false, downSoft: false, mag: 1, lean: 0 };
     const edge = { jump: false, dash: false, kick: false, down: false, cats: false, pause: false };
     // V59.1.0 · Mando (Gamepad API, distribución estándar). Lo sostenido va aparte y se suma en snapshot().
-    const pad = { left: false, right: false, up: false, down: false, jump: false, active: false, mag: 1, digital: false };
+    const pad = { left: false, right: false, up: false, down: false, jump: false, active: false, mag: 1, digital: false, lean: 0, gas: false, gasAmt: 0, rev: false };
     // V63 · Analógico: radio muerto y respuesta del mando y del joystick táctil (CONFIG.analog).
     const AN = () => (NS.CONFIG && NS.CONFIG.analog) || { deadzone: 0.18, walkMin: 0.38 };
     const ramp = (v, dz) => Math.max(0, Math.min(1, (Math.abs(v) - dz) / Math.max(0.01, 1 - dz)));
+    // V63.2 · Calibración del Cross (CONFIG.analog.cross): de la zona muerta al tope «full», con signo.
+    const XC = () => (AN().cross) || { leanDz: 0.26, touchLeanDz: 0.34, leanFull: 0.92, gasUp: 0.42, trigDz: 0.06, revTrig: 0.3 };
+    const leanOf = (v, dz, full) => { const a = Math.abs(v); return a <= dz ? 0 : Math.sign(v) * Math.min(1, (a - dz) / Math.max(0.01, full - dz)); };
     const listeners = [];
     const on = (el, type, fn, o) => { el.addEventListener(type, fn, o); listeners.push([el, type, fn, o]); };
     const $ = (id) => document.getElementById(id);
@@ -64,7 +67,7 @@
     const base = $('stickBase'), knob = $('stickKnob');
     let pointer = null;
     function releaseStick() {
-      pointer = null; stick.left = stick.right = stick.up = stick.down = stick.upSoft = stick.downSoft = false; stick.mag = 1;
+      pointer = null; stick.left = stick.right = stick.up = stick.down = stick.upSoft = stick.downSoft = false; stick.mag = 1; stick.lean = 0;
       if (knob) { knob.style.left = '50%'; knob.style.top = '50%'; }
       if (base) base.classList.remove('pressed');
     }
@@ -73,11 +76,16 @@
       const max = r.width * 0.31, dx = e.clientX - cx, dy = e.clientY - cy, len = Math.hypot(dx, dy), k = len > max ? max / len : 1;
       const nx = dx * k, ny = dy * k, th = max * 0.20;         // zona muerta más chica: responde antes
       knob.style.left = `calc(50% + ${nx}px)`; knob.style.top = `calc(50% + ${ny}px)`;
-      stick.left = nx < -th; stick.right = nx > th;
+      const cross = isCross(), xc = XC();
+      // V63.2 · En Cross la inclinación pide más recorrido (zona muerta propia) y es analógica: poco = gira despacio.
+      const lth = cross ? max * xc.touchLeanDz : th;
+      stick.left = nx < -lth; stick.right = nx > lth;
+      stick.lean = cross ? leanOf(nx / max, xc.touchLeanDz, xc.leanFull) : 0;
       // V63: cuánto se inclina el joystick (de la zona muerta al tope): poco inclinado, Sofía camina despacio.
       stick.mag = Math.max(0, Math.min(1, (Math.abs(nx) - th) / Math.max(1, max * 0.65 - th)));   // a fondo desde el 65 % del recorrido
       // Empujar el stick hacia ARRIBA salta (flanco): permite mover y saltar con el mismo pulgar.
-      const up = ny < -max * 0.6;
+      // V63.2: en Cross ARRIBA es gas y basta con subirlo un poco menos (42 % del recorrido).
+      const up = ny < -max * (cross ? xc.gasUp : 0.6);
       if (up && !stick.up && !isCross()) edge.jump = true;   // V62.1: en Cross, arriba es GAS (el salto va en su botón)
       stick.up = up;
       // BAJAR en el stick: solo empuje recto y deliberado, para no caer por las plataformas al correr.
@@ -96,7 +104,7 @@
 
     function releaseAll() {
       for (const k in held) held[k] = false;
-      pad.left = pad.right = pad.up = pad.down = pad.jump = false; pad.mag = 1;
+      pad.left = pad.right = pad.up = pad.down = pad.jump = false; pad.mag = 1; pad.lean = 0; pad.gas = pad.rev = false; pad.gasAmt = 0;
       for (const k in edge) edge[k] = false;
       releaseStick();
       for (const b of buttons) { b.classList.remove('pressed'); b.setAttribute('aria-pressed', 'false'); }
@@ -105,20 +113,31 @@
 
     /** Estado para un paso de simulación; consume los flancos. */
     function snapshot() {
+      const cross = isCross();
       const s = {
         left: held.left || stick.left || pad.left, right: held.right || stick.right || pad.right,
         jumpPressed: edge.jump, jumpHeld: held.jump || stick.up || pad.jump, dashPressed: edge.dash, kickPressed: edge.kick, downPressed: edge.down, catsPressed: edge.cats,
-        gasHeld: held.gas || stick.up || (!isCross() && (held.jump || pad.jump)),
-        reverseHeld: held.reverse || (isCross() && (stick.downSoft || pad.down)),
+        gasHeld: held.gas || stick.up || (cross ? (pad.up || pad.gas) : (held.jump || pad.jump)),
+        reverseHeld: held.reverse || (cross && (stick.downSoft || pad.down || pad.rev)),
         upHeld: held.up || stick.upSoft || pad.up, downHeld: held.down || stick.downSoft || pad.down,   // V52: nadar
         // V63 · Inclinación de la palanca: el teclado y la cruceta siempre van a fondo (1).
         moveMag: (held.left || held.right || pad.digital) ? 1 : (stick.left || stick.right) ? stick.mag : (pad.left || pad.right) ? pad.mag : 1
       };
       if (s.left && s.right) { s.left = false; s.right = false; }
+      if (cross) {
+        // V63.2 · Cross: inclinación analógica (−1…1, la curva la aplica el núcleo). Teclado y cruceta van a fondo.
+        const digital = held.left || held.right || pad.digital;
+        s.leanAxis = digital || !(s.left || s.right) ? 0 : (stick.left || stick.right) ? stick.lean : pad.lean;
+        // Gas analógico solo cuando el único que acelera es el gatillo RT; botón, tecla, ARRIBA o ADELANTE van a fondo.
+        const fullGas = held.gas || stick.up || pad.up || s.right;
+        s.gasAmt = fullGas ? 1 : pad.gas ? pad.gasAmt : 0;
+      }
       edge.jump = edge.dash = edge.kick = edge.down = edge.cats = false;
       return s;
     }
-    /* V59.1.0 · Mando. Se lee una vez por cuadro (main.js llama a poll aunque el juego esté en pausa o en un menú).
+    /* V63.2 · En la pista de Cross: palanca o cruceta ARRIBA o el gatillo RT (analógico) aceleran, ABAJO o LT frenan y dan
+       reversa, a los lados inclinas (proporcional), A salta, B o RB nitro, X SUPERMAN, Y o LB SIN MANOS.
+       V59.1.0 · Mando. Se lee una vez por cuadro (main.js llama a poll aunque el juego esté en pausa o en un menú).
        Jugando: palanca o cruceta mueven (arriba/abajo: nadar y carriles de la Calzada), A salta, X patea, B o los
        gatillos derechos hacen DASH, Y o LB mandan a las gatas, START o SELECT pausan. BAJAR: cruceta abajo, o la palanca
        empujada recta y a fondo (como el joystick de la pantalla). En la Calzada, A no hace nada (ahí «saltar» cambiaría
@@ -134,15 +153,23 @@
     }
     function poll(now = (typeof performance !== 'undefined' ? performance.now() : Date.now())) {
       const gp = readPad();
-      if (!gp) { padPrev = []; pad.left = pad.right = pad.up = pad.down = pad.jump = false; pad.mag = 1; pad.digital = false; return; }
+      if (!gp) { padPrev = []; pad.left = pad.right = pad.up = pad.down = pad.jump = false; pad.mag = 1; pad.digital = false; pad.lean = 0; pad.gas = pad.rev = false; pad.gasAmt = 0; return; }
       const btn = (i) => { const x = gp.buttons[i]; return !!x && (x.pressed || x.value > 0.5); };
       const tap = (i) => btn(i) && !padPrev[i];
       const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
       // V63: radio muerto radial (la palanca suelta a veces queda en 0,1–0,15) y respuesta proporcional.
       const dz = AN().deadzone, rad = Math.hypot(ax, ay), live = rad > dz;
-      const left = btn(PAD.LEFT) || (live && ax < -dz), right = btn(PAD.RIGHT) || (live && ax > dz);
+      const body0 = typeof document !== 'undefined' ? document.body : null;
+      const crossOn = !!(body0 && body0.classList && body0.classList.contains('crossMode')), xc = XC();
+      // V63.2: en Cross, inclinar pide más palanca que caminar (que el «drift» de un mando gastado no voltee la moto).
+      const ldz = crossOn ? Math.max(dz, xc.leanDz) : dz;
+      const left = btn(PAD.LEFT) || (live && ax < -ldz), right = btn(PAD.RIGHT) || (live && ax > ldz);
       pad.digital = btn(PAD.LEFT) || btn(PAD.RIGHT);
       pad.mag = live ? ramp(ax, dz) : 0;
+      pad.lean = crossOn && live ? leanOf(ax, ldz, xc.leanFull) : 0;
+      // Gatillos analógicos (distribución estándar: botones 6 y 7 con .value de 0 a 1).
+      const trig = (i) => { const x = gp.buttons[i]; return x ? (typeof x.value === 'number' ? x.value : (x.pressed ? 1 : 0)) : 0; };
+      const rt = trig(PAD.RT), lt = trig(PAD.LT);
       const up = btn(PAD.UP) || ay < -0.5, down = btn(PAD.DOWN) || ay > 0.5;
       const any = left || right || up || down || gp.buttons.some((x) => x && x.pressed);
       if (any && !pad.active) { pad.active = true; if (typeof document !== 'undefined' && document.body) document.body.classList.add('padOn'); if (opts.onPadActive) opts.onPadActive(); }
@@ -152,11 +179,11 @@
       const toxi = NS.ToxiPlayer && NS.ToxiPlayer.active;
       const key = (k) => { if (typeof document !== 'undefined' && typeof KeyboardEvent !== 'undefined') document.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })); };
       if (toxi) {
-        pad.left = pad.right = pad.up = pad.down = pad.jump = false;
+        pad.left = pad.right = pad.up = pad.down = pad.jump = false; pad.lean = 0; pad.gas = pad.rev = false; pad.gasAmt = 0;
         if (tap(PAD.A)) key('Enter');
         else if (tap(PAD.B) || tap(PAD.START)) key('Escape');
       } else if (panel) {
-        pad.left = pad.right = pad.up = pad.down = pad.jump = false;
+        pad.left = pad.right = pad.up = pad.down = pad.jump = false; pad.lean = 0; pad.gas = pad.rev = false; pad.gasAmt = 0;
         // Dirección con repetición al sostener (0,4 s y luego cada 0,14 s).
         // En los menús la palanca pide una inclinación clara (0,5) para no saltar de opción por accidente.
         const navL = btn(PAD.LEFT) || ax < -0.5, navR = btn(PAD.RIGHT) || ax > 0.5;
@@ -171,7 +198,11 @@
         const chase = !!(body && body.classList && body.classList.contains('chaseMode') && !body.classList.contains('crossMode'));
         pad.left = left; pad.right = right; pad.up = up; pad.down = down; pad.jump = !chase && btn(PAD.A);
         if (!chase && tap(PAD.A)) edge.jump = true;
-        if (tap(PAD.B) || tap(PAD.RB) || tap(PAD.RT)) edge.dash = true;
+        // V63.2 · Cross: RT es acelerador analógico y LT reversa; el nitro pasa a B o RB.
+        pad.gas = crossOn && rt > xc.trigDz;
+        pad.gasAmt = pad.gas ? Math.max(0.01, ramp(rt, xc.trigDz)) : 0;
+        pad.rev = crossOn && lt > xc.revTrig;
+        if (tap(PAD.B) || tap(PAD.RB) || (!crossOn && tap(PAD.RT))) edge.dash = true;
         if (tap(PAD.X)) edge.kick = true;
         if (tap(PAD.Y) || tap(PAD.LB)) edge.cats = true;
         const stickDown = ay > 0.74 && Math.abs(ax) < 0.4;

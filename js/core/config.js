@@ -6,11 +6,11 @@
   const NS = root.CAMION = root.CAMION || {};
 
   NS.CONFIG = {
-    version: '63.1.0',
+    version: '63.2.0',
     // V60 · Créditos: nombres y roles de quienes hicieron el juego. Vacíos a propósito (no se inventan nombres): el rodillo
     // de créditos solo muestra los roles que tengan al menos un nombre escrito aquí.
     credits: [{ role: 'CREADO POR', names: [] }, { role: 'HISTORIA', names: [] }, { role: 'PRUEBAS DE JUEGO', names: [] }],
-    build: 'v63-1-0-pulido-pro',
+    build: 'v63-2-0-cross-suspension',
 
     sim: {
       fixedDt: 1 / 60,      // paso fijo de simulación (60 Hz), independiente de la tasa de refresco
@@ -195,6 +195,9 @@
     },
 
     // V63 · Analógico: radio muerto del mando y velocidad mínima al inclinar poco la palanca.
-    analog: { deadzone: 0.18, walkMin: 0.38 }
+    // V63.2 · Cross: inclinar la moto pide más recorrido (empujar ARRIBA para acelerar con el pulgar un poco chueco no
+    // debe voltearla). leanDz/leanFull: zona muerta y tope de la inclinación (fracción del recorrido; el táctil usa
+    // touchLeanDz); gasUp: cuánto subir la palanca para acelerar; trigDz: zona muerta de los gatillos analógicos.
+    analog: { deadzone: 0.18, walkMin: 0.38, cross: { leanDz: 0.26, touchLeanDz: 0.34, leanFull: 0.92, gasUp: 0.42, trigDz: 0.06, revTrig: 0.3 } }
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

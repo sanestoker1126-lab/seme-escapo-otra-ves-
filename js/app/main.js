@@ -123,7 +123,8 @@
     // V59.1.0 · Mando: navegar paneles, enfocar el botón principal al abrirlos y avisar al conectarlo.
     onPadNav: (action) => ui.padNav(action),
     onPadActive: () => ui.usingPad(),
-    onPadConnect: () => ui.toast('MANDO CONECTADO · A SALTA · X PATEA · B DASH · Y GATAS · START PAUSA', 2, 4) });
+    onPadConnect: () => ui.toast(cross ? 'MANDO CONECTADO · RT ACELERA · LT REVERSA · PALANCA INCLINA · A SALTA · B NITRO'
+      : 'MANDO CONECTADO · A SALTA · X PATEA · B DASH · Y GATAS · START PAUSA', 2, 4) });
   const ui = NS.UI.createUI({
     start: (mission, tramo) => startRun(mission, tramo),
     retry: () => { audio.ensure(); input.releaseAll(); ui.clearOverlays(); if (cross) { retryCross(); return; } if (chase) { retryChase(); return; } G.retry(); afterStart(); },
@@ -250,10 +251,15 @@
     for (const e of list) {
       switch (e.type) {
         case 'message': ui.toast(e.text, e.priority, 2.4); break;
-        case 'chapter': ui.chapter(e.index, { title: e.track.title, line: e.track.subtitle, driver: 'Acelera con ⚡, frena y retrocede con ↺, salta con ↑. Joystick: arriba gas, abajo reversa, a los lados inclinas. En el aire: LÁTIGO, SUPERMAN o SIN MANOS.' }, e.total, true); break;
+        case 'chapter': ui.chapter(e.index, { title: e.track.title, line: e.track.subtitle, driver: (input.pad && input.pad.active)
+          ? 'Mando: RT acelera (suave o a fondo), LT reversa, la palanca inclina poco o mucho, A salta, B nitro. En el aire: X SUPERMAN, Y SIN MANOS, abajo LÁTIGO.'
+          : 'Acelera con ⚡, frena y retrocede con ↺, salta con ↑. Joystick: arriba gas, abajo reversa, a los lados inclinas (poco o mucho). En el aire: LÁTIGO, SUPERMAN o SIN MANOS.' }, e.total, true); break;
         case 'sfx': audio.sfx(e.name); break;
         case 'boost': audio.vibrate && audio.vibrate(20); break;
         case 'crash': ui.hurtFlash(); audio.vibrate && audio.vibrate(45); break;
+        // V63.2 · Suspensión: el rebote se asienta con un golpecito suave; a tope, «clonk» de horquilla.
+        case 'touchdown': if (e.hop) { audio.sfx('crossSettle'); audio.vibrate && audio.vibrate(12); } break;
+        case 'suspBottom': audio.sfx('suspBottom'); break;
         case 'checkpoint': if (!cross.practice) { NS.Motocross.applyCheckpoint(G.save, cross.trackIndex); saveNow(); } break;
         case 'gameover':
           audio.stop(); audio.sfx('lose');
