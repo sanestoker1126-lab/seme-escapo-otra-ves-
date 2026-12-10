@@ -11,7 +11,7 @@
   'use strict';
   const NS = root.CAMION = root.CAMION || {};
   // Salto máximo entre dos pasos que todavía se interpola, por campo (unidades de mundo; `ly` en carriles; `ropeA` en rad).
-  const SNAP = { x: 160, y: 160, x1: 160, x2: 160, ly: 1.2, z: 400, ropeA: 1.2, rot: 3 };
+  const SNAP = { x: 160, y: 160, x1: 160, x2: 160, ly: 1.2, z: 400, ropeA: 1.2, rot: 3, suspX: 30 };
 
   function createInterp() {
     // Antes del último paso: objeto, campo y valor (arreglos paralelos que se reutilizan: sin basura por cuadro).
@@ -62,13 +62,13 @@
       for (const d of S.debris || []) { put(d, 'x'); put(d, 'z'); put(d, 'rot'); }
     }
 
-    /** Pista de Cross: la moto (x, y, ángulo), la cámara y las partículas de tierra. */
+    /** Pista de Cross: la moto (x, y, ángulo, compresión de la horquilla), la cámara y las partículas de tierra. */
     function captureCross(S) {
       n = 0; owner = S; actor = S && S.P;
       if (!owner || !actor) return;
       const P = actor;
       put(S.cam, 'x'); put(S.cam, 'y');
-      put(P, 'x'); put(P, 'y'); put(P, 'angle');
+      put(P, 'x'); put(P, 'y'); put(P, 'angle'); put(P, 'suspX');
       for (const f of S.fx || []) { put(f, 'x'); put(f, 'y'); }
     }
 

@@ -46,7 +46,20 @@
     trickMinH: 32,
     wheelieMinV: 150,
     crashRespawn: 1.1,
-    slowmo: 0.45
+    slowmo: 0.45,
+    /* V63.2 · Suspensión real (resorte + amortiguador, unidades del mundo). La compresión se mide en u hacia abajo.
+       Frecuencia ≈ 2,3 Hz y amortiguación 0,45 (subamortiguada): absorbe el golpe y regresa con un rebote leve. */
+    suspK: 210,           // rigidez (ω² = 210 → ω ≈ 14,5 rad/s)
+    suspC: 13,            // amortiguación (2·ζ·ω con ζ ≈ 0,45: el rebote pasa ~20 % de la compresión)
+    suspIn: 0.42,         // fracción de la velocidad de impacto (normal al suelo) que entra a la horquilla
+    suspTravel: 20,       // recorrido máximo; más allá, la suspensión «hace tope»
+    suspTop: 7,           // extensión máxima (el rebote no estira más que esto)
+    hopFrom: 680,         // impacto normal a partir del cual la moto da un rebote leve
+    hopK: 0.22,           // u/s de rebote por cada u/s de impacto sobre hopFrom...
+    hopMax: 105,          // ...con este tope (≈ 6 u de altura: un brinquito, no un salto)
+    landAlign: 0.34,      // al tocar tierra la moto no se «pega» a la pendiente: llega girada como máximo esto (rad) y se acomoda
+    // V63.2 · Calibración analógica: palanca/joystick con respuesta en curva (precisión al centro, fuerza al fondo).
+    leanCurve: 1.6
   });
 
   const TRICKS = Object.freeze({
@@ -342,7 +355,7 @@
         grounded: true,
         coyoteT: 0, jumpBufT: 0,
         nitro: 55, boostT: 0, boostPadCD: 0,
-        wheelSpin: 0, susp: 0,
+        wheelSpin: 0, susp: 0, suspX: 0, suspV: 0, hopT: 0,
         wheelieT: 0, wheelieTick: 0,
         airT: 0, maxAirH: 0, flipAcc: 0, airBackflips: 0, airFrontflips: 0,
         airTricks: [], airPts: 0, airMult: 1,
@@ -433,6 +446,7 @@
       P.angle = S.track.slopeAngle(rx); P.angVel = 0;
       P.grounded = true; P.crashT = 0; P.invT = 1.1;
       P.airT = 0; P.flipAcc = 0; P.trick = null; P.trickT = 0;
+      P.suspX = 0; P.suspV = 0; P.hopT = 0;   // V63.2: la horquilla reaparece en reposo
       P.nitro = Math.max(P.nitro, 35);
       emit('message', { text: '¡ARRIBA! CASCO ' + P.lives + '/' + P.maxLives + ' · EQUILIBRA AL ATERRIZAR', priority: 2 });
     }
@@ -483,6 +497,24 @@
       emit('victory', { stats: sum, stars: sum.stars, rank: sum.rank, track: S.trackIndex, nextTrack: S.trackIndex + 1 < TRACKS.length ? S.trackIndex + 1 : null });
     }
 
+    /* V63.2 · Horquilla: integra la compresión con un resorte amortiguado (Euler semiimplícito, estable a 60 Hz).
+       En el aire la suspensión se extiende a su posición libre; con tope en ambos extremos. */
+    function stepSuspension(P, dt) {
+      const k = TUNE.suspK, c = TUNE.suspC;
+      const target = P.grounded || P.hopT > 0 ? 0 : -2;   // en el aire cuelga un poco extendida (no en el brinquito del rebote)
+      P.suspV += (-k * (P.suspX - target) - c * P.suspV) * dt;
+      P.suspX += P.suspV * dt;
+      if (P.suspX > TUNE.suspTravel) { P.suspX = TUNE.suspTravel; if (P.suspV > 0) P.suspV = 0; }
+      if (P.suspX < -TUNE.suspTop) { P.suspX = -TUNE.suspTop; if (P.suspV < 0) P.suspV = 0; }
+      if (Math.abs(P.suspX) < 0.02 && Math.abs(P.suspV) < 0.05) { P.suspX = 0; P.suspV = 0; }
+    }
+    /** V63.2: inclinación analógica (−1…1) a partir de la entrada: palanca con curva, o botones a fondo. */
+    function leanInput(inp) {
+      const a = inp.leanAxis;
+      if (typeof a === 'number' && a === a && a !== 0) return Math.sign(a) * Math.pow(Math.min(1, Math.abs(a)), TUNE.leanCurve);
+      return inp.left ? -1 : inp.right ? 1 : 0;
+    }
+
     function step(dtReal, inp) {
       if (S.state !== 'playing') return;
       inp = inp || {};
@@ -513,6 +545,8 @@
       P.dustT = Math.max(0, P.dustT - dtReal);
       P.throttleT = Math.max(0, P.throttleT - dtReal);
       P.susp = Math.max(0, P.susp - dt * 4.5);
+      stepSuspension(P, dt);
+      if (P.hopT > 0) P.hopT = Math.max(0, P.hopT - dt);
 
       if (P.crashT > 0) {
         P.crashT -= dtReal;
@@ -559,7 +593,9 @@
           if (P.vx > 20) P.vx = Math.max(0, P.vx - TUNE.brake * 1.35 * dt);
           else P.vx = Math.max(-revMax, P.vx - TUNE.revAccel * (inMud ? 0.7 : 1) * dt);
         } else if (gas) {
-          const thrust = (P.boostT > 0 ? TUNE.accel * 1.65 : TUNE.accel) * (inMud ? 0.65 : 1) * (leanFwd ? 1.08 : 1);
+          // V63.2: gatillo analógico (gasAmt 0…1); botones y teclado van a fondo. Nunca menos del 35 % si se acelera.
+          const throttle = inp.gasAmt > 0 && inp.gasAmt < 1 && P.boostT <= 0 ? Math.max(0.35, inp.gasAmt) : 1;
+          const thrust = (P.boostT > 0 ? TUNE.accel * 1.65 : TUNE.accel) * throttle * (inMud ? 0.65 : 1) * (leanFwd ? 1.08 : 1);
           P.vx += thrust * dt;
           // En rampas grandes, si traes nitro lleno y aceleras, se activa solo para volar sin botones extra.
           if (slopeNow > 0.24 && P.vx > 340 && P.nitro >= 60 && P.boostT <= 0) {
@@ -656,7 +692,7 @@
           const onRamp = slopeNow > 0.1;
           P.vy = Math.max(vyAlong * TUNE.launchBoost, 0) + TUNE.jumpVy + (onRamp ? TUNE.rampJumpBonus : 0);
           P.y = Math.max(P.y, TR.groundY(prevX)) + 4;
-          P.airT = 0; P.maxAirH = 0; P.flipAcc = 0; P.airBackflips = 0; P.airFrontflips = 0;
+          P.airT = 0; P.maxAirH = 0; P.flipAcc = 0; P.airBackflips = 0; P.airFrontflips = 0; P.hopT = 0;
           P.airTricks.length = 0; P.airPts = 0; P.airMult = 1; P.trick = null; P.trickT = 0;
           dirtSpray(P.x, P.y, 10, 1);
           dustCloud(P.x, P.y, 7, 1.05);
@@ -671,7 +707,7 @@
           const extra = gas && slopeNow > 0.14 ? 95 : (slopeNow > 0.16 ? 70 : 0);
           P.vy = Math.max(vyAlong * mult + extra, enteredGap ? Math.max(vyAlong, 110) : vyAlong);
           P.y = Math.max(P.y, TR.groundY(prevX)) + 2;
-          P.airT = 0; P.maxAirH = 0; P.flipAcc = 0; P.airBackflips = 0; P.airFrontflips = 0;
+          P.airT = 0; P.maxAirH = 0; P.flipAcc = 0; P.airBackflips = 0; P.airFrontflips = 0; P.hopT = 0;
           P.airTricks.length = 0; P.airPts = 0; P.airMult = 1; P.trick = null; P.trickT = 0;
           if (P.vy > 175) {
             dirtSpray(P.x, P.y, 9, 0.95);
@@ -709,8 +745,8 @@
         P.y += P.vy * dt;
 
         // Control de inclinación en el aire (↶ ATRÁS = backflip, ↷ ADELANTE = frontflip).
-        if (inp.left) P.angVel -= TUNE.airTorque * dt;
-        else if (inp.right) P.angVel += TUNE.airTorque * dt;
+        const lean = leanInput(inp);
+        if (lean) P.angVel += TUNE.airTorque * lean * dt;   // V63.2: proporcional a cuánto se inclina la palanca
         else {
           P.angVel *= Math.pow(0.025, dt);
           // Auto-nivelado suave hacia la pendiente del terreno cuando sueltas ATRÁS/ADELANTE estando casi derecha.
@@ -768,10 +804,15 @@
             P.y = gy;
             P.grounded = true;
             const gAngle = TR.slopeAngle(P.x);
+            // V63.2 · Golpe contra el suelo: componente de la velocidad normal a la pendiente (positivo = choca contra ella)
+            const sl = TR.slopeAt(P.x), nrm = Math.sqrt(1 + sl * sl);
+            const impact = Math.max(0, (P.vx * sl - P.vy) / nrm);
+            const wasHop = P.hopT > 0;
+            P.hopT = 0;   // el rebote termina al volver a tocar tierra
             const diff = Math.abs(wrapAngle(P.angle - gAngle));
             const tol = d.angleTol;
 
-            if (P.airT >= 0.34) {
+            if (P.airT >= 0.34 && !wasHop) {
               if (diff <= TUNE.perfectRad + tol) {
                 const base = P.airPts > 0 ? Math.round(P.airPts * P.airMult * 1.5) : 90;
                 S.stats.score += base;
@@ -816,7 +857,22 @@
               }
             }
             if (P.crashT <= 0) {
-              P.angle = gAngle; P.angVel = 0; P.vy = P.vx * TR.slopeAt(P.x);
+              // V63.2: la moto toca tierra con su propio ángulo (acotado) y la horquilla la acomoda a la pendiente en ~0,2 s.
+              const da = wrapAngle(P.angle - gAngle);
+              P.angle = gAngle + clamp(da, -TUNE.landAlign, TUNE.landAlign); P.angVel = 0;
+              // La velocidad horizontal se conserva igual que antes (medido: proyectarla sobre la pendiente frenaba
+              // de más en subidas y provocaba caídas en barrancos que antes se libraban).
+              P.vy = P.vx * TR.slopeAt(P.x);
+              // La horquilla recibe el golpe (compresión con velocidad inicial) y hace tope si es enorme.
+              P.suspV += Math.min(impact, 1400) * TUNE.suspIn;
+              if (impact > 1150) { S.shakeT = Math.max(S.shakeT, 0.12); emit('suspBottom', { impact: Math.round(impact) }); }
+              emit('touchdown', { impact: Math.round(impact), hop: wasHop });
+              // Rebote leve: con un golpe fuerte la moto da un brinquito y vuelve a asentarse (una sola vez por salto).
+              if (!wasHop && impact > TUNE.hopFrom) {
+                P.vy += Math.min(TUNE.hopMax, (impact - TUNE.hopFrom) * TUNE.hopK);
+                P.grounded = false; P.hopT = 0.6; P.coyoteT = TUNE.coyote;
+                P.y = gy + 0.5;
+              }
               P.airT = 0; P.flipAcc = 0; P.airPts = 0; P.airTricks.length = 0; P.airMult = 1;
               P.airBackflips = 0; P.airFrontflips = 0; P.trick = null; P.trickT = 0;
             }

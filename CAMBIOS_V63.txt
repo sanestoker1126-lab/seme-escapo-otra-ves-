@@ -53,3 +53,26 @@ V63.1.0 · MÁS PULIDO
    cercano del mismo cuarto; se suaviza y vuelve sola.
 5. Mando desconectado (main.js): pausa la partida (también La Calzada y Cross) y devuelve los controles táctiles.
 6. Opciones: controlHints, steps y cineFx (se guardan como camion-opt-<nombre>).
+
+V63.2.0 · CROSS: SUSPENSIÓN Y EJES
+
+1. SUSPENSIÓN (js/core/motocross.js)
+   - Horquilla como resorte amortiguado: suspK 210 (≈ 2,3 Hz) y suspC 13 (amortiguación ≈ 0,45). Al tocar tierra recibe
+     el 42 % de la velocidad del golpe normal a la pendiente; tope a 20 u (evento suspBottom si el golpe pasa de 1150)
+     y extensión máxima de 7 u. Se reinicia al reaparecer tras una caída.
+   - Rebote leve: con un golpe mayor de 680 u/s la moto sube (golpe − 680) × 0,22 u/s, máximo 105 u/s (unas pocas
+     unidades de altura), una sola vez. Ese brinquito no cuenta como salto para puntos.
+   - Al aterrizar la moto conserva su propio ángulo (máximo 0,34 rad de diferencia) y se acomoda a la pendiente.
+   - Se probó proyectar la velocidad sobre la pendiente al caer: frenaba de más en subidas (p. ej. 860 → 349 u/s) y
+     provocaba caídas nuevas en barrancos (pista 3). Se descartó: la velocidad horizontal se conserva como antes.
+2. EJES Y MANDO (js/app/input.js, js/core/config.js · analog.cross)
+   - Inclinación analógica (inp.leanAxis): zona muerta 0,26 en el mando y 0,34 del recorrido en el joystick táctil, a
+     fondo desde 0,92; el núcleo aplica la curva leanCurve 1,6 (precisión al centro).
+   - Gas: joystick táctil arriba desde el 42 % del recorrido (antes 60 %); mando: palanca arriba, cruceta o RT
+     analógico (inp.gasAmt, nunca menos del 35 % de empuje si se acelera). LT reversa. El nitro va en B o RB (RT ya
+     no lo dispara en Cross). Fuera del Cross el mando funciona exactamente igual que en V63.1.
+3. IMAGEN Y SONIDO (js/app/motocross_render.js, js/core/interp.js, js/app/audio.js, js/app/main.js)
+   - La moto se aplasta desde el punto de contacto al comprimir (las llantas no se hunden) y se estira en el rebote;
+     la compresión se interpola entre pasos como la posición.
+   - Sonidos nuevos: crossSettle (la moto se asienta tras el brinquito) y suspBottom (tope de horquilla, con
+     vibración de 50 ms). Aviso de mando y texto del capítulo con los controles del Cross.
