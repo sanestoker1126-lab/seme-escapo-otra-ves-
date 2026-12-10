@@ -1,4 +1,4 @@
-¡SE ME FUE EL CAMIÓN! · versión 63.3.0 · EDICIÓN PREMIUM · PULIDO PRO
+¡SE ME FUE EL CAMIÓN! · versión 63.4.0 · EDICIÓN PREMIUM · PULIDO PRO
 
 CÓMO JUGAR
 - En la computadora: abre una terminal en esta carpeta y escribe
@@ -19,6 +19,13 @@ CONTROLES
   derecho DASH, cruceta abajo bajar, Y gatas, START pausa. En los menús, la cruceta elige, A acepta y B regresa.
 - Pista de Cross con mando: RT acelera (suave o a fondo según cuánto lo aprietes), LT o abajo reversa, la palanca
   inclina la moto poco o mucho, A salta, B o RB nitro; en el aire X SUPERMAN, Y o LB SIN MANOS, abajo LÁTIGO.
+
+QUÉ HAY DE NUEVO EN V63.4.0 · CORRECCIONES
+- Corregido: con las misiones obligatorias, empezar un tramo desde el menú (o reintentar desde una parada) y saltar
+  de inmediato terminaba la partida con «misión no cumplida» del tramo de arriba. Le pasaba a 10 de los 14 tramos de
+  Guadalajara y a La Ciudad Hundida.
+- Al empezar un tramo, el letrero del camino espera a que se retire la tarjeta del tramo (antes se juntaban tres
+  textos y tapaban la pantalla en el teléfono horizontal).
 
 QUÉ HAY DE NUEVO EN V63.3.0 · LA CALZADA
 - Las patrullas, los sedanes, los taxis y los vochos de La Calzada usan arte pintado (antes eran figuras dibujadas por

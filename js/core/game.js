@@ -128,6 +128,8 @@
     }
     /** Al pasar al tramo siguiente se cierra el contrato del actual. Devuelve false si la misión falla. */
     function leaveTramo(i) {
+      // V63.4: los tramos de arriba del punto de partida ya se jugaron (o se saltaron al elegir tramo): nada que reprobar.
+      if (i < (G.run.startTramo | 0)) return true;
       const c = G.run.contracts && G.run.contracts[i];
       if (!CT || !c) return true;
       const r = CT.finish(c);
@@ -338,6 +340,7 @@
       if (!silent) { emit('checkpoint', { cp }); message('cp', ST.MESSAGES.checkpoint, 3); award(); }
     }
 
+    const BACK_MARGIN = 170;   // u sobre la frontera para volver a contar el tramo de arriba (salto: 127 u)
     function enterTramo(i) {
       G.tramo = i;
       if (contractsActive() && !G.run.contracts[i]) G.run.contracts[i] = makeContract(i);
@@ -993,9 +996,13 @@
           updateRegion();
           if (!G.room) {
             const sc = W.sceneAt(P.y);
-            if (sc !== G.tramo && P.y < W.bounds.streetY) {
+            // V63.4: Sofía aparece en cada tramo a 38–104 u de la frontera con el de arriba y un salto sube 127 u. Antes,
+            // saltar al empezar «regresaba» al tramo anterior y, al caer, se cerraba ese contrato (sin cumplir): fin de la
+            // partida en el primer segundo. Regresar ahora pide subir de verdad (más de BACK_MARGIN sobre la frontera).
+            const back = sc < G.tramo;
+            if (sc !== G.tramo && P.y < W.bounds.streetY && !(back && P.y > W.scenes[G.tramo].startY - BACK_MARGIN)) {
               // V58.8.24: bajar al tramo siguiente cierra el contrato del actual (si falla, se reintenta el tramo).
-              if (sc < G.tramo || leaveTramo(G.tramo)) enterTramo(sc);
+              if (back || leaveTramo(G.tramo)) enterTramo(sc);
               // Misión fallida: se corta el paso aquí (si no, se activaría la parada del tramo siguiente).
               if (G.state !== 'playing') return;
             }

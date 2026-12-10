@@ -221,6 +221,24 @@ for (const m of missions) {
   });
 }
 
+/* ---------- V63.4 · Saltar al aparecer no reprueba el tramo de arriba ---------- */
+test('con contratos obligatorios, saltar al empezar cualquier tramo no termina la partida', () => {
+  const bad = [];
+  for (const m of NS.LEVELS.MISSIONS.map((mm, i) => ({ id: mm.id, mission: i, n: mm.levels.length }))) {
+    for (let t = 1; t < m.n; t++) {
+      const G = NS.Game.createGame({ save: { missions: { escuela: 30, guadalajara: 30, submarino: 30, espacial: 30, parafalls: 30 } }, assist: { contracts: true } });
+      G.newRun({ mission: m.mission, startTramo: t, seed: 7 });
+      for (let i = 0; i < 150 && G.state === 'playing'; i++) {
+        G.step(DT, { right: i % 40 < 30, jumpPressed: i % 45 === 0, jumpHeld: i % 45 < 12 });
+        G.drainEvents();
+      }
+      // (Regresar al tramo de arriba subiendo de verdad —escaleras, nadando— está permitido; reprobarlo, no.)
+      if (G.state === 'gameover') bad.push(`${m.id}#${t}:${G.state}/tramo ${G.tramo}`);
+    }
+  }
+  assert(!bad.length, 'fallaron: ' + bad.join(' '));
+});
+
 /* ---------- V63.1 · Pasos y encuadre de jefes (game.js) ---------- */
 test('corriendo en el suelo suenan pasos con material, a ritmo de zancada', () => {
   const G = NS.Game.createGame({});

@@ -218,7 +218,11 @@
       if (r.height > 0) t.style.top = Math.round(r.bottom + 8) + 'px';
     }
     if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', placeToast);
-    function sign(text) { const el = $('bubble'); $('bubbleText').textContent = text; el.hidden = false; el.classList.remove('out'); bubbleT = 4.2; }
+    /* V63.4: el letrero espera a que se retire la tarjeta del tramo. Al empezar un tramo se juntaban tarjeta, aviso y
+       letrero (tres textos a la vez) y en un teléfono horizontal tapaban casi toda la zona de juego. */
+    let pendingSign = null;
+    function sign(text) { if (bannerT > 0) { pendingSign = text; return; } signNow(text); }
+    function signNow(text) { const el = $('bubble'); $('bubbleText').textContent = text; el.hidden = false; el.classList.remove('out'); bubbleT = 4.2; }
     function itemCard(item, first, count, total) { enqueue(() => itemCardNow(item, first, count, total)); }
     function itemCardNow(item, first, count, total) {
       const card = $('card'); if (card.classList) card.classList.remove('ach');
@@ -262,9 +266,10 @@
       if (bubbleT > 0) { bubbleT -= dt; if (bubbleT <= 0.3) $('bubble').classList.add('out'); if (bubbleT <= 0) $('bubble').hidden = true; }
       if (cardT > 0) { cardT -= dt; if (cardT <= 0.3) $('card').classList.add('out'); if (cardT <= 0) $('card').hidden = true; }
       if (queue.length && !busy()) queue.shift()();
+      if (pendingSign && bannerT <= 0) { const t = pendingSign; pendingSign = null; signNow(t); }
     }
     function clearOverlays() {
-      toastT = 0; bannerT = 0; bubbleT = 0; cardT = 0; toastPri = -1; queue.length = 0;
+      toastT = 0; bannerT = 0; bubbleT = 0; cardT = 0; toastPri = -1; queue.length = 0; pendingSign = null;
       $('toast').style.opacity = '0'; $('banner').hidden = true; document.body.classList.remove('bannerOn'); $('bubble').hidden = true; $('card').hidden = true;
       placeToast();
     }

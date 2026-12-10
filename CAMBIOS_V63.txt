@@ -97,3 +97,14 @@ V63.3.0 · LA CALZADA CON ARTE APORTADO (assets_calzada.zip y assets_calzada_2.z
      (punto de fuga al centro); el fondo de la Calzada se desplaza de lado. Podrían servir para las tarjetas de tramo.
    - fx_chispas_trailer, fx_explosion_controlada, fx_polvo_aterrizaje, fx_polvo_rueda, fx_nitro_moto_procedural,
      trafico_pack_3_coches y vehiculos_persecucion_spritesheet (hojas de referencia, según su LEEME).
+
+V63.4.0 · TRAMOS JUSTOS Y PANTALLA MÁS LIMPIA
+
+1. BUG GRAVE (js/core/game.js): el tramo actual sale de la altura de Sofía (World.sceneAt). Las paradas de inicio de
+   cada tramo quedan a 38–104 u de la frontera con el tramo de arriba y el salto sube 127 u: al saltar, el juego la
+   «regresaba» al tramo anterior y, al caer, cerraba ese contrato sin cumplir → fin de la partida en el primer segundo.
+   Ocurría con las misiones obligatorias (la opción por defecto) al elegir un tramo o reintentar desde una parada.
+   Corrección: (a) regresar al tramo de arriba pide subir más de 170 u sobre la frontera; (b) los tramos anteriores al
+   de partida nunca se reprueban (G.run.startTramo). Subir de verdad (escaleras, nadando) sigue cambiando de tramo.
+   Prueba nueva en tests/physics.test.js: falla con el código anterior (11 tramos) y pasa con el nuevo.
+2. UI (js/app/ui.js): el letrero (burbuja de abajo) espera a que se retire la tarjeta del tramo.

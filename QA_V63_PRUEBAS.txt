@@ -48,3 +48,10 @@ V63.3.0
 - [x] Chromium (Playwright): La Calzada con patrullas, taxi y nitro; sin errores de consola; dibujo + paso ≈ 1,5–1,8 ms
       por cuadro en esta máquina.
 - [x] node tests/physics.test.js 39/39 · node tests/motocross.test.js 8/8 · node --check · git diff --check.
+
+V63.4.0
+- [x] Recorrido de los 26 tramos en Chromium (900×412) con salto al inicio: antes 10 tramos en «gameover» a los 0,4 s;
+      ahora 0. Sin errores de consola.
+- [x] node tests/physics.test.js 40/40 (la prueba nueva falla con el game.js anterior: 39/40).
+- [x] Barrido Node: 312 partidas (3 dificultades × contratos sí/no × todos los tramos × 2 semillas) sin excepciones.
+- [x] Letrero: oculto con la tarjeta a la vista (0,8–2,5 s) y aparece al retirarse (3,5 s).
