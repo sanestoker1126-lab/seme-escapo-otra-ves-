@@ -32,3 +32,33 @@ Notas:
    - Todo es pointer-events:none: no bloquea los controles táctiles.
    - Con «reducir movimiento» del sistema no hay animaciones ni destello.
    - Fuera de la partida (menús, pausa, victoria) la barra, la tarjeta y el sello se ocultan.
+
+V64.1.0 · APP DE ANDROID (APK)
+
+Motivo: jugar en el teléfono como app instalada, sin servidor local ni internet, con todo el juego dentro y sin nada
+que no use. Detalles para construirla: android/LEEME_ANDROID.txt.
+
+1. APP (android/: MainActivity.java, ServidorJuego.java, Rutas.java)
+   - WebView a pantalla completa que sirve el juego desde el APK en https://appassets.androidplatform.net/: tipo MIME
+     por extensión, texto en UTF-8, audio por tramos (Range: 206/416) y 404 para lo que no existe o intenta salir de
+     la carpeta. Sin permiso de internet; solo vibración.
+   - Pantalla completa inmersiva. El juego no se dibuja bajo la cámara frontal, y esa zona no se suma dos veces (la
+     app la consume antes del WebView). Girar el teléfono no reinicia nada. La pantalla no se apaga en la app.
+   - Al salir de la app la partida se pausa y el audio se suspende (visibilitychange). Si Android cierra el
+     renderizador del WebView, la app lo recrea y el juego vuelve a la portada.
+   - confirm()/alert() del juego en un diálogo de la app (el de WebView titulaba «La página en https://… dice:»).
+     Aceptar = sí; Cancelar, ATRÁS o tocar fuera = no.
+   - Ícono adaptable con Sofía, también la versión monocroma de Android 13+ (android/herramientas/generar_iconos.py).
+2. JUEGO (js/app/main.js, js/app/ui.js), solo cuando existe window.CamionAndroid
+   - ATRÁS del sistema = B del mando (ui.goBack + androidBack): cierra cinemática o panel, pausa o reanuda; Puente
+     Grande pregunta «¿Volver a las misiones?»; en portada, menú y resultados la app se minimiza.
+   - Navegación por gestos: mientras se juega (body.playing o Puente Grande), deslizar desde el borde izquierdo o
+     derecho no es ATRÁS (CamionAndroid.bordes → setSystemGestureExclusionRects); en menús y pausa sí.
+   - «Exportar partida» abre «Guardar como» de Android (CamionAndroid.guardarPartida); en el navegador sigue igual.
+   - No se registra el service worker dentro de la app.
+3. CONSTRUCCIÓN (android/construir_apk.py)
+   - Copia solo lo que el juego usa: 764 archivos, 93,9 MB. Quedan fuera 35 archivos sin uso, 52,6 MB, listados en
+     android/excluir_del_apk.txt y revisados contra el código en cada construcción.
+   - Imágenes y audio sin recomprimir (ya vienen comprimidos y así el audio se lee por tramos); JS, CSS y HTML sí se
+     comprimen. Firma v2; versión tomada de config.js (64.1.0 → versionCode 640100). APK: 91,5 MB.
+   - La llave de firma y sus claves nunca van al repositorio.

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 9+: la ventana puede llegar al borde de la cámara; MainActivity deja ese margen del color de fondo. -->
+    <style name="Tema.Juego" parent="Tema.Base">
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+</resources>

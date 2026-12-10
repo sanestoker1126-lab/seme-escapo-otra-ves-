@@ -1,14 +1,18 @@
-¡SE ME FUE EL CAMIÓN! · versión 64.0.0 · EDICIÓN PREMIUM · PULIDO PRO
+¡SE ME FUE EL CAMIÓN! · versión 64.1.0 · EDICIÓN PREMIUM · PULIDO PRO
 
 CÓMO JUGAR
 - En la computadora: abre una terminal en esta carpeta y escribe
       python3 -m http.server 8000
   luego abre http://localhost:8000/Se_Me_Fue_El_Camion.html en el navegador.
   (Abrir el HTML con doble clic no basta: el navegador bloquea parte del juego fuera de un servidor.)
-- En Android: copia la carpeta al teléfono y ábrela con una app de servidor web local
-  (por ejemplo «Simple HTTP Server»); luego abre la dirección que te dé en Chrome.
+- En Android: instala el APK (SeMeFueElCamion-v64.1.0.apk). Toca el archivo en el teléfono, permite instalar apps
+  de esa fuente y, si Play Protect avisa que no conoce al desarrollador, elige «Instalar de todas formas». Funciona
+  sin internet y en Android 7.0 o más nuevo. Para construirlo: android/LEEME_ANDROID.txt.
+  También se puede jugar en Chrome: copia la carpeta al teléfono, ábrela con una app de servidor web local (por
+  ejemplo «Simple HTTP Server») y abre en Chrome la dirección que te dé.
 - Una vez abierto con conexión, el juego queda guardado y se puede jugar sin internet.
-  El juego guarda todo (progreso, récords, mejoras y logros) en este navegador y este dispositivo.
+  El juego guarda todo (progreso, récords, mejoras y logros) en este navegador y este dispositivo. La app de Android
+  guarda aparte: para pasar tu partida usa Opciones → Exportar en un lado e Importar en el otro.
 
 CONTROLES
 - Teclado: flechas o A/D para moverse, ESPACIO, W, K o flecha arriba para saltar (bajo el agua, brazada),
@@ -19,6 +23,12 @@ CONTROLES
   derecho DASH, cruceta abajo bajar, Y gatas, START pausa. En los menús, la cruceta elige, A acepta y B regresa.
 - Pista de Cross con mando: RT acelera (suave o a fondo según cuánto lo aprietes), LT o abajo reversa, la palanca
   inclina la moto poco o mucho, A salta, B o RB nitro; en el aire X SUPERMAN, Y o LB SIN MANOS, abajo LÁTIGO.
+
+QUÉ HAY DE NUEVO EN V64.1.0 · APP DE ANDROID
+- El juego completo como app de Android (APK), sin internet: pantalla completa, botón ATRÁS como B del mando (cierra,
+  pausa o reanuda; en la portada y el menú minimiza la app), sin pausas por accidente al deslizar desde el borde
+  mientras juegas, «Guardar como» para exportar la partida y el selector de archivos para importarla. Al salir de la
+  app la partida se pausa. Solo lleva lo que el juego usa.
 
 QUÉ HAY DE NUEVO EN V64.0.0 · ÉPICO
 - Cada jefe entra con su tarjeta de cine (nombre, título y un instante en cámara lenta) y pelea con una barra grande

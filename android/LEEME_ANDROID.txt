@@ -1,0 +1,88 @@
+¡SE ME FUE EL CAMIÓN! · APP DE ANDROID (APK)
+
+QUÉ ES
+- Una app mínima (Java, sin librerías) con un WebView a pantalla completa que corre el juego desde dentro del APK.
+  No pide internet (solo vibración): todo el juego viaja dentro.
+- El juego se sirve en https://appassets.androidplatform.net/ (dominio que Android reserva para esto; nunca sale a
+  internet). Así localStorage guarda la partida, fetch() lee el audio y las imágenes del lienzo funcionan igual que en
+  un sitio web. Archivos: app/src/main/java/com/semefueelcamion/juego/ (Rutas.java, ServidorJuego.java, MainActivity.java).
+- Lo que el navegador no trae lo resuelve la app:
+  · Botón ATRÁS (o gesto): hace lo mismo que B en el mando. Cierra la cinemática o el panel, pausa o reanuda. En
+    Puente Grande pregunta antes de salir. En la portada, el menú y los resultados minimiza la app (la partida se
+    queda donde estaba).
+  · Navegación por gestos (Android 10+): mientras se juega, deslizar desde el borde izquierdo o derecho no es ATRÁS,
+    porque los controles táctiles están pegados al borde. En menús, pausa y resultados el gesto funciona. El gesto de
+    inicio (desde abajo) nunca se bloquea.
+  · «Exportar partida» abre «Guardar como» de Android; «Importar partida» abre el selector de archivos.
+  · Los avisos del juego (confirm) salen en un diálogo de la app.
+  · Pantalla completa inmersiva, sin dibujar bajo la cámara frontal. Girar el teléfono no reinicia nada. La pantalla no
+    se apaga mientras la app está al frente. Las teclas de volumen mueven el volumen del juego.
+  · Al salir de la app el juego se pausa y el audio se suspende. En Puente Grande la acción y la música se detienen y
+    siguen al volver, sin menú de pausa (igual que al cambiar de pestaña en el navegador). Si Android cierra el
+    navegador interno por falta de memoria, la app lo vuelve a crear y el juego regresa a la portada; lo guardado no
+    se pierde.
+  · Mando: usa la API Gamepad del propio WebView (mantén «Android System WebView» o Chrome al día).
+- Dentro de la app no se registra el service worker: no hace falta, todo ya está en el teléfono.
+
+REQUISITOS DEL TELÉFONO
+- Android 7.0 (API 24) o más nuevo, con «Android System WebView» (o Chrome) actualizado desde Play Store.
+
+CONSTRUIR
+1. JDK 17 o más nuevo y el Android SDK con platforms;android-35 y build-tools;35.0.0. Pon la carpeta del SDK en
+   ANDROID_HOME (el script crea android/local.properties con ella).
+2. La llave de firma (ver FIRMA).
+3. Desde la raíz del repositorio:
+       python3 android/construir_apk.py
+   Deja android/dist/SeMeFueElCamion-v<versión>.apk e imprime su SHA-256.
+   Opciones: --solo-preparar (solo copia el juego a app/src/main/assets/www), --sin-pruebas.
+   Qué hace el script:
+   - Revisa excluir_del_apk.txt contra el código y se detiene si el código nombra un archivo excluido.
+   - Copia el juego. No copia sw.js, reports/, work/, tests/, csharp/, typescript/ ni los archivos excluidos.
+   - Comprueba que cada ruta fija «assets/…» del código quede dentro.
+   - Corre las pruebas: JVM y Robolectric.
+   - Construye el APK firmado.
+   - Verifica la firma y el manifiesto, incluido que no pida internet.
+   - Verifica que cada archivo del juego dentro del APK mida lo mismo que lo copiado.
+   - Verifica que imágenes y audio vayan sin recomprimir (el audio se lee por tramos) y la alineación.
+4. La versión (versionName y versionCode) sale de js/core/config.js: 64.1.0 → 640100. Un APK nuevo solo se instala
+   encima del anterior si su versión es mayor y está firmado con la misma llave.
+
+FIRMA (IMPORTANTE)
+- Android solo instala una actualización encima si viene firmada con LA MISMA llave. Si la llave se pierde, la versión
+  siguiente no se podrá instalar encima. Habría que desinstalar, y la partida se pierde si antes no se exportó.
+  Guarda la llave y su clave en dos lugares seguros.
+- La llave y su clave NUNCA van al repositorio (.gitignore: *.jks, *.keystore, keystore.properties).
+- Se le pasan al script con variables de entorno:
+      CAMION_KEYSTORE=/ruta/se-me-fue-el-camion-firma.jks
+      CAMION_KEYSTORE_PASS=<clave>
+      CAMION_KEY_ALIAS=camion
+      CAMION_KEY_PASS=<clave>      (en PKCS12 es la misma que la anterior)
+  o con el archivo android/keystore.properties:
+      storeFile=/ruta/se-me-fue-el-camion-firma.jks
+      storePassword=<clave>
+      keyAlias=camion
+      keyPassword=<clave>
+- Crear una llave nueva (solo si nunca hubo una; si ya hay APK instalados, usa la que ya existe):
+      keytool -genkeypair -keystore se-me-fue-el-camion-firma.jks -storetype PKCS12 -alias camion -keyalg RSA \
+        -keysize 4096 -validity 10000 -dname "CN=Se me fue el camion, O=Se me fue el camion"
+
+EXCLUSIONES (excluir_del_apk.txt)
+- Archivos del repositorio que el juego no usa: PNG originales de los que el código pide la versión .webp, cuadros
+  sueltos que ya van dentro de un atlas y paneles viejos. Una línea por archivo; lo que sigue a «#» es una nota.
+- Si una nota dice «revisado», el aviso «aparece sin extensión fija» se da por comprobado a mano para ese archivo.
+
+PRUEBAS
+- Desde android/, después de «python3 android/construir_apk.py --solo-preparar»:
+      ./gradlew :app:testReleaseUnitTest
+  RutasTest (JVM): rutas, tipos y tramos de bytes.
+  MainActivityTest (Robolectric, Android 15): la app sobre el framework de Android, incluido el servidor interno con
+  los archivos reales del juego.
+
+INSTALAR EL APK EN EL TELÉFONO
+1. Pasa el archivo .apk al teléfono (descarga, cable o Drive) y tócalo.
+2. Android pide permiso para instalar apps de esa fuente (Chrome, Archivos…): permítelo.
+3. Play Protect puede avisar que no conoce al desarrollador (la app no viene de Play Store): «Más detalles» →
+   «Instalar de todas formas».
+4. Actualizar: instala el APK nuevo encima. El progreso se conserva si el APK nuevo está firmado con la misma llave.
+- La partida de la app y la del navegador son distintas. Para pasar la del navegador a la app, usa Exportar en el
+  navegador y luego Importar en la app.

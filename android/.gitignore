@@ -1,0 +1,11 @@
+# Se genera al construir (construir_apk.py copia el juego aquí): no se versiona.
+app/src/main/assets/
+.gradle/
+build/
+app/build/
+local.properties
+dist/
+# La llave de firma y sus claves nunca van al repositorio.
+*.jks
+*.keystore
+keystore.properties

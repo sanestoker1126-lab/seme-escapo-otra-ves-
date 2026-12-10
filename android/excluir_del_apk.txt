@@ -1,0 +1,43 @@
+# Archivos del repositorio que NO van dentro del APK porque el juego no los pide nunca.
+# construir_apk.py lo comprueba en cada construcción: si algún .js/.css/.html del juego llega a nombrar uno de
+# estos archivos (ruta o nombre), la construcción se detiene en vez de sacar un APK con imágenes faltantes.
+# Formato: una ruta por línea; lo que va después de «#» es el motivo. «revisado:» marca un caso verificado a mano.
+
+# Originales PNG de fondos y cinemáticas: el juego carga su versión .webp (la misma imagen, mucho más ligera).
+assets/cinematica/parafalls/forest_approach.png   # el código pide forest_approach.webp
+assets/scenes/generated/tlaquepaque_callejon.png   # el código pide tlaquepaque_callejon.webp
+assets/cinematica/parafalls/portal_reveal.png   # el código pide portal_reveal.webp
+assets/scenes/generated/azoteas_colonia.png   # el código pide azoteas_colonia.webp
+assets/scenes/generated/metro_linea3.png   # el código pide metro_linea3.webp
+assets/scenes/generated/guadalajara_colonia_noche.png   # el código pide guadalajara_colonia_noche.webp
+assets/scenes/generated/mercado_tapatio_amanecer.png   # el código pide mercado_tapatio_amanecer.webp
+assets/scenes/generated/plaza_jacarandas_noche.png   # el código pide plaza_jacarandas_noche.webp
+assets/scenes/generated/parque_metropolitano_atardecer.png   # el código pide parque_metropolitano_atardecer.webp
+assets/scenes/generated/anden_tren_ligero_guadalajara.png   # el código pide anden_tren_ligero_guadalajara.webp
+assets/scenes/generated/zapopan_basilica_noche.png   # el código pide zapopan_basilica_noche.webp
+assets/scenes/generated/barranca_verde.png   # revisado: el código pide barranca_verde.webp; «barranca_verde» suelto es el id del escenario, no una ruta
+
+# Sin ninguna referencia en el código ni en los datos del juego (bocetos y versiones anteriores).
+assets/player/nina_frames/fall_damage_01.png
+assets/player/nina_frames/fall_damage_02.png
+assets/player/nina_frames/fall_damage_03.png
+assets/player/nina_frames/fall_damage_04.png
+assets/player/nina_frames/fall_fall_airborne.png
+assets/player/nina_frames/fall_fall_forward.png
+assets/player/nina_frames/land_crouch_landing.png
+assets/player/nina_frames/nina_extra_atlas.png
+assets/player/nina_frames/pose_idle_hand.png
+assets/player/nina_frames/pose_victory_fist.png
+assets/player/nina_frames/pose_victory_hand.png
+assets/player/nina_frames/pose_victory_hands.png
+assets/player/nina_frames/recover_recover_01.png
+assets/player/nina_frames/recover_recover_02.png
+assets/player/nina_frames/recover_recover_03.png
+assets/player/nina_frames/recover_recover_04.png
+assets/scenes/escuela_panel.png
+assets/scenes/guadalajara_panel.png
+assets/scenes/underwater/v59/bosque_algas.webp
+assets/scenes/underwater/v59/canal_inundado.webp
+assets/scenes/underwater/v59/canal_inundado_redisenio.webp
+assets/scenes/underwater/v59/fosa_azul.webp
+assets/scenes/underwater/v59/santuario_poseidon_v23.webp

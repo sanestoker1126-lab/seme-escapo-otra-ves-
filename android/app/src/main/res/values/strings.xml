@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">¡Se me fue el camión!</string>
+    <string name="sin_webview">Para jugar hace falta «Android System WebView». Actívalo o actualízalo desde Google Play y vuelve a abrir el juego.</string>
+    <string name="guardar_listo">Partida guardada</string>
+    <string name="guardar_cancelado">No se guardó la partida</string>
+    <string name="guardar_error">No se pudo guardar la partida</string>
+    <string name="guardar_no_disponible">Este teléfono no tiene dónde guardar archivos</string>
+</resources>

@@ -138,6 +138,15 @@
        menú por accidente borraría el resumen. */
     const BACK = { optionsPanel: 'optBack', guide: 'guideBack', shopPanel: 'shopBack', pausePanel: 'resumeBtn', cinematic: 'cineSkip', bossCinematic: 'bossCineSkip', intro: 'introSkip',
       progressPanel: 'progressBack', credits: 'creditsBack', cineCard: 'cineCardExit' };
+    /** V64.1 · Botón ATRÁS de la app Android: lo mismo que B en el panel abierto (cerrar, reanudar la pausa o saltar la
+        cinemática). Devuelve false si el panel no tiene a dónde regresar (título, menú principal, resultados). */
+    function goBack() {
+      const id = activePanel && BACK[activePanel];
+      const b = id ? $(id) : null;
+      if (!usable(b) || b.closest('[hidden]')) return false;
+      b.click();
+      return true;
+    }
     function padNav(action) {
       if (!activePanel) return false;
       keyMode = true;
@@ -1256,7 +1265,7 @@
       }, true);
     })();
 
-    return { STAR_STEP, bossCard, bossDown, showCineCard, achievement, menuNotice, showProgress, showCredits, titleProgress, titleReady, show, toast, chapter, sign, itemCard, hurtFlash, tick, clearOverlays, hud, paintMenu, paintOpts, showIntro, showCinematic, showBossCinematic, bossCinematicIndex: kind => BOSS_CINEMATICS[kind]?.saveIndex, showOptions, bossCinematicActive: () => activePanel === 'bossCinematic', showGuide: () => show('guide'), showGameOver, showVictory, showChaseResult, showCrossResult, showShop, setLoading, setPlaying, fmtTime, paintPause, padNav, usingPad };
+    return { STAR_STEP, bossCard, bossDown, showCineCard, achievement, menuNotice, showProgress, showCredits, titleProgress, titleReady, show, toast, chapter, sign, itemCard, hurtFlash, tick, clearOverlays, hud, paintMenu, paintOpts, showIntro, showCinematic, showBossCinematic, bossCinematicIndex: kind => BOSS_CINEMATICS[kind]?.saveIndex, showOptions, bossCinematicActive: () => activePanel === 'bossCinematic', showGuide: () => show('guide'), showGameOver, showVictory, showChaseResult, showCrossResult, showShop, setLoading, setPlaying, fmtTime, paintPause, padNav, usingPad, goBack };
   }
 
   NS.UI = { createUI };

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+: la pantalla de arranque del sistema usa el mismo fondo que el juego. -->
+    <style name="Tema.Juego" parent="Tema.Base">
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <item name="android:windowSplashScreenBackground">@color/fondo</item>
+    </style>
+</resources>

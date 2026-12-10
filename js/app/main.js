@@ -413,11 +413,14 @@
         exportado: new Date().toISOString(),
         partida: G.save
       };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const name = 'se-me-fue-el-camion-v' + C.version + '-partida.json', text = JSON.stringify(payload, null, 2);
+      // V64.1 · En la app Android no hay descargas: la app abre «Guardar como» de Android y avisa cómo terminó.
+      if (root.CamionAndroid && root.CamionAndroid.guardarPartida) { root.CamionAndroid.guardarPartida(name, text); return; }
+      const blob = new Blob([text], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'se-me-fue-el-camion-v' + C.version + '-partida.json';
+      a.download = name;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -1062,6 +1065,45 @@
     } else { last = performance.now(); acc = 0; qAcc = 0; qN = 0; }
   });
 
+  /* V64.1 · App Android: MainActivity pregunta aquí qué hacer con el botón ATRÁS del sistema. Hace lo que haría B en
+     el mando: cierra la cinemática o el panel abierto, reanuda la pausa o pausa la partida. Puente Grande no tiene
+     pausa, así que pregunta antes de salir. Devuelve false en el título, el menú y los resultados: ahí la app se
+     minimiza (la partida queda donde estaba). El ESC sintético lleva solo «key», como el del mando: lo atienden la
+     cinemática y los paneles, no la pausa de input.js (que mira «code»). */
+  function androidBack() {
+    if (NS.ToxiPlayer && NS.ToxiPlayer.active) {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      return true;
+    }
+    if (document.body.classList.contains('surviveOn')) {
+      root.setTimeout(() => {
+        if (!root.confirm('¿Volver a las misiones? Se pierde la ronda de Puente Grande.')) return;
+        const b = document.getElementById('surviveBack');
+        if (b) b.click();
+      }, 0);
+      return true;
+    }
+    if (ui.goBack()) return true;
+    const live = cross ? cross.state === 'playing' : chase ? chase.state === 'playing' : (G.state === 'playing' || G.state === 'transition');
+    if (live) { togglePause(); return true; }
+    return !cross && !chase && LIVE_STATES.has(G.state);   // muriendo o ganando: no minimizar a media animación
+  }
+  if (root.CamionAndroid) root.CAMION_ANDROID_BACK = androidBack;
+  /* V64.1 · App Android con navegación por gestos: mientras se juega (sin panel encima, o en Puente Grande), deslizar
+     desde el borde no es ATRÁS; los controles táctiles están pegados a los bordes y un pulgar que entra desde fuera
+     pausaría la partida. En menús, pausa y resultados el gesto vuelve a funcionar. */
+  if (root.CamionAndroid && typeof root.CamionAndroid.bordes === 'function') {
+    let bordes = null;
+    const revisarBordes = () => {
+      const c = document.body.classList, on = c.contains('playing') || c.contains('surviveOn');
+      if (on === bordes) return;
+      bordes = on;
+      try { root.CamionAndroid.bordes(on); } catch (e) { /* sin puente: no pasa nada */ }
+    };
+    new MutationObserver(revisarBordes).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    revisarBordes();
+  }
+
   /* ---------- Carga ---------- */
   async function boot() {
     ui.setLoading('CARGANDO ESCENARIOS…', false);
@@ -1094,7 +1136,8 @@
 
   root.addEventListener('error', (e) => { if (errors++ < 4) ui.toast('Error: ' + (e.message || 'desconocido'), 9, 5); });
   function prepareOffline() {
-    if (!('serviceWorker' in navigator) || !/^https?:/.test(location.protocol) || QA) return;
+    // V64.1 · En la app Android todo viene dentro del APK: no hace falta (ni se instala) el service worker.
+    if (root.CamionAndroid || !('serviceWorker' in navigator) || !/^https?:/.test(location.protocol) || QA) return;
     const install = () => navigator.serviceWorker.register('sw.js').catch(() => {});
     if (root.requestIdleCallback) root.requestIdleCallback(install, { timeout: 2000 });
     else root.setTimeout(install, 450);

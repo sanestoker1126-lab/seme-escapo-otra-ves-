@@ -13,3 +13,42 @@ V64.0.0 · PRUEBAS
 - [ ] No probado en un teléfono real ni en Safari/Firefox. La espera de la barra usa :has() (Safari 15.4+, Firefox 121+);
       en un navegador sin :has() la barra simplemente no espera a la tarjeta.
 - [ ] No probados uno por uno los 23 jefes en el navegador; los títulos y colores de los 13 tipos se revisaron en el código.
+
+V64.1.0 · PRUEBAS (APP DE ANDROID)
+- [x] Gradle :app:testReleaseUnitTest → 26/26.
+      RutasTest (JVM) 7/7. MainActivityTest (Robolectric, Android 15) 19/19:
+      · carga y ajustes del WebView;
+      · cada archivo con su tipo y sus bytes exactos;
+      · audio por tramos (206 y 416);
+      · 404 para lo que no existe o intenta salir;
+      · sin permiso de internet; enlaces externos fuera;
+      · Guardar como escribe UTF-8; cancelar no escribe;
+      · selector de archivos: elegir y cancelar;
+      · ATRÁS consulta al juego;
+      · diálogo propio de confirm: Aceptar, Cancelar y ATRÁS responden una sola vez;
+      · zona de la cámara consumida;
+      · bordes protegidos al jugar, recalculados al girar y liberados en menús;
+      · pausa y reanudación del WebView;
+      · se recrea tras la caída del renderizador y se libera al cerrar.
+- [x] APK, comprobado con apksigner, aapt2, zipalign y dexdump:
+      · firma v2 verificada;
+      · com.semefueelcamion.juego 64.1.0 (640100), min 24, objetivo 35, solo VIBRATE;
+      · 764 archivos del juego idénticos byte a byte a lo copiado; imágenes y audio sin recomprimir;
+      · ZIP íntegro, alineación de 4 bytes;
+      · métodos @JavascriptInterface (guardarPartida, bordes) presentes en el dex.
+      Tamaño: 91,5 MB.
+- [x] Chromium (Playwright) con lo copiado al APK, servido en https://appassets.androidplatform.net/ sin internet y con
+      un window.CamionAndroid falso: 37/37.
+      · Portada y menú: ATRÁS minimiza. Opciones: ATRÁS las cierra.
+      · Exportar llama al puente con un JSON válido y el nombre se-me-fue-el-camion-v64.1.0-partida.json.
+      · Importar pide confirmación y muestra «PARTIDA IMPORTADA».
+      · La cinemática del prólogo se salta con ATRÁS.
+      · Al jugar, ATRÁS pausa y otro ATRÁS sigue; los bordes se protegen y se liberan.
+      · Puente Grande (iframe): ATRÁS salta la llegada y pregunta; Cancelar se queda, Aceptar sale.
+      · Sin service worker.
+      · 27 tramos de todos los mundos recorridos: 0 archivos faltantes (404), 0 peticiones a internet, 0 errores de
+        JavaScript o de consola. Las 298 rutas de archivos de los datos del juego están dentro del APK.
+- [x] Juego: physics 40/40, motocross 8/8, parafalls_boss 10/10. node --check, git diff --check y HTML ↔ sw.js sin
+      diferencias.
+- [ ] NO probado en un teléfono ni en un emulador: este entorno no tiene virtualización. Falta instalar el APK en un
+      Android y revisar a mano el sonido, el mando, el gesto ATRÁS desde el borde, «Guardar como» y la vibración.

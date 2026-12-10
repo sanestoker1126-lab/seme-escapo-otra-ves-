@@ -1,0 +1,69 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Una sola versión para el juego y la app: se lee de js/core/config.js ("63.7.0" → versionName 63.7.0, versionCode 630700).
+def configJs = rootProject.file('../js/core/config.js').getText('UTF-8')
+def ver = (configJs =~ /version:\s*'(\d+)\.(\d+)\.(\d+)'/)
+if (!ver.find()) throw new GradleException('No se encontró la versión en js/core/config.js')
+def vMayor = ver.group(1) as int, vMenor = ver.group(2) as int, vParche = ver.group(3) as int
+
+// Firma de la versión final: la llave NUNCA va en el repositorio; llega por variables de entorno (construir_apk.py).
+def llave = System.getenv('CAMION_KEYSTORE')
+
+android {
+    namespace 'com.semefueelcamion.juego'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.semefueelcamion.juego'
+        minSdk 24
+        targetSdk 35
+        versionCode vMayor * 10000 + vMenor * 100 + vParche
+        versionName "${vMayor}.${vMenor}.${vParche}"
+    }
+
+    signingConfigs {
+        if (llave) {
+            release {
+                storeFile file(llave)
+                storePassword System.getenv('CAMION_KEYSTORE_PASS')
+                keyAlias System.getenv('CAMION_KEY_ALIAS') ?: 'camion'
+                keyPassword System.getenv('CAMION_KEY_PASS') ?: System.getenv('CAMION_KEYSTORE_PASS')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            // El código Java es mínimo: sin R8 no hay riesgo de que borre los métodos @JavascriptInterface.
+            minifyEnabled false
+            if (llave) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    androidResources {
+        // Imágenes y audio ya vienen comprimidos: se guardan tal cual para leerlos directo (y servir rangos de audio).
+        noCompress.addAll(['png', 'webp', 'jpg', 'jpeg', 'mp3', 'ogg'])
+    }
+
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+            all {
+                maxHeapSize = '3g'
+                testLogging { events 'passed', 'skipped', 'failed'; exceptionFormat 'full' }
+            }
+        }
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.16.1'
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fondo del ícono adaptable: luz suave detrás de Sofía sobre el azul noche del juego. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:centerX="0.5"
+        android:centerY="0.45"
+        android:endColor="@color/fondo"
+        android:gradientRadius="60%"
+        android:startColor="@color/icono_centro"
+        android:type="radial" />
+</shape>

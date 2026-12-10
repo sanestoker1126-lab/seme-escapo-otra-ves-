@@ -1,0 +1,4 @@
+// ¡Se me fue el camión! · app Android (WebView). Ver android/LEEME_ANDROID.txt.
+plugins {
+    id 'com.android.application' version '8.13.2' apply false
+}
