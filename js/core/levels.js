@@ -149,37 +149,78 @@
     exitX: 440
   };
 
-  /* NUEVO · Estación subterránea de la Línea 3: BANDAS ELÉCTRICAS (belts) que llevan en distinta
-     dirección y una escalera de andén. Correr a favor acelera; en contra cuesta. */
-  const METRO_MAP = {
-    id: 'metro', width: 600, height: 1024,
-    trainCrossings: [
-      { y: 360, triggerY: 190, x1: 0, x2: 600, length: 220, speed: 660, direction: 1, warning: 2.8,
-        shelters: [{ x1: 130, x2: 240, floorY: 394 }] },
-      { y: 744, triggerY: 574, x1: 0, x2: 600, length: 220, speed: 660, direction: -1, warning: 2.6,
-        shelters: [{ x1: 130, x2: 240, floorY: 778 }] }
-    ],
-    surfaces: [
-      { x1: 0, x2: 220, y: 140, start: true, startX: 110 },
-      { x1: 430, x2: 600, y: 300 },
-      { x1: 60, x2: 262, y: 430 },
-      { x1: 470, x2: 600, y: 566 },
-      { x1: 0, x2: 186, y: 648 },
-      { x1: 430, x2: 600, y: 822 },
-      { x1: 0, x2: 250, y: 902 },
-      { x1: 270, x2: 600, y: 990, exit: true }
-    ],
-    belts: [
-      { x1: 244, x2: 556, y: 200, speed: 95 },
-      { x1: 122, x2: 448, y: 540, speed: -100 },
-      { x1: 206, x2: 520, y: 724, speed: 110 }
-    ],
-    stairs: [0, 1, 2, 3, 4, 5].map((i) => ({ x1: 404 - 26 * i, x2: 430 - 26 * i, y: 318 + 22 * i })),
-    movers: [{ x1: 200, x2: 286, y: 860, range: 56, vertical: 4 }],
-    gems: [{ x: 110, y: 105 }, { x: 330, y: 168 }, { x: 490, y: 168 }, { x: 520, y: 265 }, { x: 340, y: 330 }, { x: 160, y: 395 },
-      { x: 290, y: 505 }, { x: 540, y: 530 }, { x: 90, y: 612 }, { x: 360, y: 690 }, { x: 520, y: 788 }, { x: 243, y: 826 }, { x: 110, y: 866 }],
-    exitX: 440
-  };
+  /* V64.2 · LÍNEA 3 · HORA PICO — estación subterránea trazada a mano a su tamaño final (no pasa por el doble de V58).
+     Cuatro vías con trenes que pasan en ciclo separan los andenes y al fondo está la cochera del jefe (px del mapa):
+     · VESTÍBULO (y 150): desde su orilla se ve pasar el primer tren antes de bajar a la vía.
+     · VÍA 1 (local, de frente): dos FOSOS de seguridad verdes; el HUECO del final baja a la vía muerta.
+     · VÍA MUERTA (y 660): vagones estacionados — uno con la catenaria rota echando chispas en el techo, otro con puertas
+       que abren y cierran (adentro hay cristales) —, una lámpara floja, una caja y un charco. Va tan abajo que desde el
+       techo de un vagón NO se alcanza la vía 1 de un salto (las vías se atraviesan desde abajo: el tren sorprendería).
+     · PASARELA sobre la VÍA 2 (local, llega por detrás): desde ella se cae sobre el techo del tren y se surfea hasta el
+       hueco del final (la boca del túnel detiene a Sofía y la deja caer cuando pasa la cola).
+     · VÍAS 3 y 4 (exprés, de frente): rápidas y sin techo surfeable; al exprés de un vagón se le puede saltar encima.
+     · COCHERA (y 1814): la Rata del Túnel. La PALANCA DE MANIOBRA (patada o dash) llama al tren: arrolla a la rata
+       (2 de vida por paso) y a quien siga en la vía; los andenes altos son el refugio.
+     Los fosos de cada vía quedan alineados con los de la vía de arriba: así sus losas no hacen de techo donde se salta. */
+  const METRO_GEO = { pitW: 110, pitDepth: 80, portalW: 24, portalH: 190 };
+  const METRO_SIDING = 660;   // vía muerta: techo de vagón (−105) a 175 px de la vía 1 (> 155 del salto completo)
+  const METRO_TRACKS = [
+    { y: 380, dir: -1, cars: 2, speed: 430, green: [3.8, 3.0, 4.4], warn: 2.2, first: 'warn', ride: true, label: 'VÍA 1', pits: [230, 660], shaft: [1056, 1176] },
+    { y: 1010, dir: 1, cars: 3, speed: 400, green: [3.4, 4.2, 3.0], warn: 2.0, ride: true, label: 'VÍA 2', pits: [450, 760], shaft: [1056, 1176] },
+    { y: 1250, dir: 1, cars: 1, speed: 720, green: [2.6, 3.4, 3.0], warn: 1.8, express: true, label: 'VÍA 3 · EXPRÉS', pits: [450, 760], shaft: [24, 144] },
+    { y: 1490, dir: -1, cars: 2, speed: 640, green: [3.0, 2.4, 3.6], warn: 1.8, express: true, label: 'VÍA 4 · EXPRÉS', pits: [450, 760], shaft: [860, 980] },
+    { y: 1814, dir: 1, cars: 2, speed: 520, warn: 2.0, manual: true, label: 'COCHERA', x1: 160, x2: 1040, lever: 600, lintel: true }
+  ];
+  function buildMetroMap() {
+    const W = 1200, G = METRO_GEO, half = G.pitW / 2;
+    const o = { id: 'metro', width: W, height: 1848, v58: true, prebuilt: true,
+      surfaces: [{ x1: 0, x2: 560, y: 150, start: true, startX: 120 }],
+      stairs: [], movers: [], belts: [], crumbles: [], gems: [], signs: [], exitX: 600,
+      planks: [
+        { x1: 330, x2: 520, y: 820, look: 'pasarela', metro: 'catwalk' }, { x1: 600, x2: 790, y: 820, look: 'pasarela', metro: 'catwalk' },
+        { x1: 200, x2: 370, y: 1692, look: 'anden', metro: 'ledge' }, { x1: 860, x2: 1030, y: 1692, look: 'anden', metro: 'ledge' }
+      ],
+      metro: Object.assign({}, G, {
+        tracks: METRO_TRACKS,
+        // Vagones estacionados en la vía muerta: `spark` = catenaria rota sobre el techo [centro, ancho]; `doors` = se cruza por dentro.
+        cars: [{ x1: 800, x2: 1000, y: METRO_SIDING, spark: [900, 120] }, { x1: 300, x2: 520, y: METRO_SIDING, doors: true, phase: 0.8 }],
+        crates: [{ x: 700, y: METRO_SIDING }], puddles: [{ x1: 170, x2: 280, y: METRO_SIDING }], lamps: [{ x: 570, y: METRO_SIDING, hang: 380 }],
+        spikes: [{ x: 425, y: 820, w: 46 }],
+        // Torniquetes, señales L3, boletos dorados y muelles (huentitan_metro.js) puestos a mano: [x, y del piso / del boleto].
+        hm: {
+          turnstiles: [[330, 150], [1140, METRO_SIDING], [60, 820], [760, 820], [945, 1692]],
+          signals: [[460, 150], [1180, METRO_SIDING], [285, 1692]],
+          tickets: [[410, METRO_SIDING - 62], [1000, 840], [630, 1040], [760, 1506], [285, 1628]],
+          springs: [[1030, METRO_SIDING], [285, 1814], [945, 1814]]
+        }
+      })
+    };
+    // Piso de cada vía: de lado a lado, menos las bocas de los fosos y el hueco de bajada (lo angosto se descarta).
+    METRO_TRACKS.forEach((t, k) => {
+      if (t.manual) return;
+      const holes = t.pits.map((cx) => [cx - half, cx + half]).concat([t.shaft]).sort((a, b) => a[0] - b[0]);
+      let x = 0;
+      for (const [a, b] of holes) { if (a - x >= 30) o.surfaces.push({ x1: x, x2: a, y: t.y, track: k }); x = b; }
+      if (W - x >= 30) o.surfaces.push({ x1: x, x2: W, y: t.y, track: k });
+    });
+    o.surfaces.push({ x1: 130, x2: 1200, y: METRO_SIDING, metro: 'siding' }, { x1: 0, x2: 260, y: 820, mid: true, midX: 120 },
+      { x1: 160, x2: 1040, y: 1814, exit: true, track: 4 });
+    // Cristales: guían la ruta y premian los saltos sobre los fosos, el surf (línea a la altura del cuerpo sobre el techo de
+    // la vía 2) y el salto sobre el exprés de un vagón.
+    const sd = METRO_SIDING - 38;   // altura del cuerpo de pie en la vía muerta
+    o.gems.push({ x: 300, y: 114 }, { x: 420, y: 114 }, { x: 230, y: 330 }, { x: 660, y: 330 }, { x: 1116, y: 500 },
+      { x: 1110, y: sd }, { x: 815, y: sd - 105 }, { x: 985, y: sd - 105 }, { x: 700, y: sd - 42 }, { x: 350, y: sd }, { x: 410, y: sd }, { x: 470, y: sd },
+      { x: 200, y: 784 }, { x: 425, y: 722 }, { x: 695, y: 784 }, { x: 880, y: 870 }, { x: 960, y: 870 }, { x: 1040, y: 870 },
+      { x: 450, y: 960 }, { x: 760, y: 960 }, { x: 1116, y: 1130 }, { x: 590, y: 1120 }, { x: 630, y: 1100 }, { x: 670, y: 1120 },
+      { x: 450, y: 1200 }, { x: 760, y: 1200 }, { x: 300, y: 1454 }, { x: 600, y: 1454 }, { x: 920, y: 1600 },
+      { x: 285, y: 1656 }, { x: 945, y: 1656 }, { x: 400, y: 1778 }, { x: 800, y: 1778 });
+    o.signs.push({ x: 500, y: 150, text: 'SEMÁFORO VERDE = VÍA LIBRE · ÁMBAR = ¡VIENE EL TREN! ESCÓNDETE EN UN FOSO VERDE' },
+      { x: 225, y: 820, text: 'PASARELA: DÉJATE CAER SOBRE EL TECHO DEL TREN Y SURFEA HASTA EL HUECO' },
+      { x: 1110, y: 1250, text: 'EXPRÉS DE UN VAGÓN: SI NO LLEGAS AL FOSO, ¡SÁLTALO!' },
+      { x: 470, y: 1814, text: 'PATEA LA PALANCA Y SUBE AL ANDÉN: EL TREN SE ENCARGA DE LA RATA' });
+    return o;
+  }
+  const METRO_MAP = buildMetroMap();
 
   /* NUEVO · Tlaquepaque: mapa ANCHO con SOMBRILLAS rebotadoras sobre los huecos del callejón.
      Ida hacia la derecha, vuelta hacia la izquierda; la paloma-trampolín lleva a los cristales altos. */
@@ -582,12 +623,6 @@
       } else o.surfaces.push(m);
     }
     for (const b of R) if (!used.has(b)) o.surfaces.push(b);
-    if (base.trainCrossings) {
-      o.trainCrossings = base.trainCrossings.map((q) => Object.assign({}, q, {
-        x1: wide ? 0 : q.x1, x2: wide ? W : q.x2,
-        shelters: (q.shelters || []).flatMap((s) => wide ? [Object.assign({}, s), mirrorX(s, W)] : [Object.assign({}, s)])
-      }));
-    }
     return o;
   }
 
@@ -706,7 +741,7 @@
     portales:             { painted: true, pieces: ['zip', 'bounce', 'belt'] },
     zapopan:              { pieces: ['zip', 'crumble', 'bounce'] },
     arcadas:              { pieces: ['belt', 'zip', 'bounce'] },
-    metro:                { pieces: ['belt', 'vehicle', 'zip', 'belt'], vehicle: 'tren' },
+    metro:                { pieces: ['belt', 'vehicle', 'zip', 'belt'], vehicle: 'tren' },   // V64.2: sin uso (su mapa ya viene trazado: `prebuilt`)
     mercado_tapatio:      { pieces: ['vehicle', 'bounce', 'zip', 'crumble'], vehicle: 'carrito' },
     parque_metropolitano: { pieces: ['zip', 'vehicle', 'bounce', 'zip'], vehicle: 'carrito' },
     barranca_verde:       { keepWidth: true, pieces: ['zip', 'plain', 'crumble', 'bounce'], zipLook: 'liana' },
@@ -1234,9 +1269,10 @@
       boss: { kind: 'rat', name: 'RATA DE LAS ARCADAS', hp: 5 }, music: 9
     },
     {
-      id: 'metro', label: 'LÍNEA 3 · ESTACIÓN SUBTERRÁNEA', file: 'assets/scenes/generated/metro_linea3.webp', bg: 'metro', map: METRO_MAP, skin: 'scaffold', sideWidth: 140, isNew: true,
+      id: 'metro', label: 'LÍNEA 3 · HORA PICO', file: 'assets/scenes/generated/metro_linea3.webp', bg: 'metro', map: METRO_MAP, skin: 'scaffold', sideWidth: 140, isNew: true,
       tint: 0xffffff, wash: 0x10202c, shade: 0.04, theme: 'guadalajara', room: 'alcantarilla',
-      foes: ['rat', 'bat', 'chile', 'kid'], obstacles: ['spark', 'puddle', 'spikes', 'crate'], foeBudget: 9, obstacleBudget: 6, sideFoes: 4,
+      // V64.2: los trenes son el peligro principal; menos enemigos y obstáculos al azar (los de la vía muerta van a mano).
+      foes: ['rat', 'bat', 'chile', 'kid'], obstacles: ['spark', 'puddle', 'spikes', 'crate'], foeBudget: 8, obstacleBudget: 2, sideFoes: 5,
       boss: { kind: 'rat', name: 'RATA DEL TÚNEL', hp: 6 }, music: 10
     },
     {
@@ -1301,6 +1337,8 @@
       d.art = 'painted'; d.stairsPainted = true; d.sideWidth = 0;
       // Sin sectores laterales: sus enemigos pasan al recorrido del nivel (si no, la misión quedaría con menos).
       d.foeBudget += d.sideFoes; d.sideFoes = 0;
+    } else if (d.map.prebuilt) {
+      return;   // V64.2: trazado a mano a su tamaño final (Metro L3): ni doble ni reparto ×1,7; su def ya trae los suyos
     } else d.map = buildV58(d.map, cfg);
     d.foeBudget = Math.round(d.foeBudget * 1.7);
     d.obstacleBudget = Math.round(d.obstacleBudget * 1.6);
@@ -1482,7 +1520,7 @@
     },
     metro_l3: {
       id: 'metro_l3', label: 'MISIÓN ESPECIAL · METRO LÍNEA 3', theme: 'guadalajara', special: true,
-      levels: [Object.assign({}, byId('metro'), { label: 'LÍNEA 3 · ESTACIÓN SUBTERRÁNEA', storyIndex: -1 })]
+      levels: [Object.assign({}, byId('metro'), { label: 'LÍNEA 3 · HORA PICO', storyIndex: -1 })]
     },
     puente_grande: {
       id: 'puente_grande', label: 'MISIÓN ESPECIAL · PUENTE GRANDE: SOBREVIVE', theme: 'puente_grande', special: true, survive: true,

@@ -52,7 +52,8 @@
     for (let sc = 0; sc < W.scenes.length; sc++) {
       const scene = W.scenes[sc];
       const plats = W.platforms
-        .filter((p) => p.scene === sc && p.region === 'main' && !p.drop && p.w >= 110 && p.y >= scene.startY + 40 && p.y <= scene.endY - 90)
+        .filter((p) => p.scene === sc && p.region === 'main' && !p.drop && p.w >= 110 && p.y >= scene.startY + 40 && p.y <= scene.endY - 90 &&
+          p.metro !== 'track' && p.metro !== 'roof')   // V64.2: nada de puestos ni toldos sobre las vías del metro
         .sort((a, b) => a.y - b.y || a.x1 - b.x1);
       if (!plats.length) continue;
 

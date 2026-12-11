@@ -943,6 +943,8 @@
       PHY.updatePlatforms(W, W.t, dt);
 
       const ctx = { region: G.region, active, onScreen, hurt, hurtbox, bodybox, jumpHeld: !!inp.jumpHeld, busy: G.state !== 'playing' };
+      // V64.2 · Metro L3: relojes de las vías, techos de tren (llevan a quien los pisa) y puertas, antes de mover a Sofía.
+      if (W.metro) { const evT = OB.drive(W, P, dt, ctx, []); if (G.state === 'playing') for (const e of evT) handleWorldEvent(e); }
 
       if (G.state === 'transition') stepTransition(dt);
       else if (G.state === 'dying') {
@@ -1381,6 +1383,13 @@
       }
     }
 
+    /* V64.2 · Metro: distancia vertical de los pies de Sofía a una vía (muy lejos si está en otra región). */
+    const trenDist = (h) => (G.region === h.region ? Math.abs(G.P.y + G.P.h / 2 - h.y) : Infinity);
+    /** Suma a la racha y a la carga del MODO TREN EXPRÉS de la misión Metro L3 (si está activa). */
+    function trenBonus(pts, charge) {
+      if (G.run.huentitanMetro && HM && HM.metroBonus) HM.metroBonus(G.run.huentitanMetro, G, pts, charge, { emit, message, burst });
+    }
+
     function handleWorldEvent(e) {
       switch (e.type) {
         case 'bossPhase':
@@ -1509,14 +1518,64 @@
           emit('sfx', { name: 'meteorImpact' }); burst(e.x, e.y - 6, 0xffa25a, 14);
           if (Math.abs(G.P.x - e.x) < 420 && Math.abs(G.P.y - e.y) < 300) G.shakeT = Math.max(G.shakeT || 0, 0.18);
           break;
-        case 'metroTrainWarn':
+        // V64.2 · Metro L3 · Hora pico (Obstacles.drive / update). Solo suena y avisa lo que está cerca de Sofía.
+        case 'trenWarn': {
+          const h = e.hazard, d = trenDist(h);
+          if (d > 330) break;
           emit('sfx', { name: 'metroWarn' });
-          message('metroTrain:' + e.hazard.id, '¡TREN EN CAMINO! REFÚGIATE EN LOS ANDENES VERDES', 0, 4);
+          if (d < 150) {
+            companionAlert('danger');
+            message('trenWarn:' + h.id, h.label + (h.manual ? ' · ¡TREN EN CAMINO! SUBE AL ANDÉN' : ' · ¡VIENE EL TREN ' + (h.dir > 0 ? '→' : '←') + '! FOSO VERDE O SALTA'), 7, 3);
+          }
           break;
-        case 'metroTrainPass':
-          emit('sfx', { name: 'metroPass' });
-          if (Math.abs(G.P.y - e.hazard.y) < 430) G.shakeT = Math.max(G.shakeT, 0.1);
+        }
+        case 'trenPass': {
+          const d = trenDist(e.hazard);
+          if (d > 360) break;
+          emit('sfx', { name: e.hazard.express ? 'trenExpress' : 'metroPass' });
+          if (d < 200) G.shakeT = Math.max(G.shakeT, e.hazard.express ? 0.16 : 0.1);
           break;
+        }
+        case 'trenHit':
+          message('trenHit', '¡EL TREN TE ALCANZÓ! ESPERA EN UN FOSO VERDE O EN EL ANDÉN', 8, 3);
+          break;
+        case 'trenNear': {
+          const pts = Math.round(C.scoring.trenNear * mult());
+          addScore(C.scoring.trenNear); addCombo(1);
+          emit('sfx', { name: 'trenNear' });
+          burst(G.P.x, G.P.y + G.P.h / 2, 0x9ff3ff, 12);
+          message('trenNear', '¡POR UN PELO! +' + pts, 0.8, 2);
+          trenBonus(180, 24);
+          break;
+        }
+        case 'trenSurf': {
+          const pts = Math.round(C.scoring.trenSurf * mult());
+          addScore(C.scoring.trenSurf); addCombo(1);
+          emit('sfx', { name: 'trenSurf' });
+          burst(G.P.x, G.P.y + G.P.h / 2, 0x4be6ff, 10);
+          message('trenSurf', '🚇 ¡SURFEANDO EL METRO! +' + pts, 1.5, 2);
+          trenBonus(220, 26);
+          break;
+        }
+        case 'trenArrolla': {
+          const f = e.foe;
+          G.shakeT = Math.max(G.shakeT, f.isBoss ? 0.24 : 0.12);
+          burst(f.x, f.y - (f.h || 20) * 0.5, 0xffe066, f.isBoss ? 18 : 10);
+          if (f.isBoss) message('trenBoss', f.dead ? '¡EL TREN ACABÓ CON ' + (f.bossName || 'EL JEFE') + '!' : '¡ARROLLADA! ' + (f.bossName || 'EL JEFE') + ' PIERDE 2 ♥', 1, 4);
+          else message('trenKill', '¡ARROLLADO POR EL TREN!', 2, 1);
+          break;
+        }
+        case 'trenCall': {
+          const h = e.hazard;
+          emit('sfx', { name: 'signalSwitch' });
+          burst(h.lever.x, h.lever.y - 18, 0xffc94a, 14);
+          message('trenCall', 'PALANCA DE MANIOBRA · ¡TREN EN ' + h.warnT.toFixed(1) + ' s! SUBE AL ANDÉN', 1, 4);
+          break;
+        }
+        case 'trenReady':
+          if (trenDist(e.hazard) < 200) message('trenReady', 'PALANCA LISTA · PATÉALA PARA LLAMAR AL TREN', 6, 1);
+          break;
+        case 'trenDoor': emit('sfx', { name: 'trenDoor' }); break;
         default: break;
       }
     }

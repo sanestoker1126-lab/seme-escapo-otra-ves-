@@ -2551,6 +2551,7 @@
       if (p.y < V.y1 - 30 || p.y > V.y2 + 30 || p.x2 < V.x1 || p.x1 > V.x2) continue;
       const sc = p.scene >= 0 ? G.world.scenes[p.scene] : null;
       if (debug && (p.painted || p.hidden)) { line(p.x1, p.y, p.x2, p.y, p.drop ? '#ff44ed' : '#45ff9a', 0.95, 2); if (p.hidden) continue; }
+      if (p.metro) continue;   // V64.2: vías, vía muerta, pasarela, andenes y techos de tren los dibuja drawMetro
       if(G.world.schoolMission && p.hidden && p.scene===2 && p.y>G.world.street.y1-390 && p.region==='main'){if(!drawSkinned('concrete',p.x1,p.x2,p.y,20))fillRect(p.x1,p.y,p.x2-p.x1,15,'#817b73');continue;}
       if (p.shore) {
         if (!drawSkinned('plank', p.x1, p.x2, p.y, 11)) fillRect(p.x1,p.y,p.w,9,'#957147');
@@ -2807,7 +2808,7 @@
     const bw = compact ? Math.min(W - 28, 260) : 318;
     const bh = compact ? 42 : 46;
     const bx = Math.round((W - bw) / 2);
-    const by = compact ? 74 : 14;
+    const by = topBoxY(compact);   // V64.2: en vertical, debajo de las tarjetas del HUD
     const bannerEl = typeof document !== 'undefined' && document.getElementById ? document.getElementById('banner') : null;
     const bannerOn = typeof document !== 'undefined' && ((document.body && document.body.classList && document.body.classList.contains('bannerOn')) || !!(bannerEl && !bannerEl.hidden));
 
@@ -2995,7 +2996,7 @@
     const bw = compact ? Math.min(W - 28, 272) : 336;
     const bh = compact ? 52 : 56;
     const bx = Math.round((W - bw) / 2);
-    const by = compact ? 74 : 14;
+    const by = topBoxY(compact);   // V64.2: en vertical, debajo de las tarjetas del HUD
     const bannerEl = typeof document !== 'undefined' && document.getElementById ? document.getElementById('banner') : null;
     const bannerOn = typeof document !== 'undefined' && ((document.body && document.body.classList && document.body.classList.contains('bannerOn')) || !!(bannerEl && !bannerEl.hidden));
 
@@ -3301,7 +3302,7 @@
     const bw = compact ? Math.min(W - 28, 266) : 326;
     const bh = compact ? 44 : 48;
     const bx = Math.round((W - bw) / 2);
-    const by = compact ? 74 : 14;
+    const by = topBoxY(compact);   // V64.2: en vertical, debajo de las tarjetas del HUD
     const bannerEl = typeof document !== 'undefined' && document.getElementById ? document.getElementById('banner') : null;
     const bannerOn = typeof document !== 'undefined' && ((document.body && document.body.classList && document.body.classList.contains('bannerOn')) || !!(bannerEl && !bannerEl.hidden));
 
@@ -3515,6 +3516,44 @@
   }
 
   /* V60.12 · HUD compacto Tapatío + V62.3 · objetivo narrativo de Ruta 6. */
+  /* V64.2 · Alto de los recuadros de arriba al centro (px CSS). En vertical van debajo de las tarjetas del HUD (tramo y
+     vida), que crecen a dos renglones con misiones largas: se mide su borde de abajo cada medio segundo. */
+  let hudBotAt = -1e9, hudBotY = 0;
+  function topBoxY(compact) {
+    if (!compact) return 14;
+    const now = root.performance && root.performance.now ? root.performance.now() : Date.now();
+    if (now - hudBotAt >= 500) {
+      hudBotAt = now; hudBotY = 0;
+      const doc = root.document;
+      if (doc && doc.querySelectorAll) {
+        for (const el of doc.querySelectorAll('#hud > .pill, #rightHud > .pill')) {
+          const r = el.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) hudBotY = Math.max(hudBotY, r.bottom);
+        }
+      }
+    }
+    return Math.max(90, Math.round(hudBotY) + 6);
+  }
+  /* V64.2 · Cartel grande del tramo (#banner) a la vista: los recuadros de arriba al centro se esconden para no taparlo. */
+  function bannerShown() {
+    if (typeof document === 'undefined') return false;
+    const el = document.getElementById ? document.getElementById('banner') : null;
+    return !!((document.body && document.body.classList && document.body.classList.contains('bannerOn')) || (el && !el.hidden));
+  }
+  /** Recuadro de Vida Tapatía (misión 2) en px CSS, o null si no se dibuja (lo usa el de Huentitán/Metro para ir debajo). */
+  function gdlHudBox(G) {
+    if (G.missionId !== 'guadalajara' || !(G.run && G.run.guadalajaraTapatio) || G.state !== 'playing' || G.room) return null;
+    const W = cw / dpr;
+    if (W < 340 || bannerShown()) return null;
+    const compact = W < 740;
+    return { compact, bw: compact ? Math.min(W - 28, 274) : 338, bh: compact ? 44 : 48, by: topBoxY(compact) };
+  }
+  /** ¿Se dibuja el recuadro de la Barranca de Huentitán o del Metro L3 en este tramo? */
+  function hmHudOn(G) {
+    const HM = G.run && G.run.huentitanMetro;
+    return !!(HM && HM.active && !G.room && G.state !== 'menu' && (HM.barranca.scenes.includes(G.tramo) || HM.metro.scenes.includes(G.tramo)));
+  }
+
   function drawGuadalajaraHud(G, T) {
     const D = G.run && G.run.guadalajaraTapatio;
     if (G.missionId !== 'guadalajara' || !D || G.state !== 'playing' || G.room) return;
@@ -3525,9 +3564,8 @@
     const bw = compact ? Math.min(W - 28, 274) : 338;
     const bh = compact ? 44 : 48;
     const bx = Math.round((W - bw) / 2);
-    const by = compact ? 74 : 14;
-    const bannerEl = typeof document !== 'undefined' && document.getElementById ? document.getElementById('banner') : null;
-    const bannerOn = typeof document !== 'undefined' && ((document.body && document.body.classList && document.body.classList.contains('bannerOn')) || !!(bannerEl && !bannerEl.hidden));
+    const by = topBoxY(compact);   // V64.2: en vertical, debajo de las tarjetas del HUD
+    const bannerOn = bannerShown();
 
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -3557,7 +3595,7 @@
 
       if (D.callout && D.calloutT > 0) {
         const a = Math.min(1, D.calloutT / 0.45);
-        const cy = by + bh + 22;
+        const cy = by + bh + 22 + (hmHudOn(G) && !bannerShown() ? (compact ? 32 : 52) : 0);   // V64.2: debajo del recuadro de Huentitán/Metro
         ctx.globalAlpha = a;
         ctx.font = '900 ' + (compact ? 11.5 : 13.5) + 'px system-ui,-apple-system,Segoe UI,sans-serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -3692,7 +3730,7 @@
     const bw = compact ? Math.min(W - 28, 274) : 338;
     const bh = compact ? 44 : 48;
     const bx = Math.round((W - bw) / 2);
-    const by = compact ? 74 : 14;
+    const by = topBoxY(compact);   // V64.2: en vertical, debajo de las tarjetas del HUD
     const bannerEl = typeof document !== 'undefined' && document.getElementById ? document.getElementById('banner') : null;
     const bannerOn = typeof document !== 'undefined' && ((document.body && document.body.classList && document.body.classList.contains('bannerOn')) || !!(bannerEl && !bannerEl.hidden));
 
@@ -3865,35 +3903,41 @@
     const isM = HM.metro.scenes.includes(si);
     if (!isB && !isM) return;
 
-    const W = cw, compact = W < 560;
-    const bw = compact ? 182 : 228, bh = compact ? 42 : 46;
-    const bx = Math.round((W - bw) / 2), by = compact ? 52 : 12;
+    /* V64.2: en px CSS (antes en px del lienzo: en un teléfono con densidad 2 salía a la mitad de tamaño y encimado con
+       los recuadros del HUD) y, en la misión 2, debajo del recuadro de Vida Tapatía (antes los dos ocupaban el mismo
+       lugar). Con el cartel grande del tramo a la vista se esconde, como el de Vida Tapatía. */
+    if (bannerShown()) return;
+    const W = cw / dpr, compact = W < 740, gdl = gdlHudBox(G);
+    // En el teléfono, bajo el recuadro de Vida Tapatía va en una sola tira (conteo y barra delgada): ocupa menos pantalla.
+    const mini = compact && !!gdl;
+    const bw = compact ? Math.min(W - 28, 214) : 228, bh = mini ? 26 : compact ? 42 : 46;
+    const bx = Math.round((W - bw) / 2), by = gdl ? gdl.by + gdl.bh + 6 : compact ? topBoxY(true) : 12;
     ctx.save();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (isB) {
       const B = HM.barranca, on = B.spiritT > 0;
       fillRR(bx, by, bw, bh, 11, 'rgba(10,28,18,0.82)');
       ctx.strokeStyle = on ? '#fde047' : 'rgba(110,231,183,0.45)'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 11); ctx.stroke();
       const row = `🔭 ${B.miradoresFound}/${B.miradores.length}  🌵 ${B.pitayasGot}/${B.pitayas.length}  🔔 ${B.totemsRung}/${B.totems.length}${B.streak > 1 ? '  ×' + B.streak : ''}`;
-      text(row, bx + bw / 2, by + 13, compact ? 9.5 : 10.5, '#ecfdf5', 'center', 800);
-      const gx = bx + 12, gy = by + (compact ? 25 : 28), gw = bw - 24, gh = 10;
+      text(row, bx + bw / 2, by + (mini ? 10 : 13), compact ? 9.5 : 10.5, '#ecfdf5', 'center', 800);
+      const gx = bx + 12, gy = by + (mini ? 19 : compact ? 25 : 28), gw = bw - 24, gh = mini ? 3.5 : 10;
       fillRR(gx, gy, gw, gh, 5, 'rgba(255,255,255,0.16)');
       const frac = on ? Math.max(0, Math.min(1, B.spiritT / 9)) : Math.max(0, Math.min(1, B.charge / 100));
       if (frac > 0.01) fillRR(gx, gy, Math.max(6, gw * frac), gh, 5, on ? '#fde047' : '#34d399');
-      text(on ? '★ ¡ESPÍRITU BARRANCA ×2! ★' : '🌿 ESPÍRITU DE LA BARRANCA', bx + bw / 2, gy + 5.2, 7.5, on || frac > 0.68 ? '#062012' : '#ecfdf5', 'center', 900);
+      if (!mini) text(on ? '★ ¡ESPÍRITU BARRANCA ×2! ★' : '🌿 ESPÍRITU DE LA BARRANCA', bx + bw / 2, gy + 5.2, 7.5, on || frac > 0.68 ? '#062012' : '#ecfdf5', 'center', 900);
     } else if (isM) {
       const M = HM.metro, on = M.expressT > 0;
       fillRR(bx, by, bw, bh, 11, 'rgba(8,18,34,0.84)');
       ctx.strokeStyle = on ? '#facc15' : 'rgba(56,189,248,0.5)'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 11); ctx.stroke();
       const row = `🎫 ${M.turnstilesPassed}/${M.turnstiles.length}  🚦 ${M.signalsFlipped}/${M.signals.length}  💳 ${M.ticketsGot}/${M.tickets.length}${M.streak > 1 ? '  ×' + M.streak : ''}`;
-      text(row, bx + bw / 2, by + 13, compact ? 9.5 : 10.5, '#e0f2fe', 'center', 800);
-      const gx = bx + 12, gy = by + (compact ? 25 : 28), gw = bw - 24, gh = 10;
+      text(row, bx + bw / 2, by + (mini ? 10 : 13), compact ? 9.5 : 10.5, '#e0f2fe', 'center', 800);
+      const gx = bx + 12, gy = by + (mini ? 19 : compact ? 25 : 28), gw = bw - 24, gh = mini ? 3.5 : 10;
       fillRR(gx, gy, gw, gh, 5, 'rgba(255,255,255,0.16)');
       const frac = on ? Math.max(0, Math.min(1, M.expressT / 9)) : Math.max(0, Math.min(1, M.charge / 100));
       if (frac > 0.01) fillRR(gx, gy, Math.max(6, gw * frac), gh, 5, on ? '#facc15' : '#38bdf8');
-      text(on ? '★ ¡TREN EXPRÉS L3 ×2! ★' : '🚇 TREN EXPRÉS LÍNEA 3', bx + bw / 2, gy + 5.2, 7.5, on || frac > 0.68 ? '#071829' : '#e0f2fe', 'center', 900);
+      if (!mini) text(on ? '★ ¡TREN EXPRÉS L3 ×2! ★' : '🚇 TREN EXPRÉS LÍNEA 3', bx + bw / 2, gy + 5.2, 7.5, on || frac > 0.68 ? '#071829' : '#e0f2fe', 'center', 900);
     }
     ctx.restore();
   }
@@ -3950,6 +3994,7 @@
       const x1 = Math.max(s.x1, V.x1 - 10), x2 = Math.min(s.x2, V.x2 + 10), y1 = Math.max(s.y1, V.y1 - 10), y2 = Math.min(s.y2, V.y2 + 10);
       // `draw: false`: sólido que ya pinta otra capa (orillas de las pozas, roca y meseta del mar pintado).
       if (s.kind === 'street' || s.draw === false) continue;
+      if (s.kind === 'metro') continue;   // V64.2: fosos, bocas del túnel y vagones los dibuja drawMetro
       if (s.kind === 'wall') {
         if (!G.room && paintedWorld(G.world)) continue;   // V60.1: ahí el borde lo dibuja drawDepthArt (espejo y sombra)
         /* V60.1 · Guadalajara (mundos por franjas): la cámara se asoma 50 u más allá de los muros y ahí se veía esta
@@ -4170,152 +4215,742 @@
     for (let s = 0; s < 6; s++) circle(h.tx + (s - 2.5) * 12 * (0.6 + q), h.y - 6 - 18 * q * ((s % 3) + 1) / 3, 6 + 5 * q, '#b9a58e', 0.45 * (1 - q));
   }
 
-  function drawMetroTrain(h, V, T) {
-    if (!inView(V, h.x1, h.y - 120, h.x2, h.y + 80)) return;
-    const mid = (h.x1 + h.x2) / 2, pulse = 0.55 + 0.45 * Math.sin(T * 10);
-    const warn = h.state === 'warning', pass = h.state === 'passing';
-    const railY = h.y + h.height * 0.62, railY2 = h.y + h.height * 0.8;
-    // Franja de túnel ferroviario y balasto: deja claro el corredor del tren incluso antes del aviso.
-    fillRect(h.x1, h.y - h.height * 0.58, h.x2 - h.x1, h.height * 1.44, '#08151d', 0.34);
-    fillRect(h.x1, railY - 4, h.x2 - h.x1, 18, '#0c161d', 0.7);
-    for (let x = h.x1 + 10; x < h.x2; x += 26) line(x, railY - 3, x + 6, railY2 + 4, '#5a6d76', 0.65, 3);
-    line(h.x1, railY, h.x2, railY, '#b9ced6', 0.78, 3);
-    line(h.x1, railY2, h.x2, railY2, '#243640', 0.92, 2.5);
-    line(h.x1, h.y - h.height * 0.58, h.x2, h.y - h.height * 0.58, '#284a57', 0.55, 2);
-    // Semáforos ferroviarios en ambos accesos del túnel.
-    for (const sx of [h.x1 + 16, h.x2 - 16]) {
-      const sy = h.y - h.height * 0.92;
-      fillRR(sx - 7, sy - 16, 14, 30, 4, '#131d24', 0.95);
-      const topOn = warn ? Math.floor(T * 7) % 2 === 0 : pass;
-      const botOn = warn ? !topOn : false;
-      circle(sx, sy - 7, 4, topOn ? '#ff5c4a' : '#3a1a1a', topOn ? 0.98 : 0.65);
-      circle(sx, sy + 5, 4, botOn ? '#ffca42' : (!warn && !pass ? '#59df99' : '#2d2614'), botOn ? 0.98 : (!warn && !pass ? 0.78 : 0.6));
-      if (warn || pass) circle(sx, topOn ? sy - 7 : sy + 5, 11 + pulse * 3, topOn ? '#ff644a' : '#ffcf54', 0.28 + pulse * 0.16);
+  /* ---------- V64.2 · Metro L3 · Hora pico ----------
+     Todo lo del metro se dibuja aquí (drawPlatforms y drawSolids lo saltan: llevan `metro`): el piso de cada vía
+     (losa, durmientes, riel y una tira de LEDs del color de su semáforo), los fosos de seguridad (verdes), los huecos de
+     bajada (flechas del color de la vía de abajo), las bocas del túnel con su semáforo y cuenta atrás, la vía muerta y
+     sus vagones estacionados, la pasarela, los andenes de la cochera y la palanca de maniobra. Los trenes pasan en
+     drawHazards (delante de todo esto) y sus luces atraviesan la noche del contrato (drawContractFx). */
+  const TREN_LIVERY = {
+    ride: { body: '#cfdbe1', light: '#f1f7fa', dark: '#8a9ea8', band: '#1f9cb0', band2: '#ff7340', roof: '#5d6d75' },
+    express: { body: '#e2e5e8', light: '#ffffff', dark: '#9aa2a9', band: '#d8283c', band2: '#ffb020', roof: '#7c2a36' },
+    maint: { body: '#f2c230', light: '#ffe48a', dark: '#b88c12', band: '#1c1c1c', band2: '#ff7a1a', roof: '#8d6d12' },
+    parked: { body: '#8d9ba1', light: '#b3c0c5', dark: '#5f6d73', band: '#3a6a72', band2: '#9c5a3c', roof: '#4c585e' }
+  };
+  const TREN_GREEN = '#3ee07a', TREN_AMBER = '#ffb020', TREN_RED = '#ff3b3b', TREN_BLUE = '#38bdf8', TREN_GRAY = '#7d8b95';
+  /** Luz de una vía según su reloj: [color, encendida]. Verde: libre. Ámbar: aviso (parpadea, más rápido en el último
+      segundo). Rojo: pasa el tren. Palanca de la cochera: azul lista, gris enfriándose. */
+  function trenLight(h, T) {
+    if (h.state === 'pass') return [TREN_RED, true];
+    if (h.state === 'warn') return [TREN_AMBER, Math.floor(T * (h.warnT - h.t < 1 ? 12 : 6)) % 2 === 0];
+    if (h.state === 'cool') return [TREN_GRAY, true];
+    return [h.manual ? TREN_BLUE : TREN_GREEN, true];
+  }
+  // Pisos y tablones del metro agrupados (el mundo no cambia: se arma una vez por mundo).
+  const metroCache = new WeakMap();
+  function metroParts(W) {
+    let c = metroCache.get(W);
+    if (c) return c;
+    const M = W.metro, sc = W.scenes[M.scene];
+    c = { k: sc.scale || 1, tracks: M.trains.map(() => []), siding: [], catwalks: [], ledges: [], land: new Map() };
+    for (const p of W.platforms) {
+      if (p.scene !== M.scene || p.region !== 'main' || !p.metro) continue;
+      if (p.metro === 'track' && c.tracks[p.track]) c.tracks[p.track].push(p);
+      else if (p.metro === 'siding') c.siding.push(p);
+      else if (p.metro === 'catwalk') c.catwalks.push(p);
+      else if (p.metro === 'ledge') c.ledges.push(p);
     }
-    // Refugios verdes iluminados (nicho seguro sobre la vía).
-    for (const s of h.shelters) {
-      if (s.x2 < V.x1 || s.x1 > V.x2 || h.y < V.y1 - 110 || h.y > V.y2 + 110) continue;
-      const w = s.x2 - s.x1, top = h.y - h.height * 0.84, sh = h.height * 1.54;
-      fillRR(s.x1, top, w, sh, 8, '#0f2b28', 0.92);
-      // Franjas diagonales de zona segura en la base del andén.
-      ctx.save();
-      ctx.globalAlpha = warn ? 0.96 : 0.84;
-      ctx.strokeStyle = warn ? '#96ffb9' : '#65d99a';
-      ctx.lineWidth = warn ? 2.6 : 2;
-      ctx.strokeRect(s.x1 + 2, top + 2, w - 4, sh - 4);
-      ctx.restore();
-      line(s.x1 + 5, top + 4, s.x2 - 5, top + 4, '#c7ffdc', warn ? 0.98 : 0.85, 3);
-      fillRR(s.x1 + 6, top + 8, w - 12, 18, 4, warn ? '#1f6c47' : '#1b4e3a', 0.96);
-      text('REFUGIO', (s.x1 + s.x2) / 2, top + 21, 9, '#ecfff1', 'center', 700);
-      line(s.x1 + 7, h.y + h.height * 0.54, s.x2 - 7, h.y + h.height * 0.54, '#8af5af', 0.72, 2.5);
-      if (warn) {
-        const cx = (s.x1 + s.x2) / 2, ay = top - 12 - Math.sin(T * 10) * 4;
-        tri(cx - 7, ay - 6, cx + 7, ay - 6, cx, ay + 4, '#8effb3', 0.95);
+    // Dónde cae Sofía al bajar por cada hueco: el piso o tablón más alto debajo (si es una vía, su tren pinta las flechas).
+    for (const sh of M.shafts) {
+      let best = null;
+      for (const p of W.platforms) {
+        if (p.scene !== M.scene || p.region !== 'main' || p.kind === 'train' || p.y <= sh.y + 10 || p.x1 >= sh.x2 || p.x2 <= sh.x1) continue;
+        if (!best || p.y < best.y) best = p;
+      }
+      const train = best && best.metro === 'track' ? M.trains[best.track] : null;
+      c.land.set(sh, { train, label: train ? train.label.split(' ·')[0] : best && best.metro === 'siding' ? 'VÍA MUERTA' : best && best.metro === 'ledge' ? 'ANDÉN' : 'ABAJO' });
+    }
+    metroCache.set(W, c);
+    return c;
+  }
+  /** Franjas de peligro (amarillo y negro) en un rectángulo. */
+  function hazardStripes(x, y, w, h, a = 1) {
+    if (w <= 0 || h <= 0) return;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    fillRect(x, y, w, h, '#f2c230', a);
+    ctx.globalAlpha = a; ctx.fillStyle = '#16181a';
+    for (let sx = x - h; sx < x + w + h; sx += 12) { ctx.beginPath(); ctx.moveTo(sx, y + h); ctx.lineTo(sx + 6, y + h); ctx.lineTo(sx + 6 + h, y); ctx.lineTo(sx + h, y); ctx.closePath(); ctx.fill(); }
+    ctx.restore();
+  }
+  /** Piso de vía: riel a ras del piso (los pies de Sofía y las ruedas quedan encima), durmientes, losa y LEDs de borde. */
+  function drawRailBed(x1, x2, y, V, led, ledOn, rust) {
+    const a = Math.max(x1, V.x1 - 12), b = Math.min(x2, V.x2 + 12), w = b - a;
+    if (w <= 0) return;
+    fillRect(a, y + 10, w, 5, '#03070a', 0.55);                                  // sombra bajo la losa
+    fillRect(a, y + 2, w, 9, '#283037');                                          // losa
+    fillRect(a, y + 3.5, w, 1.2, '#46525a', 0.9);
+    for (let x = Math.ceil(a / 16) * 16; x < b - 2; x += 16) fillRect(x, y + 0.6, 8, 3.4, rust ? '#4c3626' : '#40392f');   // durmientes
+    fillRect(a, y - 0.4, w, 2.6, rust ? '#7d5f4c' : '#93a5ad');                   // riel
+    fillRect(a, y - 0.6, w, 0.9, rust ? '#b08b70' : '#eef6f9', rust ? 0.45 : 0.8);
+    if (!led) return;
+    for (let x = Math.ceil((a - 8) / 28) * 28 + 8; x < b - 2; x += 28) {
+      circle(x, y + 7, 1.8, ledOn ? led : '#2a2f33', ledOn ? 1 : 0.9);
+      if (ledOn) circle(x, y + 7, 4.2, led, 0.22);
+    }
+  }
+  /** Semáforo de vía: caja con rojo, ámbar y verde (se enciende el de la vía); `cnt` = cuenta atrás a su lado. */
+  function drawSignalHead(x, y, light, on, cnt, T) {
+    fillRR(x - 6.5, y - 16, 13, 34, 3, '#0c1216');
+    fillRR(x - 5, y - 14.5, 10, 31, 2.5, '#1b2328');
+    const lamps = [[TREN_RED, y - 9], [TREN_AMBER, y + 1], [TREN_GREEN, y + 11]];
+    for (const [c, ly] of lamps) {
+      const lit = on && c === (light === TREN_BLUE || light === TREN_GRAY ? null : light);
+      circle(x, ly, 3.6, lit ? c : '#2c3236', 1);
+      if (lit) { circle(x, ly, 7.5, c, 0.28); circle(x - 1, ly - 1, 1.2, '#ffffff', 0.85); }
+    }
+    if (cnt != null) {
+      fillRR(x - 13, y - 33, 26, 13, 3, '#160b04', 0.92);
+      text(cnt, x, y - 26.3, 9, TREN_AMBER, 'center', 900);
+    }
+  }
+
+  function drawMetro(G, V, T) {
+    const W = G.world, M = W.metro;
+    if (!M || G.room) return;
+    const sc = W.scenes[M.scene];
+    if (!sc || sc.endY < V.y1 - 220 || sc.startY > V.y2 + 220) return;
+    const C = metroParts(W), k = C.k, TR = NS.Obstacles.TREN, P = G.P;
+    // 1) Vías: losa y riel con LEDs del color del semáforo; fosos y huecos de bajada.
+    M.trains.forEach((h, ti) => {
+      if (h.y < V.y1 - 120 || h.y > V.y2 + 120) return;
+      const [lc, lon] = trenLight(h, T);
+      for (const p of C.tracks[ti]) if (p.x2 > V.x1 && p.x1 < V.x2) drawRailBed(p.x1, p.x2, p.y, V, lc, lon, false);
+    });
+    for (const p of C.siding) if (p.y > V.y1 - 40 && p.y < V.y2 + 40) {
+      drawRailBed(p.x1, p.x2, p.y, V, null, false, true);
+      // Tope de vía al final de la vía muerta.
+      if (p.x1 > V.x1 - 30 && p.x1 < V.x2 + 30) {
+        fillRR(p.x1 - 2, p.y - 30, 14, 30, 2, '#5a2b25');
+        hazardStripes(p.x1, p.y - 26, 10, 12, 0.95);
+        fillRR(p.x1 + 10, p.y - 24, 7, 9, 2, '#1d2226');
+        circle(p.x1 + 5, p.y - 36, 3, TREN_RED, 0.6 + 0.4 * Math.sin(T * 3));
       }
     }
-    if (warn) {
-      const remain = Math.max(0, h.warningSeconds - h.t), y = h.y - h.height * 1.44;
-      // Haz de luz de faros acercándose por el túnel durante los últimos 1,2 s del aviso.
-      if (remain < 1.25) {
-        const k = 1 - remain / 1.25;
-        const entryX = h.dir > 0 ? h.x1 : h.x2;
-        const beamLen = 90 + k * 210;
-        ctx.save();
-        const grad = ctx.createLinearGradient(entryX, h.y, entryX + h.dir * beamLen, h.y);
-        grad.addColorStop(0, 'rgba(255,244,185,' + (0.45 * k + 0.12).toFixed(3) + ')');
-        grad.addColorStop(1, 'rgba(255,244,185,0)');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.moveTo(entryX, h.y - 12);
-        ctx.lineTo(entryX + h.dir * beamLen, h.y - 36 - k * 14);
-        ctx.lineTo(entryX + h.dir * beamLen, h.y + 34 + k * 10);
-        ctx.lineTo(entryX, h.y + 12);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-        circle(entryX + h.dir * 6, h.y - 4, 5 + k * 5, '#fff6c2', 0.85);
+    for (const pit of M.pits) {
+      if (pit.x2 < V.x1 - 20 || pit.x1 > V.x2 + 20 || pit.floorY < V.y1 - 20 || pit.y > V.y2 + 20) continue;
+      const h = M.trains[pit.track], warn = h.state === 'warn', wallW = 8 * k, slab = 8 * k, w = pit.x2 - pit.x1, d = pit.floorY - pit.y;
+      fillRect(pit.x1, pit.y, w, d, '#06120d');
+      const g = ctx.createLinearGradient(0, pit.floorY, 0, pit.y);
+      const ga = warn ? 0.42 + 0.18 * Math.sin(T * 9) : 0.3;
+      g.addColorStop(0, `rgba(62,224,122,${ga.toFixed(3)})`); g.addColorStop(1, 'rgba(62,224,122,0)');
+      ctx.fillStyle = g; ctx.fillRect(pit.x1, pit.y, w, d);
+      for (const [wx, side] of [[pit.x1 - wallW, -1], [pit.x2, 1]]) {
+        fillRect(wx, pit.y + 2, wallW, d + slab - 2, '#39434a');
+        fillRect(side < 0 ? wx + wallW - 1.5 : wx, pit.y + 2, 1.5, d + slab - 2, '#6b7880');
+        for (let ly = pit.y + 14; ly < pit.floorY - 4; ly += 18) circle(wx + wallW / 2, ly, 1.4, TREN_GREEN, 0.85);
       }
-      for (const x of [h.x1 + 14, h.x2 - 14]) {
-        circle(x, y, 10 + pulse * 2.5, '#ffb52e', 0.72 + pulse * 0.25);
-        text('!', x, y + 5, 14, '#2c1704');
+      fillRect(pit.x1 - wallW, pit.floorY, w + 2 * wallW, slab, '#323b41');
+      fillRect(pit.x1, pit.floorY, w, 1.6, TREN_GREEN, 0.85);
+      // Señal de refugio en el fondo: figura agachada en verde.
+      const cx = (pit.x1 + pit.x2) / 2, sy = pit.y + d * 0.42;
+      fillRR(cx - 15, sy - 10, 30, 20, 4, '#0f5a32', 0.92);
+      circle(cx - 3, sy - 3.5, 3.2, '#e9fff1');
+      fillRR(cx - 7, sy + 0.5, 12, 6.5, 3, '#e9fff1');
+      tri(cx + 6, sy - 6, cx + 11, sy - 1, cx + 6, sy + 4, '#e9fff1', 0.9);
+      if (warn) {   // ¡aquí! — flecha que rebota sobre el foso mientras dura el aviso (más alta que el cristal del salto)
+        const ay = pit.y - 76 - Math.abs(Math.sin(T * 7)) * 8;
+        tri(cx - 9, ay, cx + 9, ay, cx, ay + 11, TREN_GREEN, 0.95);
+        fillRect(cx - 3.5, ay - 9, 7, 9, TREN_GREEN, 0.95);
       }
-      const cueX = Math.max(V.x1 + 78, Math.min(mid, V.x2 - 78));
-      fillRR(cueX - 74, y - 28, 148, 22, 6, '#5e2315', 0.96);
-      ctx.save(); ctx.strokeStyle = '#ffcb6b'; ctx.lineWidth = 1.5; ctx.strokeRect(cueX - 73, y - 27, 146, 20); ctx.restore();
-      text('TREN L3 · ' + remain.toFixed(1) + ' s ' + (h.dir > 0 ? '→' : '←'), cueX, y - 13, 10, '#fff5cc', 'center', 700);
-    } else if (pass) {
-      const x = h.x, w = h.length, ht = h.height, left = x - w / 2, top = h.y - ht / 2;
-      const tail = h.dir > 0 ? left : left + w, front = h.dir > 0 ? left + w : left;
-      // Haz luminoso de los faros frontales del tren cortando el túnel.
-      ctx.save();
-      const beamLen = 190;
-      const grad = ctx.createLinearGradient(front, h.y, front + h.dir * beamLen, h.y);
-      grad.addColorStop(0, 'rgba(255,248,200,0.52)');
-      grad.addColorStop(0.55, 'rgba(210,245,255,0.18)');
-      grad.addColorStop(1, 'rgba(210,245,255,0)');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.moveTo(front, h.y - 10);
-      ctx.lineTo(front + h.dir * beamLen, h.y - 44);
-      ctx.lineTo(front + h.dir * beamLen, h.y + 38);
-      ctx.lineTo(front, h.y + 14);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-      // Estelas de aire detrás del vagón.
-      for (let i = 1; i <= 5; i++) line(tail - h.dir * i * 13, h.y - ht * 0.44 + i * 7, tail - h.dir * i * 13 - h.dir * 24, h.y - ht * 0.44 + i * 7, '#a8e4f0', 0.32 - i * 0.045, 2);
-      // Pantógrafo superior y chispas eléctricas ocasionales.
-      const pantX = x - h.dir * w * 0.14;
-      line(pantX - 10, top, pantX, top - 11, '#7f98a3', 0.9, 2);
-      line(pantX + 10, top, pantX, top - 11, '#7f98a3', 0.9, 2);
-      line(pantX - 12, top - 11, pantX + 12, top - 11, '#cde2eb', 0.95, 2.2);
-      if (Math.sin(T * 43 + x * 0.08) > 0.72) circle(pantX, top - 11, 5.5, '#aef5ff', 0.92);
-      // Unidades de aire acondicionado en el techo.
-      fillRR(left + w * 0.16, top - 4, w * 0.22, 6, 2, '#2d414b', 0.95);
-      fillRR(left + w * 0.56, top - 4, w * 0.22, 6, 2, '#2d414b', 0.95);
-      // Carrocería metálica Línea 3 Guadalajara (plata, turquesa y franja naranja).
-      fillRR(left, top, w, ht, 11, '#13222b', 0.99);
-      fillRR(left + 3, top + 3, w - 6, ht - 6, 8, '#c7d8e0', 1);
-      fillRR(left + 4, top + ht * 0.52, w - 8, ht * 0.22, 2, '#1f9cb0', 0.98);
-      fillRR(left + 4, top + ht * 0.72, w - 8, ht * 0.1, 2, '#ff7340', 0.98);
-      fillRR(left + 6, top + ht * 0.82, w - 12, ht * 0.14, 3, '#20313a', 0.98);
-      // Ventanas panorámicas iluminadas con montantes y puerta central.
-      fillRR(left + 12, top + 9, w - 24, ht * 0.36, 4, '#1b3440', 0.96);
-      const winCount = 4, winGap = (w - 32) / winCount;
-      for (let i = 0; i < winCount; i++) {
-        const wx = left + 16 + i * winGap;
-        fillRR(wx + 2, top + 11, winGap - 7, ht * 0.31, 3, '#c8f5f8', 0.94);
-        line(wx + 5, top + 14, wx + winGap * 0.45, top + 14, '#ffffff', 0.55, 1.5);
-      }
-      // Fuelle de articulación entre vagones.
-      fillRect(x - 5, top + 4, 10, ht - 8, '#172329', 0.95);
-      // Cabina frontal aerodinámica, parabrisas y faros.
-      const cabX = h.dir > 0 ? left + w - 28 : left + 4;
-      fillRR(cabX, top + 5, 24, ht - 10, 6, '#1f3642', 0.99);
-      fillRR(h.dir > 0 ? cabX + 6 : cabX + 3, top + 9, 15, ht * 0.38, 4, '#a6eef4', 0.95);
-      fillRR(cabX + 2, top + ht * 0.56, 20, ht * 0.16, 3, '#ff6a3d', 0.98);
-      circle(front - h.dir * 3, h.y + ht * 0.18, 4.5, '#fff6b8', 0.98);
-      circle(front - h.dir * 3, h.y + ht * 0.04, 3.2, '#ffffff', 0.95);
-      // Luz trasera roja.
-      circle(tail + h.dir * 4, h.y + ht * 0.12, 3.2, '#ff4d4d', 0.92);
-      // Bogies/ruedas y chispas en rieles.
-      for (const bx of [left + w * 0.2, left + w * 0.44, left + w * 0.72]) {
-        circle(bx, top + ht - 2, 5.5, '#19242b', 0.98);
-        circle(bx, top + ht - 2, 2.5, '#7e939e', 0.9);
-        if (Math.sin(T * 50 + bx) > 0.6) circle(bx - h.dir * 6, top + ht + 2, 2.2, '#ffd670', 0.85);
-      }
-      text('L3', x + h.dir * 26, h.y + ht * 0.16, 10, '#0c232e', 'center', 800);
     }
+    for (const sh of M.shafts) {
+      if (sh.x2 < V.x1 - 30 || sh.x1 > V.x2 + 30 || sh.y < V.y1 - 140 || sh.y > V.y2 + 60) continue;
+      const land = C.land.get(sh) || { train: null, label: 'ABAJO' }, w = sh.x2 - sh.x1, cx = (sh.x1 + sh.x2) / 2;
+      const [ac, aon] = land.train ? trenLight(land.train, T) : [TREN_GREEN, true];
+      hazardStripes(sh.x1 - 16, sh.y + 2, 16, 9, 0.95);
+      hazardStripes(sh.x2, sh.y + 2, 16, 9, 0.95);
+      // Flechas hacia abajo del color de la vía donde se cae (ámbar o rojo: ¡ahí viene un tren!).
+      for (let i = 0; i < 3; i++) {
+        const q = (T * 0.9 + i / 3) % 1, ay = sh.y - 8 + q * 46, aa = (aon ? 0.85 : 0.35) * Math.sin(q * Math.PI);
+        ctx.globalAlpha = aa; ctx.strokeStyle = ac; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(cx - 13, ay); ctx.lineTo(cx, ay + 10); ctx.lineTo(cx + 13, ay); ctx.stroke();
+        ctx.globalAlpha = 1; ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
+      }
+      // Letrero colgante: a qué vía se baja.
+      const py = sh.y - TR.height - 34;
+      line(cx - 22, py - 26, cx - 22, py, '#46525a', 0.9, 1.5); line(cx + 22, py - 26, cx + 22, py, '#46525a', 0.9, 1.5);
+      fillRR(cx - Math.min(48, w / 2), py, Math.min(96, w), 15, 3, '#10202b', 0.95);
+      fillRect(cx - Math.min(48, w / 2) + 2, py + 12.5, Math.min(96, w) - 4, 1.5, ac, aon ? 0.95 : 0.4);
+      text('↓ ' + land.label, cx, py + 7.2, 8.5, '#f2f7fa', 'center', 900);
+    }
+    // 2) Pasarela (rejilla colgada sobre la vía 2) y andenes de la cochera.
+    for (const p of C.catwalks) {
+      if (p.x2 < V.x1 || p.x1 > V.x2 || p.y < V.y1 - 90 || p.y > V.y2 + 20) continue;
+      const x = p.x1, y = p.y, w = p.x2 - p.x1;
+      for (const hx of [x + 8, x + w / 2, x + w - 8]) line(hx, y, hx, y - 84, '#4f5b63', 0.85, 2);
+      fillRect(x, y, w, 7, '#353f46');
+      ctx.save(); ctx.beginPath(); ctx.rect(x, y + 1.5, w, 4.5); ctx.clip();
+      ctx.globalAlpha = 0.75; ctx.strokeStyle = '#8d9ba3'; ctx.lineWidth = 1; ctx.beginPath();
+      for (let gx = x - 6; gx < x + w; gx += 5) { ctx.moveTo(gx, y + 6); ctx.lineTo(gx + 5, y + 1.5); }
+      ctx.stroke(); ctx.restore();
+      fillRect(x, y - 0.5, w, 2, '#ffd23f');
+      // Barandal bajo del lado de la vía (no estorba: solo dibujo).
+      line(x + 2, y - 16, x + w - 2, y - 16, '#7d8b93', 0.75, 1.5);
+      for (let bx = x + 4; bx <= x + w - 3; bx += (w - 7) / 4) line(bx, y, bx, y - 16, '#7d8b93', 0.75, 1.5);
+    }
+    for (const p of C.ledges) {
+      if (p.x2 < V.x1 || p.x1 > V.x2 || p.y < V.y1 - 20 || p.y > V.y2 + 130) continue;
+      const x = p.x1, y = p.y, w = p.x2 - p.x1, floor = M.trains.find((h) => h.manual), fy = floor ? floor.y : y + 100;
+      for (const cx of [x + 16, x + w - 16]) { fillRect(cx - 5, y + 8, 10, fy - y - 8, '#3a434a'); fillRect(cx - 5, y + 8, 2, fy - y - 8, '#5d6a72'); }
+      fillRR(x, y, w, 10, 2, '#59636b');
+      fillRect(x, y, w, 2.2, '#c9d2d7', 0.9);
+      fillRect(x, y + 2.2, w, 3, '#f2c230');
+      for (let dx = x + 3; dx < x + w - 2; dx += 6) circle(dx, y + 3.7, 0.9, '#8a6a10', 0.9);
+    }
+    // 3) Vagones estacionados de la vía muerta (macizos o con puertas) y su catenaria rota (va en drawHazards).
+    for (const car of M.cars) {
+      if (car.x2 < V.x1 - 10 || car.x1 > V.x2 + 10 || car.y < V.y1 - 10 || car.top > V.y2 + 10) continue;
+      if (car.door) drawDoorCar(car, k, T, P);
+      else drawTrenCar(car.x1, car.x2, car.top, car.y, TREN_LIVERY.parked, { parked: true, dir: 1, T, seed: 7 });
+    }
+    // 4) Bocas del túnel con semáforo (las de la cochera no tienen muro: dintel con boca oscura afuera de la vía).
+    for (const s of M.portals) {
+      if (!inView(V, s.x1 - 20, s.y1, s.x2 + 20, s.y2)) continue;
+      const h = M.trains.find((t) => t.track === s.track);
+      if (h) drawPortal(s, h, T);
+    }
+    for (const h of M.trains) {
+      if (!h.lintel || h.y < V.y1 - 160 || h.y > V.y2 + 40) continue;
+      for (const side of [-1, 1]) drawLintelMouth(h, side, T);
+      if (h.lever) drawLever(h, T, P);
+    }
+  }
+
+  function drawPortal(s, h, T) {
+    const TR = NS.Obstacles.TREN, w = s.x2 - s.x1, y = h.y, inner = s.side < 0 ? s.x2 : s.x1, inw = s.side < 0 ? 1 : -1;
+    const mouth = y - TR.height - 7, entry = (h.dir > 0) === (s.side < 0);
+    fillRect(s.x1, s.y1, w, s.y2 - s.y1, '#3b454c');
+    fillRect(s.side < 0 ? s.x2 - 3 : s.x1, s.y1, 3, s.y2 - s.y1, '#66737b');
+    fillRect(s.side < 0 ? s.x1 : s.x2 - 4, s.y1, 4, s.y2 - s.y1, '#1d2328', 0.8);
+    fillRect(s.x1, mouth, w, y - mouth + 2, '#020406');
+    hazardStripes(s.x1, mouth - 9, w, 9, 0.95);
+    const [lc, lon] = trenLight(h, T);
+    // Faros que se acercan por el túnel durante el aviso (solo en la boca por donde entra el tren).
+    if (entry && h.state === 'warn') {
+      const q = Math.min(1, h.t / Math.max(0.01, h.warnT)), cy = y - TR.height * 0.42;
+      const g = ctx.createRadialGradient(inner, cy, 2, inner, cy, 26 + 46 * q);
+      g.addColorStop(0, `rgba(255,246,200,${(0.25 + 0.6 * q).toFixed(3)})`); g.addColorStop(1, 'rgba(255,246,200,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(inner, cy, 26 + 46 * q, 0, Math.PI * 2); ctx.fill();
+      for (const dy of [-8, 8]) circle(inner - inw * 4, cy + dy + 10, 1.5 + 2.2 * q, '#fff6c8', 0.5 + 0.5 * q);
+    }
+    const hx = inner + inw * 11, hy = mouth - 34;
+    line(inner, hy - 10, hx, hy - 10, '#59656d', 1, 3);
+    const eta = NS.Obstacles.trainEta(h);
+    drawSignalHead(hx, hy, lc, lon, entry && h.state === 'warn' && eta != null ? eta.toFixed(1) : null, T);
+  }
+
+  function drawLintelMouth(h, side, T) {
+    const TR = NS.Obstacles.TREN, y = h.y, x = side < 0 ? h.x1 : h.x2, out = side, top = y - TR.height - 10;
+    const g = ctx.createLinearGradient(x, 0, x + out * 46, 0);
+    g.addColorStop(0, 'rgba(2,4,6,0.96)'); g.addColorStop(1, 'rgba(2,4,6,0)');
+    ctx.fillStyle = g; ctx.fillRect(Math.min(x, x + out * 46), top, 46, y - top + 10);
+    fillRect(Math.min(x, x + out * 4), top, 4, y - top + 10, '#2a3237');
+    fillRect(Math.min(x - out * 8, x + out * 50), top - 16, 58, 16, '#3b454c');
+    hazardStripes(Math.min(x - out * 8, x + out * 50), top - 6, 58, 6, 0.95);
+    const entry = (h.dir > 0) === (side < 0);
+    if (entry && h.state === 'warn') {
+      const q = Math.min(1, h.t / Math.max(0.01, h.warnT)), cy = y - TR.height * 0.42;
+      const rg = ctx.createRadialGradient(x, cy, 2, x, cy, 24 + 44 * q);
+      rg.addColorStop(0, `rgba(255,220,120,${(0.3 + 0.55 * q).toFixed(3)})`); rg.addColorStop(1, 'rgba(255,220,120,0)');
+      ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(x, cy, 24 + 44 * q, 0, Math.PI * 2); ctx.fill();
+    }
+    // Sin tren a la vista la vía está libre (verde) aunque la palanca se esté enfriando.
+    const [lc, lon] = h.state === 'pass' || h.state === 'warn' ? trenLight(h, T) : [TREN_GREEN, true], eta = NS.Obstacles.trainEta(h);
+    drawSignalHead(x - out * 16, top - 34, lc, lon, entry && h.state === 'warn' && eta != null ? eta.toFixed(1) : null, T);
+  }
+
+  /** Palanca de maniobra: lista (azul, inclinada a la izquierda), jalada (gira a la derecha), en aviso o paso (rojo
+      intermitente) y enfriándose (vuelve sola a su lugar con un anillo de progreso). */
+  function drawLever(h, T, P) {
+    const L = h.lever, x = L.x, y = L.y;
+    let ang;
+    if (h.state === 'ready' || h.state === 'idle') ang = -0.72 + 0.05 * Math.sin(T * 4);
+    else if (h.state === 'cool') ang = 0.72 - 1.44 * Math.min(1, h.t / Math.max(0.01, h.dur));
+    else ang = -0.72 + 1.44 * Math.min(1, L.pullT / 0.16);
+    fillRect(x - 30, y - 60, 60, 13, '#122028', 0.92);
+    fillRect(x - 30, y - 47.5, 60, 1.5, '#f2c230', 0.9);
+    text('MANIOBRAS', x, y - 53.2, 8, '#f2c230', 'center', 900);
+    const px = x, py = y - 20, ex = px + Math.sin(ang) * 30, ey = py - Math.cos(ang) * 30;
+    line(px, py, ex, ey, '#c7d0d5', 1, 4.5);
+    line(px, py, ex, ey, '#7e8a91', 1, 1.5);
+    circle(ex, ey, 6, '#e5483a'); circle(ex - 1.8, ey - 1.8, 1.8, '#ffd0c8', 0.9);
+    fillRR(x - 15, y - 24, 30, 24, 4, '#262e34');
+    fillRect(x - 15, y - 24, 30, 3, '#56616a');
+    hazardStripes(x - 13, y - 9, 26, 6, 0.95);
+    circle(px, py, 4, '#4d5960');
+    const [lc] = trenLight(h, T);
+    const lit = h.state === 'warn' || h.state === 'pass' ? Math.floor(T * 8) % 2 === 0 : true;
+    const lamp = h.state === 'warn' || h.state === 'pass' ? TREN_RED : lc;
+    circle(x + 9, y - 16, 3, lit ? lamp : '#30363a');
+    if (lit) circle(x + 9, y - 16, 7, lamp, 0.3);
+    if (h.state === 'cool') {
+      const q = Math.min(1, h.t / Math.max(0.01, h.dur));
+      ctx.globalAlpha = 0.9; ctx.strokeStyle = TREN_BLUE; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(x, y - 20, 22, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * q); ctx.stroke(); ctx.globalAlpha = 1;
+    }
+    // Invitación a patearla cuando está lista y Sofía anda cerca.
+    if ((h.state === 'ready') && P && !P.dead && Math.abs(P.x - x) < 190 && Math.abs(P.y + P.h / 2 - y) < 120) {
+      const b = Math.abs(Math.sin(T * 5)) * 5, ty = y - 82 - b;
+      fillRR(x - 34, ty - 9, 68, 18, 9, '#0b2433', 0.94);
+      ctx.globalAlpha = 0.95; ctx.strokeStyle = TREN_BLUE; ctx.lineWidth = 1.5; rr(x - 34, ty - 9, 68, 18, 9); ctx.stroke(); ctx.globalAlpha = 1;
+      text('¡PATÉALA!', x, ty + 0.5, 9, '#e8f7ff', 'center', 900);
+      tri(x - 5, ty + 9, x + 5, ty + 9, x, ty + 15, '#0b2433', 0.94);
+      ring(x, y - 20, 26 + b * 0.6, 26 + b * 0.6, TREN_BLUE, 0.35, 2);
+    }
+  }
+
+  /** Un vagón visto de lado, de x1 a x2, techo en `top` y rieles en `bot`. o: { head, tail, dir, ride, express, manual,
+      parked, T, seed, roll } — `head`: lleva cabina al frente (lado `dir`); `roll`: giro de las ruedas (rad). */
+  function drawTrenCar(x1, x2, top, bot, L, o) {
+    const w = x2 - x1, H = bot - top, T = o.T, dir = o.dir || 1, seed = o.seed || 0;
+    const bodyTop = top + 6, bodyBot = bot - 15;
+    // Bogies y ruedas (giran con el avance).
+    for (const bc of [x1 + w * 0.18, x2 - w * 0.18]) {
+      fillRR(bc - 19, bot - 15, 38, 8, 3, '#1b2328');
+      for (const wx of [bc - 11, bc + 11]) {
+        circle(wx, bot - 6.2, 6.2, '#11171b'); circle(wx, bot - 6.2, 3.2, '#77878f');
+        const a = o.roll || 0;
+        line(wx, bot - 6.2, wx + Math.cos(a) * 5.5, bot - 6.2 + Math.sin(a) * 5.5, '#3c474d', 1, 1.4);
+      }
+      if (o.express && Math.sin(T * 47 + bc) > 0.55) circle(bc - dir * 18, bot - 2, 2.2, '#ffd670', 0.9);
+    }
+    fillRect(x1 + 6, bodyBot - 2, w - 12, 8, '#202a30');                       // bajos
+    // Caja: cuerpo, brillo de techo y sombra inferior.
+    fillRR(x1, bodyTop, w, bodyBot - bodyTop, 7, '#11191e');
+    fillRR(x1 + 1.5, bodyTop + 1.5, w - 3, bodyBot - bodyTop - 3, 6, L.body);
+    fillRR(x1 + 2, bodyTop + 2, w - 4, 7, 4, L.light, 0.9);
+    fillRect(x1 + 2, bodyBot - 9, w - 4, 6, L.dark, 0.85);
+    // Techo: plataforma de rejilla con orilla amarilla (se puede pisar) / exprés con franjas rojas (no) / mantenimiento.
+    if (o.ride) {
+      fillRect(x1 + 4, top, w - 8, 6.5, L.roof);
+      for (let rx = x1 + 8; rx < x2 - 8; rx += 7) fillRect(rx, top + 1.8, 3.5, 2.2, '#8fa1aa', 0.8);
+      for (let rx = x1 + 6; rx < x2 - 10; rx += 14) fillRect(rx, top - 0.6, 7, 1.6, '#ffd23f', 0.95);
+    } else if (o.express) {
+      fillRR(x1 + 6, top + 1, w - 12, 6, 3, L.roof);
+      for (let rx = x1 + 10; rx < x2 - 14; rx += 16) tri(rx, top + 6.5, rx + 6, top + 1.2, rx + 12, top + 6.5, '#ffffff', 0.85);
+    } else {
+      fillRR(x1 + 6, top + 1, w - 12, 6, 3, L.roof);
+      if (o.manual) {
+        const bx = x1 + w / 2, rot = T * 9;
+        fillRR(bx - 5, top - 5, 10, 7, 2, '#3b2a0a');
+        circle(bx, top - 6, 4, '#ff8a1a', 0.95);
+        ctx.globalAlpha = 0.35; ctx.fillStyle = '#ffb347'; ctx.beginPath();
+        ctx.moveTo(bx, top - 6); ctx.arc(bx, top - 6, 26, rot, rot + 0.7); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+      }
+    }
+    // Ventanas: en hora pico van llenas (siluetas); el vagón estacionado, oscuro.
+    const d1 = x1 + w * 0.27, d2 = x1 + w * 0.73, dw = 17, wy = bodyTop + 9, wh = 21;
+    const panes = [[x1 + 9, d1 - dw / 2 - 4], [d1 + dw / 2 + 4, d2 - dw / 2 - 4], [d2 + dw / 2 + 4, x2 - 9]];
+    if (o.head) { if (dir > 0) panes[2][1] -= 16; else panes[0][0] += 16; }
+    panes.forEach(([a, b], pi) => {
+      if (b - a < 6) return;
+      fillRR(a, wy, b - a, wh, 3, '#13242d');
+      fillRR(a + 1.5, wy + 1.5, b - a - 3, wh - 3, 2, o.parked ? '#24343c' : '#cde9ef', o.parked ? 1 : 0.9);
+      if (!o.parked) {
+        for (let px = a + 5, n = 0; px < b - 4; px += 9 + (hash(seed * 7 + pi, n) % 5), n++) {
+          if (hash(seed + pi * 3, n) % 4 === 0) continue;
+          const hh = 4 + (hash(n, seed + pi) % 3), shirt = ['#2b4a5a', '#5a2b3a', '#2d3d2a', '#4b3a63', '#5e4a2b'][hash(pi, n + seed) % 5];
+          circle(px, wy + wh - 11 - hh * 0.4, 3.4, '#1d2a31', 0.92);
+          fillRR(px - 4.5, wy + wh - 8 - hh * 0.2, 9, 9, 3, shirt, 0.92);
+        }
+        line(a + 2, wy + 4, b - 2, wy + 4, '#ffffff', 0.35, 1.2);                     // reflejo
+        for (let sx = a + 6; sx < b - 3; sx += 12) line(sx, wy + 1.5, sx, wy + 5, '#5b6c74', 0.6, 1);   // agarraderas
+      } else {
+        line(a + 3, wy + wh - 4, b - 6, wy + 4, '#3c4e57', 0.8, 1.2);
+      }
+    });
+    // Puertas.
+    for (const dx of [d1, d2]) {
+      fillRR(dx - dw / 2, bodyTop + 5, dw, bodyBot - bodyTop - 6, 2, '#11191e');
+      fillRR(dx - dw / 2 + 1.5, bodyTop + 6.5, dw - 3, bodyBot - bodyTop - 9, 1.5, L.dark);
+      fillRect(dx - 0.6, bodyTop + 6.5, 1.2, bodyBot - bodyTop - 9, '#11191e', 0.7);
+      fillRR(dx - dw / 2 + 3, wy + 1, 4.5, 14, 1.5, o.parked ? '#24343c' : '#bfe2ea');
+      fillRR(dx + 1.5, wy + 1, 4.5, 14, 1.5, o.parked ? '#24343c' : '#bfe2ea');
+      fillRect(dx - dw / 2 + 1, bodyTop + 5, 1.5, bodyBot - bodyTop - 6, '#ffd23f', o.parked ? 0.35 : 0.85);
+    }
+    // Franjas de la librea y letrero.
+    fillRect(x1 + 2, wy + wh + 3, w - 4, 6, L.band);
+    fillRect(x1 + 2, wy + wh + 9.5, w - 4, 2.4, L.band2);
+    for (const dx of [d1, d2]) fillRect(dx - dw / 2, wy + wh + 3, dw, 9, L.dark);
+    const mid = (d1 + d2) / 2;
+    if (o.express) text('EXPRÉS', mid, wy + wh + 6.2, 6, '#ffffff', 'center', 900);
+    else if (o.manual) text('MANTENIMIENTO', mid, wy + wh + 6.2, 5.6, '#ffe48a', 'center', 900);
+    else if (o.parked) { fillRR(mid - 30, bodyTop + 1.5, 60, 7, 2, '#0d0f10'); text('FUERA DE SERVICIO', mid, bodyTop + 5.2, 5, '#ffb547', 'center', 900); }
+    else text('L3', mid, wy + wh + 6.2, 6.5, '#ffffff', 'center', 900);
+    if (o.parked) {   // grafiti y óxido del vagón olvidado
+      ctx.globalAlpha = 0.75; ctx.strokeStyle = '#ff5fa8'; ctx.lineWidth = 2.2; ctx.beginPath();
+      ctx.moveTo(x1 + w * 0.36, bodyBot - 6); ctx.quadraticCurveTo(x1 + w * 0.42, bodyBot - 18, x1 + w * 0.47, bodyBot - 8); ctx.quadraticCurveTo(x1 + w * 0.52, bodyBot - 1, x1 + w * 0.6, bodyBot - 13); ctx.stroke();
+      ctx.strokeStyle = '#7dfc9a'; ctx.beginPath(); ctx.moveTo(x1 + w * 0.62, bodyBot - 5); ctx.lineTo(x1 + w * 0.66, bodyBot - 15); ctx.lineTo(x1 + w * 0.7, bodyBot - 5); ctx.stroke();
+      ctx.globalAlpha = 1;
+      for (let i = 0; i < 5; i++) circle(x1 + w * (0.1 + 0.19 * i), bodyBot - 3 - (i % 2) * 3, 2 + (i % 3), '#7a4a2c', 0.45);
+    }
+    // Cabina al frente: parabrisas inclinado, faros y letrero de destino.
+    if (o.head) {
+      const fx = dir > 0 ? x2 : x1, s = -dir;   // s: hacia adentro del vagón
+      ctx.fillStyle = '#11191e'; ctx.beginPath();
+      ctx.moveTo(fx, bodyTop + 14); ctx.lineTo(fx + s * 4, bodyTop + 3); ctx.lineTo(fx + s * 20, bodyTop + 3); ctx.lineTo(fx + s * 20, wy + wh); ctx.lineTo(fx, wy + wh); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = o.manual ? '#3a3a2a' : '#7fd3e0'; ctx.beginPath();
+      ctx.moveTo(fx + s * 1.8, bodyTop + 14); ctx.lineTo(fx + s * 5, bodyTop + 5); ctx.lineTo(fx + s * 18, bodyTop + 5); ctx.lineTo(fx + s * 18, wy + wh - 2); ctx.lineTo(fx + s * 1.8, wy + wh - 2); ctx.closePath(); ctx.fill();
+      line(fx + s * 6, bodyTop + 8, fx + s * 15, bodyTop + 8, '#ffffff', 0.55, 1.2);
+      fillRR(Math.min(fx + s * 6, fx + s * 18), bodyTop - 1, 12, 5, 1.5, '#0d0f10');
+      text(o.manual ? '⚠' : 'L3', fx + s * 12, bodyTop + 1.6, 4.6, TREN_AMBER, 'center', 900);
+      if (o.manual) hazardStripes(Math.min(fx, fx + s * 12), bodyBot - 14, 12, 12, 0.95);
+      for (const ly of [bodyBot - 7, bodyBot - 13]) {
+        circle(fx + s * 3.5, ly, ly === bodyBot - 7 ? 3.4 : 2.4, '#fff6c2');
+        circle(fx + s * 3.5, ly, 7, '#fff6c2', 0.28);
+      }
+      // Pantógrafo sobre la cabina, con chispa de vez en cuando.
+      const pxx = fx + s * w * 0.3;
+      line(pxx - 9, top + 1, pxx + 2, top - 10, '#7f98a3', 0.95, 1.8);
+      line(pxx + 9, top + 1, pxx - 2, top - 10, '#7f98a3', 0.95, 1.8);
+      line(pxx - 9, top - 10, pxx + 9, top - 10, '#cde2eb', 0.95, 2);
+      if (!o.parked && Math.sin(T * 43 + x1 * 0.08) > 0.8) circle(pxx, top - 11, 3.8, '#aef5ff', 0.95);
+    }
+    if (o.tail) {
+      const rx = dir > 0 ? x1 : x2, s = dir;   // s: hacia adentro desde la cola
+      for (const ly of [bodyBot - 8, bodyBot - 14]) { circle(rx + s * 3.5, ly, 2.4, '#ff4545'); circle(rx + s * 3.5, ly, 6, '#ff4545', 0.25); }
+    }
+  }
+
+  /** Vagón estacionado con puertas: se cruza por dentro (interior detrás de Sofía), techo macizo y una puerta en cada
+      punta que abre y cierra (luz verde abierta, ámbar con la campanita, roja cerrada). */
+  function drawDoorCar(car, k, T, P) {
+    const TR = NS.Obstacles.TREN, L = TREN_LIVERY.parked, x1 = car.x1, x2 = car.x2, top = car.top, fy = car.y, w = x2 - x1;
+    const roofH = 10 * k, doorW = 10 * k, d = car.door;
+    // Interior: pared del fondo, ventanas al túnel, asientos, tubos y luz de techo.
+    fillRect(x1 + doorW, top + roofH, w - 2 * doorW, fy - top - roofH, '#8fa4ae');
+    fillRect(x1 + doorW, top + roofH, w - 2 * doorW, 8, '#e9f6fb', 0.95);
+    for (let lx = x1 + doorW + 10; lx < x2 - doorW - 16; lx += 34) fillRect(lx, top + roofH + 2, 22, 3, '#ffffff');
+    const wy = top + roofH + 14, wh = 24;
+    for (let wx = x1 + doorW + 8; wx < x2 - doorW - 20; wx += 38) {
+      fillRR(wx, wy, 28, wh, 3, '#0f1c22');
+      fillRR(wx + 2, wy + 2, 24, wh - 4, 2, '#1d3540');
+      line(wx + 4, wy + wh - 4, wx + 20, wy + 4, '#3d6878', 0.7, 1.2);
+    }
+    fillRect(x1 + doorW + 2, wy + wh + 4, w - 2 * doorW - 4, 5, '#2b2f63', 0.9);              // mapa de la línea
+    for (let mx = x1 + doorW + 12; mx < x2 - doorW - 8; mx += 22) circle(mx, wy + wh + 6.5, 1.8, '#ffd23f');
+    fillRect(x1 + doorW + 4, fy - 20, w - 2 * doorW - 8, 9, '#1f5fa0');                      // asientos
+    fillRect(x1 + doorW + 4, fy - 20, w - 2 * doorW - 8, 2.2, '#4f8fd0');
+    for (let sx = x1 + doorW + 10; sx < x2 - doorW - 6; sx += 26) fillRect(sx, fy - 11, 3, 11, '#26343b');
+    for (let px = x1 + doorW + 22; px < x2 - doorW - 14; px += 46) line(px, top + roofH + 9, px, fy - 20, '#f2c230', 0.95, 2.4);
+    fillRect(x1 + doorW, fy - 3, w - 2 * doorW, 3, '#2b3136');                                // piso de hule
+    // Techo del vagón (macizo).
+    fillRR(x1, top, w, roofH + 2, 4, '#11191e');
+    fillRR(x1 + 1.5, top + 1.5, w - 3, roofH - 1, 3, L.body);
+    fillRect(x1 + 2, top + 1.5, w - 4, 2.5, L.light, 0.9);
+    text('VAGÓN 07 · FUERA DE SERVICIO', (x1 + x2) / 2, top + roofH / 2 + 1, 5.4, '#2b1a08', 'center', 900);
+    // Puertas: se pliegan hacia la orilla al abrir (animación de 0,25 s); luz sobre cada una.
+    const open = d ? d.open : true, t = d ? d.t : 9;
+    const q = open ? Math.min(1, t / 0.25) : 1 - Math.min(1, t / 0.25);   // 1 = abierta del todo
+    const chime = d && open && t >= TR.doorOpen - TR.chime;
+    for (const side of [-1, 1]) {
+      const ox = side < 0 ? x1 : x2 - doorW, dh = fy - top - roofH;
+      fillRect(ox, top + roofH, doorW, dh, '#0f171b', 0.35 + 0.65 * (1 - q));
+      const pw = doorW * (1 - 0.7 * q), px = side < 0 ? ox : ox + doorW - pw;
+      fillRR(px, top + roofH, pw, dh, 1.5, L.dark);
+      fillRect(px + pw * 0.2, top + roofH + 10, pw * 0.6, 18, '#24343c', 0.9 * (1 - q * 0.6));
+      fillRect(side < 0 ? ox + doorW - 1.5 : ox, top + roofH, 1.5, dh, '#ffd23f', 0.9);
+      const lc = chime ? (Math.floor(T * 10) % 2 === 0 ? TREN_AMBER : '#3a2a0a') : open ? TREN_GREEN : TREN_RED;
+      circle(ox + doorW / 2, top + roofH + 4, 2.6, lc);
+      if (lc !== '#3a2a0a') circle(ox + doorW / 2, top + roofH + 4, 6, lc, 0.3);
+      // Ruedas a los extremos (el piso del vagón es el de la vía muerta).
+      circle(ox + doorW / 2 + side * 8, fy - 5, 5, '#11171b'); circle(ox + doorW / 2 + side * 8, fy - 5, 2.4, '#6b7a82');
+    }
+    // Cuenta de la campanita sobre la puerta más cercana a Sofía (aviso de cierre).
+    if (chime && P && Math.abs(P.y + P.h / 2 - fy) < 80 && P.x > x1 - 120 && P.x < x2 + 120) {
+      const cx = Math.abs(P.x - x1) < Math.abs(P.x - x2) ? x1 + doorW / 2 : x2 - doorW / 2;
+      text('¡CIERRAN!', cx, top - 8, 8, TREN_AMBER, 'center', 900);
+    }
+  }
+
+  /** El tren que pasa: vagones de la trompa a la cola, recortados a las bocas del túnel; haz de faros adelante. */
+  function drawTren(h, V, T) {
+    const span = NS.Obstacles.trainSpan(h);
+    if (!span) return;
+    const TR = NS.Obstacles.TREN, top = h.y - h.height, bot = h.y;
+    if (!inView(V, span.x1 - 160, top - 40, span.x2 + 160, bot + 8)) return;
+    const L = h.manual ? TREN_LIVERY.maint : h.express ? TREN_LIVERY.express : TREN_LIVERY.ride, dir = h.dir;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(h.x1, top - 44, h.x2 - h.x1, h.height + 56); ctx.clip();
+    // Haz de los faros por delante de la trompa (dentro del túnel).
+    const front = h.x;
+    if (front > V.x1 - 220 && front < V.x2 + 220) {
+      const g = ctx.createLinearGradient(front, 0, front + dir * 150, 0);
+      g.addColorStop(0, 'rgba(255,248,205,0.28)'); g.addColorStop(1, 'rgba(255,248,205,0)');
+      ctx.fillStyle = g; ctx.beginPath();
+      ctx.moveTo(front, bot - 24); ctx.lineTo(front + dir * 150, bot - 54); ctx.lineTo(front + dir * 150, bot + 2); ctx.lineTo(front, bot - 6);
+      ctx.closePath(); ctx.fill();
+    }
+    const roll = h.x / 6.2;   // las ruedas ruedan: ángulo = avance / radio
+    for (let i = 0; i < h.cars; i++) {
+      const off = i * (TR.car + TR.gap), c1 = dir > 0 ? front - off - TR.car : front + off, c2 = c1 + TR.car;
+      if (c2 < V.x1 - 20 || c1 > V.x2 + 20 || c2 < h.x1 || c1 > h.x2) continue;
+      drawTrenCar(c1, c2, top, bot, L, { head: i === 0, tail: i === h.cars - 1, dir, ride: h.ride, express: h.express, manual: h.manual, T, seed: i + h.track * 5, roll });
+      if (i < h.cars - 1) {   // fuelle entre vagones
+        const gx = dir > 0 ? c1 - TR.gap : c2;
+        fillRect(gx - 1, top + 12, TR.gap + 2, h.height - 30, '#141c21');
+        for (let fy2 = top + 15; fy2 < bot - 20; fy2 += 5) line(gx, fy2, gx + TR.gap, fy2, '#2c373e', 1, 1);
+      }
+    }
+    // Estela de aire detrás de la cola (el exprés deja más).
+    const tail = dir > 0 ? span.a : span.b, n = h.express ? 6 : 3;
+    for (let i = 1; i <= n; i++) {
+      const ly = top + 10 + i * (h.height - 24) / (n + 1), len = 26 + ((i * 37) % 30);
+      line(tail - dir * (6 + i * 3), ly, tail - dir * (6 + i * 3 + len), ly, '#bfe9f5', 0.42 - i * 0.05, 2);
+    }
+    ctx.restore();
+  }
+
+  /** Catenaria rota sobre el vagón estacionado (peligro 'spark', aspecto 'catenaria'): el hilo de contacto se cortó y
+      sus dos puntas cuelgan sobre el techo. Apagado chisporrotea poco; en aviso saltan chispas; con corriente, arcos
+      eléctricos de punta a punta (la zona que lastima: de x1 a x2 y 26 u sobre el techo). */
+  function drawCatenaria(h, T) {
+    const on = h.state === 'on', warn = h.state === 'warn', y = h.y, wy = y - 68, my = y - 88;
+    const Lx = h.x1 - 150, Rx = h.x2 + 150, bl = h.x1 + 6, br = h.x2 - 6;
+    line(Lx, my, Rx, my, '#56626a', 0.85, 1.5);                                    // cable mensajero
+    for (let x = Lx + 18; x < Rx; x += 36) if (x < bl - 20 || x > br + 20) line(x, my, x, wy, '#56626a', 0.75, 1);
+    ctx.globalAlpha = 1; ctx.strokeStyle = '#1f262b'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(Lx, wy); ctx.lineTo(bl - 24, wy); ctx.quadraticCurveTo(bl + 2, wy + 6, bl + 2, y - 6); ctx.lineTo(bl + 16, y - 1.5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(Rx, wy); ctx.lineTo(br + 24, wy); ctx.quadraticCurveTo(br - 2, wy + 6, br - 2, y - 6); ctx.lineTo(br - 16, y - 1.5); ctx.stroke();
+    ctx.lineCap = 'butt';
+    // Letrero de alta tensión colgado del mensajero.
+    const sx = (h.x1 + h.x2) / 2;
+    line(sx - 8, my, sx - 8, my + 12, '#56626a', 0.9, 1); line(sx + 8, my, sx + 8, my + 12, '#56626a', 0.9, 1);
+    tri(sx - 11, my + 30, sx + 11, my + 30, sx, my + 11, '#f2c230');
+    tri(sx - 8, my + 28, sx + 8, my + 28, sx, my + 14.5, '#1b1b1b');
+    ctx.globalAlpha = 1; ctx.strokeStyle = '#f2c230'; ctx.lineWidth = 1.4; ctx.beginPath();
+    ctx.moveTo(sx + 1.5, my + 17); ctx.lineTo(sx - 2, my + 22); ctx.lineTo(sx + 1.5, my + 22); ctx.lineTo(sx - 1.5, my + 27); ctx.stroke();
+    // Puntas: chispean siempre un poco; en aviso, mucho.
+    for (const ex of [bl + 16, br - 16]) {
+      const n = warn ? 4 : on ? 2 : (Math.sin(T * 7 + ex) > 0.85 ? 1 : 0);
+      for (let i = 0; i < n; i++) {
+        const a = hash(i + Math.floor(T * 24), ex | 0) / 997 * Math.PI * 2, r = 3 + (hash(i, Math.floor(T * 30)) % 9);
+        line(ex, y - 2, ex + Math.cos(a) * r, y - 2 - Math.abs(Math.sin(a)) * r, '#fff3a8', 0.95, 1.3);
+      }
+      circle(ex, y - 2, warn || on ? 3.2 : 1.8, '#bff3ff', warn || on ? 0.95 : 0.5);
+    }
+    if (warn && Math.floor(T * 10) % 2 === 0) fillRect(h.x1, y - 26, h.x2 - h.x1, 26, '#ffe14a', 0.1);
+    if (on) {
+      fillRect(h.x1, y - 26, h.x2 - h.x1, 26, '#7ad7ff', 0.14 + 0.08 * Math.sin(T * 40));
+      for (let k2 = 0; k2 < 2; k2++) {
+        ctx.globalAlpha = 0.95 - k2 * 0.35; ctx.strokeStyle = k2 ? '#7ad7ff' : '#e8fbff'; ctx.lineWidth = k2 ? 3.5 : 1.8; ctx.beginPath();
+        for (let i = 0; i <= 10; i++) {
+          const x = bl + 16 + (br - bl - 32) * i / 10, yy = y - 4 - (hash(i + k2 * 11, Math.floor(T * 30)) % 20);
+          if (i === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+        }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  /** Lámpara floja colgada bajo la vía 1 (peligro 'pot', aspecto 'lampara'): su cono de luz marca dónde caerá. */
+  function drawLampara(h, T) {
+    fillRect(h.x - 9, h.hangY - 9, 18, 4, '#2b3238');
+    if (h.state === 'broken') {
+      line(h.x, h.hangY - 5, h.x + 2, h.hangY + 6, '#1d2226', 1, 1.5);             // cable cortado
+      if (h.t < 0.5) circle(h.x + 2, h.hangY + 7, 2 + 6 * (0.5 - h.t), '#fff3a8', 0.9);
+      if (h.t < 5) {
+        const f = Math.max(0, 1 - h.t / 5);
+        for (let i = 0; i < 6; i++) tri(h.x - 16 + i * 6, h.floorY, h.x - 13 + i * 6, h.floorY - 3 - (i % 3), h.x - 10 + i * 6, h.floorY, i % 2 ? '#cfe9ef' : '#8a979f', f);
+        fillRR(h.x - 9, h.floorY - 5, 18, 5, 2, '#3d474e', f);
+      }
+      return;
+    }
+    const shake = h.state === 'shake' ? Math.sin(h.t * 60) * 2.5 : 0, x = h.x + shake, y = h.y, fall = h.state === 'fall';
+    const flick = h.state === 'shake' ? (Math.floor(h.t * 30) % 2 ? 0.25 : 1) : fall ? 0.55 : 0.9 + 0.1 * Math.sin(T * 13);
+    if (!fall) {
+      line(h.x, h.hangY - 5, x, y - 9, '#1d2226', 1, 1.6);
+      const g = ctx.createLinearGradient(0, y, 0, h.floorY);
+      g.addColorStop(0, `rgba(255,236,170,${(0.3 * flick).toFixed(3)})`); g.addColorStop(1, 'rgba(255,236,170,0.04)');
+      ctx.fillStyle = g; ctx.beginPath();
+      ctx.moveTo(x - 7, y + 4); ctx.lineTo(x + 7, y + 4); ctx.lineTo(h.x + 30, h.floorY); ctx.lineTo(h.x - 30, h.floorY); ctx.closePath(); ctx.fill();
+      ellipse(h.x, h.floorY, 30, 4, '#ffe9a8', 0.22 * flick);
+    } else ellipse(h.x, h.floorY, 10 + (y - h.hangY) / 30, 3, '#000000', 0.25);
+    if (h.state === 'shake') ellipse(h.x, h.floorY, 16, 4, '#ff6b69', 0.5);
+    ctx.fillStyle = '#3d474e'; ctx.beginPath();
+    ctx.moveTo(x - 6, y - 10); ctx.lineTo(x + 6, y - 10); ctx.lineTo(x + 13, y + 4); ctx.lineTo(x - 13, y + 4); ctx.closePath(); ctx.fill();
+    fillRect(x - 13, y + 3, 26, 2, '#7d8b93');
+    circle(x, y + 5.5, 4.2, '#fff1b8', flick);
+    circle(x, y + 5.5, 9, '#fff1b8', 0.25 * flick);
+  }
+
+  /** Noche del contrato en el metro: lo que hace falta para jugar brilla en la oscuridad (modo de mezcla 'lighter'):
+      tiras de LEDs y semáforos de cada vía, faros que se acercan por el túnel, el tren que pasa, los fosos verdes, las
+      flechas de los huecos, la palanca, la lámpara, la catenaria con corriente y el vagón con puertas.
+      at(x, y): mundo → pantalla (px del lienzo); k: px del lienzo por unidad de mundo. */
+  function drawMetroLights(G, T, at, k) {
+    const W = G.world, M = W.metro, C = metroParts(W), TR = NS.Obstacles.TREN;
+    const vis = (x, y, m) => x > -m && x < cw + m && y > -m && y < ch + m;
+    const glowAt = (x, y, r, rgb, a) => {
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    };
+    const RGB = { [TREN_GREEN]: '62,224,122', [TREN_AMBER]: '255,176,32', [TREN_RED]: '255,59,59', [TREN_BLUE]: '56,189,248', [TREN_GRAY]: '125,139,149' };
+    M.trains.forEach((h, ti) => {
+      const [, hy] = at(0, h.y);
+      if (hy < -260 || hy > ch + 260) return;
+      const [lc, lon] = trenLight(h, T), rgb = RGB[lc] || '62,224,122';
+      // Tira de LEDs de la vía (una línea suave del color del semáforo).
+      if (lon) for (const p of C.tracks[ti]) {
+        const [ax, ay] = at(p.x1, p.y + 7), [bx] = at(p.x2, p.y + 7);
+        if (bx < 0 || ax > cw) continue;
+        ctx.globalAlpha = 0.34; ctx.strokeStyle = lc; ctx.lineWidth = 3.2 * k; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, ay); ctx.stroke(); ctx.globalAlpha = 1;
+      }
+      // Semáforos en las bocas del túnel (o en el dintel de la cochera) y faros que se acercan.
+      const heads = [];
+      if (h.lintel) for (const side of [-1, 1]) heads.push([side < 0 ? h.x1 + 16 : h.x2 - 16, side < 0 ? h.x1 : h.x2, side]);
+      else for (const s of M.portals) if (s.track === h.track) heads.push([s.side < 0 ? s.x2 + 11 : s.x1 - 11, s.side < 0 ? s.x2 : s.x1, s.side]);
+      for (const [hx, mx, side] of heads) {
+        const sy = h.y - TR.height - 7 - 34 - (h.lintel ? 3 : 0), [px, py] = at(hx, sy);
+        if (vis(px, py, 80) && lon) glowAt(px, py, 24 * k, h.lintel && (lc === TREN_BLUE || lc === TREN_GRAY) ? RGB[TREN_GREEN] : rgb, 0.55);
+        const entry = (h.dir > 0) === (side < 0);
+        if (entry && h.state === 'warn') {
+          const q = Math.min(1, h.t / Math.max(0.01, h.warnT)), [ex, ey] = at(mx, h.y - TR.height * 0.42);
+          if (vis(ex, ey, 200)) {
+            glowAt(ex, ey, (40 + 70 * q) * k, '255,236,170', 0.2 + 0.5 * q);
+            if (q > 0.5) {   // haz que asoma por la boca en la segunda mitad del aviso
+              const bl = (60 + 160 * (q - 0.5) * 2) * k, dir = h.dir, g = ctx.createLinearGradient(ex, ey, ex + dir * bl, ey);
+              g.addColorStop(0, `rgba(255,244,185,${(0.5 * q).toFixed(3)})`); g.addColorStop(1, 'rgba(255,244,185,0)');
+              ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(ex, ey - 10 * k); ctx.lineTo(ex + dir * bl, ey - 34 * k); ctx.lineTo(ex + dir * bl, ey + 30 * k); ctx.lineTo(ex, ey + 14 * k); ctx.closePath(); ctx.fill();
+            }
+          }
+        }
+      }
+      // El tren que pasa: faros, ventanas encendidas y luces traseras.
+      const span = h.state === 'pass' ? NS.Obstacles.trainSpan(h) : null;
+      if (span) {
+        const [fx, fy] = at(h.x, h.y - 20), bl = 200 * k;
+        if (fx > -bl && fx < cw + bl) {
+          const g = ctx.createLinearGradient(fx, fy, fx + h.dir * bl, fy);
+          g.addColorStop(0, 'rgba(255,250,210,0.4)'); g.addColorStop(0.5, 'rgba(180,242,255,0.12)'); g.addColorStop(1, 'rgba(180,242,255,0)');
+          const lx1 = h.dir > 0 ? Math.min(fx + bl, at(h.x2, 0)[0]) : Math.max(fx - bl, at(h.x1, 0)[0]);
+          ctx.save(); ctx.beginPath(); ctx.rect(Math.min(fx, lx1), fy - 60 * k, Math.abs(lx1 - fx), 90 * k); ctx.clip();
+          ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(fx, fy - 8 * k); ctx.lineTo(fx + h.dir * bl, fy - 46 * k); ctx.lineTo(fx + h.dir * bl, fy + 22 * k); ctx.lineTo(fx, fy + 10 * k); ctx.closePath(); ctx.fill();
+          ctx.restore();
+        }
+        const [wx1, wy] = at(span.x1, h.y - h.height + 6 + 9 + 10), [wx2] = at(span.x2, 0);
+        if (wx2 > 0 && wx1 < cw) {
+          ctx.globalAlpha = h.express ? 0.16 : 0.24; ctx.fillStyle = h.manual ? '#ffcf6a' : '#bff1ff';
+          ctx.fillRect(wx1, wy - 12 * k, wx2 - wx1, 24 * k); ctx.globalAlpha = 1;
+        }
+        const tailX = h.dir > 0 ? span.a : span.b;
+        if (tailX >= h.x1 && tailX <= h.x2) { const [tx, ty] = at(tailX, h.y - 26); if (vis(tx, ty, 60)) glowAt(tx, ty, 26 * k, '255,69,69', 0.5); }
+        if (h.manual) { const [bx, by] = at(h.x - h.dir * TR.car / 2, h.y - h.height - 6); if (vis(bx, by, 80)) glowAt(bx, by, (30 + 10 * Math.sin(T * 9)) * k, '255,150,40', 0.6); }
+      }
+      if (h.lever) {
+        const [lx, ly] = at(h.lever.x + 9, h.y - 16);
+        const lamp = h.state === 'warn' || h.state === 'pass' ? (Math.floor(T * 8) % 2 === 0 ? RGB[TREN_RED] : null) : rgb;
+        if (lamp && vis(lx, ly, 60)) glowAt(lx, ly, 22 * k, lamp, 0.6);
+      }
+    });
+    // Fosos de seguridad: brillan verdes (más en el aviso de su vía).
+    for (const pit of M.pits) {
+      const [px, py] = at((pit.x1 + pit.x2) / 2, (pit.y + pit.floorY) / 2);
+      if (!vis(px, py, 120)) continue;
+      const warn = M.trains[pit.track].state === 'warn';
+      glowAt(px, py, (warn ? 74 : 58) * k, '62,224,122', warn ? 0.4 + 0.15 * Math.sin(T * 9) : 0.26);
+    }
+    // Flechas de los huecos: del color de la vía de abajo.
+    for (const sh of M.shafts) {
+      const [px, py] = at((sh.x1 + sh.x2) / 2, sh.y + 14);
+      if (!vis(px, py, 100)) continue;
+      const land = C.land.get(sh), [lc, lon] = land && land.train ? trenLight(land.train, T) : [TREN_GREEN, true];
+      if (lon) glowAt(px, py, 40 * k, RGB[lc] || '62,224,122', 0.3);
+    }
+    // Vagón con puertas (luz de adentro), lámpara floja y catenaria.
+    for (const car of M.cars) {
+      if (!car.door) continue;
+      const [cx, cy] = at((car.x1 + car.x2) / 2, (car.top + car.y) / 2);
+      if (vis(cx, cy, 160)) glowAt(cx, cy, (car.x2 - car.x1) * 0.6 * k, '230,246,255', 0.22);
+    }
+    for (const hz of W.hazards) {
+      if (hz.scene !== M.scene) continue;
+      if (hz.type === 'pot' && hz.look === 'lampara' && hz.state !== 'broken' && hz.state !== 'fall') {
+        const [lx, ly] = at(hz.x, hz.y + 6), [, fy] = at(hz.x, hz.floorY);
+        if (!vis(lx, ly, 200)) continue;
+        glowAt(lx, ly, 26 * k, '255,236,170', 0.55);
+        glowAt(lx, fy, 34 * k, '255,236,170', 0.25);
+      } else if (hz.type === 'spark' && hz.look === 'catenaria' && hz.state !== 'off') {
+        const [cx, cy] = at((hz.x1 + hz.x2) / 2, hz.y - 12);
+        if (vis(cx, cy, 160)) glowAt(cx, cy, (hz.x2 - hz.x1) * 0.7 * k, hz.state === 'on' ? '122,215,255' : '255,225,74', hz.state === 'on' ? 0.5 : 0.22);
+      }
+    }
+  }
+
+  /* Aviso en la orilla de la pantalla: si viene un tren por una vía cercana a Sofía y la boca del túnel queda fuera de
+     cuadro (pasa mucho en el teléfono en vertical: la cámara ve 310 u de ancho), una flecha en esa orilla, a la altura
+     de la vía, con los segundos que faltan. M: transformación mundo → pantalla del cuadro. */
+  /* Borde de arriba de los controles táctiles (joystick y botones) en px CSS; se mide cada medio segundo. El aviso de la
+     orilla no se mete debajo de ellos (en horizontal el botón SALTAR queda justo a la altura de las vías de abajo). */
+  let ctlTopAt = -1e9, ctlTopY = Infinity;
+  function touchTop() {
+    const now = root.performance && root.performance.now ? root.performance.now() : Date.now();
+    if (now - ctlTopAt < 500) return ctlTopY;
+    ctlTopAt = now; ctlTopY = Infinity;
+    const doc = root.document;
+    if (!doc || !doc.querySelectorAll) return ctlTopY;
+    for (const el of doc.querySelectorAll('#touch .cluster, #touch .actionCluster')) {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) ctlTopY = Math.min(ctlTopY, r.top);
+    }
+    return ctlTopY;
+  }
+
+  function drawTrenAlerts(G, T, M) {
+    const W = G.world, MM = W && W.metro;
+    if (!MM || G.room || G.state === 'menu' || G.tramo !== MM.scene || !G.P || G.P.dead) return;
+    const at = (x, y) => [(M.a * x + M.c * y + M.e) / dpr, (M.b * x + M.d * y + M.f) / dpr];
+    const sw = cw / dpr, shh = ch / dpr, foot = G.P.y + G.P.h / 2;
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (const h of MM.trains) {
+      if ((h.state !== 'warn' && h.state !== 'pass') || h.y < foot - 330 || h.y > foot + 330) continue;
+      const cy = h.y - h.height / 2;
+      let sx, sy, eta;
+      if (h.state === 'warn') {
+        [sx, sy] = at(h.dir > 0 ? h.x1 : h.x2, cy);
+        eta = Math.max(0, h.warnT - h.t);
+      } else {
+        [sx, sy] = at(h.x, cy);
+        eta = 0;
+      }
+      if (h.dir > 0 ? sx > -6 : sx < sw + 6) continue;   // la boca (o la trompa) se ve: ya hay semáforo y faros
+      if (sy < -40 || sy > shh + 40) continue;
+      const left = h.dir > 0, y = Math.max(96, Math.min(shh - 150, touchTop() - 20, sy)), x = left ? 8 : sw - 8;
+      const blink = eta < 1 ? Math.floor(T * 10) % 2 === 0 : true, col = h.state === 'pass' ? TREN_RED : TREN_AMBER;
+      const bw = 62, bx = left ? x : x - bw;
+      ctx.globalAlpha = blink ? 0.96 : 0.6;
+      fillRR(bx, y - 14, bw, 28, 8, '#120a04', 0.9);
+      ctx.globalAlpha = blink ? 0.96 : 0.6;
+      ctx.strokeStyle = col; ctx.lineWidth = 2; rr(bx, y - 14, bw, 28, 8); ctx.stroke();
+      // Flecha hacia la orilla (de ahí viene) y trompa del tren.
+      const ax = left ? bx + 9 : bx + bw - 9;
+      ctx.globalAlpha = 1;
+      tri(ax - (left ? 5 : -5), y, ax + (left ? 4 : -4), y - 7, ax + (left ? 4 : -4), y + 7, col, blink ? 1 : 0.6);
+      const tx = left ? bx + 24 : bx + bw - 24;
+      fillRR(tx - 7, y - 9, 14, 17, 4, '#e2e5e8', blink ? 1 : 0.6);
+      fillRect(tx - 5, y - 6, 10, 5, '#1b3440', blink ? 1 : 0.6);
+      circle(tx - 3.5, y + 4, 1.6, '#fff6c2', blink ? 1 : 0.6); circle(tx + 3.5, y + 4, 1.6, '#fff6c2', blink ? 1 : 0.6);
+      ctx.globalAlpha = blink ? 1 : 0.6;
+      text(h.state === 'pass' ? '¡YA!' : eta.toFixed(1), left ? bx + 46 : bx + 16, y + 0.5, 11, '#fff5d6', 'center', 900);
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
   }
 
   function drawHazards(G, V, T) {
     for (const h of G.world.hazards) {
       if (h.type === 'current') { drawCurrent(h, V, T); continue; }
       if (h.type === 'asteroid') { drawAsteroid(h, V, T); continue; }
-      if (h.type === 'metroTrain') { drawMetroTrain(h, V, T); continue; }
+      if (h.type === 'tren') { drawTren(h, V, T); continue; }   // V64.2
       const x1 = h.type === 'pot' ? h.x - 14 : h.x1, x2 = h.type === 'pot' ? h.x + 14 : h.x2;
       const y1 = h.type === 'pot' ? h.hangY - 10 : h.y - 30, y2 = h.type === 'pot' ? h.floorY + 4 : h.y + 6;
+      if (h.type === 'spark' && h.look === 'catenaria') { if (inView(V, h.x1 - 160, h.y - 100, h.x2 + 160, h.y + 6)) drawCatenaria(h, T); continue; }
       if (!inView(V, x1, y1, x2, y2)) continue;
+      if (h.type === 'pot' && h.look === 'lampara') { drawLampara(h, T); continue; }
       if (h.type === 'spikes' && h.look === 'vidrios') {
         // V58.6 · Vidrios de botella rotos sobre la barda: verdes, ámbar y claros, con brillo que parpadea.
         const n = Math.max(3, Math.round((h.x2 - h.x1) / 5.5));
@@ -6301,6 +6936,7 @@
     drawZips(G, V, T);
     drawRopes(G, V, T);
     drawPlatforms(G, V);
+    drawMetro(G, V, T);   // V64.2
     drawParafallsWorkshop(G, V, T);
     drawParafallsDynamics(G, V, T);
     drawEspacialDynamics(G, V, T);
@@ -6346,6 +6982,7 @@
     drawUnderwaterScreen(G, T, WM);   // V63
     drawCinemaGrade(G);               // V63
     drawContractFx(G, T, WM);
+    drawTrenAlerts(G, T, WM);   // V64.2: trenes que vienen desde fuera de cuadro
     drawParafallsHud(G, T);
     drawEspacialHud(G, T);
     drawEscuelaHud(G, T);
@@ -6387,55 +7024,12 @@
         ctx.fillStyle = name === 'luna' ? 'rgba(170,255,140,0.9)' : 'rgba(255,220,110,0.9)';
         for (const d of [-3, 3]) { ctx.beginPath(); ctx.arc(ex + d * k, ey, 1.8 * k, 0, 7); ctx.fill(); }
       }
-      // V60.7 · Túnel del Metro: los refugios verdes, los avisos y los faros del tren L3 se ven en la oscuridad.
-      const hazards = G.world && G.world.hazards;
-      if (hazards) {
+      // V64.2 · Metro L3: en la oscuridad brilla lo que hace falta para jugar (semáforos, faros, fosos, LEDs…).
+      const MM = G.world && G.world.metro;
+      if (MM && MM.scene === G.tramo) {
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        for (const h of hazards) {
-          if (h.type !== 'metroTrain' || h.scene !== G.tramo) continue;
-          const warn = h.state === 'warning', pass = h.state === 'passing';
-          const pulse = 0.55 + 0.45 * Math.sin(T * 10);
-          for (const s of h.shelters || []) {
-            const [sx, sy] = at((s.x1 + s.x2) / 2, h.y);
-            if (sy < -140 || sy > ch + 140) continue;
-            const sr = Math.max(46, (s.x2 - s.x1) * 0.72 * k);
-            const sg = ctx.createRadialGradient(sx, sy, sr * 0.1, sx, sy, sr);
-            sg.addColorStop(0, warn ? 'rgba(130,255,175,0.44)' : 'rgba(105,235,155,0.22)');
-            sg.addColorStop(1, 'rgba(105,235,155,0)');
-            ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
-          }
-          if (warn) {
-            const remain = Math.max(0, h.warningSeconds - h.t);
-            const entryX = h.dir > 0 ? h.x1 : h.x2;
-            const [ex, ey] = at(entryX, h.y);
-            if (ey > -160 && ey < ch + 160) {
-              const wr = (54 + pulse * 18) * k;
-              const wg = ctx.createRadialGradient(ex, ey - h.height * 0.8 * k, 2, ex, ey - h.height * 0.8 * k, wr);
-              wg.addColorStop(0, 'rgba(255,180,60,0.62)'); wg.addColorStop(1, 'rgba(255,120,40,0)');
-              ctx.fillStyle = wg; ctx.beginPath(); ctx.arc(ex, ey - h.height * 0.8 * k, wr, 0, Math.PI * 2); ctx.fill();
-              if (remain < 1.25) {
-                const f = 1 - remain / 1.25, bl = (110 + f * 210) * k;
-                const bg = ctx.createLinearGradient(ex, ey, ex + h.dir * bl, ey);
-                bg.addColorStop(0, 'rgba(255,244,185,' + (0.48 * f + 0.14).toFixed(3) + ')'); bg.addColorStop(1, 'rgba(255,244,185,0)');
-                ctx.fillStyle = bg; ctx.beginPath(); ctx.moveTo(ex, ey - 10 * k); ctx.lineTo(ex + h.dir * bl, ey - 42 * k); ctx.lineTo(ex + h.dir * bl, ey + 36 * k); ctx.lineTo(ex, ey + 12 * k); ctx.closePath(); ctx.fill();
-              }
-            }
-          } else if (pass) {
-            const front = h.dir > 0 ? h.x + h.length / 2 : h.x - h.length / 2;
-            const [fx, fy] = at(front, h.y);
-            if (fy > -180 && fy < ch + 180) {
-              const bl = 230 * k;
-              const fg = ctx.createLinearGradient(fx, fy, fx + h.dir * bl, fy);
-              fg.addColorStop(0, 'rgba(255,250,210,0.68)'); fg.addColorStop(0.5, 'rgba(180,242,255,0.22)'); fg.addColorStop(1, 'rgba(180,242,255,0)');
-              ctx.fillStyle = fg; ctx.beginPath(); ctx.moveTo(fx, fy - 12 * k); ctx.lineTo(fx + h.dir * bl, fy - 52 * k); ctx.lineTo(fx + h.dir * bl, fy + 44 * k); ctx.lineTo(fx, fy + 14 * k); ctx.closePath(); ctx.fill();
-              const [cx, cy] = at(h.x, h.y);
-              const cg = ctx.createRadialGradient(cx, cy, 8 * k, cx, cy, h.length * 0.58 * k);
-              cg.addColorStop(0, 'rgba(180,245,250,0.28)'); cg.addColorStop(1, 'rgba(180,245,250,0)');
-              ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(cx, cy, h.length * 0.58 * k, 0, Math.PI * 2); ctx.fill();
-            }
-          }
-        }
+        drawMetroLights(G, T, at, k);
         ctx.restore();
       }
     } else if (c.mod === 'lluvia') {

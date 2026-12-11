@@ -52,3 +52,48 @@ V64.1.0 · PRUEBAS (APP DE ANDROID)
       diferencias.
 - [ ] NO probado en un teléfono ni en un emulador: este entorno no tiene virtualización. Falta instalar el APK en un
       Android y revisar a mano el sonido, el mando, el gesto ATRÁS desde el borde, «Guardar como» y la vibración.
+
+V64.2.0 · PRUEBAS (NIVEL DEL TREN: LÍNEA 3 · HORA PICO)
+- [x] node tests/metro_trains.test.js → 22/22 (nuevo). Comprueba:
+      · el nivel se arma igual en las tres dificultades (vías, fosos, huecos, bocas, vagones, puerta y palanca);
+      · el azar no deja obstáculos en las vías, junto a la palanca ni donde se cae por los huecos;
+      · cada vía sigue su reloj en orden y con la dificultad, y se congela lejos de Sofía;
+      · los fosos y los andenes son refugio de verdad;
+      · un golpe por paso, con empuje hacia donde va el tren;
+      · «¡por un pelo!» sobre el exprés y surf en el techo hasta el hueco;
+      · arrollados, y el jefe pierde 2 por paso (palanca → aviso → paso → enfriamiento);
+      · las puertas del vagón no se cierran encima de Sofía;
+      · un bot que solo lee los semáforos cruza la estación en las tres dificultades sin que lo toque un tren,
+        también con enemigos y obstáculos al azar.
+- [x] physics 40/40 · motocross 8/8 · parafalls_boss 10/10. node --check en todo, git diff --check limpio y
+      HTML ↔ sw.js sin diferencias (13 archivos a ?v=64.2.0).
+- [x] Chromium (Playwright), 1280×720 y teléfono 390×844 con densidad 2, con y sin modo noche. Capturas de cada parte:
+      vía con aviso, foso, vía muerta, lámpara, surf, exprés, cochera y palanca.
+      · El aviso en la orilla de la pantalla sale a la izquierda y a la derecha, por encima de los controles táctiles
+        (en horizontal antes caía sobre SALTAR).
+      · Misión 2, tramo 8: los recuadros de Vida Tapatía y Metro van uno debajo del otro, sin encimarse.
+      · Escuela, Submarino, Espacio y Cascadas: su recuadro va debajo de la tarjeta del tramo, aunque ocupe 2 renglones.
+- [x] Bucle real, sin modo manual:
+      · el cartel del tramo esconde los recuadros;
+      · el torniquete, el letrero y los trenes responden;
+      · unos 58 cuadros por segundo en Chromium sin GPU;
+      · sin errores.
+- [x] Metro jugado a lo bruto 60 s (derecha, saltos y dash; muere y reintenta): sin errores. Humo: 26 tramos de todas
+      las misiones, con 90 pasos y dibujo: 0 errores.
+- [x] Perfil de CPU (Chromium, teléfono, los cinco trenes pasando a la vez): el dibujo propio del metro toma menos de
+      0,5 ms por cuadro. El tiempo total por cuadro queda en el rango de Zapopan y del Mercado.
+- [x] Corregido en pruebas:
+      · el aviso del tren tapaba SALTAR en horizontal;
+      · los recuadros de HUD se encimaban con la tarjeta del tramo (en la misión 2, uno sobre otro);
+      · dos letreros «!» vacíos en las misiones especiales;
+      · el letrero del metro en la misión 2 hablaba de «bandas en movimiento».
+- [x] APK 64.2.0. Gradle: 26/26 (JVM + Robolectric).
+      · Firma v2 con el MISMO certificado que 64.1.0 (782bb18d…): se instala encima sin perder la partida.
+      · versionCode 640200.
+      · 764 archivos dentro; los que cambiaron, idénticos byte a byte al repositorio.
+      · Chromium con lo copiado al APK (appassets, sin internet, puente Android falso): 37/37. 27 tramos sin 404,
+        sin peticiones a internet y sin errores.
+- [ ] NO probado en un teléfono real. Falta jugarlo con el dedo: el tiempo para reaccionar a los avisos, la vibración y
+      el sonido de los trenes.
+- [ ] Ya pasaba antes y sigue igual: el aviso de texto de arriba (#toast) tapa 1–2 s el recuadro del Metro al juntar un
+      torniquete, una señal o un boleto.

@@ -536,7 +536,7 @@
           const isNewM = M.levels.some((d) => d.isNew);
           const short = missionName(M);
           const done = !!(save.cleared && save.cleared[M.id] > 0);
-          const meta = open ? (done ? '✓ TERMINADA · ' : '') + (M.id === 'huentitan' ? 'CAÑÓN · DESCENSO' : M.id === 'metro_l3' ? 'ESTACIÓN SUBTERRÁNEA · L3' : M.id === 'puente_grande' ? 'SUPERVIVENCIA · 9 HORDAS' : M.mode === 'cross' ? 'TERRACERÍA · ' + M.levels.length + ' PISTAS' : M.special ? 'PERSECUCIÓN · ' + M.levels.length + ' TRAMOS' : M.levels.length + (M.levels.length === 1 ? ' PARADA' : ' PARADAS')) : 'BLOQUEADA';
+          const meta = open ? (done ? '✓ TERMINADA · ' : '') + (M.id === 'huentitan' ? 'CAÑÓN · DESCENSO' : M.id === 'metro_l3' ? 'HORA PICO · 4 VÍAS' : M.id === 'puente_grande' ? 'SUPERVIVENCIA · 9 HORDAS' : M.mode === 'cross' ? 'TERRACERÍA · ' + M.levels.length + ' PISTAS' : M.special ? 'PERSECUCIÓN · ' + M.levels.length + ' TRAMOS' : M.levels.length + (M.levels.length === 1 ? ' PARADA' : ' PARADAS')) : 'BLOQUEADA';
           const best = (save.ranks && save.ranks[M.id]) || '';
           const pctW = Math.round((done ? 1 : Math.max(0, Math.min(1, ((missionUnlocked(save, M.id) | 0) - 1) / Math.max(1, M.levels.length)))) * 100);
           b.className = 'mission' + (mi === selMission ? ' sel' : '') + (open ? '' : ' locked') + (isNewM ? ' new' : '') + (M.special ? ' special' : '') + (E.extra ? ' extra' : '') + (done ? ' done' : '');

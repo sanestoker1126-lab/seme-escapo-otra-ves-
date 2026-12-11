@@ -45,8 +45,10 @@
       why: 'Noche cerrada en Zapopan. El Perro Bravo cuida la plaza de la Basílica: sin vencerlo no hay paso.' },
     arcadas: { main: { type: 'caceria', n: 8 }, bonus: { type: 'rapido', t: 70 }, mod: null,
       why: 'En la terminal hay un retén de Los Zopilotes. Despeja las arcadas para que el chofer se anime a esperarte.' },
-    metro: { main: { type: 'contrarreloj', t: 50 }, bonus: { type: 'gatas', n: 1 }, mod: 'noche',
-      why: 'El túnel de la Línea 3 está a oscuras y el último tren sale en menos de un minuto. ¡Corre!' },
+    // V64.2: la estación nueva es tres veces más grande y hay que esperar a los trenes: un bot que lee los relojes a la
+    // perfección tarda 26–39 s (tests/metro_trains.test.js); 75 s le dan a una persona margen para leer los semáforos.
+    metro: { main: { type: 'contrarreloj', t: 75 }, bonus: { type: 'gatas', n: 1 }, mod: 'noche',
+      why: 'Hora pico en la Línea 3 y se fue la luz del andén: solo alumbran los faros y los semáforos. ¡Léelos y corre, la Ruta 6 está por salir!' },
     mercado_tapatio: { main: { type: 'cristales', n: 40 }, bonus: { type: 'intacto' }, mod: null,
       why: 'Los puestos del mercado tiraron cristales por todos lados. Doña Tóxica los necesita para pagar el aventón.' },
     parque_metropolitano: { main: { type: 'caceria', n: 8 }, bonus: { type: 'cristales', n: 30 }, mod: 'viento',

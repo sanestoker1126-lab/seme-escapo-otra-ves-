@@ -39,7 +39,8 @@
     { title: 'LOS PORTALES', line: 'Los portales siguen iluminados y el kiosco brilla. Alguien conocido la está esperando…', driver: 'El camión rodea la plaza. ¡Por los portales es más corto!' },
     { title: 'ZAPOPAN · PLAZA DE LAS AMÉRICAS', line: 'La ruta corta por Zapopan. La Basílica está iluminada y las gatitas conocen el camino.', driver: 'El motor espera al otro lado de la plaza.' },
     { title: 'LAS ARCADAS DE CANTERA', line: 'La terminal está abajo. El chofer ya encendió el motor.', driver: '¡Último aviso para la ruta 6!' },
-    { title: 'LÍNEA 3 · ESTACIÓN SUBTERRÁNEA', line: 'La señal de la superficie se perdió. Baja por la Línea 3, recupera el atajo y vuelve a salir antes de que el último tren cierre las puertas.', driver: 'Arriba retumba la avenida: el camión todavía no arranca.' },
+    // V64.2: la estación en hora pico (cuatro vías con trenes que no se detienen y la cochera del jefe).
+    { title: 'LÍNEA 3 · HORA PICO', line: 'Es hora pico y los trenes cruzan cuatro vías sin detenerse. Lee los semáforos, escóndete en los fosos verdes y surfea el techo de los trenes locales para volver a la calle.', driver: 'Arriba retumba la avenida: el camión todavía no arranca.' },
     // V58.8.30: sin horas que choquen con la historia (todo pasa esa noche, antes de la medianoche).
     { title: 'MERCADO TAPATÍO', line: 'Los últimos puestos bajan sus toldos. Corta camino entre los carritos antes de que cierren.', driver: '¡La ruta 6 salió de la terminal!' },
     { title: 'PARQUE METROPOLITANO', line: 'Cruza el parque junto al lago: el camión sigue su ruta por la avenida.', driver: '¡Última vuelta antes de la Plaza de las Jacarandas!' },
@@ -88,7 +89,7 @@
       'GUADALAJARA, JALISCO: EL KIOSCO MARCA LA MITAD DEL CAMINO.',
       'ZAPOPAN: LA BASÍLICA MARCA EL CAMINO A CASA.',
       'TERMINAL ARCADAS: ¡AQUÍ ESPERA LA RUTA 6!',
-      'BANDAS EN MOVIMIENTO: CORRE A FAVOR O SALTA A TIEMPO.',
+      'LÍNEA 3 · HORA PICO: LOS TRENES NO SE DETIENEN. ¡NO TE QUEDES PARADA EN LA VÍA!',
       'MERCADO: ¡CUIDADO CON LOS PUESTOS Y LOS CARRITOS!',
       'PARQUE: SIGUE EL SENDERO HASTA LA SALIDA.',
       'TLAQUEPAQUE: LAS SOMBRILLAS AGUANTAN (CASI) TODO. ¡REBOTA!',

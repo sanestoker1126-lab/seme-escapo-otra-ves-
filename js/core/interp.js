@@ -44,7 +44,7 @@
       // Tarimas, vehículos y palomas-trampolín (Physics.updatePlatforms las mueve con x1/x2/y).
       const dyn = W._dynPlatforms || W.platforms || [];
       for (const pl of dyn) if (pl.kind === 'moving' || pl.kind === 'pigeon') { put(pl, 'x1'); put(pl, 'x2'); put(pl, 'y'); }
-      for (const h of W.hazards || []) if (h.type === 'pot') put(h, 'y');
+      for (const h of W.hazards || []) if (h.type === 'pot') put(h, 'y'); else if (h.type === 'tren' && h.state === 'pass') put(h, 'x');   // V64.2: el tren (su trompa)
       // Cristales que el imán o Morita están acercando (los demás no se mueven: su vaivén es del dibujo).
       for (const pk of W.pickups || []) if (!pk.got && pk.baseY !== undefined && (pk.x !== pk.baseX || pk.y !== pk.baseY)) xy(pk);
     }

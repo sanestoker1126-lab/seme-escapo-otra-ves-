@@ -44,7 +44,7 @@ CONSTRUIR
    - Verifica la firma y el manifiesto, incluido que no pida internet.
    - Verifica que cada archivo del juego dentro del APK mida lo mismo que lo copiado.
    - Verifica que imágenes y audio vayan sin recomprimir (el audio se lee por tramos) y la alineación.
-4. La versión (versionName y versionCode) sale de js/core/config.js: 64.1.0 → 640100. Un APK nuevo solo se instala
+4. La versión (versionName y versionCode) sale de js/core/config.js: 64.2.0 → 640200. Un APK nuevo solo se instala
    encima del anterior si su versión es mayor y está firmado con la misma llave.
 
 FIRMA (IMPORTANTE)

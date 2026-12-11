@@ -84,13 +84,104 @@
     }
     const reserve = (pl, x1, x2) => pl.occupied.push([x1, x2]);
 
+    /* V64.2 · Metro L3 · Hora pico (ver LEVELS.buildMetroMap). Medidas del mapa en px (× S). Todo queda en W.metro:
+       los trenes (hazards 'tren'), las puertas de los vagones, los fosos, los huecos y las bocas de túnel, para que
+       Obstacles.drive los mueva y el render los dibuje. Lo que ocupa un piso se reserva antes de repartir enemigos. */
+    function buildMetro(sc, md, X, Y, scope) {
+      const i = sc.index, th = sc.theme, slab = 8 * S, wallW = 8 * S, TR = OB.TREN;
+      const M = W.metro = W.metro || { scene: i, trains: [], doors: [], pits: [], shafts: [], portals: [], cars: [] };
+      const floorAt = (x, y) => sc.surfaces.find((p) => Math.abs(p.y - y) < 0.5 && x >= p.x1 && x <= p.x2);
+      md.tracks.forEach((t, ti) => {
+        const y = Y(t.y), x1 = X(t.x1 ?? md.portalW), x2 = X(t.x2 ?? (sc.map.width - md.portalW));
+        const h = OB.addTrain(W, { scope, x1, x2, y, dir: t.dir, cars: t.cars, speed: t.speed * S, green: t.green, warn: t.warn,
+          first: t.first, manual: t.manual, ride: t.ride, express: t.express, label: t.label, reaction: diff.reaction, scene: i });
+        h.track = ti; h.lintel = !!t.lintel;
+        M.trains.push(h);
+        // Techo surfeable: tarima que solo existe mientras el tren pasa (Obstacles.drive la mueve con él).
+        if (t.ride) h.roof = addPlatform({ scope, kind: 'train', metro: 'roof', x1, x2: x1 + 1, y: y - TR.height, h: 8, drop: false,
+          draw: false, painted: true, gone: true, theme: th, scene: i, train: h.id });
+        if (t.manual) {
+          h.lever = { x: X(t.lever), y, pullT: 9 };
+          const f = floorAt(h.lever.x, y);
+          if (f) reserve(f, h.lever.x - 26, h.lever.x + 26);
+        }
+        // Fosos de seguridad: paredes bajo las orillas y losa al fondo (Sofía queda bajo la caja del tren).
+        for (const cx of t.pits || []) {
+          const a = X(cx - md.pitW / 2), b = X(cx + md.pitW / 2), fy = y + md.pitDepth * S;
+          addSolid({ scope, kind: 'metro', metro: 'pitWall', x1: a - wallW, x2: a, y1: y + 1, y2: fy + slab, scene: i, theme: th, side: -1 });
+          addSolid({ scope, kind: 'metro', metro: 'pitWall', x1: b, x2: b + wallW, y1: y + 1, y2: fy + slab, scene: i, theme: th, side: 1 });
+          addSolid({ scope, kind: 'metro', metro: 'pitFloor', x1: a - wallW, x2: b + wallW, y1: fy, y2: fy + slab, scene: i, theme: th });
+          M.pits.push({ x1: a, x2: b, y, floorY: fy, track: ti });
+        }
+        if (t.shaft) {
+          const sh = { x1: X(t.shaft[0]), x2: X(t.shaft[1]), y, track: ti };
+          M.shafts.push(sh);
+          // Donde cae Sofía al bajar por el hueco queda libre de obstáculos al azar: cada piso o tablón debajo, hasta el
+          // primero que cubre el hueco entero (más abajo ya no se llega cayendo derecho).
+          const below = sc.surfaces.concat(sc.planks || []).filter((p) => p.y > y + 10 && p.x1 < sh.x2 && p.x2 > sh.x1).sort((a, b) => a.y - b.y);
+          for (const p of below) { reserve(p, sh.x1 - 24, sh.x2 + 24); if (p.x1 <= sh.x1 && p.x2 >= sh.x2) break; }
+        }
+        // Bocas del túnel: muros de lado a lado del alto del tren y algo más (detienen a quien viaja en el techo).
+        if (!t.lintel) {
+          for (const side of [-1, 1]) {
+            const px1 = side < 0 ? 0 : sc.map.width - md.portalW, px2 = px1 + md.portalW;
+            M.portals.push(addSolid({ scope, kind: 'metro', metro: 'portal', x1: X(px1), x2: X(px2), y1: y - md.portalH * S, y2: y + slab,
+              scene: i, theme: th, side, track: ti }));
+          }
+        }
+      });
+      // Vagones estacionados: macizos (se suben) o con puertas que abren y cierran (se cruzan por dentro).
+      for (const c of md.cars || []) {
+        const x1 = X(c.x1), x2 = X(c.x2), fy = Y(c.y), top = fy - TR.height, roofH = 10 * S, doorW = 10 * S;
+        const f = floorAt((x1 + x2) / 2, fy);
+        if (f) reserve(f, x1 - 12, x2 + 12);
+        const car = { x1, x2, y: fy, top, door: null, spark: null };
+        if (c.doors) {
+          addSolid({ scope, kind: 'metro', metro: 'carRoof', x1, x2, y1: top, y2: top + roofH, scene: i, theme: th });
+          const L = addSolid({ scope, kind: 'metro', metro: 'door', x1, x2: x1 + doorW, y1: top + roofH, y2: fy, open: true, scene: i, theme: th, side: -1 });
+          const R = addSolid({ scope, kind: 'metro', metro: 'door', x1: x2 - doorW, x2, y1: top + roofH, y2: fy, open: true, scene: i, theme: th, side: 1 });
+          car.door = { x: (x1 + x2) / 2, y: fy, solids: [L, R], open: true, t: c.phase || 0, chimed: false, car };
+          M.doors.push(car.door);
+        } else addSolid({ scope, kind: 'metro', metro: 'car', x1, x2, y1: top, y2: fy, scene: i, theme: th });
+        if (c.spark) {
+          car.spark = OB.addSpark(W, { scope, x: X(c.spark[0]), y: top, w: c.spark[1] * S, scene: i, plat: null, phase: 0.4 });
+          car.spark.look = 'catenaria';
+        }
+        M.cars.push(car);
+      }
+      for (const q of md.crates || []) {
+        const x = X(q.x), f = floorAt(x, Y(q.y));
+        if (!f) continue;
+        reserve(f, x - 20, x + 20);
+        addSolid({ scope, kind: 'crate', x1: x - 17, y1: f.y - 34, x2: x + 17, y2: f.y, breakable: true, scene: i, theme: th, gems: 2 }).plat = f;
+      }
+      for (const q of md.puddles || []) {
+        const a = X(q.x1), b = X(q.x2), f = floorAt((a + b) / 2, Y(q.y));
+        if (!f) continue;
+        reserve(f, a, b);
+        OB.addPuddle(W, { scope, x: (a + b) / 2, y: f.y, w: b - a, scene: i, plat: f });
+      }
+      for (const q of md.lamps || []) {
+        const x = X(q.x), f = floorAt(x, Y(q.y));
+        if (!f) continue;
+        reserve(f, x - 30, x + 30);   // nada más bajo la lámpara floja
+        OB.addPot(W, { scope, x, hangY: Y(q.hang) + 8, floorY: f.y, scene: i, plat: f }).look = 'lampara';
+      }
+      for (const q of md.spikes || []) {
+        const x = X(q.x), y = Y(q.y), f = (sc.planks || []).find((p) => Math.abs(p.y - y) < 0.5 && x >= p.x1 && x <= p.x2) || floorAt(x, y);
+        if (!f) continue;
+        reserve(f, x - q.w * S / 2 - 8, x + q.w * S / 2 + 8);
+        OB.addSpikes(W, { scope, x, y: f.y, w: q.w * S, scene: i, plat: f });
+      }
+    }
+
     /* ---------- Paneles pintados ---------- */
     /* V58 · Cada tramo declara su ancho lateral (`sideWidth`; 0 = mundo trazado entero a mano, sin sectores
        procedurales: mar y órbita). Los mundos con sectores tienen un medio ancho mínimo (`minHalf`) para que el
        arte 16:9 del tramo quepa casi completo en su altura. */
     /* V63: las misiones especiales (Huentitán, Metro L3) usan storyIndex −1, que no tiene capítulo en la historia: el
        cartel del tramo leía `chapter.title` de undefined y la misión fallaba al empezar. Se arma un capítulo propio. */
-    const specialChapter = (def) => ({ title: String(def.label || 'MISIÓN ESPECIAL'), line: def.bg === 'metro' ? 'Cruza la estación, cambia las señales y llega antes que el tren.' : def.bg === 'barranca' ? 'Baja por la barranca: miradores, tótems de eco y corrientes térmicas te esperan.' : '¡Adelante, Sofía!', driver: 'Misión especial · tus récords se guardan aparte.' });
+    const specialChapter = (def) => ({ title: String(def.label || 'MISIÓN ESPECIAL'), line: def.bg === 'metro' ? 'Hora pico: los trenes no se detienen. Lee los semáforos, escóndete en los fosos verdes, surfea los trenes locales y sal a la calle antes de que se vaya la Ruta 6.' : def.bg === 'barranca' ? 'Baja por la barranca: miradores, tótems de eco y corrientes térmicas te esperan.' : '¡Adelante, Sofía!', driver: 'Misión especial · tus récords se guardan aparte.' });
     let y = 0, maxHalf = 0, anySides = false;
     seq.forEach((def, i) => {
       const m = def.map, drawW = m.width * S, drawH = m.height * S;
@@ -123,21 +214,17 @@
       const m = sc.map, X = (sx) => sc.x0 + sx * S, Y = (sy) => sc.startY + sy * S, scope = 't' + sc.index;
       const rng = U.makeRng(U.hashSeed(seed, 'panel', sc.index));
       // V58: en los niveles con arte pintado, solo lo trazado sobre el dibujo queda oculto; lo generado se dibuja.
-      const refugeSurfaces = (m.trainCrossings || []).flatMap((train, trainIndex) =>
-        (train.shelters || []).map((shelter, shelterIndex) => Object.assign({}, shelter, { y: shelter.floorY, trainShelter: true, trainIndex, shelterIndex })));
-      const surfaceDefs = m.surfaces.concat(refugeSurfaces);
-      sc.surfaces = surfaceDefs.map((q) => {
+      sc.surfaces = m.surfaces.map((q) => {
         const art = sc.artPainted && !q.gen;
-        const pl = addPlatform({
+        return addPlatform({
           scope, kind: 'floor', x1: X(q.x1), x2: X(q.x2), y: Y(q.y), h: 10 * S, drop: false, draw: !art, painted: true,
           hidden: art, guardianPost: !!q.guardianPost, skin: sc.skin, gen: !!q.gen, joined: !!q.joined,
-          trainShelter: !!q.trainShelter, trainIndex: q.trainIndex, shelterIndex: q.shelterIndex,
+          // V64.2: piso de una vía del metro (`track`: índice en map.metro.tracks); lo dibuja el metro, no la textura.
+          metro: q.metro || (q.track !== undefined ? 'track' : null), track: q.track,
           theme: sc.theme, scene: sc.index, start: !!q.start, exit: !!q.exit, mid: !!q.mid,
           startX: q.startX !== undefined ? X(q.startX) : undefined, midX: q.midX !== undefined ? X(q.midX) : undefined,
           touchesLeft: q.x1 <= 1, touchesRight: q.x2 >= m.width - 1
         });
-        if (q.trainShelter) reserve(pl, pl.x1, pl.x2);
-        return pl;
       });
       if (sc.theme === 'guadalajara' && sc.artPainted) {
         for (const ledge of sc.surfaces.filter(p => p.hidden)) {
@@ -176,7 +263,7 @@
       // Tablones de madera (se atraviesan con BAJAR): ramas, andamios, rejillas.
       sc.planks = (m.planks || []).map((q) => addPlatform({
         scope, kind: 'thin', x1: X(q.x1), x2: X(q.x2), y: Y(q.y), h: 9, drop: true, draw: !(sc.artPainted && q.painted), painted: true,
-        hidden: !!(sc.artPainted && q.painted), theme: sc.theme, scene: sc.index, plank: true
+        hidden: !!(sc.artPainted && q.painted), theme: sc.theme, scene: sc.index, plank: true, look: q.look || null, metro: q.metro || null
       }));
       // V58.1: un trampolín `painted` (hongo gigante del arte marino) ya está dibujado: solo se anima el rebote.
       sc.bouncers = (m.bouncers || []).map((q) => addPlatform({
@@ -241,6 +328,8 @@
       }
       // V58.6: letreros propios del nivel (p. ej. cómo usar el columpio para cruzar la barda).
       (m.signs || []).forEach((q, k) => W.signs.push({ id: scope + ':letrero:nivel' + k, x: X(q.x), y: Y(q.y), text: q.text, scene: sc.index, region: 'main', seenT: -99 }));
+      // V64.2 · Metro L3 · Hora pico: vías con tren, fosos, bocas de túnel, vagones estacionados y la cochera.
+      if (m.metro) buildMetro(sc, m.metro, X, Y, scope);
       m.gems.forEach((q) => addGem(X(q.x), Y(q.y), sc.index, 'main', rng));
       let start = sc.surfaces.find((s) => s.start);
       if (m.shore && sc.index === 0) {
@@ -517,8 +606,11 @@
       const rng = U.makeRng(U.hashSeed(seed, 'encuentros', i, diffKey));
       // V50: la plataforma de salida es la arena del jefe; los enemigos comunes ya no la comparten.
       // V58: la fila de la parada intermedia también queda despejada (reaparecer junto a un enemigo no es justo).
-      const panel = sc.surfaces.filter((s) => !s.start && !s.exit && !s.mid && !s.trainShelter && s !== sc.bossArena && s.w >= 96);
+      const panel = sc.surfaces.filter((s) => !s.start && !s.exit && !s.mid && s !== sc.bossArena && s.w >= 96);
       const dryPanel = panel.filter((s) => !s.underwater);
+      // V64.2: en el metro el azar no pone obstáculos ni en las vías (ahí el peligro es el tren) ni en la vía muerta
+      // (sus vagones, caja, lámpara y charco van a mano): los de la estación quedan para los sectores laterales.
+      const obsPanel = dryPanel.filter((s) => !s.metro);
       const sides = [...sc.side[-1], ...sc.side[1]].filter((p) => !p.rowAlcove && p.w >= 100 && p.kind !== 'bounce');
 
       // Letreros (tutorial en el tramo 1, historia en el resto).
@@ -537,14 +629,16 @@
           W.signs.push({ id: scope + ':letrero:' + sg.at, x, y: pl.y, text: sg.text, scene: i, region: 'main', seenT: -99 });
         });
       } else {
-        const pl = sc.startPlatform, x = pl.x1 + 30;
-        W.signs.push({ id: scope + ':letrero:historia', x, y: pl.y, text: ST.SIGNS.story[sc.storyIndex ?? i], scene: i, region: 'main', seenT: -99 });
+        // V64.2: las misiones especiales (storyIndex −1) no tienen letrero de historia: antes salía un «!» con la burbuja vacía.
+        const pl = sc.startPlatform, x = pl.x1 + 30, txt = ST.SIGNS.story[sc.storyIndex ?? i];
+        if (txt) W.signs.push({ id: scope + ':letrero:historia', x, y: pl.y, text: txt, scene: i, region: 'main', seenT: -99 });
       }
       const mp = W.midpoints.find((q) => q.scene === i);
       if (mp && ST.SIGNS.mid) {
         const sx = U.clamp(mp.x + (mp.x < (mp.plat.x1 + mp.plat.x2) / 2 ? 46 : -46), mp.plat.x1 + 12, mp.plat.x2 - 12);
-        reserve(mp.plat, sx - 16, sx + 16);
-        W.signs.push({ id: scope + ':letrero:media', x: sx, y: mp.y, text: ST.SIGNS.mid[(sc.storyIndex ?? i) % ST.SIGNS.mid.length], scene: i, region: 'main', seenT: -99 });
+        reserve(mp.plat, sx - 16, sx + 16);   // se reserva igual (el reparto al azar no cambia)
+        const txt = (sc.storyIndex ?? i) >= 0 ? ST.SIGNS.mid[(sc.storyIndex ?? i) % ST.SIGNS.mid.length] : null;
+        if (txt) W.signs.push({ id: scope + ':letrero:media', x: sx, y: mp.y, text: txt, scene: i, region: 'main', seenT: -99 });
       }
 
       // Enemigos del panel pintado.
@@ -580,7 +674,7 @@
       const obsBudget = Math.max(1, Math.round(def.obstacleBudget * (0.8 + 0.2 * diff.foeDensity)));
       for (let n = 0; n < obsBudget; n++) {
         const type = def.obstacles[n % def.obstacles.length];
-        placeObstacle(type, n % 2 === 0 ? dryPanel : sides, rng, sc, scope, diff);
+        placeObstacle(type, n % 2 === 0 ? obsPanel : sides, rng, sc, scope, diff);
       }
       if (def.obstacles.includes('spikes') || def.obstacles.includes('spark')) {
         placeObstacle(def.obstacles.includes('spark') && i >= 2 ? 'spark' : 'spikes', sides, rng, sc, scope, diff);
@@ -607,19 +701,6 @@
         for (let k = 0; k < n; k++) {
           const pl = cands[Math.floor((k + 0.5) * cands.length / n)];
           OB.addAsteroid(W, { scope, plat: pl, dir: k % 2 ? -1 : 1, wait: 0.6 + (k % 3) * 0.5, seed: k + 1, scene: i });
-        }
-      }
-      if (sc.id === 'metro') {
-        const X = (sx) => sc.x0 + sx * sc.scale, Y = (sy) => sc.startY + sy * sc.scale;
-        for (const [trainIndex, q] of (sc.map.trainCrossings || []).entries()) {
-          const shelters = (q.shelters || []).map((s, shelterIndex) => ({
-            x1: X(s.x1), x2: X(s.x2), floorY: Y(s.floorY),
-            platform: sc.surfaces.find((p) => p.trainShelter && p.trainIndex === trainIndex && p.shelterIndex === shelterIndex)
-          })).filter((s) => s.platform);
-          OB.addMetroTrain(W, { scope, x1: X(q.x1), x2: X(q.x2), y: Y(q.y), triggerY: Y(q.triggerY),
-            length: q.length * sc.scale, height: q.height ? q.height * sc.scale : OB.METRO_TRAIN.height,
-            speed: q.speed * sc.scale, direction: q.direction, warning: q.warning, reaction: diff.reaction,
-            shelters, scene: i, region: 'main' });
         }
       }
       // Toldos rebotadores en los sectores (desde el tramo 2).

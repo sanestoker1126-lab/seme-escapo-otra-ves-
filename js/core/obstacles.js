@@ -9,7 +9,15 @@
                más rápido de lo que nada (P.flowX lo suma la física al nadar); se sale nadando arriba/abajo o con DASH.
                No daña. Solo cambia la velocidad horizontal: la física sigue chocando con paredes y repisas.
    asteroide · (Luna) sobre una plataforma: con Sofía cerca, una mira roja marca dónde caerá (aviso de 1 s); luego
-               la roca baja en diagonal y estalla al tocar el piso. Daña al tocarla (en el aire o en el impacto). */
+               la roca baja en diagonal y estalla al tocar el piso. Daña al tocarla (en el aire o en el impacto).
+   V64.2 · tren    · (Metro L3 · Hora pico) cada vía tiene su reloj: VERDE (libre) → AVISO (semáforo ámbar y faros en
+               el túnel) → PASO (el tren cruza de portal a portal) → VERDE… Las pausas en verde salen en orden de una
+               lista fija (sin azar). La vía «despierta» al acercarse Sofía; lejos de ella su reloj se congela en
+               verde (ningún tren la espera a medio paso). Tocar el tren lastima una vez por paso; los enemigos que
+               toca mueren arrollados (el jefe pierde 2 de vida). Las vías locales (`ride`) tienen techo: una tarima
+               (kind 'train') que existe mientras el tren pasa y se puede surfear. La vía de maniobras (`manual`) no
+               tiene reloj: la llama la PALANCA (patada o dash) y después se enfría. Las puertas de los vagones
+               estacionados abren y cierran en ciclo, sin cerrarse nunca encima de alguien. */
 (function (root) {
   'use strict';
   const NS = root.CAMION = root.CAMION || {};
@@ -22,8 +30,10 @@
   const CURRENT = { calm: 2.4, warn: 1.0, strong: 2.8, speed: 290, ramp: 0.35, h: 150 };
   // V58.3 · wait: pausa entre caídas (s, mín–máx); rise/run: de dónde viene la roca respecto al punto de impacto.
   const ASTEROID = { wait: [1.6, 3.4], warn: 1.0, fall: 0.55, rise: 300, run: 200, r: 17, impact: 0.5, nearY: 520, nearX: 760 };
-  // Metro · tiempos base en segundos; la dificultad modula solo el aviso con CONFIG.difficulty.reaction.
-  const METRO_TRAIN = { warning: 2.8, height: 70, length: 220, speed: 660 };
+  // V64.2 · Metro: alto del tren y largo de cada vagón (u), distancia a la que despierta una vía, margen de «¡por un
+  // pelo!» sobre el techo, enfriamiento de la palanca, alcance de la patada a la palanca y ciclo de las puertas (s).
+  const TREN = { height: 86, car: 150, gap: 8, wake: 470, near: 36, cool: 3.2, leverR: 46, inset: 3,
+    doorOpen: 2.6, doorShut: 2.4, chime: 0.6 };
 
   function addSpikes(W, o) {
     const h = { type: 'spikes', id: nid(W, o.scope, 'puas'), x1: o.x - o.w / 2, x2: o.x + o.w / 2, y: o.y, h: 20, scene: o.scene, region: o.region || 'main', plat: o.plat || null };
@@ -55,15 +65,19 @@
       scene: o.scene, region: o.region || 'main' };
     W.hazards.push(h); return h;
   }
-  function addMetroTrain(W, o) {
-    const dir = o.direction < 0 ? -1 : 1, length = o.length || METRO_TRAIN.length;
-    const x1 = o.x1, x2 = o.x2, startX = dir > 0 ? x1 - length / 2 : x2 + length / 2;
-    const h = { type: 'metroTrain', id: nid(W, o.scope, 'tren'), x1, x2, y: o.y, triggerY: o.triggerY,
-      length, height: o.height || METRO_TRAIN.height, speed: o.speed || METRO_TRAIN.speed, dir,
-      startX, endX: dir > 0 ? x2 + length / 2 : x1 - length / 2, x: startX,
-      warningSeconds: (o.warning || METRO_TRAIN.warning) * (o.reaction || 1), state: 'idle', t: 0,
-      scene: o.scene, region: o.region || 'main', shelters: o.shelters || [] };
-    W.hazards.push(h); return h;
+  /** o: { scope, x1, x2 (bocas del túnel), y (piso de la vía), dir, cars, speed (u/s), green: [s…], warn (s), first,
+      manual, ride, express, label, reaction (CONFIG.difficulty: alarga o acorta pausas y avisos), scene, region } */
+  function addTrain(W, o) {
+    const cars = Math.max(1, o.cars | 0), k = o.reaction || 1;
+    const h = { type: 'tren', id: nid(W, o.scope, 'tren'), x1: o.x1, x2: o.x2, y: o.y, dir: o.dir < 0 ? -1 : 1, cars,
+      length: cars * TREN.car + (cars - 1) * TREN.gap, height: TREN.height, speed: o.speed,
+      green: (o.green && o.green.length ? o.green : [3]).map((g) => g * k), gi: 0, warnT: (o.warn || 2) * k,
+      first: o.first === 'warn' ? 'warn' : 'green', manual: !!o.manual, ride: !!o.ride, express: !!o.express, label: o.label || 'VÍA',
+      state: 'idle', t: 0, dur: 0, x: null, pass: 0, hitPass: 0, nearPass: 0, surfPass: 0, roof: null, lever: null,
+      scene: o.scene, region: o.region || 'main' };
+    h.passT = (h.x2 - h.x1 + h.length) / h.speed;   // de que asoma la trompa hasta que se pierde la cola
+    W.hazards.push(h);
+    return h;
   }
   function currentState(t) {
     const cycle = CURRENT.calm + CURRENT.warn + CURRENT.strong, ph = ((t % cycle) + cycle) % cycle;
@@ -117,34 +131,135 @@
     return null;
   }
 
-  function metroTrainBox(h) {
-    return { x1: h.x - h.length / 2 + 3, y1: h.y - h.height / 2 + 3,
-      x2: h.x + h.length / 2 - 3, y2: h.y + h.height / 2 - 2 };
+  /* ---------- V64.2 · Trenes del metro ---------- */
+  /** Tramo visible del tren (recortado a las bocas del túnel) o null si no está pasando. `a`–`b`: el tren entero. */
+  function trainSpan(h) {
+    if (h.state !== 'pass' || typeof h.x !== 'number') return null;
+    const a = h.dir > 0 ? h.x - h.length : h.x, b = a + h.length;
+    const x1 = Math.max(a, h.x1), x2 = Math.min(b, h.x2);
+    return x2 > x1 ? { x1, x2, a, b } : null;
   }
-  function inMetroShelter(h, P) {
-    return h.shelters.some((s) => s.platform && P.ground === s.platform &&
-      P.x - P.w / 2 >= s.x1 + 3 && P.x + P.w / 2 <= s.x2 - 3);
+  /** Caja de daño del tren en este paso (null si no está pasando). */
+  function trainBox(h) {
+    const s = trainSpan(h);
+    return s ? { x1: s.x1 + TREN.inset, y1: h.y - h.height + TREN.inset, x2: s.x2 - TREN.inset, y2: h.y - 2 } : null;
   }
-  function updateMetroTrain(h, P, dt, ctx, ev, hb) {
+  const nextGreen = (h) => h.green[h.gi++ % h.green.length];
+  /** Sofía cerca de la vía (en la misma región): la vía despierta y su reloj corre. */
+  const trainNear = (h, P, ctx) => ctx.region === h.region && !P.dead && Math.abs(P.y + P.h / 2 - h.y) < TREN.wake;
+  /** Segundos que faltan para que asome el tren (0 si ya pasa; null si la vía duerme o espera su palanca). */
+  function trainEta(h) {
+    if (h.state === 'pass') return 0;
+    if (h.state === 'warn') return Math.max(0, h.warnT - h.t);
+    if (h.state === 'green') return Math.max(0, h.dur - h.t) + h.warnT;
+    return null;
+  }
+
+  function tickTrain(h, P, dt, ctx, ev) {
+    const near = trainNear(h, P, ctx);
     if (h.state === 'idle') {
-      if (P.dead || ctx.busy || ctx.region !== h.region) return;
-      const foot = P.y + P.h / 2;
-      if (P.y > h.y + h.height / 2 + P.h) { h.state = 'missed'; return; }
-      if (foot >= h.triggerY) { h.state = 'warning'; h.t = 0; ev.push({ type: 'metroTrainWarn', hazard: h }); }
+      if (!near) return;
+      h.t = 0;
+      if (h.manual) h.state = 'ready';
+      else if (h.first === 'warn') { h.state = 'warn'; ev.push({ type: 'trenWarn', hazard: h }); }
+      else { h.state = 'green'; h.dur = nextGreen(h); }
       return;
     }
-    if (h.state === 'warning') {
-      h.t += dt;
-      if (h.t >= h.warningSeconds) { h.state = 'passing'; h.t = 0; h.x = h.startX; ev.push({ type: 'metroTrainPass', hazard: h }); }
+    // Lejos de Sofía el reloj se congela en verde (o con la palanca en espera); un aviso o un paso sí terminan.
+    if (!near && (h.state === 'green' || h.state === 'ready' || h.state === 'cool')) return;
+    h.t += dt;
+    if (h.state === 'green') {
+      if (h.t >= h.dur) { h.state = 'warn'; h.t = 0; ev.push({ type: 'trenWarn', hazard: h }); }
+    } else if (h.state === 'warn') {
+      if (h.t >= h.warnT) { h.state = 'pass'; h.t = 0; h.pass++; h.x = h.dir > 0 ? h.x1 : h.x2; ev.push({ type: 'trenPass', hazard: h }); }
+    } else if (h.state === 'pass') {
+      h.x += h.dir * h.speed * dt;
+      if (h.t >= h.passT) {
+        h.t = 0; h.x = null;
+        if (h.manual) { h.state = 'cool'; h.dur = TREN.cool; } else { h.state = 'green'; h.dur = nextGreen(h); }
+        ev.push({ type: 'trenClear', hazard: h });
+      }
+    } else if (h.state === 'cool' && h.t >= h.dur) { h.state = 'ready'; h.t = 0; ev.push({ type: 'trenReady', hazard: h }); }
+  }
+
+  /** Puerta de vagón: abierta → (campanita) → cerrada → abierta… Nunca se cierra sobre Sofía ni sobre un enemigo. */
+  function driveDoor(d, W, P, dt, ctx, ev) {
+    const U = NS.util, EN = NS.Enemies;
+    d.t += dt;
+    if (d.open) {
+      if (!d.chimed && d.t >= TREN.doorOpen - TREN.chime) {
+        d.chimed = true;
+        if (ctx.onScreen(d.x, d.y, 80)) ev.push({ type: 'trenDoor', door: d });
+      }
+      if (d.t < TREN.doorOpen) return;
+      const body = { x1: P.x - P.w / 2, y1: P.y - P.h / 2, x2: P.x + P.w / 2, y2: P.y + P.h / 2 };
+      const busy = d.solids.some((s) => (ctx.region === s.region && U.overlap(body, s)) ||
+        W.foes.some((f) => !f.dead && f.region === s.region && U.overlap(EN.box(f), s)));
+      if (busy) return;   // alguien está en la puerta: espera
+      d.open = false; d.t = 0; d.chimed = false;
+      for (const s of d.solids) s.open = false;
+    } else if (d.t >= TREN.doorShut) {
+      d.open = true; d.t = 0;
+      for (const s of d.solids) s.open = true;
+    }
+  }
+
+  /** Antes de mover a Sofía (game.step): relojes de las vías, techos surfeables y puertas. Devuelve eventos. */
+  function drive(W, P, dt, ctx, ev) {
+    ev = ev || [];
+    const M = W.metro;
+    if (!M) return ev;
+    for (const h of M.trains) {
+      tickTrain(h, P, dt, ctx, ev);
+      if (h.lever) h.lever.pullT += dt;   // tiempo desde la última patada (lo anima el render)
+      const roof = h.roof;
+      if (!roof) continue;
+      const s = trainSpan(h);
+      // El techo viaja con el tren: la física lleva encima a quien lo pise (dx de este paso).
+      if (s) { roof.gone = false; roof.x1 = s.x1; roof.x2 = s.x2; roof.w = s.x2 - s.x1; roof.dx = h.dir * h.speed * dt; }
+      else { roof.gone = true; roof.dx = 0; }
+    }
+    for (const d of M.doors) driveDoor(d, W, P, dt, ctx, ev);
+    return ev;
+  }
+
+  /** Después de mover a Sofía (Obstacles.update): palanca, golpes, arrollados, «¡por un pelo!» y surf. */
+  function trainContacts(h, W, P, ctx, ev, hb) {
+    const U = NS.util, EN = NS.Enemies;
+    const live = !P.dead && !ctx.busy && ctx.region === h.region;
+    if (h.manual && h.lever && live && h.state === 'ready' && (P.kickT > 0 || P.dashT > 0) &&
+        Math.abs(P.x - h.lever.x) < TREN.leverR && Math.abs(P.y + P.h / 2 - h.lever.y) < 60) {
+      h.state = 'warn'; h.t = 0; h.lever.pullT = 0;
+      ev.push({ type: 'trenCall', hazard: h });
+    }
+    const span = trainSpan(h);
+    if (!span) return;
+    const box = trainBox(h), key = h.id + ':' + h.pass;
+    // Arrollados: solo lo que está a la vista (cerca de la cámara); el jefe pierde 2 de vida, una vez por paso.
+    for (const f of W.foes) {
+      if (f.dead || f.trenHit === key || f.region !== h.region || f.scene !== h.scene) continue;
+      if (!ctx.active(f.x, f.y) || !U.overlap(EN.box(f), box)) continue;
+      f.trenHit = key;
+      f.hitCD = 0;
+      if (EN.hit(f, 'tren', ev, f.x - h.dir * 20, f.isBoss ? 2 : 99)) ev.push({ type: 'trenArrolla', hazard: h, foe: f });
+    }
+    if (!live) return;
+    if (h.hitPass !== h.pass && U.overlap(hb, box)) {
+      // El golpe la empuja en el sentido del tren (la fuente queda detrás de ella).
+      if (ctx.hurt(P.x - h.dir * 12, h.y - h.height / 2, 'tren')) { h.hitPass = h.pass; ev.push({ type: 'trenHit', hazard: h }); }
       return;
     }
-    if (h.state !== 'passing') return;
-    h.x += h.dir * h.speed * dt;
-    if (ctx.region === h.region && !P.dead && !ctx.busy && !inMetroShelter(h, P) && NS.util.overlap(hb, metroTrainBox(h))) {
-      ctx.hurt(h.x, h.y, 'metroTrain');
+    if (h.roof && P.ground === h.roof) {
+      if (h.surfPass !== h.pass) { h.surfPass = h.pass; ev.push({ type: 'trenSurf', hazard: h }); }
+      return;
     }
-    const passed = h.dir > 0 ? h.x - h.length / 2 > h.x2 : h.x + h.length / 2 < h.x1;
-    if (passed) { h.state = 'clear'; ev.push({ type: 'metroTrainClear', hazard: h }); }
+    // ¡Por un pelo!: en el aire, sobre el tren, con los pies a menos de TREN.near u del techo (sin golpe en este paso).
+    const foot = P.y + P.h / 2, top = h.y - h.height;
+    if (!P.ground && h.nearPass !== h.pass && h.hitPass !== h.pass && P.x >= span.x1 && P.x <= span.x2 &&
+        foot <= top + TREN.inset && foot >= top - TREN.near) {
+      h.nearPass = h.pass;
+      ev.push({ type: 'trenNear', hazard: h });
+    }
   }
 
   function sparkState(t) {
@@ -167,11 +282,7 @@
         if (box && U.overlap(hb, box)) ctx.hurt(h.state === 'fall' ? h.rx : h.tx, h.state === 'fall' ? h.ry : h.y, 'asteroid');
         continue;
       }
-      if (h.type === 'metroTrain') {
-        if (!W.scenes || !W.scenes[h.scene] || W.scenes[h.scene].id !== 'metro') continue;
-        updateMetroTrain(h, P, dt, ctx, ev, hb);
-        continue;
-      }
+      if (h.type === 'tren') { trainContacts(h, W, P, ctx, ev, hb); continue; }
       if (h.type === 'spark') {
         h.t += dt;
         const prev = h.state;
@@ -212,6 +323,6 @@
     }
   }
 
-  NS.Obstacles = { SPARK, POT, CURRENT, ASTEROID, METRO_TRAIN, addSpikes, addSpark, addPuddle, addPot, addCurrent, addAsteroid, addMetroTrain, update, sparkState,
-    currentState, asteroidBox, metroTrainBox, inMetroShelter };
+  NS.Obstacles = { SPARK, POT, CURRENT, ASTEROID, TREN, addSpikes, addSpark, addPuddle, addPot, addCurrent, addAsteroid, addTrain, update, drive, sparkState,
+    currentState, asteroidBox, trainSpan, trainBox, trainEta };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

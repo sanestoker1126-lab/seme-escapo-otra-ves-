@@ -62,3 +62,54 @@ que no use. Detalles para construirla: android/LEEME_ANDROID.txt.
    - Imágenes y audio sin recomprimir (ya vienen comprimidos y así el audio se lee por tramos); JS, CSS y HTML sí se
      comprimen. Firma v2; versión tomada de config.js (64.1.0 → versionCode 640100). APK: 91,5 MB.
    - La llave de firma y sus claves nunca van al repositorio.
+
+V64.2.0 · NIVEL DEL TREN: LÍNEA 3 · HORA PICO
+
+Motivo: el tramo del metro (misión 2, tramo 8 de 14, y la misión especial Metro L3) era un recorrido con bandas y un
+tren de adorno. Ahora el tren es el peligro principal: hay que leerlo, esquivarlo y aprovecharlo. El mapa es nuevo,
+trazado a mano (js/core/levels.js buildMetroMap): vestíbulo, 4 vías, vía muerta, pasarelas y la cochera del jefe.
+
+1. TRENES CON SEMÁFORO (js/core/obstacles.js addTrain · drive · update; js/core/world.js buildMetro)
+   - Cada vía sigue su reloj: verde (vía libre) → ámbar que parpadea (viene; más rápido en el último segundo) → rojo
+     (pasa) → verde. Los tiempos de verde cambian entre pasos para que no se memoricen. La dificultad estira o acorta
+     el verde y el aviso (fácil ×1,35 · normal ×1 · difícil ×0,8).
+   - VÍA 1 y VÍA 2: locales de 2 y 3 vagones. VÍA 3 · EXPRÉS: 1 vagón muy rápido. VÍA 4 · EXPRÉS: 2 vagones.
+   - Una vía solo despierta con Sofía cerca; lejos se queda en verde (sin trenes que salgan de la nada al llegar).
+   - El tren golpea una vez por paso y empuja hacia donde va; a los enemigos que siguen en la vía los arrolla.
+   - FOSOS DE SEGURIDAD verdes (2 por vía): el tren pasa por encima sin tocar a quien está adentro. Cada vía tiene un
+     HUECO para bajar a la siguiente; el piso donde se cae queda libre de obstáculos al azar.
+   - TECHO SURFEABLE en las locales: desde la pasarela se cae sobre el techo y el tren la lleva («🚇 ¡SURFEANDO EL
+     METRO!» +200). La boca del túnel la detiene y la deja caer cuando pasa la cola.
+   - «¡POR UN PELO!» (+150): saltar por encima de un tren sin que toque. Al exprés de un vagón se le puede saltar.
+     Ambos suman a la racha y cargan el MODO TREN EXPRÉS.
+2. VÍA MUERTA Y COCHERA
+   - Vagones estacionados: uno macizo con la catenaria rota echando chispas en el techo; otro, «FUERA DE SERVICIO»,
+     con puertas que abren y cierran (campanita y «¡CIERRAN!»; nunca se cierran sobre Sofía ni sobre un enemigo) y
+     cristales adentro. Además, una lámpara floja que tiembla y cae, una caja y un charco.
+   - Cochera: la RATA DEL TÚNEL. La PALANCA DE MANIOBRA (patada o dash) llama al tren: aviso, paso y enfriamiento.
+     El tren le quita 2 de vida a la rata por paso; los andenes altos (con muelles para subir) son el refugio.
+3. TEXTOS Y RITMO
+   - Contrarreloj de 75 s de base (antes 50): 99 s en fácil, 70 en normal y 58 en difícil. Un bot que solo lee los
+     semáforos cruza en 26–39 s. Opcional: 1 derribo con gatas. Modo NOCHE · LINTERNA: «se fue la luz del andén».
+   - Menos azar en el camino: enemigos al azar 9 → 8 (y 4 → 5 en los sectores laterales) y obstáculos al azar 6 → 2
+     (los de la vía muerta van a mano). Nada al azar sobre las vías.
+   - Letreros que enseñan cada idea (semáforo, pasarela, exprés, palanca), capítulo e historia nuevos y, en el menú
+     de misiones especiales, «HORA PICO · 4 VÍAS».
+4. DIBUJO Y SONIDO (js/app/render.js, js/app/audio.js)
+   - Trenes por vagón con ruedas que giran, ventanas con pasajeros, puertas, faros, pantógrafo, colores de línea,
+     exprés y mantenimiento; vías con durmientes y luces; semáforo con cuenta regresiva en cada boca del túnel.
+   - Con el modo noche: faros que alumbran la vía, ventanas, semáforos, fosos y la lámpara brillan en la oscuridad.
+   - Aviso en la orilla de la pantalla cuando el tren viene de fuera de cuadro (flecha, tren y segundos o «¡YA!»).
+     Queda por arriba de los controles táctiles.
+   - Sonidos nuevos: exprés, «¡por un pelo!», surf y puertas del vagón.
+5. CORRECCIONES QUE SALIERON EN EL CAMINO
+   - Huentitán y Metro L3: los torniquetes, muelles, miradores y térmicas no recargaban el dash aéreo (se escribía
+     una propiedad que la física no lee). Los muelles de andén nunca rebotaban (comparaban el centro de Sofía, no sus
+     pies). La señal L3 nunca sumaba sus 3 s; ahora los descuenta del contrarreloj una sola vez por señal.
+   - Misiones especiales: dos letreros «!» con la burbuja vacía al inicio. Ya no se ponen.
+   - HUD: el recuadro de Huentitán/Metro salía a la mitad de tamaño en teléfonos con densidad 2 y, en la misión 2,
+     encima del de Vida Tapatía. Ahora va en px CSS y debajo del otro (en el teléfono, en una tira delgada). En
+     vertical, los recuadros de arriba al centro de todas las misiones van debajo de las tarjetas del HUD (antes se
+     encimaban con la del tramo, sobre todo si la misión ocupa dos renglones). Los de Vida Tapatía y Huentitán/Metro
+     se esconden mientras se ve el cartel grande del tramo.
+   - Vida Tapatía no pone puestos ni toldos sobre las vías; la trompa del tren se dibuja interpolada (más fluida).

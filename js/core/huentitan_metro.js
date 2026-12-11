@@ -24,9 +24,18 @@
     const sc = W.scenes[si];
     if (!sc) return [];
     const y0 = sc.startY || 0, y1 = sc.endY || (y0 + 900);
-    const list = W.platforms.filter((p) => p.scene === si && p.region === 'main' && !p.hazard && !p.crumble && !p.belt && (p.x2 - p.x1) >= 70 && p.y > y0 + 60 && p.y < y1 - 80);
+    // V64.2: ni las vías del metro (ahí pasa el tren) ni el techo del tren (solo existe mientras pasa).
+    const list = W.platforms.filter((p) => p.scene === si && p.region === 'main' && !p.hazard && !p.crumble && !p.belt &&
+      p.metro !== 'track' && p.metro !== 'roof' && (p.x2 - p.x1) >= 70 && p.y > y0 + 60 && p.y < y1 - 80);
     list.sort((a, b) => a.y - b.y || a.x1 - b.x1);
     return list;
+  }
+
+  /* V64.2: «recarga el dash aéreo». Antes se ponía P.airDash = true, que la física no lee (usa P.airDashes): los
+     torniquetes, muelles, miradores y térmicas no recargaban nada. Ahora devuelven los dashes de un salto. */
+  function refillAirDash(P) {
+    const max = (NS.CONFIG && NS.CONFIG.phys && NS.CONFIG.phys.airDashes) || 1;
+    P.airDashes = Math.max(P.airDashes || 0, max);
   }
 
   function pickAt(list, idx, fallbackX, fallbackY) {
@@ -118,6 +127,17 @@
 
       if (isMetro) {
         metro.scenes.push(si);
+        // V64.2: el mapa de la Línea 3 trae sus puestos a mano (`map.metro.hm`): ya no caen sobre la caja, las púas o los
+        // vagones de la vía muerta, y los muelles quedan bajo los andenes de la cochera (para escapar del tren de maniobras).
+        const hand = sc.map && sc.map.metro && sc.map.metro.hm;
+        if (hand) {
+          const S = sc.scale || 1, X = (v) => x0 + v * S, Y = (v) => y0 + v * S;
+          (hand.turnstiles || []).forEach(([x, y], k) => metro.turnstiles.push({ id: `trn_${si}_${k}`, scene: si, x: X(x), y: Y(y), passed: false, glow: 0 }));
+          (hand.signals || []).forEach(([x, y], k) => metro.signals.push({ id: `sig_${si}_${k}`, scene: si, x: X(x), y: Y(y), flipped: false, cd: 0, waveT: 0 }));
+          (hand.tickets || []).forEach(([x, y], k) => metro.tickets.push({ id: `tkt_${si}_${k}`, scene: si, x: X(x), y: Y(y), got: false, phase: k * 1.05 }));
+          (hand.springs || []).forEach(([x, y], k) => metro.springs.push({ id: `spr_${si}_${k}`, scene: si, x: X(x), y: Y(y), cd: 0, bounceT: 0 }));
+          return;
+        }
         // 5 Torniquetes Mi Movilidad
         for (let k = 0; k < 5; k++) {
           const f = (k + 0.6) / 5.6;
@@ -232,7 +252,7 @@
         if (!m.visited && Math.abs(P.x - m.x) < 34 && Math.abs(P.y - m.y) < 42) {
           m.visited = true;
           B.miradoresFound++;
-          P.airDash = true;
+          refillAirDash(P);
           if (run) run.gems += 2;
           const pts = addStreak(B, 220, 28, run, P, 'barranca', ctx);
           ctx.emit('sfx', { name: 'miradorPing' });
@@ -285,7 +305,7 @@
           B.thermalsUsed++;
           P.vy = Math.min(P.vy, -660);
           P.ground = null;
-          P.airDash = true;
+          refillAirDash(P);
           ctx.emit('sfx', { name: 'bounce' });
           ctx.burst(th.x, P.y, '#c4ff9e', 8, 130);
         }
@@ -316,7 +336,7 @@
           trn.passed = true;
           trn.glow = 1.2;
           M.turnstilesPassed++;
-          P.airDash = true;
+          refillAirDash(P);
           if (run) run.gems += 2;
           const pts = addStreak(M, 190, 22, run, P, 'metro', ctx);
           ctx.emit('sfx', { name: 'turnstileBeep' });
@@ -332,16 +352,20 @@
         if (sig.cd <= 0 && attack && Math.abs(P.x - sig.x) < 46 && Math.abs(P.y - sig.y) < 44) {
           sig.cd = 4.2;
           sig.waveT = 0.7;
-          if (!sig.flipped) { sig.flipped = true; M.signalsFlipped++; }
-          if (run && run.contract && run.contract.main && run.contract.main.type === 'contrarreloj' && run.contract.tLeft > 0) {
-            run.contract.tLeft += 3.0;
-          }
-          if (run) run.gems += 2;
+          // V64.2: el «+3 s» nunca se sumaba (leía `tLeft`, que el contrato no tiene: lleva `t` transcurrido). Ahora
+          // descuenta 3 s del reloj del contrarreloj de ESTE tramo, y solo la primera vez que se activa cada señal
+          // (antes, con la recarga de 4,2 s se podían sacar cristales y tiempo sin fin parada junto a la señal).
+          const first = !sig.flipped;
+          if (first) { sig.flipped = true; M.signalsFlipped++; }
+          const c = run && run.contract;
+          const plus = first && !!c && !!c.main && c.main.type === 'contrarreloj' && !c.mainDone && !c.failed && c.scene === si;
+          if (plus) c.t = Math.max(0, c.t - 3);
+          if (run && first) run.gems += 2;
           const nHit = stunNearbyFoes(W, si, sig.x, sig.y - 20, 300, 2.6, '#58e8ff', ctx);
-          const pts = addStreak(M, 260, 28, run, P, 'metro', ctx);
+          const pts = first ? addStreak(M, 260, 28, run, P, 'metro', ctx) : 0;
           ctx.emit('sfx', { name: 'signalSwitch' });
           ctx.burst(sig.x, sig.y - 26, '#7ef5ff', 14, 185);
-          ctx.message('signal', `🚦 SEÑAL L3 EN VERDE (+3s)${nHit ? ` · ${nHit} ATURDIDOS` : ''} · +${pts} PTS`, 2, 1.9);
+          ctx.message('signal', `🚦 SEÑAL L3 EN VERDE${plus ? ' (+3 s)' : ''}${nHit ? ` · ${nHit} ATURDIDOS` : ''}${pts ? ` · +${pts} PTS` : ''}`, 2, 1.9);
         }
       }
       // Boletos dorados exprés
@@ -358,23 +382,33 @@
           ctx.message('ticket', `💳 BOLETO EXPRÉS L3 · +${pts} PTS`, 1, 1.4);
         }
       }
-      // Muelles de andén (solo al saltar / mantener salto)
+      // Muelles de andén: al pisarlos (o caer encima) lanzan hacia arriba (≈ 175 u: de la cochera a sus andenes).
+      // V64.2: antes comparaban el CENTRO de Sofía con el piso (|P.y − y| < 22): de pie queda a 31 u, así que nunca
+      // rebotaban. Ahora cuentan los pies sobre el muelle. El impulso es fijo: desde la vía muerta no alcanza la vía 1.
       for (const spr of M.springs) {
         if (spr.scene !== si) continue;
         if (spr.cd > 0) spr.cd = Math.max(0, spr.cd - dt);
         if (spr.bounceT > 0) spr.bounceT = Math.max(0, spr.bounceT - dt);
-        if (spr.cd <= 0 && (P.vy < 0 || (inp && inp.jumpHeld)) && Math.abs(P.x - spr.x) < 28 && Math.abs(P.y - spr.y) < 22) {
+        const foot = P.y + P.h / 2;
+        if (spr.cd <= 0 && !P.dead && P.vy >= 0 && Math.abs(P.x - spr.x) < 22 && foot > spr.y - 14 && foot < spr.y + 3) {
           spr.cd = 0.45;
           spr.bounceT = 0.3;
           M.springsUsed++;
-          P.vy = Math.min(P.vy, -660);
+          P.vy = Math.min(P.vy, -700);
+          P.noCut = true;
           P.ground = null;
-          P.airDash = true;
+          refillAirDash(P);
           ctx.emit('sfx', { name: 'bounce' });
           ctx.burst(spr.x, spr.y - 6, '#ffe066', 8, 130);
         }
       }
     }
+  }
+
+  /** V64.2 · Metro L3: saltar un tren o surfearlo también suma a la racha y carga el MODO TREN EXPRÉS. */
+  function metroBonus(HM, G, pts, charge, ctx) {
+    if (!HM || !HM.metro || !HM.metro.scenes.includes(G.tramo)) return 0;
+    return addStreak(HM.metro, pts, charge, G.run, G.P, 'metro', ctx);
   }
 
   function summarize(HM, mode) {
@@ -422,5 +456,5 @@
     return sum.bonusBank | 0;
   }
 
-  NS.HuentitanMetro = { build, step, summarize, applyVictory };
+  NS.HuentitanMetro = { build, step, summarize, applyVictory, metroBonus };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

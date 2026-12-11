@@ -299,6 +299,12 @@
       meteorImpact: () => { noise(0.45, 0.12, 900, 120); tone(90, 0.3, 'sawtooth', 0.06, -40); },
       metroWarn: () => { tone(880, 0.16, 'triangle', 0.05); tone(660, 0.22, 'triangle', 0.045, 0, 0.22); tone(880, 0.16, 'triangle', 0.045, 0, 0.48); tone(140, 0.32, 'sawtooth', 0.03, -25, 0.62); },
       metroPass: () => { noise(0.85, 0.17, 560, 95); tone(96, 0.48, 'sawtooth', 0.05, -24); tone(186, 0.28, 'triangle', 0.035, -18, 0.05); },
+      // V64.2 · Metro L3 · Hora pico: el exprés pasa silbando (efecto Doppler), «¡por un pelo!» sobre el techo de un tren,
+      // surfear el techo (traqueteo que sube) y la campanita de las puertas del vagón estacionado (y su silbido al cerrar).
+      trenExpress: () => { noise(0.62, 0.19, 1500, 140); tone(660, 0.44, 'sawtooth', 0.03, -300, 0.05); tone(78, 0.5, 'sawtooth', 0.05, -22); },
+      trenNear: () => { noise(0.22, 0.07, 600, 2600); tone(784, 0.08, 'triangle', 0.05); tone(1175, 0.13, 'triangle', 0.05, 0, 0.07); },
+      trenSurf: () => { for (let i = 0; i < 3; i++) tone(150 + i * 40, 0.05, 'square', 0.03, 0, i * 0.08); tone(440, 0.22, 'triangle', 0.045, 440, 0.2); },
+      trenDoor: () => { tone(988, 0.2, 'sine', 0.05); tone(784, 0.3, 'sine', 0.05, 0, 0.22); noise(0.35, 0.035, 3000, 1800, 0.58, 0.7); },
       // V58.9 · La Calzada: sirena, derrape, choques, explosiones, nitro y rampas.
       siren: () => { for (let i = 0; i < 3; i++) { tone(760, 0.22, 'sawtooth', 0.025, 260, i * 0.44); tone(1020, 0.22, 'sawtooth', 0.025, -260, i * 0.44 + 0.22); } },
       skid: () => noise(0.18, 0.035, 3200, 1400),
