@@ -1,24 +1,17 @@
-CÓMO SEGUIR EN OTRO CHAT · estado al 12-12-2026 (versión 64.2.0)
+CÓMO SEGUIR EN OTRO CHAT · estado al 12-12-2026 (versión 64.3.0)
 
 1. DÓNDE ESTÁ EL TRABAJO
-- Rama claude/hopeful-babbage-f417xz. Último commit de juego: 4fe0ff3 (V64.2.0, nivel del tren «Línea 3 · Hora pico»).
-  Qué trae cada versión: CAMBIOS_V64.txt. Qué se probó: QA_V64_PRUEBAS.txt.
-- OJO · la rama principal del repositorio (feature/guadalajara-ruta6-typescript-contracts) y esta rama se separaron:
-  · A la principal le faltan 8 commits de esta rama, de V63.3.0 (arte de La Calzada) a V64.2.0.
-  · A esta rama le faltan 2 commits de la principal:
-      31037e5 «Configurar build estricto y empaquetado Vite PWA»
-      680c2f6 «V63.3.0: desafíos premium para Cross»
-  · Un chat nuevo probablemente parta de la principal: hay que decirle que trabaje desde ESTA rama.
-- Mezcla de prueba (12-12-2026, sin subir):
-  · el código se mezcla solo;
-  · solo chocan los números de versión: Se_Me_Fue_El_Camion.html (?v=), js/core/config.js (version) y sw.js (CACHE,
-    CODE y su nota).
-  Al mezclar en serio:
-  · conservar 64.2.0;
-  · pasar a la versión siguiente los archivos que trae 680c2f6 (motocross.js, motocross_render.js, main.js, ui.js y
-    config.js), en el HTML y en sw.js;
-  · correr también tests/motocross.smoke.test.mjs y el build de Vite.
-  Hay dos «V63.3.0» distintas: la de esta rama es el arte de La Calzada; la de la principal, los desafíos de Cross.
+- Las dos ramas ya están juntas y apuntan al mismo commit (V64.3.0):
+  · feature/guadalajara-ruta6-typescript-contracts, la principal del repositorio;
+  · claude/hopeful-babbage-f417xz, donde se trabajó de V63.3.0 a V64.3.0.
+  Un chat nuevo puede partir de cualquiera de las dos.
+- Qué trae cada versión: CAMBIOS_V64.txt. La V64.3.0 explica la unión. Qué se probó: QA_V64_PRUEBAS.txt.
+- En la historia hay dos «V63.3.0» distintas: la de esta rama es el arte de La Calzada (CAMBIOS_V63.txt); la de la
+  principal son los desafíos de Cross (descritos en la V64.3.0 de CAMBIOS_V64.txt).
+- Al cambiar un archivo del juego:
+  · sube su ?v= en Se_Me_Fue_El_Camion.html y lo mismo en la lista CODE de sw.js (tienen que coincidir);
+  · sube también la CACHE de sw.js;
+  · la versión vive en js/core/config.js y en package.json.
 
 2. PRUEBAS
 - Sin navegador:
@@ -26,10 +19,20 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 12-12-2026 (versión 64.2.0)
   · node tests/physics.test.js (40)
   · node tests/motocross.test.js (8)
   · node tests/parafalls_boss.test.js (10)
-- Con Chromium: node tests/navegador_humo.js. Recorre todos los tramos y juega el Metro L3 a lo bruto; usa Playwright y
-  no abre ningún puerto. Aquí «python3 -m http.server» llegó a estar bloqueado: por eso se sirve con rutas de Playwright.
+  · node tests/motocross.smoke.test.mjs (Cross: geometría, desafíos, checkpoints y victoria)
+  Los .js de tests/ son CommonJS gracias a tests/package.json. Sin ese archivo no arrancan, porque la raíz declara
+  "type": "module".
+- Con npm (antes, npm ci):
+  · npm test: contratos de TypeScript y la prueba de Cross;
+  · npm run build: la versión empaquetada en dist/, que no se versiona.
+  Para jugar no hace falta npm.
+- Con Chromium: node tests/navegador_humo.js (5 pruebas). Recorre todos los tramos, juega el Metro L3 a lo bruto y las
+  3 pistas de Cross. Usa Playwright y no abre ningún puerto. Aquí «python3 -m http.server» llegó a estar bloqueado:
+  por eso se sirve con rutas de Playwright.
 - Modo QA: Se_Me_Fue_El_Camion.html?qa=1&manual=1 expone window.CAMION_QA.
   · Funciones: start(misión, tramo, true), step(n, entrada), draw(), ui.show(null), ui.clearOverlays().
+  · Cross: start('motocross', pista, true), con pista de 0 a 2. Luego crossStep(n, entrada) y crossDraw(). El estado
+    está en CAMION_QA.cross.
   · Opción: opt.cinematics = false.
   · Las misiones van por número: la misión 2 es el 1, y start(1, 7) es su tramo del metro. Las especiales van por
     nombre: start('metro_l3', 0).
@@ -42,17 +45,24 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 12-12-2026 (versión 64.2.0)
   · se-me-fue-el-camion-firma.jks
   · CLAVE_DE_FIRMA_se-me-fue-el-camion.txt
   Sin ESA llave, un APK nuevo no se instala encima del anterior: habría que desinstalar, y la partida se pierde si no
-  se exportó antes. Para hacer una versión nueva hay que subir esos dos archivos al chat.
-- Último APK: SeMeFueElCamion-v64.2.0.apk. Pesa 91,6 MB y su certificado empieza con 782bb18d.
+  se exportó antes. Para hacer una versión nueva hay que subir esos dos archivos al chat. El .gitignore de la raíz ya
+  los ignora aunque queden en la carpeta del repositorio.
+- Último APK construido: SeMeFueElCamion-v64.2.0.apk. Pesa 91,6 MB y su certificado empieza con 782bb18d.
   SHA-256: e16298171597201d36719e42a6ba1a602709dda940d849763f8ead098e2b44c9
+  NO trae los desafíos de Cross: esos llegaron en la 64.3.0, y el APK 64.3.0 aún no se construye. Su versionCode
+  será 640300.
 
 4. PREGUNTAS QUE SIGUEN SIN RESPUESTA
-- ¿Mezclar esta rama con la principal y actualizar la principal?
+- ¿Construir el APK 64.3.0, con los desafíos de Cross?
 - ¿Cambiar a Sofía por el arte nuevo del zip?
 - ¿Pasar los atlas a WebP para bajar unos 10 MB del APK?
 
 5. FALTA PROBAR / YA SE SABE
-- El nivel del tren no se ha jugado en un teléfono real: falta revisar si alcanza el tiempo para reaccionar a los
-  avisos, la vibración y el sonido de los trenes.
+- El nivel del tren y los desafíos de Cross no se han jugado en un teléfono real. Falta revisar si alcanza el tiempo
+  para reaccionar a los avisos del tren, la vibración y el sonido.
 - El aviso de texto de arriba (#toast) tapa 1–2 s el recuadro del Metro al juntar un torniquete, una señal o un boleto.
   Ya pasaba antes del 64.2.
+- Cross en un teléfono horizontal: los avisos flotantes pasan 1,1–1,55 s encima de la caja del desafío. Si se juntan 5
+  avisos, el más nuevo queda cortado por el borde de arriba.
+- Cross: el aviso de arriba (#toast) y la tarjeta del tramo pueden tapar unos segundos la caja del desafío o el letrero
+  del combo. Detalles en la V64.3.0 de CAMBIOS_V64.txt.

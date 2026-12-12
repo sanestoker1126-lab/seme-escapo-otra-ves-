@@ -1,9 +1,11 @@
-/* ¡Se me fue el camión! — prueba de humo en Chromium (V64.2).
+/* ¡Se me fue el camión! — prueba de humo en Chromium (V64.2; Cross agregado en V64.3).
    Uso:  node tests/navegador_humo.js            (necesita Playwright con Chromium; no abre ningún puerto)
    El juego se sirve desde esta carpeta con rutas de Playwright en http://game.local/ (sin servidor local) y se maneja
-   con el modo QA (?qa=1&manual=1 → window.CAMION_QA: start, step, draw). Revisa, sin errores de JavaScript ni de consola:
+   con el modo QA (?qa=1&manual=1 → window.CAMION_QA: start, step, draw; en Cross: crossStep, crossDraw).
+   Revisa, sin errores de JavaScript ni de consola:
    · cada tramo de las misiones 1–5 y de las misiones especiales (menos Puente Grande): 90 pasos con dibujo;
-   · el Metro L3 jugado a lo bruto 60 s de juego (derecha, saltos, dash, bajar; si pierde, reintenta), dibujando.
+   · el Metro L3 jugado a lo bruto 60 s de juego (derecha, saltos, dash, bajar; si pierde, reintenta), dibujando;
+   · cada pista de Cross 10 s con gas, rampas y trucos en un teléfono horizontal, y que su desafío lleve la cuenta.
    Lo que cubre son los errores. Lo visual se revisa aparte, con capturas. */
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -87,6 +89,26 @@ async function empezar(page, mision, tramo) {
     check(tel.errores.length === 0, 'Metro L3 jugado a lo bruto 60 s sin errores' + (tel.errores.length ? ': ' + tel.errores.slice(0, 3).join(' | ') : ''));
     check(/pass/.test(r.estados) && /warn/.test(r.estados), 'los trenes avisan y pasan mientras se juega (' + r.estados + '; reintentos ' + r.reintentos + ')');
     await tel.context().close();
+
+    // 3) Cross: cada pista con su desafío, en un teléfono horizontal (aquí el HUD va compacto).
+    const moto = await abrir(browser, { width: 844, height: 390 }, 2);
+    const nPistas = await moto.evaluate(() => CAMION.Motocross.TRACKS.length);
+    const pistas = [];
+    for (let t = 0; t < nPistas; t++) {
+      await moto.evaluate((i) => { const Q = CAMION_QA; Q.opt.cinematics = false; Q.start('motocross', i, true); }, t);
+      await moto.waitForTimeout(700);
+      pistas.push(await moto.evaluate(() => {
+        const Q = CAMION_QA, X = Q.cross, x0 = X.P.x;
+        for (let i = 0; i < 600; i++) { Q.crossStep(1, { gas: true, jumpPressed: i % 50 === 0, kickPressed: i % 23 === 0 }); if (i % 3 === 0) Q.crossDraw(); }
+        const m = X.track.mission, p = X.stats.missionProgress;
+        return { id: X.track.id, desafio: m ? m.id : null, valido: !!m && m.target > 0 && m.bonus > 0 && Number.isFinite(p) && p >= 0 && p <= m.target, avance: m ? p + '/' + m.target : '-', recorrio: Math.round(X.P.x - x0) };
+      }));
+    }
+    const malas = pistas.filter((p) => !p.valido || p.recorrio <= 0);
+    check(moto.errores.length === 0 && malas.length === 0 && nPistas > 0,
+      nPistas + ' pistas de Cross jugadas 10 s con su desafío (' + pistas.map((p) => p.id + ' ' + p.desafio + ' ' + p.avance).join(' · ') + ')' +
+      (moto.errores.length ? ': ' + moto.errores.slice(0, 3).join(' | ') : '') + (malas.length ? ' · revisar: ' + malas.map((p) => p.id).join(', ') : ''));
+    await moto.context().close();
   } finally {
     await browser.close();
   }

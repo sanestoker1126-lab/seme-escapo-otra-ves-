@@ -613,6 +613,31 @@
       hudBottom = ry + rh2;
     }
 
+    // Desafío de pista: cada recorrido tiene una meta opcional con recompensa propia.
+    if (TR.mission) {
+      const m = TR.mission;
+      const progress = Math.min(m.target, S.stats.missionProgress | 0);
+      const mw = Math.min(W - 28, compact ? 270 : 360);
+      const my = hudBottom + (compact ? 8 : 12);
+      rr(W / 2 - mw / 2, my, mw, 28, 9, 'rgba(17,28,42,0.88)', S.stats.missionComplete ? '#a9ff8e' : '#ffcb6b', 1.4);
+      const mLeft = S.stats.missionComplete ? '✓ DESAFÍO COMPLETADO' : 'DESAFÍO · ' + m.label;
+      const mRight = progress + '/' + m.target + ' · +' + m.bonus + ' PTS';
+      // V64.3: con la fuente del teléfono (cambia según la marca) el renglón puede no caber; se achica en vez de encimarse.
+      let mfs = compact ? 8 : 9;
+      ctx.font = '900 ' + mfs + 'px system-ui,sans-serif';
+      while (mfs > 6 && ctx.measureText(mLeft).width + ctx.measureText(mRight).width + 10 > mw - 18) {
+        mfs -= 0.5; ctx.font = '900 ' + mfs + 'px system-ui,sans-serif';
+      }
+      ctx.textAlign = 'left'; ctx.fillStyle = S.stats.missionComplete ? '#a9ff8e' : '#ffe2a0';
+      ctx.fillText(mLeft, W / 2 - mw / 2 + 9, my + 11);
+      ctx.textAlign = 'right'; ctx.fillStyle = '#e9f5ff';
+      ctx.fillText(mRight, W / 2 + mw / 2 - 9, my + 11);
+      ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(W / 2 - mw / 2 + 9, my + 18, mw - 18, 4);
+      ctx.fillStyle = S.stats.missionComplete ? '#a9ff8e' : '#ffb24c';
+      ctx.fillRect(W / 2 - mw / 2 + 9, my + 18, (mw - 18) * (progress / m.target), 4);
+      hudBottom = my + 28;   // V64.3: el letrero de combo en el aire va debajo (antes lo tapaba)
+    }
+
     // Banner de combo activo mientras Sofía está en el aire con trucos acumulados.
     if (!P.grounded && P.airPts > 0) {
       const cy = hudBottom + (compact ? 18 : 26);

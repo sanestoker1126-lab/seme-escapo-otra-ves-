@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.tmp/
+.vite/
+# V64.3 · La llave de firma del APK y su clave nunca van al repositorio, estén donde estén (android/.gitignore solo
+# cubría la carpeta android/).
+*.jks
+*.keystore
+keystore.properties
+CLAVE_DE_FIRMA*
+.clave

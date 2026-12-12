@@ -97,3 +97,35 @@ V64.2.0 · PRUEBAS (NIVEL DEL TREN: LÍNEA 3 · HORA PICO)
       el sonido de los trenes.
 - [ ] Ya pasaba antes y sigue igual: el aviso de texto de arriba (#toast) tapa 1–2 s el recuadro del Metro al juntar un
       torniquete, una señal o un boleto.
+
+V64.3.0 · PRUEBAS (LAS DOS RAMAS JUNTAS)
+- [x] Antes de juntar, en una copia de la rama principal (680c2f6): tests/physics.test.js y tests/motocross.test.js
+      fallaban al empezar («require is not defined in ES module scope») por el "type": "module" de la raíz. La prueba
+      tests/motocross.smoke.test.mjs sí pasaba.
+- [x] Ya juntas, con tests/package.json ("type": "commonjs"):
+      · metro_trains 22/22, physics 40/40, motocross 8/8 y parafalls_boss 10/10;
+      · node tests/motocross.smoke.test.mjs: ✓ (geometría, desafíos, checkpoints y victoria).
+- [x] npm ci y npm test: contratos de TypeScript 5/5 y la prueba de Cross.
+- [x] npm run build: dist/ completo.
+      · Avisos de Vite: «can't be bundled without type=module». Se esperan: el juego usa <script> clásicos y se copian
+        tal cual (scripts/copy-runtime-assets.mjs).
+      · El juego abierto desde dist/ dice 64.3.0. Se jugaron el Metro L3, la misión 2 en su tramo 8 y Cross (la cuenta
+        del desafío avanza): sin archivos faltantes ni errores.
+- [x] node --check en todo, git diff --check limpio, sin marcas de conflicto y HTML ↔ sw.js sin diferencias (51
+      archivos; 5 a ?v=64.3.0).
+- [x] Chromium, HUD de Cross en 1280×720 y en teléfono horizontal 844×390 con densidad 2:
+      · el letrero del combo en el aire va debajo de la caja del desafío (antes se encimaban);
+      · los textos de los 3 desafíos caben en la caja compacta del teléfono sin encimarse. Con la fuente de este equipo
+        (Inter), «LOGRA 3 ATERRIZAJES PERFECTOS» dejaba solo 8 px entre la etiqueta y la cuenta. Ahora, si el hueco
+        queda en menos de 10 px, la letra se achica: ese desafío pasa de 8 a 7,5 px en el teléfono, y a 7 px en una
+        pantalla de 280 px de ancho. Los otros dos no cambian. En Android la fuente es otra y no se midió aquí; por eso
+        el ajuste;
+      · al completar un desafío: la caja se pone verde con «✓ DESAFÍO COMPLETADO», sale el aviso en el juego y el de
+        arriba («+800 PTS»). Sin errores.
+- [x] node tests/navegador_humo.js → 5/5:
+      · 26 tramos sin errores ni archivos faltantes;
+      · Metro L3 a lo bruto 60 s; los trenes avisan y pasan;
+      · las 3 pistas de Cross, 10 s cada una con un bot: LOMAS 10/12 cristales, CAÑÓN 3/3 aterrizajes perfectos y
+        FREESTYLE 12/12 trucos.
+- [ ] El APK 64.3.0 no se ha construido: el último es el 64.2.0, sin los desafíos de Cross.
+- [ ] Los desafíos de Cross no se han jugado en un teléfono real.

@@ -1021,6 +1021,7 @@
         $('resultText').innerHTML = esc('¡Gran exhibición de terracería! Sofía, Luna y Morita dominaron las montañas de tierra y cruzaron la meta.') +
           '<br><br>' + line +
           (s.bestCombo ? '<br><b>MEJOR COMBO AÉREO: ' + s.bestCombo + ' PTS</b>' : '') +
+          (s.mission ? '<br><b>' + (s.missionComplete ? '✓ DESAFÍO COMPLETADO: ' : 'DESAFÍO: ') + esc(s.mission.label) + ' · ' + (s.missionProgress | 0) + '/' + (s.mission.target | 0) + (s.missionComplete ? ' · +' + (s.missionBonus | 0) + ' pts' : '') + '</b>' : '') +
           (e.rank ? '<br><span class="rankBadge r' + e.rank + '">' + e.rank + '</span> <b>CALIFICACIÓN ' + e.rank + '</b>' : '') +
           (e.banked != null ? '<br><small>+' + (e.banked | 0) + ' cristales al banco · total ' + (e.bank | 0) + ' ◆</small>' : '') +
           (s.practice ? '<br><small>Práctica · el progreso y los récords se conservan.</small>' : '');

@@ -1,11 +1,12 @@
-¡SE ME FUE EL CAMIÓN! · versión 64.2.0 · EDICIÓN PREMIUM · PULIDO PRO
+¡SE ME FUE EL CAMIÓN! · versión 64.3.0 · EDICIÓN PREMIUM · PULIDO PRO
 
 CÓMO JUGAR
 - En la computadora: abre una terminal en esta carpeta y escribe
       python3 -m http.server 8000
   luego abre http://localhost:8000/Se_Me_Fue_El_Camion.html en el navegador.
   (Abrir el HTML con doble clic no basta: el navegador bloquea parte del juego fuera de un servidor.)
-- En Android: instala el APK (SeMeFueElCamion-v64.2.0.apk). Toca el archivo en el teléfono, permite instalar apps
+- En Android: instala el APK más nuevo (SeMeFueElCamion-v<versión>.apk; el último construido es el 64.2.0, que aún
+  no trae los desafíos de Cross). Toca el archivo en el teléfono, permite instalar apps
   de esa fuente y, si Play Protect avisa que no conoce al desarrollador, elige «Instalar de todas formas». Funciona
   sin internet y en Android 7.0 o más nuevo. Para construirlo: android/LEEME_ANDROID.txt.
   También se puede jugar en Chrome: copia la carpeta al teléfono, ábrela con una app de servidor web local (por
@@ -23,6 +24,17 @@ CONTROLES
   derecho DASH, cruceta abajo bajar, Y gatas, START pausa. En los menús, la cruceta elige, A acepta y B regresa.
 - Pista de Cross con mando: RT acelera (suave o a fondo según cuánto lo aprietes), LT o abajo reversa, la palanca
   inclina la moto poco o mucho, A salta, B o RB nitro; en el aire X SUPERMAN, Y o LB SIN MANOS, abajo LÁTIGO.
+
+QUÉ HAY DE NUEVO EN V64.3.0 · DESAFÍOS DE CROSS
+- Cada pista de Cross tiene un desafío opcional con premio en puntos:
+  · Lomas de Terracería: colecta 12 cristales (+650).
+  · Cañón de los Saltos: logra 3 aterrizajes perfectos (+800).
+  · Volcán del Freestyle: suma 12 trucos aéreos en toda la pista (+1000).
+  La caja de arriba lleva la cuenta y se pone verde al completarlo. Los resultados también lo muestran.
+- Llegó de la rama principal del repositorio, que ya quedó junta con esta. También trae la versión empaquetada con
+  Vite (npm run build); para jugar no hace falta.
+- El APK 64.2.0 no trae los desafíos: hace falta el 64.3.0. Se instala encima y conserva la partida si va firmado con
+  la misma llave.
 
 QUÉ HAY DE NUEVO EN V64.2.0 · LÍNEA 3 · HORA PICO
 - El nivel del tren es nuevo (misión 2, tramo 8, y la misión especial Metro L3). Cuatro vías con trenes que no se

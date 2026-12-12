@@ -6,11 +6,11 @@
   const NS = root.CAMION = root.CAMION || {};
 
   NS.CONFIG = {
-    version: '64.2.0',
+    version: '64.3.0',
     // V60 · Créditos: nombres y roles de quienes hicieron el juego. Vacíos a propósito (no se inventan nombres): el rodillo
     // de créditos solo muestra los roles que tengan al menos un nombre escrito aquí.
     credits: [{ role: 'CREADO POR', names: [] }, { role: 'HISTORIA', names: [] }, { role: 'PRUEBAS DE JUEGO', names: [] }],
-    build: 'v64-2-0-metro-hora-pico',
+    build: 'v64-3-0-ramas-juntas',
 
     sim: {
       fixedDt: 1 / 60,      // paso fijo de simulación (60 Hz), independiente de la tasa de refresco

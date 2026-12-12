@@ -113,3 +113,63 @@ trazado a mano (js/core/levels.js buildMetroMap): vestíbulo, 4 vías, vía muer
      encimaban con la del tramo, sobre todo si la misión ocupa dos renglones). Los de Vida Tapatía y Huentitán/Metro
      se esconden mientras se ve el cartel grande del tramo.
    - Vida Tapatía no pone puestos ni toldos sobre las vías; la trompa del tren se dibuja interpolada (más fluida).
+
+V64.3.0 · LAS DOS RAMAS JUNTAS
+
+Motivo: la rama principal del repositorio (feature/guadalajara-ruta6-typescript-contracts) y esta
+(claude/hopeful-babbage-f417xz) se habían separado. A la principal le faltaban los 9 commits de aquí (de V63.3.0, arte
+de La Calzada, a V64.2.0 y sus notas). A esta le faltaban 2 commits de trabajo de la principal. Se juntaron con un
+merge, sin reescribir historia, y la principal avanzó hasta este commit.
+
+1. LO QUE TRAJO LA RAMA PRINCIPAL
+   - 680c2f6 «V63.3.0: desafíos premium para Cross». OJO: es otra V63.3.0, no la de La Calzada de CAMBIOS_V63.txt.
+     Cada pista de Cross tiene un desafío opcional, con premio en puntos:
+       · LOMAS DE TERRACERÍA: COLECTA 12 CRISTALES, +650.
+       · CAÑÓN DE LOS SALTOS: LOGRA 3 ATERRIZAJES PERFECTOS, +800.
+       · VOLCÁN DEL FREESTYLE: SUMA 12 TRUCOS AÉREOS, +1000 (decía «ENCADENA»; ver el punto 2).
+     Dónde va cada parte:
+       · caja del desafío arriba al centro, con su barra: js/app/motocross_render.js;
+       · la cuenta y el aviso al completarlo: js/core/motocross.js (updateMission) y js/app/main.js;
+       · renglón en los resultados: js/app/ui.js;
+       · prueba nueva: tests/motocross.smoke.test.mjs.
+   - 31037e5 «Configurar build estricto y empaquetado Vite PWA».
+       · Archivos: package.json, package-lock.json, vite.config.js, scripts/copy-runtime-assets.mjs, .gitignore
+         (node_modules/, dist/, .tmp/, .vite/) y typescript/MIGRACION_GUADALAJARA_TS.md.
+       · tsconfig.json solo revisa typescript/**/*.ts.
+       · Comandos: npm ci, npm test (contratos de TypeScript y la prueba de Cross) y npm run build (la versión
+         empaquetada queda en dist/).
+       · El juego se sigue abriendo directo desde la carpeta, sin npm. El APK tampoco usa npm: copia solo los archivos
+         del juego (android/construir_apk.py).
+2. CORRECCIONES A LO QUE LLEGÓ
+   - El premio del desafío se anunciaba con «◆», el símbolo de los cristales, pero se suma a los PUNTOS. Ahora dice «PTS»
+     en el aviso (js/app/main.js) y en la caja (js/app/motocross_render.js). Los resultados ya decían «pts».
+   - El letrero del combo en el aire se dibujaba encima de la caja del desafío. Ahora va debajo.
+   - En la caja del desafío, la etiqueta y la cuenta podían encimarse con una fuente más ancha. La fuente cambia según
+     la marca del teléfono, y «PTS» alarga la cuenta. Ahora, si entre las dos quedan menos de 10 px, la letra se achica
+     de medio en medio punto, hasta 6 px.
+   - «ENCADENA 12 TRUCOS AÉREOS» → «SUMA 12 TRUCOS AÉREOS». La cuenta junta los trucos de toda la pista: se suman al
+     aterrizar, o al cruzar la meta volando. No pide 12 trucos en un solo salto.
+   - Pruebas que no arrancaban. El package.json de la raíz declara "type": "module", y con eso node trata tests/*.js
+     como módulos ES: fallaban al empezar con «require is not defined in ES module scope». En la rama principal ya
+     fallaban tests/physics.test.js y tests/motocross.test.js. Se agregó tests/package.json con "type": "commonjs" para
+     esa carpeta. Los .mjs siguen siendo módulos ES.
+   - .gitignore de la raíz: ahora ignora *.jks, *.keystore, keystore.properties, CLAVE_DE_FIRMA* y .clave en cualquier
+     carpeta. Antes solo android/.gitignore los cubría, y solo dentro de android/.
+3. VERSIONES
+   - 64.3.0 en js/core/config.js (build v64-3-0-ramas-juntas), en package.json y en la caché de sw.js.
+   - En el HTML y en sw.js se renuevan config.js, motocross.js, motocross_render.js, ui.js y main.js. Los demás
+     archivos conservan el ?v= que tenían en esta rama.
+   - tests/navegador_humo.js también juega las 3 pistas de Cross, 10 s cada una, en un teléfono horizontal.
+Detalles conocidos:
+   - En un teléfono horizontal (menos de 440 px de alto), los avisos flotantes pasan encima de la caja del desafío
+     durante 1,1–1,55 s: «¡ATERRIZAJE PERFECTO!» y los nombres de los trucos. El aviso se lee bien y la caja vuelve al
+     terminar. Se deja así porque más abajo taparían a Sofía o al letrero del combo. Pasaba igual en la rama principal.
+   - Al completar un desafío salen dos avisos con lo mismo: uno en el juego («¡DESAFÍO COMPLETADO! +800») y otro arriba
+     («… +800 PTS»). Así venía de la rama principal. En el teléfono, el de arriba sirve: si se juntan 5 avisos en el
+     juego (trucos y aterrizajes seguidos), el más nuevo queda cortado por el borde de arriba. Lo de la pila de avisos
+     ya pasaba antes de los desafíos.
+   - El aviso de arriba (#toast) y la tarjeta del tramo son de la página y van encima del juego. Por unos segundos
+     pueden tapar la caja del desafío o parte del letrero del combo. Al empezar una pista, la tarjeta tapa la caja y el
+     aviso va justo debajo de ella, donde ahora está el letrero del combo. Con el letrero del combo ya pasaba antes de
+     los desafíos.
+   - El APK 64.2.0 no trae los desafíos de Cross; los trae un APK 64.3.0 (android/LEEME_ANDROID.txt).

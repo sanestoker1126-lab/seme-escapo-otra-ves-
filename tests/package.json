@@ -1,0 +1,4 @@
+{
+  "type": "commonjs",
+  "description": "Las pruebas *.js de esta carpeta usan require (CommonJS); el package.json de la raíz declara type: module. Los .mjs siguen siendo módulos ES."
+}
