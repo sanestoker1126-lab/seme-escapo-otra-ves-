@@ -1,0 +1,58 @@
+CÓMO SEGUIR EN OTRO CHAT · estado al 12-12-2026 (versión 64.2.0)
+
+1. DÓNDE ESTÁ EL TRABAJO
+- Rama claude/hopeful-babbage-f417xz. Último commit de juego: 4fe0ff3 (V64.2.0, nivel del tren «Línea 3 · Hora pico»).
+  Qué trae cada versión: CAMBIOS_V64.txt. Qué se probó: QA_V64_PRUEBAS.txt.
+- OJO · la rama principal del repositorio (feature/guadalajara-ruta6-typescript-contracts) y esta rama se separaron:
+  · A la principal le faltan 8 commits de esta rama, de V63.3.0 (arte de La Calzada) a V64.2.0.
+  · A esta rama le faltan 2 commits de la principal:
+      31037e5 «Configurar build estricto y empaquetado Vite PWA»
+      680c2f6 «V63.3.0: desafíos premium para Cross»
+  · Un chat nuevo probablemente parta de la principal: hay que decirle que trabaje desde ESTA rama.
+- Mezcla de prueba (12-12-2026, sin subir):
+  · el código se mezcla solo;
+  · solo chocan los números de versión: Se_Me_Fue_El_Camion.html (?v=), js/core/config.js (version) y sw.js (CACHE,
+    CODE y su nota).
+  Al mezclar en serio:
+  · conservar 64.2.0;
+  · pasar a la versión siguiente los archivos que trae 680c2f6 (motocross.js, motocross_render.js, main.js, ui.js y
+    config.js), en el HTML y en sw.js;
+  · correr también tests/motocross.smoke.test.mjs y el build de Vite.
+  Hay dos «V63.3.0» distintas: la de esta rama es el arte de La Calzada; la de la principal, los desafíos de Cross.
+
+2. PRUEBAS
+- Sin navegador:
+  · node tests/metro_trains.test.js (22)
+  · node tests/physics.test.js (40)
+  · node tests/motocross.test.js (8)
+  · node tests/parafalls_boss.test.js (10)
+- Con Chromium: node tests/navegador_humo.js. Recorre todos los tramos y juega el Metro L3 a lo bruto; usa Playwright y
+  no abre ningún puerto. Aquí «python3 -m http.server» llegó a estar bloqueado: por eso se sirve con rutas de Playwright.
+- Modo QA: Se_Me_Fue_El_Camion.html?qa=1&manual=1 expone window.CAMION_QA.
+  · Funciones: start(misión, tramo, true), step(n, entrada), draw(), ui.show(null), ui.clearOverlays().
+  · Opción: opt.cinematics = false.
+  · Las misiones van por número: la misión 2 es el 1, y start(1, 7) es su tramo del metro. Las especiales van por
+    nombre: start('metro_l3', 0).
+  · Para capturas: G.run.t ≥ 3. Antes de 0,45 s, la cortinilla de entrada deja la pantalla en negro.
+
+3. APK DE ANDROID (android/LEEME_ANDROID.txt)
+- Para construir hacen falta JDK 17+, el Android SDK (platforms;android-35 y build-tools;35.0.0) en ANDROID_HOME y la
+  llave de firma. En un chat nuevo el SDK probablemente no esté instalado: en el de la 64.2 estaba en /root/android-sdk.
+- La llave NO está en el repositorio, a propósito. Son dos archivos, entregados con la 64.1.0:
+  · se-me-fue-el-camion-firma.jks
+  · CLAVE_DE_FIRMA_se-me-fue-el-camion.txt
+  Sin ESA llave, un APK nuevo no se instala encima del anterior: habría que desinstalar, y la partida se pierde si no
+  se exportó antes. Para hacer una versión nueva hay que subir esos dos archivos al chat.
+- Último APK: SeMeFueElCamion-v64.2.0.apk. Pesa 91,6 MB y su certificado empieza con 782bb18d.
+  SHA-256: e16298171597201d36719e42a6ba1a602709dda940d849763f8ead098e2b44c9
+
+4. PREGUNTAS QUE SIGUEN SIN RESPUESTA
+- ¿Mezclar esta rama con la principal y actualizar la principal?
+- ¿Cambiar a Sofía por el arte nuevo del zip?
+- ¿Pasar los atlas a WebP para bajar unos 10 MB del APK?
+
+5. FALTA PROBAR / YA SE SABE
+- El nivel del tren no se ha jugado en un teléfono real: falta revisar si alcanza el tiempo para reaccionar a los
+  avisos, la vibración y el sonido de los trenes.
+- El aviso de texto de arriba (#toast) tapa 1–2 s el recuadro del Metro al juntar un torniquete, una señal o un boleto.
+  Ya pasaba antes del 64.2.

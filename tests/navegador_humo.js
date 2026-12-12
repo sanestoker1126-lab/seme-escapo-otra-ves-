@@ -1,0 +1,95 @@
+/* ¡Se me fue el camión! — prueba de humo en Chromium (V64.2).
+   Uso:  node tests/navegador_humo.js            (necesita Playwright con Chromium; no abre ningún puerto)
+   El juego se sirve desde esta carpeta con rutas de Playwright en http://game.local/ (sin servidor local) y se maneja
+   con el modo QA (?qa=1&manual=1 → window.CAMION_QA: start, step, draw). Revisa, sin errores de JavaScript ni de consola:
+   · cada tramo de las misiones 1–5 y de las misiones especiales (menos Puente Grande): 90 pasos con dibujo;
+   · el Metro L3 jugado a lo bruto 60 s de juego (derecha, saltos, dash, bajar; si pierde, reintenta), dibujando.
+   Lo que cubre son los errores. Lo visual se revisa aparte, con capturas. */
+'use strict';
+const fs = require('fs'), path = require('path');
+const { chromium } = require('playwright');
+const ROOT = path.resolve(__dirname, '..');
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.png': 'image/png',
+  '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.json': 'application/json',
+  '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.csv': 'text/csv', '.woff2': 'font/woff2' };
+
+let ok = 0, bad = 0;
+function check(cond, msg) { if (cond) { ok++; console.log('✓ ' + msg); } else { bad++; console.log('✗ ' + msg); } }
+
+async function abrir(browser, viewport, dsf) {
+  const movil = dsf > 1;
+  const ctx = await browser.newContext({ viewport, deviceScaleFactor: dsf, hasTouch: movil, isMobile: movil });
+  const faltan = new Set();
+  await ctx.route('http://game.local/**', (route) => {
+    const f = path.join(ROOT, decodeURIComponent(new URL(route.request().url()).pathname));
+    if (!f.startsWith(ROOT + path.sep) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { faltan.add(f.slice(ROOT.length)); return route.fulfill({ status: 404, body: '' }); }
+    return route.fulfill({ status: 200, body: fs.readFileSync(f), headers: { 'content-type': MIME[path.extname(f).toLowerCase()] || 'application/octet-stream' } });
+  });
+  await ctx.route(/^(?!http:\/\/game\.local\/)/, (route) => route.abort());   // nada a internet
+  const page = await ctx.newPage();
+  page.errores = []; page.faltan = faltan;
+  page.on('pageerror', (e) => page.errores.push(String(e && e.message || e)));
+  page.on('console', (m) => { if (m.type() === 'error') page.errores.push(m.text()); });
+  await page.goto('http://game.local/Se_Me_Fue_El_Camion.html?qa=1&manual=1');
+  await page.waitForFunction(() => window.CAMION_QA && window.CAMION_QA.G, null, { timeout: 30000 });
+  await page.waitForTimeout(800);
+  return page;
+}
+async function empezar(page, mision, tramo) {
+  await page.evaluate(([m, t]) => { const Q = CAMION_QA; Q.opt.cinematics = false; Q.start(m, t, true); }, [mision, tramo]);
+  await page.waitForTimeout(700);
+  await page.evaluate(() => { const Q = CAMION_QA; Q.ui.show(null); Q.ui.clearOverlays(); Q.step(1); });
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  try {
+    // 1) Todos los tramos, en horizontal.
+    const page = await abrir(browser, { width: 1280, height: 720 }, 1);
+    const plan = await page.evaluate(() => {
+      const L = CAMION.LEVELS, p = [];
+      L.MISSIONS.forEach((M, i) => (M.levels || []).forEach((_, t) => p.push([i, t])));
+      for (const k of Object.keys(L.SPECIAL_MISSIONS || {})) if (k !== 'puente_grande') p.push([k, 0]);
+      return p;
+    });
+    const conError = [];
+    for (const [m, t] of plan) {
+      const antes = page.errores.length;
+      await empezar(page, m, t);
+      const r = await page.evaluate(() => {
+        const Q = CAMION_QA, G = Q.G;
+        if (!G.world) return 'sin mundo';
+        G.run.t = Math.max(G.run.t, 3);
+        for (let i = 0; i < 90; i++) { Q.step(1, { right: i % 2 === 0, jumpPressed: i % 30 === 0 }); if (i % 3 === 0) Q.draw(); }
+        return G.state;
+      });
+      if (page.errores.length > antes || r === 'sin mundo') conError.push(m + '/' + t + ': ' + (page.errores.slice(antes)[0] || r));
+    }
+    check(conError.length === 0, plan.length + ' tramos con 90 pasos y dibujo, sin errores' + (conError.length ? ': ' + conError.slice(0, 4).join(' | ') : ''));
+    check(page.faltan.size === 0, 'ningún archivo faltante (404)' + (page.faltan.size ? ': ' + [...page.faltan].slice(0, 6).join(', ') : ''));
+    await page.context().close();
+
+    // 2) Metro L3 a lo bruto en un teléfono vertical.
+    const tel = await abrir(browser, { width: 390, height: 844 }, 2);
+    await empezar(tel, 'metro_l3', 0);
+    const r = await tel.evaluate(() => {
+      const Q = CAMION_QA, G = Q.G, vistos = {};
+      let reintentos = 0;
+      for (let f = 0; f < 3600; f++) {
+        const lado = Math.floor(f / 420) % 3 === 2 ? 'left' : 'right';
+        Q.step(1, { [lado]: true, jumpPressed: f % 37 === 0, jumpHeld: f % 37 < 12, dashPressed: f % 151 === 0, downPressed: f % 263 === 0 });
+        for (const h of G.world.metro.trains) vistos[h.state] = 1;
+        if (G.state === 'gameover' || G.state === 'over') { G.retry(); reintentos++; }
+        if (f % 3 === 0) Q.draw();
+      }
+      return { estados: Object.keys(vistos).sort().join(','), reintentos, estado: G.state };
+    });
+    check(tel.errores.length === 0, 'Metro L3 jugado a lo bruto 60 s sin errores' + (tel.errores.length ? ': ' + tel.errores.slice(0, 3).join(' | ') : ''));
+    check(/pass/.test(r.estados) && /warn/.test(r.estados), 'los trenes avisan y pasan mientras se juega (' + r.estados + '; reintentos ' + r.reintentos + ')');
+    await tel.context().close();
+  } finally {
+    await browser.close();
+  }
+  console.log('\n' + ok + '/' + (ok + bad) + ' pruebas superadas');
+  process.exit(bad ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });
