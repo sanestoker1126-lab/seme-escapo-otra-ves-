@@ -1,11 +1,17 @@
-CÓMO SEGUIR EN OTRO CHAT · estado al 12-12-2026 (versión 64.3.0)
+CÓMO SEGUIR EN OTRO CHAT · estado al 13-12-2026 (versión 64.4.0)
 
 1. DÓNDE ESTÁ EL TRABAJO
-- Las dos ramas ya están juntas y apuntan al mismo commit (V64.3.0):
-  · feature/guadalajara-ruta6-typescript-contracts, la principal del repositorio;
-  · claude/hopeful-babbage-f417xz, donde se trabajó de V63.3.0 a V64.3.0.
-  Un chat nuevo puede partir de cualquiera de las dos.
+- Las dos ramas se juntaron en la V64.3.0 (commit 7d75632). La V64.4.0 (La Calzada nueva) está solo en
+  claude/hopeful-babbage-f417xz. La principal, feature/guadalajara-ruta6-typescript-contracts, sigue en la V64.3.0
+  hasta que se decida avanzarla: va detrás, sin cambios propios, así que avanza sin merge.
+  Un chat nuevo debe partir de claude/hopeful-babbage-f417xz (o de la principal, si ya se avanzó).
 - Qué trae cada versión: CAMBIOS_V64.txt. La V64.3.0 explica la unión. Qué se probó: QA_V64_PRUEBAS.txt.
+- La Calzada (persecución en moto):
+  · la simulación está en js/core/chase.js;
+  · el dibujo, en js/app/chase_render.js (vehículos, objetos del camino, Sofía);
+  · la escena, en js/app/chase_scene.js: luz por tramo, cielo, asfalto, banqueta, clima, gradación y luces.
+  Si chase_scene.js falta, chase_render.js dibuja la calle de antes. Los umbrales de calidad están al principio de
+  chase_scene.js.
 - En la historia hay dos «V63.3.0» distintas: la de esta rama es el arte de La Calzada (CAMBIOS_V63.txt); la de la
   principal son los desafíos de Cross (descritos en la V64.3.0 de CAMBIOS_V64.txt).
 - Al cambiar un archivo del juego:
@@ -26,13 +32,21 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 12-12-2026 (versión 64.3.0)
   · npm test: contratos de TypeScript y la prueba de Cross;
   · npm run build: la versión empaquetada en dist/, que no se versiona.
   Para jugar no hace falta npm.
-- Con Chromium: node tests/navegador_humo.js (5 pruebas). Recorre todos los tramos, juega el Metro L3 a lo bruto y las
-  3 pistas de Cross. Usa Playwright y no abre ningún puerto. Aquí «python3 -m http.server» llegó a estar bloqueado:
+- Con Chromium: node tests/navegador_humo.js (9 pruebas, unos 2,5 min). Recorre todos los tramos, juega el Metro L3 a
+  lo bruto, las 3 pistas de Cross y los 5 tramos de La Calzada (también con calidad baja y con el dibujo de antes).
+  Usa Playwright y no abre ningún puerto. Aquí «python3 -m http.server» llegó a estar bloqueado:
   por eso se sirve con rutas de Playwright.
 - Modo QA: Se_Me_Fue_El_Camion.html?qa=1&manual=1 expone window.CAMION_QA.
   · Funciones: start(misión, tramo, true), step(n, entrada), draw(), ui.show(null), ui.clearOverlays().
   · Cross: start('motocross', pista, true), con pista de 0 a 2. Luego crossStep(n, entrada) y crossDraw(). El estado
     está en CAMION_QA.cross.
+  · La Calzada: start('calzada', tramo, true), con tramo de 0 a 4. Luego chaseStep(n, entrada) y chaseDraw(t). El
+    estado está en CAMION_QA.chase. Entradas: right, jumpPressed (carril de arriba), downPressed, kickPressed y
+    dashPressed (nitro).
+    Para capturas:
+      · CAMION.ChaseScene._force(x) fija la luz de la x de la ruta; _force(null) la suelta;
+      · CAMION.ChaseRender.setOptions({ fx: 0.7 }) cambia la calidad de efectos;
+      · la tarjeta del tráiler solo avanza con dibujos de tiempo real: llama a chaseDraw(t + 0,1·j) unas 26 veces.
   · Opción: opt.cinematics = false.
   · Las misiones van por número: la misión 2 es el 1, y start(1, 7) es su tramo del metro. Las especiales van por
     nombre: start('metro_l3', 0).
@@ -49,15 +63,20 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 12-12-2026 (versión 64.3.0)
   los ignora aunque queden en la carpeta del repositorio.
 - Último APK construido: SeMeFueElCamion-v64.2.0.apk. Pesa 91,6 MB y su certificado empieza con 782bb18d.
   SHA-256: e16298171597201d36719e42a6ba1a602709dda940d849763f8ead098e2b44c9
-  NO trae los desafíos de Cross: esos llegaron en la 64.3.0, y el APK 64.3.0 aún no se construye. Su versionCode
-  será 640300.
+  NO trae los desafíos de Cross (64.3.0) ni La Calzada nueva (64.4.0). Ni el APK 64.3.0 ni el 64.4.0 se han
+  construido. El siguiente sería el 64.4.0, con versionCode 640400, y trae las dos cosas.
 
 4. PREGUNTAS QUE SIGUEN SIN RESPUESTA
-- ¿Construir el APK 64.3.0, con los desafíos de Cross?
+- ¿Construir el APK 64.4.0, con los desafíos de Cross y La Calzada nueva?
+- ¿Avanzar la rama principal (feature/guadalajara-ruta6-typescript-contracts) a la V64.4.0?
 - ¿Cambiar a Sofía por el arte nuevo del zip?
 - ¿Pasar los atlas a WebP para bajar unos 10 MB del APK?
 
 5. FALTA PROBAR / YA SE SABE
+- La Calzada nueva no se ha jugado en un teléfono real. En Chromium sin GPU, con calidad 1, dibujar un cuadro cuesta de
+  3 a 8 veces más que antes: 13–22 ms contra 2,4–6,2 ms. Con 0,7 (RENDIMIENTO, o lo que pone AUTOMÁTICA en un equipo
+  lento), en el teléfono emulado, baja a 8–11,5 ms. Hay que medirla en un teléfono con GPU y revisar que la noche se
+  lea en pantalla chica. Números completos: QA_V64_PRUEBAS.txt.
 - El nivel del tren y los desafíos de Cross no se han jugado en un teléfono real. Falta revisar si alcanza el tiempo
   para reaccionar a los avisos del tren, la vibración y el sonido.
 - El aviso de texto de arriba (#toast) tapa 1–2 s el recuadro del Metro al juntar un torniquete, una señal o un boleto.

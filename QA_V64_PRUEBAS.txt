@@ -129,3 +129,56 @@ V64.3.0 · PRUEBAS (LAS DOS RAMAS JUNTAS)
         FREESTYLE 12/12 trucos.
 - [ ] El APK 64.3.0 no se ha construido: el último es el 64.2.0, sin los desafíos de Cross.
 - [ ] Los desafíos de Cross no se han jugado en un teléfono real.
+
+V64.4.0 · PRUEBAS (LA CALZADA, NUEVA GENERACIÓN)
+- [x] Capturas en Chromium de los 5 tramos, en 1280×720 y en un teléfono horizontal de 844×390 con densidad 2, en
+      cuatro rondas: sin errores y todos los tramos en juego.
+- [x] Objetos del camino con las cuatro luces (amanecer, día, atardecer y noche). Tráiler jefe de día y de noche,
+      después de su tarjeta de entrada. Rivales (motos, camioneta y los demás) de día, al atardecer y de noche.
+- [x] Lo que se vio mal en las capturas y se corrigió:
+      · los parches del asfalto eran rectángulos perfectos y parecían botones;
+      · el desgaste partía las rayas del carril en pedazos;
+      · el paso de cebra brillaba demasiado y era muy ancho;
+      · la fila de objetos de atrás se veía vacía;
+      · la noche quedaba demasiado oscura;
+      · el muro con grafiti parecía un panel tirado en el piso: se cambió por un gabinete eléctrico;
+      · las sombras de las hojas parecían tierra u hollín (se rehicieron dos veces);
+      · la «Z» del tráiler tocaba el letrero «LOS ZOPILOTES»;
+      · la sombra de contacto de los objetos que flotan crecía al revés;
+      · de día, el brillo de la lámpara de la valla de obra era demasiado fuerte.
+- [x] Calidad fija con el bucle real (sin modo manual), jugando La Calzada 3 s. Lo que recibe chase_render como calidad
+      de efectos:
+      · RENDIMIENTO: 0,7. Con el main.js anterior no recibía nada y se quedaba en 1: era el fallo corregido;
+      · ALTA: 1;
+      · AUTOMÁTICA: 1 y luego 0,92, porque el controlador bajó la calidad en este equipo.
+- [x] «Reducir movimiento» (Playwright reducedMotion: 'reduce'), 16 s de noche en el tramo 4:
+      · con la opción: ningún relámpago (destello máximo 0);
+      · sin ella: destello máximo 1 y 38 cuadros con rayo.
+- [x] Rendimiento. Tiempo de dibujo por cuadro, en ms (mediana de 3 × 12 cuadros). Se mide en Chromium sin GPU (dibujo
+      por software), con la resolución y los efectos que pone cada calidad:
+      · teléfono emulado de 844×390, táctil y con densidad 2,625. render.js deja el lienzo en 1471×680 con calidad 1,
+        1030×476 con 0,7 y 809×374 con 0,55:
+          tramo 0 (amanecer):  nueva 22,4 · con 0,7: 8,1 · con 0,55: 4,2 · la de antes 2,8
+          tramo 2 (día):       nueva 17,9 · con 0,7: 9,7 · con 0,55: 5,3 · la de antes 6,2
+          tramo 4 (noche):     nueva 21,6 · con 0,7: 11,5 · con 0,55: 6,0 · la de antes 5,4
+      · 1280×720 de escritorio (ahí la resolución no baja de 1×, solo los efectos):
+          tramo 0: nueva 20,0 · con 0,7: 14,0 · con 0,55: 10,8 · la de antes 2,4
+          tramo 2: nueva 12,6 · con 0,7: 11,8 · con 0,55: 8,4 · la de antes 3,6
+          tramo 4: nueva 18,1 · con 0,7: 17,8 · con 0,55: 13,4 · la de antes 4,6
+      · Entre corridas varía 1–2 ms. Apagando una parte a la vez (1280×720), lo que más cuesta aquí es:
+          · la gradación con la viñeta, unos 4 ms;
+          · el cielo al amanecer, unos 6 ms, y de noche unos 3;
+          · el asfalto, unos 3 ms.
+        Son rellenos de pantalla completa: en una GPU cuestan mucho menos. En un teléfono real no se ha medido.
+- [x] node tests/navegador_humo.js → 9/9. Además de lo de antes, La Calzada:
+      · los 5 tramos, 10 s cada uno (carriles, patada y nitro), en horizontal y en teléfono, con la escena nueva;
+      · la luz va del amanecer (noche 0) a la noche del tráiler (1);
+      · con calidad de efectos 0,55 y con el dibujo de antes (sin chase_scene.js), en las rampas y con el tráiler: sin
+        errores.
+- [x] Pruebas sin navegador: metro_trains 22/22, physics 40/40, motocross 8/8, parafalls_boss 10/10 y
+      motocross.smoke ✓.
+- [x] npm ci, npm test (contratos 5/5 y Cross) y npm run build. En dist/: dice 64.4.0, La Calzada se juega 5 s por
+      tramo sin archivos faltantes ni errores.
+- [x] node --check en todo, git diff --check limpio y HTML ↔ sw.js sin diferencias: 52 archivos, 4 a ?v=64.4.0.
+- [ ] La Calzada nueva no se ha jugado en un teléfono real (rendimiento con GPU, lectura de la noche en pantalla chica).
+- [ ] El APK 64.4.0 no se ha construido.

@@ -1022,6 +1022,10 @@
   function adaptQuality(frameElapsed, now) {
     const ms = Math.max(0.1, Math.min(250, frameElapsed * 1000));
     PERF.frame = ms; PERF.ema += (ms - PERF.ema) * 0.08; PERF.fps = 1000 / Math.max(1, PERF.ema); PERF.frames++;
+    // V64.4 · Los efectos de la Calzada y del Cross siguen a la calidad también cuando es fija: antes, con RENDIMIENTO,
+    // solo bajaba la resolución y la escena seguía con todos sus efectos.
+    if (CR && CR.setOptions) CR.setOptions({ fx: quality });
+    if (MXR && MXR.setOptions) MXR.setOptions({ fx: quality });
     if (opt.quality !== 'auto') return;   // V62 · calidad fija elegida en Opciones: no se toca sola
     if (now < PERF.cooldown) return;
     if (PERF.ema > 18) { PERF.slow++; PERF.fast = 0; qGood = 0; }
@@ -1032,8 +1036,10 @@
     else if (PERF.fast >= 90 && quality < 1 && now >= qHoldUntil) { quality = Math.min(1, quality + 0.04); changed = true; PERF.fast = 0; PERF.cooldown = now + 7000; }
     if (changed) { R.setQuality(quality); PERF.history.push({ t: Math.round(now), from: previous, to: quality, ema: Math.round(PERF.ema * 100) / 100 }); if (PERF.history.length > 40) PERF.history.shift(); }
     if (quality < 1) qHoldUntil = Math.max(qHoldUntil, now + 1000);
-    if (CR && CR.setOptions) CR.setOptions({ fx: quality });
-    if (MXR && MXR.setOptions) MXR.setOptions({ fx: quality });
+    if (changed) {
+      if (CR && CR.setOptions) CR.setOptions({ fx: quality });
+      if (MXR && MXR.setOptions) MXR.setOptions({ fx: quality });
+    }
   }
 
   function resize() { R.resize(); G.setView(root.innerWidth, root.innerHeight); if (landing) landing.shot.setView(root.innerWidth, root.innerHeight); }
