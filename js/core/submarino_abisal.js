@@ -32,6 +32,7 @@
     const chests = [];
     const conches = [];
     const vents = [];
+    const jellyfish = [];
 
     for (let sc = 0; sc < W.scenes.length; sc++) {
       const scene = W.scenes[sc];
@@ -136,6 +137,19 @@
           });
         }
       }
+      // 6) Medusas Bioluminiscentes flotantes (impulso suave + Marea)
+      for (let j = 0; j < 3; j++) {
+        const f = 0.22 + j * 0.28;
+        jellyfish.push({
+          id: 'jelly_' + sc + '_' + j,
+          scene: sc,
+          x: Math.round(scene.x0 + scene.drawW * (j === 1 ? 0.65 : j === 0 ? 0.34 : 0.48)),
+          baseY: Math.round(scene.startY + (scene.endY - scene.startY) * f),
+          y: Math.round(scene.startY + (scene.endY - scene.startY) * f),
+          cd: 0,
+          phase: sc * 2.1 + j * 1.6
+        });
+      }
     }
 
     return {
@@ -144,11 +158,15 @@
       chests,
       conches,
       vents,
+      jellyfish,
       bubbles: [],
+      sonarWaves: [],
+      sonarCD: 0,
       pearlsGot: 0,
       ringsHit: 0,
       chestsOpened: 0,
       conchesBlown: 0,
+      jellyBounces: 0,
       streak: 0,
       maxStreak: 0,
       streakT: 0,
@@ -253,14 +271,45 @@
       }
     }
 
-    for (let i = M.bubbles.length - 1; i >= 0; i--) {
+    let bw = 0;
+    for (let i = 0; i < M.bubbles.length; i++) {
       const b = M.bubbles[i];
       b.x += b.vx * dt; b.y += b.vy * dt; b.vy -= 45 * dt; b.life -= dt;
-      if (b.life <= 0) M.bubbles.splice(i, 1);
+      if (b.life > 0) M.bubbles[bw++] = b;
     }
+    M.bubbles.length = bw;
 
+    if (M.sonarCD > 0) M.sonarCD = Math.max(0, M.sonarCD - dt);
     const px = P.x, py = P.y;
     const attacking = P.kickT > 0 || P.dashT > 0;
+
+    // Pulso Sonar Bioluminiscente al atacar bajo el agua: atrae cristales cercanos y reactiva dash
+    if (attacking && M.sonarCD <= 0) {
+      M.sonarCD = 1.4;
+      M.sonarWaves = M.sonarWaves || [];
+      M.sonarWaves.push({ x: px, y: py, r: 16, maxR: 210, t: 0, life: 0.65 });
+      P.airDashes = Math.max(P.airDashes || 0, 1);
+      for (let i = 0; i < W.pickups.length; i++) {
+        const pk = W.pickups[i];
+        if (pk.got || pk.type !== 'gem' || pk.region !== 'main') continue;
+        const dx = px - pk.x, dy = py - pk.y, d = Math.hypot(dx, dy);
+        if (d > 2 && d < 145) {
+          pk.x += (dx / d) * Math.min(d, 56);
+          pk.y += (dy / d) * Math.min(d, 56);
+        }
+      }
+      if (emit) emit('subSonar', { x: px, y: py });
+    }
+    if (M.sonarWaves && M.sonarWaves.length) {
+      let sw = 0;
+      for (let i = 0; i < M.sonarWaves.length; i++) {
+        const w = M.sonarWaves[i];
+        w.t += dt;
+        w.r = 16 + (w.maxR - 16) * (w.t / w.life);
+        if (w.t < w.life) M.sonarWaves[sw++] = w;
+      }
+      M.sonarWaves.length = sw;
+    }
 
     // 1) Perlas Abisales
     for (const pr of M.pearls) {
@@ -354,6 +403,30 @@
         M.calloutT = 1.8;
         M.calloutColor = '#f472b6';
         if (emit) emit('subConch', { conch: cn, stunned, pts });
+      }
+    }
+
+    // 5) Medusas Bioluminiscentes (rebote flotante + recarga de dash + Marea)
+    if (M.jellyfish) {
+      for (const jf of M.jellyfish) {
+        jf.phase += dt * 2.4;
+        jf.y = jf.baseY + Math.sin(jf.phase) * 18;
+        if (jf.cd > 0) jf.cd = Math.max(0, jf.cd - dt);
+        if (jf.cd <= 0 && jf.scene === G.tramo && Math.hypot(px - jf.x, py - jf.y) < 36) {
+          jf.cd = 1.15;
+          M.jellyBounces = (M.jellyBounces || 0) + 1;
+          P.vy = Math.min(P.vy, -470);
+          P.ground = null;
+          P.airDashes = Math.max(P.airDashes || 0, 1);
+          addStreak(M, 1);
+          const pts = grantPoints(G, M, 140, 1);
+          spawnBubbles(M, jf.x, jf.y, 10, '#f472b6');
+          addMarea(M, 15, jf.x, jf.y, emit);
+          M.callout = '🎐 MEDUSA BIOLUMINISCENTE · +' + pts;
+          M.calloutT = 1.25;
+          M.calloutColor = '#f472b6';
+          if (emit) emit('subJelly', { jellyfish: jf, pts });
+        }
       }
     }
 

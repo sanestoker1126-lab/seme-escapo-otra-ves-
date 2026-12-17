@@ -142,11 +142,59 @@
       });
     }
 
+    // 4) Placas Lunares de Impulso (súper salto + combustible)
+    const lunarPads = [];
+    for (const band of [0.30, 0.60, 0.80]) {
+      const targetY = startY + (sc.endY - startY - 280) * band;
+      let best = null, bestD = Infinity;
+      for (const pl of plats) {
+        if (pl.w < 140) continue;
+        const d = Math.abs(pl.y - targetY);
+        if (d < bestD) { bestD = d; best = pl; }
+      }
+      if (best) {
+        lunarPads.push({
+          id: 'lpad_' + lunarPads.length,
+          x: Math.round(best.x1 + best.w * 0.5),
+          y: Math.round(best.y),
+          cd: 0,
+          pulse: lunarPads.length * 1.2
+        });
+      }
+    }
+
+    // 5) Campos de Gravedad Cero (Zero-G Gravity Wells): sustentación suave y recarga táctica
+    const gravWells = [];
+    for (const band of [0.14, 0.34, 0.52, 0.70, 0.86]) {
+      const targetY = startY + (sc.endY - startY - 260) * band;
+      let best = null, bestD = Infinity;
+      for (const pl of plats) {
+        const d = Math.abs(pl.y - targetY);
+        if (d < bestD) { bestD = d; best = pl; }
+      }
+      if (!best) continue;
+      const side = gravWells.length % 2 === 0 ? -1 : 1;
+      const gx = Math.max(sc.x0 + 95, Math.min(sc.x0 + sc.drawW - 95, (best.x1 + best.x2) / 2 + side * Math.min(150, best.w * 0.45)));
+      const gy = Math.max(startY - 30, best.y - 108);
+      gravWells.push({
+        id: 'gwell_' + gravWells.length,
+        x: Math.round(gx),
+        y: Math.round(gy),
+        r: 68,
+        cd: 0,
+        phase: gravWells.length * 1.35
+      });
+    }
+
     return {
       cells,
       boostRings,
       satellites,
+      lunarPads,
+      gravWells,
       meteors: [],
+      shockwaves: [],
+      zapLines: [],
       meteorTimer: 5.5,
       meteorSeq: 0,
       cellsGot: 0,
@@ -160,6 +208,9 @@
       streak: 0,
       maxStreak: 0,
       streakT: 0,
+      droneCount: 0,
+      dronePhase: 0,
+      droneFireCD: 0,
       supernova: 0,
       supernovaMax: SUPERNOVA_MAX,
       supernovaT: 0,
@@ -388,10 +439,12 @@
         E.meteorTimer = 6.2;
       }
     }
-    for (let i = E.meteors.length - 1; i >= 0; i--) {
+    let mw = 0;
+    for (let i = 0; i < E.meteors.length; i++) {
       const m = E.meteors[i];
       if (m.warnT > 0) {
         m.warnT = Math.max(0, m.warnT - dt);
+        E.meteors[mw++] = m;
         continue;
       }
       m.x += m.vx * dt;
@@ -408,15 +461,132 @@
           E.meteorsParried += 1;
           addStreak(E, 1);
           E.fuel = Math.min(FUEL_MAX, E.fuel + 40);
+          P.shield = Math.max(P.shield || 0, 1);
           const pts = grantPoints(G, E, 350, 3);
           addSupernova(E, 35, emit);
-          E.bannerMsg = '☄ METEORITO DESVIADO ×' + E.streak + ' · +' + pts;
+          E.shockwaves = E.shockwaves || [];
+          E.shockwaves.push({ x: m.x, y: m.y, r: 250, t: 0, life: 0.48, color: '#56f2ff' });
+          if (W.foes) {
+            for (let fi = 0; fi < W.foes.length; fi++) {
+              const f = W.foes[fi];
+              if (!f || f.dead || f.isBoss || f.boss || f.region !== 'main') continue;
+              if (Math.hypot(f.x - m.x, f.y - m.y) <= 250) {
+                f.hp = Math.max(0, (f.hp || 1) - 2);
+                f.stunT = Math.max(f.stunT || 0, 1.4);
+                if (f.hp <= 0) {
+                  f.dead = true;
+                  onFoeDefeated(G, f, emit);
+                }
+              }
+            }
+          }
+          E.bannerMsg = '☄ ONDA PLASMA ×' + E.streak + ' · ESCUDO · +' + pts;
           E.bannerT = 1.8;
           E.bannerColor = '#ffbe4f';
-          if (emit) emit('espacialMeteorParry', { meteor: m, pts });
+          if (emit) emit('espacialMeteorParry', { meteor: m, pts, shockwave: true });
         }
       }
-      if (m.life <= 0) E.meteors.splice(i, 1);
+      if (m.life > 0) E.meteors[mw++] = m;
+    }
+    E.meteors.length = mw;
+
+    // 5) Placas Lunares de Impulso
+    if (E.lunarPads) {
+      const foot = py + (P.h || 62) / 2;
+      for (const lp of E.lunarPads) {
+        lp.pulse += dt * 4;
+        if (lp.cd > 0) { lp.cd = Math.max(0, lp.cd - dt); continue; }
+        if (Math.abs(px - lp.x) <= 28 && foot >= lp.y - 14 && foot <= lp.y + 12 && P.vy >= -30) {
+          lp.cd = 0.5;
+          P.vy = -610;
+          P.ground = null;
+          P.airDashes = Math.max(P.airDashes || 0, 1);
+          E.fuel = Math.min(FUEL_MAX, E.fuel + 30);
+          addStreak(E, 1);
+          const pts = grantPoints(G, E, 120, 1);
+          addSupernova(E, 16, emit);
+          E.bannerMsg = '🛸 PLACA GRAVITACIONAL · +' + pts;
+          E.bannerT = 1.25;
+          E.bannerColor = '#7ef5ff';
+          if (emit) emit('espacialPad', { pad: lp, pts });
+        }
+      }
+    }
+
+    // 6) Campos de Gravedad Cero (Zero-G Gravity Wells)
+    if (E.gravWells) {
+      for (let i = 0; i < E.gravWells.length; i++) {
+        const w = E.gravWells[i];
+        w.phase += dt * 2.6;
+        if (w.cd > 0) w.cd = Math.max(0, w.cd - dt);
+        const d = Math.hypot(px - w.x, py - w.y);
+        if (d < w.r) {
+          if (!P.ground && P.vy > -260) P.vy -= 520 * dt;
+          E.fuel = Math.min(FUEL_MAX, E.fuel + 48 * dt);
+          if (w.cd <= 0) {
+            w.cd = 2.6;
+            P.airDashes = Math.max(P.airDashes || 0, 1);
+            E.fuel = Math.min(FUEL_MAX, E.fuel + 22);
+            addStreak(E, 1);
+            const pts = grantPoints(G, E, 100, 1);
+            addSupernova(E, 14, emit);
+            E.bannerMsg = '🌀 POZO GRAVEDAD CERO ×' + E.streak + ' · +' + pts;
+            E.bannerT = 1.2;
+            E.bannerColor = '#7be3ff';
+            if (emit) emit('espacialWell', { well: w, streak: E.streak, pts });
+          }
+        }
+      }
+    }
+
+    // 7) Drones Orbitales de Defensa (escalan con la Racha Orbital y Supernova)
+    const wantDrones = E.supernovaT > 0 ? 3 : E.streak >= 4 ? 2 : E.streak >= 2 ? 1 : 0;
+    E.droneCount = wantDrones;
+    E.dronePhase = (E.dronePhase || 0) + dt * 3.1;
+    E.droneFireCD = Math.max(0, (E.droneFireCD || 0) - dt);
+    if (wantDrones > 0 && E.droneFireCD <= 0 && W.foes) {
+      let bestF = null, bestD = 175;
+      for (let fi = 0; fi < W.foes.length; fi++) {
+        const f = W.foes[fi];
+        if (!f || f.dead || f.isBoss || f.boss || f.region !== 'main') continue;
+        const d = Math.hypot(f.x - px, f.y - py);
+        if (d < bestD) { bestD = d; bestF = f; }
+      }
+      if (bestF) {
+        E.droneFireCD = E.supernovaT > 0 ? 0.55 : 0.95;
+        const dx = Math.cos(E.dronePhase) * 32, dy = Math.sin(E.dronePhase) * 20 - 8;
+        E.zapLines = E.zapLines || [];
+        E.zapLines.push({ x1: px + dx, y1: py + dy, x2: bestF.x, y2: bestF.y - 18, t: 0, life: 0.24 });
+        bestF.hp = Math.max(0, (bestF.hp || 1) - 1);
+        bestF.stunT = Math.max(bestF.stunT || 0, 0.7);
+        E.fuel = Math.min(FUEL_MAX, E.fuel + 10);
+        addSupernova(E, 10, emit);
+        if (bestF.hp <= 0) {
+          bestF.dead = true;
+          onFoeDefeated(G, bestF, emit);
+        }
+        if (emit) emit('espacialDroneZap', { foe: bestF, drones: wantDrones });
+      }
+    }
+
+    // Compactación en sitio de ondas de choque y rayos de drones
+    if (E.shockwaves && E.shockwaves.length) {
+      let sw = 0;
+      for (let i = 0; i < E.shockwaves.length; i++) {
+        const s = E.shockwaves[i];
+        s.t += dt;
+        if (s.t < s.life) E.shockwaves[sw++] = s;
+      }
+      E.shockwaves.length = sw;
+    }
+    if (E.zapLines && E.zapLines.length) {
+      let zw = 0;
+      for (let i = 0; i < E.zapLines.length; i++) {
+        const z = E.zapLines[i];
+        z.t += dt;
+        if (z.t < z.life) E.zapLines[zw++] = z;
+      }
+      E.zapLines.length = zw;
     }
 
     P.jetpackFuel = E.fuel;

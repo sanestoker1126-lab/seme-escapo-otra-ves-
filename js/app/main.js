@@ -19,6 +19,7 @@
   const SAVE_KEY = 'camion-v36-save';
   const LEVEL_COUNT = NS.LEVELS.LEVEL_SEQUENCE.length;
   let survive = false;
+  let zonaCero = false;
   function loadSave() {
     let s = null;
     for (const key of [SAVE_KEY, 'camion-v35-save', 'camion-v34-save', 'camion-v33-save']) {
@@ -45,8 +46,9 @@
     catsHelp: [true, false], relaxed: [false, true], freeSelect: [false, true], cinematics: [true, false], fps: [false, true],
     ninaLook: ['original', 'rosa'],   // V58.6: ropa de calle (Guadalajara y la isla); el uniforme, el buzo y el astronauta van por nivel
     misiones: ['obligatorias', 'opcionales'],   // V58.8.24: contratos de tramo (js/core/contracts.js)
-    quality: ['auto', 'alta', 'rendimiento'],   // V62: resolución fija o adaptativa
-    cineFx: [true, false], controlHints: [true, false], steps: [true, false]   // V63.1: efectos de cine, avisos de controles, pasos
+    quality: ['4k', 'auto', 'alta', 'rendimiento'],   // V65: modo 4K UHD + resolución fija o adaptativa
+    cineFx: [true, false], hdrBloom: [true, false], volumetrics: [true, false],
+    controlHints: [true, false], steps: [true, false]   // V63.1 / V65: cine, HDR bloom, rayos volumétricos, avisos, pasos
   };
   const readOpt = (k, def) => {
     const raw = store.get('camion-opt-' + k, null);
@@ -66,8 +68,9 @@
     cinematics: readOpt('cinematics', true), fps: readOpt('fps', false),
     ninaLook: readOpt('ninaLook', 'original'),
     misiones: readOpt('misiones', 'obligatorias'),
-    quality: readOpt('quality', 'auto'),
-    cineFx: readOpt('cineFx', true), controlHints: readOpt('controlHints', true), steps: readOpt('steps', true)
+    quality: readOpt('quality', (typeof navigator !== 'undefined' && (navigator.maxTouchPoints || 0) > 0) ? 'auto' : '4k'),
+    cineFx: readOpt('cineFx', true), hdrBloom: readOpt('hdrBloom', true), volumetrics: readOpt('volumetrics', true),
+    controlHints: readOpt('controlHints', true), steps: readOpt('steps', true)
   };
   const contractMode = () => (opt.misiones === 'opcionales' ? 'opcional' : true);
   if (!C.difficulty[opt.difficulty]) opt.difficulty = 'normal';
@@ -143,11 +146,14 @@
       audio.ensure();
       const r = NS.Upgrades ? NS.Upgrades.buy(G.save, id) : { ok: false };
       // V60: comprar también puede desbloquear logros (primera mejora, todo al máximo); se anuncian en la tienda.
-      if (r.ok) { r.achievements = NS.Progress ? NS.Progress.check(G.save) : []; store.set(SAVE_KEY, JSON.stringify(G.save)); audio.sfx(r.achievements.length ? 'key' : 'item'); } else audio.sfx('alert');
+      if (r.ok) { r.achievements = NS.Progress ? NS.Progress.check(G.save) : []; store.set(SAVE_KEY, JSON.stringify(G.save)); audio.sfx(r.achievements.length ? 'uiUnlock' : 'item'); } else audio.sfx('alert');
       ui.paintMenu(G, opt);
       return r;
     },
     click: () => { audio.ensure(); audio.sfx('ui'); },
+    nav: () => { audio.ensure(); audio.sfx('uiNav'); },
+    back: () => { audio.ensure(); audio.sfx('uiBack'); },
+    duck: (on) => { if (audio.setDuck) audio.setDuck(on); },
     titleStart: () => leaveTitle(),
     exportSave: () => exportSave(),          // V62 · respaldo de partida
     importSave: (file) => importSave(file)
@@ -340,9 +346,19 @@
   /** Aplica las opciones a cada módulo (se llama al arrancar y tras cada cambio). */
   function applyOptions() {
     G.assist.catsHelp = opt.catsHelp; G.assist.relaxed = opt.relaxed; G.assist.contracts = contractMode();
-    R.setOptions({ shake: { normal: 1, suave: 0.45, no: 0 }[opt.shake], landingRing: opt.landingRing, ninaLook: opt.ninaLook, cine: opt.cineFx, grade: opt.cineFx && opt.quality !== 'rendimiento' });   // V63: en RENDIMIENTO sin gradación de cine
-    if (CR) CR.setOptions({ shake: { normal: 1, suave: 0.45, no: 0 }[opt.shake] });
-    if (MXR) MXR.setOptions({ shake: { normal: 1, suave: 0.45, no: 0 }[opt.shake] });
+    const highFx = opt.quality !== 'rendimiento';
+    R.setOptions({
+      shake: { normal: 1, suave: 0.45, no: 0 }[opt.shake],
+      landingRing: opt.landingRing,
+      ninaLook: opt.ninaLook,
+      quality: opt.quality,
+      cine: opt.cineFx,
+      grade: opt.cineFx && highFx,
+      bloom: opt.hdrBloom && highFx,
+      volumetrics: opt.volumetrics && highFx
+    });
+    if (CR) CR.setOptions({ shake: { normal: 1, suave: 0.45, no: 0 }[opt.shake], fx: opt.quality === 'rendimiento' ? 0.7 : 1 });
+    if (MXR) MXR.setOptions({ shake: { normal: 1, suave: 0.45, no: 0 }[opt.shake], fx: opt.quality === 'rendimiento' ? 0.7 : 1 });
     if (NS.ToxiPlayer && NS.ToxiPlayer.setLook) NS.ToxiPlayer.setLook(opt.ninaLook);
     const zf = { cerca: 0.86, normal: 1, lejos: 1.2 }[opt.zoom] || 1;
     G.viewScale = zf;
@@ -351,11 +367,11 @@
     body.classList.toggle('lefty', !!opt.lefty);
     body.classList.toggle('bigText', opt.textSize === 'grande');   // V59.2.0: marcador, avisos y letreros más grandes
     body.classList.toggle('showFps', !!opt.fps);
+    body.classList.toggle('uhd4k', opt.quality === '4k');
     audio.setVolumes(opt.musicVol / 100, opt.sfxVol / 100);
-    // V62 · Calidad gráfica: MÁXIMA (1.0) y RENDIMIENTO (0.7) fijan la resolución; AUTOMÁTICA deja que el bucle
-    // adapte el detalle a los FPS. Antes de este cambio la resolución solo se ajustaba sola.
-    if (opt.quality === 'alta' || opt.quality === 'rendimiento') {
-      quality = opt.quality === 'alta' ? 1 : 0.7;
+    // V65 · Calidad gráfica: 4K ULTRA (1.0 + supersampling 4K), MÁXIMA (1.0) y RENDIMIENTO (0.7) fijan la resolución.
+    if (opt.quality === '4k' || opt.quality === 'alta' || opt.quality === 'rendimiento') {
+      quality = opt.quality === 'rendimiento' ? 0.7 : 1;
       R.setQuality(quality);
     }
     resize();
@@ -459,6 +475,11 @@
       if (opt.cinematics && store.get('camion-puente-grande-arrival', '0') !== '1') store.set('camion-puente-grande-arrival', '1');
       if (NS.IntegratedSurvive) NS.IntegratedSurvive.open();
       return;
+    }
+    if (mission === 'zona_cero') {
+      input.releaseAll(); ui.clearOverlays(); audio.stop();
+      if (NS.IntegratedZonaCero && NS.IntegratedZonaCero.open()) { zonaCero = true; return; }
+      ui.paintMenu(G, opt); ui.show('menu'); menuMusic(); return;
     }
     if (mission === 'calzada') { startChase(tramo | 0, skipIntro); return; }
     if (mission === 'motocross') { startCross(tramo | 0); return; }
@@ -585,6 +606,27 @@
   root.addEventListener('camion:survive-ready', wireSurviveCallbacks);
   wireSurviveCallbacks();
 
+  function onZonaCeroClose(){
+    zonaCero=false;
+    ui.paintMenu(G,opt); ui.show('menu');
+    if (!titleOn) menuMusic();
+  }
+  function onZonaCeroVictory(){
+    if (!G.save.missions) G.save.missions = {};
+    if (!G.save.cleared) G.save.cleared = {};
+    G.save.missions.zona_cero = Math.max(G.save.missions.zona_cero | 0, 1);
+    G.save.cleared.zona_cero = (G.save.cleared.zona_cero | 0) + 1;
+    store.set(SAVE_KEY, JSON.stringify(G.save));
+    ui.paintMenu(G,opt);
+  }
+  function wireZonaCeroCallbacks(){
+    if (!NS.IntegratedZonaCero) return;
+    NS.IntegratedZonaCero.onClose=onZonaCeroClose;
+    NS.IntegratedZonaCero.onVictory=onZonaCeroVictory;
+  }
+  root.addEventListener('camion:zona-cero-ready', wireZonaCeroCallbacks);
+  wireZonaCeroCallbacks();
+
   /* V63 · Controles de cada mundo: al empezar una misión, un aviso breve con lo que cambia en ese mundo (después del
      cartel del tramo, para no taparlo). El texto se adapta a mando, teclado o pantalla táctil. */
   let bossScanT = 0, hintTimer = 0;
@@ -614,6 +656,7 @@
   }
 
   function afterStart() {
+    lastCombo = 0;
     seenFoeKinds.clear();
     scheduleControlHint();
     ui.show(null);
@@ -627,7 +670,7 @@
   }
   function toMenu() {
     // V60: volver de un panel del menú (guía, logros…) no corta la música; volver de una partida sí la cambia.
-    const fromPlay = !!chase || !!cross || G.state !== 'menu';
+    const fromPlay = !!chase || !!cross || survive || zonaCero || G.state !== 'menu';
     if (fromPlay) audio.stop();
     input.releaseAll(); ui.clearOverlays();
     // V60: guarda los contadores de la partida (tiempo jugado, enemigos…); en práctica G.save no cambió.
@@ -638,6 +681,11 @@
       survive = false;
       if (NS.IntegratedSurvive) NS.IntegratedSurvive.close();
     }
+    if (zonaCero) {
+      zonaCero = false;
+      if (NS.IntegratedZonaCero) NS.IntegratedZonaCero.close({ notify: false });
+    }
+    if (audio.setDuck) audio.setDuck(false);
     if (G.world) { G.state = 'menu'; }
     ui.paintMenu(G, opt); ui.show('menu');
     if (!titleOn) menuMusic();
@@ -647,17 +695,17 @@
   function showPause() { ui.paintPause(chase || cross ? null : G, cross || chase); ui.show('pausePanel'); }
   function togglePause() {
     if (cross) {
-      if (cross.state === 'paused') { cross.state = 'playing'; input.releaseAll(); ui.show(null); audio.resume(); }
-      else if (cross.state === 'playing') { cross.state = 'paused'; input.releaseAll(); audio.pause(); showPause(); }
+      if (cross.state === 'paused') { cross.state = 'playing'; input.releaseAll(); ui.show(null); audio.resume(); audio.sfx('pauseClose'); }
+      else if (cross.state === 'playing') { cross.state = 'paused'; input.releaseAll(); audio.pause(); audio.sfx('pauseOpen'); showPause(); }
       return;
     }
     if (chase) {
-      if (chase.state === 'paused') { chase.state = 'playing'; input.releaseAll(); ui.show(null); audio.resume(); }
-      else if (chase.state === 'playing') { chase.state = 'paused'; input.releaseAll(); audio.pause(); showPause(); }
+      if (chase.state === 'paused') { chase.state = 'playing'; input.releaseAll(); ui.show(null); audio.resume(); audio.sfx('pauseClose'); }
+      else if (chase.state === 'playing') { chase.state = 'paused'; input.releaseAll(); audio.pause(); audio.sfx('pauseOpen'); showPause(); }
       return;
     }
-    if (G.state === 'paused') { G.resume(); input.releaseAll(); ui.show(null); audio.resume(); }
-    else if (G.state === 'playing' || G.state === 'transition') { G.pause(); input.releaseAll(); audio.pause(); showPause(); }
+    if (G.state === 'paused') { G.resume(); input.releaseAll(); ui.show(null); audio.resume(); audio.sfx('pauseClose'); }
+    else if (G.state === 'playing' || G.state === 'transition') { G.pause(); input.releaseAll(); audio.pause(); audio.sfx('pauseOpen'); showPause(); }
   }
 
   // Avisos de combate útiles, limitados para no llenar la pantalla en móviles.
@@ -705,7 +753,9 @@
           combatHint('ARMADURA ACTIVA · ESPERA A QUE EL PERRO SE MAREE', 3);
           audio.sfx('alert'); break;
         case 'foeHit':
-          audio.sfx('stomp');
+          impact(0.028);
+          G.shakeT = Math.max(G.shakeT || 0, 0.08);
+          audio.sfx('foeHit');
           break;
         case 'hurt': audio.sfx(e.kind === 'fall' ? 'hard' : 'hurt'); ui.hurtFlash(); break;
         case 'shieldBreak': audio.sfx('hurt'); break;
@@ -717,7 +767,7 @@
         case 'power': audio.sfx('power'); break;
         case 'key': audio.sfx('key'); break;
         case 'item': audio.sfx('item'); ui.itemCard(e.item, e.first, e.count, e.total); break;
-        case 'achievement': audio.sfx('key'); ui.achievement(e.a); break;   // V60
+        case 'achievement': audio.sfx('uiUnlock'); ui.achievement(e.a); break;   // V60
         case 'gateOpen': audio.sfx('gate'); break;
         case 'doorEnter': audio.sfx('door'); break;
         case 'secretFound': audio.sfx('item'); audio.vibrate && audio.vibrate([30, 40, 30]); break;   // V58.7
@@ -737,7 +787,7 @@
         case 'catScratch': audio.sfx('stomp'); audio.sfx('luna'); break;   // V58.2: el arañazo de Luna al caer sobre el enemigo
         case 'ropeGrab': audio.sfx('zip'); break;
         case 'ropeJump': case 'ropeDrop': audio.sfx('zipOff'); break;
-        case 'crate': audio.sfx('stomp'); break;
+        case 'crate': impact(0.022); audio.sfx('stomp'); break;
         case 'enemyDiscovered':
           // V58.2: el otro gato maúlla al encontrar un enemigo (con su propio enfriamiento en audio.js).
           if (e.foe && !e.foe.dead && (e.foe.scene | 0) >= G.tramo) audio.sfx('otroGato');
@@ -856,7 +906,7 @@
   }
 
   /* ---------- Bucle ---------- */
-  let acc = 0, last = performance.now(), animT = 0, errors = 0, hudT = 0, qAcc = 0, qN = 0, quality = 1;
+  let acc = 0, last = performance.now(), animT = 0, errors = 0, hudT = 0, qAcc = 0, qN = 0, quality = 1, lastCombo = 0;
   const PERF = { enabled: QA && (params.has('metrics') || params.has('stress')), ema: 16.667, frame: 16.667, fps: 60, frames: 0, lastMetric: 0, slow: 0, fast: 0, cooldown: 0, history: [], stressUntil: 0, stressMs: 0, stressSpikes: 0 };
   let perfOverlay = null;
   function ensurePerfOverlay() {
@@ -984,6 +1034,15 @@
       }
       animT = G.world ? G.world.t : animT + real;
       handleEvents(G.drainEvents());
+      if (G.state === 'playing' && G.run) {
+        const curCombo = G.run.combo | 0;
+        for (const mark of [3, 6, 10]) {
+          if (curCombo >= mark && lastCombo < mark) { audio.sfx('combo'); break; }
+        }
+        lastCombo = curCombo;
+      } else {
+        lastCombo = 0;
+      }
       if (audio.setFever) {
         const P = G.state === 'playing' ? G.P : null;
         audio.setFever(!!(P && (P.recreo || P.fiestaTapatia || P.mareaPoseidon || P.supernova || P.hyperBlox || P.espirituBarranca || P.trenExpres)));
@@ -1084,6 +1143,14 @@
       }, 0);
       return true;
     }
+    if (document.body.classList.contains('zonaCeroOn')) {
+      root.setTimeout(() => {
+        if (!root.confirm('¿Volver a las misiones? El nivel en curso se reiniciará; el progreso guardado se conserva.')) return;
+        const b = document.getElementById('zonaCeroBack');
+        if (b) b.click();
+      }, 0);
+      return true;
+    }
     if (ui.goBack()) return true;
     const live = cross ? cross.state === 'playing' : chase ? chase.state === 'playing' : (G.state === 'playing' || G.state === 'transition');
     if (live) { togglePause(); return true; }
@@ -1096,7 +1163,7 @@
   if (root.CamionAndroid && typeof root.CamionAndroid.bordes === 'function') {
     let bordes = null;
     const revisarBordes = () => {
-      const c = document.body.classList, on = c.contains('playing') || c.contains('surviveOn');
+      const c = document.body.classList, on = c.contains('playing') || c.contains('surviveOn') || c.contains('zonaCeroOn');
       if (on === bordes) return;
       bordes = on;
       try { root.CamionAndroid.bordes(on); } catch (e) { /* sin puente: no pasa nada */ }

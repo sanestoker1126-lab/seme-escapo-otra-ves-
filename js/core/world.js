@@ -217,7 +217,7 @@
       sc.surfaces = m.surfaces.map((q) => {
         const art = sc.artPainted && !q.gen;
         return addPlatform({
-          scope, kind: 'floor', x1: X(q.x1), x2: X(q.x2), y: Y(q.y), h: 10 * S, drop: false, draw: !art, painted: true,
+          scope, kind: 'floor', x1: X(q.x1), x2: X(q.x2), y: Y(q.y), h: 10 * S, drop: !!q.drop, descentCue: !!q.descentCue, draw: !art, painted: true,
           hidden: art, guardianPost: !!q.guardianPost, skin: sc.skin, gen: !!q.gen, joined: !!q.joined,
           // V64.2: piso de una vía del metro (`track`: índice en map.metro.tracks); lo dibuja el metro, no la textura.
           metro: q.metro || (q.track !== undefined ? 'track' : null), track: q.track,

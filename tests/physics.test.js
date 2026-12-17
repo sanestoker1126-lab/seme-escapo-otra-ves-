@@ -203,7 +203,7 @@ test('sin SALTAR sostenido, subir nadando no saca a Sofía del agua', () => {
 
 /* ---------- Todas las misiones: construcción y simulación ---------- */
 const missions = NS.LEVELS.MISSIONS.map((m, i) => ({ id: m.id, mission: i }))
-  .concat(Object.keys(NS.LEVELS.SPECIAL_MISSIONS).filter((k) => !NS.LEVELS.SPECIAL_MISSIONS[k].survive).map((k) => ({ id: k, mission: k })));
+  .concat(Object.keys(NS.LEVELS.SPECIAL_MISSIONS).filter((k) => !NS.LEVELS.SPECIAL_MISSIONS[k].survive && !NS.LEVELS.SPECIAL_MISSIONS[k].external).map((k) => ({ id: k, mission: k })));
 for (const m of missions) {
   test(`misión «${m.id}»: 20 s de juego simulado sin errores ni NaN`, () => {
     const G = NS.Game.createGame({ save: { missions: { escuela: 9, guadalajara: 9, submarino: 9, espacial: 9, parafalls: 9 } } });

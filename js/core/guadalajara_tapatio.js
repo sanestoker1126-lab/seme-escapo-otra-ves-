@@ -190,10 +190,20 @@
     };
   }
 
-  function addStreak(T, n = 1) {
-    T.streak = Math.min(5, (T.streak || 0) + n);
+  function addStreak(T, n = 1, foes = null, px = 0, py = 0) {
+    const prev = T.streak || 0;
+    T.streak = Math.min(5, prev + n);
     if (T.streak > T.maxStreak) T.maxStreak = T.streak;
     T.streakT = STREAK_TTL;
+    if (T.streak === 5 && prev < 5 && foes) {
+      for (let i = 0; i < foes.length; i++) {
+        const f = foes[i];
+        if (f && !f.dead && f.region === 'main' && Math.hypot(f.x - px, f.y - py) < 250) {
+          f.stunT = Math.max(f.stunT || 0, 1.8);
+        }
+      }
+      spawnPetals(T, px, py - 18, 16);
+    }
     return Math.max(1, T.streak);
   }
 
@@ -265,7 +275,7 @@
   function onFoeDefeated(G, foe, emit) {
     const T = G && G.run && G.run.guadalajaraTapatio;
     if (!T || G.room) return;
-    addStreak(T, 1);
+    addStreak(T, 1, G.world && G.world.foes, foe ? foe.x : G.P.x, foe ? foe.y : G.P.y);
     addFiesta(T, foe && foe.isBoss ? 45 : 15, foe ? foe.x : G.P.x, foe ? foe.y : G.P.y, emit);
   }
 
@@ -311,17 +321,21 @@
       }
     }
 
-    // Pétalos y notas musicales
-    for (let i = T.petals.length - 1; i >= 0; i--) {
+    // Pétalos y notas musicales (compactación sin asignar nuevos arreglos)
+    let pw = 0;
+    for (let i = 0; i < T.petals.length; i++) {
       const pt = T.petals[i];
       pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 260 * dt; pt.rot += pt.vr * dt; pt.life -= dt;
-      if (pt.life <= 0) T.petals.splice(i, 1);
+      if (pt.life > 0) T.petals[pw++] = pt;
     }
-    for (let i = T.notes.length - 1; i >= 0; i--) {
+    T.petals.length = pw;
+    let nw = 0;
+    for (let i = 0; i < T.notes.length; i++) {
       const n = T.notes[i];
       n.x += n.vx * dt; n.y += n.vy * dt; n.life -= dt;
-      if (n.life <= 0) T.notes.splice(i, 1);
+      if (n.life > 0) T.notes[nw++] = n;
     }
+    T.notes.length = nw;
 
     const px = P.x, py = P.y;
     const attacking = P.kickT > 0 || P.dashT > 0;
@@ -334,7 +348,7 @@
       if (dist < (attacking ? 68 : 42)) {
         st.used = true;
         T.stallsGot += 1;
-        addStreak(T, 1);
+        addStreak(T, 1, W.foes, px, py);
         const pts = grantPoints(G, T, 250, 2);
         spawnPetals(T, st.x, st.y - 28, 12);
         let gift = '+4 CRISTALES';
@@ -358,7 +372,7 @@
         m.waveT = 1.2;
         m.waveR = 16;
         T.mariachisPlayed += 1;
-        addStreak(T, 1);
+        addStreak(T, 1, W.foes, px, py);
         let stunned = 0;
         for (const f of W.foes) {
           if (f.dead || f.scene !== m.scene || f.region !== 'main') continue;
@@ -387,7 +401,7 @@
       if (dist < 44) {
         s.checked = true;
         T.stopsChecked += 1;
-        addStreak(T, 1);
+        addStreak(T, 1, W.foes, px, py);
         P.airDashes = Math.max(P.airDashes || 0, 1);
         const pts = grantPoints(G, T, 180, 1);
         addFiesta(T, 20, s.x, s.y - 28, emit);
@@ -405,7 +419,7 @@
       if (attacking && dist < 66) {
         cr.smashed = true;
         T.cratesSmashed += 1;
-        addStreak(T, 1);
+        addStreak(T, 1, W.foes, px, py);
         let hits = 0;
         for (const f of W.foes) {
           if (f.dead || f.scene !== cr.scene || f.region !== 'main') continue;

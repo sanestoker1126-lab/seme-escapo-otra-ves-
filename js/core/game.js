@@ -742,8 +742,14 @@
     }
     function updateWaterFx(dt) {
       const P = G.P;
-      for (const f of G.waterFx) { f.t += dt; if (f.kind === 'bubble' || f.kind === 'bubbles') f.y -= 46 * dt; }
-      G.waterFx = G.waterFx.filter((f) => f.t < f.life && !(f.kind === 'bubble' && P.water && f.y < P.water.y));
+      let ww = 0;
+      for (let i = 0; i < G.waterFx.length; i++) {
+        const f = G.waterFx[i];
+        f.t += dt;
+        if (f.kind === 'bubble' || f.kind === 'bubbles') f.y -= 46 * dt;
+        if (f.t < f.life && !(f.kind === 'bubble' && P.water && f.y < P.water.y)) G.waterFx[ww++] = f;
+      }
+      G.waterFx.length = ww;
       // Burbujas mientras está sumergida; ondas suaves cuando nada en la superficie.
       if (P.water && !P.dead) {
         G.bubbleT -= dt;
@@ -1083,6 +1089,10 @@
                 message('hyperBlox', '★ MODO HYPER BLOX · VELOCIDAD + IMÁN + ×2 PUNTOS ★', 2, 3);
               } else if (e.type === 'hyperEnd') {
                 emit('parafallsHyper', { active: false });
+              } else if (e.type === 'obbyStar') {
+                G.run.score += e.pts; G.run.gems += e.gems; addCombo(1);
+                burst(e.star.x, e.star.y, 0xfde047, 18);
+                emit('sfx', { name: 'skyRing' });
               }
             }
           }
@@ -1118,6 +1128,18 @@
               } else if (evName === 'espacialJetpack') {
                 emit('sfx', { name: 'jetpackPulse' });
                 burst(P.x - P.face * 8, P.y + 18, 0x56e6ff, 2);
+              } else if (evName === 'espacialLunarPad') {
+                addCombo(1);
+                burst(payload.pad.x, payload.pad.y - 10, 0x6ef7ff, 18);
+                emit('sfx', { name: 'springPad' });
+              } else if (evName === 'espacialWell') {
+                addCombo(1);
+                burst(payload.well.x, payload.well.y, 0x7be3ff, 16);
+                emit('sfx', { name: 'spaceRing' });
+              } else if (evName === 'espacialDroneZap') {
+                if (payload.foe) burst(payload.foe.x, payload.foe.y - 16, 0x7df9ff, 12);
+                emit('sfx', { name: 'jetpackPulse' });
+                emit('espacialDroneZap', payload);
               }
             });
           }
@@ -1157,6 +1179,24 @@
               } else if (evName === 'escuelaMatBounce') {
                 burst(payload.mat.x, payload.mat.y, 0x4cecff, 12);
                 emit('sfx', { name: 'springPad' });
+              } else if (evName === 'escuelaBoard') {
+                addCombo(1);
+                G.shakeT = Math.max(G.shakeT, 0.12);
+                burst(payload.board.x, payload.board.y, 0x86efac, 20);
+                emit('sfx', { name: 'schoolChalk' });
+                if (G.companions) { G.companions.action = 'excited'; G.companions.actionT = 0.85; }
+                message('schoolBoard', '📚 ' + payload.board.subject + ' (' + payload.board.prompt + ') · BOLETA ' + payload.grade, 1.5, 2);
+              } else if (evName === 'escuelaDesk') {
+                addCombo(1);
+                burst(payload.desk.x, payload.desk.y - 24, 0xfde047, 14);
+                emit('sfx', { name: 'gem' });
+                message('schoolDesk', '📝 TAREA A+ ENTREGADA · +' + payload.pts + ' PTS', 1.2, 1.5);
+              } else if (evName === 'escuelaLab') {
+                addCombo(1);
+                G.shakeT = Math.max(G.shakeT, 0.16);
+                burst(payload.lab.x, payload.lab.y - 26, 0x5eead4, 24);
+                emit('sfx', { name: 'schoolLab' });
+                message('schoolLab', '🧪 ¡QUÍMICA ESCOLAR! ESCUDO ACTIVO', 1.6, 2);
               } else if (evName === 'escuelaRecreo') {
                 G.shakeT = Math.max(G.shakeT, 0.18);
                 burst(P.x, P.y, 0xffd84d, 30);
@@ -1234,6 +1274,14 @@
                 burst(P.x, P.y, 0xffd84d, 22);
                 emit('sfx', { name: 'mareaStart' });
                 message('subMarea', '🔱 ★ ¡MAREA DE POSEIDÓN! IMÁN + GOLPE ×2 ★', 2.2, 3);
+              } else if (evName === 'subJelly') {
+                addCombo(1);
+                burst(payload.jellyfish.x, payload.jellyfish.y, 0x22d3ee, 18);
+                emit('sfx', { name: 'bubbleRing' });
+              } else if (evName === 'subSonar') {
+                burst(payload.x, payload.y, 0x5eead4, 14);
+                emit('sfx', { name: 'bubbleRing' });
+                emit('subSonar', payload);
               }
             });
           }
@@ -1283,10 +1331,23 @@
       PHY.updateState(P, dt);
       if (G.state !== 'transition') updateCamera(dt, false);
       if (G.waterFx) updateWaterFx(dt);
-      for (const f of G.fx) { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 220 * dt; f.life -= dt; }
-      if (G.fx.length) G.fx = G.fx.filter((f) => f.life > 0);
+      let fxw = 0;
+      for (let i = 0; i < G.fx.length; i++) {
+        const f = G.fx[i];
+        f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 220 * dt; f.life -= dt;
+        if (f.life > 0) G.fx[fxw++] = f;
+      }
+      G.fx.length = fxw;
       // V58.2: efectos de las gatitas (arañazo) y su bufido al ver a Sofía herida.
-      if (G.catFx && G.catFx.length) { for (const f of G.catFx) f.t += dt; G.catFx = G.catFx.filter((f) => f.t < 0.42); }
+      if (G.catFx && G.catFx.length) {
+        let cfw = 0;
+        for (let i = 0; i < G.catFx.length; i++) {
+          const f = G.catFx[i];
+          f.t += dt;
+          if (f.t < 0.42) G.catFx[cfw++] = f;
+        }
+        G.catFx.length = cfw;
+      }
       if (G.companions && G.companions.hissT > 0) G.companions.hissT = Math.max(0, G.companions.hissT - dt);
     }
 

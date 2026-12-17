@@ -57,7 +57,7 @@
       return Math.min(vol * Math.pow(10, (ref - m[0]) / 20), Math.pow(10, (-1 - m[1]) / 20));
     }
     /** Volumen de una pista en bucle (música o ambiente) con el volumen de música del jugador. */
-    function trackVol(src) { return (src === AUDIO.music || src === AUDIO.mar ? MUSIC_VOL : leveled(src, AMB_VOL, REF_AMB)) * musicK; }
+    function trackVol(src) { return (src === AUDIO.music || src === AUDIO.mar ? MUSIC_VOL : leveled(src, AMB_VOL, REF_AMB)) * musicK * (ducked ? 0.38 : 1); }
     /* V59.2.0 · Las pistas y los efectos grabados pasan por Web Audio, cada uno con su ganancia. En iPhone y iPad el
        volumen de un <audio> no se puede cambiar desde la página (siempre suena al 100 %): la música se oía ~16 dB más
        fuerte de lo previsto, tapaba los efectos, y la opción «Volumen de música» no hacía nada. Si Web Audio no está, se
@@ -68,7 +68,7 @@
        La reverberación es una respuesta de impulso sintetizada (ruido con caída exponencial), así que no hay archivos
        nuevos. El compresor evita que varios efectos a la vez saturen (antes se sumaban sin control y podían recortar). */
     const ROOM_VERB = { escuela: 0.17, guadalajara: 0.07, submarino: 0.24, espacial: 0.2, metro: 0.3, huentitan: 0.12, cascadas: 0.13, parafalls: 0.13, calzada: 0.05, cross: 0.04, menu: 0.06 };
-    let bus = null, busFailed = false, underwater = false;
+    let bus = null, busFailed = false, underwater = false, ducked = false;
     function impulse(sec, decay) {
       const n = Math.max(1, Math.floor(AC.sampleRate * sec)), b = AC.createBuffer(2, n, AC.sampleRate);
       for (let c = 0; c < 2; c++) {
@@ -100,11 +100,18 @@
       const t = AC.currentTime;
       try {
         bus.wet.gain.setTargetAtTime(verbFor(theme), t, 0.25);
-        bus.lp.frequency.setTargetAtTime(underwater ? 820 : 20000, t, underwater ? 0.06 : 0.14);
+        const cutoff = underwater ? 820 : ducked ? 4200 : 20000;
+        bus.lp.frequency.setTargetAtTime(cutoff, t, underwater ? 0.06 : 0.14);
       } catch (_) { /* parámetros no disponibles */ }
     }
     /** V63: sumergida, todo se oye apagado (pasabajos) y con más eco; al salir vuelve la claridad. */
     function setUnderwater(on) { on = !!on; if (on === underwater) return; underwater = on; retuneBus(); }
+    function setDuck(on) {
+      on = !!on; if (on === ducked) return;
+      ducked = on; retuneBus();
+      if (musicEl && !fades.size) setVol(musicEl, trackVol(musicEl._src));
+      if (ambienceEl && !fades.size) setVol(ambienceEl, trackVol(ambienceEl._src));
+    }
     function wire(a, v) {
       if (AC && !a._wired) {
         a._wired = true;
@@ -248,21 +255,21 @@
     }
 
     const SFX = {
-      jump: () => tone(300, 0.14, 'square', 0.05, 320),
-      land: () => tone(110, 0.1, 'triangle', 0.07, -50),
-      dash: () => tone(500, 0.16, 'sawtooth', 0.04, -380),
-      kick: () => { tone(180, 0.08, 'square', 0.05, -70); tone(460, 0.1, 'triangle', 0.04, 0, 0.04); },
+      jump: () => { tone(290, 0.13, 'triangle', 0.055, 310); tone(580, 0.09, 'sine', 0.03, 420, 0.015); noise(0.06, 0.018, 1200, 2400); },
+      land: () => { tone(115, 0.1, 'sine', 0.08, -55); tone(190, 0.06, 'triangle', 0.035, -70); noise(0.065, 0.026, 650, 220); },
+      dash: () => { noise(0.16, 0.05, 800, 2800); tone(460, 0.14, 'triangle', 0.045, -240); tone(920, 0.09, 'sine', 0.025, 320); },
+      kick: () => { noise(0.08, 0.045, 1600, 420); tone(175, 0.085, 'triangle', 0.065, -75); tone(520, 0.09, 'sawtooth', 0.03, -120, 0.02); },
       drop: () => tone(240, 0.1, 'triangle', 0.05, -120),
-      bounce: () => { tone(220, 0.12, 'triangle', 0.07, 440); tone(660, 0.1, 'square', 0.03, 0, 0.06); },
-      gem: () => { tone(880, 0.07, 'square', 0.04); tone(1320, 0.09, 'square', 0.04, 0, 0.06); },
-      hurt: () => tone(220, 0.3, 'sawtooth', 0.07, -150),
+      bounce: () => { tone(220, 0.12, 'triangle', 0.07, 440); tone(660, 0.1, 'sine', 0.038, 120, 0.05); },
+      gem: () => { tone(880, 0.07, 'triangle', 0.045); tone(1320, 0.09, 'sine', 0.04, 0, 0.055); },
+      hurt: () => { tone(220, 0.28, 'sawtooth', 0.065, -150); tone(110, 0.22, 'sine', 0.06, -55); },
       crumble: () => { tone(150, 0.12, 'triangle', 0.05, -60); tone(95, 0.18, 'sawtooth', 0.03, -30, 0.05); },
-      power: () => { tone(520, 0.1, 'triangle', 0.06); tone(780, 0.1, 'triangle', 0.06, 0, 0.09); tone(1040, 0.16, 'triangle', 0.06, 0, 0.18); },
-      stomp: () => { tone(200, 0.08, 'square', 0.07, -80); tone(420, 0.1, 'square', 0.05, 0, 0.05); },
+      power: () => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.15, 'triangle', 0.05, 30, i * 0.055)); tone(262, 0.25, 'sine', 0.04); },
+      stomp: () => { tone(95, 0.11, 'sine', 0.09, -45); tone(240, 0.08, 'triangle', 0.055, -90); noise(0.07, 0.035, 1400, 320); },
       shoot: () => tone(340, 0.12, 'sawtooth', 0.035, -200),
       perfect: () => { tone(660, 0.08, 'triangle', 0.06); tone(990, 0.14, 'triangle', 0.06, 0, 0.07); },
-      hard: () => tone(70, 0.25, 'sawtooth', 0.09, -30),
-      alert: () => tone(980, 0.06, 'square', 0.03, 200),
+      hard: () => { tone(70, 0.25, 'sawtooth', 0.09, -30); noise(0.18, 0.07, 500, 110); },
+      alert: () => tone(980, 0.06, 'triangle', 0.035, 200),
       potShake: () => tone(160, 0.2, 'triangle', 0.04, 30),
       potBreak: () => { tone(140, 0.12, 'sawtooth', 0.05, -60); tone(90, 0.16, 'triangle', 0.05, 0, 0.04); },
       spark: () => tone(1800, 0.05, 'sawtooth', 0.02, -900),
@@ -271,16 +278,23 @@
       gate: () => { tone(200, 0.2, 'sawtooth', 0.04, 120); tone(400, 0.2, 'triangle', 0.05, 0, 0.15); },
       item: () => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.16, 'triangle', 0.06, 0, i * 0.08)); },
       door: () => tone(180, 0.3, 'triangle', 0.05, -90),
-      checkpoint: () => { tone(660, 0.1, 'square', 0.04); tone(880, 0.16, 'square', 0.04, 0, 0.1); },
+      checkpoint: () => { tone(659, 0.12, 'triangle', 0.048); tone(988, 0.18, 'sine', 0.045, 0, 0.07); tone(1319, 0.22, 'triangle', 0.032, 0, 0.14); },
       chapter: () => { tone(392, 0.18, 'triangle', 0.05); tone(523, 0.24, 'triangle', 0.05, 0, 0.14); },
       honk: () => { tone(330, 0.32, 'square', 0.05); tone(415, 0.32, 'square', 0.04); },
-      win: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.25, 'square', 0.06, 0, i * 0.14)); },
+      win: () => { [523, 659, 784, 1047].forEach((f, i) => { tone(f, 0.28, 'triangle', 0.055, 0, i * 0.11); tone(f * 0.5, 0.28, 'sine', 0.035, 0, i * 0.11); }); tone(1568, 0.42, 'sine', 0.04, 0, 0.44); },
       lose: () => { [392, 330, 262, 196].forEach((f, i) => tone(f, 0.28, 'triangle', 0.07, 0, i * 0.18)); },
       bossIntro: () => { tone(78, 0.32, 'sawtooth', 0.06, -24); tone(660, 0.14, 'triangle', 0.025, 240, 0.12); },
       bossWindup: () => { tone(170, 0.18, 'sawtooth', 0.035, 240); tone(520, 0.1, 'triangle', 0.025, 0, 0.1); },
       bossHit: () => { tone(130, 0.12, 'square', 0.05, -70); tone(420, 0.06, 'triangle', 0.025, -100, 0.03); },
       bossDefeat: () => { [392, 523, 784].forEach((f, i) => tone(f, 0.18, 'triangle', 0.04, 0, i * 0.12)); },
-      ui: () => tone(880, 0.05, 'square', 0.03),
+      ui: () => { tone(659, 0.06, 'sine', 0.045, 110); tone(988, 0.09, 'triangle', 0.032, 0, 0.025); },
+      uiNav: () => { tone(520, 0.032, 'sine', 0.022, 60); tone(1040, 0.024, 'triangle', 0.012); },
+      uiBack: () => { tone(622, 0.055, 'triangle', 0.035, -140); tone(440, 0.08, 'sine', 0.03, -80, 0.03); },
+      uiUnlock: () => { [587, 740, 880, 1175].forEach((f, i) => tone(f, 0.14, 'triangle', 0.045, 40, i * 0.045)); },
+      foeHit: () => { tone(120, 0.09, 'triangle', 0.075, -55); tone(380, 0.06, 'square', 0.03, -180); noise(0.06, 0.038, 1600, 420); },
+      combo: () => { tone(784, 0.07, 'triangle', 0.045, 90); tone(1175, 0.11, 'sine', 0.04, 140, 0.055); },
+      pauseOpen: () => { tone(523, 0.055, 'sine', 0.032, -80); tone(392, 0.08, 'triangle', 0.025, -40, 0.035); },
+      pauseClose: () => { tone(440, 0.055, 'sine', 0.03, 120); tone(659, 0.08, 'triangle', 0.028, 80, 0.035); },
       // V52 · Agua.
       splash: () => { noise(0.32, 0.09, 1800, 380); tone(420, 0.08, 'sine', 0.03, -200, 0.02); },
       // V64 · Golpe de bajo de las tarjetas de jefe y del «¡VENCIDO!» (grave + polvo de ruido).
@@ -366,7 +380,13 @@
       canyonEcho: () => { [330, 494, 659].forEach((f, i) => tone(f, 0.24, 'triangle', 0.055 - i * 0.012, 60, i * 0.08)); },
       turnstileBeep: () => { tone(980, 0.06, 'square', 0.042); tone(1480, 0.09, 'triangle', 0.045, 0, 0.055); },
       signalSwitch: () => { tone(240, 0.1, 'sawtooth', 0.045, 180); tone(740, 0.15, 'square', 0.04, 220, 0.06); },
-      expressStart: () => { [440, 554, 659, 880, 1109, 1319].forEach((f, i) => tone(f, 0.15, 'triangle', 0.058, 90, i * 0.045)); }
+      expressStart: () => { [440, 554, 659, 880, 1109, 1319].forEach((f, i) => tone(f, 0.15, 'triangle', 0.058, 90, i * 0.045)); },
+      // Motocross rivales/aros, Escuela clases/química, Calzada roce perfecto
+      overtake: () => { tone(520, 0.08, 'sawtooth', 0.05, 340); tone(880, 0.12, 'triangle', 0.055, 220, 0.04); },
+      stuntGate: () => { [660, 880, 1320].forEach((f, i) => tone(f, 0.11, 'triangle', 0.055, 80, i * 0.04)); },
+      schoolChalk: () => { noise(0.06, 0.045, 2600, 900); [587, 784, 988].forEach((f, i) => tone(f, 0.1, 'triangle', 0.05, 30, i * 0.045)); },
+      schoolLab: () => { noise(0.14, 0.075, 1800, 420); tone(380, 0.14, 'sine', 0.06, 480); tone(760, 0.16, 'triangle', 0.05, 320, 0.05); },
+      nearChain: () => { tone(740, 0.06, 'sine', 0.048, 280); tone(1110, 0.08, 'triangle', 0.04, 180, 0.035); }
     };
     const FILE_SFX = {
       luna: [AUDIO.luna, 0.56], morita: [AUDIO.morita, 0.56],
@@ -381,7 +401,7 @@
        · cristales seguidos (menos de 0,7 s entre uno y otro) suben por la escala mayor, como una melodía;
        · pasos («step:<material>») muy suaves según la superficie, con pie izquierdo y derecho alternados. */
     let pitchK = 1, gemRun = 0, lastGemAt = -1e9, stepFoot = 0;
-    const HUMANIZE = new Set(['jump', 'land', 'kick', 'stomp', 'dash', 'drop', 'bounce', 'swim', 'wade', 'shoot', 'crumble', 'clank']);
+    const HUMANIZE = new Set(['jump', 'land', 'kick', 'stomp', 'foeHit', 'dash', 'drop', 'bounce', 'swim', 'wade', 'shoot', 'crumble', 'clank']);
     const GEM_SCALE = [0, 2, 4, 5, 7, 9, 11, 12];
     const STEP = {
       concrete: () => noise(0.05, 0.02, 1900, 800, 0, 1.4),
@@ -655,7 +675,7 @@
     /** Para QA: cómo suena cada pista ahora (ganancia, si pasa por Web Audio y el volumen del elemento). */
     const levels = () => Object.fromEntries([['music', musicEl], ['ambience', ambienceEl]].map(([k, a]) => [k, a ? { src: a._src, gain: getVol(a), wired: !!a._g, volume: a.volume } : null]));
     const busInfo = () => (bus ? { reverb: +bus.wet.gain.value.toFixed(3), lowpass: Math.round(bus.lp.frequency.value), underwater, compressor: true } : { failed: busFailed });
-    return { ensure, sfx, bossCue, start, stop, pause, resume, setTramo, setFever, trackInfo, setVolumes, vibrate, suspend, engine, levels, leveled, setUnderwater, setIntensity, busInfo, get context() { return AC; }, assets: AUDIO, LOUD };
+    return { ensure, sfx, bossCue, start, stop, pause, resume, setTramo, setFever, trackInfo, setVolumes, vibrate, suspend, engine, levels, leveled, setUnderwater, setDuck, setIntensity, busInfo, get context() { return AC; }, assets: AUDIO, LOUD };
   }
 
   NS.Audio = { createAudio };

@@ -140,13 +140,20 @@
     tinted.set(key, c);
     return c;
   }
-  // Ancho al que se cachea el fondo de un tramo: el de su panel en el mundo × 1,6 (nitidez con zoom y pantallas densas).
-  const sceneArtW = (sc) => Math.round(Math.max(640, sc.map.width * sc.scale * 1.6 / ((sc.map.art && sc.map.art.length > 1) ? 2 : 1)));
+  // Ancho al que se cachea el fondo de un tramo: 1.6x base o hasta 2.3x en modo 4K / alta densidad para nitidez UHD.
+  const sceneArtW = (sc) => {
+    const mul = ropt.quality === '4k' || dpr >= 1.85 ? 2.3 : 1.6;
+    return Math.round(Math.max(640, sc.map.width * sc.scale * mul / ((sc.map.art && sc.map.art.length > 1) ? 2 : 1)));
+  };
 
   let canvas, ctx, dpr = 1, cw = 1, ch = 1, debug = false, qScale = 1;
-  // V50: opciones visuales (menú OPCIONES).
-  const ropt = { shake: 1, landingRing: true, ninaLook: 'original' };
-  function setOptions(o) { Object.assign(ropt, o || {}); }
+  // V50 / V65: opciones visuales y pipeline 4K UHD.
+  const ropt = { shake: 1, landingRing: true, ninaLook: 'original', quality: 'auto', bloom: true, volumetrics: true };
+  function setOptions(o) {
+    Object.assign(ropt, o || {});
+    if (NS.NextGenFX && NS.NextGenFX.setOptions) NS.NextGenFX.setOptions(ropt);
+    if (o && 'quality' in o && canvas) resize();
+  }
 
   /* Silueta de color de un sprite (cacheada): destellos de golpe y tintes sin depender de ctx.filter,
      que Safari no soporta. */
@@ -173,12 +180,21 @@
   }
   function resize() {
     const touch = (root.navigator.maxTouchPoints || 0) > 0 || root.matchMedia('(pointer: coarse)').matches;
-    const pixels = (root.navigator.deviceMemory || 4) > 4 ? 2000000 : 1000000;
-    const density = (touch && root.innerWidth && root.innerHeight) ?
-      Math.min(2, Math.sqrt(pixels / (root.innerWidth * root.innerHeight))) : 2.5;
-    dpr = Math.max(touch ? .65 : 1, Math.min(root.devicePixelRatio || 1, density) * qScale);
-    cw = Math.max(1, Math.round(root.innerWidth * dpr));
-    ch = Math.max(1, Math.round(root.innerHeight * dpr));
+    const vw = Math.max(1, root.innerWidth || 1280), vh = Math.max(1, root.innerHeight || 720);
+    const nativeDpr = root.devicePixelRatio || 1;
+    if (ropt.quality === '4k') {
+      // Modo 4K ULTRA: supersampling hasta ~8.29 MP (3840x2160) con límite seguro de 4096px por lado.
+      const uhdDpr = Math.sqrt((3840 * 2160) / (vw * vh));
+      const maxAxisScale = Math.min(4096 / vw, 4096 / vh);
+      dpr = Math.max(touch ? 1.15 : 1.5, Math.min(3.0, maxAxisScale, Math.max(nativeDpr, uhdDpr)) * qScale);
+    } else {
+      const pixels = (root.navigator.deviceMemory || 4) > 4 ? 2600000 : 1200000;
+      const density = (touch && vw && vh) ? Math.min(2.2, Math.sqrt(pixels / (vw * vh))) : 2.5;
+      const targetDpr = touch ? Math.min(nativeDpr, density) : Math.max(nativeDpr, ropt.quality === 'alta' ? 1.5 : 1.15);
+      dpr = Math.max(touch ? .65 : 1, Math.min(targetDpr, density) * qScale);
+    }
+    cw = Math.max(1, Math.round(vw * dpr));
+    ch = Math.max(1, Math.round(vh * dpr));
     canvas.width = cw; canvas.height = ch;
     canvas.style.width = '100%'; canvas.style.height = '100%';
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = touch && qScale < .9 ? 'medium' : 'high';
@@ -606,6 +622,18 @@
       if (x2 > x1) ctx.fillRect(x1, y1, x2 - x1, y2 - y1);
     }
   }
+  const _depthGradCache = { ctx: null, map: new Map() };
+  function cachedDepthGrad(key, mk) {
+    if (_depthGradCache.ctx !== ctx) { _depthGradCache.ctx = ctx; _depthGradCache.map.clear(); }
+    let g = _depthGradCache.map.get(key);
+    if (!g) {
+      g = mk();
+      if (_depthGradCache.map.size > 48) _depthGradCache.map.clear();
+      _depthGradCache.map.set(key, g);
+    }
+    return g;
+  }
+
   /* Dibuja los tramos pintados de una pieza (mar, Luna, escuela). Devuelve true si TODOS los tramos lo son (entonces
      no hace falta el fondo por franjas); los tramos sin lámina los sigue dibujando drawSceneBands. */
   function drawDepthArt(G, V) {
@@ -617,7 +645,13 @@
     // V60.1: con topCap (Parafalls) el remate tapa TOP_UP u arriba de la lámina: el relleno solo hace falta más arriba.
     const capTop = c0 && c0.topCap && ropt.depthPages !== false && ready(image(first.map.worldArt.dir + first.map.worldArt.pages[0])) ? first.startY - TOP_UP + 1 : first.startY;
     if (c0 && V.y1 < capTop) {
-      const sky=ctx.createLinearGradient(0,first.startY-350,0,first.startY);sky.addColorStop(0,first.theme==='escuela'?'#22538a':c0.above);sky.addColorStop(1,c0.above);ctx.fillStyle=sky;ctx.fillRect(V.x1,V.y1,V.x2-V.x1,capTop-V.y1+1);
+      const colTop = first.theme === 'escuela' ? '#22538a' : c0.above;
+      const sky = cachedDepthGrad('sky|' + first.startY + '|' + colTop + '|' + c0.above, () => {
+        const g = ctx.createLinearGradient(0, first.startY - 350, 0, first.startY);
+        g.addColorStop(0, colTop); g.addColorStop(1, c0.above);
+        return g;
+      });
+      ctx.fillStyle = sky; ctx.fillRect(V.x1, V.y1, V.x2 - V.x1, capTop - V.y1 + 1);
       if(W.schoolMission){const A=first.map.worldArt,im=image(A.dir+A.pages[0]),k=first.scale*A.px,dx=first.x0-(A.x0||0)*k;if(ready(im))ctx.drawImage(im,0,0,im.naturalWidth,Math.max(1,im.naturalHeight/A.pageH),dx,V.y1,A.width*k,first.startY-V.y1+1);}
     }
     if (c1 && V.y2 > last.endY) fillRect(V.x1, last.endY - 1, V.x2 - V.x1, V.y2 - last.endY + 1, c1.below);
@@ -650,16 +684,22 @@
       }
       // Fundido del pie de la última lámina hacia su color de borde (sin corte recto sobre la salida).
       if (sc === last && !W.schoolMission && V.y2 > sc.endY - 90) {
-        const g = ctx.createLinearGradient(0, sc.endY - 90, 0, sc.endY);
-        g.addColorStop(0, hexA(cfg.below, 0)); g.addColorStop(1, hexA(cfg.below, 1));
+        const g = cachedDepthGrad('foot|' + sc.endY + '|' + cfg.below, () => {
+          const gr = ctx.createLinearGradient(0, sc.endY - 90, 0, sc.endY);
+          gr.addColorStop(0, hexA(cfg.below, 0)); gr.addColorStop(1, hexA(cfg.below, 1));
+          return gr;
+        });
         ctx.fillStyle = g; ctx.fillRect(V.x1, sc.endY - 90, V.x2 - V.x1, 90);
       }
       // V58.8.42: unión entre dos láminas del mismo tramo que no continúan (el abismo y el santuario): bruma oscura.
       for (const sm of A.seams || []) {
         const yb = sc.startY + sm.page * dhPage;
         if (yb < V.y1 - 160 || yb > V.y2 + 160) continue;
-        const g = ctx.createLinearGradient(0, yb - 120, 0, yb + 150);
-        g.addColorStop(0, hexA(sm.color, 0)); g.addColorStop(0.45, hexA(sm.color, 0.9)); g.addColorStop(1, hexA(sm.color, 0));
+        const g = cachedDepthGrad('seam|' + yb + '|' + sm.color, () => {
+          const gr = ctx.createLinearGradient(0, yb - 120, 0, yb + 150);
+          gr.addColorStop(0, hexA(sm.color, 0)); gr.addColorStop(0.45, hexA(sm.color, 0.9)); gr.addColorStop(1, hexA(sm.color, 0));
+          return gr;
+        });
         ctx.fillStyle = g; ctx.fillRect(V.x1, yb - 120, V.x2 - V.x1, 270);
       }
       const groups = ropt.depthFx === false || !cfg.fx.length || A.fxZone === null ? null : depthFx(sc.theme, cfg);
@@ -696,8 +736,11 @@
       if (!depthCfg(a) || !cb || Math.abs(a.endY - b.startY) > 1 || a.endY < V.y1 - 90 || a.endY > V.y2 + 60) continue;
       if (a.map.worldArt.joinNext) continue;   // V58.8.42: el mar es una sola ilustración: sus láminas se unen sin corte
       if (cb.clouds && ropt.depthPages !== false) { drawCloudBank(B, b.startY, V); continue; }   // V60.1: Parafalls
-      const g = ctx.createLinearGradient(0, a.endY - 90, 0, a.endY + 50);
-      g.addColorStop(0, hexA(cb.above, 0)); g.addColorStop(0.64, hexA(cb.above, 0.62)); g.addColorStop(1, hexA(cb.above, 0));
+      const g = cachedDepthGrad('band|' + a.endY + '|' + cb.above, () => {
+        const gr = ctx.createLinearGradient(0, a.endY - 90, 0, a.endY + 50);
+        gr.addColorStop(0, hexA(cb.above, 0)); gr.addColorStop(0.64, hexA(cb.above, 0.62)); gr.addColorStop(1, hexA(cb.above, 0));
+        return gr;
+      });
       ctx.fillStyle = g; ctx.fillRect(V.x1, a.endY - 90, V.x2 - V.x1, 140);
     }
     if (ropt.depthPages !== false) {
@@ -725,9 +768,14 @@
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = NIGHT_GRADE.a; ctx.fillStyle = NIGHT_GRADE.wash; ctx.fillRect(V.x1, V.y1, w, h);
     // Cielo más oscuro arriba del cuadro que abajo: se lee como noche y el piso donde se juega sigue legible.
-    const g = ctx.createLinearGradient(0, V.y1, 0, V.y1 + h * 0.6);
-    g.addColorStop(0, `rgba(4,8,26,${NIGHT_GRADE.sky})`); g.addColorStop(1, 'rgba(4,8,26,0)');
-    ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(V.x1, V.y1, w, h * 0.6);
+    const gh = Math.max(10, Math.round(h * 0.6));
+    const g = cachedDepthGrad('night|' + gh, () => {
+      const gr = ctx.createLinearGradient(0, 0, 0, gh);
+      gr.addColorStop(0, `rgba(4,8,26,${NIGHT_GRADE.sky})`); gr.addColorStop(1, 'rgba(4,8,26,0)');
+      return gr;
+    });
+    ctx.translate(0, V.y1);
+    ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(V.x1, 0, w, gh);
     ctx.restore();
   }
   function backdropUrls() {
@@ -1109,6 +1157,40 @@
       if (!held && G.state === 'playing' && Math.hypot(P.x - r.ax, P.y - (r.ay + r.len)) < 260) {
         tri(tipX - 6, tipY + 18, tipX + 6, tipY + 18, tipX, tipY + 10, '#d9ff65', 0.45 + 0.35 * Math.sin(T * 6));   // aviso: se puede agarrar
       }
+    }
+  }
+
+  /* Indicador discreto de bajada (p. ej. tras la barda del primer columpio) para guiar sin saturar la escena. */
+  function drawDescentCues(G, V, T) {
+    if (G.room || G.state === 'menu') return;
+    const plList = G.world && G.world.platforms;
+    if (!plList) return;
+    for (const p of plList) {
+      if (!p.descentCue) continue;
+      if (p.x2 < V.x1 - 80 || p.x1 > V.x2 + 80 || p.y < V.y1 - 80 || p.y > V.y2 + 120) continue;
+      const cx = (p.x1 + p.x2) * 0.5 + 8;
+      const dropX = p.x2 + 22;
+      const bob = Math.sin(T * 2.2) * 2.5;
+      const alpha = 0.28 + 0.1 * Math.sin(T * 2.2);
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      // Dos flechitas suaves y discretas en el borde de bajada hacia el balcón inferior
+      for (let i = 0; i < 2; i++) {
+        const yy = p.y + 16 + i * 13 + bob;
+        ctx.strokeStyle = 'rgba(8, 16, 28, 0.35)';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.moveTo(dropX - 6, yy - 4); ctx.lineTo(dropX, yy + 2); ctx.lineTo(dropX + 6, yy - 4); ctx.stroke();
+        ctx.strokeStyle = 'rgba(225, 242, 255, ' + (alpha * (1 - i * 0.22)).toFixed(3) + ')';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(dropX - 6, yy - 4); ctx.lineTo(dropX, yy + 2); ctx.lineTo(dropX + 6, yy - 4); ctx.stroke();
+      }
+      // Marca mínima sobre la cornisa atravesable
+      const ly = p.y - 10 + bob * 0.5;
+      ctx.strokeStyle = 'rgba(225, 242, 255, ' + (alpha * 0.8).toFixed(3) + ')';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(cx - 4, ly - 3); ctx.lineTo(cx, ly + 1); ctx.lineTo(cx + 4, ly - 3); ctx.stroke();
+      ctx.restore();
     }
   }
 
@@ -2792,6 +2874,37 @@
         text('PATEA / SALTA', bx, by - 44.5, 7.6, '#ffe694', 'center', 900);
       }
     }
+
+    // 6. Estrellas Obby de Velocidad
+    if (RX.stars) {
+      for (const st of RX.stars) {
+        if (st.got || st.x < V.x1 - 40 || st.x > V.x2 + 40 || st.y < V.y1 - 40 || st.y > V.y2 + 40) continue;
+        const bob = Math.sin(T * 4.2 + st.phase) * 4;
+        const sx = st.x, sy = st.y + bob;
+        circle(sx, sy, 20, '#fde047', 0.2 + 0.08 * Math.sin(T * 6 + st.phase));
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.rotate(T * 1.9 + st.phase);
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const rad = i % 2 === 0 ? 14 : 6.2;
+          const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+          if (i === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+          else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+        }
+        ctx.closePath();
+        ctx.strokeStyle = '#1b1408'; ctx.lineWidth = 3.2; ctx.stroke();
+        ctx.fillStyle = '#fde047'; ctx.fill();
+        ctx.fillStyle = '#fffbeb';
+        ctx.beginPath(); ctx.arc(0, 0, 3.6, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    }
+    if (G.P && G.P.obbyStarT > 0) {
+      const r = 27 + Math.sin(T * 14) * 3.5;
+      ring(G.P.x, G.P.y, r, r, '#fde047', 0.78, 2.4);
+      ring(G.P.x, G.P.y, r + 6, r + 6, '#38bdf8', 0.45, 1.5);
+    }
   }
 
   /* V60.8 · HUD compacto de Parafalls Roblox Obby en pantalla (balizas, aros, cajas, Hyper Blox y aviso de paracaídas). */
@@ -2868,11 +2981,51 @@
     ctx.restore();
   }
 
-  /* V60.10 · Dinámicas espaciales de Luna Hueca: Células Solares, Aros Gravitacionales, Antenas y Meteoritos. */
+  const _espCache = { beamActive: null, beamIdle: null, beamCtx: null };
+  function espBeamGrad(active, y0, y1) {
+    // Draw beam relative to pedestal top (0..-h) using translate or cheap solid/cached gradient
+    if (_espCache.beamCtx !== ctx) {
+      _espCache.beamCtx = ctx;
+      const gA = ctx.createLinearGradient(0, 0, 0, -83);
+      gA.addColorStop(0, 'rgba(78,247,184,0.34)');
+      gA.addColorStop(1, 'rgba(78,247,184,0)');
+      _espCache.beamActive = gA;
+      const gI = ctx.createLinearGradient(0, 0, 0, -35);
+      gI.addColorStop(0, 'rgba(78,247,184,0.28)');
+      gI.addColorStop(1, 'rgba(78,247,184,0)');
+      _espCache.beamIdle = gI;
+    }
+    return active ? _espCache.beamActive : _espCache.beamIdle;
+  }
+
+  /* V60.10 · Dinámicas espaciales de Luna Hueca: Células Solares, Aros Gravitacionales, Pozos Gravedad Cero, Antenas, Drones y Meteoritos. */
   function drawEspacialDynamics(G, V, T) {
     const E = G.run && G.run.espacialOrbital;
     if (G.missionId !== 'espacial' || !E || G.room) return;
     const yMin = V.y1 - 140, yMax = V.y2 + 140;
+
+    // 0) Pozos de Gravedad Cero (Zero-G Gravity Wells)
+    if (E.gravWells) {
+      for (let i = 0; i < E.gravWells.length; i++) {
+        const w = E.gravWells[i];
+        if (w.y < yMin - 60 || w.y > yMax + 60) continue;
+        const ready = w.cd <= 0;
+        const spin = T * 1.4 + w.phase;
+        ctx.save();
+        ctx.translate(w.x, w.y);
+        circle(0, 0, w.r, ready ? '#38e8ff' : '#64748b', ready ? 0.11 : 0.05);
+        ctx.rotate(spin);
+        ctx.strokeStyle = ready ? 'rgba(90,235,255,0.45)' : 'rgba(148,163,184,0.25)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([10, 8]);
+        ctx.beginPath(); ctx.ellipse(0, 0, w.r * 0.86, w.r * 0.56, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.rotate(-spin * 2);
+        ctx.strokeStyle = ready ? 'rgba(192,132,255,0.42)' : 'rgba(148,163,184,0.2)';
+        ctx.beginPath(); ctx.ellipse(0, 0, w.r * 0.56, w.r * 0.34, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+    }
 
     // 1) Aros de Impulso Gravitacional
     for (const r of E.boostRings) {
@@ -2906,12 +3059,12 @@
       ctx.lineWidth = 1.5;
       rr(c.x - 16, c.y - 7, 32, 7, 2.5); ctx.stroke();
       if (!c.collected) {
-        // Haz vertical suave
-        const grad = ctx.createLinearGradient(c.x, c.y - 7, c.x, c.y - 90);
-        grad.addColorStop(0, 'rgba(78,247,184,0.34)');
-        grad.addColorStop(1, 'rgba(78,247,184,0)');
-        ctx.fillStyle = grad;
-        ctx.fillRect(c.x - 11, c.y - 90, 22, 83);
+        // Haz vertical suave (cacheado)
+        ctx.save();
+        ctx.translate(c.x, c.y - 7);
+        ctx.fillStyle = espBeamGrad(true);
+        ctx.fillRect(-11, -83, 22, 83);
+        ctx.restore();
         // Núcleo cristalino
         ctx.save();
         ctx.translate(c.x, c.y - 28 + bob);
@@ -2925,12 +3078,12 @@
         ctx.restore();
         ring(c.x, c.y - 28 + bob, 18 + Math.sin(T * 6) * 2, 18 + Math.sin(T * 6) * 2, '#4ef7b8', 0.45, 1.4);
       } else {
-        // Pedestal energizado (haz verde tenue)
-        const grad = ctx.createLinearGradient(c.x, c.y - 7, c.x, c.y - 42);
-        grad.addColorStop(0, 'rgba(78,247,184,0.28)');
-        grad.addColorStop(1, 'rgba(78,247,184,0)');
-        ctx.fillStyle = grad;
-        ctx.fillRect(c.x - 6, c.y - 42, 12, 35);
+        // Pedestal energizado (haz verde tenue cacheado)
+        ctx.save();
+        ctx.translate(c.x, c.y - 7);
+        ctx.fillStyle = espBeamGrad(false);
+        ctx.fillRect(-6, -35, 12, 35);
+        ctx.restore();
       }
     }
 
@@ -2983,9 +3136,64 @@
         ctx.restore();
       }
     }
+
+    // 4b) Ondas de choque de desvío de meteorito
+    if (E.shockwaves && E.shockwaves.length) {
+      for (let i = 0; i < E.shockwaves.length; i++) {
+        const sw = E.shockwaves[i];
+        const p = sw.t / sw.life, rad = sw.r * (0.2 + 0.8 * p);
+        ring(sw.x, sw.y, rad, rad, sw.color || '#56f2ff', (1 - p) * 0.78, 3.2 * (1 - p * 0.6));
+      }
+    }
+
+    // 5) Plataformas de Impulso Lunar (Zero-G Jump Pads)
+    if (E.lunarPads) {
+      for (const lp of E.lunarPads) {
+        if (lp.y < yMin || lp.y > yMax) continue;
+        const active = lp.cd <= 0;
+        const pulse = Math.sin(T * 5 + lp.pulse) * 2.5;
+        ctx.save();
+        ctx.translate(lp.x, lp.y);
+        circle(0, -10, 26 + pulse, active ? '#56e6ff' : '#64748b', active ? 0.22 : 0.08);
+        fillRR(-22, -7, 44, 8, 3, '#0b1428');
+        ctx.fillStyle = active ? '#56e6ff' : '#475569';
+        ctx.beginPath(); ctx.moveTo(-18, -6); ctx.lineTo(-10, -13); ctx.lineTo(10, -13); ctx.lineTo(18, -6); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = active ? '#c084ff' : '#334155'; ctx.lineWidth = 1.8; ctx.stroke();
+        if (active) {
+          tri(-7, -17 - pulse * 0.5, 7, -17 - pulse * 0.5, 0, -28 - pulse * 0.5, '#aef7ff', 0.9);
+        }
+        ctx.restore();
+      }
+    }
+
+    // 6) Drones Orbitales de Defensa y disparos de plasma
+    if (E.zapLines && E.zapLines.length) {
+      for (let i = 0; i < E.zapLines.length; i++) {
+        const z = E.zapLines[i], a = 1 - z.t / z.life;
+        line(z.x1, z.y1, z.x2, z.y2, '#56f2ff', a * 0.9, 4.5);
+        line(z.x1, z.y1, z.x2, z.y2, '#ffffff', a, 1.8);
+      }
+    }
+    if (E.droneCount > 0 && G.P) {
+      for (let di = 0; di < E.droneCount; di++) {
+        const ang = (E.dronePhase || T * 3) + (di * Math.PI * 2) / E.droneCount;
+        const dx = G.P.x + Math.cos(ang) * 34;
+        const dy = G.P.y - 8 + Math.sin(ang * 1.15) * 18;
+        circle(dx, dy, 10, E.supernovaT > 0 ? '#ffd84d' : '#56e6ff', 0.26);
+        circle(dx, dy, 5, E.supernovaT > 0 ? '#ffd84d' : '#4cecff', 0.95);
+        circle(dx, dy, 2.3, '#ffffff', 0.95);
+      }
+    }
+
+    // Pulsos de aura Supernova en Sofía
+    if (E.supernovaT > 0 && G.P) {
+      const wave = (T * 2.4) % 1;
+      ring(G.P.x, G.P.y, 24 + wave * 34, 24 + wave * 34, '#ffd84d', (1 - wave) * 0.72, 2.5);
+      ring(G.P.x, G.P.y, 20, 20, '#c06bff', 0.65, 2.0);
+    }
   }
 
-  /* V60.10 · HUD compacto Orbital de El Espacio (Jetpack, Células, Aros, Meteoritos y barra Supernova). */
+  /* V60.10 · HUD compacto Orbital de El Espacio (Jetpack, Células, Aros, Meteoritos, Drones y barra Supernova). */
   function drawEspacialHud(G, T) {
     const E = G.run && G.run.espacialOrbital;
     if (G.missionId !== 'espacial' || !E || G.state !== 'playing' || G.room) return;
@@ -2993,7 +3201,7 @@
     if (W < 340) return;
     const superOn = E.supernovaT > 0;
     const compact = W < 740;
-    const bw = compact ? Math.min(W - 28, 272) : 336;
+    const bw = compact ? Math.min(W - 28, 272) : 352;
     const bh = compact ? 52 : 56;
     const bx = Math.round((W - bw) / 2);
     const by = topBoxY(compact);   // V64.2: en vertical, debajo de las tarjetas del HUD
@@ -3009,7 +3217,7 @@
       rr(bx, by, bw, bh, 11); ctx.stroke();
 
       const rowY = by + (compact ? 14 : 15);
-      const summary = '⚡ ' + E.cellsGot + '/' + E.cells.length + '   ◎ ' + E.ringsHit + '/' + E.boostRings.length + '   📡 ' + E.satsActive + '/' + E.satellites.length + (E.meteorsParried ? '   ☄ ' + E.meteorsParried : '') + (E.streak > 1 ? '   ×' + E.streak : '');
+      const summary = '⚡ ' + E.cellsGot + '/' + E.cells.length + '   ◎ ' + E.ringsHit + '/' + E.boostRings.length + '   📡 ' + E.satsActive + '/' + E.satellites.length + (E.meteorsParried ? '   ☄ ' + E.meteorsParried : '') + (E.droneCount ? '   ✦' + E.droneCount : '') + (E.streak > 1 ? '   ×' + E.streak : '');
       text(summary, bx + bw / 2, rowY, compact ? 9.6 : 11, superOn ? '#fff2a8' : '#e6fbff', 'center', 900);
 
       // Dos barras en paralelo: JETPACK (izq) + SUPERNOVA (der)
@@ -3278,7 +3486,76 @@
       ctx.restore();
     }
 
-    // 8) Confeti festivo
+    // 8) Pizarrones de Materia (clases escolares interactivas)
+    for (const brd of (S.boards || [])) {
+      if (brd.y < yMin || brd.y > yMax) continue;
+      const bw = 96, bh = 54, bx = brd.x - bw / 2, by = brd.y - bh / 2;
+      ctx.save();
+      // Marco de madera y bandeja de gis
+      fillRR(bx - 4, by - 4, bw + 8, bh + 8, 5, '#6b3e1e');
+      fillRR(bx, by, bw, bh, 3, brd.bg);
+      fillRR(bx + 10, by + bh + 1, bw - 20, 4, 2, '#a16207');
+      fillRect(bx + 16, by + bh - 2, 10, 3, '#f8fafc');
+      fillRect(bx + 32, by + bh - 3, 12, 4, '#f59e0b');
+      // Materia y apunte en gis
+      text(brd.subject, brd.x, by + 13, 8.2, '#fde047', 'center', 900);
+      text(brd.prompt, brd.x, by + 31, 10.5, '#f8fafc', 'center', 800);
+      if (brd.solved) {
+        fillRR(bx + bw - 30, by - 8, 32, 15, 4, '#16a34a');
+        text('✓ 10', bx + bw - 14, by - 0.5, 8.5, '#ffffff', 'center', 900);
+      } else {
+        text('CLASE', brd.x, by + 45, 7.2, '#bbf7d0', 'center', 800);
+      }
+      ctx.restore();
+    }
+
+    // 9) Pupitres con Tareas / Exámenes A+
+    for (const dsk of (S.desks || [])) {
+      if (dsk.y < yMin || dsk.y > yMax) continue;
+      const dx = dsk.x, dy = dsk.y;
+      ctx.save();
+      // Patas metálicas + tabla de madera
+      fillRect(dx - 16, dy - 22, 4, 22, '#64748b');
+      fillRect(dx + 12, dy - 22, 4, 22, '#64748b');
+      fillRR(dx - 20, dy - 26, 40, 7, 2, '#d97706');
+      if (!dsk.done) {
+        const bob = Math.sin(T * 4 + dx * 0.03) * 3;
+        fillRR(dx - 11, dy - 42 + bob, 22, 15, 2, '#f8fafc');
+        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 1.4;
+        rr(dx - 11, dy - 42 + bob, 22, 15, 2); ctx.stroke();
+        text('A+', dx, dy - 34 + bob, 9.2, '#dc2626', 'center', 900);
+      } else {
+        text('✓', dx, dy - 33, 9.5, '#4ade80', 'center', 900);
+      }
+      ctx.restore();
+    }
+
+    // 10) Mesas de Laboratorio / Química
+    for (const lab of (S.labs || [])) {
+      if (lab.y < yMin || lab.y > yMax) continue;
+      const lx = lab.x, ly = lab.y;
+      ctx.save();
+      fillRR(lx - 28, ly - 32, 56, 32, 3, '#1e293b');
+      fillRR(lx - 32, ly - 36, 64, 6, 2, '#94a3b8');
+      if (!lab.used) {
+        const glow = 0.65 + 0.35 * Math.sin(T * 6);
+        ctx.fillStyle = 'rgba(45,212,191,' + (glow * 0.25).toFixed(2) + ')';
+        ctx.beginPath(); ctx.arc(lx, ly - 48, 22, 0, Math.PI * 2); ctx.fill();
+        // Matraz verde y probeta azul
+        ctx.fillStyle = '#2dd4bf';
+        ctx.beginPath(); ctx.moveTo(lx - 14, ly - 36); ctx.lineTo(lx - 8, ly - 52); ctx.lineTo(lx - 4, ly - 52); ctx.lineTo(lx + 2, ly - 36); ctx.closePath(); ctx.fill();
+        fillRR(lx + 8, ly - 54, 7, 18, 2, '#38bdf8');
+        text('LAB', lx, ly - 18, 8.2, '#5eead4', 'center', 900);
+      } else {
+        text('✓ LAB', lx, ly - 18, 8.2, '#94a3b8', 'center', 900);
+      }
+      if (lab.waveT > 0) {
+        ring(lx, ly - 30, lab.waveR, lab.waveR, '#5eead4', Math.min(0.85, lab.waveT), 2.6);
+      }
+      ctx.restore();
+    }
+
+    // 11) Confeti festivo
     for (const cf of S.confetti) {
       if (cf.y < yMin || cf.y > yMax) continue;
       ctx.save();
@@ -3315,8 +3592,8 @@
       rr(bx, by, bw, bh, 11); ctx.stroke();
 
       const rowY = by + (compact ? 14 : 16);
-      const summary = '🪅 ' + S.pinatasBroken + '/' + S.pinatas.length + '   🗄 ' + S.lockersOpened + '/' + S.lockers.length + '   🔔 ' + S.bellsRung + '/' + S.bells.length + (S.ballGoals ? '   ⚽ ' + S.ballGoals : '') + (S.streak > 1 ? '   ×' + S.streak : '');
-      text(summary, bx + bw / 2, rowY, compact ? 9.8 : 11.2, recOn ? '#fff2a8' : '#fff5f9', 'center', 900);
+      const summary = '📚 ' + (S.classesDone | 0) + '/' + ((S.boards && S.boards.length) || 6) + ' · NOTA ' + (S.gradeLabel || 'B') + '   🪅 ' + S.pinatasBroken + '/' + S.pinatas.length + '   🗄 ' + S.lockersOpened + '/' + S.lockers.length + (S.streak > 1 ? '   ×' + S.streak : '');
+      text(summary, bx + bw / 2, rowY, compact ? 9.2 : 10.6, recOn ? '#fff2a8' : '#fff5f9', 'center', 900);
 
       // Barra ¡HORA DEL RECREO!
       const gx = bx + 12, gy = by + (compact ? 26 : 29), gw = bw - 24, gh = 10;
@@ -3513,6 +3790,26 @@
       ctx.beginPath(); ctx.ellipse(0, 0, 4.5, 2.5, 0, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
+
+    // 8) Halo cálido de luminarias y aura Fiesta Tapatía
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const lg of D.lights) {
+      if (lg.umbrellas || lg.y + lg.sag < yMin || lg.y - 40 > yMax) continue;
+      const span = lg.x2 - lg.x1;
+      for (let i = 2; i < 12; i += 2) {
+        const u = i / 12;
+        const lx = lg.x1 + span * u;
+        const ly = lg.y + Math.sin(u * Math.PI) * lg.sag + 5;
+        circle(lx, ly, 18, '#ffcf6e', 0.11 + 0.05 * Math.sin(T * 4 + i + lg.seed));
+      }
+    }
+    ctx.restore();
+    if (D.fiestaT > 0 && G.P) {
+      const r = 28 + Math.sin(T * 11) * 4;
+      ring(G.P.x, G.P.y, r, r, '#ffd84d', 0.78, 2.5);
+      ring(G.P.x, G.P.y, r + 7, r + 7, '#c084fc', 0.5, 1.6);
+    }
   }
 
   /* V60.12 · HUD compacto Tapatío + V62.3 · objetivo narrativo de Ruta 6. */
@@ -3620,11 +3917,17 @@
     for (const v of M.vents) {
       if (v.y < yMin || v.y - v.h > yMax) continue;
       ctx.save();
-      const grad = ctx.createLinearGradient(v.x, v.y, v.x, v.y - v.h);
-      grad.addColorStop(0, 'rgba(34,211,238,0.22)');
-      grad.addColorStop(1, 'rgba(34,211,238,0)');
+      const grad = cachedDepthGrad('vent|' + Math.round(v.h), () => {
+        const gr = ctx.createLinearGradient(0, 0, 0, -v.h);
+        gr.addColorStop(0, 'rgba(34,211,238,0.22)');
+        gr.addColorStop(1, 'rgba(34,211,238,0)');
+        return gr;
+      });
+      ctx.save();
+      ctx.translate(v.x, v.y);
       ctx.fillStyle = grad;
-      ctx.fillRect(v.x - 16, v.y - v.h, 32, v.h);
+      ctx.fillRect(-16, -v.h, 32, v.h);
+      ctx.restore();
       for (let i = 0; i < 6; i++) {
         const u = ((T * 0.45 + v.phase * 0.2 + i / 6) % 1);
         const bx = v.x + Math.sin(T * 3 + i + v.phase) * 9;
@@ -3712,10 +4015,44 @@
       }
     }
 
-    // 6) Burbujas de acción
+    // 6) Medusas Bioluminiscentes de Impulso
+    if (M.jellyfish) {
+      for (const jf of M.jellyfish) {
+        if (jf.y < yMin || jf.y > yMax) continue;
+        const bob = Math.sin(T * 3 + jf.phase) * 5;
+        const jx = jf.x, jy = jf.y + bob;
+        const dim = jf.cd > 0 ? 0.38 : 1;
+        ctx.save();
+        ctx.globalAlpha = dim;
+        circle(jx, jy, 24, '#22d3ee', 0.2);
+        // Tentáculos ondulantes
+        for (let k = -1; k <= 1; k++) {
+          const sway = Math.sin(T * 5 + jf.phase + k) * 4;
+          line(jx + k * 6, jy + 2, jx + k * 7 + sway, jy + 20, '#a855f7', 0.78, 2);
+        }
+        // Campana bioluminiscente
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(jx, jy + 2, 15, Math.PI, 0); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#22d3ee';
+        ctx.beginPath(); ctx.arc(jx, jy + 2, 13, Math.PI, 0); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#e0f2fe';
+        ctx.beginPath(); ctx.arc(jx - 3, jy - 4, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // 7) Burbujas de acción y pulsos de sonar bioluminiscente
     for (const b of M.bubbles) {
       if (b.y < yMin || b.y > yMax) continue;
       ring(b.x, b.y, b.r, b.r, b.col, Math.min(0.9, b.life), 1.5);
+    }
+    if (M.sonarWaves) {
+      for (const sw of M.sonarWaves) {
+        if (sw.y < yMin || sw.y > yMax) continue;
+        const a = Math.max(0, 1 - sw.t / sw.life);
+        ring(sw.x, sw.y, sw.r, sw.r, '#5eead4', a * 0.72, 2.6);
+        if (sw.r > 24) ring(sw.x, sw.y, sw.r * 0.72, sw.r * 0.72, '#38bdf8', a * 0.48, 1.5);
+      }
     }
   }
 
@@ -3844,6 +4181,20 @@
         ring(P.x, P.y - 18, r, r, '#4ade80', 0.75, 2.5);
         ring(P.x, P.y - 18, r + 6, r + 6, '#fde047', 0.45, 1.5);
       }
+      // Cápsulas de aire ascendente
+      if (B.airCapsules) {
+        for (const ac of B.airCapsules) {
+          if (ac.scene !== si || !inView(V, ac.x - 24, ac.y - 24, ac.x + 24, ac.y + 24)) continue;
+          const bob = Math.sin(ac.phase) * 3;
+          const active = ac.cd <= 0;
+          ctx.save();
+          ctx.globalAlpha = active ? 1 : 0.32;
+          circle(ac.x, ac.y + bob, 16, '#4ade80', 0.22);
+          ring(ac.x, ac.y + bob, 12, 12, '#86efac', 0.9, 2.2);
+          tri(ac.x - 5, ac.y + 3 + bob, ac.x + 5, ac.y + 3 + bob, ac.x, ac.y - 6 + bob, '#ecfdf5', 0.9);
+          ctx.restore();
+        }
+      }
     }
 
     // --- METRO LÍNEA 3 (MI TREN) ---
@@ -3886,11 +4237,13 @@
         line(spr.x - 6, spr.y - 6, spr.x - 6, spr.y - 12 - lift, '#94a3b8', 1, 2);
         line(spr.x + 6, spr.y - 6, spr.x + 6, spr.y - 12 - lift, '#94a3b8', 1, 2);
       }
-      // Aura Tren Exprés L3
+      // Aura Tren Exprés L3 + letrero neón en torniquetes activos
       if (P && P.trenExpres) {
         const r = 28 + Math.sin(T * 12) * 4;
         ring(P.x, P.y - 18, r, r, '#38bdf8', 0.8, 2.5);
         ring(P.x, P.y - 18, r + 6, r + 6, '#facc15', 0.5, 1.5);
+        fillRR(P.x - 44, P.y - 62, 88, 15, 7, 'rgba(8,22,42,0.84)');
+        text('🚇 MI TREN · L3', P.x, P.y - 54.5, 7.8, '#fde047', 'center', 900);
       }
     }
   }
@@ -6307,9 +6660,11 @@
     ctx.globalAlpha = alpha;
     ctx.translate(x, y);
     if (rot) ctx.rotate(rot);
-    ctx.scale((P.face < 0 ? -1 : 1) * sc, sc);
+    const sxScale = (P.face < 0 ? -1 : 1) * sc;
+    ctx.scale(sxScale, sc);
     ctx.drawImage(im, sx, sy, sw, sh, -ax, -ay, sw, sh);
     ctx.restore();
+    if (!SHADOW25 && NS.NextGenFX) NS.NextGenFX.recordGhost(G, { im, sx, sy, sw, sh, ax, ay, x, y, rot, sxScale, syScale: sc });
     if (name === 'hurt' && P.hurtT > 0.25) ring(P.x, P.y, 26, 30, '#ff4040', 0.55, 2.5);
     return true;
   }
@@ -6383,8 +6738,11 @@
     if (sx+sw>im.naturalWidth || sy+sh>im.naturalHeight) return false;
     const flip = (P.face<0) !== (clip.direction === 'left');
     const y = clip.anchor === 'feet' ? P.y+P.h/2 : P.y;
-    ctx.save(); ctx.globalAlpha=alpha; ctx.translate(P.x,y+(state==='dead'?Math.min(70,G.timers.dying*55):0));
-    ctx.scale((flip?-1:1)*A.scale,A.scale);ctx.drawImage(im,sx,sy,sw,sh,-ax,-ay,sw,sh);ctx.restore();
+    const px = P.x, py = y + (state === 'dead' ? Math.min(70, G.timers.dying * 55) : 0);
+    const sxScale = (flip ? -1 : 1) * A.scale;
+    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(px, py);
+    ctx.scale(sxScale, A.scale); ctx.drawImage(im, sx, sy, sw, sh, -ax, -ay, sw, sh); ctx.restore();
+    if (!SHADOW25 && NS.NextGenFX) NS.NextGenFX.recordGhost(G, { im, sx, sy, sw, sh, ax, ay, x: px, y: py, rot: 0, sxScale, syScale: A.scale });
     if (state==='swimHurt' && P.hurtT>0.25) ring(P.x,P.y,26,30,'#ff4040',0.55,2.5);
     if (state==='swimKick') drawHdFx('slash',P.x+P.face*26,P.y,1-P.kickT/0.22,60,P.face,0.7);
     if (state==='swimDash') drawHdFx('propulsion',P.x-P.face*22,P.y,Math.min(0.99,P.stateT/0.28),65,P.face,0.65);
@@ -6404,13 +6762,16 @@
     if (sx + sw > im.naturalWidth || sy + sh > im.naturalHeight) return false;
     let rot = 0;
     if (P.state === 'swim' || P.state === 'swimUnder') rot = Math.max(-0.35, Math.min(0.35, P.vy / 700)) * (P.face || 1);
+    const py = pivot === 130 ? P.y + (P.state === 'dead' ? Math.min(70, G.timers.dying * 55) : 0) : P.y + P.h / 2;
+    const sxScale = (P.face < 0 ? -1 : 1) * 0.4;
     ctx.save();
     ctx.globalAlpha = alpha;
-    ctx.translate(P.x, pivot === 130 ? P.y + (P.state === 'dead' ? Math.min(70, G.timers.dying * 55) : 0) : P.y + P.h / 2);
+    ctx.translate(P.x, py);
     if (rot) ctx.rotate(rot);
-    ctx.scale((P.face < 0 ? -1 : 1) * 0.4, 0.4);
+    ctx.scale(sxScale, 0.4);
     ctx.drawImage(im, sx, sy, sw, sh, -ax, -ay, sw, sh);
     ctx.restore();
+    if (!SHADOW25 && NS.NextGenFX) NS.NextGenFX.recordGhost(G, { im, sx, sy, sw, sh, ax, ay, x: P.x, y: py, rot, sxScale, syScale: 0.4 });
     if (P.state === 'swimHurt' && P.hurtT > 0.25) ring(P.x, P.y, 26, 30, '#ff4040', 0.55, 2.5);
     return true;
   }
@@ -6635,10 +6996,18 @@
         const hardLand = state === 'land' && P.stunT > 0;
         const land = state === 'land' ? (hardLand ? 0.085 : 0.055) * Math.max(0, 1 - P.stateT / (hardLand ? 0.24 : 0.16)) : 0;
         const pop = state === 'jump' ? 0.06 * Math.max(0, 1 - P.stateT / 0.14) : 0;
-        ctx.scale((P.face < 0 ? -1 : 1) * sc * (1 + land - pop * 0.55 - breathe * 0.4), sc * (1 - land + pop + breathe));
+        const sxScale = (P.face < 0 ? -1 : 1) * sc * (1 + land - pop * 0.55 - breathe * 0.4);
+        const syScale = sc * (1 - land + pop + breathe);
+        ctx.scale(sxScale, syScale);
         if (SH) drawWallSil(im, -meta[1], -meta[2], im.naturalWidth, im.naturalHeight);
-        else if (prodAstro) {const [x,y,w,h,ax,ay]=prodAstro.f;ctx.drawImage(im,x,y,w,h,-ax,-ay,w,h);}
-        else ctx.drawImage(im, -meta[1], -meta[2]);
+        else if (prodAstro) {
+          const [x, y, w, h, ax, ay] = prodAstro.f;
+          ctx.drawImage(im, x, y, w, h, -ax, -ay, w, h);
+          if (NS.NextGenFX && swingA === null) NS.NextGenFX.recordGhost(G, { im, sx: x, sy: y, sw: w, sh: h, ax, ay, x: P.x, y: foot + yOff, rot, sxScale, syScale });
+        } else {
+          ctx.drawImage(im, -meta[1], -meta[2]);
+          if (NS.NextGenFX && swingA === null) NS.NextGenFX.recordGhost(G, { im, sx: 0, sy: 0, sw: im.naturalWidth, sh: im.naturalHeight, ax: meta[1], ay: meta[2], x: P.x, y: foot + yOff, rot, sxScale, syScale });
+        }
         if (!SH && state === 'hurt' && P.hurtT > 0.25) {
           // Destello rojo al recibir daño: solo la silueta de Sofía.
           const sil = silhouette(im, '#ff4040');
@@ -6649,6 +7018,8 @@
         fillRR(-7, -17, 5, 16, 2, '#172432'); fillRR(2, -17, 5, 16, 2, '#172432'); fillRect(-7, -35, 14, 3, '#d9ff65');
       }
       ctx.restore();
+    } else if (!SH && NS.NextGenFX) {
+      NS.NextGenFX.recordGhost(G, null);
     }
     if (SH) return;
     if (outfit === 'astronauta' && !astro && !prodAstro) drawAstronautGear(P, alpha);
@@ -6658,7 +7029,23 @@
       line(P.x, hy - 2, P.x, hy + 6, '#2c3138', 1, 2.2);
       for (let i = 1; i <= 3; i++) line(P.x - P.zip.ux * (10 + i * 8), P.y - 8 + i * 6, P.x - P.zip.ux * (24 + i * 8), P.y - 8 + i * 6, '#cfe8ff', 0.35, 1.5);
     }
-    if (P.dashT > 0) for (let i = 1; i <= 3; i++) line(P.x - P.face * (14 + i * 9), P.y - 10 + i * 6, P.x - P.face * (30 + i * 9), P.y - 10 + i * 6, '#4ce7ee', 0.5, 2);
+    if (P.dashT > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 1; i <= 4; i++) {
+        const y0 = P.y - 16 + i * 8, x0 = P.x - P.face * (12 + i * 5), len = 28 + i * 8;
+        ctx.globalAlpha = 0.65 - i * 0.1;
+        ctx.fillStyle = i % 2 === 0 ? '#b8fbff' : '#4ce7ee';
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x0 - P.face * len, y0 - 1.5);
+        ctx.lineTo(x0 - P.face * (len + 6), y0);
+        ctx.lineTo(x0 - P.face * len, y0 + 1.5);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
     if (P.kickT > 0 && !drawHdFx('slash', P.x + P.face * 29, P.y - 9, 1 - P.kickT / 0.22, 85, P.face, 0.88)) { const k = P.kickT / 0.22; line(P.x + P.face * 16, P.y - 9, P.x + P.face * 58, P.y - 9, '#ffd35a', 0.35 * k, 3); ring(P.x + P.face * 58, P.y - 9, 9, 9, '#ffe9a8', 0.5 * k, 2); }
   }
 
@@ -6856,19 +7243,40 @@
       n++;
     }
   }
+  const _gemGlowMap = new Map();
+  function gemGlowStamp(col) {
+    if (_gemGlowMap.has(col)) return _gemGlowMap.get(col);
+    if (typeof document === 'undefined') return null;
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 64;
+    const x = c.getContext('2d');
+    const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, hexA(col, .74));
+    g.addColorStop(.4, hexA(col, .42));
+    g.addColorStop(.75, hexA(col, .14));
+    g.addColorStop(1, hexA(col, 0));
+    x.fillStyle = g;
+    x.fillRect(0, 0, 64, 64);
+    if (_gemGlowMap.size > 16) _gemGlowMap.delete(_gemGlowMap.keys().next().value);
+    _gemGlowMap.set(col, c);
+    return c;
+  }
   function drawPickupFinish(G,V,T){
     const a=finishPalette(G); let n=0;
     if(qScale<.75)return;
+    const glow=gemGlowStamp(a[2]);
     for(const p of G.world.pickups){
       if(n>=24)break;
       if(p.got||p.type!=='gem'||p.x<V.x1||p.x>V.x2||p.y<V.y1||p.y>V.y2)continue;
       const pulse=.5+.5*Math.sin(T*3+p.x*.019+p.y*.011);
       const rad=25+pulse*5;
-      // V58.8.39: resplandor suave (degradado radial) en lugar de disco plano con aro fino, que se veía como un
-      // círculo de depuración. Cada cristal titila a su ritmo con un destello de cuatro puntas.
-      const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,rad);
-      g.addColorStop(0,hexA(a[2],.62+pulse*.16)); g.addColorStop(.4,hexA(a[2],.34+pulse*.1)); g.addColorStop(.75,hexA(a[2],.11)); g.addColorStop(1,hexA(a[2],0));
-      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p.x,p.y,rad,0,Math.PI*2); ctx.fill();
+      // V58.8.39: resplandor suave pre-horneado por bioma en lugar de crear degradados radiales por cristal y cuadro.
+      if(glow){
+        const ga=ctx.globalAlpha;
+        ctx.globalAlpha=ga*(.78+pulse*.22);
+        ctx.drawImage(glow,p.x-rad,p.y-rad,rad*2,rad*2);
+        ctx.globalAlpha=ga;
+      }
       const tw=Math.sin(T*1.9+p.x*.071+p.y*.053);
       if(tw>.78){
         const k=(tw-.78)/.22, L=5+k*7, sx=p.x+7, sy=p.y-9;
@@ -6949,6 +7357,7 @@
     drawCheckpoints(G, V, T);
     drawMidpoints(G, V, T);
     drawSigns(G, V);
+    drawDescentCues(G, V, T);
     // V58.8.41: sombras de Sofía y las gatas sobre la pared (detrás de todo lo que está en el plano del juego).
     if (C25 && qScale >= 0.7 && !G.P.dead) {
       SHADOW25 = shadowCfg(G, C25);
@@ -6969,16 +7378,21 @@
         ctx.save();ctx.setLineDash([8,9]);line(boss.x,boss.y,tx,ty,'#ffc66d',.8,2.5);ctx.restore();ring(tx,ty,16,16,'#ffc66d',.8,2);
       }
     }
+    const FX = NS.NextGenFX;
     drawFoes(G, V, T);
     drawCompanions(G, T);
+    if (FX && FX.drawGhosts) FX.drawGhosts(ctx, G, qScale);
     drawPlayerSquash(G, T);
     drawWaters(G, V, true);
+    if (FX) FX.drawWaterCaustics(ctx, G, V, T, qScale);
     drawWaterFx(G, V);
     drawParticles(G, V);
     drawAbyssMatter(G,V,T,true);
+    if (FX) FX.drawWorldOverlay(ctx, G, V, T, qScale);
     drawSchoolAtmosphere(G,V,T);
     if (s25 && !G.room) drawSchoolNear(G, V, T);
     if (DL) DL.draw(ctx, G, V, T, 'front', dlo);   // V60.3: primer plano (se apaga cerca del centro de la pantalla)
+    if (FX) FX.drawScreenPost(ctx, G, V, T, WM, cw, ch, dpr, qScale);
     drawUnderwaterScreen(G, T, WM);   // V63
     drawCinemaGrade(G);               // V63
     drawContractFx(G, T, WM);

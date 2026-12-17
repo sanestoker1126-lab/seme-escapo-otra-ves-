@@ -134,6 +134,7 @@
       else row(x, 'barrier', oneLane());
     }
     [11600, 17200, 22000].forEach((x) => add({ kind: 'nitro', x, lane: Math.floor(R() * LANES) }));
+    [13400, 19200].forEach((x) => add({ kind: 'barrel_fuel', x, lane: Math.floor(R() * LANES) }));
     add({ kind: 'repair', x: 21500, lane: 0 });
     // V58.8.29: al final del tramo, el duelo con El Maestro Enojón en su moto roja (la avenida se despeja).
     triggers.push({ x: hard ? 22000 : easy ? 20200 : 21000, kind: 'mjefe', count: 1, done: false });
@@ -149,6 +150,7 @@
       add({ kind: 'gem', x: x + len / 2, lane: rampLanes[0], z: 130 });
     });
     add({ kind: 'oil', x: 27900, lane: 1 }); add({ kind: 'oil', x: 33500, lane: 0 });
+    add({ kind: 'barrel_fuel', x: 30900, lane: 2 });
     add({ kind: 'repair', x: 36500, lane: 2 });
     // V58.8.37: al final de las rampas, el duelo con la Señora de la Cuchara (la avenida se despeja, como con el Maestro).
     triggers.push({ x: hard ? 37200 : easy ? 36800 : 37000, kind: 'cuchara', count: 1, done: false });
@@ -165,6 +167,7 @@
       else row(x, R() < 0.5 ? 'barrier' : 'cone', R() < 0.35 ? twoLanes() : oneLane());
     }
     [41000, 45800, 51500].forEach((x) => add({ kind: 'nitro', x, lane: Math.floor(R() * LANES) }));
+    [42300, 48800].forEach((x) => add({ kind: 'barrel_fuel', x, lane: Math.floor(R() * LANES) }));
     add({ kind: 'repair', x: 52200, lane: 1 });
     // Tramo 4 · el tráiler aparece más adelante (ver spawnBoss).
     triggers.push({ x: BOSS_X - 900, kind: 'boss', count: 1, done: false });
@@ -219,13 +222,13 @@
         // V58.8.27: mejoras de la tienda (MOTO REFORZADA, TANQUE DE NITRO).
         hp: D().hp + ((opts.upgrades && opts.upgrades.chaseHp) | 0), maxHp: D().hp + ((opts.upgrades && opts.upgrades.chaseHp) | 0),
         nitro: Math.min(TUNE.nitroMax, (start === 0 ? 30 : 60) + ((opts.upgrades && opts.upgrades.chaseNitro) | 0)), boostT: 0, invT: 1.2, ramCD: 0, ramT: 0, ramDir: 0,
-        wobbleT: 0, wobbleDir: 1, hurtT: 0, tilt: 0, laneCD: 0
+        wobbleT: 0, wobbleDir: 1, hurtT: 0, tilt: 0, laneCD: 0, drafting: false
       };
-      S.section = start; S.checkpoint = start; S.boss = null; S.finale = null; S.mb = null; S.shift = 0;
+      S.section = start; S.checkpoint = start; S.boss = null; S.finale = null; S.mb = null; S.shift = 0; S.nearTimer = 0;
       S.helpers = { luna: false, morita: false };
       S.timeScale = 1; S.slowT = 0; S.shakeT = 0; S.flashT = 0;
       S.cats = { cd: 0, t: 0, target: null };
-      S.stats = Object.assign({ score: 0, takedowns: 0, nearMiss: 0, jumps: 0, gems: 0, hits: 0, startSection: start, t: 0 }, o.carry || {});
+      S.stats = Object.assign({ score: 0, takedowns: 0, nearMiss: 0, nearChain: 0, nearMax: 0, jumps: 0, gems: 0, hits: 0, startSection: start, t: 0 }, o.carry || {});
       S.cam.x = S.P.x - 160;
       S.t = 0; S.state = 'playing'; S.events.length = 0;
       emit('chapter', { index: start, section: SECTIONS[start], total: SECTIONS.length });
@@ -605,10 +608,15 @@
       sparks(f.x, f.ly, 10, '#ffd27a');
       emit('foeHit', { foe: f });
       if (f.hp <= 0) {
+        const heavy = f.kind === 'suv' || f.kind === 'maestro';
         f.dead = true; f.deadT = 0; S.stats.takedowns++; S.stats.score += f.kind === 'suv' ? 900 : 600;
         explode(f.x, f.ly, false);
         // Chatarra incandescente adicional: el vehículo queda reconocible mientras se aleja.
         sparks(f.x - KIND[f.kind].len * 0.25, f.ly, 8, '#ff9f42');
+        S.fx.push({ kind: 'shock', x: f.x, ly: f.ly, t: 0, life: 0.42, r: heavy ? 190 : 145 });
+        slowmo(heavy ? 0.85 : 0.62, 'takedown');
+        S.flashT = Math.max(S.flashT || 0, 0.14);
+        S.shakeT = Math.max(S.shakeT, heavy ? 0.34 : 0.24);
         emit('takedown', { foe: f, total: S.stats.takedowns });
         message('td', '¡DERRIBO! ' + ({ patrol: 'PATRULLA', suv: 'CAMIONETA', moto: 'MOTO', kid: 'EL NIÑO DE LAS PIEDRAS', maestro: 'EL MAESTRO ENOJÓN' }[f.kind] || '') + ' FUERA', 3, 0.6);
         P_nitro(15);
@@ -656,12 +664,24 @@
       const P = S.P;
       if (S.state === 'finale') { finaleStep(dt); return; }
 
-      // Velocidad.
+      // Velocidad y succión (drafting) detrás de vehículos en el mismo carril.
       const vTop = P.boostT > 0 ? TUNE.vBoost : TUNE.vMax;
+      P.drafting = false;
       if (!P.air) {
+        for (let fi = 0; fi < S.foes.length; fi++) {
+          const f = S.foes[fi];
+          if (f.dead || Math.abs(f.ly - P.ly) >= 0.42) continue;
+          const dx = f.x - P.x;
+          if (dx > 80 && dx < 310) {
+            P.drafting = true;
+            P_nitro(10 * dt);
+            break;
+          }
+        }
         if (inp.right) P.v = Math.min(vTop, P.v + TUNE.accel * dt);
         else if (inp.left) P.v = Math.max(TUNE.vMin, P.v - TUNE.brake * dt);
         else P.v += clamp(TUNE.cruise - P.v, -TUNE.drift * dt, TUNE.drift * dt);
+        if (P.drafting) P.v = Math.min(vTop, P.v + 180 * dt);
         if (P.boostT > 0) P.v = Math.min(TUNE.vBoost, P.v + 1400 * dt);
       }
       P.v = clamp(P.v, 0, TUNE.vBoost);
@@ -748,7 +768,12 @@
       // Enemigos, proyectiles y disparadores.
       for (const tr of S.course.triggers) if (!tr.done && P.x >= tr.x) { tr.done = true; fireTrigger(tr); }
       for (const f of S.foes) foeAI(f, dt);
-      S.foes = S.foes.filter((f) => !(f.dead && ((f.deadT || 0) > 2.5 || f.gone)) && f.x > P.x - 2600 && f.x < P.x + 9000);
+      let fw = 0;
+      for (let i = 0; i < S.foes.length; i++) {
+        const f = S.foes[i];
+        if (!(f.dead && ((f.deadT || 0) > 2.5 || f.gone)) && f.x > P.x - 2600 && f.x < P.x + 9000) S.foes[fw++] = f;
+      }
+      S.foes.length = fw;
       for (const q of S.projectiles) {
         q.x += q.v * dt; q.t += dt; q.spin = (q.spin || 0) + dt * 8;
         if (q.kind === 'rock' && !q.hit) {
@@ -767,7 +792,12 @@
           }
         }
       }
-      S.projectiles = S.projectiles.filter((q) => q.x > P.x - 600 && !q.hit && q.t < 12);
+      let qw = 0;
+      for (let i = 0; i < S.projectiles.length; i++) {
+        const q = S.projectiles[i];
+        if (q.x > P.x - 600 && !q.hit && q.t < 12) S.projectiles[qw++] = q;
+      }
+      S.projectiles.length = qw;
       // Tramos y puntos de reaparición (durante el duelo con el maestro la ruta está en pausa).
       const sec = mbActive() ? S.section : sectionAt(P.x - S.shift);
       if (sec > S.section) {
@@ -777,6 +807,10 @@
       }
       // Puntuación por distancia y efectos.
       S.stats.score += Math.round(P.v * dt * 0.05);
+      if (S.nearTimer > 0) {
+        S.nearTimer = Math.max(0, S.nearTimer - dt);
+        if (S.nearTimer <= 0) S.stats.nearChain = 0;
+      }
       P.invT = Math.max(0, P.invT - dt); P.hurtT = Math.max(0, P.hurtT - dt);
       S.shakeT = Math.max(0, S.shakeT - dtReal); S.flashT = Math.max(0, S.flashT - dtReal);
       tickFx(dt);
@@ -823,6 +857,21 @@
           s.got = true; debrisAt(s, '#ffd23a', 9);
           if (P.boostT > 0) { S.stats.score += 200; emit('sfx', { name: 'crash' }); S.shakeT = Math.max(S.shakeT, 0.2); }
           else hurt('barrier');
+        } else if (s.kind === 'barrel_fuel') {
+          s.got = true;
+          explode(s.x, s.lane, P.boostT > 0);
+          debrisAt(s, '#ff5b3b', 12);
+          if (P.boostT > 0 || P.ramT > 0) {
+            S.stats.score += 350; P_nitro(16);
+            let blasted = 0;
+            for (const f of S.foes) {
+              if (!f.dead && !f.civil && !f.boss && !f.miniboss && Math.abs(f.x - s.x) < 540) {
+                damageFoe(f, 2, 'boost');
+                blasted++;
+              }
+            }
+            message('fuelBarrel', blasted > 0 ? '💥 ¡BIDÓN EXPLOSIVO! ×' + blasted + ' · +350 PTS' : '💥 ¡BIDÓN EXPLOSIVO! +350 PTS · +NITRO', 3, 1.5);
+          } else hurt('barrel_fuel');
         }
       }
       // Proyectiles.
@@ -839,10 +888,18 @@
         if (f.dead || f.boss && f.state === 'enter' || f.state === 'leave') continue;   // los que se retiran ya no estorban
         const k = KIND[f.kind];
         if (!xOverlap(P.x, busLen * 0.92, f.x, k.len * 0.92) || !laneOverlap(f.ly, P.ly, 0.62) || P.z > k.h * 0.8) {
-          // Rozón: pasar muy cerca de un vehículo da nitro (una vez por vehículo).
+          // Rozón: pasar muy cerca de un vehículo da nitro y encadena multiplicador.
           if (!f.nearDone && !P.air && Math.abs(f.ly - P.ly) < 1.15 && Math.abs(f.ly - P.ly) > 0.62 && Math.abs(f.x - P.x) < 30 && P.v > 650) {
-            f.nearDone = true; S.stats.nearMiss++; P_nitro(6); S.stats.score += 75;
-            message('near', '¡ROZÓN! +NITRO', 1, 1.2);
+            f.nearDone = true;
+            S.stats.nearMiss++;
+            S.nearTimer = 3.2;
+            S.stats.nearChain = Math.min(6, (S.stats.nearChain || 0) + 1);
+            S.stats.nearMax = Math.max(S.stats.nearMax || 0, S.stats.nearChain);
+            const pts = 75 * S.stats.nearChain;
+            P_nitro(6 + Math.min(8, S.stats.nearChain * 2));
+            S.stats.score += pts;
+            emit('sfx', { name: S.stats.nearChain > 1 ? 'nearChain' : 'power' });
+            message('near', (S.stats.nearChain > 1 ? '⚡ ¡ROCE PERFECTO ×' + S.stats.nearChain + '! +' + pts : '¡ROZÓN! +NITRO'), 1, 1.0);
           }
           continue;
         }
@@ -882,10 +939,25 @@
     function debrisAt(s, color, n) { for (let i = 0; i < n; i++) S.debris.push({ x: s.x, ly: s.lane, z: 10, vx: 200 + rnd() * 500, vz: 200 + rnd() * 350, rot: rnd() * 6, vr: (rnd() - 0.5) * 16, t: 0, life: 1, s: 5 + rnd() * 7, color }); }
     function explodeSmall(q) { S.fx.push({ kind: 'boom', x: q.x, ly: q.ly, t: 0, life: 0.5, r: 70 }); emit('sfx', { name: 'explosion' }); }
     function tickFx(dt) {
-      for (const p of S.fx) { p.t += dt; if (p.kind === 'spark' || p.kind === 'drop') { p.x += p.vx * dt; p.vz -= (p.kind === 'drop' ? 1400 : 900) * dt; p.z += p.vz * dt; } }
-      S.fx = S.fx.filter((p) => p.t < p.life);
-      for (const d of S.debris) { d.t += dt; d.x += d.vx * dt; d.vz -= 1300 * dt; d.z = Math.max(0, d.z + d.vz * dt); d.rot += d.vr * dt; }
-      S.debris = S.debris.filter((d) => d.t < d.life);
+      let fxW = 0;
+      for (let i = 0; i < S.fx.length; i++) {
+        const p = S.fx[i];
+        p.t += dt;
+        if (p.kind === 'spark' || p.kind === 'drop') {
+          p.x += p.vx * dt;
+          p.vz -= (p.kind === 'drop' ? 1400 : 900) * dt;
+          p.z += p.vz * dt;
+        }
+        if (p.t < p.life) S.fx[fxW++] = p;
+      }
+      S.fx.length = fxW;
+      let dbW = 0;
+      for (let i = 0; i < S.debris.length; i++) {
+        const d = S.debris[i];
+        d.t += dt; d.x += d.vx * dt; d.vz -= 1300 * dt; d.z = Math.max(0, d.z + d.vz * dt); d.rot += d.vr * dt;
+        if (d.t < d.life) S.debris[dbW++] = d;
+      }
+      S.debris.length = dbW;
     }
 
     /* ---------- Final de película ---------- */

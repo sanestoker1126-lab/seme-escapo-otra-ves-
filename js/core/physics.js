@@ -484,11 +484,19 @@
     if (dir) P.face = dir;
     if ((inp.jumpPressed && P.stunT <= 0.1) || inp.downPressed) {
       const a = P.ropeA, v = P.ropeW * P.ropeL;
-      P.vx = v * Math.cos(a) * R.releaseKeep + dir * 40;
+      P.vx = v * Math.cos(a) * R.releaseKeep + dir * (inp.downPressed ? 75 : 55);
+      // Si se suelta cerca del extremo del arco en columpio, conserva impulso limpio en el sentido del balanceo.
+      if (r.arc && Math.abs(a) > 0.28) {
+        const sgn = dir || Math.sign(a);
+        if (sgn * P.vx < 225) P.vx = sgn * 225;
+      }
       if (inp.jumpPressed) {
         P.vy = Math.min(-v * Math.sin(a), 0) * R.releaseKeep + PH.jump * R.jumpBoost; P.noCut = false;
         ev.push({ type: 'ropeJump', rope: r }); ev.push({ type: 'jump' });
-      } else { P.vy = Math.max(-v * Math.sin(a), 40); ev.push({ type: 'ropeDrop', rope: r }); }
+      } else {
+        P.vy = Math.max(-v * Math.sin(a), 40);
+        ev.push({ type: 'ropeDrop', rope: r });
+      }
       release(R.cooldown);
       P.x += P.vx * dt; resolveX(P, W, prevX, ev);
       P.y += P.vy * dt; resolveY(P, W, prevY, ev);
@@ -502,7 +510,11 @@
     P.ropeW *= Math.max(0, 1 - R.damp * dt);
     P.ropeW = Math.max(-R.maxW, Math.min(R.maxW, P.ropeW));
     P.ropeA += P.ropeW * dt;
-    if (Math.abs(P.ropeA) > R.maxA) { P.ropeA = Math.sign(P.ropeA) * R.maxA; P.ropeW = 0; }
+    if (Math.abs(P.ropeA) > R.maxA) {
+      const sgn = Math.sign(P.ropeA);
+      P.ropeA = sgn * R.maxA;
+      P.ropeW = r.arc ? -sgn * 0.22 : 0;
+    }
     if (inp.upHeld) { P.ropeLT = Math.max(R.minLen, P.ropeLT - R.climb * dt); P.ropeL = Math.min(P.ropeL, P.ropeLT); }
     else if (P.ropeL < P.ropeLT) P.ropeL = Math.min(P.ropeLT, P.ropeL + R.slide * dt);   // se desliza por la cuerda
     placeOnRope(P);

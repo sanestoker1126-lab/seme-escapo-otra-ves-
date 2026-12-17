@@ -173,3 +173,39 @@ Detalles conocidos:
      aviso va justo debajo de ella, donde ahora está el letrero del combo. Con el letrero del combo ya pasaba antes de
      los desafíos.
    - El APK 64.2.0 no trae los desafíos de Cross; los trae un APK 64.3.0 (android/LEEME_ANDROID.txt).
+
+
+V64.4.0 · HUD MÓVIL Y ACCESIBILIDAD
+
+1. AVISOS Y LEGIBILIDAD
+   - #toast se recalcula al aparecer y ante resize, orientación y cambios de visualViewport. Baja de forma dinámica bajo el
+     banner o las placas HUD que realmente se cruzan, sin acumular desplazamientos entre giros.
+   - Cross convierte la posición DOM del toast a coordenadas lógicas Canvas y coloca debajo la caja del desafío; el combo
+     y la pila de callouts respetan ese espacio. La pila compacta de avisos ya no se recorta por arriba en horizontal.
+   - Se permite ampliar con los gestos del navegador (sin maximum-scale=1/user-scalable=no); el joystick y los botones
+     conservan touch-action:none en sus zonas para no perder precisión.
+   - Movimiento reducido desactiva más animaciones; en teléfonos táctiles horizontales se reemplaza el blur por placas
+     opacas de contraste similar para bajar trabajo de GPU.
+2. VERSIONADO Y PRUEBAS
+   - 64.4.0 en config.js y package.json; recursos versionados y caché 66.3.0. El HTML y la lista CODE del service worker
+     están sincronizados; el runtime Android recibió las mismas fuentes y estilos.
+   - Pasaron build:types y pruebas de Metro (22), física (40), Cross (8), Parafalls (10) y Cross smoke. El barrido Chromium
+     se inició, pero terminó con código 137 antes de completar; no se considera aprobado.
+   - No se recompiló ni firmó APK.
+
+V64.5.0 · SOFÍA: ZONA CERO INTEGRADA
+
+1. NUEVA MISIÓN EXTRA, SIN QUITAR CONTENIDO
+   - Se agrega «SOFÍA: ZONA CERO» al menú de misiones especiales. Abre la página 3D original en pantalla completa y no
+     sustituye los mundos, los niveles, la historia ni Puente Grande del juego principal.
+   - Se conserva la campaña completa de siete zonas (Centro, San Juan de Dios, Calzada, Juárez, Minerva, Tlaquepaque y
+     Tonalá), sus oleadas, élites, armas, controles táctiles/teclado, subtítulos, ajustes y modo libre de rescate.
+   - El iframe se crea solo al entrar; su botón «Volver a misiones» descarga el WebGL al salir. La victoria final de Tonalá
+     se comunica una sola vez al juego principal y queda guardada en su progreso.
+2. MÓVIL, OFFLINE Y ANDROID
+   - Se permite ampliar la vista de Zona Cero con gestos del navegador y se actualiza el rótulo del juego a V31/7 zonas.
+   - El service worker precarga el HTML autónomo y su puente, con caché renovada para jugar sin conexión.
+   - android/construir_apk.py incluye y valida la página; scripts/copy-runtime-assets.mjs también la copia a dist/. Se sincroniza el runtime Android, sin compilar ni firmar APK.
+3. PRUEBAS Y VERSIÓN
+   - 64.5.0 en config.js y package.json; se añade test:zona-cero a npm test y se versionan niveles, interfaz y puente.
+   - La prueba completa de Chromium de V64.4.0 quedó abortada con exit 137; esta integración no se presenta como probada en Chromium.

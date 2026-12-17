@@ -15,7 +15,7 @@ import hashlib, os, re, shutil, subprocess, sys, zipfile
 ANDROID = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(ANDROID)
 WWW = os.path.join(ANDROID, 'app', 'src', 'main', 'assets', 'www')
-ARCHIVOS_RAIZ = ['Se_Me_Fue_El_Camion.html', 'index.html', 'puente_grande_sobrevive.html', 'manifest.webmanifest',
+ARCHIVOS_RAIZ = ['Se_Me_Fue_El_Camion.html', 'index.html', 'puente_grande_sobrevive.html', 'zona_cero.html', 'manifest.webmanifest',
                  'icon-192.png', 'icon-512.png', 'icon-512-maskable.png']
 CARPETAS = ['css', 'js', 'assets']
 TEXTO_DATOS = ('.js', '.json', '.csv', '.svg', '.css', '.html')
@@ -41,7 +41,9 @@ def leer_exclusiones():
 def corpus_del_juego():
     """Todo lo que el juego lee como texto: sus páginas, su código y los datos dentro de assets/."""
     partes = []
-    for f in ARCHIVOS_RAIZ[:3]:
+    for f in ARCHIVOS_RAIZ:
+        if not f.endswith(('.html', '.webmanifest')):
+            continue
         partes.append(open(os.path.join(RAIZ, f), encoding='utf-8', errors='replace').read())
     for d in CARPETAS:
         for dp, _, fs in os.walk(os.path.join(RAIZ, d)):

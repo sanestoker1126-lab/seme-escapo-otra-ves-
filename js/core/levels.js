@@ -1121,7 +1121,7 @@
         [0, 450, 142],       // techo del letrero ESCUELA BENITO JUÁREZ
         [0, 165, 712],       // descanso arriba de la escalera izquierda
         [0, 1286, 334],      // azotea (V58.6: la corta la barda con vidrios; se cruza con el columpio)
-        [1330, 1380, 334, { noGems: true }],   // azotea tras la barda (se baja por la orilla derecha; el columpio suele lanzar más allá)
+        [1330, 1408, 334, { noGems: true, drop: true, descentCue: true }],   // azotea tras la barda (atravesable con BAJAR o bajando por la orilla derecha)
         [150, 1501, 525],    // balcón del tercer piso
         [0, 1130, 1205, { mid: true, midX: 200 }],   // terraza frente a los salones
         [300, 1501, 712],    // balcón del segundo piso
@@ -1135,9 +1135,8 @@
         [120, 1501, 2250, { exit: true }]   // cancha de básquetbol: salida (arena del jefe)
       ],
       planks: [[470, 1501, 925]],   // cafetería
-      // V58.6: el columpio de la azotea sirve para cruzar la barda con vidrios (sin él no se pasa: ver la prueba
-      // v58_6_columpio.test.js). Más alto y largo que el de V58.2 para que, al soltarse, Sofía libre la barda.
-      ropes: [{ x: 1098.8, y: 52.2, len: 174.2, look: 'columpio', arc: true, base: 334.6 }],
+      // V58.6: el columpio de la azotea sirve para cruzar la barda con vidrios; ajuste suave para soltar con buen arco y bajar sin trabas.
+      ropes: [{ x: 1114, y: 52.2, len: 170, look: 'columpio', arc: true, base: 334.6 }],
       // Barda de azotea rematada con vidrios rotos [x1, x2, arriba, abajo] (px): sólida y dibujada; los vidrios lastiman.
       bardas: [[1286, 1330, 142.4, 334]],
       signs: [[950, 334, 'BARDA CON VIDRIOS: SALTA A LA CUERDA DEL COLUMPIO, BALANCÉATE CON ← → Y SUÉLTALA CON SALTAR.']],
@@ -1525,6 +1524,10 @@
     puente_grande: {
       id: 'puente_grande', label: 'MISIÓN ESPECIAL · PUENTE GRANDE: SOBREVIVE', theme: 'puente_grande', special: true, survive: true,
       levels: [{ id: 'puente_grande_sobrevive', label: 'PUENTE GRANDE · SOBREVIVE', isNew: true, storyIndex: -1 }]
+    },
+    zona_cero: {
+      id: 'zona_cero', label: 'MISIÓN ESPECIAL · SOFÍA: ZONA CERO', theme: 'guadalajara', special: true, zombie: true, external: true,
+      levels: [{ id: 'zona_cero_campana', label: 'ZONA CERO · CALLE INFECTADA', isNew: true, storyIndex: -1 }]
     }
   };
 

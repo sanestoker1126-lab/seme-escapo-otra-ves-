@@ -14,6 +14,16 @@
     frames: [[0, 0], [256, 0], [512, 0], [768, 0]],
     ride: 0, wheelie: 1, air: 2, crash: 3
   });
+  const RIVAL_CROSS = Object.freeze({
+    duenoPerro: 'assets/motocross/rivals/dueno_perro_cross_atlas.webp',
+    maestro: 'assets/motocross/rivals/maestro_cross_atlas.webp',
+    senoraCuchara: 'assets/motocross/rivals/senora_cuchara_cross_atlas.webp'
+  });
+  const RIVAL_CROSS_FRAMES = Object.freeze({
+    cell: [256, 200], anchor: [128, 195],
+    frames: [[0, 0], [256, 0], [512, 0], [768, 0]],
+    ride: 0, wheelie: 1, air: 2, crash: 3
+  });
   const SOFIA_MOTO = Object.freeze({
     src: 'assets/calzada/moto/sofia_moto_azul.webp',
     cell: [205, 151],
@@ -28,7 +38,7 @@
   const BACKDROP = 'assets/motocross/pista_cross.webp';
   const LUNA = 'assets/companions/luna.png';
   const MORITA = 'assets/companions/morita.png';
-  const urls = () => [BACKDROP, MOTO_CROSS.src, SOFIA_MOTO.src, LUNA, MORITA];
+  const urls = () => [BACKDROP, MOTO_CROSS.src, SOFIA_MOTO.src, LUNA, MORITA, ...Object.values(RIVAL_CROSS)];
 
   const PALETTES = {
     afternoon: {
@@ -56,6 +66,17 @@
 
   let canvas = null, ctx = null, shakeMul = 1, fxQual = 1;
   const imgCache = new Map();
+  const GRAD_CACHE = { ctx: null, skyKey: '', sky: null, sunKey: '', sun: null, floodKey: '', flood: null, gap: null, dirtKey: '', dirt: null };
+  function syncGradCtx() {
+    if (GRAD_CACHE.ctx !== ctx) {
+      GRAD_CACHE.ctx = ctx;
+      GRAD_CACHE.skyKey = ''; GRAD_CACHE.sky = null;
+      GRAD_CACHE.sunKey = ''; GRAD_CACHE.sun = null;
+      GRAD_CACHE.floodKey = ''; GRAD_CACHE.flood = null;
+      GRAD_CACHE.gap = null;
+      GRAD_CACHE.dirtKey = ''; GRAD_CACHE.dirt = null;
+    }
+  }
 
   function getImg(src) {
     if (NS.Render && NS.Render.image) return NS.Render.image(src);
@@ -87,11 +108,17 @@
   }
 
   function drawSkyAndBackdrop(S, W, H, pal, T, baseGroundScreenY, k) {
-    // Degradado base del cielo.
-    const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, pal.sky[0]); g.addColorStop(0.38, pal.sky[1]);
-    g.addColorStop(0.72, pal.sky[2]); g.addColorStop(1, pal.sky[3]);
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    syncGradCtx();
+    // Degradado base del cielo en caché.
+    const skyKey = pal.sky[0] + '|' + H;
+    if (GRAD_CACHE.skyKey !== skyKey || !GRAD_CACHE.sky) {
+      GRAD_CACHE.skyKey = skyKey;
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, pal.sky[0]); g.addColorStop(0.38, pal.sky[1]);
+      g.addColorStop(0.72, pal.sky[2]); g.addColorStop(1, pal.sky[3]);
+      GRAD_CACHE.sky = g;
+    }
+    ctx.fillStyle = GRAD_CACHE.sky; ctx.fillRect(0, 0, W, H);
 
     // Panorama pintado de terracería con mosaico espejo alternado (sin costuras verticales ni hueco superior).
     const bg = getImg(BACKDROP);
@@ -122,9 +149,14 @@
     } else {
       // Respaldo procedural: sol / luna y siluetas de la Sierra.
       const sx = W * 0.72, sy = H * 0.24;
-      const rg = ctx.createRadialGradient(sx, sy, 8, sx, sy, Math.min(W, H) * 0.34);
-      rg.addColorStop(0, pal.sun); rg.addColorStop(0.35, pal.sunGlow); rg.addColorStop(1, 'rgba(255,220,140,0)');
-      ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+      const sunKey = pal.sun + '|' + W + '|' + H;
+      if (GRAD_CACHE.sunKey !== sunKey || !GRAD_CACHE.sun) {
+        GRAD_CACHE.sunKey = sunKey;
+        const rg = ctx.createRadialGradient(sx, sy, 8, sx, sy, Math.min(W, H) * 0.34);
+        rg.addColorStop(0, pal.sun); rg.addColorStop(0.35, pal.sunGlow); rg.addColorStop(1, 'rgba(255,220,140,0)');
+        GRAD_CACHE.sun = rg;
+      }
+      ctx.fillStyle = GRAD_CACHE.sun; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = pal.sun; ctx.beginPath(); ctx.arc(sx, sy, Math.min(W, H) * 0.06, 0, TAU); ctx.fill();
     }
 
@@ -196,15 +228,23 @@
         }
       }
       if (pal.floodlights && Math.round(wx / step) % 4 === 0) {
-        // Torre de reflector de estadio nocturno.
+        // Torre de reflector de estadio nocturno (gradiente unitario en caché).
         const th = 165 * k;
         ctx.strokeStyle = '#475270'; ctx.lineWidth = Math.max(2, 4 * k);
         ctx.beginPath(); ctx.moveTo(x, y + 4 * k); ctx.lineTo(x, y - th); ctx.stroke();
         rr(x - 16 * k, y - th - 10 * k, 32 * k, 12 * k, 3 * k, '#29324a', '#a8c2e8', 1);
-        const lg = ctx.createRadialGradient(x, y - th, 2, x, y - th + 65 * k, 125 * k);
-        lg.addColorStop(0, 'rgba(255,244,195,0.42)'); lg.addColorStop(1, 'rgba(255,244,195,0)');
-        ctx.fillStyle = lg;
-        ctx.beginPath(); ctx.moveTo(x - 14 * k, y - th); ctx.lineTo(x - 110 * k, y + 20 * k); ctx.lineTo(x + 110 * k, y + 20 * k); ctx.lineTo(x + 14 * k, y - th); ctx.closePath(); ctx.fill();
+        const fKey = k.toFixed(2);
+        if (GRAD_CACHE.floodKey !== fKey || !GRAD_CACHE.flood) {
+          GRAD_CACHE.floodKey = fKey;
+          const lg = ctx.createRadialGradient(0, 0, 2, 0, 65 * k, 125 * k);
+          lg.addColorStop(0, 'rgba(255,244,195,0.42)'); lg.addColorStop(1, 'rgba(255,244,195,0)');
+          GRAD_CACHE.flood = lg;
+        }
+        ctx.save();
+        ctx.translate(x, y - th);
+        ctx.fillStyle = GRAD_CACHE.flood;
+        ctx.beginPath(); ctx.moveTo(-14 * k, 0); ctx.lineTo(-110 * k, th + 20 * k); ctx.lineTo(110 * k, th + 20 * k); ctx.lineTo(14 * k, 0); ctx.closePath(); ctx.fill();
+        ctx.restore();
       }
     }
 
@@ -260,12 +300,20 @@
     const xEnd = viewX2 + step * 2;
 
     // 1. Zanjas / barrancos (fondo rocoso oscuro antes de la tierra).
+    if (!GRAD_CACHE.gap) {
+      const dg = ctx.createLinearGradient(0, 0, 0, 180);
+      dg.addColorStop(0, '#2a1812'); dg.addColorStop(1, '#090606');
+      GRAD_CACHE.gap = dg;
+    }
     for (const g of TR.gaps) {
       if (g.x2 < xStart || g.x1 > xEnd) continue;
       const gx1 = sx(g.x1), gx2 = sx(g.x2), topY = sy(Math.max(TR.groundY(g.x1 - 24), TR.groundY(g.x2 + 24)));
-      const dg = ctx.createLinearGradient(0, topY, 0, H);
-      dg.addColorStop(0, '#2a1812'); dg.addColorStop(1, '#090606');
-      ctx.fillStyle = dg; ctx.fillRect(gx1 - 6 * k, topY, gx2 - gx1 + 12 * k, H - topY + 20);
+      const gh = Math.max(20, H - topY + 20);
+      ctx.save();
+      ctx.translate(0, topY);
+      ctx.scale(1, gh / 180);
+      ctx.fillStyle = GRAD_CACHE.gap; ctx.fillRect(gx1 - 6 * k, 0, gx2 - gx1 + 12 * k, 180);
+      ctx.restore();
       // Postes de precaución en ambos bordes de la zanja.
       for (const edgeX of [g.x1 - 12, g.x2 + 12]) {
         const px = sx(edgeX), py = sy(TR.groundY(edgeX));
@@ -287,11 +335,16 @@
     if (pts.length) {
       ctx.lineTo(pts[pts.length - 1][1], H + 40);
       ctx.closePath();
-      const fill = ctx.createLinearGradient(0, H * 0.25, 0, H);
-      fill.addColorStop(0, pal.dirtTop);
-      fill.addColorStop(0.26, pal.dirtMid);
-      fill.addColorStop(1, pal.dirtDeep);
-      ctx.fillStyle = fill; ctx.fill();
+      const dKey = pal.dirtTop + '|' + H;
+      if (GRAD_CACHE.dirtKey !== dKey || !GRAD_CACHE.dirt) {
+        GRAD_CACHE.dirtKey = dKey;
+        const fill = ctx.createLinearGradient(0, H * 0.25, 0, H);
+        fill.addColorStop(0, pal.dirtTop);
+        fill.addColorStop(0.26, pal.dirtMid);
+        fill.addColorStop(1, pal.dirtDeep);
+        GRAD_CACHE.dirt = fill;
+      }
+      ctx.fillStyle = GRAD_CACHE.dirt; ctx.fill();
 
       // Estratos de tierra compactada y piedritas dentro de las montañas.
       ctx.save();
@@ -397,6 +450,95 @@
         ctx.restore();
       }
     }
+  }
+
+  function drawGatesAndObstacles(S, TR, sx, sy, k, viewX1, viewX2, T) {
+    // Aros de acrobacia aéreos
+    for (const g of (TR.gates || [])) {
+      if (g.x < viewX1 - 80 || g.x > viewX2 + 80) continue;
+      const x = sx(g.x), y = sy(g.y);
+      const rx = 14 * k, ry = g.r * k;
+      ctx.save();
+      ctx.translate(x, y);
+      if (g.hit) ctx.globalAlpha = 0.28;
+      ctx.strokeStyle = g.hit ? '#7dffb3' : (Math.floor(T * 8) % 2 ? '#ffe066' : '#58f2b0');
+      ctx.lineWidth = Math.max(3, 5.5 * k);
+      ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = Math.max(1, 2 * k);
+      ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.72, ry * 0.85, 0, 0, TAU); ctx.stroke();
+      if (!g.hit) {
+        ctx.fillStyle = '#fff5b8'; ctx.font = '900 ' + Math.max(8, Math.round(9.5 * k)) + 'px system-ui,sans-serif';
+        ctx.textAlign = 'center'; ctx.fillText('★ ARO', 0, -ry - 6 * k);
+      }
+      ctx.restore();
+    }
+    // Pacas de paja y barriles rompibles
+    for (const ob of (TR.obstacles || [])) {
+      if (ob.hit || ob.x < viewX1 - 60 || ob.x > viewX2 + 60) continue;
+      const x = sx(ob.x), y = sy(ob.y);
+      ctx.save();
+      ctx.translate(x, y);
+      if (ob.kind === 'hay') {
+        rr(-18 * k, -26 * k, 36 * k, 26 * k, 4 * k, '#e8b948', '#8f5f1e', 1.6);
+        ctx.strokeStyle = '#9c6822'; ctx.lineWidth = 1.6 * k;
+        ctx.beginPath(); ctx.moveTo(-16 * k, -17 * k); ctx.lineTo(16 * k, -17 * k);
+        ctx.moveTo(-16 * k, -9 * k); ctx.lineTo(16 * k, -9 * k); ctx.stroke();
+      } else {
+        rr(-13 * k, -30 * k, 26 * k, 30 * k, 3 * k, '#b5462b', '#4d1b0f', 1.6);
+        ctx.fillStyle = '#ffd24d'; ctx.fillRect(-12 * k, -18 * k, 24 * k, 5 * k);
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawRivals(S, TR, sx, sy, k, viewX1, viewX2, T) {
+    for (const r of (S.rivals || [])) {
+      if (r.x < viewX1 - 120 || r.x > viewX2 + 120) continue;
+      const bx = sx(r.x), by = sy(r.y);
+      const groundAt = TR.gapAt(r.x) ? -200 : TR.groundY(r.x);
+      const alt = Math.max(0, r.y - groundAt);
+      if (!TR.gapAt(r.x) && alt < 300) {
+        const shScale = Math.max(0.3, 1 - alt / 350);
+        ctx.fillStyle = 'rgba(18,10,5,' + (0.35 * shScale).toFixed(2) + ')';
+        ctx.beginPath(); ctx.ellipse(bx, sy(groundAt) + 2 * k, 40 * k * shScale, 6 * k * shScale, 0, 0, TAU); ctx.fill();
+      }
+      const rivalSprite = RIVAL_CROSS[r.sprite];
+      const rivalIm = rivalSprite ? getImg(rivalSprite) : null;
+      const hasRivalSprite = imgOk(rivalIm);
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.rotate(r.angle || 0);
+      if (hasRivalSprite) {
+        let fi = RIVAL_CROSS_FRAMES.ride;
+        if (r.crashT > 0) fi = RIVAL_CROSS_FRAMES.crash;
+        else if (r.air) fi = r.vy > 25 ? RIVAL_CROSS_FRAMES.wheelie : RIVAL_CROSS_FRAMES.air;
+        else if ((r.angle || 0) < -0.28) fi = RIVAL_CROSS_FRAMES.wheelie;
+        const [fx, fy] = RIVAL_CROSS_FRAMES.frames[fi];
+        const [cw, ch] = RIVAL_CROSS_FRAMES.cell, [ax, ay] = RIVAL_CROSS_FRAMES.anchor;
+        const sc = 0.42 * k;
+        ctx.drawImage(rivalIm, fx, fy, cw, ch, -ax * sc, -ay * sc, cw * sc, ch * sc);
+      } else {
+        // Respaldo vectorial mientras cargan los atlas o si un recurso falta.
+        for (const wx of [-24 * k, 24 * k]) {
+          ctx.fillStyle = '#181c22'; ctx.beginPath(); ctx.arc(wx, -12 * k, 12.5 * k, 0, TAU); ctx.fill();
+          ctx.strokeStyle = '#9aa8ba'; ctx.lineWidth = 2 * k; ctx.beginPath(); ctx.arc(wx, -12 * k, 6.5 * k, 0, TAU); ctx.stroke();
+        }
+        rr(-26 * k, -31 * k, 50 * k, 12 * k, 5 * k, r.bike, '#fff4d4', 1.3);
+        ctx.fillStyle = '#202632'; ctx.fillRect(-6 * k, -23 * k, 18 * k, 8 * k);
+        ctx.fillStyle = r.jersey;
+        ctx.beginPath(); ctx.ellipse(-4 * k, -42 * k, 11 * k, 13 * k, 0.25, 0, TAU); ctx.fill();
+        ctx.fillStyle = r.helmet;
+        ctx.beginPath(); ctx.arc(4 * k, -55 * k, 8.5 * k, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#101520'; ctx.fillRect(6 * k, -58 * k, 6 * k, 4.5 * k);
+      }
+      ctx.restore();
+      // Etiqueta de dorsal rival
+      const badgeTop = by - (hasRivalSprite ? 102 : 78) * k;
+      rr(bx - 18 * k, badgeTop, 36 * k, 15 * k, 3 * k, 'rgba(12,18,30,0.84)', r.bike, 1);
+      ctx.fillStyle = '#ffffff'; ctx.font = '900 ' + Math.max(8, Math.round(9 * k)) + 'px system-ui,sans-serif';
+      ctx.textAlign = 'center'; ctx.fillText('#' + r.num, bx, badgeTop + 11 * k);
+    }
+    ctx.textAlign = 'left';
   }
 
   function drawBike(S, TR, sx, sy, k, T) {
@@ -547,29 +689,46 @@
     const P = S.P, TR = S.track, st = S.stats;
     const compact = W < 620 || H < 440;
     const pad = compact ? 10 : 16;
+    const fDisplay = "'Outfit', 'Avenir Next', system-ui, sans-serif";
+    const fMono = "'JetBrains Mono', 'Cascadia Mono', ui-monospace, monospace";
+    // El toast es DOM y el HUD de Cross es Canvas: convertir sus límites al espacio lógico
+    // del render permite evitar colisiones en teléfonos y WebView sin depender de píxeles físicos.
+    const toast = typeof document !== 'undefined' ? document.getElementById('toast') : null;
+    let toastBox = null;
+    if (toast && parseFloat(getComputedStyle(toast).opacity || '0') > 0.05 && canvas && canvas.getBoundingClientRect) {
+      const tr = toast.getBoundingClientRect(), cr = canvas.getBoundingClientRect();
+      if (tr.width && tr.height && cr.width && cr.height) toastBox = {
+        left: (tr.left - cr.left) * W / cr.width, right: (tr.right - cr.left) * W / cr.width,
+        top: (tr.top - cr.top) * H / cr.height, bottom: (tr.bottom - cr.top) * H / cr.height
+      };
+    }
 
     // Panel superior izquierdo: pista, barra de recorrido, tiempo y cascos/vidas.
     const lw = compact ? Math.min(210, W * 0.48) : 262;
     const lh = compact ? 64 : 74;
-    rr(pad, pad, lw, lh, 11, 'rgba(14,22,36,0.84)', 'rgba(255,194,102,0.55)', 1.5);
+    rr(pad, pad, lw, lh, 9, 'rgba(10,17,32,0.88)', 'rgba(255,194,102,0.52)', 1.2);
+    ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(pad + 10, pad + 0.5, lw - 20, 1);
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#ffcb6b'; ctx.font = '900 ' + (compact ? 9 : 10) + 'px system-ui,sans-serif';
+    ctx.fillStyle = '#ffcb6b'; ctx.font = '900 ' + (compact ? 9 : 10) + 'px ' + fDisplay;
     ctx.fillText('PISTA ' + (TR.index + 1) + '/' + S.TRACKS.length + ' · CROSS', pad + 11, pad + 15);
-    ctx.fillStyle = '#ffffff'; ctx.font = '900 ' + (compact ? 11 : 13) + 'px system-ui,sans-serif';
+    ctx.fillStyle = '#ffffff'; ctx.font = '900 ' + (compact ? 11 : 13) + 'px ' + fDisplay;
     ctx.fillText(TR.title, pad + 11, pad + (compact ? 29 : 32));
     // Barra de progreso hasta la META.
     const bx = pad + 11, by = pad + (compact ? 36 : 40), bw = lw - 22;
-    rr(bx, by, bw, 6, 3, 'rgba(255,255,255,0.16)');
+    rr(bx, by, bw, 6, 3, 'rgba(255,255,255,0.14)');
     const prog = Math.max(0, Math.min(1, P.x / TR.length));
     rr(bx, by, Math.max(6, bw * prog), 6, 3, '#ffbe4f');
     // Cascos/vidas y cronómetro.
     let hearts = '';
     for (let i = 0; i < P.maxLives; i++) hearts += (i < P.lives ? '♥' : '♡') + (i < P.maxLives - 1 ? ' ' : '');
     const mm = Math.floor(st.t / 60), ss = String(Math.floor(st.t % 60)).padStart(2, '0');
-    ctx.fillStyle = '#ff8c9e'; ctx.font = '800 ' + (compact ? 11 : 13) + 'px system-ui,sans-serif';
+    ctx.fillStyle = '#ff8c9e'; ctx.font = '800 ' + (compact ? 11 : 13) + 'px ' + fDisplay;
     ctx.fillText(hearts, pad + 11, pad + lh - 9);
-    ctx.textAlign = 'right'; ctx.fillStyle = '#d4e4f5'; ctx.font = '700 ' + (compact ? 10 : 11) + 'px system-ui,sans-serif';
-    ctx.fillText(mm + ':' + ss, pad + lw - 11, pad + lh - 9);
+    const place = st.place || 1;
+    ctx.textAlign = 'right';
+    ctx.fillStyle = place === 1 ? '#ffe066' : '#9fe8ff';
+    ctx.font = '900 ' + (compact ? 10 : 11) + 'px ' + fDisplay;
+    ctx.fillText(place + '.º/4 · ' + mm + ':' + ss, pad + lw - 11, pad + lh - 9);
 
     // Panel superior derecho (a la izquierda del botón #pause): puntos, cristales, nitro y velocidad.
     const pauseReserve = 58;
@@ -578,37 +737,40 @@
     const rx = W - pad - pauseReserve - rw;
     let hudBottom = pad + lh;
     if (rx > pad + lw + 6) {
-      rr(rx, pad, rw, rh, 11, 'rgba(14,22,36,0.84)', 'rgba(125,235,255,0.48)', 1.5);
+      rr(rx, pad, rw, rh, 9, 'rgba(10,17,32,0.88)', 'rgba(125,235,255,0.48)', 1.2);
+      ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(rx + 10, pad + 0.5, rw - 20, 1);
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#ffe58a'; ctx.font = '900 ' + (compact ? 12 : 14) + 'px system-ui,sans-serif';
+      ctx.fillStyle = '#ffe58a'; ctx.font = '900 ' + (compact ? 12 : 14) + 'px ' + fMono;
       ctx.fillText(String(st.score) + ' PTS', rx + 11, pad + (compact ? 19 : 22));
       ctx.textAlign = 'right';
-      ctx.fillStyle = '#8ef5ff'; ctx.font = '900 ' + (compact ? 11 : 13) + 'px system-ui,sans-serif';
+      ctx.fillStyle = '#8ef5ff'; ctx.font = '900 ' + (compact ? 11 : 13) + 'px ' + fMono;
       ctx.fillText('◆ ' + st.gems, rx + rw - 11, pad + (compact ? 19 : 22));
       // Barra de NITRO.
       const nbx = rx + 11, nby = pad + (compact ? 28 : 32), nbw = rw - 22;
-      rr(nbx, nby, nbw, 9, 4, 'rgba(255,255,255,0.14)');
+      rr(nbx, nby, nbw, 9, 3, 'rgba(255,255,255,0.14)');
       const nf = Math.max(0, Math.min(1, P.nitro / S.TUNE.nitroMax));
-      rr(nbx, nby, Math.max(0, nbw * nf), 9, 4, P.boostT > 0 ? '#fff08a' : nf >= 0.3 ? '#ff9436' : '#6c7c8f');
-      ctx.textAlign = 'left'; ctx.fillStyle = '#ffd59a'; ctx.font = '800 9px system-ui,sans-serif';
+      rr(nbx, nby, Math.max(0, nbw * nf), 9, 3, P.boostT > 0 ? '#fff08a' : nf >= 0.3 ? '#45d4ff' : '#6c7c8f');
+      if (nf > 0.08) { ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(nbx + 1, nby + 1, Math.max(2, nbw * nf - 2), 1.5); }
+      ctx.textAlign = 'left'; ctx.fillStyle = '#ffd59a'; ctx.font = '800 9px ' + fDisplay;
       ctx.fillText(P.boostT > 0 ? '✦ NITRO ACTIVO' : '✦ NITRO', rx + 11, pad + rh - 9);
-      ctx.textAlign = 'right'; ctx.fillStyle = '#cfe4f7'; ctx.font = '800 ' + (compact ? 10 : 11) + 'px system-ui,sans-serif';
+      ctx.textAlign = 'right'; ctx.fillStyle = '#cfe4f7'; ctx.font = '800 ' + (compact ? 10 : 11) + 'px ' + fMono;
       ctx.fillText(Math.round(Math.abs(P.vx) * 0.16) + ' km/h', rx + rw - 11, pad + rh - 9);
     } else {
       // V62.1 · En vertical no caben dos paneles: el segundo pasa a una tira bajo el primero.
       const ry = pad + lh + 6, rh2 = 44;
-      rr(pad, ry, lw, rh2, 10, 'rgba(14,22,36,0.84)', 'rgba(125,235,255,0.48)', 1.5);
-      ctx.textAlign = 'left'; ctx.fillStyle = '#ffe58a'; ctx.font = '900 12px system-ui,sans-serif';
+      rr(pad, ry, lw, rh2, 8, 'rgba(10,17,32,0.88)', 'rgba(125,235,255,0.48)', 1.2);
+      ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.fillRect(pad + 10, ry + 0.5, lw - 20, 1);
+      ctx.textAlign = 'left'; ctx.fillStyle = '#ffe58a'; ctx.font = '900 12px ' + fMono;
       ctx.fillText(String(st.score) + ' PTS', pad + 10, ry + 17);
-      ctx.textAlign = 'right'; ctx.fillStyle = '#8ef5ff'; ctx.font = '900 11px system-ui,sans-serif';
+      ctx.textAlign = 'right'; ctx.fillStyle = '#8ef5ff'; ctx.font = '900 11px ' + fMono;
       ctx.fillText('◆ ' + st.gems, pad + lw - 10, ry + 17);
       const nbx = pad + 10, nby = ry + 23, nbw = lw - 20;
-      rr(nbx, nby, nbw, 8, 4, 'rgba(255,255,255,0.14)');
+      rr(nbx, nby, nbw, 8, 3, 'rgba(255,255,255,0.14)');
       const nf2 = Math.max(0, Math.min(1, P.nitro / S.TUNE.nitroMax));
-      rr(nbx, nby, Math.max(0, nbw * nf2), 8, 4, P.boostT > 0 ? '#fff08a' : nf2 >= 0.3 ? '#ff9436' : '#6c7c8f');
-      ctx.textAlign = 'left'; ctx.fillStyle = '#ffd59a'; ctx.font = '800 8px system-ui,sans-serif';
+      rr(nbx, nby, Math.max(0, nbw * nf2), 8, 3, P.boostT > 0 ? '#fff08a' : nf2 >= 0.3 ? '#45d4ff' : '#6c7c8f');
+      ctx.textAlign = 'left'; ctx.fillStyle = '#ffd59a'; ctx.font = '800 8px ' + fDisplay;
       ctx.fillText(P.boostT > 0 ? '✦ NITRO ACTIVO' : '✦ NITRO', pad + 10, ry + rh2 - 4);
-      ctx.textAlign = 'right'; ctx.fillStyle = '#cfe4f7'; ctx.font = '800 9px system-ui,sans-serif';
+      ctx.textAlign = 'right'; ctx.fillStyle = '#cfe4f7'; ctx.font = '800 9px ' + fMono;
       ctx.fillText(Math.round(Math.abs(P.vx) * 0.16) + ' km/h', pad + lw - 10, ry + rh2 - 4);
       hudBottom = ry + rh2;
     }
@@ -618,8 +780,12 @@
       const m = TR.mission;
       const progress = Math.min(m.target, S.stats.missionProgress | 0);
       const mw = Math.min(W - 28, compact ? 270 : 360);
-      const my = hudBottom + (compact ? 8 : 12);
-      rr(W / 2 - mw / 2, my, mw, 28, 9, 'rgba(17,28,42,0.88)', S.stats.missionComplete ? '#a9ff8e' : '#ffcb6b', 1.4);
+      let my = hudBottom + (compact ? 8 : 12);
+      const missionLeft = W / 2 - mw / 2, missionRight = W / 2 + mw / 2;
+      if (toastBox && toastBox.left < missionRight && toastBox.right > missionLeft && toastBox.top < my + 28 && toastBox.bottom > my) {
+        my = toastBox.bottom + 8;
+      }
+      rr(missionLeft, my, mw, 28, 9, 'rgba(17,28,42,0.88)', S.stats.missionComplete ? '#a9ff8e' : '#ffcb6b', 1.4);
       const mLeft = S.stats.missionComplete ? '✓ DESAFÍO COMPLETADO' : 'DESAFÍO · ' + m.label;
       const mRight = progress + '/' + m.target + ' · +' + m.bonus + ' PTS';
       // V64.3: con la fuente del teléfono (cambia según la marca) el renglón puede no caber; se achica en vez de encimarse.
@@ -629,16 +795,17 @@
         mfs -= 0.5; ctx.font = '900 ' + mfs + 'px system-ui,sans-serif';
       }
       ctx.textAlign = 'left'; ctx.fillStyle = S.stats.missionComplete ? '#a9ff8e' : '#ffe2a0';
-      ctx.fillText(mLeft, W / 2 - mw / 2 + 9, my + 11);
+      ctx.fillText(mLeft, missionLeft + 9, my + 11);
       ctx.textAlign = 'right'; ctx.fillStyle = '#e9f5ff';
-      ctx.fillText(mRight, W / 2 + mw / 2 - 9, my + 11);
-      ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(W / 2 - mw / 2 + 9, my + 18, mw - 18, 4);
+      ctx.fillText(mRight, missionRight - 9, my + 11);
+      ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(missionLeft + 9, my + 18, mw - 18, 4);
       ctx.fillStyle = S.stats.missionComplete ? '#a9ff8e' : '#ffb24c';
-      ctx.fillRect(W / 2 - mw / 2 + 9, my + 18, (mw - 18) * (progress / m.target), 4);
+      ctx.fillRect(missionLeft + 9, my + 18, (mw - 18) * (progress / m.target), 4);
       hudBottom = my + 28;   // V64.3: el letrero de combo en el aire va debajo (antes lo tapaba)
     }
 
     // Banner de combo activo mientras Sofía está en el aire con trucos acumulados.
+    let calloutSafeFloor = hudBottom + 18;
     if (!P.grounded && P.airPts > 0) {
       const cy = hudBottom + (compact ? 18 : 26);
       const label = P.airTricks.slice(-3).map((id) => ({ backflip: 'BACKFLIP', frontflip: 'FRONTFLIP', superman: 'SUPERMAN', nohander: 'SIN MANOS', whip: 'LÁTIGO', star: 'ESTRELLA' }[id] || id.toUpperCase())).join(' + ');
@@ -648,14 +815,21 @@
       ctx.textAlign = 'center';
       ctx.fillStyle = '#ffe985'; ctx.font = '900 ' + (compact ? 11 : 13) + 'px system-ui,sans-serif';
       ctx.fillText(label + '  ·  ' + total + ' ×' + P.airMult, W / 2, cy + 5);
+      calloutSafeFloor = Math.max(calloutSafeFloor, cy + 34);
     }
 
     // Avisos flotantes (trucos, aterrizajes perfectos, checkpoints).
-    for (let i = 0; i < S.callouts.length; i++) {
+    const calloutCount = S.callouts.length;
+    const stackTop = H * 0.32 - Math.max(0, calloutCount - 1) * 26 - 34;
+    const moveCallouts = calloutCount > 0 && stackTop < calloutSafeFloor;
+    const stackGap = calloutCount > 1
+      ? Math.max(14, Math.min(26, (H * 0.72 - calloutSafeFloor) / (calloutCount - 1))) : 26;
+    const stackBase = moveCallouts ? Math.min(H * 0.72, calloutSafeFloor + (calloutCount - 1) * stackGap + 14) : 0;
+    for (let i = 0; i < calloutCount; i++) {
       const c = S.callouts[i];
       const frac = c.t / c.dur;
       const alpha = frac < 0.15 ? frac / 0.15 : frac > 0.7 ? (1 - frac) / 0.3 : 1;
-      const cy = H * 0.32 - i * 26 - frac * 34;
+      const cy = moveCallouts ? stackBase - i * stackGap - frac * 12 : H * 0.32 - i * 26 - frac * 34;
       ctx.save();
       ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
       ctx.textAlign = 'center';
@@ -682,9 +856,11 @@
 
   function draw(S, T) {
     if (!ctx || !canvas || !S || !S.track || !S.P) return;
-    const dpr = (typeof window !== 'undefined' ? window.devicePixelRatio : 1) || 1;
-    const W = canvas.width / dpr, H = canvas.height / dpr;
+    const W = canvas.clientWidth || (typeof window !== 'undefined' ? window.innerWidth : 1280);
+    const H = canvas.clientHeight || (typeof window !== 'undefined' ? window.innerHeight : 720);
+    const dpr = canvas.width / Math.max(1, W);
     ctx.save();
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = fxQual >= 0.85 ? 'high' : 'medium';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const TR = S.track, P = S.P;
@@ -710,8 +886,22 @@
     drawTrackDecor(S, TR, pal, sx, sy, k, viewX1, viewX2, T);
     drawTerrain(S, TR, pal, W, H, sx, sy, k, viewX1, viewX2, T);
     drawPickups(S, TR, sx, sy, k, viewX1, viewX2, T);
+    drawGatesAndObstacles(S, TR, sx, sy, k, viewX1, viewX2, T);
+    drawRivals(S, TR, sx, sy, k, viewX1, viewX2, T);
     drawFx(S, sx, sy, k);
     drawBike(S, TR, sx, sy, k, T);
+    if ((P.draftT || 0) > 0.05) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(130,245,255,' + (0.45 * P.draftT).toFixed(2) + ')';
+      ctx.lineWidth = Math.max(1.5, 2.2 * k);
+      for (let i = 0; i < 4; i++) {
+        const dy = (-12 - i * 14) * k;
+        const dx = ((T * 360 + i * 28) % 90) * k;
+        ctx.beginPath(); ctx.moveTo(sx(P.x) + (42 - dx * 0.4) * k, sy(P.y) + dy); ctx.lineTo(sx(P.x) - (25 + dx * 0.5) * k, sy(P.y) + dy); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    if (NS.NextGenFX && NS.NextGenFX.drawCrossPost) NS.NextGenFX.drawCrossPost(ctx, S, W, H, pal, T, fxQual);
 
     // Destello de impacto.
     if (S.flashT > 0) {

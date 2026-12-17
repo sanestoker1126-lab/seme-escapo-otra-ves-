@@ -1,11 +1,12 @@
-/* ¡Se me fue el camión! — prueba de humo en Chromium (V64.2; Cross agregado en V64.3).
+/* ¡Se me fue el camión! — prueba de humo en Chromium (V64.4; HUD móvil y avisos).
    Uso:  node tests/navegador_humo.js            (necesita Playwright con Chromium; no abre ningún puerto)
    El juego se sirve desde esta carpeta con rutas de Playwright en http://game.local/ (sin servidor local) y se maneja
    con el modo QA (?qa=1&manual=1 → window.CAMION_QA: start, step, draw; en Cross: crossStep, crossDraw).
    Revisa, sin errores de JavaScript ni de consola:
    · cada tramo de las misiones 1–5 y de las misiones especiales (menos Puente Grande): 90 pasos con dibujo;
    · el Metro L3 jugado a lo bruto 60 s de juego (derecha, saltos, dash, bajar; si pierde, reintenta), dibujando;
-   · cada pista de Cross 10 s con gas, rampas y trucos en un teléfono horizontal, y que su desafío lleve la cuenta.
+   · toast despejado del HUD del Metro y desafío/callouts de Cross sin solaparse en teléfono horizontal.
+   · cada pista de Cross 10 s con gas, rampas y trucos, y que su desafío lleve la cuenta.
    Lo que cubre son los errores. Lo visual se revisa aparte, con capturas. */
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -44,7 +45,8 @@ async function empezar(page, mision, tramo) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const systemChromium = ['/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome'].find(fs.existsSync);
+  const browser = await chromium.launch(systemChromium ? { executablePath: systemChromium, args: ['--no-sandbox'] } : {});
   try {
     // 1) Todos los tramos, en horizontal.
     const page = await abrir(browser, { width: 1280, height: 720 }, 1);
@@ -74,6 +76,15 @@ async function empezar(page, mision, tramo) {
     // 2) Metro L3 a lo bruto en un teléfono vertical.
     const tel = await abrir(browser, { width: 390, height: 844 }, 2);
     await empezar(tel, 'metro_l3', 0);
+    const metroToast = await tel.evaluate(() => {
+      const Q = CAMION_QA; Q.ui.toast('AVISO DE PRUEBA · METRO', 9, 10);
+      const t = document.getElementById('toast').getBoundingClientRect();
+      return [...document.querySelectorAll('#hud .pill, #hud #pause')].some((e) => {
+        const r = e.getBoundingClientRect();
+        return t.left < r.right && t.right > r.left && t.top < r.bottom && t.bottom > r.top;
+      });
+    });
+    check(!metroToast, 'el toast del Metro deja libres las placas del HUD en vertical');
     const r = await tel.evaluate(() => {
       const Q = CAMION_QA, G = Q.G, vistos = {};
       let reintentos = 0;
@@ -97,6 +108,33 @@ async function empezar(page, mision, tramo) {
     for (let t = 0; t < nPistas; t++) {
       await moto.evaluate((i) => { const Q = CAMION_QA; Q.opt.cinematics = false; Q.start('motocross', i, true); }, t);
       await moto.waitForTimeout(700);
+      if (t === 0) {
+        const crossOverlay = await moto.evaluate(() => {
+          const Q = CAMION_QA, canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
+          const fill = ctx.fillText, textY = { challenge: null, callouts: [] };
+          ctx.fillText = function (text, x, y, ...rest) {
+            const value = String(text);
+            if (value.startsWith('DESAFÍO ·') || value.startsWith('✓ DESAFÍO')) textY.challenge = y;
+            if (value.startsWith('AVISO QA')) textY.callouts.push(y);
+            return fill.call(this, text, x, y, ...rest);
+          };
+          Q.ui.toast('AVISO DE PRUEBA · CROSS', 9, 10);
+          document.getElementById('toast').style.transition = 'none';
+          Q.cross.callouts.length = 0;
+          for (let i = 0; i < 5; i++) Q.cross.callouts.push({ text: 'AVISO QA ' + i, color: '#fff', big: false, t: 0.2, dur: 1 });
+          Q.crossDraw(); ctx.fillText = fill;
+          const c = canvas.getBoundingClientRect(), r = document.getElementById('toast').getBoundingClientRect();
+          const W = canvas.clientWidth, H = canvas.clientHeight, mw = Math.min(W - 28, 270);
+          const tb = { left: (r.left - c.left) * W / c.width, right: (r.right - c.left) * W / c.width,
+            top: (r.top - c.top) * H / c.height, bottom: (r.bottom - c.top) * H / c.height };
+          const mission = { left: (W - mw) / 2, right: (W + mw) / 2, top: textY.challenge - 11, bottom: textY.challenge + 17 };
+          const intersects = tb.left < mission.right && tb.right > mission.left && tb.top < mission.bottom && tb.bottom > mission.top;
+          return { challenge: textY.challenge, missionClear: Number.isFinite(textY.challenge) && !intersects,
+            calloutsClear: textY.callouts.length === 5 && textY.callouts.every((y) => y > mission.bottom) };
+        });
+        check(crossOverlay.missionClear, 'el toast no tapa la caja de desafío de Cross en horizontal');
+        check(crossOverlay.calloutsClear, 'cinco callouts de Cross quedan debajo del desafío y no se recortan arriba');
+      }
       pistas.push(await moto.evaluate(() => {
         const Q = CAMION_QA, X = Q.cross, x0 = X.P.x;
         for (let i = 0; i < 600; i++) { Q.crossStep(1, { gas: true, jumpPressed: i % 50 === 0, kickPressed: i % 23 === 0 }); if (i % 3 === 0) Q.crossDraw(); }

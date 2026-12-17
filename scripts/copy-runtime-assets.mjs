@@ -13,7 +13,7 @@ for (const directory of ['js', 'assets', 'css']) {
   await cp(resolve(root, directory), resolve(dist, directory), { recursive: true, force: true });
 }
 
-for (const file of ['sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png']) {
+for (const file of ['sw.js', 'zona_cero.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png']) {
   await cp(resolve(root, file), resolve(dist, file), { force: true });
 }
 

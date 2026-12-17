@@ -52,6 +52,7 @@
       totems: [],
       thermals: [],
       birds: [],
+      airCapsules: [],
       miradoresFound: 0,
       pitayasGot: 0,
       totemsRung: 0,
@@ -123,6 +124,11 @@
         for (let k = 0; k < 5; k++) {
           barranca.birds.push({ scene: si, x: x0 + 60 + k * 145, y: y0 + 120 + (k % 3) * 230, vx: (k % 2 ? 1 : -1) * (28 + k * 6), phase: k * 1.1 });
         }
+        // Cápsulas de aire ascendente
+        [0.22, 0.52, 0.80].forEach((f, k) => {
+          const pt = pickAt(plats, Math.floor(f * (n - 1)), midX + (k % 2 ? 90 : -90), y0 + h * f);
+          barranca.airCapsules.push({ id: `air_${si}_${k}`, scene: si, x: pt.x + (k === 1 ? -40 : 40), y: pt.y - 68, cd: 0, phase: k * 1.3 });
+        });
       }
 
       if (isMetro) {
@@ -300,6 +306,9 @@
         if (th.scene !== si) continue;
         th.phase += dt * 4;
         if (th.cd > 0) th.cd = Math.max(0, th.cd - dt);
+        if (inp && inp.jumpHeld && Math.abs(P.x - th.x) < 34 && P.y <= th.y + 8 && P.y >= th.y - th.h) {
+          P.vy = Math.min(P.vy, -320);
+        }
         if (th.cd <= 0 && (P.vy < 0 || (inp && inp.jumpHeld)) && Math.abs(P.x - th.x) < 30 && P.y <= th.y + 8 && P.y >= th.y - th.h) {
           th.cd = 0.45;
           B.thermalsUsed++;
@@ -308,6 +317,24 @@
           refillAirDash(P);
           ctx.emit('sfx', { name: 'bounce' });
           ctx.burst(th.x, P.y, '#c4ff9e', 8, 130);
+        }
+      }
+      // Cápsulas de aire ascendente
+      if (B.airCapsules) {
+        for (const ac of B.airCapsules) {
+          if (ac.scene !== si) continue;
+          ac.phase += dt * 3.5;
+          if (ac.cd > 0) { ac.cd = Math.max(0, ac.cd - dt); continue; }
+          if (Math.hypot(P.x - ac.x, (P.y - 20) - ac.y) < 32) {
+            ac.cd = 4.5;
+            P.vy = Math.min(P.vy, -560);
+            P.ground = null;
+            refillAirDash(P);
+            const pts = addStreak(B, 140, 16, run, P, 'barranca', ctx);
+            ctx.emit('sfx', { name: 'bounce' });
+            ctx.burst(ac.x, ac.y, '#7ef59e', 14, 160);
+            ctx.message('airCapsule', `🫧 CORRIENTE DE CAÑÓN · +${pts} PTS`, 1.4, 1.5);
+          }
         }
       }
     }
