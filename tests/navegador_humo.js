@@ -1,12 +1,14 @@
-/* ¡Se me fue el camión! — prueba de humo en Chromium (V64.4; HUD móvil y avisos).
+/* ¡Se me fue el camión! — prueba de humo en Chromium (V64.2; Cross en V64.3; HUD móvil y La Calzada nueva en V64.4; versión unificada V68).
    Uso:  node tests/navegador_humo.js            (necesita Playwright con Chromium; no abre ningún puerto)
    El juego se sirve desde esta carpeta con rutas de Playwright en http://game.local/ (sin servidor local) y se maneja
    con el modo QA (?qa=1&manual=1 → window.CAMION_QA: start, step, draw; en Cross: crossStep, crossDraw).
    Revisa, sin errores de JavaScript ni de consola:
    · cada tramo de las misiones 1–5 y de las misiones especiales (menos Puente Grande): 90 pasos con dibujo;
    · el Metro L3 jugado a lo bruto 60 s de juego (derecha, saltos, dash, bajar; si pierde, reintenta), dibujando;
-   · toast despejado del HUD del Metro y desafío/callouts de Cross sin solaparse en teléfono horizontal.
-   · cada pista de Cross 10 s con gas, rampas y trucos, y que su desafío lleve la cuenta.
+   · toast despejado del HUD del Metro y desafío/callouts de Cross sin solaparse en teléfono horizontal;
+   · cada pista de Cross 10 s con gas, rampas y trucos en un teléfono horizontal, y que su desafío lleve la cuenta;
+   · cada tramo de La Calzada (persecución en moto) 10 s en horizontal y en teléfono, con la escena nueva
+     (chase_scene.js), con calidad baja y sin la escena (respaldo), y que la luz cambie del amanecer a la noche.
    Lo que cubre son los errores. Lo visual se revisa aparte, con capturas. */
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -147,6 +149,57 @@ async function empezar(page, mision, tramo) {
       nPistas + ' pistas de Cross jugadas 10 s con su desafío (' + pistas.map((p) => p.id + ' ' + p.desafio + ' ' + p.avance).join(' · ') + ')' +
       (moto.errores.length ? ': ' + moto.errores.slice(0, 3).join(' | ') : '') + (malas.length ? ' · revisar: ' + malas.map((p) => p.id).join(', ') : ''));
     await moto.context().close();
+
+    // 4) La Calzada: los cinco tramos en horizontal y en teléfono; luego calidad baja y el dibujo de respaldo.
+    for (const [vp, dsf, nombre] of [[{ width: 1280, height: 720 }, 1, 'horizontal'], [{ width: 844, height: 390 }, 2, 'teléfono']]) {
+      const cz = await abrir(browser, vp, dsf);
+      const tramos = [];
+      for (let t = 0; t < 5; t++) {
+        await cz.evaluate((i) => { const Q = CAMION_QA; Q.opt.cinematics = false; Q.start('calzada', i, true); }, t);
+        await cz.waitForTimeout(500);
+        tramos.push(await cz.evaluate((i) => {
+          const Q = CAMION_QA, C = Q.chase, x0 = C.P.x;
+          try { for (let f = 0; f < 600; f++) {
+            Q.chaseStep(1, { right: true, jumpPressed: f % 140 === 20, downPressed: f % 140 === 90, kickPressed: f % 45 === 0, dashPressed: f % 200 === 100 });
+            if (f % 3 === 0) Q.chaseDraw();
+          } } catch (e) { return { t: i, estado: 'error: ' + e.message, avanzo: 0, contraste: 0, noche: -1 }; }
+          // El cuadro no queda vacío: en la calle hay variación de color (asfalto, líneas, vehículos).
+          const cv = document.getElementById('game'), g = cv.getContext('2d'), d = g.getImageData(0, Math.floor(cv.height * 0.45), cv.width, 1).data;
+          let lo = 255, hi = 0;
+          for (let j = 0; j < d.length; j += 16) { const v = (d[j] + d[j + 1] + d[j + 2]) / 3; lo = Math.min(lo, v); hi = Math.max(hi, v); }
+          const Lt = CAMION.ChaseScene.light();
+          return { t: i, estado: C.state, avanzo: Math.round(C.P.x - x0), contraste: Math.round(hi - lo), noche: Lt.night };
+        }, t));
+      }
+      const malos = tramos.filter((r) => r.contraste < 25 || (r.estado === 'playing' && r.avanzo <= 0));
+      check(cz.errores.length === 0 && malos.length === 0, 'La Calzada en ' + nombre + ': 5 tramos 10 s con la escena nueva (' +
+        tramos.map((r) => r.t + ' ' + r.estado + ' +' + r.avanzo).join(' · ') + ')' + (cz.errores.length ? ': ' + cz.errores.slice(0, 3).join(' | ') : '') +
+        (malos.length ? ' · revisar: ' + malos.map((r) => r.t + ' contraste ' + r.contraste).join(', ') : ''));
+      if (dsf === 1) {
+        check(tramos[0].noche < 0.05 && tramos[4].noche > 0.95, 'la luz va del amanecer (noche ' + tramos[0].noche.toFixed(2) + ') a la noche del tráiler (' + tramos[4].noche.toFixed(2) + ')');
+        const antes = cz.errores.length;
+        // Calidad baja (la que pone el controlador en un teléfono lento) y dibujo de respaldo por si chase_scene.js no
+        // cargara: en las rampas y con el tráiler de noche.
+        const resp = await cz.evaluate(() => {
+          const Q = CAMION_QA, CR = CAMION.ChaseRender, SC = CAMION.ChaseScene, out = [];
+          for (const t of [2, 4]) {
+            try {
+              Q.start('calzada', t, true);
+              CR.setOptions({ fx: 0.55 });
+              for (let f = 0; f < 240; f++) { Q.chaseStep(1, { right: true }); if (f % 2 === 0) Q.chaseDraw(); }
+              CR.setOptions({ fx: 1 });
+              CAMION.ChaseScene = undefined;
+              for (let f = 0; f < 240; f++) { Q.chaseStep(1, { right: true }); if (f % 2 === 0) Q.chaseDraw(); }
+              out.push(t + ' ' + Q.chase.state + (Q.chase.boss ? ' con tráiler' : ''));
+            } catch (e) { out.push(t + ' error: ' + e.message); }
+            finally { CAMION.ChaseScene = SC; CR.setOptions({ fx: 1 }); }
+          }
+          return out.join(' · ');
+        });
+        check(cz.errores.length === antes && !/error/.test(resp), 'La Calzada con calidad baja y sin la escena nueva (respaldo) dibuja sin errores (' + resp + ')' + (cz.errores.length > antes ? ': ' + cz.errores.slice(antes, antes + 3).join(' | ') : ''));
+      }
+      await cz.context().close();
+    }
   } finally {
     await browser.close();
   }
