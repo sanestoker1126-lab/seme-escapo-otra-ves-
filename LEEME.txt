@@ -1,14 +1,15 @@
-¡SE ME FUE EL CAMIÓN! · versión 64.4.0 · EDICIÓN PREMIUM · PULIDO PRO
+¡SE ME FUE EL CAMIÓN! · versión 68.0.0 · EDICIÓN PREMIUM · PULIDO PRO
 
 CÓMO JUGAR
 - En la computadora: abre una terminal en esta carpeta y escribe
       python3 -m http.server 8000
   luego abre http://localhost:8000/Se_Me_Fue_El_Camion.html en el navegador.
   (Abrir el HTML con doble clic no basta: el navegador bloquea parte del juego fuera de un servidor.)
-- En Android: instala el APK más nuevo (SeMeFueElCamion-v<versión>.apk; el último construido es el 64.2.0, que aún
-  no trae los desafíos de Cross ni La Calzada nueva). Toca el archivo en el teléfono, permite instalar apps
-  de esa fuente y, si Play Protect avisa que no conoce al desarrollador, elige «Instalar de todas formas». Funciona
-  sin internet y en Android 7.0 o más nuevo. Para construirlo: android/LEEME_ANDROID.txt.
+- En Android: instala el APK más nuevo (SeMeFueElCamion-v<versión>.apk). El último construido es el 64.2.0: no trae
+  nada de lo que llegó después (desafíos de Cross, La Calzada nueva, Zona Cero ni lo de la 68). Toca el archivo en el
+  teléfono, permite instalar apps de esa fuente y, si Play Protect avisa que no conoce al desarrollador, elige
+  «Instalar de todas formas». Funciona sin internet y en Android 7.0 o más nuevo. Para construirlo:
+  android/LEEME_ANDROID.txt.
   También se puede jugar en Chrome: copia la carpeta al teléfono, ábrela con una app de servidor web local (por
   ejemplo «Simple HTTP Server») y abre en Chrome la dirección que te dé.
 - Una vez abierto con conexión, el juego queda guardado y se puede jugar sin internet.
@@ -24,6 +25,30 @@ CONTROLES
   derecho DASH, cruceta abajo bajar, Y gatas, START pausa. En los menús, la cruceta elige, A acepta y B regresa.
 - Pista de Cross con mando: RT acelera (suave o a fondo según cuánto lo aprietes), LT o abajo reversa, la palanca
   inclina la moto poco o mucho, A salta, B o RB nitro; en el aire X SUPERMAN, Y o LB SIN MANOS, abajo LÁTIGO.
+
+QUÉ HAY DE NUEVO EN V68.0.0 · VERSIÓN UNIFICADA
+- Junta en una sola las tres versiones que había: la del repositorio (con Sofía: Zona Cero), La Calzada nueva y la
+  V67 del sitio. No se quitó nada.
+- SOFÍA: ZONA CERO (misiones especiales): la calle infectada en 3D, con sus siete zonas de Guadalajara, Tlaquepaque y
+  Tonalá y el modo libre. En el teléfono ahora usa casi toda la pantalla, y el botón para volver a las misiones ya no
+  tapa sus controles.
+- Combate:
+  · la patada y el dash devuelven piedras, tinta, plasma, libros y otros proyectiles; lo devuelto daña al enemigo;
+  · pegarle a un enemigo mareado es CONTRAATAQUE, con puntos y combo extra;
+  · los ataques avisan más claro;
+  · los jefes anuncian su segunda fase con cámara lenta.
+- En cada mundo hay algo nuevo:
+  · Escuela: balón que rebota de un enemigo a otro y Cuadro de Honor por piso;
+  · Guadalajara: mariachis y huacales borran proyectiles;
+  · Huentitán y Metro: tótems y señales borran proyectiles;
+  · Cascadas: Onda del Cielo;
+  · Submarino: sonar que aturde y Turbo Abisal;
+  · Espacial: Impulso Warp y drones que disparan a dos blancos;
+  · La Calzada: nitro con onda y giros en el aire;
+  · Cross: Combo Triple y Succión Turbo;
+  · Puente Grande: barriles explosivos, cajas de vida, jefes que avisan antes de embestir y su barra de vida.
+- El combo parpadea cuando está por perderse, y el botón de dash muestra su recarga.
+- Hace falta un APK 68.0.0: los anteriores no traen esto. Detalles: CAMBIOS_V68.txt.
 
 QUÉ HAY DE NUEVO EN V64.4.0 · LA CALZADA, NUEVA GENERACIÓN
 - La persecución en moto cambia de luz mientras avanzas: amanecer dorado en el arranque, día en las rampas, atardecer

@@ -265,3 +265,10 @@ body.lefty .ctl.cats{left:auto;right:-64px}
 #surviveFrame,#zonaCeroFrame{display:block;flex:1;width:100%;height:100%;border:0;background:#06070d}
 .surviveBack{position:absolute;z-index:2;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));padding:9px 13px;border:1px solid #e6d18a99;border-radius:10px;background:#111827dd;color:#fff3c4;font:800 11px/1 system-ui,sans-serif;letter-spacing:.04em;cursor:pointer;box-shadow:0 4px 18px #0009}
 .surviveBack:hover,.surviveBack:focus-visible{background:#28354bdd;outline:2px solid #ffe07a}
+/* V68 · Zona Cero: el iframe queda dentro del área segura (muesca y barra de gestos) y, en pantallas bajas en horizontal,
+   el botón de volver se achica a «← MISIONES» para dejarle la altura a la calle 3D (el iframe le reserva ese hueco). */
+#zonaCeroPanel{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+@media (orientation:landscape) and (max-height:500px){
+ #zonaCeroBack{top:max(4px,env(safe-area-inset-top));left:max(6px,env(safe-area-inset-left));min-height:38px;padding:0 11px;font-size:0}
+ #zonaCeroBack::before{content:'\2190  MISIONES';font:800 11px/1 system-ui,sans-serif;letter-spacing:.04em}
+}

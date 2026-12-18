@@ -1,0 +1,96 @@
+V68.0.0 · PRUEBAS (VERSIÓN UNIFICADA)
+Dónde se corrieron: este contenedor, con Node y Chromium (Playwright), sin GPU y sin teléfono real. Las pruebas de
+Chromium se corrieron sobre una copia congelada del árbol final, para que nada cambiara a la mitad.
+
+SIN NAVEGADOR
+- [x] npm test → exit 0:
+      · contratos de TypeScript, 5/5;
+      · Cross (motocross.smoke) ✓;
+      · Zona Cero, 5/5;
+      · combate, 11/11.
+- [x] node tests/metro_trains.test.js → 22/22 · physics → 40/40 · motocross → 8/8 · parafalls_boss → 10/10.
+- [x] node tests/ultra_levels.test.mjs → 5/5.
+- [x] tests/combate_v67.test.js (nuevo, 11). Revisa:
+      · la patada desvía la tinta y el dash una piedra;
+      · «tide», «grito», «ola» y «chorro» no se desvían y siguen lastimando;
+      · lo desviado daña al enemigo;
+      · el golpe a un enemigo mareado marca contraataque, y sin mareo no;
+      · la patada que un jefe bloquea no golpea a otro enemigo en el mismo cuadro, y sin bloqueo sí alcanza a los dos;
+      · con el bloqueo en recarga, la patada sigue.
+      Con el enemies.js de la V67 tal cual, sin la corrección, da 10/11: falla la del bloqueo, que es la regresión
+      corregida.
+- [x] node --check en 51 archivos (js/core, js/app, sw.js y tests) y en los .mjs: 0 fallas. Los scripts en línea de
+      puente_grande_sobrevive.html (1) y zona_cero.html (2) también pasan node --check. git diff --check limpio.
+- [x] HTML ↔ sw.js: 55 recursos en el mismo orden y con las mismas versiones. 21 van en ?v=68.0.0. CACHE 68.0.0.
+- [x] npm run build → exit 0. En dist/:
+      · están los 55 recursos versionados, zona_cero.html, puente_grande_sobrevive.html y chase_scene.js;
+      · las dos páginas son idénticas a las de la raíz;
+      · config.js dice 68.0.0 y la caché de sw.js es 68.0.0.
+- [x] python3 android/construir_apk.py --solo-preparar → exit 0:
+      · «APK 68.0.0»: 772 archivos, 97,4 MB, y 35 archivos sin uso (52,6 MB) se quedan fuera;
+      · las 322 rutas fijas «assets/…» del código quedan dentro;
+      · las páginas y los archivos cambiados son idénticos a los de la raíz.
+      No se compiló el APK: aquí no hay Android SDK ni la llave de firma.
+
+CON CHROMIUM
+- [x] node tests/navegador_humo.js → 15/15 en 507 s:
+      · 27 tramos con 90 pasos y dibujo, sin errores, y ningún archivo faltante (404);
+      · Metro L3 jugado a lo bruto 60 s, con los trenes avisando y pasando; el aviso de arriba deja libres las placas
+        del HUD en vertical;
+      · Cross: el aviso de arriba no tapa la caja del desafío en horizontal y cinco avisos quedan debajo sin cortarse;
+        las 3 pistas, 10 s cada una, llevan la cuenta del desafío;
+      · La Calzada: 5 tramos de 10 s con la escena nueva, en horizontal y en teléfono; la luz va del amanecer (noche
+        0,00) a la noche del tráiler (1,00); con calidad baja y sin la escena nueva dibuja sin errores;
+      · nuevo: la patada desvía la tinta en el juego real (vx 405). El +225 de esa prueba incluye los +200 que da la
+        patada sola en ese lugar (ver abajo);
+      · nuevo: Zona Cero en un teléfono horizontal (915×412) deja 362 de 412 px a la calle 3D, el botón para volver
+        no tapa nada y «← MISIONES» la cierra y descarga la página 3D.
+- [x] Combate de la V67 en el juego real (misión 1, modo QA, script aparte). Las cuentas son con combo 0 (multiplicador
+      1), descontando lo que da la patada sola en ese lugar:
+      · la patada desvía una tinta: +25 puntos y +1 de combo;
+      · golpe a una rata mareada que sigue viva: emite counterHit y da +35 puntos y +1 de combo; sin mareo, no;
+      · los eventos shotDeflected y counterHit pasan por main.js sin errores (ondas, letreros y sonidos), con cámara
+        lenta y pausa de golpe encendidas (sin ?manual=1);
+      · jefe a media vida (PERRO FURIOSO): Enemies.hit lo pasa a la fase II (velocidad +10 %) y avisa bossPhase;
+        main.js procesa ese aviso sin errores.
+- [x] Sofía: Zona Cero, integración en el juego (script aparte, dos pasadas de 16) → 32/32:
+      · la tarjeta sale en el menú y con clics reales se abre el panel con zona_cero.html;
+      · en ejecución hay 7 zonas y el modo libre; «ENTRAR» pasa a jugar y el lienzo 3D dibuja;
+      · una victoria falsa (otra ventana u otra zona) no cambia el guardado; la de Tonalá se guarda una sola vez;
+      · «Volver a misiones» descarga el WebGL (about:blank) y cierra el panel;
+      · ningún archivo falta, nada sale a internet y no hay errores de consola.
+      El ATRÁS de Android no se probó en ejecución: npm test solo revisa que esté conectado.
+- [x] Sofía: Zona Cero, acomodo. Alto de la calle 3D, antes → ahora:
+      · 915×412: 51 % → 88 % (903×362);
+      · 667×375: 36 % → 75 % (655×283);
+      · 640×360: 47 % → 74 % (628×268);
+      · 412×915: 61 % → 77 % (400×707);
+      · 1024×768: 70 % → 77 % (988×590);
+      · 1280×720: 69 % → 77 % (1084×555).
+      En los 6 tamaños el botón para volver no se encima con nada, ningún botón queda fuera de la pantalla y los botones
+      de Zona Cero miden al menos 36 px. Antes, en 5 de los 6 el botón tapaba el encabezado. Se revisó también con
+      capturas.
+      Abierta sola: en computadora se ve con título y renglón decorativo; en un teléfono en horizontal usa el acomodo
+      compacto.
+- [x] Puente Grande: Sobrevive (script aparte), en el modo cartel y en el del asilo → 12/12:
+      · al empezar hay 2 barriles y 1 caja;
+      · 1500 pasos de update() sin excepciones;
+      · el barril que explota daña a los enemigos cercanos;
+      · la caja cura 25 (70 → 95);
+      · la embestida tiene aviso (chargeWindup 28);
+      · sin errores en la página.
+
+LO QUE NO SE PROBÓ
+- [ ] Nada se jugó en un teléfono real: ni lo de la V67, ni la Zona Cero acomodada, ni La Calzada nueva. Tampoco en
+      Safari ni en Firefox.
+- [ ] El balance de la V67 (puntos, radios y tiempos) se tomó tal cual y no se jugó para medirlo.
+- [ ] No se construyó el APK 68.0.0.
+- [ ] No se publicó en seme-escapo-otra-ves.ai.studio: desde aquí no hay acceso. El sitio sigue en la 67.0.0.
+Observaciones:
+- En vertical y en computadora, el botón «← VOLVER A MISIONES» mide 31 px de alto, menos que los 44 px que se
+  recomiendan para el dedo. Así venía en la 64.5 y no se cambió. En teléfono horizontal, «← MISIONES» mide 38 px.
+- Zona Cero en teléfono horizontal: los subtítulos de Sofía pueden tapar un momento los botones de acción. No
+  bloquean el toque (pointer-events:none). Ya pasaba antes.
+- Zona Cero a 640×360: el marcador propio de la página 3D ocupa tres renglones de la vista. Al empezar cada oleada,
+  su letrero (1,7 s) se encima con el del objetivo. Antes estaba peor: la vista medía unos 170 px y el marcador la
+  llenaba. Se ve en las capturas; no se cambió el marcador.

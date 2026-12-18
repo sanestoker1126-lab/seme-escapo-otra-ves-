@@ -1,0 +1,220 @@
+V68.0.0 · VERSIÓN UNIFICADA (las tres versiones en una)
+
+Motivo: el juego existía en tres versiones distintas y ninguna tenía todo.
+   - Rama principal del repositorio (feature/guadalajara-ruta6-typescript-contracts), V64.5.0, commit ff4f6ae:
+     trae Sofía: Zona Cero, el arte de los rivales de Cross y el HUD móvil. No trae La Calzada nueva.
+   - Rama claude/hopeful-babbage-f417xz, V64.4.0, commit d5d74b7: trae La Calzada, nueva generación.
+   - V67.0.0 publicada en seme-escapo-otra-ves.ai.studio. Sale del mismo trabajo que la 64.5 (NextGenFX, HUD de consola
+     y las mecánicas nuevas de los mundos) y le suma mejoras de combate y de cada mundo. No trae Zona Cero, el arte de
+     los rivales de Cross, el HUD móvil ni La Calzada nueva.
+Cómo se unieron:
+   - Base: la rama principal, la más completa.
+   - Se le unió La Calzada con un merge (commit 6d39baf).
+   - Encima se portaron las mejoras de la V67, bloque por bloque, y se dejaron fuera los bloques que quitaban algo.
+   - La V67 se tomó de los archivos que sirve el sitio, que no traen historial. Cada bloque se revisó a mano antes de
+     entrar.
+Número de versión: 68.0.0, para no repetir el de ninguna de las tres. En la historia ya hay dos V63.3.0 y dos V64.4.0.
+
+1. LA CALZADA, NUEVA GENERACIÓN (merge 6d39baf)
+   - Entra js/app/chase_scene.js tal como está en la V64.4.0: luz por tramo, cielo, asfalto, banqueta, clima y luces.
+     El detalle está en la V64.4.0 de CAMBIOS_V64.txt.
+   - js/app/chase_render.js junta las dos versiones:
+       · de la 64.5: el bucle de dibujo sin asignaciones y su enganche con NextGenFX;
+       · de La Calzada: los pases de escena (addUI, gradeEnv, nearRow).
+   - CAMBIOS_V64.txt conserva las dos V64.4.0 (La Calzada y HUD móvil), en orden y marcadas como paralelas.
+
+2. LO QUE SE TOMÓ DE LA V67
+   COMBATE (js/core/enemies.js, js/core/game.js, js/app/main.js, js/app/render.js, js/app/audio.js,
+   js/app/fx_nextgen.js)
+   - La patada y el dash DESVÍAN los proyectiles que se pueden devolver:
+       · cuáles: piedras y rocas, semillas, tinta, plasma, orbes, borradores, libros, bloques y piedras de mar;
+       · cómo sale: más rápido (1,35 veces, al menos 360) y ya es de Sofía;
+       · si le pega a un enemigo, le quita 1 de vida;
+       · cada desvío da +1 al combo, +25 puntos (por el multiplicador), «¡DESVÍO!», una onda y un sonido nuevo (parry);
+       · se distingue por un aro cian y dorado y una estela más larga.
+     Antes, la patada no tocaba los proyectiles y el dash solo los rompía. Las olas (también la de Poseidón), los
+     gritos, los chorros y lo que suelta la paloma no se desvían: el dash los sigue rompiendo y la patada no los toca.
+   - CONTRAATAQUE: golpear a un enemigo mientras está mareado. Lo anuncia un aro que gira sobre su cabeza.
+       · Cuándo se marean: al terminar una embestida o algunos ataques.
+       · La mayoría también se marea después de un golpe que no los vence. Los jefes que caminan, en vez de marearse,
+         retroceden.
+       · Premio: +1 al combo, «¡CONTRAATAQUE!», una onda y el sonido del desvío.
+       · Si el enemigo sigue vivo, además +35 puntos (por el multiplicador).
+   - Avisos de ataque más claros, para todos los enemigos que están en pantalla:
+       · al preparar una embestida: flechas hacia donde va y un arco que se llena, amarillo y luego rojo;
+       · al apuntar: una línea punteada hacia el blanco (menos Poseidón);
+       · al gritar o al golpear el suelo: ondas a los lados.
+   - Segunda fase de los jefes:
+       · al pasar a la fase II: cámara lenta (55 % durante 0,36 s), una pausa breve de golpe y un sonido nuevo
+         (bossPhase). Sobre el jefe salen una onda y «¡FASE II!». Sigue el aviso de siempre;
+       · Poseidón en fase II lanza dos olas en abanico y embiste un 12 % más rápido.
+     Como la cámara lenta de V64.0.0, en el modo QA manual no hay cámara lenta ni pausa de golpe. Con «Sacudida: no»
+     tampoco hay pausa de golpe.
+   - NextGenFX (js/app/fx_nextgen.js):
+       · un pulso al recargarse el dash y las gatas, y un arco de recarga del dash junto a Sofía;
+       · una onda al caer con fuerza al suelo o al agua;
+       · burbujas en el Submarino, brisa que sube en Cascadas y motas según el mundo (polvo, polen, estrellas o
+         chispas);
+       · el aura de furia y los avisos de ataque solo se dibujan para los enemigos de la zona en la que está Sofía.
+   MUNDOS
+   - La Escuela (js/core/escuela_posada.js):
+       · el balón rebota hacia otro enemigo cercano del mismo tramo (a menos de 240), hasta tres goles por balón.
+         Desde el segundo, cada gol suma +110 («¡DOBLE REBOTE ×n!»);
+       · CUADRO DE HONOR: si se resuelven todos los pizarrones de un piso y se usan todos sus laboratorios, da +450
+         puntos, 4 ◆, escudo y confeti. Pasa una vez por piso.
+   - Guadalajara (js/core/guadalajara_tapatio.js):
+       · las bocinas de mariachi siguen aturdiendo, y además borran los proyectiles a menos de 420, con +45 por cada
+         uno;
+       · los huacales de naranjas llegan a 185 (antes 170) y aturden 1,3 s (antes 1,2). Con la FIESTA TAPATÍA quitan 2
+         de vida. También borran los proyectiles que alcanzan.
+   - Barranca de Huentitán y Metro (js/core/huentitan_metro.js): los tótems de eco y las señales también borran los
+     proyectiles dentro de su onda (290 y 300).
+   - Cascadas del Cielo (js/core/parafalls_roblox.js): con la cadena aérea en 3 o más sale «⚡ ONDA DEL CIELO». Aturde
+     1,8 s a los enemigos que no son jefes a menos de 240 y borra los proyectiles a esa distancia.
+   - Submarino (js/core/submarino_abisal.js):
+       · el pulso sonar también aturde 1,2 s a los enemigos que no son jefes a menos de 140 y deshace los proyectiles a
+         menos de 165;
+       · dos aros de corriente turbo seguidos (menos de 5 s entre uno y otro) dan TURBO ABISAL: escudo, 2 dashes y,
+         la primera vez que se cruza ese aro, +260 en vez de +180 y más marea.
+   - Espacial (js/core/espacial_orbital.js):
+       · entrar a un pozo de gravedad cero con dash o con Supernova da «⚡ IMPULSO WARP». Lanza hacia arriba y saca una
+         onda que borra los proyectiles a menos de 195. Da 2 dashes, +36 de combustible (en vez de +22), +180 puntos
+         (en vez de +100) y más Supernova;
+       · con 2 drones o más, disparan a dos blancos a la vez. Alcanzan hasta 195 (antes 175). Cada rayo da +8 de
+         combustible y +8 de Supernova (antes +10 y +10).
+   - La Calzada (js/core/chase.js, js/app/chase_render.js):
+       · al encender el nitro sale una onda. Aturde 1,15 s a los perseguidores cercanos de tu carril y de los de al lado
+         (no a jefes ni a civiles), con +90 por cada uno. Destruye los proyectiles cercanos, con +75 por cada uno;
+       · GIRO EN EL AIRE: en el aire, después de una rampa, la patada, las gatas o arriba hacen un giro. Da +180 y +12
+         de nitro, y entre giro y giro hay 0,42 s. Al aterrizar, cada giro suma +150 y +8 de nitro, más un empujón de
+         velocidad («¡ATERRIZAJE TURBO!»);
+       · por eso, en el aire las gatas ya no se llaman: ese botón hace el giro. En el suelo funcionan igual;
+       · rozar a un vehículo sin chocar suelta chispas;
+       · en el panel del nitro: «NITRO · LISTO» cuando alcanza para un turbo y «NITRO · OVERDRIVE» mientras está
+         encendido.
+         En el dibujo, la moto gira en el aire con su aro, y la cámara lenta tiene aros.
+   - Pista de Cross (js/core/motocross.js, js/app/motocross_render.js):
+       · COMBO TRIPLE: con 3 trucos o más en un salto, el aterrizaje da más premio:
+           · perfecto: +120 extra, más velocidad (+110 en vez de +70) y turbo de 1,05 s (antes 0,55);
+           · limpio: +90 extra y turbo de 0,75 s;
+       · SUCCIÓN TURBO: cada 0,65 s pegado detrás de un rival (rebufo) hay un empujón de velocidad, hasta 8 % sobre la
+         máxima, y +10 de nitro;
+       · más chispas al cruzar la meta. En el aire, aura dorada con 2 trucos o más, o con multiplicador ×3. Líneas de
+         velocidad a fondo o con nitro, y un halo en cámara lenta.
+   - Puente Grande: Sobrevive (puente_grande_sobrevive.html):
+       · barriles explosivos y cajas de suministro en la arena:
+           · al empezar hay 2 barriles y 1 caja. Después sale uno cada 16 s (960 cuadros), alternando, con 4 como
+             máximo a la vez;
+           · el barril aguanta 14 de daño. También explota con un golpe cuerpo a cuerpo cerca de él. La explosión
+             alcanza 128 (por el área de Sofía), quita 46 + 10 por oleada (por el daño de Sofía) a los enemigos y hace
+             explotar a los barriles cercanos. A Sofía no le hace daño;
+           · la caja da +25 de vida al pasar encima y jala todas las gemas y monedas;
+       · los jefes que embisten (el verdugo, el rey de ceniza y el carnicero) avisan antes: casi medio segundo lentos,
+         con un aro rojo que crece. Luego embisten 2,25 veces más rápido durante 0,6 s. Se repite cada 4,3 s, más o
+         menos;
+       · en el modo del asilo, la patada empuja a los enemigos que no son jefes;
+       · pistola y escopeta en nivel 5 o más: OVERDRIVE. Las balas van más rápido, pegan más fuerte y dejan una estela
+         naranja. Las de la pistola atraviesan;
+       · barra de vida del jefe arriba al centro mientras hay un jefe vivo. El letrero «JEFE EN …s» baja para no
+         encimarse con ella;
+       · en la pantalla final, el récord salía dos veces, una encima de la otra. Ahora sale una vez y lo de abajo se
+         recorrió.
+   INTERFAZ (js/app/ui.js, css/v65_console4k.css)
+   - El combo parpadea en naranja cuando le queda menos de 1,15 s. Con «reducir movimiento» no parpadea.
+   - El botón de dash muestra su recarga como un anillo, igual que GATAS, y se ilumina cuando está listo.
+   - Parámetro nuevo ?autostart=1 (js/app/main.js): entra directo a la primera misión, sin portada ni menú.
+
+3. LO QUE NO SE TOMÓ DE LA V67, Y POR QUÉ
+   - Quitaba Sofía: Zona Cero: el menú, el puente, el ATRÁS de Android y la exclusión de gestos. Se conserva.
+   - Dibujaba a los rivales de Cross sin el arte de la 64.5 (los atlas de assets/motocross/rivals/). Se conserva el
+     arte.
+     Los rivales son EL DUEÑO DEL PERRO #77, EL MAESTRO ENOJÓN #14 y LA SEÑORA DE LA CUCHARA #99.
+   - Quitaba el acomodo del aviso de arriba (#toast) de la V64.4.0 «HUD móvil». Con él se iban también el de la caja
+     del desafío y el de los avisos de Cross bajo ese aviso. Se conserva el de la 64.5.
+   - css/game.css: ponía touch-action:none en toda la página, y eso impide ampliar con gestos. La 64.5 lo cambió a
+     propósito a manipulation (zoom accesible). Se conserva manipulation; el joystick y los botones siguen con none.
+   - css/v65_console4k.css: la de la V67 no trae dos cosas de la 64.5. Una: las placas opacas, sin desenfoque, en
+     teléfonos en horizontal. Otra: la lista completa de «reducir movimiento». Se conserva la de la 64.5 y se le suman
+     los dos bloques nuevos (combo urgente y anillo del dash).
+   - index.html: la V67 lo cambia por una pantalla de carga. Espera al menos 1,05 s, más 0,18 s de salida, con una barra
+     de avance simulada, y solo precarga el HTML. Con ?preview=1 no avanza nunca. No se tomó: retrasa la entrada sin
+     cargar el juego de verdad. Sigue el index.html que redirige al instante.
+   - La V67 tampoco trae La Calzada nueva (chase_scene.js). Se conserva la del merge.
+
+4. CORRECCIONES DE ESTA VERSIÓN
+   - Fallo que traía la V67 (js/core/enemies.js):
+       · la caja de la patada se calcula una vez por cuadro, ya no una vez por enemigo;
+       · cuando un jefe con guardia bloquea, blockHit corta la patada (kickT = 0). Con la caja ya calculada, esa patada
+         cortada todavía golpeaba a otro enemigo y podía desviar proyectiles en el mismo cuadro;
+       · ahora la caja se anula cuando el bloqueo de verdad cortó la patada, con patada o con dash.
+       · Si blockHit no la cortó (bloqueo en recarga, blockCD > 0), la patada sigue como antes.
+       · Lo cubre tests/combate_v67.test.js. Sin la corrección, esa prueba falla (10/11).
+   - Sofía: Zona Cero dentro del juego (zona_cero.html, css/game.css):
+       · el problema: el botón «← VOLVER A MISIONES» de la página madre tapaba el encabezado de Zona Cero en 5 de 6
+         tamaños, y la calle 3D se quedaba con poco alto;
+       · ahora Zona Cero sabe que va integrada (?integrado=1 y dentro de un iframe). Le deja su lugar al botón, pone el
+         título en una línea y quita el renglón decorativo. En teléfono vertical también quita el título y usa todo el
+         alto;
+       · en pantallas bajas en horizontal (hasta 500 px de alto) no hay título ni ayuda de teclado, los botones miden
+         38 px y no hay relleno abajo. Con 820 px de ancho o más, armas y herramientas van en un solo renglón. Ahí el
+         botón de la página madre se achica a «← MISIONES»;
+       · el panel de Zona Cero respeta el área segura (muesca y barra de gestos);
+       · alto de la calle 3D, antes → ahora. En los 6 tamaños, ahora nada tapa nada:
+           · 915×412: 51 % → 88 %
+           · 667×375: 36 % → 75 %
+           · 640×360: 47 % → 74 %
+           · 412×915: 61 % → 77 %
+           · 1024×768: 70 % → 77 %
+           · 1280×720: 69 % → 77 %
+       · abierta sola (zona_cero.html directo), en computadora y en vertical se ve igual que antes. En un teléfono en
+         horizontal también usa el acomodo compacto.
+   - Un comentario de js/core/enemies.js (V56, segunda fase del jefe) decía que la fase II «solo acelera un 10 %». Ahora
+     explica que cada jefe suma lo suyo en su propia lógica.
+
+5. LO QUE LA 64.5 YA TRAÍA Y NO ESTABA ANOTADO (se revisó en el código; viene con esta versión)
+   - La Escuela:
+       · pizarrones de materias (boleta escolar), pupitres de tarea A+, mesas de química (escudo y aturdir) y confeti;
+       · la azotea después de la barda ahora se atraviesa hacia abajo, con aviso de bajada (drop y descentCue). La
+         cuerda pasó a x 1114, con largo 170.
+   - Espacial: placas de impulso lunar, pozos de gravedad cero, onda de plasma y drones orbitales.
+   - Guadalajara: pétalos y notas musicales.
+   - Barranca de Huentitán: cápsulas de aire («CORRIENTE DE CAÑÓN»).
+   - Cascadas del Cielo: estrellas de velocidad del Obby.
+   - Submarino: medusas bioluminiscentes y pulso sonar.
+   - La Calzada: rebufo, barriles de combustible que explotan y cadena de roces sin chocar.
+   - Cross:
+       · 3 rivales con rebufo y rebases;
+       · aros de truco;
+       · pacas de paja y barriles que se rompen;
+       · bono de podio.
+   - Física (js/core/physics.js):
+       · al soltar la cuerda, el impulso es de 75 hacia abajo o de 55 si no;
+       · en los extremos del arco la velocidad mínima es 225;
+       · rebote al llegar al ángulo máximo.
+     js/core/world.js pasa drop y descentCue a las plataformas.
+   - Archivos nuevos: js/app/fx_nextgen.js (880 líneas) y css/v65_console4k.css (632 líneas).
+   - js/app/audio.js rehízo la tabla de efectos de sonido. Al abrir «Cómo jugar» o «Progreso», baja la música al 38 %
+     y le quita agudos.
+
+6. VERSIONES Y PRUEBAS
+   - 68.0.0 en js/core/config.js (build v68-0-0-unificada), package.json, package-lock.json y la caché de sw.js. El
+     versionCode de Android sería 680000 (android/LEEME_ANDROID.txt).
+   - ?v=68.0.0 en el HTML y en la lista CODE de sw.js para cada archivo que cambió desde la 64.5. Coinciden los 55
+     recursos, en el mismo orden. js/app/zona_cero_bridge.js sigue en ?v=66.4.0, porque así lo revisa su prueba.
+   - Pruebas nuevas:
+       · tests/combate_v67.test.js (11) entra en npm test (npm run test:combate). Revisa el desvío, el contraataque y el
+         bloqueo de la patada;
+       · tests/navegador_humo.js revisa también dos cosas. Que la patada desvíe un proyectil en el juego real. Y que
+         Zona Cero, en un teléfono horizontal, deje casi todo el alto a la calle 3D sin que el botón tape nada, y que
+         ese botón la cierre.
+   - Resultados: QA_V68_PRUEBAS.txt.
+Detalles conocidos:
+   - No se ha jugado en un teléfono real nada de lo que la V67 trajo ni la Zona Cero acomodada. Todo se revisó en
+     Chromium (emulando teléfonos) y con pruebas.
+   - En teléfono horizontal, los subtítulos de Sofía en Zona Cero pueden tapar un momento los botones de acción. No
+     bloquean el toque (pointer-events:none). Ya pasaba antes.
+   - Zona Cero a 640×360: el marcador propio de la página 3D ocupa tres renglones de la vista, y al empezar cada oleada
+     su letrero (1,7 s) se encima con el del objetivo. Antes, con la vista de unos 170 px, el marcador la llenaba.
+   - En los mundos con proyectiles, la patada ahora conviene más que antes. Lo que la V67 cambió del balance (puntos,
+     radios y tiempos) se tomó tal cual. No se volvió a balancear.
+   - El APK 64.2.0, el último construido, no trae nada de esto. Hace falta un APK 68.0.0 (android/LEEME_ANDROID.txt).

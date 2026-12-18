@@ -1530,6 +1530,7 @@
           }
           award();
           if (e.foe && !e.foe.secret) contractEvent(G.run.contracts[e.foe.scene], { type: 'kill', how: e.how, boss: !!e.foe.isBoss });
+          if (e.counter) { addCombo(1); burst(e.foe.x, e.foe.y - 20, 0xffe46e, 10); emit('counterHit', { foe: e.foe, killed: true, how: e.how }); }
           burst(e.foe.x, e.foe.y - 10, 0xff9a5a, 16);
           burst(e.foe.x, e.foe.y - 14, 0xffffff, 6);                 // chispa blanca de impacto
           G.shakeT = Math.max(G.shakeT, e.foe?.isBoss ? 0.22 : 0.16); // el golpe se siente
@@ -1537,6 +1538,7 @@
         case 'foeHit':
           if (e.foe?.isBoss) emit('bossHit', { foe: e.foe, how: e.how });
           else emit('sfx', { name: 'stomp' });
+          if (e.counter) { addCombo(1); addScore(35); burst(e.foe.x, e.foe.y - 22, 0xffe46e, 10); emit('counterHit', { foe: e.foe, killed: false, how: e.how }); }
           burst(e.foe.x, e.foe.y - 12, e.foe?.isBoss ? 0xff755c : 0xffd35a, e.foe?.isBoss ? 18 : 10);
           burst(e.foe.x, e.foe.y - 14, 0xffffff, 5);                 // destello de conexión
           G.shakeT = Math.max(G.shakeT, e.foe?.isBoss ? 0.16 : 0.12);
@@ -1546,6 +1548,15 @@
           emit('sfx', { name: 'clank' });
           burst(e.foe.x, e.foe.y - 18, 0xbfe6ff, 8);
           message('bossBlock', '¡LO BLOQUEA! ESQUIVA SU EMBESTIDA (SALTA) Y GOLPEA CUANDO SE MAREE', 6, 1);
+          break;
+        case 'shotDeflected':
+          addCombo(1);
+          addScore(25);
+          burst(e.shot.x, e.shot.y, 0x7ef5ff, 14);
+          burst(e.shot.x, e.shot.y, 0xffffff, 5);
+          G.shakeT = Math.max(G.shakeT, 0.09);
+          emit('sfx', { name: 'parry' });
+          emit('shotDeflected', { shot: e.shot, how: e.how });
           break;
         case 'shotBroken': addScore(C.scoring.shotBreak); burst(e.shot.x, e.shot.y, 0xff7a5a, 8); emit('sfx', { name: 'stomp' }); break;
         case 'shotHit': burst(e.shot.x, e.shot.y, 0xffb07a, 5); break;

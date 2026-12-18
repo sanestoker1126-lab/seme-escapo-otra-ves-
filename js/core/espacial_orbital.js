@@ -513,7 +513,7 @@
       }
     }
 
-    // 6) Campos de Gravedad Cero (Zero-G Gravity Wells)
+    // 6) Campos de Gravedad Cero (Zero-G Gravity Wells + Warp Slingshot al usar dash/Supernova)
     if (E.gravWells) {
       for (let i = 0; i < E.gravWells.length; i++) {
         const w = E.gravWells[i];
@@ -525,47 +525,60 @@
           E.fuel = Math.min(FUEL_MAX, E.fuel + 48 * dt);
           if (w.cd <= 0) {
             w.cd = 2.6;
-            P.airDashes = Math.max(P.airDashes || 0, 1);
-            E.fuel = Math.min(FUEL_MAX, E.fuel + 22);
+            const warpBurst = P.dashT > 0 || E.supernovaT > 0;
+            P.airDashes = Math.max(P.airDashes || 0, warpBurst ? 2 : 1);
+            E.fuel = Math.min(FUEL_MAX, E.fuel + (warpBurst ? 36 : 22));
+            if (warpBurst) {
+              P.vy = Math.min(P.vy, -440);
+              E.shockwaves = E.shockwaves || [];
+              E.shockwaves.push({ x: px, y: py, r: 195, t: 0, life: 0.42, color: '#7be3ff' });
+              if (W.shots && W.shots.length) W.shots = W.shots.filter((sh) => Math.hypot(sh.x - px, sh.y - py) >= 195);
+            }
             addStreak(E, 1);
-            const pts = grantPoints(G, E, 100, 1);
-            addSupernova(E, 14, emit);
-            E.bannerMsg = '🌀 POZO GRAVEDAD CERO ×' + E.streak + ' · +' + pts;
-            E.bannerT = 1.2;
+            const pts = grantPoints(G, E, warpBurst ? 180 : 100, 1);
+            addSupernova(E, warpBurst ? 20 : 14, emit);
+            E.bannerMsg = (warpBurst ? '⚡ IMPULSO WARP ×' : '🌀 POZO GRAVEDAD CERO ×') + E.streak + ' · +' + pts;
+            E.bannerT = 1.25;
             E.bannerColor = '#7be3ff';
-            if (emit) emit('espacialWell', { well: w, streak: E.streak, pts });
+            if (emit) emit('espacialWell', { well: w, warpBurst, streak: E.streak, pts });
           }
         }
       }
     }
 
-    // 7) Drones Orbitales de Defensa (escalan con la Racha Orbital y Supernova)
+    // 7) Drones Orbitales de Defensa (escalan con la Racha Orbital y disparan rayos sincronizados)
     const wantDrones = E.supernovaT > 0 ? 3 : E.streak >= 4 ? 2 : E.streak >= 2 ? 1 : 0;
     E.droneCount = wantDrones;
     E.dronePhase = (E.dronePhase || 0) + dt * 3.1;
     E.droneFireCD = Math.max(0, (E.droneFireCD || 0) - dt);
     if (wantDrones > 0 && E.droneFireCD <= 0 && W.foes) {
-      let bestF = null, bestD = 175;
+      const targets = [];
       for (let fi = 0; fi < W.foes.length; fi++) {
         const f = W.foes[fi];
         if (!f || f.dead || f.isBoss || f.boss || f.region !== 'main') continue;
         const d = Math.hypot(f.x - px, f.y - py);
-        if (d < bestD) { bestD = d; bestF = f; }
+        if (d < 195) targets.push({ foe: f, d });
       }
-      if (bestF) {
-        E.droneFireCD = E.supernovaT > 0 ? 0.55 : 0.95;
-        const dx = Math.cos(E.dronePhase) * 32, dy = Math.sin(E.dronePhase) * 20 - 8;
+      targets.sort((a, b) => a.d - b.d);
+      const maxShots = Math.min(targets.length, wantDrones >= 2 ? 2 : 1);
+      if (maxShots > 0) {
+        E.droneFireCD = E.supernovaT > 0 ? 0.55 : 0.92;
         E.zapLines = E.zapLines || [];
-        E.zapLines.push({ x1: px + dx, y1: py + dy, x2: bestF.x, y2: bestF.y - 18, t: 0, life: 0.24 });
-        bestF.hp = Math.max(0, (bestF.hp || 1) - 1);
-        bestF.stunT = Math.max(bestF.stunT || 0, 0.7);
-        E.fuel = Math.min(FUEL_MAX, E.fuel + 10);
-        addSupernova(E, 10, emit);
-        if (bestF.hp <= 0) {
-          bestF.dead = true;
-          onFoeDefeated(G, bestF, emit);
+        for (let si = 0; si < maxShots; si++) {
+          const bestF = targets[si].foe;
+          const ang = E.dronePhase + (si * Math.PI * 2) / wantDrones;
+          const dx = Math.cos(ang) * 32, dy = Math.sin(ang) * 20 - 8;
+          E.zapLines.push({ x1: px + dx, y1: py + dy, x2: bestF.x, y2: bestF.y - 18, t: 0, life: 0.24 });
+          bestF.hp = Math.max(0, (bestF.hp || 1) - 1);
+          bestF.stunT = Math.max(bestF.stunT || 0, 0.75);
+          E.fuel = Math.min(FUEL_MAX, E.fuel + 8);
+          addSupernova(E, 8, emit);
+          if (bestF.hp <= 0) {
+            bestF.dead = true;
+            onFoeDefeated(G, bestF, emit);
+          }
+          if (emit) emit('espacialDroneZap', { foe: bestF, drones: wantDrones });
         }
-        if (emit) emit('espacialDroneZap', { foe: bestF, drones: wantDrones });
       }
     }
 

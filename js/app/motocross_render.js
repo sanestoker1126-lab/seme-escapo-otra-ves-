@@ -586,7 +586,22 @@
       ctx.scale(1 - 0.34 * trickFrac, 1 + 0.08 * trickFrac);
     }
 
-    // Aura de trucos acrobáticos.
+    // Aura de trucos acrobáticos y calor dorado por encadenar 2+ trucos o Súper Combo Triple en el aire.
+    if (!P.grounded && ((P.airTricks && P.airTricks.length >= 2) || (P.airMult || 1) >= 3)) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const superCombo = (P.airMult || 1) >= 3 || (P.airTricks && P.airTricks.length >= 3);
+      const pulse = 0.55 + 0.35 * Math.sin(T * 14);
+      ctx.strokeStyle = superCombo ? 'rgba(255,196,60,' + pulse.toFixed(2) + ')' : 'rgba(255,232,120,' + (pulse * 0.65).toFixed(2) + ')';
+      ctx.lineWidth = (superCombo ? 4.2 : 2.5) * k;
+      ctx.beginPath(); ctx.ellipse(0, -28 * k, 52 * k, 32 * k, 0, 0, TAU); ctx.stroke();
+      if (superCombo) {
+        ctx.strokeStyle = 'rgba(110,242,255,' + (pulse * 0.72).toFixed(2) + ')';
+        ctx.lineWidth = 2.2 * k;
+        ctx.beginPath(); ctx.ellipse(0, -28 * k, 62 * k, 38 * k, 0, 0, TAU); ctx.stroke();
+      }
+      ctx.restore();
+    }
     if (P.trick && trickFrac > 0.05) {
       ctx.save();
       const col = P.trick === 'superman' ? 'rgba(90,235,255,' : P.trick === 'nohander' ? 'rgba(255,222,110,' : P.trick === 'whip' ? 'rgba(255,148,70,' : 'rgba(175,255,115,';
@@ -903,17 +918,45 @@
     }
     if (NS.NextGenFX && NS.NextGenFX.drawCrossPost) NS.NextGenFX.drawCrossPost(ctx, S, W, H, pal, T, fxQual);
 
+    // Líneas cinéticas periféricas a máxima velocidad o con Nitro
+    if (Math.abs(P.vx || 0) > 640 || P.boostT > 0 || P.nitroT > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = P.boostT > 0 ? 'rgba(128,242,255,0.28)' : 'rgba(255,228,162,0.18)';
+      ctx.lineWidth = Math.max(1.4, 1.8 * k);
+      for (let i = 0; i < 6; i++) {
+        const y0 = H * (0.14 + i * 0.13);
+        const x0 = W - (((T * 780 + i * 173) % (W * 0.45)));
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x0 - (46 + (i % 3) * 22) * k, y0);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     // Destello de impacto.
     if (S.flashT > 0) {
       ctx.fillStyle = 'rgba(255,110,80,' + (S.flashT * 1.4).toFixed(2) + ')';
       ctx.fillRect(0, 0, W, H);
     }
 
-    // Franjas cinematográficas sutiles durante cámara lenta.
+    // Franjas cinematográficas y halo táctico durante cámara lenta.
     if (S.slowT > 0.04) {
+      const slow = Math.min(1, S.slowT * 3.5);
       const bh = Math.min(H * 0.08, 36 * Math.min(1, S.slowT * 4));
       ctx.fillStyle = 'rgba(6,8,16,0.82)';
       ctx.fillRect(0, 0, W, bh); ctx.fillRect(0, H - bh, W, bh);
+      ctx.fillStyle = 'rgba(64,148,225,' + (0.1 * slow).toFixed(3) + ')';
+      ctx.fillRect(0, 0, W, H);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = 'rgba(128,242,255,' + (0.34 * slow).toFixed(3) + ')';
+      ctx.lineWidth = 2.4 * k;
+      ctx.beginPath();
+      ctx.ellipse(sx(P.x), sy(P.y) - 24 * k, 74 * k * (1.12 - 0.12 * slow), 44 * k, P.angle || 0, 0, TAU);
+      ctx.stroke();
+      ctx.restore();
     }
 
     drawHud(S, W, H, T);

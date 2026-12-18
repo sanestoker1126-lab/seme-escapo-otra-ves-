@@ -276,6 +276,7 @@
       classesDone: 0,
       assignmentsGot: 0,
       labsDone: 0,
+      honorScenes: [],
       gradeLabel: 'B',
       streak: 0,
       maxStreak: 0,
@@ -544,13 +545,26 @@
               if (G.run) G.run.kills = (G.run.kills || 0) + 1;
             }
             b.hits += 1;
-            b.vx = -b.vx * 0.55;
-            b.vy = -210;
+            // Multi-ricochet inteligente hacia otro enemigo cercano en el mismo tramo
+            let nextFoe = null, nextD = 240;
+            for (const f2 of W.foes) {
+              if (f2 === f || f2.dead || f2.scene !== b.scene || f2.region !== 'main') continue;
+              const d2 = Math.hypot(f2.x - b.x, f2.y - b.y);
+              if (d2 < nextD) { nextD = d2; nextFoe = f2; }
+            }
+            if (nextFoe && b.hits < 3) {
+              const ang = Math.atan2(nextFoe.y - 14 - b.y, nextFoe.x - b.x);
+              b.vx = Math.cos(ang) * 430;
+              b.vy = Math.sin(ang) * 320 - 120;
+            } else {
+              b.vx = -b.vx * 0.55;
+              b.vy = -210;
+            }
             S.ballGoals += 1;
             addStreak(S, 1);
-            const pts = grantPoints(G, S, 220, 2);
+            const pts = grantPoints(G, S, 220 + (b.hits > 1 ? 110 : 0), 2);
             addRecreo(S, 22, f.x, f.y, emit);
-            S.callout = '⚽ ¡GOLAZO ESCOLAR! ×' + S.streak + ' · +' + pts;
+            S.callout = b.hits > 1 ? '⚽ ¡DOBLE REBOTE ×' + b.hits + '! +' + pts : '⚽ ¡GOLAZO ESCOLAR! ×' + S.streak + ' · +' + pts;
             S.calloutT = 1.6;
             S.calloutColor = '#6effa8';
             if (emit) emit('escuelaBallHit', { ball: b, foe: f, pts });
@@ -650,6 +664,24 @@
         S.calloutT = 1.8;
         S.calloutColor = '#5eead4';
         if (emit) emit('escuelaLab', { lab, stunned, pts });
+      }
+    }
+
+    // Cuadro de Honor por tramo: completar los pizarrones y el laboratorio de un piso otorga bono especial
+    const scNow = Number.isFinite(G.tramo) ? G.tramo : 0;
+    if (S.honorScenes && !S.honorScenes.includes(scNow)) {
+      const scBoards = (S.boards || []).filter((b) => b.scene === scNow);
+      const scLabs = (S.labs || []).filter((l) => l.scene === scNow);
+      if (scBoards.length > 0 && scBoards.every((b) => b.solved) && scLabs.every((l) => l.used)) {
+        S.honorScenes.push(scNow);
+        const hPts = grantPoints(G, S, 450, 4);
+        P.shield = true;
+        spawnConfetti(S, px, py - 24, 28);
+        addRecreo(S, 32, px, py - 20, emit);
+        S.callout = '🏅 ¡CUADRO DE HONOR PISO ' + (scNow + 1) + '! ESCUDO +4◆ · +' + hPts;
+        S.calloutT = 2.4;
+        S.calloutColor = '#fde047';
+        if (emit) emit('escuelaLab', { lab: scLabs[0] || { x: px, y: py }, stunned: 0, pts: hPts });
       }
     }
 

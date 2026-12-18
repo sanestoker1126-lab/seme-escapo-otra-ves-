@@ -1,6 +1,6 @@
 {
   "name": "se-me-fue-el-camion",
-  "version": "64.5.0",
+  "version": "68.0.0",
   "private": true,
   "type": "module",
   "description": "¡Se me fue el camión! — juego HTML5 Canvas y PWA",
@@ -12,7 +12,8 @@
     "test:contracts": "npm run build:types && rm -rf .tmp/ts-tests && mkdir -p .tmp/ts-tests && printf '{\"type\":\"commonjs\"}\n' > .tmp/ts-tests/package.json && tsc --target ES2022 --module commonjs --outDir .tmp/ts-tests typescript/guadalajara_tapatio.contracts.ts typescript/guadalajara_tapatio.ts typescript/tests/guadalajara_tapatio.contracts.test.ts && node .tmp/ts-tests/tests/guadalajara_tapatio.contracts.test.js",
     "test:cross": "node tests/motocross.smoke.test.mjs",
     "test:zona-cero": "node --test tests/zona_cero_integration.test.mjs",
-    "test": "npm run test:contracts && npm run test:cross && npm run test:zona-cero",
+    "test:combate": "node tests/combate_v67.test.js",
+    "test": "npm run test:contracts && npm run test:cross && npm run test:zona-cero && npm run test:combate",
     "clean": "rm -rf dist .tmp"
   },
   "devDependencies": {

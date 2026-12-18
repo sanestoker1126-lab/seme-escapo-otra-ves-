@@ -174,8 +174,32 @@
   const obs = {
     world: null, gems: 0, score: 0, combo: 0,
     deadFoes: new WeakSet(), foeHp: new WeakMap(),
-    hurtT: 0, kickT: 0, landStart: -9
+    hurtT: 0, kickT: 0, landStart: -9,
+    lastT: -1, dashCD: 0, catCD: 0,
+    wasGround: true, wasWater: false, lastVy: 0
   };
+
+  function emitPopup(x, y, text, color = '#ffe46e', size = 13) {
+    if (!Number.isFinite(x) || !Number.isFinite(y) || !text) return;
+    let py = y;
+    for (let i = 0; i < 4; i++) {
+      if (!popups.some((p) => p.life > 0.35 && Math.abs(p.x - x) < 110 && Math.abs(p.y - py) < 20)) break;
+      py -= 22;
+    }
+    popups.push({ x, y: py, text, color, size, life: 0.95, max: 0.95, vy: -52 });
+    while (popups.length > 18) popups.shift();
+  }
+
+  function emitRipple(x, y, r0 = 10, r1 = 68, color = '#7ef5ff', w = 2.8) {
+    if ((REDUCED && REDUCED.matches) || !Number.isFinite(x) || !Number.isFinite(y)) return;
+    ripples.push({ x, y, r0, r1, color, life: 0.34, max: 0.34, w });
+    while (ripples.length > 14) ripples.shift();
+  }
+
+  function emitBurst(x, y, count = 10, color = '#7ef5ff', speed = 220) {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+    spawnSparks(x, y, count, color, speed, TAU, 0);
+  }
 
   function spawnSparks(x, y, count, color, speed, spreadAng, baseAng) {
     if (REDUCED && REDUCED.matches) return;
@@ -197,7 +221,8 @@
 
   function observeWorld(G, dt) {
     if (!G || !G.world || !G.run || !G.P) return;
-    if (obs.world !== G.world) {
+    const T = G.world.t || 0;
+    if (obs.world !== G.world || T < obs.lastT - 0.5) {
       obs.world = G.world;
       obs.gems = G.run.gems || 0;
       obs.score = G.run.score || 0;
@@ -207,6 +232,12 @@
       obs.hurtT = G.P.hurtT || 0;
       obs.kickT = G.P.kickT || 0;
       obs.landStart = -9;
+      obs.lastT = T;
+      obs.dashCD = G.P.dashCD || 0;
+      obs.catCD = G.companions ? G.companions.cmdCD || 0 : 0;
+      obs.wasGround = !!G.P.ground;
+      obs.wasWater = !!G.P.water;
+      obs.lastVy = G.P.vy || 0;
       popups.length = 0;
       ripples.length = 0;
       sparks.length = 0;
@@ -215,7 +246,23 @@
         obs.foeHp.set(f, f.hp);
       }
     }
-    const r = G.run, P = G.P, T = G.world.t || 0;
+    if (obs.lastT >= 0 && T > obs.lastT) {
+      dt = Math.min(0.05, Math.max(0.001, T - obs.lastT));
+    }
+    obs.lastT = T;
+    const r = G.run, P = G.P;
+    // Pulso visual diegético al recargar Dash y Gatas
+    const dcd = P.dashCD || 0;
+    if (obs.dashCD > 0.04 && dcd <= 0 && !P.dead) {
+      emitRipple(P.x, P.y - 4, 6, 30, '#6ff7ff', 1.8);
+      spawnSparks(P.x, P.y - 6, 4, '#9ff9ff', 110, TAU, 0);
+    }
+    obs.dashCD = dcd;
+    const ccd = G.companions ? G.companions.cmdCD || 0 : 0;
+    if (obs.catCD > 0.04 && ccd <= 0 && !P.dead) {
+      emitRipple(P.x, P.y - 8, 8, 36, '#93ffd0', 1.8);
+    }
+    obs.catCD = ccd;
     const dg = (r.gems || 0) - obs.gems;
     if (dg > 0 && dg <= 50) {
       popups.push({
@@ -237,8 +284,15 @@
     }
     obs.combo = r.combo || 0;
 
-    // Aterrizaje con impacto visual (suave y fuerte)
-    if (P.state === 'land' && P.ground && !P.water) {
+    // Aterrizaje y entrada al agua con impacto táctil escalado a la velocidad de caída
+    if (!obs.wasGround && P.ground && !P.water && obs.lastVy > 320) {
+      const heavy = obs.lastVy > 520 || P.stunT > 0;
+      emitRipple(P.x, P.y + (P.h || 42) * 0.48, 8, heavy ? 68 : 42, heavy ? '#ffe29c' : '#cde6ff', heavy ? 2.5 : 1.7);
+      spawnSparks(P.x, P.y + (P.h || 42) * 0.46, heavy ? 8 : 5, heavy ? '#ffe9ad' : '#dceeff', heavy ? 175 : 115, Math.PI * 0.85, -Math.PI * 0.5);
+    } else if (!obs.wasWater && P.water && obs.lastVy > 220) {
+      emitRipple(P.x, P.y, 10, 58, '#8ef5ff', 2.4);
+      spawnSparks(P.x, P.y - 4, 7, '#a8f8ff', 150, Math.PI * 0.9, -Math.PI * 0.5);
+    } else if (P.state === 'land' && P.ground && !P.water) {
       const start = T - (P.stateT || 0);
       if (Math.abs(start - obs.landStart) > 0.08) {
         obs.landStart = start;
@@ -251,6 +305,9 @@
         }
       }
     }
+    obs.wasGround = !!P.ground;
+    obs.wasWater = !!P.water;
+    obs.lastVy = P.vy || 0;
 
     // Chispas de patada / puñetazo Blox
     if ((P.kickT || 0) > 0.16 && obs.kickT <= 0.16) {
@@ -261,6 +318,7 @@
 
     // Enemigos golpeados o derrotados en pantalla
     for (const f of G.world.foes || []) {
+      if (f.region && G.region && f.region !== G.region) continue;
       const prevHp = obs.foeHp.get(f);
       if (prevHp != null && f.hp < prevHp && !f.dead) {
         const col = f.isBoss ? (BOSS_GLOW[f.kind] || '#ffd35a') : '#ffe27a';
@@ -435,8 +493,43 @@
         }
         ctx.restore();
       }
+      if (P.supernova || P.hyperBlox || P.recreo || P.fiestaTapatia || P.mareaPoseidon) {
+        const fCol = P.supernova ? '#ffe266' : P.hyperBlox ? '#ffb84d' : P.fiestaTapatia ? '#d29bff' : P.recreo ? '#ff7ac4' : '#63f2ff';
+        const fPulse = 0.5 + 0.5 * Math.sin(T * 9.5);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = fCol;
+        ctx.globalAlpha = 0.24 + fPulse * 0.16;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.ellipse(P.x, P.y + 2, 28 + fPulse * 5, 34 + fPulse * 5, 0, 0, TAU);
+        ctx.stroke();
+        for (let i = 0; i < 4; i++) {
+          const ang = -T * 4.8 + i * (TAU / 4);
+          glowDot(ctx, P.x + Math.cos(ang) * 30, P.y + Math.sin(ang) * 34, 7.5, fCol, 0.55);
+        }
+        ctx.restore();
+      }
+      // Arco diegético de recarga del Dash junto a Sofía (sutil, sin ruido visual)
+      if ((P.dashCD || 0) > 0 && P.dashCD <= 0.65 && !(REDUCED && REDUCED.matches)) {
+        const pct = Math.max(0, Math.min(1, 1 - P.dashCD / 0.6));
+        const ax = P.x - (P.face || 1) * 20, ay = P.y - 16;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(8, 16, 30, 0.65)';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(ax, ay, 6.2, 0, TAU);
+        ctx.stroke();
+        ctx.strokeStyle = '#6ff7ff';
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.arc(ax, ay, 6.2, -Math.PI * 0.5, -Math.PI * 0.5 + TAU * pct);
+        ctx.stroke();
+        ctx.restore();
+      }
     }
-    // Estelas luminosas de proyectiles activos y aura de furia en jefes
+    // Estelas luminosas de proyectiles activos, telegraphs de enemigos/jefes y aura de furia
     if (qScale >= 0.68 && G.world) {
       const shots = G.world.shots || [];
       if (shots.length) {
@@ -444,34 +537,149 @@
         ctx.globalCompositeOperation = 'lighter';
         for (const sh of shots) {
           if (sh.x < V.x1 - 40 || sh.x > V.x2 + 40 || sh.y < V.y1 - 40 || sh.y > V.y2 + 40) continue;
-          const col = sh.kind === 'tide' ? '#8ef5ff' : sh.skin === 'robot_centinela' ? '#ff4a5a' : sh.skin === 'emperador_marciano' ? '#ff62eb' : sh.kind === 'plasma' ? '#c89eff' : '#ffb85a';
+          const col = sh.reflected ? '#7ef5ff' : sh.kind === 'tide' ? '#8ef5ff' : sh.skin === 'robot_centinela' ? '#ff4a5a' : sh.skin === 'emperador_marciano' ? '#ff62eb' : sh.kind === 'plasma' ? '#c89eff' : '#ffb85a';
           const vx = sh.vx || 0, vy = sh.vy || 0;
           const spd = Math.hypot(vx, vy) || 1;
-          const tx = sh.x - (vx / spd) * 18, ty = sh.y - (vy / spd) * 18;
+          const trail = sh.reflected ? 28 : 18;
+          const tx = sh.x - (vx / spd) * trail, ty = sh.y - (vy / spd) * trail;
           ctx.strokeStyle = col;
-          ctx.globalAlpha = 0.45;
-          ctx.lineWidth = 3.2;
+          ctx.globalAlpha = sh.reflected ? 0.72 : 0.45;
+          ctx.lineWidth = sh.reflected ? 4.4 : 3.2;
           ctx.lineCap = 'round';
           ctx.beginPath();
           ctx.moveTo(tx, ty);
           ctx.lineTo(sh.x, sh.y);
           ctx.stroke();
-          glowDot(ctx, sh.x, sh.y, 12, col, 0.36);
+          glowDot(ctx, sh.x, sh.y, sh.reflected ? 17 : 12, col, sh.reflected ? 0.56 : 0.36);
+          if (sh.reflected) {
+            ctx.strokeStyle = '#ffe46e';
+            ctx.globalAlpha = 0.85;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(sh.x, sh.y, (sh.r || 6) + 5, 0, TAU);
+            ctx.stroke();
+          }
         }
         ctx.restore();
       }
       for (const f of G.world.foes || []) {
-        if (f.dead || !f.isBoss || !f.enraged || f.x < V.x1 - 80 || f.x > V.x2 + 80 || f.y < V.y1 - 80 || f.y > V.y2 + 80) continue;
-        const pulse = 0.5 + 0.5 * Math.sin(T * 8.5);
-        const col = BOSS_GLOW[f.kind] || '#ffd35a';
+        if (f.dead || (f.region && G.region && f.region !== G.region) || f.x < V.x1 - 90 || f.x > V.x2 + 90 || f.y < V.y1 - 90 || f.y > V.y2 + 90) continue;
+        const fw = f.w || 42, fh = f.h || 42;
+        if (f.isBoss && f.enraged) {
+          const pulse = 0.5 + 0.5 * Math.sin(T * 8.5);
+          const col = BOSS_GLOW[f.kind] || '#ffd35a';
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = 0.2 + pulse * 0.16;
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.ellipse(f.x, f.y - fh * 0.45, fw * (0.72 + pulse * 0.08), fh * (0.64 + pulse * 0.08), 0, 0, TAU);
+          ctx.stroke();
+          ctx.restore();
+        }
+        // Señales claras de combate next-gen: carga direccional, disparo, onda de suelo y ventana de contraataque
+        if (f.state === 'windup') {
+          const dir = f.dir || 1, prog = Math.min(1, (f.stateT || 0) / 0.42);
+          const blink = 0.55 + 0.45 * Math.sin(T * 24);
+          const cy = f.y - fh * 0.48;
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = prog > 0.65 ? '#ff596b' : '#ffc857';
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          for (let i = 0; i < 2; i++) {
+            const cx = f.x + dir * (fw * 0.52 + 12 + i * 11 + (T * 36) % 10);
+            ctx.globalAlpha = (0.45 + prog * 0.45) * blink * (1 - i * 0.28);
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(cx - dir * 6, cy - 6);
+            ctx.lineTo(cx, cy);
+            ctx.lineTo(cx - dir * 6, cy + 6);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 0.72;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y - 2, fw * 0.55, Math.PI, Math.PI + Math.PI * prog);
+          ctx.stroke();
+          ctx.restore();
+        } else if (f.state === 'aim' && f.kind !== 'poseidon') {
+          const tx = f.targetX != null ? f.targetX : f.x + (f.dir || 1) * 140;
+          const ty = f.targetY != null ? f.targetY : f.y - fh * 0.45;
+          const cy = f.y - fh * 0.48;
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = '#ff8c66';
+          ctx.globalAlpha = 0.42 + 0.25 * Math.sin(T * 18);
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([6, 6]);
+          ctx.beginPath();
+          ctx.moveTo(f.x, cy);
+          ctx.lineTo(tx, ty);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          glowDot(ctx, f.x + (f.dir || 1) * (fw * 0.35), cy, 11, '#ffb866', 0.55);
+          ctx.restore();
+        } else if (f.state === 'slam' || f.state === 'shout') {
+          const wave = (T * 3.2) % 1;
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = f.kind === 'maestro' ? '#ffe27a' : '#7fe6ff';
+          ctx.globalAlpha = (1 - wave) * 0.75;
+          ctx.lineWidth = 2.4;
+          for (const d of [-1, 1]) {
+            const wx = f.x + d * (18 + wave * 38);
+            ctx.beginPath();
+            ctx.arc(wx, f.y - 6, 12, d > 0 ? -0.9 : Math.PI - 0.9, d > 0 ? 0.9 : Math.PI + 0.9);
+            ctx.stroke();
+          }
+          ctx.restore();
+        } else if (f.state === 'dizzy') {
+          const hy = f.y - fh - 10;
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = '#ffe46e';
+          ctx.globalAlpha = 0.75;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.ellipse(f.x, hy, 14, 5, 0, 0, TAU);
+          ctx.stroke();
+          for (let i = 0; i < 2; i++) {
+            const a = T * 6.5 + i * Math.PI;
+            glowDot(ctx, f.x + Math.cos(a) * 14, hy + Math.sin(a) * 5, 5, '#7ef5ff', 0.85);
+          }
+          ctx.restore();
+        }
+      }
+    }
+    // Atmósfera viva por bioma (burbujas abisales en Submarino y brisa ascendente en Cascadas)
+    if (qScale >= 0.72 && !(REDUCED && REDUCED.matches) && G.world && G.world.waters && G.world.waters.length) {
+      const scTheme = G.world.scenes && G.world.scenes[G.tramo] ? G.world.scenes[G.tramo].theme : G.missionId;
+      if (scTheme === 'submarino' || scTheme === 'parafalls') {
+        const isSea = scTheme === 'submarino';
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = 0.2 + pulse * 0.16;
-        ctx.strokeStyle = col;
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.ellipse(f.x, f.y - (f.h || 42) * 0.45, (f.w || 50) * (0.72 + pulse * 0.08), (f.h || 48) * (0.64 + pulse * 0.08), 0, 0, TAU);
-        ctx.stroke();
+        ctx.strokeStyle = isSea ? '#9ff6ff' : '#d6fff0';
+        ctx.lineWidth = 1.1;
+        let drawn = 0;
+        for (const z of G.world.waters) {
+          if (z.x2 < V.x1 || z.x1 > V.x2 || z.y2 < V.y1 || z.y > V.y2) continue;
+          const span = Math.max(40, Math.min(V.x2, z.x2) - Math.max(V.x1, z.x1));
+          const xStart = Math.max(V.x1, z.x1);
+          const h = Math.max(24, Math.min(260, z.y2 - z.y));
+          const count = isSea ? 4 : 3;
+          for (let i = 0; i < count && drawn < 16; i++, drawn++) {
+            const p = ((T * (isSea ? 0.24 : 0.42) + i * 0.31) % 1);
+            const bx = xStart + ((i + 0.5) / count) * span + Math.sin(T * 2.3 + i * 1.9) * 10;
+            const by = isSea ? (z.y + h * (1 - p)) : (z.y - p * 34);
+            const r = isSea ? (1.8 + (i % 3) * 0.9) : (1.4 + (1 - p) * 1.4);
+            ctx.globalAlpha = (isSea ? 0.32 : 0.38) * Math.sin(p * Math.PI);
+            ctx.beginPath();
+            ctx.arc(bx, by, r, 0, TAU);
+            ctx.stroke();
+          }
+        }
         ctx.restore();
       }
     }
@@ -593,19 +801,27 @@
         ctx.restore();
       }
 
-      // Motas de polvo / polen / esporas flotantes (parallax suave)
+      // Motas de polvo / polen / estrellas / chispas según bioma (parallax suave)
       if (!calm && qScale >= 0.78) {
         const motes = qScale >= 0.98 ? 22 : 12;
+        const isSpace = scTheme === 'espacial';
+        const isMetro = scTheme === 'metro_l3';
         ctx.fillStyle = activeBio.mote;
         for (let i = 0; i < motes; i++) {
-          const sx = (((i * 197.3 + T * (14 + (i % 4) * 5) - camX * 0.32) % cw) + cw) % cw;
-          const sy = (((i * 113.7 + T * (8 + (i % 3) * 4) - camY * 0.26 + Math.sin(T * 1.4 + i) * 18) % ch) + ch) % ch;
-          const pulse = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(T * 2.2 + i * 1.7));
-          ctx.globalAlpha = pulse * 0.55;
-          const rad = (1.1 + (i % 3) * 0.65) * Math.min(2.2, dpr * 0.75);
-          ctx.beginPath();
-          ctx.arc(sx, sy, rad, 0, TAU);
-          ctx.fill();
+          const sx = (((i * 197.3 + T * (isSpace ? 26 : 14 + (i % 4) * 5) - camX * (isSpace ? 0.16 : 0.32)) % cw) + cw) % cw;
+          const sy = (((i * 113.7 + T * (isSpace ? 4 : 8 + (i % 3) * 4) - camY * (isSpace ? 0.14 : 0.26) + Math.sin(T * 1.4 + i) * (isSpace ? 6 : 18)) % ch) + ch) % ch;
+          const pulse = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(T * (isSpace ? 3.6 : isMetro ? 4.4 : 2.2) + i * 1.7));
+          ctx.globalAlpha = pulse * (isSpace ? 0.68 : 0.55);
+          if (isSpace && i % 4 === 0) {
+            const rad = (2.2 + (i % 2)) * Math.min(2.0, dpr * 0.75);
+            ctx.fillRect(sx - rad, sy - 0.7, rad * 2, 1.4);
+            ctx.fillRect(sx - 0.7, sy - rad, 1.4, rad * 2);
+          } else {
+            const rad = (1.1 + (i % 3) * 0.65) * Math.min(2.2, dpr * 0.75);
+            ctx.beginPath();
+            ctx.arc(sx, sy, rad, 0, TAU);
+            ctx.fill();
+          }
         }
       }
       ctx.restore();
@@ -644,13 +860,13 @@
       for (const sh of G.world.shots || []) {
         if (sh.x < V.x1 - 30 || sh.x > V.x2 + 30 || sh.y < V.y1 - 30 || sh.y > V.y2 + 30) continue;
         const [sx, sy] = toScreen(sh.x, sh.y);
-        const col = sh.kind === 'tide' ? '#8ef5ff' : sh.skin === 'robot_centinela' ? '#ff4a5a' : sh.skin === 'emperador_marciano' ? '#ff62eb' : sh.kind === 'plasma' ? '#c89eff' : '#ffb85a';
-        glowDot(bx, sx * bScale, sy * bScale, 32 * k * bScale, col, 0.48);
+        const col = sh.reflected ? '#7ef5ff' : sh.kind === 'tide' ? '#8ef5ff' : sh.skin === 'robot_centinela' ? '#ff4a5a' : sh.skin === 'emperador_marciano' ? '#ff62eb' : sh.kind === 'plasma' ? '#c89eff' : '#ffb85a';
+        glowDot(bx, sx * bScale, sy * bScale, (sh.reflected ? 40 : 32) * k * bScale, col, sh.reflected ? 0.62 : 0.48);
       }
 
       // Jefes activos
       for (const f of G.world.foes || []) {
-        if (f.dead || !f.isBoss || f.x < V.x1 - 80 || f.x > V.x2 + 80 || f.y < V.y1 - 80 || f.y > V.y2 + 80) continue;
+        if (f.dead || !f.isBoss || (f.region && G.region && f.region !== G.region) || f.x < V.x1 - 80 || f.x > V.x2 + 80 || f.y < V.y1 - 80 || f.y > V.y2 + 80) continue;
         const [fx, fy] = toScreen(f.x, f.y - (f.h || 40) * 0.45);
         const rage = f.enraged || f.state === 'windup' || f.state === 'aim';
         glowDot(bx, fx * bScale, fy * bScale, ((f.w || 54) * 1.45) * k * bScale, BOSS_GLOW[f.kind] || '#ffd35a', rage ? 0.55 : 0.32);
@@ -875,6 +1091,9 @@
     drawWorldOverlay,
     drawScreenPost,
     drawChasePost,
-    drawCrossPost
+    drawCrossPost,
+    emitPopup,
+    emitRipple,
+    emitBurst
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

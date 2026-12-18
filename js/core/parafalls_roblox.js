@@ -342,10 +342,21 @@
         P.airTopFoot = P.y + P.h / 2;
         state.airChain = (state.airChain || 0) + 1;
         const chainBonus = state.airChain >= 2 ? 8 : 0;
+        if (state.airChain >= 3) {
+          if (W.foes) {
+            for (const f of W.foes) {
+              if (!f || f.dead || f.isBoss || f.boss || f.region !== 'main') continue;
+              if (Math.hypot(f.x - P.x, f.y - P.y) < 240) f.stunT = Math.max(f.stunT || 0, 1.8);
+            }
+          }
+          if (W.shots && W.shots.length) {
+            W.shots = W.shots.filter((sh) => Math.hypot(sh.x - P.x, sh.y - P.y) >= 240);
+          }
+        }
         addStreakAndEnergy(state, 22 + chainBonus, events);
         const mult = multOf(state);
         const pts = r.pts * mult + (state.airChain >= 2 ? 60 * state.airChain : 0);
-        setCallout(state, state.airChain >= 2 ? '◎ CADENA AÉREA ×' + state.airChain + ' +' + pts : '◎ ARO DEL CIELO ×' + mult + ' +' + pts, '#7ef5ff');
+        setCallout(state, state.airChain >= 3 ? '⚡ ONDA DEL CIELO ×' + state.airChain + ' +' + pts : state.airChain >= 2 ? '◎ CADENA AÉREA ×' + state.airChain + ' +' + pts : '◎ ARO DEL CIELO ×' + mult + ' +' + pts, '#7ef5ff');
         events.push({
           type: 'ring', ring: r, pts, gems: 1, mult, airChain: state.airChain,
           gotTotal: state.rings.filter((q) => q.got).length, total: state.rings.length

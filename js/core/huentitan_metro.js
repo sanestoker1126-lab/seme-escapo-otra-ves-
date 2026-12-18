@@ -217,6 +217,9 @@
         hit++;
       }
     }
+    if (W.shots && W.shots.length) {
+      W.shots = W.shots.filter((sh) => Math.hypot(sh.x - x, sh.y - y) > radius);
+    }
     return hit;
   }
 

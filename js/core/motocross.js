@@ -386,7 +386,7 @@
         crashT: 0, invT: 0, mudSlow: false,
         lives: D().lives + (upg.extraLives || 0),
         maxLives: D().lives + (upg.extraLives || 0),
-        lastLand: null, lastLandT: 0, dustT: 0, throttleT: 0, draftT: 0
+        lastLand: null, lastLandT: 0, dustT: 0, throttleT: 0, draftT: 0, draftHold: 0
       };
     }
 
@@ -570,6 +570,8 @@
       S.stats.podiumBonus = podiumBonus;
       S.stats.score += timeBonus + cleanBonus + podiumBonus;
       sparkBurst(P.x, P.y + 40, 26, '#ffe066');
+      sparkBurst(P.x + 28, P.y + 62, 16, '#7dffb3');
+      sparkBurst(P.x - 24, P.y + 56, 16, '#8ef5ff');
       const sum = summary();
       emit('victory', { stats: sum, stars: sum.stars, rank: sum.rank, track: S.trackIndex, nextTrack: S.trackIndex + 1 < TRACKS.length ? S.trackIndex + 1 : null });
     }
@@ -897,31 +899,34 @@
 
             if (P.airT >= 0.34 && !wasHop) {
               if (diff <= TUNE.perfectRad + tol) {
-                const base = P.airPts > 0 ? Math.round(P.airPts * P.airMult * 1.5) : 90;
+                const triple = P.airTricks.length >= 3;
+                const base = (P.airPts > 0 ? Math.round(P.airPts * P.airMult * 1.5) : 90) + (triple ? 120 : 0);
                 S.stats.score += base;
                 S.stats.perfects++;
                 S.stats.tricks += P.airTricks.length;
                 S.stats.flips += P.airBackflips + P.airFrontflips;
                 S.stats.bestCombo = Math.max(S.stats.bestCombo, base);
                 P.nitro = Math.min(TUNE.nitroMax, P.nitro + (18 + P.airTricks.length * 6) * d.nitroGain);
-                P.vx = Math.min(maxV, P.vx + 70);
-                if (P.airTricks.length >= 2) P.boostT = Math.max(P.boostT, 0.55);
+                P.vx = Math.min(maxV, P.vx + (triple ? 110 : 70));
+                if (P.airTricks.length >= 2) P.boostT = Math.max(P.boostT, triple ? 1.05 : 0.55);
                 P.susp = 1; P.lastLand = 'perfect'; P.lastLandT = 1.25;
                 dirtSpray(P.x, P.y, 14, 1.1); dustCloud(P.x, P.y, 10, 1.25);
-                sparkBurst(P.x, P.y + 12, 14, '#ffe66d');
-                pushCallout(P.airPts > 0 ? '¡ATERRIZAJE PERFECTO! +' + base : '¡SALTO PERFECTO! +' + base, '#a9ff8e', true);
+                sparkBurst(P.x, P.y + 12, triple ? 20 : 14, '#ffe66d');
+                pushCallout(triple ? '🔥 ¡SUPER COMBO TRIPLE! +' + base : P.airPts > 0 ? '¡ATERRIZAJE PERFECTO! +' + base : '¡SALTO PERFECTO! +' + base, triple ? '#ffcf56' : '#a9ff8e', true);
                 emit('land', { quality: 'perfect', gain: base, tricks: P.airTricks.length });
                 emit('sfx', { name: 'perfectLand' });
               } else if (diff <= TUNE.cleanRad + tol) {
-                const base = P.airPts > 0 ? Math.round(P.airPts * P.airMult) : 45;
+                const triple = P.airTricks.length >= 3;
+                const base = (P.airPts > 0 ? Math.round(P.airPts * P.airMult) : 45) + (triple ? 90 : 0);
                 S.stats.score += base;
                 S.stats.tricks += P.airTricks.length;
                 S.stats.flips += P.airBackflips + P.airFrontflips;
                 S.stats.bestCombo = Math.max(S.stats.bestCombo, base);
                 P.nitro = Math.min(TUNE.nitroMax, P.nitro + (10 + P.airTricks.length * 4) * d.nitroGain);
+                if (triple) { P.boostT = Math.max(P.boostT, 0.75); sparkBurst(P.x, P.y + 12, 12, '#ffe066'); }
                 P.susp = 0.85; P.lastLand = 'clean'; P.lastLandT = 1.0;
                 dirtSpray(P.x, P.y, 10, 0.9); dustCloud(P.x, P.y, 7, 0.95);
-                if (P.airPts > 0) pushCallout('¡LIMPIO! +' + base, '#9ef5ff', false);
+                if (P.airPts > 0) pushCallout(triple ? '🔥 ¡COMBO TRIPLE! +' + base : '¡LIMPIO! +' + base, triple ? '#ffd86b' : '#9ef5ff', triple);
                 emit('land', { quality: 'clean', gain: base, tricks: P.airTricks.length });
                 emit('sfx', { name: 'landing' });
               } else if (diff <= TUNE.roughRad + tol) {
@@ -1027,10 +1032,20 @@
       }
       if (drafting) {
         P.draftT = Math.min(1, (P.draftT || 0) + dt * 3);
+        P.draftHold = (P.draftHold || 0) + dt;
         if (P.vx < maxV) P.vx = Math.min(maxV, P.vx + 68 * dt);
         P.nitro = Math.min(TUNE.nitroMax, P.nitro + 6 * dt);
+        if (P.draftHold >= 0.65) {
+          P.draftHold = 0;
+          P.vx = Math.min(maxV * 1.08, P.vx + 135);
+          P.nitro = Math.min(TUNE.nitroMax, P.nitro + 10);
+          sparkBurst(P.x + 22, P.y + 26, 12, '#8ef5ff');
+          pushCallout('💨 ¡SUCCIÓN TURBO!', '#8ef5ff', false);
+          emit('sfx', { name: 'nitro' });
+        }
       } else {
         P.draftT = Math.max(0, (P.draftT || 0) - dt * 4);
+        P.draftHold = Math.max(0, (P.draftHold || 0) - dt * 1.2);
       }
       S.stats.place = currentPlace();
 

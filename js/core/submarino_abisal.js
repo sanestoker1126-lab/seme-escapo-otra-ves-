@@ -283,7 +283,7 @@
     const px = P.x, py = P.y;
     const attacking = P.kickT > 0 || P.dashT > 0;
 
-    // Pulso Sonar Bioluminiscente al atacar bajo el agua: atrae cristales cercanos y reactiva dash
+    // Pulso Sonar Bioluminiscente al atacar bajo el agua: atrae cristales, aturde amenazas cercanas y disipa tinta
     if (attacking && M.sonarCD <= 0) {
       M.sonarCD = 1.4;
       M.sonarWaves = M.sonarWaves || [];
@@ -297,6 +297,16 @@
           pk.x += (dx / d) * Math.min(d, 56);
           pk.y += (dy / d) * Math.min(d, 56);
         }
+      }
+      if (W.foes) {
+        for (let i = 0; i < W.foes.length; i++) {
+          const f = W.foes[i];
+          if (!f || f.dead || f.isBoss || f.boss || f.region !== 'main') continue;
+          if (Math.hypot(f.x - px, f.y - py) < 140) f.stunT = Math.max(f.stunT || 0, 1.2);
+        }
+      }
+      if (W.shots && W.shots.length) {
+        W.shots = W.shots.filter((sh) => Math.hypot(sh.x - px, sh.y - py) >= 165);
       }
       if (emit) emit('subSonar', { x: px, y: py });
     }
@@ -332,6 +342,8 @@
     }
 
     // 2) Aros de Corriente Turbo
+    if (M.ringComboT > 0) M.ringComboT = Math.max(0, M.ringComboT - dt);
+    else M.ringCombo = 0;
     for (const r of M.rings) {
       r.phase += dt * 3.4;
       if (r.cd > 0) r.cd = Math.max(0, r.cd - dt);
@@ -341,16 +353,24 @@
         const first = !r.used;
         if (first) { r.used = true; M.ringsHit += 1; }
         addStreak(M, 1);
-        P.airDashes = Math.max(P.airDashes || 0, 1);
-        const pts = grantPoints(G, M, first ? 180 : 60, first ? 1 : 0);
-        spawnBubbles(M, r.x, r.y, 12, '#38bdf8');
-        addMarea(M, first ? 22 : 8, r.x, r.y, emit);
+        M.ringCombo = (M.ringCombo || 0) + 1;
+        M.ringComboT = 5.0;
+        const turboSurge = M.ringCombo >= 2;
+        if (turboSurge) {
+          P.shield = true;
+          P.airDashes = Math.max(P.airDashes || 0, 2);
+        } else {
+          P.airDashes = Math.max(P.airDashes || 0, 1);
+        }
+        const pts = grantPoints(G, M, first ? (turboSurge ? 260 : 180) : 60, first ? 1 : 0);
+        spawnBubbles(M, r.x, r.y, turboSurge ? 18 : 12, '#38bdf8');
+        addMarea(M, first ? (turboSurge ? 28 : 22) : 8, r.x, r.y, emit);
         if (first) {
-          M.callout = '🫧 CORRIENTE TURBO ×' + M.streak + ' · +' + pts;
+          M.callout = turboSurge ? '🔱 TURBO ABISAL + ESCUDO ×' + M.streak + ' · +' + pts : '🫧 CORRIENTE TURBO ×' + M.streak + ' · +' + pts;
           M.calloutT = 1.5;
           M.calloutColor = '#38bdf8';
         }
-        if (emit) emit('subRing', { ring: r, first, pts });
+        if (emit) emit('subRing', { ring: r, first, turboSurge, pts });
       }
     }
 

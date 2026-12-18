@@ -550,6 +550,7 @@
       set('score', String(r.score));
       set('combo', r.combo >= 2 ? '  ×' + G.mult() + ' COMBO ' + r.combo : '');
       document.body.classList.toggle('comboOn', r.combo >= 2);
+      document.body.classList.toggle('comboUrgent', r.combo >= 2 && (r.comboT || 0) > 0 && r.comboT < 1.15);
       document.body.classList.toggle('lowHp', r.lives === 1 && !P.dead);
       if (hudCache._prevGems != null && r.gems > hudCache._prevGems) bump('gems');
       hudCache._prevGems = r.gems;
@@ -578,6 +579,8 @@
       document.body.classList.toggle('catsReady', cmd <= 0);
       const btn = document.querySelector('.ctl.cats');
       if (btn) { const k = (Math.round((cmd / max) * 20) / 20).toFixed(2); if (btn.dataset.cd !== k) { btn.dataset.cd = k; btn.style.setProperty('--cd', k); btn.classList.toggle('ready', cmd <= 0); } }
+      const dcd = P.dashCD || 0, dBtn = document.querySelector('.ctl.dash');
+      if (dBtn) { const dk = (Math.round(Math.min(1, dcd / 0.6) * 20) / 20).toFixed(2); if (dBtn.dataset.cd !== dk) { dBtn.dataset.cd = dk; dBtn.style.setProperty('--cd', dk); dBtn.classList.toggle('ready', dcd <= 0); } }
     }
 
     /* ---------- Menú principal ---------- */

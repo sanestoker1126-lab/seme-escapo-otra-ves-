@@ -8,8 +8,9 @@
   const DT = C.phys.dt || 1 / 60, MAX_STEPS = 5;
   const params = new URLSearchParams(location.search);
   const QA = params.has('qa'), MANUAL = QA && params.get('manual') === '1';
-  // V60: la pantalla de título se salta en las pruebas automáticas (?qa=1) salvo que se pida con title=1.
-  const SHOW_TITLE = !QA || params.get('title') === '1';
+  const AUTOSTART = params.get('autostart') === '1';
+  // V60: la pantalla de título se salta en las pruebas automáticas (?qa=1) o ?autostart=1 salvo que se pida con title=1.
+  const SHOW_TITLE = !AUTOSTART && (!QA || params.get('title') === '1');
 
   /* ---------- Almacenamiento (opcional: algunos visores lo bloquean) ---------- */
   const store = {
@@ -742,8 +743,31 @@
         case 'bossPhase':
           // El cambio de fase tiene un único disparo por jefe al 50 % de vida.
           if (e.foe) {
+            slowMo(0.55, 0.36);
+            impact(0.075);
+            audio.sfx('bossPhase');
             audio.bossCue(e.foe.kind, 'windup', e.foe.scene);
+            if (NS.NextGenFX) {
+              NS.NextGenFX.emitRipple(e.foe.x, e.foe.y - (e.foe.h || 42) * 0.45, 16, 130, '#ff8e5a', 4);
+              NS.NextGenFX.emitPopup(e.foe.x, e.foe.y - (e.foe.h || 42) - 18, '¡FASE II!', '#ffd866', 15);
+            }
             ui.toast('¡SEGUNDA FASE! ' + (e.foe.bossName || 'EL JEFE') + ' SE ACELERA', 4, 3);
+          }
+          break;
+        case 'shotDeflected':
+          impact(0.038);
+          G.shakeT = Math.max(G.shakeT || 0, 0.1);
+          if (NS.NextGenFX && e.shot) {
+            NS.NextGenFX.emitRipple(e.shot.x, e.shot.y, 10, 62, '#7ef5ff', 3);
+            NS.NextGenFX.emitPopup(e.shot.x, e.shot.y - 18, '¡DESVÍO!', '#7ef5ff', 13);
+          }
+          break;
+        case 'counterHit':
+          impact(0.055);
+          audio.sfx('parry');
+          if (NS.NextGenFX && e.foe) {
+            NS.NextGenFX.emitRipple(e.foe.x, e.foe.y - (e.foe.h || 36) * 0.45, 12, 84, '#ffe46e', 3.4);
+            NS.NextGenFX.emitPopup(e.foe.x, e.foe.y - (e.foe.h || 36) - 16, '¡CONTRAATAQUE!', '#ffe46e', 14);
           }
           break;
         case 'bossBlock':
@@ -1191,6 +1215,7 @@
     ui.paintMenu(G, opt);
     titleOn = SHOW_TITLE;
     ui.show(titleOn ? 'title' : 'menu');
+    if (AUTOSTART) startRun(0, 0, true);
     refreshCineMenu();
     root.requestAnimationFrame(frame);
     R.enterWorld(G.missionId);

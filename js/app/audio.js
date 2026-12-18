@@ -292,6 +292,8 @@
       uiBack: () => { tone(622, 0.055, 'triangle', 0.035, -140); tone(440, 0.08, 'sine', 0.03, -80, 0.03); },
       uiUnlock: () => { [587, 740, 880, 1175].forEach((f, i) => tone(f, 0.14, 'triangle', 0.045, 40, i * 0.045)); },
       foeHit: () => { tone(120, 0.09, 'triangle', 0.075, -55); tone(380, 0.06, 'square', 0.03, -180); noise(0.06, 0.038, 1600, 420); },
+      parry: () => { noise(0.11, 0.06, 2200, 750); tone(587, 0.08, 'triangle', 0.06, 293); tone(1175, 0.14, 'sine', 0.055, 190, 0.035); },
+      bossPhase: () => { tone(82, 0.42, 'sawtooth', 0.08, -22); tone(220, 0.28, 'triangle', 0.055, 220, 0.04); noise(0.28, 0.08, 1200, 260); },
       combo: () => { tone(784, 0.07, 'triangle', 0.045, 90); tone(1175, 0.11, 'sine', 0.04, 140, 0.055); },
       pauseOpen: () => { tone(523, 0.055, 'sine', 0.032, -80); tone(392, 0.08, 'triangle', 0.025, -40, 0.035); },
       pauseClose: () => { tone(440, 0.055, 'sine', 0.03, 120); tone(659, 0.08, 'triangle', 0.028, 80, 0.035); },
@@ -401,7 +403,7 @@
        · cristales seguidos (menos de 0,7 s entre uno y otro) suben por la escala mayor, como una melodía;
        · pasos («step:<material>») muy suaves según la superficie, con pie izquierdo y derecho alternados. */
     let pitchK = 1, gemRun = 0, lastGemAt = -1e9, stepFoot = 0;
-    const HUMANIZE = new Set(['jump', 'land', 'kick', 'stomp', 'foeHit', 'dash', 'drop', 'bounce', 'swim', 'wade', 'shoot', 'crumble', 'clank']);
+    const HUMANIZE = new Set(['jump', 'land', 'kick', 'stomp', 'foeHit', 'parry', 'dash', 'drop', 'bounce', 'swim', 'wade', 'shoot', 'crumble', 'clank']);
     const GEM_SCALE = [0, 2, 4, 5, 7, 9, 11, 12];
     const STEP = {
       concrete: () => noise(0.05, 0.02, 1900, 800, 0, 1.4),

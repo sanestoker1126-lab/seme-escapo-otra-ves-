@@ -1291,9 +1291,17 @@
     const blink = P.invT > 0 && Math.floor(T * 14) % 2 === 0;
     ctx.save();
     ctx.translate(x, y);
-    const pitch = P.air ? Math.max(-0.3, Math.min(0.32, -P.vz / 2200)) : 0;
+    const stuntSpin = P.air && P.airTrickT > 0 ? Math.sin((1 - P.airTrickT / 0.42) * Math.PI) * 0.45 : 0;
+    const pitch = P.air ? Math.max(-0.3, Math.min(0.32, -P.vz / 2200)) - stuntSpin : 0;
     ctx.rotate(pitch + P.tilt * 0.6 - (P.boostT > 0 ? 0.04 : 0));
     const bob = P.air ? 0 : Math.sin(T * 26) * 0.7 * k;
+    if (P.air && P.airTrickT > 0) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,225,110,' + Math.min(1, P.airTrickT * 2.4).toFixed(2) + ')';
+      ctx.lineWidth = 3 * k;
+      ctx.beginPath(); ctx.arc(0, -h * 0.48, len * 0.48, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
     if (blink) ctx.globalAlpha = 0.45;
     // V58.8.30: con nitro, estela fantasma de la moto (tres copias que se desvanecen hacia atrás).
     if (ok(im) && P.boostT > 0) {
@@ -1492,7 +1500,7 @@
     const fMono = "'JetBrains Mono', 'Cascadia Mono', ui-monospace, monospace";
     ctx.save();
     // Panel izquierdo: carrocería, nitro y gatas.
-    const pw = 188 * k, ph = 88 * k;
+    const pw = 198 * k, ph = 96 * k;
     ctx.fillStyle = 'rgba(10,17,32,0.88)'; rr(pad, top, pw, ph, 8 * k); ctx.fill();
     ctx.strokeStyle = 'rgba(170,205,235,0.28)'; ctx.lineWidth = 1; ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(pad + 8 * k, top + 0.5, pw - 16 * k, Math.max(1, k));
@@ -1502,23 +1510,24 @@
     ctx.fillText('MOTO', pad + 54 * k, top + 17 * k);
     for (let i = 0; i < P.maxHp; i++) {
       ctx.fillStyle = i < P.hp ? (P.hp <= 2 ? '#ff5a5a' : '#ffcf4a') : 'rgba(255,255,255,0.14)';
-      rr(pad + 54 * k + i * (124 * k / P.maxHp), top + 22 * k, 124 * k / P.maxHp - 3 * k, 10 * k, 3 * k); ctx.fill();
+      rr(pad + 54 * k + i * (134 * k / P.maxHp), top + 21 * k, 134 * k / P.maxHp - 3 * k, 10 * k, 3 * k); ctx.fill();
     }
-    ctx.fillStyle = '#9fe8ff'; ctx.fillText('NITRO', pad + 54 * k, top + 46 * k);
-    ctx.fillStyle = 'rgba(255,255,255,0.14)'; rr(pad + 54 * k, top + 51 * k, 124 * k, 9 * k, 3 * k); ctx.fill();
     const nf = P.nitro / NS.Chase.TUNE.nitroMax;
-    ctx.fillStyle = P.boostT > 0 ? '#ffffff' : nf >= NS.Chase.TUNE.boostCost / 100 ? '#45d4ff' : '#2a7fa6'; rr(pad + 54 * k, top + 51 * k, 124 * k * nf, 9 * k, 3 * k); ctx.fill();
-    if (nf > 0.08) { ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(pad + 55 * k, top + 52 * k, Math.max(2, (124 * k * nf) - 2), 1.5 * k); }
-    ctx.fillStyle = '#ffffff'; ctx.font = '800 ' + Math.round(10 * k) + 'px ' + fMono;
+    const nitroReady = nf >= NS.Chase.TUNE.boostCost / 100;
+    ctx.fillStyle = '#9fe8ff'; ctx.fillText(P.boostT > 0 ? 'NITRO · OVERDRIVE' : nitroReady ? 'NITRO · LISTO' : 'NITRO', pad + 54 * k, top + 45 * k);
+    ctx.fillStyle = 'rgba(255,255,255,0.14)'; rr(pad + 54 * k, top + 50 * k, 134 * k, 8 * k, 3 * k); ctx.fill();
+    ctx.fillStyle = P.boostT > 0 ? '#ffffff' : nitroReady ? '#5be4ff' : '#2a7fa6'; rr(pad + 54 * k, top + 50 * k, 134 * k * nf, 8 * k, 3 * k); ctx.fill();
+    if (nf > 0.08) { ctx.fillStyle = nitroReady && Math.floor(T * 8) % 2 ? 'rgba(255,255,255,0.62)' : 'rgba(255,255,255,0.35)'; ctx.fillRect(pad + 55 * k, top + 51 * k, Math.max(2, (134 * k * nf) - 2), 1.5 * k); }
     const kmh = Math.round(P.v * 0.16);
-    ctx.fillText(kmh + ' KM/H', pad + 8 * k, top + 64 * k);
+    ctx.fillStyle = P.v > 720 || P.boostT > 0 ? '#8ef7ff' : '#ffffff'; ctx.font = '800 ' + Math.round(10 * k) + 'px ' + fMono;
+    ctx.fillText(kmh + ' KM/H', pad + 8 * k, top + 73 * k);
     ctx.fillStyle = S.cats.cd > 0 ? '#9aa6b5' : '#b6ff8a';
     ctx.font = '800 ' + Math.round(9.5 * k) + 'px ' + fDisplay;
-    ctx.fillText(S.cats.cd > 0 ? 'GATAS ' + Math.ceil(S.cats.cd) + ' s' : 'GATAS LISTAS 🐾', pad + 8 * k, top + 80 * k);
+    ctx.fillText(S.cats.cd > 0 ? 'GATAS ' + Math.ceil(S.cats.cd) + ' s' : 'GATAS LISTAS 🐾', pad + 8 * k, top + 89 * k);
     ctx.fillStyle = '#ffe0a3'; ctx.textAlign = 'right';
     ctx.font = '800 ' + Math.round(10 * k) + 'px ' + fMono;
-    ctx.fillText('DERRIBOS ' + S.stats.takedowns, pad + pw - 8 * k, top + 80 * k);
-    ctx.fillText(S.stats.score + ' PTS', pad + pw - 8 * k, top + 64 * k);
+    ctx.fillText('DERRIBOS ' + S.stats.takedowns, pad + pw - 8 * k, top + 89 * k);
+    ctx.fillText(S.stats.score + ' PTS', pad + pw - 8 * k, top + 73 * k);
     ctx.textAlign = 'left';
     // Progreso de la ruta (centro arriba).
     const SEC = NS.Chase.SECTIONS, endX = NS.Chase.BOSS_X;
@@ -1653,12 +1662,23 @@
     if (slow > 0.02) {
       const bar = L.H * 0.085 * slow;
       ctx.fillStyle = '#000'; ctx.fillRect(0, 0, L.W, bar); ctx.fillRect(0, L.H - bar, L.W, bar);
-      ctx.fillStyle = 'rgba(60,120,200,' + 0.12 * slow + ')'; ctx.fillRect(0, 0, L.W, L.H);
+      ctx.fillStyle = 'rgba(60,120,200,' + 0.14 * slow + ')'; ctx.fillRect(0, 0, L.W, L.H);
       const px = L.sx(P.x), py = L.laneY(P.ly) - P.z * L.k * 0.55 - 35 * L.k + camY;
       ctx.save();
-      ctx.strokeStyle = 'rgba(135,235,255,' + (0.28 * slow) + ')';
-      ctx.lineWidth = 2.5 * L.k;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = 'rgba(135,235,255,' + (0.36 * slow).toFixed(3) + ')';
+      ctx.lineWidth = 2.6 * L.k;
       ctx.beginPath(); ctx.ellipse(px, py, 95 * L.k * (1.1 - 0.15 * slow), 48 * L.k, 0, 0, 7); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,222,128,' + (0.28 * slow).toFixed(3) + ')';
+      ctx.lineWidth = 1.6 * L.k;
+      for (let i = 0; i < 6; i++) {
+        const ang = (i / 6) * Math.PI * 2 + T * 2.4;
+        const r0 = 76 * L.k, r1 = (118 + (i % 2) * 26) * L.k;
+        ctx.beginPath();
+        ctx.moveTo(px + Math.cos(ang) * r0, py + Math.sin(ang) * r0 * 0.55);
+        ctx.lineTo(px + Math.cos(ang) * r1, py + Math.sin(ang) * r1 * 0.55);
+        ctx.stroke();
+      }
       ctx.restore();
     }
     // Sirenas: cuando una patrulla está cerca, los bordes de la pantalla destellan rojo/azul.

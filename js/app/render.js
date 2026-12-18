@@ -6347,6 +6347,11 @@
         circle(s.x + s.r * 0.3, s.y + s.r * 0.25, s.r * 0.2, '#4b433b');    // grano oscuro
       }
       else { circle(s.x, s.y, 11, '#ff7a3a', 0.35); circle(s.x, s.y, 5.5, '#ffd35a'); }
+      if (s.reflected) {
+        const sr = (s.r || 6) + 5;
+        ring(s.x, s.y, sr, sr, '#7ef5ff', 0.9, 2.1);
+        ring(s.x, s.y, sr - 2, sr - 2, '#ffe46e', 0.65, 1.2);
+      }
     }
   }
 

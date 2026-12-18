@@ -376,7 +376,11 @@
         } else if (f.state === 'aim') {
           if (f.stateT >= T.windup * f.reaction) {
             const vx = f.targetX - f.x, vy = f.targetY - f.y, dist = Math.hypot(vx, vy) || 1, sp = T.shotSpeed * f.shotMul;
-            W.shots.push({ kind: 'ink', x: f.x + f.dir * 12, y: f.y + 4, vx: vx / dist * sp, vy: vy / dist * sp, g: 0, r: 9, life: 2.6, from: f.id, skin: f.skin });
+            const spread = f.isBoss && f.enraged ? [-0.16, 0.16] : [0];
+            for (const a of spread) {
+              const c = Math.cos(a), sn = Math.sin(a), ux = vx / dist, uy = vy / dist;
+              W.shots.push({ kind: 'ink', x: f.x + f.dir * 12, y: f.y + 4, vx: (ux * c - uy * sn) * sp, vy: (ux * sn + uy * c) * sp, g: 0, r: 9, life: 2.6, from: f.id, skin: f.skin });
+            }
             ev.push({ type: 'shoot', foe: f });
             f.cool = T.cooldown * f.reaction; setState(f, 'fly');
           }
@@ -407,13 +411,17 @@
         } else if (f.state === 'windup') {
           if (f.stateT >= T.windup * f.reaction) { f.aimY = f.targetY ?? f.baseY; setState(f, 'charge'); ev.push({ type: 'foeCharge', foe: f }); }
         } else if (f.state === 'charge') {
-          f.x = Math.max(f.lane.x1, Math.min(f.lane.x2, f.x + f.dir * f.spd * T.chargeMul * dt));
+          const rushMul = T.chargeMul * (f.enraged ? 1.12 : 1);
+          f.x = Math.max(f.lane.x1, Math.min(f.lane.x2, f.x + f.dir * f.spd * rushMul * dt));
           f.y = Math.max(minY, Math.min(maxY, f.y + Math.max(-f.spd * dt, Math.min(f.spd * dt, (f.aimY || f.baseY) - f.y))));
           if (f.stateT >= T.charge || f.x === f.lane.x1 || f.x === f.lane.x2) { f.cool = 1.6 * f.reaction; setState(f, 'dizzy'); }
         } else if (f.state === 'aim') {
           if (f.stateT >= T.windup * 1.1 * f.reaction) {
             const vx = f.targetX - f.x, vy = f.targetY - f.y, dist = Math.hypot(vx, vy) || 1, sp = T.shotSpeed * f.shotMul;
-            W.shots.push({ kind: 'tide', x: f.x + f.dir * 24, y: f.y - 6, vx: vx / dist * sp, vy: vy / dist * sp, g: 0, r: 14, life: 2.8, from: f.id });
+            for (const a of (f.enraged ? [-0.17, 0.17] : [0])) {
+              const c = Math.cos(a), sn = Math.sin(a), ux = vx / dist, uy = vy / dist;
+              W.shots.push({ kind: 'tide', x: f.x + f.dir * 24, y: f.y - 6, vx: (ux * c - uy * sn) * sp, vy: (ux * sn + uy * c) * sp, g: 0, r: 14, life: 2.8, from: f.id });
+            }
             ev.push({ type: 'shoot', foe: f });
             f.cool = T.cooldown * f.reaction; setState(f, 'dizzy');
           }
@@ -725,10 +733,12 @@
 
   function hit(f, how, ev, srcX, dmg = 1) {
     if (f.hitCD > 0 || f.dead) return false;
+    const wasDizzy = f.state === 'dizzy';
     f.hp -= dmg;
-    // V56 · Segunda fase moderada del jefe. No añade ataques invisibles ni
-    // altera la ventana de aviso: solo acelera un 10 % el desplazamiento.
-    // Se anuncia una sola vez al pasar la mitad de vida.
+    // V56 · Segunda fase del jefe: se anuncia una sola vez al pasar la mitad de vida. No añade ataques invisibles
+    // ni acorta la ventana de aviso. Aquí solo acelera un 10 % el desplazamiento; cada jefe suma en su propia
+    // lógica lo que hace en fase II (disparos en abanico, grito o golpe al suelo). Desde V67, Poseidón lanza dos olas
+    // y embiste un 12 % más rápido. (El pulpo abriría su tinta en abanico si fuera jefe; hoy ningún jefe es pulpo.)
     if (f.isBoss && f.hp > 0 && !f.enraged && f.hp <= Math.floor(f.maxHp / 2)) {
       f.enraged = true;
       f.spd *= 1.10;
@@ -736,9 +746,9 @@
     }
     f.hitCD = NS.CONFIG.combat.enemyHitCooldown;
     f.flash = 0.2;
-    if (f.hp <= 0) { f.dead = true; f.deadT = 0; ev.push({ type: 'foeKilled', foe: f, how }); }
+    if (f.hp <= 0) { f.dead = true; f.deadT = 0; ev.push({ type: 'foeKilled', foe: f, how, counter: wasDizzy }); }
     else {
-      ev.push({ type: 'foeHit', foe: f, how });
+      ev.push({ type: 'foeHit', foe: f, how, counter: wasDizzy });
       const T = TYPES[f.kind];
       if (f.isBoss && T.walker && !T.stationary) {
         // V50: el jefe ya no se puede "encadenar" a patadas: retrocede, avisa y vuelve a embestir.
@@ -787,6 +797,11 @@
     return true;
   }
 
+  const REFLECTABLE_SHOTS = new Set([
+    'stone', 'seed', 'ink', 'tinta', 'plasma', 'orbe',
+    'roca', 'borrador', 'libro', 'bloque', 'piedra_mar'
+  ]);
+
   /**
    * Actualiza enemigos y proyectiles activos.
    * ctx: { active(x,y), onScreen(x,y,m), hurt(srcX, srcY, kind) -> bool, hurtbox() -> rect, jumpHeld }
@@ -796,6 +811,13 @@
     ev = ev || [];
     const hbAll = ctx.hurtbox();
     const body = ctx.bodybox ? ctx.bodybox() : hbAll;
+    // V67: la caja de la patada se calcula una vez por cuadro (antes, una por enemigo) y también desvía proyectiles.
+    const kickReach = P.robloxPunch ? 82 : 64, kyPad = P.robloxPunch ? 4 : 0;
+    let kickBox = !P.dead && !ctx.busy && P.kickT > 0 ? {
+      x1: P.face > 0 ? P.x + P.w * 0.10 : P.x - P.w * 0.10 - kickReach,
+      x2: P.face > 0 ? P.x + P.w * 0.10 + kickReach : P.x - P.w * 0.10,
+      y1: P.y - 30 - kyPad, y2: P.y + 20 + kyPad
+    } : null;
     for (const f of W.foes) {
       if (f.dead) { f.deadT += dt; continue; }
       if ((ctx.region && ctx.region !== f.region) || !ctx.active(f.x, f.y)) continue;
@@ -808,14 +830,10 @@
       const b = box(f);          // caja física (defensa)
       const hbx = hitBox(f);     // caja de combate (ofensa): cubre el cuerpo visible
       // Patada (y Puñetazo Blox en Parafalls con mayor alcance y 2 de daño): conecta donde se ve.
-      const kickReach = P.robloxPunch ? 82 : 64, kyPad = P.robloxPunch ? 4 : 0;
-      const kickBox = P.kickT > 0 ? {
-        x1: P.face > 0 ? P.x + P.w * 0.10 : P.x - P.w * 0.10 - kickReach,
-        x2: P.face > 0 ? P.x + P.w * 0.10 + kickReach : P.x - P.w * 0.10,
-        y1: P.y - 30 - kyPad, y2: P.y + 20 + kyPad
-      } : null;
       if (kickBox && U.overlap(hbx, kickBox)) {
-        if (bossArmored(f, P)) blockHit(f, P, ev, 'kick');
+        // V68: si el jefe bloquea, blockHit corta la patada (kickT = 0) y, como antes de V67, ya no golpea a otro
+        // enemigo ni desvía proyectiles en este cuadro.
+        if (bossArmored(f, P)) { blockHit(f, P, ev, 'kick'); if (!(P.kickT > 0)) kickBox = null; }
         else hit(f, P.robloxPunch ? 'punch' : 'kick', ev, P.x, P.robloxPunch ? 2 : 1);
         continue;
       }
@@ -826,6 +844,7 @@
       const stomp = off && TYPES[f.kind].stomp && P.vy > 40 && P.prevFoot <= hbx.y1 + CB.stompWindow;
       if (P.dashT > 0 && dashable(f) && off && bossArmored(f, P)) {
         blockHit(f, P, ev, 'dash');
+        if (!(P.kickT > 0)) kickBox = null;   // V68: el bloqueo también corta una patada en curso (igual que antes)
       } else if (P.dashT > 0 && dashable(f) && off) {
         hit(f, 'dash', ev, P.x, (P.hyperBlox || P.supernova || P.recreo || P.fiestaTapatia || P.mareaPoseidon || P.espirituBarranca || P.trenExpres) ? 2 : 1);
       } else if (stomp) {
@@ -850,7 +869,7 @@
       }
     }
 
-    // Proyectiles: chocan con sólidos y (si caen) con plataformas; el dash los destruye.
+    // Proyectiles: chocan con sólidos y (si caen) con plataformas; patada y dash desvían proyectiles lanzados.
     for (const s of W.shots) {
       const py = s.y;
       s.vy += (s.g || 0) * dt;
@@ -868,10 +887,35 @@
           if (s.x > pl.x1 && s.x < pl.x2 && py <= pl.y && s.y >= pl.y) { s.life = 0; ev.push({ type: 'shotHit', shot: s }); break; }
         }
       }
-      if (s.life > 0 && !P.dead && !ctx.busy) {
+      if (s.life > 0 && s.reflected) {
+        const sr = (s.r || 6) + 6;
+        for (const f of W.foes) {
+          if (f.dead || f.hitCD > 0) continue;
+          if ((ctx.region && ctx.region !== f.region) || !ctx.active(f.x, f.y)) continue;
+          const hbx = hitBox(f);
+          if (s.x + sr > hbx.x1 && s.x - sr < hbx.x2 && s.y + sr > hbx.y1 && s.y - sr < hbx.y2) {
+            s.life = 0;
+            hit(f, 'deflect', ev, s.x, 1);
+            break;
+          }
+        }
+      } else if (s.life > 0 && !P.dead && !ctx.busy) {
         const hb = P.water && P.water.sea && inZone(P.water, s.x, s.y) ? body : hbAll;   // V58.2: proyectil dentro de su mismo mar abierto
+        const canReflect = REFLECTABLE_SHOTS.has(s.kind);
+        const kickHit = canReflect && kickBox &&
+          s.x + s.r + 6 > kickBox.x1 && s.x - s.r - 6 < kickBox.x2 &&
+          s.y + s.r + 6 > kickBox.y1 && s.y - s.r - 6 < kickBox.y2;
         const near = s.x + s.r > hb.x1 && s.x - s.r < hb.x2 && s.y + s.r > hb.y1 && s.y - s.r < hb.y2;
-        if (near) {
+        if (kickHit || (near && P.dashT > 0 && canReflect)) {
+          const dir = P.face || (s.vx < 0 ? 1 : -1);
+          s.reflected = true;
+          s.from = 'player';
+          s.vx = dir * Math.max(Math.abs(s.vx) * 1.35, 360);
+          s.vy = s.g > 0 ? Math.min(-180, -Math.abs(s.vy) * 0.5 - 120) : s.vy * -0.45;
+          s.x += dir * 12;
+          s.life = Math.max(s.life, 1.9);
+          ev.push({ type: 'shotDeflected', shot: s, how: kickHit ? 'kick' : 'dash' });
+        } else if (near) {
           s.life = 0;
           if (P.dashT > 0) ev.push({ type: 'shotBroken', shot: s });
           else ctx.hurt(s.x - s.vx * 0.05, s.y, s.kind);

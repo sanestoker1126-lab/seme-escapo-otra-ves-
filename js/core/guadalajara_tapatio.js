@@ -381,7 +381,14 @@
             stunned += 1;
           }
         }
-        const pts = grantPoints(G, T, 280, 2);
+        let shotsCleared = 0;
+        if (W.shots && W.shots.length) {
+          W.shots = W.shots.filter((sh) => {
+            if (Math.hypot(sh.x - m.x, sh.y - (m.y - 20)) < 420) { shotsCleared++; return false; }
+            return true;
+          });
+        }
+        const pts = grantPoints(G, T, 280 + shotsCleared * 45, 2);
         spawnNotes(T, m.x, m.y - 20);
         addFiesta(T, 30, m.x, m.y - 24, emit);
         T.callout = stunned > 0
@@ -389,7 +396,7 @@
           : '🎺 ¡VIVA GUADALAJARA! · +' + pts;
         T.calloutT = 1.9;
         T.calloutColor = '#fde047';
-        if (emit) emit('gdlMariachi', { mariachi: m, stunned, pts });
+        if (emit) emit('gdlMariachi', { mariachi: m, stunned, shotsCleared, pts });
       }
     }
 
@@ -421,15 +428,19 @@
         T.cratesSmashed += 1;
         addStreak(T, 1, W.foes, px, py);
         let hits = 0;
+        const dmg = T.fiestaT > 0 ? 2 : 1;
         for (const f of W.foes) {
           if (f.dead || f.scene !== cr.scene || f.region !== 'main') continue;
-          if (Math.hypot(f.x - cr.x, f.y - cr.y) < 170) {
-            f.hp = Math.max(0, (f.hp || 1) - 1);
+          if (Math.hypot(f.x - cr.x, f.y - cr.y) < 185) {
+            f.hp = Math.max(0, (f.hp || 1) - dmg);
             f.hurtT = 0.35;
-            f.stunT = Math.max(f.stunT || 0, 1.2);
+            f.stunT = Math.max(f.stunT || 0, 1.3);
             if (f.hp <= 0) { f.dead = true; f.deadT = 0.01; if (G.run) G.run.kills = (G.run.kills || 0) + 1; }
             hits += 1;
           }
+        }
+        if (W.shots && W.shots.length) {
+          W.shots = W.shots.filter((sh) => Math.hypot(sh.x - cr.x, sh.y - cr.y) >= 185);
         }
         const pts = grantPoints(G, T, 200 + hits * 80, 2);
         spawnPetals(T, cr.x, cr.y - 14, 14);

@@ -1,23 +1,46 @@
-CÓMO SEGUIR EN OTRO CHAT · estado al 13-12-2026 (versión 64.4.0)
+CÓMO SEGUIR EN OTRO CHAT · estado al 18-12-2026 (versión 68.0.0)
 
 1. DÓNDE ESTÁ EL TRABAJO
-- Las dos ramas se juntaron en la V64.3.0 (commit 7d75632). La V64.4.0 (La Calzada nueva) está solo en
-  claude/hopeful-babbage-f417xz. La principal, feature/guadalajara-ruta6-typescript-contracts, sigue en la V64.3.0
-  hasta que se decida avanzarla: va detrás, sin cambios propios, así que avanza sin merge.
-  Un chat nuevo debe partir de claude/hopeful-babbage-f417xz (o de la principal, si ya se avanzó).
-- Qué trae cada versión: CAMBIOS_V64.txt. La V64.3.0 explica la unión. Qué se probó: QA_V64_PRUEBAS.txt.
-- La Calzada (persecución en moto):
-  · la simulación está en js/core/chase.js;
-  · el dibujo, en js/app/chase_render.js (vehículos, objetos del camino, Sofía);
-  · la escena, en js/app/chase_scene.js: luz por tramo, cielo, asfalto, banqueta, clima, gradación y luces.
-  Si chase_scene.js falta, chase_render.js dibuja la calle de antes. Los umbrales de calidad están al principio de
-  chase_scene.js.
-- En la historia hay dos «V63.3.0» distintas: la de esta rama es el arte de La Calzada (CAMBIOS_V63.txt); la de la
-  principal son los desafíos de Cross (descritos en la V64.3.0 de CAMBIOS_V64.txt).
+- La V68.0.0 junta las tres versiones que había. Está en la rama claude/fervent-meitner-hi18hw, en este orden:
+  · ff4f6ae: la V64.5.0 de la rama principal (Zona Cero, rivales de Cross con arte, HUD móvil);
+  · 6d39baf: merge de La Calzada V64.4.0 (rama claude/hopeful-babbage-f417xz, commit d5d74b7);
+  · el commit de la V68.0.0: las mejoras de la V67 del sitio, las correcciones, las notas y las pruebas.
+- La principal, feature/guadalajara-ruta6-typescript-contracts, sigue en la V64.5.0 hasta que se decida avanzarla.
+  Va detrás y no tiene cambios propios, así que avanza sin merge (si nadie le sube algo antes).
+  Un chat nuevo debe partir de claude/fervent-meitner-hi18hw, o de la principal si ya se avanzó.
+- La V67.0.0 está publicada en seme-escapo-otra-ves.ai.studio y no está en git. Lo que se tomó de ella, lo que no y
+  por qué está en CAMBIOS_V68.txt. Desde aquí no se puede publicar en ese sitio: el sitio sigue en la 67.0.0 hasta que
+  alguien suba ahí la 68.0.0.
+- Qué trae cada versión: CAMBIOS_V64.txt y CAMBIOS_V68.txt. Qué se probó: QA_V64_PRUEBAS.txt y QA_V68_PRUEBAS.txt.
+- En la historia hay dos «V63.3.0» y dos «V64.4.0», explicadas en CAMBIOS_V64.txt:
+  · V63.3.0: el arte de La Calzada y los desafíos de Cross;
+  · V64.4.0: La Calzada nueva y el HUD móvil.
+  Por eso la unificada es la 68.0.0. La del sitio es la 67.0.0.
+- Dónde está cada cosa:
+  · La Calzada:
+      · la simulación, en js/core/chase.js;
+      · el dibujo, en js/app/chase_render.js (vehículos, objetos del camino, Sofía);
+      · la escena, en js/app/chase_scene.js (luz por tramo, cielo, asfalto, banqueta, clima, gradación y luces);
+      · si chase_scene.js falta, chase_render.js dibuja la calle de antes;
+      · los umbrales de calidad, al principio de chase_scene.js.
+  · Sofía: Zona Cero:
+      · zona_cero.html es una sola página, con todo dentro;
+      · js/app/zona_cero_bridge.js la abre en un iframe, con ?integrado=1, dentro de #zonaCeroPanel;
+      · el botón para volver es #zonaCeroBack;
+      · el acomodo dentro del juego está al final del <head> de zona_cero.html (clase zc-integrado) y en css/game.css.
+  · Combate de la V67:
+      · qué proyectiles se desvían: REFLECTABLE_SHOTS, en js/core/enemies.js;
+      · puntos y combo: js/core/game.js (shotDeflected y counter);
+      · ondas y letreros: js/app/main.js, con NextGenFX.
+  · Puente Grande: Sobrevive es otra página, puente_grande_sobrevive.html, con todo dentro.
 - Al cambiar un archivo del juego:
   · sube su ?v= en Se_Me_Fue_El_Camion.html y lo mismo en la lista CODE de sw.js (tienen que coincidir);
   · sube también la CACHE de sw.js;
-  · la versión vive en js/core/config.js y en package.json.
+  · la versión vive en js/core/config.js, package.json y package-lock.json;
+  · js/app/zona_cero_bridge.js va en ?v=66.4.0 porque tests/zona_cero_integration.test.mjs revisa ese número. Si se
+    cambia el puente, hay que cambiar también la prueba;
+  · zona_cero.html y puente_grande_sobrevive.html no llevan ?v=: van en EXTRA_CODE de sw.js y se vuelven a guardar
+    con cada CACHE nueva.
 
 2. PRUEBAS
 - Sin navegador:
@@ -25,24 +48,33 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 13-12-2026 (versión 64.4.0)
   · node tests/physics.test.js (40)
   · node tests/motocross.test.js (8)
   · node tests/parafalls_boss.test.js (10)
+  · node tests/combate_v67.test.js (11): desvío, contraataque y patada bloqueada
   · node tests/motocross.smoke.test.mjs (Cross: geometría, desafíos, checkpoints y victoria)
+  · node tests/ultra_levels.test.mjs (5)
   Los .js de tests/ son CommonJS gracias a tests/package.json. Sin ese archivo no arrancan, porque la raíz declara
   "type": "module".
 - Con npm (antes, npm ci):
-  · npm test: contratos de TypeScript y la prueba de Cross;
+  · npm test: contratos de TypeScript, Cross, Zona Cero (5) y combate (11);
   · npm run build: la versión empaquetada en dist/, que no se versiona.
   Para jugar no hace falta npm.
-- Con Chromium: node tests/navegador_humo.js (9 pruebas, unos 2,5 min). Recorre todos los tramos, juega el Metro L3 a
-  lo bruto, las 3 pistas de Cross y los 5 tramos de La Calzada (también con calidad baja y con el dibujo de antes).
-  Usa Playwright y no abre ningún puerto. Aquí «python3 -m http.server» llegó a estar bloqueado:
-  por eso se sirve con rutas de Playwright.
+- Con Chromium: node tests/navegador_humo.js. Son 15 comprobaciones y aquí tardó 8,5 min (507 s).
+  · Recorre todos los tramos, juega el Metro L3 a lo bruto, las 3 pistas de Cross y los 5 tramos de La Calzada (también
+    con calidad baja y con el dibujo de antes).
+  · Revisa que la patada desvíe un proyectil en el juego real.
+  · Abre Zona Cero en un teléfono horizontal: revisa el alto de la calle 3D, que el botón no tape nada y que lo cierre.
+  · Usa Playwright y no abre ningún puerto. Aquí «python3 -m http.server» llegó a estar bloqueado: por eso se sirve con
+    rutas de Playwright.
+  · Conviene correrla sobre una copia del árbol (cp o git archive) y en segundo plano: si el árbol cambia a la mitad, el
+    resultado no vale.
 - Modo QA: Se_Me_Fue_El_Camion.html?qa=1&manual=1 expone window.CAMION_QA.
   · Funciones: start(misión, tramo, true), step(n, entrada), draw(), ui.show(null), ui.clearOverlays().
+  · step(n, entrada) también pasa los eventos al manejador de main.js. En modo manual no hay cámara lenta ni pausa de
+    golpe.
   · Cross: start('motocross', pista, true), con pista de 0 a 2. Luego crossStep(n, entrada) y crossDraw(). El estado
     está en CAMION_QA.cross.
   · La Calzada: start('calzada', tramo, true), con tramo de 0 a 4. Luego chaseStep(n, entrada) y chaseDraw(t). El
-    estado está en CAMION_QA.chase. Entradas: right, jumpPressed (carril de arriba), downPressed, kickPressed y
-    dashPressed (nitro).
+    estado está en CAMION_QA.chase. Entradas: right, jumpPressed (carril de arriba; en el aire, giro), downPressed,
+    kickPressed y dashPressed (nitro).
     Para capturas:
       · CAMION.ChaseScene._force(x) fija la luz de la x de la ruta; _force(null) la suelta;
       · CAMION.ChaseRender.setOptions({ fx: 0.7 }) cambia la calidad de efectos;
@@ -51,10 +83,15 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 13-12-2026 (versión 64.4.0)
   · Las misiones van por número: la misión 2 es el 1, y start(1, 7) es su tramo del metro. Las especiales van por
     nombre: start('metro_l3', 0).
   · Para capturas: G.run.t ≥ 3. Antes de 0,45 s, la cortinilla de entrada deja la pantalla en negro.
+  · ?autostart=1 (sin qa) entra directo a la primera misión, sin portada ni menú.
+- Puente Grande: con ?qa=1 expone window.PUENTE_QA, pero solo trae métricas y la prueba de estrés (metrics,
+  gridStats, startStress, stopStress, validateStressTest, history y quality). Para manejar el juego se usan las
+  variables globales del script: GAME, P, enemies, arenaProps, startRun(), update(dt), spawnEnemy(), spawnArenaProp()
+  y detonateBarrel(). update(1) es un cuadro de 1/60 s. Ojo: mientras GAME.hitStop > 0, update() no avanza.
 
 3. APK DE ANDROID (android/LEEME_ANDROID.txt)
 - Para construir hacen falta JDK 17+, el Android SDK (platforms;android-35 y build-tools;35.0.0) en ANDROID_HOME y la
-  llave de firma. En un chat nuevo el SDK probablemente no esté instalado: en el de la 64.2 estaba en /root/android-sdk.
+  llave de firma. En este chat no había SDK. En el de la 64.2 estaba en /root/android-sdk.
 - La llave NO está en el repositorio, a propósito. Son dos archivos, entregados con la 64.1.0:
   · se-me-fue-el-camion-firma.jks
   · CLAVE_DE_FIRMA_se-me-fue-el-camion.txt
@@ -63,25 +100,33 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 13-12-2026 (versión 64.4.0)
   los ignora aunque queden en la carpeta del repositorio.
 - Último APK construido: SeMeFueElCamion-v64.2.0.apk. Pesa 91,6 MB y su certificado empieza con 782bb18d.
   SHA-256: e16298171597201d36719e42a6ba1a602709dda940d849763f8ead098e2b44c9
-  NO trae los desafíos de Cross (64.3.0) ni La Calzada nueva (64.4.0). Ni el APK 64.3.0 ni el 64.4.0 se han
-  construido. El siguiente sería el 64.4.0, con versionCode 640400, y trae las dos cosas.
+  No trae nada de lo que llegó después: desafíos de Cross, La Calzada nueva, Zona Cero ni lo de la 68.
+  El siguiente sería el 68.0.0, con versionCode 680000.
+- python3 android/construir_apk.py --solo-preparar copia el juego a android/app/src/main/assets/www sin compilar. Esa
+  carpeta no se versiona. Con la 68.0.0 copió 772 archivos (97,4 MB), y las 322 rutas fijas «assets/…» del código
+  quedan dentro.
 
 4. PREGUNTAS QUE SIGUEN SIN RESPUESTA
-- ¿Construir el APK 64.4.0, con los desafíos de Cross y La Calzada nueva?
-- ¿Avanzar la rama principal (feature/guadalajara-ruta6-typescript-contracts) a la V64.4.0?
+- ¿Avanzar la rama principal (feature/guadalajara-ruta6-typescript-contracts) a la V68.0.0?
+- ¿Subir la 68.0.0 a seme-escapo-otra-ves.ai.studio, que sigue en la 67.0.0?
+- ¿Construir el APK 68.0.0? Hacen falta la llave y el SDK.
 - ¿Cambiar a Sofía por el arte nuevo del zip?
 - ¿Pasar los atlas a WebP para bajar unos 10 MB del APK?
 
 5. FALTA PROBAR / YA SE SABE
+- Nada de la V67 ni la Zona Cero acomodada se ha jugado en un teléfono real; solo en Chromium, emulando teléfonos.
+- Balance: lo que la V67 cambió de puntos, radios y tiempos se tomó tal cual. Con proyectiles, la patada ahora conviene
+  más que antes. No se volvió a balancear.
+- Zona Cero en teléfono horizontal: los subtítulos de Sofía pueden tapar un momento los botones de acción. No
+  bloquean el toque (pointer-events:none). Ya pasaba antes.
 - La Calzada nueva no se ha jugado en un teléfono real. En Chromium sin GPU, con calidad 1, dibujar un cuadro cuesta de
   3 a 8 veces más que antes: 13–22 ms contra 2,4–6,2 ms. Con 0,7 (RENDIMIENTO, o lo que pone AUTOMÁTICA en un equipo
   lento), en el teléfono emulado, baja a 8–11,5 ms. Hay que medirla en un teléfono con GPU y revisar que la noche se
   lea en pantalla chica. Números completos: QA_V64_PRUEBAS.txt.
 - El nivel del tren y los desafíos de Cross no se han jugado en un teléfono real. Falta revisar si alcanza el tiempo
   para reaccionar a los avisos del tren, la vibración y el sonido.
-- El aviso de texto de arriba (#toast) tapa 1–2 s el recuadro del Metro al juntar un torniquete, una señal o un boleto.
-  Ya pasaba antes del 64.2.
-- Cross en un teléfono horizontal: los avisos flotantes pasan 1,1–1,55 s encima de la caja del desafío. Si se juntan 5
-  avisos, el más nuevo queda cortado por el borde de arriba.
-- Cross: el aviso de arriba (#toast) y la tarjeta del tramo pueden tapar unos segundos la caja del desafío o el letrero
-  del combo. Detalles en la V64.3.0 de CAMBIOS_V64.txt.
+- Avisos encimados. Lo que anotaba la 64.3 lo acomodó la V64.4.0 «HUD móvil» de la principal, que viene en la 64.5:
+  · en Cross, el aviso de arriba (#toast), la caja del desafío y la pila de avisos ya no se enciman, y cinco avisos ya
+    no se cortan arriba. La prueba de humo lo revisa en un teléfono horizontal;
+  · en el Metro, el aviso de arriba baja si se cruza con las placas del HUD. La prueba de humo lo revisa en vertical;
+    en horizontal no se ha medido.

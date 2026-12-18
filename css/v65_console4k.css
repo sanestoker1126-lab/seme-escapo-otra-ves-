@@ -204,6 +204,17 @@ body.comboOn #hud #combo {
   text-shadow: 0 0 10px rgba(255, 226, 102, 0.65);
 }
 
+/* V68 (de la V67): el combo parpadea en naranja cuando está por perderse. */
+body.comboOn.comboUrgent #hud #combo {
+  color: #ff9c5e !important;
+  animation: v65ComboUrgent 0.34s ease-in-out infinite alternate;
+}
+
+@keyframes v65ComboUrgent {
+  from { opacity: 0.68; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1.06); }
+}
+
 body.lowHp #hud #life {
   color: #ff6b7d;
   text-shadow: 0 0 10px rgba(255, 89, 107, 0.7);
@@ -599,6 +610,15 @@ body .panel:not(#menu):not(#title):not(#credits):not(#cinematic):not(#bossCinema
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.26);
 }
 
+/* V68 (de la V67): el botón de dash muestra su recarga como anillo, igual que GATAS. */
+#touch .ctl.dash {
+  background: conic-gradient(#1a1f36e0 calc(var(--cd, 0) * 360deg), #42366cb8 0);
+}
+
+#touch .ctl.dash.ready {
+  box-shadow: 0 0 0 2px rgba(126, 245, 255, 0.42), 0 8px 22px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
 #touch .ctl:active {
   transform: scale(0.94);
 }
@@ -613,6 +633,7 @@ body.padOn :focus {
 @media (prefers-reduced-motion: reduce) {
   #title .tSky::after,
   #hud .hudBump,
+  body.comboOn.comboUrgent #hud #combo,
   body.lowHp #hud #life,
   body .panel:not(#menu):not(#title):not(#credits):not(#cinematic):not(#bossCinematic),
   #banner, #bubble, #card, #flash.on {

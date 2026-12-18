@@ -36203,7 +36203,7 @@ function pickUpgrade(i) {
 }
 
 // ── ENTIDADES ────────────────────────────────────────────────────────────────
-let enemies = [], bullets = [], enemyShots = [], gems = [], coins = [], weaponPickups = [], fx = [], pops = [], allies = [], orbT = 0;
+let enemies = [], bullets = [], enemyShots = [], gems = [], coins = [], weaponPickups = [], arenaProps = [], fx = [], pops = [], allies = [], orbT = 0;
 const ashParticles = Array.from({ length: 42 }, (_, i) => ({
   x: (i * 197) % 1000, y: (i * 131) % 600, vx: -0.35 - (i % 4) * 0.12, vy: 0.28 + (i % 3) * 0.18, r: 1 + (i % 3), ember: i % 5 === 0
 }));
@@ -36340,7 +36340,7 @@ function spawnEnemy(kind, hpx, forceBoss) {
     kind, g: d.g, x, y, hp: d.hp * (forceBoss ? 1 : hpx) * diff.enemyHp, maxHp: d.hp * (forceBoss ? 1 : hpx) * diff.enemyHp,
     spd: d.spd * diff.enemySpeed * (0.9 + Math.random() * 0.25), dmg: Math.max(1,Math.round(d.dmg * diff.enemyDmg)), h: d.h, r: d.h * 0.3,
     animT: Math.random() * 60, face: 1, hitT: 0, boss: !!d.boss, score: d.score, xp: Math.max(1,Math.round(d.xp * diff.xp)),
-    hitCd: 0, dieT: -1, chargeCd: (kind === 'verdugo' || kind === 'rey_ceniza' || kind === 'el_carnicero') ? 75 : 0, chargeT: 0,
+    hitCd: 0, dieT: -1, chargeCd: (kind === 'verdugo' || kind === 'rey_ceniza' || kind === 'el_carnicero') ? 75 : 0, chargeWindup: 0, chargeT: 0,
     spitCd: kind === 'zombi_escup' || kind === 'el_nigromante' ? 110 : 0,
   });
 }
@@ -36432,7 +36432,7 @@ function startRun() {
     P.weapons.machete = 1;
   }
   for (const def of SHOP_DEFS) def.apply(GAME.shopLevels[def.id] || 0);
-  enemies = []; bullets = []; enemyShots = []; gems = []; coins = []; weaponPickups = []; fx = []; pops = [];
+  enemies = []; bullets = []; enemyShots = []; gems = []; coins = []; weaponPickups = []; arenaProps = []; fx = []; pops = [];
   resetAllies();
   wcd = {}; choices = []; bossesSpawned = 0;
   GAME.time = 0; GAME.kills = 0; GAME.coins = 0; GAME.wave = 1; GAME.unlockedAllies = [];
@@ -36440,6 +36440,11 @@ function startRun() {
   GAME.hordeMessage = GAME.mode === 'ash' ? '¡BIENVENIDO AL ASILO! MOTOSIERRA Y BOOMSTICK LISTOS' : '';
   GAME.hordeMessageT = GAME.mode === 'ash' ? 160 : 0;
   GAME.hitStop = 0; GAME.shake = 0; GAME.flash = 0; GAME.state = 'PLAY';
+  cam.x = Math.max(0, Math.min(ARENA.w - W, P.x - W / 2));
+  cam.y = Math.max(-40, Math.min(ARENA.h - H + 60, P.y - H * 0.58));
+  spawnArenaProp('barrel', P.x + 170, P.y - 45);
+  spawnArenaProp('barrel', P.x - 190, P.y + 55);
+  spawnArenaProp('supply', P.x + 120, P.y + 85);
   syncCombatLabels();
   unlockAlliesForWave();
   AC.startMusic(); AC.sfx('start');
@@ -36536,11 +36541,19 @@ function update(dt) {
     const dx = P.x - e.x, dy = P.y - e.y, m = Math.hypot(dx, dy) || 1;
     let enemySpeed = e.spd;
     if (e.kind === 'verdugo' || e.kind === 'rey_ceniza' || e.kind === 'el_carnicero') {
-      if (e.chargeCd > 0) e.chargeCd -= dt;
-      if (e.chargeCd <= 0 && e.chargeT <= 0) {
-        e.chargeT = 36; e.chargeCd = 230; AC.sfx('dash'); GAME.shake = Math.max(GAME.shake, 3);
+      if (e.chargeWindup > 0) {
+        enemySpeed *= 0.35;
+        e.chargeWindup = Math.max(0, e.chargeWindup - dt);
+        if (e.chargeWindup <= 0) {
+          e.chargeT = 36; e.chargeCd = 230; AC.sfx('dash'); GAME.shake = Math.max(GAME.shake, 4);
+        }
+      } else {
+        if (e.chargeCd > 0) e.chargeCd -= dt;
+        if (e.chargeCd <= 0 && e.chargeT <= 0) {
+          e.chargeWindup = 28;
+        }
+        if (e.chargeT > 0) { enemySpeed *= 2.25; e.chargeT = Math.max(0, e.chargeT - dt); }
       }
-      if (e.chargeT > 0) { enemySpeed *= 2.25; e.chargeT = Math.max(0, e.chargeT - dt); }
     }
     if ((e.kind === 'zombi_escup' || e.kind === 'el_nigromante') && m < 440) {
       e.spitCd = (e.spitCd || 0) - dt;
@@ -36650,6 +36663,41 @@ function update(dt) {
   coins = coins.filter(c => !c.dead);
   if (coins.length > 260) coins.splice(0, coins.length - 260);
 
+  // ── OBJETOS TÁCTICOS EN LA ARENA (barriles explosivos y cajas de suministro) ──
+  if (GAME.tick > 0 && GAME.tick % 960 === 0 && arenaProps.length < 4) {
+    const kind = (GAME.tick / 960) % 2 === 0 ? 'supply' : 'barrel';
+    const ang = Math.random() * Math.PI * 2;
+    spawnArenaProp(kind, P.x + Math.cos(ang) * 260, P.y + Math.sin(ang) * 140);
+  }
+  for (const b of bullets) {
+    if (b.dead || b.kind === 'zona' || b.kind === 'molotov') continue;
+    for (const pr of arenaProps) {
+      if (pr.dead || pr.kind !== 'barrel') continue;
+      if (Math.hypot(b.x - pr.x, b.y - (pr.y - 14)) < 24 + (b.r || 5)) {
+        pr.hp -= Math.max(5, b.dmg || 8);
+        if (!b.pierce) b.dead = true;
+        spawnImpactSparks(pr.x, pr.y - 14, '#ff944d', 5);
+        if (pr.hp <= 0) detonateBarrel(pr);
+        break;
+      }
+    }
+  }
+  bullets = bullets.filter(b => !b.dead);
+  for (const pr of arenaProps) {
+    if (pr.dead) continue;
+    pr.t = (pr.t || 0) + dt;
+    if (pr.kind === 'supply' && Math.hypot(P.x - pr.x, P.y - pr.y) < 34) {
+      pr.dead = true;
+      P.hp = Math.min(P.maxHp, P.hp + 25);
+      for (const g of gems) { g.vx = (P.x - g.x) * 0.14; g.vy = (P.y - g.y) * 0.14; }
+      for (const c of coins) { c.vx = (P.x - c.x) * 0.14; c.vy = (P.y - c.y) * 0.14; }
+      AC.sfx('level');
+      spawnLightBurst(pr.x, pr.y - 14, '#5dff9e', 56);
+      pops.push({ x: pr.x, y: pr.y - 48, txt: '+25 VIDA · IMÁN TOTAL', c: '#7dffb3', t: 0, dur: 95, big: true });
+    }
+  }
+  arenaProps = arenaProps.filter(pr => !pr.dead);
+
   // ── ARMAS EN EL SUELO ──
   for (const wp of weaponPickups) {
     wp.t += dt;
@@ -36749,11 +36797,53 @@ function performMeleeAttack(kind) {
       const te = targets[i].enemy;
       const damage = Math.round((spec.baseDamage + P.lvl * (kind === 'kick' ? 1.5 : 1)) * P.dmgMul);
       damageEnemy(te, damage, false);
-      spawnImpactSparks(te.x, te.y - te.h * 0.4, ash && kind === 'punch' ? '#ff6b4a' : '#ffe066', 6);
+      if (ash && kind === 'kick' && !te.boss) {
+        const pushAng = Math.atan2(te.y - P.y, te.x - P.x);
+        te.x = Math.max(24, Math.min(ARENA.w - 24, te.x + Math.cos(pushAng) * 42));
+        te.y = Math.max(32, Math.min(ARENA.h - 14, te.y + Math.sin(pushAng) * 24));
+      }
+      spawnImpactSparks(te.x, te.y - te.h * 0.4, ash && kind === 'punch' ? '#ff6b4a' : '#ffe066', ash ? 9 : 6);
     }
     if (ash && kind === 'kick') spawnMuzzleFlash('escopeta', P.face);
   }
+  for (const pr of arenaProps) {
+    if (!pr.dead && pr.kind === 'barrel' && Math.hypot(pr.x - P.x, pr.y - P.y) <= spec.range + 22) {
+      detonateBarrel(pr);
+    }
+  }
   return true;
+}
+
+function spawnArenaProp(kind, x, y) {
+  arenaProps.push({
+    kind,
+    x: Math.max(60, Math.min(ARENA.w - 60, x)),
+    y: Math.max(70, Math.min(ARENA.h - 40, y)),
+    hp: kind === 'barrel' ? 14 : 999,
+    t: 0,
+    dead: false
+  });
+}
+
+function detonateBarrel(pr) {
+  if (!pr || pr.dead) return;
+  pr.dead = true;
+  const rad = 128 * P.area;
+  const dmg = Math.round((46 + GAME.wave * 10) * P.dmgMul);
+  fx.push({ kind: 'boom', x: pr.x, y: pr.y, t: 0, dur: 28, r: rad });
+  spawnMolotovSmoke(pr.x, pr.y);
+  spawnImpactSparks(pr.x, pr.y - 12, '#ffcf56', 18);
+  GAME.shake = Math.max(GAME.shake, 11);
+  GAME.flash = Math.max(GAME.flash, 4);
+  GAME.hitStop = Math.max(GAME.hitStop, 3);
+  AC.sfx('boomstick');
+  pops.push({ x: pr.x, y: pr.y - 54, txt: '💥 ¡BARRIL EXPLOSIVO!', c: '#ff9d42', t: 0, dur: 70, big: true });
+  for (const e of enemies) {
+    if (e.dieT < 0 && Math.hypot(e.x - pr.x, e.y - pr.y) <= rad + e.r) damageEnemy(e, dmg, false);
+  }
+  for (const other of arenaProps) {
+    if (!other.dead && other.kind === 'barrel' && Math.hypot(other.x - pr.x, other.y - pr.y) <= rad) detonateBarrel(other);
+  }
 }
 
 function damageEnemy(e, dmg, isSkull) {
@@ -36856,14 +36946,15 @@ function segmentCircleHit(x1, y1, x2, y2, cx, cy, r) {
 
 function fireWeapon(wk, lv) {
   const t = nearestEnemy();
+  const od = lv >= 5;
   if (wk === 'pistola') {
     if (!t) return;
     const dx = t.x - P.x, dy = (t.y - t.h * 0.5) - (P.y - 26), m = Math.hypot(dx, dy) || 1;
     const nShots = lv >= 4 ? 2 : 1;
     P.face = dx > 0 ? 1 : -1;
     for (let i = 0; i < nShots; i++) {
-      bullets.push({ kind: 'bala', x: P.x + P.face * 14, y: P.y - 26, vx: dx/m*7.5, vy: dy/m*7.5,
-        dmg: Math.round((5 + lv * 2) * P.dmgMul), t: -i * 4, r: 5, life: 110 });
+      bullets.push({ kind: 'bala', overdrive: od, x: P.x + P.face * 14, y: P.y - 26, vx: dx/m*(od ? 8.8 : 7.5), vy: dy/m*(od ? 8.8 : 7.5),
+        dmg: Math.round((5 + lv * 2 + (od ? 3 : 0)) * P.dmgMul), t: -i * 4, r: od ? 6 : 5, life: 115, pierce: od });
     }
     P.shootT = 12;
     AC.sfx('shot');
@@ -36875,8 +36966,8 @@ function fireWeapon(wk, lv) {
     const nP = 4 + lv;
     for (let i = 0; i < nP; i++) {
       const a = base + (i - (nP-1)/2) * 0.13;
-      bullets.push({ kind: 'bala', x: P.x + P.face * 14, y: P.y - 24, vx: Math.cos(a)*6.4, vy: Math.sin(a)*6.4,
-        dmg: Math.round((4 + lv * 1.5) * P.dmgMul), t: 0, r: 4, life: 34 + lv * 3 });
+      bullets.push({ kind: 'bala', overdrive: od, x: P.x + P.face * 14, y: P.y - 24, vx: Math.cos(a)*(od ? 7.4 : 6.4), vy: Math.sin(a)*(od ? 7.4 : 6.4),
+        dmg: Math.round((4 + lv * 1.5 + (od ? 2 : 0)) * P.dmgMul), t: 0, r: od ? 5 : 4, life: 36 + lv * 3 });
     }
     P.shootT = 12;
     AC.sfx('shot');
@@ -37225,6 +37316,27 @@ function drawWorld() {
     CX.fillStyle = '#8fe4ff'; CX.font = 'bold 9px "Courier New"'; CX.fillText(def.name.toUpperCase(), 0, 24); CX.restore();
   }
 
+  // ── barriles explosivos y cajas de suministro ──
+  for (const pr of arenaProps) {
+    const px = sx(pr.x), py = sy(pr.y);
+    if (px < -40 || px > W + 40 || py < -40 || py > H + 40) continue;
+    CX.save(); CX.translate(px, py);
+    CX.fillStyle = 'rgba(0,0,0,0.4)'; CX.beginPath(); CX.ellipse(0, 2, 16, 5, 0, 0, Math.PI * 2); CX.fill();
+    if (pr.kind === 'barrel') {
+      const pulse = 0.55 + 0.45 * Math.sin(GAME.tick * 0.18);
+      CX.fillStyle = '#b91c1c'; CX.fillRect(-11, -30, 22, 30);
+      CX.fillStyle = '#facc15'; CX.fillRect(-11, -19, 22, 6);
+      CX.strokeStyle = 'rgba(255,160,60,' + pulse.toFixed(2) + ')'; CX.lineWidth = 2; CX.strokeRect(-11, -30, 22, 30);
+      CX.fillStyle = '#fffbeb'; CX.font = 'bold 11px sans-serif'; CX.textAlign = 'center'; CX.fillText('🔥', 0, -10);
+    } else {
+      const bob = Math.sin(GAME.tick * 0.14) * 2.5;
+      CX.fillStyle = '#14532d'; CX.fillRect(-13, -24 + bob, 26, 22);
+      CX.strokeStyle = '#7dffb3'; CX.lineWidth = 2; CX.strokeRect(-13, -24 + bob, 26, 22);
+      CX.fillStyle = '#7dffb3'; CX.fillRect(-2, -20 + bob, 4, 14); CX.fillRect(-7, -15 + bob, 14, 4);
+    }
+    CX.restore();
+  }
+
   // ── gemas ──
   for (const gm of gems) {
     const px = sx(gm.x), py = sy(gm.y);
@@ -37328,10 +37440,10 @@ function drawWorld() {
       CX.restore(); continue;
     }
     CX.save();
-    CX.lineCap = 'round'; CX.shadowColor = '#ffc94e'; CX.shadowBlur = 9;
-    CX.strokeStyle = 'rgba(255,190,72,0.72)'; CX.lineWidth = Math.max(1.5,(b.r||4)*0.7);
-    CX.beginPath(); CX.moveTo(px - b.vx*1.25, py - b.vy*1.25); CX.lineTo(px,py); CX.stroke();
-    CX.fillStyle = '#fff5c9';
+    CX.lineCap = 'round'; CX.shadowColor = b.overdrive ? '#ff7b2d' : '#ffc94e'; CX.shadowBlur = b.overdrive ? 14 : 9;
+    CX.strokeStyle = b.overdrive ? 'rgba(255,120,40,0.9)' : 'rgba(255,190,72,0.72)'; CX.lineWidth = Math.max(1.5,(b.r||4)*(b.overdrive ? 0.95 : 0.7));
+    CX.beginPath(); CX.moveTo(px - b.vx*1.35, py - b.vy*1.35); CX.lineTo(px,py); CX.stroke();
+    CX.fillStyle = b.overdrive ? '#ffe89e' : '#fff5c9';
     CX.beginPath(); CX.arc(px, py, b.r || 4, 0, Math.PI * 2); CX.fill();
     CX.restore();
   }
@@ -37544,6 +37656,14 @@ function drawAlly(a, sx, sy) {
 function drawEnemy(e, sx, sy) {
   const px = sx(e.x), py = sy(e.y);
   if (px < -80 || px > W + 80 || py < -90 || py > H + 90) return;
+  if (e.chargeWindup > 0 && e.dieT < 0) {
+    const p = 1 - e.chargeWindup / 28;
+    CX.save();
+    CX.strokeStyle = 'rgba(255,60,70,' + (0.45 + p * 0.55).toFixed(2) + ')';
+    CX.lineWidth = 3;
+    CX.beginPath(); CX.ellipse(px, py, e.r * (1.2 + p * 0.7), e.r * 0.55, 0, 0, Math.PI * 2); CX.stroke();
+    CX.restore();
+  }
   CX.fillStyle = 'rgba(0,0,0,0.3)';
   CX.beginPath(); CX.ellipse(px, py + 2, e.h * 0.26, 4, 0, 0, Math.PI * 2); CX.fill();
   let anim = 'walk', t = e.animT, alpha = 1;
@@ -37664,6 +37784,19 @@ function drawHUD() {
   CX.textAlign = 'left'; CX.fillStyle = dashPct >= 1 ? '#8fe4ff' : '#8ea4b8';
   CX.font = 'bold 8px "Cascadia Mono", ui-monospace, monospace';
   CX.fillText(dashPct >= 1 ? 'ESQUIVA LISTA (ESP)' : 'RECARGANDO...', 127, 48);
+  // barra superior de jefe cuando hay un jefe activo
+  const liveBoss = enemies.find(e => e.boss && e.dieT < 0);
+  if (liveBoss) {
+    const bDef = activeBosses().find(b => b.kind === liveBoss.kind);
+    const bName = (bDef && bDef.name) || liveBoss.kind.toUpperCase();
+    const bw = Math.min(340, W * 0.56), bx = (W - bw) / 2, by = 68;
+    CX.fillStyle = 'rgba(18,6,12,0.88)'; CX.fillRect(bx, by, bw, 18);
+    const bFill = Math.max(0, Math.min(1, liveBoss.hp / liveBoss.maxHp)) * (bw - 4);
+    CX.fillStyle = liveBoss.chargeWindup > 0 ? '#ffd24a' : '#e63946'; CX.fillRect(bx + 2, by + 2, bFill, 14);
+    CX.strokeStyle = 'rgba(255,140,140,0.65)'; CX.lineWidth = 1.2; CX.strokeRect(bx, by, bw, 18);
+    CX.textAlign = 'center'; CX.fillStyle = '#fff'; CX.font = 'bold 9px "Cascadia Mono", ui-monospace, monospace';
+    CX.fillText(bName, W / 2, by + 13);
+  }
   // aviso de jefe proximo
   const bossList = activeBosses();
   if (bossesSpawned < bossList.length) {
@@ -37671,7 +37804,7 @@ function drawHUD() {
     if (left > 0 && left < 600) {
       CX.textAlign = 'center'; CX.fillStyle = `rgba(255,60,70,${0.5 + Math.sin(GAME.tick*0.2)*0.4})`;
       CX.font = 'bold 14px "Outfit", system-ui, sans-serif';
-      CX.fillText((GAME.mode === 'ash' ? 'JEFE DEL ASILO EN ' : 'JEFE EN ') + Math.ceil(left / 60) + 's', W / 2, 80);
+      CX.fillText((GAME.mode === 'ash' ? 'JEFE DEL ASILO EN ' : 'JEFE EN ') + Math.ceil(left / 60) + 's', W / 2, liveBoss ? 98 : 80);
     }
   }
 }
@@ -37838,11 +37971,9 @@ function drawOver() {
   }
   CX.fillStyle = '#b9c7d9'; CX.font = '11px "Cascadia Mono", ui-monospace, monospace';
   CX.fillText('récord: ' + GAME.best + ' bajas · ' + fmtTime(GAME.bestTime), W / 2, H * 0.625);
-  CX.fillText('partidas: ' + GAME.totalRuns + ' · victorias: ' + GAME.victories + ' · total bajas: ' + GAME.totalKills, W / 2, H * 0.65);
-  CX.fillStyle = '#37d6ff'; CX.font = '13px "Cascadia Mono", ui-monospace, monospace';
-  CX.fillText('récord: ' + GAME.best + ' bajas | mejor tiempo: ' + fmtTime(GAME.bestTime), W / 2, H * 0.60);
+  CX.fillText('partidas: ' + GAME.totalRuns + ' · victorias: ' + GAME.victories + ' · total bajas: ' + GAME.totalKills, W / 2, H * 0.655);
   CX.fillStyle='#ffd24a'; CX.font='bold 12px "Cascadia Mono", ui-monospace, monospace';
-  CX.fillText('dificultad: '+DIFFICULTIES[GAME.difficulty].label,W/2,H*0.66);
+  CX.fillText('dificultad: '+DIFFICULTIES[GAME.difficulty].label,W/2,H*0.685);
   CX.fillStyle = '#ffd24a'; CX.font = 'bold 16px "Cascadia Mono", ui-monospace, monospace';
   CX.fillText('— toca para volver al menu —', W / 2, H * 0.72);
 }

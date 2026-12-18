@@ -222,7 +222,7 @@
         // V58.8.27: mejoras de la tienda (MOTO REFORZADA, TANQUE DE NITRO).
         hp: D().hp + ((opts.upgrades && opts.upgrades.chaseHp) | 0), maxHp: D().hp + ((opts.upgrades && opts.upgrades.chaseHp) | 0),
         nitro: Math.min(TUNE.nitroMax, (start === 0 ? 30 : 60) + ((opts.upgrades && opts.upgrades.chaseNitro) | 0)), boostT: 0, invT: 1.2, ramCD: 0, ramT: 0, ramDir: 0,
-        wobbleT: 0, wobbleDir: 1, hurtT: 0, tilt: 0, laneCD: 0, drafting: false
+        wobbleT: 0, wobbleDir: 1, hurtT: 0, tilt: 0, laneCD: 0, drafting: false, airStunts: 0, airTrickT: 0
       };
       S.section = start; S.checkpoint = start; S.boss = null; S.finale = null; S.mb = null; S.shift = 0; S.nearTimer = 0;
       S.helpers = { luna: false, morita: false };
@@ -699,15 +699,44 @@
       const prevLy = P.ly;
       P.ly += clamp(targetLy - P.ly, -TUNE.laneSpeed * dt, TUNE.laneSpeed * dt);
       P.tilt = clamp((P.ly - prevLy) / Math.max(dt, 1e-4) * 0.05, -0.12, 0.12);
-      // Nitro.
+      // Nitro + onda expansiva de sobrecarga (despeja proyectiles cercanos y aturde perseguidores al lado).
       if (inp.dashPressed) {
-        if (P.nitro >= TUNE.boostCost && P.boostT <= 0) { P.nitro -= TUNE.boostCost; P.boostT = TUNE.boostTime; emit('boost'); emit('sfx', { name: 'nitro' }); }
+        if (P.nitro >= TUNE.boostCost && P.boostT <= 0) {
+          P.nitro -= TUNE.boostCost; P.boostT = TUNE.boostTime;
+          S.fx.push({ kind: 'shock', x: P.x, ly: P.ly, t: 0, life: 0.42, r: 175 });
+          sparks(P.x, P.ly, 14, '#8ef7ff');
+          let blasted = 0;
+          for (const f of S.foes) {
+            if (!f.dead && !f.civil && !f.boss && !f.miniboss && Math.abs(f.x - P.x) < 280 && Math.abs(f.ly - P.ly) < 1.25) {
+              f.state = 'stunned'; f.stunT = Math.max(f.stunT || 0, 1.15);
+              blasted++;
+            }
+          }
+          for (const q of S.projectiles) {
+            if (!q.hit && Math.abs(q.x - P.x) < 280 && Math.abs(q.ly - P.ly) < 1.15) {
+              q.hit = true;
+              S.stats.score += 75;
+              sparks(q.x, q.ly, 8, '#ffe066');
+            }
+          }
+          if (blasted > 0) S.stats.score += blasted * 90;
+          emit('boost'); emit('sfx', { name: 'nitro' });
+        }
         else if (P.boostT <= 0) message('noNitro', 'SIN NITRO · JUNTA LATAS ⚡ O HAZ ACROBACIAS', 1, 2);
       }
       if (P.boostT > 0) P.boostT -= dt;
-      // Embestida lateral.
+      if (P.airTrickT > 0) P.airTrickT = Math.max(0, P.airTrickT - dt);
+      // Embestida lateral (en tierra) o acrobacia aérea sobre rampas.
       P.ramCD -= dt;
-      if (inp.kickPressed && P.ramCD <= 0 && !P.air) {
+      if (P.air && P.z > 25 && P.airTrickT <= 0 && (inp.kickPressed || inp.catsPressed || (inp.jumpPressed && P.airT > 0.14))) {
+        P.airStunts = (P.airStunts || 0) + 1;
+        P.airTrickT = 0.42;
+        P_nitro(12);
+        S.stats.score += 180;
+        sparks(P.x, P.ly, 10, '#ffe66d');
+        emit('sfx', { name: 'power' });
+        message('airStunt', '✦ ¡GIRO EN EL AIRE! +180 · +NITRO', 2, 0.8);
+      } else if (inp.kickPressed && P.ramCD <= 0 && !P.air) {
         const alongside = S.foes.filter((f) => !f.dead && !f.civil && Math.abs(f.ly - P.ly) > 0.5 && Math.abs(f.ly - P.ly) < 1.6 && Math.abs(f.x - P.x) < TUNE.busLen / 2 + KIND[f.kind].len / 2 + 40);
         alongside.sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x));
         const tgt = alongside[0];
@@ -727,7 +756,7 @@
         S.cats.t -= dt;
         if (S.cats.t <= 0 && S.cats.target) { const tg = S.cats.target; S.cats.target = null; if (!tg.dead) { damageFoe(tg, 1, 'cats'); if (!tg.boss && !tg.miniboss && !tg.dead) { tg.state = 'stunned'; tg.stunT = 1.6; } } }
       }
-      if (inp.catsPressed) {
+      if (inp.catsPressed && !P.air) {
         if (S.cats.cd > 0) message('catsCd', 'LAS GATITAS RECUPERAN EL ALIENTO…', 1, 1.5);
         else {
           const cands = S.foes.filter((f) => !f.dead && !f.civil && Math.abs(f.x - P.x) < TUNE.catsRange);
@@ -820,14 +849,17 @@
       const P = S.P;
       P.air = false; P.z = 0; P.vz = 0;
       S.stats.jumps++;
-      const big = P.airMax > 140;
-      const bonus = Math.round(P.airT * 600);
+      const stunts = P.airStunts || 0;
+      P.airStunts = 0; P.airTrickT = 0;
+      const big = P.airMax > 140 || stunts > 0;
+      const bonus = Math.round(P.airT * 600) + stunts * 150;
       S.stats.score += bonus;
-      P_nitro(big ? 25 : 12);
+      P_nitro((big ? 25 : 12) + stunts * 8);
+      if (stunts > 0) P.v = Math.min(TUNE.vBoost, P.v + 120);
       S.shakeT = Math.max(S.shakeT, big ? 0.35 : 0.18);
       sparks(P.x - 60, P.ly, big ? 18 : 8, '#ffcf7a');
-      emit('land', { air: P.airT, big, bonus }); emit('sfx', { name: 'landing' });
-      if (big) message('stunt', '¡ACROBACIA! +' + bonus + ' · NITRO', 2, 1);
+      emit('land', { air: P.airT, big, bonus, stunts }); emit('sfx', { name: 'landing' });
+      if (big) message('stunt', (stunts > 0 ? '¡ATERRIZAJE TURBO! +' : '¡ACROBACIA! +') + bonus + ' · NITRO', 2, 1);
     }
     function fallInGap(g) {
       const P = S.P;
@@ -898,6 +930,7 @@
             const pts = 75 * S.stats.nearChain;
             P_nitro(6 + Math.min(8, S.stats.nearChain * 2));
             S.stats.score += pts;
+            sparks((P.x + f.x) * 0.5, (P.ly + f.ly) * 0.5, 10, '#8ef7ff');
             emit('sfx', { name: S.stats.nearChain > 1 ? 'nearChain' : 'power' });
             message('near', (S.stats.nearChain > 1 ? '⚡ ¡ROCE PERFECTO ×' + S.stats.nearChain + '! +' + pts : '¡ROZÓN! +NITRO'), 1, 1.0);
           }
