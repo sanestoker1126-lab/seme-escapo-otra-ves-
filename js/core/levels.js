@@ -244,7 +244,8 @@
     exitX: 960
   };
 
-  /* Barranca verde: descenso entre repisas de roca, raíces y puentes de madera; el tramo V58 añade otra mitad
+  /* Barranca de Huentitán (V68.1: antes «Barranca verde»; el id no cambia, lo usan récords y misiones): descenso entre
+     repisas de roca, raíces y puentes de madera; el tramo V58 añade otra mitad
      serpenteante y tirolesas con aspecto de liana. Las plataformas de roca siguen usando la física común. */
   const BARRANCA_MAP = {
     id: 'barranca_verde', width: 820, height: 960,
@@ -1299,7 +1300,7 @@
       boss: { kind: 'pigeon', name: 'PALOMA DEL ANDÉN', hp: 6 }, music: 14
     },
     {
-      id: 'barranca_verde', label: 'BARRANCA VERDE', file: 'assets/scenes/generated/barranca_verde.webp', bg: 'barranca', map: BARRANCA_MAP, skin: 'stone_moss', isNew: true,
+      id: 'barranca_verde', label: 'BARRANCA DE HUENTITÁN', file: 'assets/scenes/generated/barranca_verde.webp', bg: 'barranca', map: BARRANCA_MAP, skin: 'stone_moss', isNew: true,
       tint: 0xe0efcf, wash: 0x244738, shade: 0.08, theme: 'guadalajara', room: 'alcantarilla',
       foes: ['bat', 'pigeon', 'dog', 'bravo'], obstacles: ['spark', 'spikes', 'puddle', 'crate'], foeBudget: 10, obstacleBudget: 7, sideFoes: 4,
       boss: { kind: 'bat', name: 'MURCIÉLAGO DE LA BARRANCA', hp: 6 }, music: 12

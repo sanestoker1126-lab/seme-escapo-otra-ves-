@@ -1,3 +1,75 @@
+V68.1.0 · PRUEBAS (GUADALAJARA RECONOCIBLE)
+Dónde se corrieron: este contenedor, con Node y Chromium (Playwright), sin GPU y sin teléfono real. La prueba de humo
+se corrió sobre una copia congelada del árbol final. Esa copia y el árbol final solo difieren en un comentario de
+render.js.
+
+SIN NAVEGADOR
+- [x] npm test → exit 0:
+      · contratos de TypeScript, 5/5;
+      · Cross ✓;
+      · Zona Cero, 5/5;
+      · combate, 11/11.
+- [x] node tests/metro_trains.test.js → 22/22 · physics → 40/40 · motocross → 8/8 · parafalls_boss → 10/10 ·
+      combate_v67 → 11/11 · ultra_levels.test.mjs → 5/5.
+- [x] node --check en 55 archivos (js/core, js/app, sw.js y los .js y .mjs de tests): 0 fallas. Los scripts en línea
+      de puente_grande_sobrevive.html (1) y zona_cero.html (2) también pasan. git diff --check limpio.
+- [x] HTML ↔ sw.js: 56 recursos (uno más: gdl_paisaje.js), en el mismo orden y con las mismas versiones. CACHE 68.1.0.
+- [x] npm run build → exit 0. En dist/:
+      · están los 56 recursos de CODE y los 8 de EXTRA_CODE;
+      · gdl_paisaje.js y render.js son idénticos a los de la raíz, igual que zona_cero.html y
+        puente_grande_sobrevive.html;
+      · config.js dice 68.1.0 y la caché de sw.js es 68.1.0.
+- [x] python3 android/construir_apk.py --solo-preparar → exit 0:
+      · «APK 68.1.0»: 773 archivos, 97,5 MB, y 35 archivos sin uso (52,6 MB) se quedan fuera;
+      · las 322 rutas fijas «assets/…» del código quedan dentro;
+      · los archivos que cambiaron y las páginas son idénticos a los de la raíz.
+      No se compiló el APK: aquí no hay Android SDK ni la llave de firma.
+- [x] Cada texto nuevo sale en su tramo (storyIndex de LEVEL_SEQUENCE): azoteas → «AZOTEAS DE LA COLONIA»,
+      tlaquepaque → «TLAQUEPAQUE» y barranca_verde → «BARRANCA DE HUENTITÁN».
+
+CON CHROMIUM
+- [x] node tests/navegador_humo.js → 15/15 en 479 s:
+      · 27 tramos con 90 pasos y dibujo, sin errores, y ningún archivo faltante (404). Entre ellos, los 14 de la
+        misión 2 con el horizonte y los letreros nuevos;
+      · el Metro L3 jugado a lo bruto 60 s, las 3 pistas de Cross y los 5 tramos de La Calzada;
+      · la patada desvía la tinta en el juego real;
+      · Zona Cero en un teléfono horizontal.
+- [x] Capturas del juego real (modo QA, 1280×720; scripts aparte), sin errores de página:
+      · Azoteas: se ven las seis siluetas, y el tren blanco de la L3 pasa sobre su viaducto delante de las bases. Con
+        el viaducto a 0,43 del alto, una fila de azoteas lo tapaba; se subió a 0,418;
+      · el primer tramo, Centro Histórico y Los Portales: el horizonte de abajo se lee bien; el de arriba (solo los
+        lados) es más tenue, pero se distingue;
+      · Metro:
+          · los dos letreros cuelgan de la viga sin encimarse con la placa «VÍA RESTRINGIDA»;
+          · el diagrama se lee;
+          · los de sentido quedan sobre su vía;
+      · Tlaquepaque: la bienvenida, el Andador Independencia en su poste y El Parián;
+      · Barranca: el mirador y, en su poste sobre la repisa, «RÍO SANTIAGO ↓», sin tocar el cristal;
+      · misiones especiales «Metro Línea 3» y «Barranca de Huentitán», con la cámara del juego siguiendo a Sofía:
+          · salen los mismos letreros;
+          · en la del Metro, los tirantes terminaban en el aire, porque ahí no hay tramo arriba. Se corrigió: suben
+            hasta salir de la pantalla. Se volvió a capturar;
+          · en la misión 2 los tirantes siguen terminando detrás del piso del tramo de arriba.
+- [x] Paralaje (sonda aparte: mueve la cámara 100 u y sigue el origen de cada imagen). Cuánto avanza cada capa
+      respecto al mundo, antes (68.0.0) → ahora:
+      · Azoteas, la lámina: 1,265 → 0,737;
+      · Centro Histórico, la ciudad lejana: 1,277 → 0,725, y el cielo: 1,253 → 0,749.
+      Los monumentos avanzan 0,737 y 0,725, igual que su capa.
+- [x] Capa que no se puede leer (simulado: getImageData lanza SecurityError, como con la página abierta como archivo).
+      Centro Histórico, franjas de arriba y de abajo:
+      · normal: la ciudad lejana parchada, una Catedral del horizonte y 0 errores;
+      · simulado: la ciudad lejana original (con su catedral pintada), ninguna Catedral del horizonte y 0 errores. Se
+        intenta leer la capa una sola vez.
+- [x] Rendimiento, en la misma página: cuadros alternados con y sin lo nuevo, 25 pares por vista, en 8 vistas. Lo nuevo
+      cuesta de −0,3 a +10,4 ms por cuadro (hasta 6 %), sobre 160–220 ms por cuadro (lienzo 3840×2160 sin GPU). El
+      detalle está en CAMBIOS_V68_1.txt, punto 5.
+
+LO QUE NO SE PROBÓ
+- [ ] Nada de la 68.1 se ha visto en un teléfono real, ni en Safari o Firefox.
+- [ ] El costo en un teléfono con GPU.
+- [ ] El movimiento vertical del paralaje no se midió aparte: lleva la misma corrección de signo.
+- [ ] No se abrió la página de verdad como archivo (sin servidor). Ese caso se simuló, ver arriba.
+
 V68.0.0 · PRUEBAS (VERSIÓN UNIFICADA)
 Dónde se corrieron: este contenedor, con Node y Chromium (Playwright), sin GPU y sin teléfono real. Las pruebas de
 Chromium se corrieron sobre una copia congelada del árbol final, para que nada cambiara a la mitad.

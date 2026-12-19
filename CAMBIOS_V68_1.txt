@@ -1,0 +1,168 @@
+V68.1.0 · GUADALAJARA RECONOCIBLE
+
+Motivo: los fondos pintados de la misión 2 (Guadalajara) son bonitos pero genéricos. Azoteas, Metro, Tlaquepaque y
+la Barranca, los tramos nuevos, podían ser azoteas, un túnel, un callejón y una barranca de cualquier ciudad. El
+Centro Histórico y Los Portales compartían una «ciudad lejana» con una sola catedral pintada, que además salía
+repetida. Esta versión les agrega lo que los hace de Guadalajara.
+   - Todo se dibuja con código: no hay imágenes nuevas, y el arte .webp y las mecánicas no cambian.
+   - Los datos se revisaron en fuentes (al final). Lo que no es fiel a la ciudad real está anotado en el punto 6.
+   - Archivo nuevo: js/app/gdl_paisaje.js (los dibujos). Dónde va cada cosa: js/app/render.js, sección «V68.1 ·
+     Guadalajara reconocible».
+
+1. EL HORIZONTE DEL CENTRO
+   - Seis siluetas, en el orden real de oriente (izquierda) a poniente (derecha, donde se pone el sol en las láminas):
+       · el Hospicio Cabañas y su cúpula;
+       · el Teatro Degollado: pórtico de columnas corintias y frontón (Apolo y las musas);
+       · la Catedral: dos torres neogóticas de punta dorada (el azulejo amarillo y azul de Sayula) y la cúpula;
+       · el Templo Expiatorio, neogótico, con su reloj;
+       · La Minerva en su fuente;
+       · torres modernas del poniente.
+   - Dónde salen:
+       · Azoteas de la colonia: las seis, sobre la ciudad pintada de su lámina, con luz de atardecer;
+       · Centro Histórico y Los Portales:
+           · en la franja de abajo, las seis;
+           · en la de arriba, solo las de los lados, porque el centro de esa franja ya trae su dibujo. Ahí la Catedral
+             no se repite;
+       · El Centro de Guadalajara (primer tramo): las seis, en su franja de abajo.
+   - Se mueven pegadas a su capa (mismo paralaje), quedan bajo el velo de cada tramo y se funden por abajo con la ciudad
+     pintada.
+   - En Azoteas pasa el tren de la Línea 3 por su viaducto: tres carros blancos con la franja rosa de la línea.
+       · Cruza en unos 19 s y vuelve cada 29 s, más o menos.
+       · Con «reducir movimiento» del sistema, el tren se queda quieto sobre el viaducto.
+   - La catedral repetida. La «ciudad lejana» del paquete V58.4.1 (Centro Histórico, Los Portales y el primer tramo)
+     traía pintados una catedral y medio sol en su orilla derecha. Como la capa se repite en espejo a lo ancho del
+     mundo, salían pares de catedrales espalda con espalda y un sol entero en cada unión.
+       · Ahora esa orilla se tapa una vez por mundo, con cielo, cerros, bruma y casitas tomados de la misma capa.
+       · La Catedral la pone el horizonte, una sola vez.
+       · Si el navegador no deja leer los píxeles de la capa (página abierta como archivo, sin servidor), se usa la capa
+         original y el horizonte no agrega otra Catedral.
+
+2. LETREROS DE CADA TRAMO
+   - Metro (estación subterránea Guadalajara Centro de la Línea 3):
+       · colgados de la viga del techo del vestíbulo: «GUADALAJARA CENTRO · LÍNEA 3 · TRANSBORDO A LÍNEA 2» y
+         «TRANSBORDO A LÍNEA 2 · PLAZA UNIVERSIDAD →»;
+       · el diagrama del tramo subterráneo: La Normal, Santuario, Guadalajara Centro («ESTÁS AQUÍ», con el transbordo a
+         la L2), Independencia y Plaza de la Bandera, entre las terminales Arcos de Zapopan y Central de Autobuses;
+       · sobre cada vía, hacia dónde corre su tren: «← DIRECCIÓN ARCOS DE ZAPOPAN» (vía 1) y «DIRECCIÓN CENTRAL DE
+         AUTOBUSES →» (vía 2);
+       · colores de las líneas: L3 rosa mexicano, L2 verde.
+   - Tlaquepaque:
+       · colgada de la orilla de arriba, la bienvenida «SAN PEDRO TLAQUEPAQUE · PUEBLO MÁGICO · BARRO Y ARTESANÍA»;
+       · la placa de la calle, «ANDADOR INDEPENDENCIA», en su poste de metal;
+       · «EL PARIÁN →», en su poste de madera.
+   - Barranca: «MIRADOR · BARRANCA DE HUENTITÁN» en la primera repisa y, más abajo, «RÍO SANTIAGO ↓». Cada uno va en su
+     poste.
+   - Ninguno flota:
+       · los postes bajan hasta detrás del piso;
+       · los tirantes suben hasta detrás de la plataforma del tramo de arriba. En la misión especial «Metro Línea 3»
+         no hay tramo arriba, y ahí los tirantes suben hasta salir de la pantalla.
+   - Se pintan detrás de las plataformas, los trenes y los personajes. Su lugar se midió en el juego para no tapar
+     nada de esto:
+       · la placa con el nombre de la zona;
+       · la parada de la Ruta 6 y su letrero;
+       · las escaleras;
+       · los «!», los cristales y los objetos de los minijuegos.
+   - Las dos misiones especiales que reusan estos tramos («Metro Línea 3» y «Barranca de Huentitán») muestran los
+     mismos letreros.
+
+3. NOMBRES Y TEXTOS
+   - «BARRANCA VERDE» ahora se llama «BARRANCA DE HUENTITÁN»: el nombre del tramo, su capítulo y la guía de Cómo jugar.
+       · El id sigue siendo barranca_verde: lo usan los récords y las misiones, así que no se pierde nada guardado.
+       · La misión especial ya se llamaba «BARRANCA DE HUENTITÁN · DESCENSO».
+   - La placa de zona de Tlaquepaque decía «CALLEJÓN NEÓN», pero en su arte no hay neón: es un pueblo de cantera, barro
+     y papel picado. Ahora dice «CALLEJONES DE TLAQUEPAQUE».
+   - Lo que se lee al entrar a cada tramo:
+       · Azoteas: «Al fondo asoman las torres de la Catedral y pasa el tren de la Línea 3»;
+       · Tlaquepaque: «San Pedro Tlaquepaque: sombrillas de colores cuelgan sobre el callejón rumbo a El Parián»;
+       · Barranca: «El atajo baja a la Barranca de Huentitán, donde termina la ciudad: raíces, repisas y, al fondo, el
+         río Santiago».
+
+4. PARALAJE CORREGIDO (js/app/render.js, bandPlace)
+   - En los 14 tramos de la misión 2, las capas del fondo se movían al revés: se ADELANTABAN a la cámara.
+       · Medido en Azoteas: el fondo se movía 194 px por cada 153 px de mundo, 1,27 veces más rápido que las
+         plataformas.
+       · Por eso el fondo se veía más cerca que el juego.
+   - Ahora siguen a la cámara en parte y se leen lejanas. El movimiento vertical se corrigió igual, pero no se midió
+     aparte. Lo que avanza cada capa respecto al mundo, medido con la cámara movida 100 u (la sonda sigue el origen de
+     cada imagen aunque se dibuje recortada):
+       · Azoteas, la lámina del tramo: 1,27 antes → 0,74 ahora;
+       · Centro Histórico, la ciudad lejana: 1,28 → 0,72, y el cielo: 1,25 → 0,75;
+       · los monumentos avanzan igual que la capa en la que están (0,74 en Azoteas y 0,72 en la ciudad lejana): no se
+         resbalan sobre ella.
+   - Los topes no cambian (±3,5 % del alto y la holgura de los lados): la capa sigue cubriendo toda su franja.
+   - Solo cambia en la misión 2 y en las dos especiales que reusan sus tramos. Los demás mundos (Escuela, Submarino,
+     Espacial y Cascadas) se dibujan con su arte pintado por capas y no pasan por aquí.
+
+5. RENDIMIENTO
+   - Cómo se midió:
+       · en la misma página, cuadros alternados con y sin lo nuevo (horizonte, viaducto y letreros), con la misma
+         cámara;
+       · 25 pares por vista, en 8 vistas;
+       · Chromium sin GPU, con el lienzo a 3840×2160: cada cuadro cuesta 160–220 ms.
+   - Costo de lo nuevo, en mediana:
+       · Azoteas: +10,4 ms (6 %);
+       · Metro: +7,4 y +7,8 ms (4 %);
+       · El Centro de Guadalajara, abajo: +7,0 ms (4 %);
+       · Centro Histórico, abajo: +6,8 ms (3 %);
+       · Los Portales, arriba a la derecha: +4,6 ms (2 %);
+       · Tlaquepaque: +3,9 ms (2 %);
+       · Barranca: −0,3 ms (nada que medir).
+   - Cada dibujo se pinta una vez en un lienzo pequeño, que luego solo se copia. Aquí el costo crece con el área que
+     cubren las copias.
+   - En un teléfono con GPU copiar lienzos suele costar mucho menos, pero no se midió.
+   - Una comparación anterior, en corridas separadas, daba +1 % en total. Variaba ±30 ms entre corridas y no sirve
+     para medir esto.
+
+6. LO QUE NO SE HIZO, O NO ES FIEL A LA CIUDAD
+   - No hay arte nuevo: las láminas pintadas de cada tramo siguen igual.
+   - El horizonte es una composición. Los monumentos van en su orden real de oriente a poniente, pero mucho más juntos
+     que en la ciudad, y las torres del poniente son genéricas: no copian un edificio en particular.
+   - En el primer tramo, Centro Histórico y Los Portales, la franja de abajo lleva el mismo acomodo, igual que esos
+     tramos ya compartían la misma ciudad lejana.
+   - La estación Guadalajara Centro real tiene dos vías. Las cuatro vías y los trenes exprés del tramo son diseño del
+     juego, de antes, y no se cambiaron.
+   - Las sombrillas sobre el callejón ya estaban en el nivel. En Tlaquepaque se han colgado sombrillas de colores sobre
+     una calle como adorno de temporada. No se sabe si siguen.
+   - En la Barranca se probó una orilla con casas arriba del cañón y se quitó: no se alcanzaba a ver.
+   - Los tramos de noche (colonias, Zapopan y el andén), el mercado, el parque, Las Arcadas y la plaza final no llevan
+     horizonte. En gdl_paisaje.js hay una paleta de noche lista, pero ningún tramo la usa todavía.
+   - Nada se jugó en un teléfono real.
+
+7. VERSIONES Y PRUEBAS
+   - 68.1.0 en js/core/config.js (build v68-1-0-guadalajara), package.json, package-lock.json y la caché de sw.js. El
+     versionCode de Android sería 680100.
+   - ?v=68.1.0 en el HTML y en la lista CODE de sw.js para cada archivo que cambió:
+       · gdl_paisaje.js (nuevo) y render.js;
+       · levels.js, story.js, toxifamilia_style.js y config.js.
+     Son 56 recursos, en el mismo orden.
+   - Resultados: QA_V68_PRUEBAS.txt, sección V68.1.0.
+
+FUENTES (consultadas en diciembre de 2026)
+- Las dos fichas del catálogo del INAH se leyeron en los extractos del buscador. Al revisarlas otra vez, desde aquí
+  no abrieron (error 466).
+- Catedral (torres de 1854 tras el sismo de 1818; azulejo de Sayula):
+  https://en.wikipedia.org/wiki/Guadalajara_Cathedral
+  https://www.cronica.com.mx/cultura/2025/06/27/paladin-del-renacimiento-espanol-la-catedral-de-guadalajara/
+  https://catalogonacionalmhi.inah.gob.mx/consulta_publica/generarPdfDetallePublico/26839
+- Teatro Degollado (frontón con Apolo y las nueve musas; pórtico corintio. La ficha del INAH cuenta 8 columnas y otras
+  fuentes 16: el dibujo no pretende una cifra):
+  https://catalogonacionalmhi.inah.gob.mx/consulta_publica/generarPdfDetallePublico/26858
+- Templo Expiatorio (neogótico, 1897–1972, reloj con los apóstoles):
+  https://en.wikipedia.org/wiki/Templo_Expiatorio_del_Sant%C3%ADsimo_Sacramento
+- Hospicio Cabañas (Patrimonio de la Humanidad, 1997; cúpula de Orozco):
+  https://whc.unesco.org/en/list/815
+  https://museocabanas.jalisco.gob.mx/en
+- Línea 3 (18 estaciones, 5 subterráneas; terminales; transbordo en Guadalajara Centro):
+  https://en.wikipedia.org/wiki/Line_3_(SITEUR)
+  https://en.wikipedia.org/wiki/Guadalajara_Centro_metro_station
+  https://en.wikipedia.org/wiki/Plaza_Universidad_light_rail_station
+- Colores de las líneas (mapa de terceros; no se confirmó en el mapa oficial):
+  https://mapa-metro.com/es/Mexico/Guadalajara/Guadalajara-Metro-mapa.htm
+- Tlaquepaque (Pueblo Mágico, El Parián, Andador Independencia, sombrillas):
+  https://visitmexico.com/en/destino/2553/andador-independencia-jalisco
+  https://foodandpleasure.com/que-hacer-en-tlaquepaque
+  https://foodandpleasure.com/pueblos-con-paraguas-de-colores/
+  https://fstoppers.com/photo/123805
+- Barranca de Huentitán (río Santiago, Parque Mirador Independencia):
+  https://www.mexicodesconocido.com.mx/parque-mirador-independencia.html
+  https://foodandpleasure.com/barranca-de-huentitan/

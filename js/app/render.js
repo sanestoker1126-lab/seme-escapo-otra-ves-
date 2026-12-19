@@ -203,7 +203,7 @@
   let loadedWorld = null;
   function enterWorld(id) {
     if (loadedWorld === id) return;
-    if (loadedWorld !== null) { images.clear(); tinted.clear(); sils.clear(); depthFxCache.clear(); fused.clear(); bgCache.clear(); }
+    if (loadedWorld !== null) { images.clear(); tinted.clear(); sils.clear(); depthFxCache.clear(); fused.clear(); bgCache.clear(); patchedLayers.clear(); }
     loadedWorld = id;
   }
   function entryArt(G) {
@@ -789,13 +789,13 @@
   /* Planos fundidos (cielo + nubes, arquitectura + vegetación): se componen una vez y se guardan (máx. 6). */
   const fused = new Map();
   function planeImage(srcs) {
-    if (srcs.length === 1) { const im = image(srcs[0]); return ready(im) ? im : null; }
+    if (srcs.length === 1) return layerImage(srcs[0]);
     const key = srcs.join('|');
     if (fused.has(key)) { const c = fused.get(key); fused.delete(key); fused.set(key, c); return c; }
-    const ims = srcs.map(image);
-    if (!ims.every(ready)) return ready(ims[0]) ? ims[0] : null;
+    const ims = srcs.map(layerImage);
+    if (!ims.every(Boolean)) return ims[0] || null;
     const c = document.createElement('canvas');
-    c.width = ims[0].naturalWidth; c.height = ims[0].naturalHeight;
+    c.width = ims[0].naturalWidth || ims[0].width; c.height = ims[0].naturalHeight || ims[0].height;
     const x = c.getContext('2d');
     for (const im of ims) x.drawImage(im, 0, 0, c.width, c.height);
     fused.set(key, c);
@@ -835,15 +835,26 @@
     drawBandTiles(im, iw, ih, band, speed, camCx, camCy, clip);
     ctx.imageSmoothingQuality = q0;
   }
-  function drawBandTiles(im, iw, ih, band, speed, camCx, camCy, clip) {
+  /* Colocación de una capa en su franja (la usan drawBandTiles y el horizonte tapatío de V68.1, que se para sobre ella).
+     V68.1 · El paralaje iba al revés: el desplazamiento llevaba el signo contrario y la capa se ADELANTABA a la cámara
+     (medido en Azoteas: 194 px de fondo por 153 px de mundo, 1,27 veces más rápido que las plataformas, como si el fondo
+     estuviera más cerca que el juego). Ahora la capa sigue a la cámara en parte: avanza 0,72–0,75 veces lo que el mundo
+     (medido) y se lee lejana. Los topes (±3,5 % del alto, holgura horizontal) no cambian: la capa sigue cubriendo toda
+     la franja. */
+  function bandPlace(iw, ih, band, speed, camCx, camCy) {
     const bw = band.x2 - band.x1, bh = band.y2 - band.y1;
     const s = (bh / ih) * 1.08, tw = iw * s, th = ih * s, k = 1 - speed;
-    const oy = Math.max(-0.035 * th, Math.min(0.035 * th, -(camCy - (band.y1 + band.y2) / 2) * k * 0.08));
+    const oy = Math.max(-0.035 * th, Math.min(0.035 * th, (camCy - (band.y1 + band.y2) / 2) * k * 0.08));
     const top = band.y1 + (bh - th) / 2 + oy;
-    const ox = -(camCx - (band.x1 + band.x2) / 2) * k * 0.3;
-    if (tw >= bw) {
-      const slack = (tw - bw) / 2;
-      blitCrop(im, (band.x1 + band.x2) / 2 - tw / 2 + Math.max(-slack, Math.min(slack, ox)), top, tw, th, false, clip);
+    let ox = (camCx - (band.x1 + band.x2) / 2) * k * 0.3;
+    const single = tw >= bw;
+    if (single) { const slack = (tw - bw) / 2; ox = Math.max(-slack, Math.min(slack, ox)); }
+    return { s, tw, th, top, ox, single, bw, bh };
+  }
+  function drawBandTiles(im, iw, ih, band, speed, camCx, camCy, clip) {
+    const p = bandPlace(iw, ih, band, speed, camCx, camCy), { tw, th, top, ox } = p;
+    if (p.single) {
+      blitCrop(im, (band.x1 + band.x2) / 2 - tw / 2 + ox, top, tw, th, false, clip);
       return;
     }
     const period = 2 * tw, start = band.x1 + (((ox % period) + period) % period) - period;
@@ -913,8 +924,128 @@
     ctx.restore();
   }
 
+  /* ---------- V68.1 · Guadalajara reconocible (los dibujos están en gdl_paisaje.js) ----------
+     1) La «ciudad lejana» del paquete (Centro Histórico, Los Portales y la arena del primer tramo) se usa SIN la catedral
+        y el medio sol que traía pintados en una orilla: repetida en espejo ponía pares de catedrales espalda con espalda
+        y un sol entero en cada unión. El parche se hace una vez por mundo; si el navegador no deja leer los píxeles
+        (página abierta como archivo), se usa la capa original y el horizonte no añade otra Catedral.
+     2) Horizonte (GDL_HORIZON): los monumentos reales del Centro se paran sobre la ciudad lejana de cada franja, con su
+        mismo paralaje (se mueven pegados a la capa) y bajo el velo del tramo. Del oriente (izquierda) al poniente
+        (derecha, donde se pone el sol en las láminas): Hospicio Cabañas, Teatro Degollado, Catedral, Templo Expiatorio,
+        La Minerva y las torres del poniente. En Azoteas pasa además el tren de la Línea 3 por su viaducto.
+     3) Letreros del tramo (GDL_SIGNS): Línea 3, Tlaquepaque y la Barranca de Huentitán, en px del mapa. */
+  const GDL_STRIP = GDL_V584 + '01_ciudad_lejana_franja.webp';
+  const patchedLayers = new Map();   // src → lienzo parcheado, o null si no se pudo (se usa la original)
+  function layerImage(src) {
+    const done = patchedLayers.get(src);
+    if (done) return done;   // la original ya no hace falta (puede salir de la caché de imágenes)
+    const im = image(src);
+    if (!ready(im)) return null;
+    if (src !== GDL_STRIP || !NS.GdlPaisaje || patchedLayers.has(src)) return im;
+    patchedLayers.set(src, NS.GdlPaisaje.stripSinCatedral(im));
+    return patchedLayers.get(src) || im;
+  }
+  const stripPatched = () => !!patchedLayers.get(GDL_STRIP);
+  /* Por tramo, una entrada por franja (0 = la de arriba, 1 = la de abajo; null = sin horizonte). `layer`: 'own' = la
+     lámina del tramo (velocidad 0,12) o 'strip' = la ciudad lejana (0,08). `base`: fracción del alto de la capa donde se
+     paran (la línea de su ciudad lejana, medida en cada lámina). `at`: [monumento, x con la cámara al centro, espejo];
+     las x esquivan los postes pintados de la capa y, en la mitad de arriba, el dibujo del centro (solo los lados). */
+  const GDL_SKYLINE = [['cabanas', -300], ['degollado', -60], ['catedral', 90], ['expiatorio', 260], ['minerva', 380], ['torres', 470]];
+  const GDL_SIDES = [['cabanas', -760], ['degollado', -560], ['expiatorio', 620], ['minerva', 760], ['torres', 950]];
+  const GDL_STRIP_HZ = (at) => ({ layer: 'strip', speed: 0.08, base: 0.62, scale: 0.7, tone: 'malva', alpha: 0.88, at });
+  const GDL_HORIZON = {
+    azoteas: [{ layer: 'own', speed: 0.12, base: 0.418, scale: 0.77, tone: 'atardecer', alpha: 0.92,
+      at: [['cabanas', -60], ['degollado', 50], ['catedral', 150], ['expiatorio', 270], ['minerva', 350], ['torres', 470]],
+      viaduct: [-110, 600, 0.418] }],
+    centro_historico: [GDL_STRIP_HZ(GDL_SIDES), GDL_STRIP_HZ(GDL_SKYLINE)],
+    portales: [GDL_STRIP_HZ(GDL_SIDES), GDL_STRIP_HZ(GDL_SKYLINE)],
+    guadalajara: [null, GDL_STRIP_HZ(GDL_SKYLINE)]
+  };
+  function drawGdlHorizon(sc, H, band, cs, camCx, camCy, T) {
+    const GP = NS.GdlPaisaje, src = H.layer === 'own' ? sceneSource(sc) : layerImage(GDL_STRIP);
+    if (!GP || !src || !cs.length) return;
+    const iw = src.naturalWidth || src.width, ih = src.naturalHeight || src.height;
+    if (!iw || !ih) return;
+    const p = bandPlace(iw, ih, band, H.speed, camCx, camCy), cx = (band.x1 + band.x2) / 2 + p.ox, base = p.top + H.base * p.th;
+    let lo = Infinity, hi = -Infinity, top = Infinity, bot = -Infinity;
+    for (const c of cs) { lo = Math.min(lo, c.x1); hi = Math.max(hi, c.x2); top = Math.min(top, c.y1); bot = Math.max(bot, c.y2); }
+    if (base < top || base - 200 > bot) return;   // ningún monumento llega a 200 u de alto
+    const a0 = ctx.globalAlpha;
+    ctx.globalAlpha = a0 * H.alpha;
+    for (const [kind, dx, flip] of H.at) {
+      if (kind === 'catedral' && H.layer === 'strip' && !stripPatched()) continue;   // la capa original ya trae la suya
+      const L = GP.LANDMARKS[kind];
+      if (!L) continue;
+      const w = L.w * H.scale, h = L.h * H.scale, x = cx + dx - w / 2;
+      if (x + w < lo || x > hi || base - h > bot) continue;
+      const im = GP.landmark(kind, H.tone);
+      if (im) for (const c of cs) blitCrop(im, x, base - h, w, h, !!flip, c);
+    }
+    ctx.globalAlpha = a0;
+    if (H.viaduct) {
+      const [v1, v2, vb] = H.viaduct, y = p.top + vb * p.th;
+      if (cx + v2 > lo && cx + v1 < hi && y > top - 20 && y - 20 < bot) {
+        ctx.save(); ctx.beginPath();
+        for (const c of cs) ctx.rect(c.x1, c.y1, c.x2 - c.x1, c.y2 - c.y1);
+        ctx.clip();
+        GP.viaduct(ctx, cx + v1, cx + v2, y, H.scale, H.tone, GP.reduced() ? 0 : T, H.alpha);
+        ctx.restore();
+      }
+    }
+  }
+  /* Letreros: [letrero, x, y del centro (px del mapa), escala, y del piso para su poste (de madera si el letrero no trae
+     el suyo), y del techo para colgarlo de sus tirantes]. Van detrás de las plataformas, los trenes y los personajes (se
+     pintan justo después de las capas lejanas), así que el poste baja hasta detrás del piso y los tirantes suben hasta
+     detrás de la plataforma de arriba: ninguno queda flotando. Los que no llevan ni poste ni tirantes están sobre un muro
+     del fondo (diagrama, sentido de las vías). */
+  /* Cada lugar esquiva lo que ya ocupa el tramo (medido en el juego): la placa con el nombre de la zona (y 51–88 del
+     mapa, junto al inicio), la parada de la Ruta 6 y su letrero, las escaleras que bajan del tramo de arriba, los «!»,
+     los cristales y los objetos de los minijuegos. */
+  const GDL_SIGNS = {
+    // Línea 3 (tramo subterráneo): nombre de la estación y transbordo colgados de la viga del techo del vestíbulo (sobre
+    // la placa), el diagrama de la línea sobre la bajada a la vía 1 y, sobre cada vía, hacia qué terminal corre su tren
+    // (la vía 1 va a la izquierda, la vía 2 a la derecha).
+    metro: [['estacion', 300, 26, 0.8, null, -20], ['transbordo', 500, 22, 0.8, null, -20], ['ruta', 760, 60, 0.8],
+      ['dir_zapopan', 860, 215, 0.85], ['dir_central', 1000, 770, 0.85]],
+    // Tlaquepaque: bienvenida colgada de la orilla de arriba, placa de la calle en su poste sobre el piso largo (a la
+    // izquierda, lejos del cristal de x 6) y la flecha a El Parián en su poste sobre la repisa de x 800–1100.
+    tlaquepaque: [['tlaquepaque', 640, 26, 0.7, null, -20], ['andador', 90, 398, 0.75, 432], ['parian', 1040, 100, 0.8, 160]],
+    // Barranca: el mirador en la primera repisa (entre sus dos cristales) y la señal del río más abajo, con su poste
+    // dentro de la repisa de x 160–390 y sin tocar el cristal de x 250.
+    barranca_verde: [['mirador', 610, 150, 0.8, 250], ['sendero', 175, 345, 0.85, 380]]
+  };
+  function drawGdlSigns(G, V) {
+    const GP = NS.GdlPaisaje, W = G.world;
+    if (!GP || G.room || !W || !W.scenes) return;
+    const m = ctx.getTransform(), a = Math.hypot(m.a, m.b);
+    for (const sc of W.scenes) {
+      const list = GDL_SIGNS[sc.id];
+      if (!list || sc.endY < V.y1 - 60 || sc.startY > V.y2 + 60) continue;
+      for (const [kind, mx, my, k, floor, ceil] of list) {
+        const S = GP.SIGNS[kind];
+        if (!S) continue;
+        const w = S.w * k, h = S.h * k, X = sc.x0 + mx * sc.scale, x = X - w / 2, y = sc.startY + my * sc.scale - h / 2;
+        const fy = floor != null ? sc.startY + floor * sc.scale : y + h;
+        // Techo: detrás de la plataforma del tramo de arriba. Si no hay tramo arriba (misión especial «Metro Línea 3»), los
+        // tirantes suben hasta salir de la pantalla: la cámara nunca pasa de bounds.y1.
+        const cy = ceil == null || !S.cords ? y : sc === W.scenes[0] ? W.bounds.y1 - 4 : sc.startY + ceil * sc.scale;
+        if (!inView(V, x, Math.min(cy, y), x + w, Math.max(fy, y + h))) continue;
+        const im = GP.sign(kind, a * k);
+        if (!im) continue;
+        if (floor != null && fy > y + h) {   // poste hasta el piso (de madera, o el que traiga el letrero)
+          const [pc, pl] = S.post || ['#3f2c1d', '#6b4a30'];
+          fillRect(X - 1.8, y + h - 3, 3.6, fy - y - h + 3, pc);
+          fillRect(X - 1.8, y + h - 3, 1.2, fy - y - h + 3, pl);
+        }
+        const top = S.cords ? y + S.cords.y * k : y;
+        if (ceil != null && S.cords && cy < top) for (const u of S.cords.at) fillRect(x + (u - S.cords.w / 2) * k, cy, S.cords.w * k, top - cy + 0.5, S.cords.color);
+        ctx.drawImage(im, x, y, w, h);
+      }
+    }
+  }
+
   function drawSceneBands(G, V) {
-    const W = G.world, B = W.bounds, v = G.view, camCx = G.cam.x + v.w / 2, camCy = G.cam.y + v.h / 2;
+    const W = G.world, B = W.bounds, v = G.view, camCx = G.cam.x + v.w / 2, camCy = G.cam.y + v.h / 2, T = W.t || 0;
     const n = W.scenes.length;
     let above = null;   // V59.1.0: la franja de justo arriba (para fundir la unión), aunque su tramo no se vea
     for (let i = 0; i < n; i++) {
@@ -940,7 +1071,8 @@
       sc.missingArt = !own;
       let featherBand = null;   // V58.8.39: la franja de la mitad pintada, para fundir después los bordes del panel
       let topJoin = null;       // V60: la unión con el tramo de arriba, para fundir también el borde alto del dibujo
-      for (const [a, b, layers] of bands) {
+      const hzs = GDL_HORIZON[sc.id];
+      for (const [bi, [a, b, layers]] of bands.entries()) {
         const band = { x1: B.x1 - 80, x2: B.x2 + 80, y1: a, y2: b };
         // En la mitad pintada el dibujo del nivel tapa el centro: el fondo solo se pinta a los lados (menos sobredibujo).
         const painted = traced && !!own && a < split;
@@ -953,7 +1085,9 @@
         const clips = painted
           ? [{ x1: clip.x1, y1: clip.y1, x2: Math.min(clip.x2, sc.x0), y2: clip.y2 }, { x1: Math.max(clip.x1, sc.x0 + sc.drawW), y1: clip.y1, x2: clip.x2, y2: clip.y2 }].filter((c) => c.x2 > c.x1)
           : [clip];
-        const paint = (cs) => { art(cs); bandVeil(sc, cs); };
+        // V68.1: el horizonte tapatío va entre el arte y el velo (también en las orillas fundidas del panel).
+        const hz = hzs && hzs[bi];
+        const paint = hz ? (cs) => { art(cs); drawGdlHorizon(sc, hz, band, cs, camCx, camCy, T); bandVeil(sc, cs); } : (cs) => { art(cs); bandVeil(sc, cs); };
         paint(clips);
         if (painted) featherBand = { paint, y1: clip.y1, y2: clip.y2 };
         // Unión con la franja de arriba (cambio de arte entre tramos o entre mitades).
@@ -7340,6 +7474,7 @@
     // V60.3: capas de profundidad lejanas (planetas y asteroides, corrientes y peces, bruma, pájaros): depth_layers.js.
     const DL = NS.DepthLayers, dlo = { q: qScale, off: ropt.depthFx === false };
     if (DL) DL.draw(ctx, G, V, T, 'back', dlo);
+    drawGdlSigns(G, V);   // V68.1: letreros de la Línea 3, Tlaquepaque y la Barranca de Huentitán
     drawWorldFinish(G,V);
     for (const r of W.rooms) drawRoomBackground(r, V, T);
     drawWaters(G, V, false);

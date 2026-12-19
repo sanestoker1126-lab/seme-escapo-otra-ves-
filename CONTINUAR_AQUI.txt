@@ -1,17 +1,19 @@
-CÓMO SEGUIR EN OTRO CHAT · estado al 18-12-2026 (versión 68.0.0)
+CÓMO SEGUIR EN OTRO CHAT · estado al 19-12-2026 (versión 68.1.0)
 
 1. DÓNDE ESTÁ EL TRABAJO
 - La V68.0.0 junta las tres versiones que había. Está en la rama claude/fervent-meitner-hi18hw, en este orden:
   · ff4f6ae: la V64.5.0 de la rama principal (Zona Cero, rivales de Cross con arte, HUD móvil);
   · 6d39baf: merge de La Calzada V64.4.0 (rama claude/hopeful-babbage-f417xz, commit d5d74b7);
-  · el commit de la V68.0.0: las mejoras de la V67 del sitio, las correcciones, las notas y las pruebas.
+  · el commit de la V68.0.0 (1f418f4): las mejoras de la V67 del sitio, las correcciones, las notas y las pruebas;
+  · el commit de la V68.1.0: Guadalajara reconocible (CAMBIOS_V68_1.txt).
 - La principal, feature/guadalajara-ruta6-typescript-contracts, sigue en la V64.5.0 hasta que se decida avanzarla.
   Va detrás y no tiene cambios propios, así que avanza sin merge (si nadie le sube algo antes).
   Un chat nuevo debe partir de claude/fervent-meitner-hi18hw, o de la principal si ya se avanzó.
 - La V67.0.0 está publicada en seme-escapo-otra-ves.ai.studio y no está en git. Lo que se tomó de ella, lo que no y
   por qué está en CAMBIOS_V68.txt. Desde aquí no se puede publicar en ese sitio: el sitio sigue en la 67.0.0 hasta que
-  alguien suba ahí la 68.0.0.
-- Qué trae cada versión: CAMBIOS_V64.txt y CAMBIOS_V68.txt. Qué se probó: QA_V64_PRUEBAS.txt y QA_V68_PRUEBAS.txt.
+  alguien suba ahí la 68.1.0.
+- Qué trae cada versión: CAMBIOS_V64.txt, CAMBIOS_V68.txt y CAMBIOS_V68_1.txt. Qué se probó: QA_V64_PRUEBAS.txt y
+  QA_V68_PRUEBAS.txt (la 68.1.0 tiene su sección al principio).
 - En la historia hay dos «V63.3.0» y dos «V64.4.0», explicadas en CAMBIOS_V64.txt:
   · V63.3.0: el arte de La Calzada y los desafíos de Cross;
   · V64.4.0: La Calzada nueva y el HUD móvil.
@@ -33,6 +35,14 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 18-12-2026 (versión 68.0.0)
       · puntos y combo: js/core/game.js (shotDeflected y counter);
       · ondas y letreros: js/app/main.js, con NextGenFX.
   · Puente Grande: Sobrevive es otra página, puente_grande_sobrevive.html, con todo dentro.
+  · Guadalajara reconocible (V68.1):
+      · los dibujos (monumentos, viaducto con su tren, letreros, el parche de la ciudad lejana), en
+        js/app/gdl_paisaje.js;
+      · dónde va cada uno, en js/app/render.js: GDL_HORIZON (por tramo y franja) y GDL_SIGNS (en px del mapa, con
+        su poste o sus tirantes);
+      · el paralaje de las franjas, en bandPlace (render.js). Solo lo usan los 14 tramos de la misión 2 y las dos
+        especiales que los reusan;
+      · si gdl_paisaje.js falta, no se dibuja nada de esto y se usa la ciudad lejana original.
 - Al cambiar un archivo del juego:
   · sube su ?v= en Se_Me_Fue_El_Camion.html y lo mismo en la lista CODE de sw.js (tienen que coincidir);
   · sube también la CACHE de sw.js;
@@ -83,6 +93,9 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 18-12-2026 (versión 68.0.0)
   · Las misiones van por número: la misión 2 es el 1, y start(1, 7) es su tramo del metro. Las especiales van por
     nombre: start('metro_l3', 0).
   · Para capturas: G.run.t ≥ 3. Antes de 0,45 s, la cortinilla de entrada deja la pantalla en negro.
+  · CAMION.GdlPaisaje = null apaga el horizonte y los letreros de Guadalajara sin recargar: sirve para medir su
+    costo con cuadros alternados en la misma página (CAMBIOS_V68_1.txt, punto 5). Se vuelve a poner con el valor
+    que tenía.
   · ?autostart=1 (sin qa) entra directo a la primera misión, sin portada ni menú.
 - Puente Grande: con ?qa=1 expone window.PUENTE_QA, pero solo trae métricas y la prueba de estrés (metrics,
   gridStats, startStress, stopStress, validateStressTest, history y quality). Para manejar el juego se usan las
@@ -101,15 +114,15 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 18-12-2026 (versión 68.0.0)
 - Último APK construido: SeMeFueElCamion-v64.2.0.apk. Pesa 91,6 MB y su certificado empieza con 782bb18d.
   SHA-256: e16298171597201d36719e42a6ba1a602709dda940d849763f8ead098e2b44c9
   No trae nada de lo que llegó después: desafíos de Cross, La Calzada nueva, Zona Cero ni lo de la 68.
-  El siguiente sería el 68.0.0, con versionCode 680000.
+  El siguiente sería el 68.1.0, con versionCode 680100.
 - python3 android/construir_apk.py --solo-preparar copia el juego a android/app/src/main/assets/www sin compilar. Esa
-  carpeta no se versiona. Con la 68.0.0 copió 772 archivos (97,4 MB), y las 322 rutas fijas «assets/…» del código
+  carpeta no se versiona. Con la 68.1.0 copió 773 archivos (97,5 MB), y las 322 rutas fijas «assets/…» del código
   quedan dentro.
 
 4. PREGUNTAS QUE SIGUEN SIN RESPUESTA
-- ¿Avanzar la rama principal (feature/guadalajara-ruta6-typescript-contracts) a la V68.0.0?
-- ¿Subir la 68.0.0 a seme-escapo-otra-ves.ai.studio, que sigue en la 67.0.0?
-- ¿Construir el APK 68.0.0? Hacen falta la llave y el SDK.
+- ¿Avanzar la rama principal (feature/guadalajara-ruta6-typescript-contracts) a la V68.1.0?
+- ¿Subir la 68.1.0 a seme-escapo-otra-ves.ai.studio, que sigue en la 67.0.0?
+- ¿Construir el APK 68.1.0? Hacen falta la llave y el SDK.
 - ¿Cambiar a Sofía por el arte nuevo del zip?
 - ¿Pasar los atlas a WebP para bajar unos 10 MB del APK?
 
@@ -130,3 +143,11 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 18-12-2026 (versión 68.0.0)
     no se cortan arriba. La prueba de humo lo revisa en un teléfono horizontal;
   · en el Metro, el aviso de arriba baja si se cruza con las placas del HUD. La prueba de humo lo revisa en vertical;
     en horizontal no se ha medido.
+- Guadalajara reconocible (V68.1):
+  · no se ha visto en un teléfono real;
+  · en Chromium sin GPU (lienzo 3840×2160), lo nuevo cuesta de 0 a 10 ms por cuadro (hasta 6 %), según el área que
+    cubre. Falta medirlo en un teléfono con GPU;
+  · ideas que quedaron fuera:
+      · horizonte de noche para colonias, Zapopan y el andén. La paleta ya está en gdl_paisaje.js y falta medir dónde
+        va en cada lámina;
+      · que la franja de abajo no lleve el mismo acomodo en el primer tramo, Centro Histórico y Los Portales.

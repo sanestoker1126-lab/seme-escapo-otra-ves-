@@ -1,6 +1,6 @@
 {
   "name": "se-me-fue-el-camion",
-  "version": "68.0.0",
+  "version": "68.1.0",
   "private": true,
   "type": "module",
   "description": "¡Se me fue el camión! — juego HTML5 Canvas y PWA",

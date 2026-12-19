@@ -19,7 +19,8 @@
     metro:               { tag:'VÍA RESTRINGIDA', accent:'#78edeb', edge:'#e7fa78', haze:'#172a39', motif:'caution', intensity:0.76 },
     mercado_tapatio:     { tag:'MERCADO MUTANTE', accent:'#e5fb80', edge:'#fa8c8c', haze:'#3b3020', motif:'graffiti', intensity:0.55 },
     parque_metropolitano:{ tag:'NATURALEZA EXTRAÑA', accent:'#aeef71', edge:'#ffb889', haze:'#263628', motif:'spores', intensity:0.69 },
-    tlaquepaque:         { tag:'CALLEJÓN NEÓN', accent:'#ff8ad6', edge:'#fcda86', haze:'#352137', motif:'poster', intensity:0.59 },
+    // V68.1: «CALLEJÓN NEÓN» no cuadraba con Tlaquepaque (pueblo de cantera, barro y papel picado; ningún neón en su arte).
+    tlaquepaque:         { tag:'CALLEJONES DE TLAQUEPAQUE', accent:'#ff8ad6', edge:'#fcda86', haze:'#352137', motif:'poster', intensity:0.59 },
     anden_tren_ligero:   { tag:'ANDÉN PROHIBIDO', accent:'#88f7f0', edge:'#b1a1ff', haze:'#1d203c', motif:'caution', intensity:0.76 },
     barranca_verde:      { tag:'CAÑÓN DE LA BARRANCA', accent:'#8ff29b', edge:'#ffd87a', haze:'#183325', motif:'spores', intensity:0.56 },
     plaza_jacarandas:    { tag:'JACARANDAS OSCURAS', accent:'#d59eff', edge:'#ff80c0', haze:'#271a42', motif:'spores', intensity:0.87 },
