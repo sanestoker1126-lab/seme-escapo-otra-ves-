@@ -41,9 +41,7 @@ def leer_exclusiones():
 def corpus_del_juego():
     """Todo lo que el juego lee como texto: sus páginas, su código y los datos dentro de assets/."""
     partes = []
-    for f in ARCHIVOS_RAIZ:
-        if not f.endswith(('.html', '.webmanifest')):
-            continue
+    for f in ARCHIVOS_RAIZ[:3]:
         partes.append(open(os.path.join(RAIZ, f), encoding='utf-8', errors='replace').read())
     for d in CARPETAS:
         for dp, _, fs in os.walk(os.path.join(RAIZ, d)):
