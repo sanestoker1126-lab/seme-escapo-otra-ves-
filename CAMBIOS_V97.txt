@@ -1,0 +1,96 @@
+V97.0.0 · COLONIAS ENTRADA VIVA (la causa restante, sin repetir V90/V95)
+====================================================================================
+Ronda "siguiente tramo peor" tras V96, pedida por Viridiana ("Continúa").
+Sin APK hasta el final (regla suya), sin publicar, sin push, sin FLUX.
+Todo procedural/cacheado: ningún frame nuevo hizo falta.
+Zona Cero integrada V42 intacta. Canon Cross intacto.
+
+AUDITORÍA (52 capturas frescas, entrada+mitad de los 24 niveles + Calzada +
+Cross, misma parada que V89–V96, sobre V96 intacta)
+------------------------------------------------------------------------------------
+Método declarado: captura 1280x720 reducida a 320x180, luminancia Rec.709 media
+y % de píxeles oscuros con lum < 40; centro jugable = x 10–90 %, y 15–85 %.
+Ranking peor→mejor (gameplay): Colonias entrada lum 66,0 / oscuro 29,5 %
+(centro 81,6), Plaza entrada 67,7 / 28,9 % (centro 85,4), Barranca entrada
+69,9, Escuela ruinas entrada 71,1, Mercado entrada 71,1 (centro 81,2),
+Zapopan entrada 73,8, Colonias mitad 75,9 (centro 92,5), Guadalajara dorada
+103–105, Parafalls 119–127 referencia. La captura Cross "mitad" cayó en el
+panel de meta (lum 49,1) y se excluyó del ranking por no ser gameplay;
+Cross entrada 95,9. Confirmado con evidencia fresca: la entrada de Colonias
+de noche (gdl_noche) era lo peor, como anunció la V96.
+Diagnóstico por bandas de la entrada: 10–20 % lum 65,9, 20–30 % 68,6 y
+80–90 % 68,6 (el resto del pie 90–100 %, lum 27,1, son controles/HUD oscuros
+compartidos). Colonias ya tuvo la V90 (colonia viva en el apagón) y el suelo
+vivo de la V95, así que la causa restante era otra: la masa del cuerpo noche
+(base #86708e, lum 113) ocupaba esas bandas como fachada mauve sin luz propia;
+el fade del suelo calle_noche seguía en 0,55, el más fuerte de las zonas vivas
+(Plaza/Zapopan quedaron en 0,30 en la V95); la banda alta no tenía luz propia
+y las ramas de jacaranda de primer plano oscurecían las esquinas.
+
+QUÉ SE REHIZO (solo gdl_noche, sin repetir V90/V95)
+-------------------------------------------------------------------
+- Fachada de colonia cálida: paleta cuerpo noche base #9d7f92 (lum 135),
+  dark #70586e, trim #e0bcc8; luz de farol subiendo por la fachada y farol de
+  fachada con halo más legible, tras la ruta y sin piso falso.
+- Focos de la posada entre postes: guirnalda cálida colgando del cable bajo
+  de los postes V90, con titileo congelado en calma.
+- Faroles de calle más seguidos (300→260) con halo y charco de luz mayores;
+  ventanas cálidas algo más presentes (apagón habitado: ~2 de cada 5 con
+  veladora/foco, la mayoría sigue apagada) y resplandor del horizonte mayor.
+- Suelo calle_noche: base más cálida, reflejo de farol y charco con luna más
+  legibles, fade superior 0,55→0,34 (como las hermanas vivas).
+- Imagen propia del apagón levantada solo en este tramo (brightness 1,72,
+  tercio bajo cálido 0,24) e hito colonias 0,42→0,48; ramas de primer plano
+  0,45→0,34 solo en Colonias para no apagar las esquinas.
+- Calidad baja degrada (sin postes/focos/faroles bajo q 0,62); modo calma
+  congela pulso y titileo. Nada tapa HUD ni controles; giro sin reinicio
+  verificado en QA.
+- Sin tocar geometría, ids, índices, enemigos, jefe, economía ni guardado.
+  Hermanas Plaza/Zapopan intactas (fade/hitos sin cambio, asertado en test).
+  Zona Cero integrada V42 intacta. Canon Cross intacto.
+
+MEDICIÓN ANTES -> DESPUÉS (misma parada y método)
+---------------------------------------------------
+Entrada Colonias: lum 66,0 -> 69,1; oscuro 29,5 % -> 28,5 %;
+  centro lum 81,6 -> 86,0; centro oscuro 11,7 % -> 10,3 %.
+  Por bandas: 40–50 % lum 82,0 -> 86,3; 50–60 % 80,8 -> 87,5;
+  80–90 % 68,6 -> 74,7 (la banda 10–20 % sigue en 65,7: paneles HUD y la
+  fachada alta de la imagen propia; subirla más lavaría el apagón).
+Mitad Colonias:   lum 75,9 -> 82,6; oscuro 18,3 % -> 16,2 %;
+  centro lum 92,5 -> 101,4 (sin lavarse: en captura sigue noche de apagón,
+  cielo violeta y ventanas cálidas escasas).
+Teléfono entrada: vertical lum 79,5 (centro 96,2), horizontal 67,0.
+Control hermana intacta (misma parada, QA V95): Plaza entrada 67,7 -> 67,8
+  y mitad 79,4 -> 79,4; el cambio quedó acotado a Colonias.
+Siguiente peor candidato medido: Plaza entrada 67,7 / 28,9 % (centro 85,4),
+luego Barranca entrada 69,9 y Escuela ruinas/Mercado entrada 71,1.
+
+PRUEBAS
+-------
+- Baseline V96 antes de tocar nada: test:node verde (386 líneas ok/✓) y
+  test:cross verde, registrados.
+- test:node completo verde (391 líneas ok/✓, +5 de la suite nueva
+  v97_colonias_entrada 5/5: causa acotada, fachada sin lavar el apagón,
+  calma/calidad, geometría/jefe/presupuestos intactos, versión 97.0.0
+  HTML<->sw). Aserciones actualizadas a los valores V97 en v75/v76 (lock),
+  v90 (hito/brillo), v91/v92 (brillo Colonias) y v95 (fade calle_noche).
+- test:cross verde. test:contracts no corre: falta tsc en la VM (igual que
+  en rondas anteriores); no se afirma que pasó.
+- QA Chromium tests/qa_v97_cdp.js 78/78, 0 errores JS: escritorio 1280x720
+  entrada+mitad, teléfono 390x844 y 844x390 con giro sin reinicio, nada
+  tapa HUD ni controles. Capturas revisadas a ojo.
+- Versión 97.0.0 consistente en config/build, package, lock, SW cache,
+  cache-busting HTML<->sw y tests.
+
+LÍMITES HONESTOS
+----------------
+- La entrada sigue incluyendo paneles HUD y controles oscuros en la medición
+  completa; el centro jugable quedó en 86,0 sin dejar de ser noche de apagón.
+  La banda alta (10–20 %) apenas se movió: es la fachada de la imagen propia
+  tras el HUD y levantarla más lavaría la escena.
+- Arte procedural sobre la imagen existente, no réplica fotográfica ni fondo
+  regenerado. Sin prueba en teléfono real de Viridiana; focos y pulso se
+  congelan en calma.
+- Kit de publicación/APK siguen lagando tras V96 por su regla: se
+  reconstruyen al final. La subida a GitHub (rama Sofevi-toxic) va en otro
+  chat; esta ronda es local y quedará para la siguiente subida.

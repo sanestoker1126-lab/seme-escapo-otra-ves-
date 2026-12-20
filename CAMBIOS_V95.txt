@@ -1,0 +1,88 @@
+V95.0.0 · PLAZA DE LAS JACARANDAS ENTRADA VIVA (la causa, no repetir la V91)
+====================================================================================
+Ronda "siguiente tramo peor" tras V94 (Zona Cero integrada V42, intacta en esta
+ronda), a petición de Viridiana ("Sigue con el siguiente tramo peor").
+Sin APK hasta el final (regla suya), sin publicar, sin push, sin FLUX.
+Todo procedural/cacheado: ningún frame nuevo hizo falta.
+
+AUDITORÍA (50 capturas frescas, entrada+mitad de los 24 niveles + Calzada + Cross,
+misma parada que V89–V93, sobre V94 intacta)
+-------------------------------------------------------------------------------------
+Método declarado: captura 1280x720 reducida a 320x180, luminancia Rec.709 media
+y % de píxeles oscuros con lum < 40; centro jugable = x 10–90 %, y 15–85 %.
+Ranking peor→mejor (entrada/mitad): Plaza entrada 65,2/31,5 % (centro 82,3),
+Colonias entrada 65,8/29,9 % (centro 81,6), Escuela vecina entrada 66,0/26,8 %
+(centro 78,0), Escuela ruinas entrada 66,7, Barranca entrada 69,9, Plaza mitad
+75,2, Metro mitad ya en 79,0 tras V93, Guadalajara dorada 103–105, Submarino
+104–109, Parafalls 120–127 referencia.
+Confirmado con evidencia fresca: la entrada de la Plaza seguía siendo lo peor
+pese a la V91. Diagnóstico por bandas de la captura: el pie (14 % inferior)
+lum 34,6 con 69,4 % oscuro —la franja de suelo iba a alfa 0,34 en la entrada
+(prog≈0) y quedaba banda casi negra—; la losa superior grisácea (fachada de la
+imagen propia, lum 71,6); la banda de copas masa violeta oscura (lum 76,5);
+el hito Rotonda/Degollado tapado tras torres y copas; los faroles/guirnalda de
+la V91 quedaban tras las torres en la entrada.
+
+QUÉ SE REHIZO (solo plaza_jacarandas + causa compartida acotada)
+-------------------------------------------------------------------
+- Franja de suelo viva desde la entrada en las zonas vivas de noche
+  (Colonias/Plaza/Zapopan, causa compartida medida): altura 0,17 vh y alfa
+  0,80+prog·0,16 (antes 0,10 vh y 0,34+prog·0,40), desvanecida arriba: el
+  adoquín/calle se lee sin piso falso en perspectiva. El resto de zonas no
+  cambia. Adoquín plaza_noche más claro (#8a6c82), reflejos de farol y
+  alfombra de pétalos legibles; calle_noche de Colonias también levantada.
+- Copas de jacaranda con filo de luz tras la ruta: fila de copas en flor con
+  resplandor cálido de faroles por debajo, paralaje lento.
+- Guirnalda alta de focos sobre la losa/fachada superior y guirnalda bajo la
+  cornisa en cuerpos anchos, con pétalos caídos sobre la cornisa y luz de
+  faroles subiendo por la fachada: la losa ya no se lee grisácea ni genérica.
+- Faroles de plaza más altos (cabeza ly−118): la guirnalda se ve en la
+  entrada, no tras las torres. Hito Rotonda/Degollado alfa 0,38→0,44.
+- Cuerpo plaza: cantera lila cálida (#a888b0), nichos encendidos alfa 0,86
+  con halo 0,36. Imagen propia V91 sin lavar más (brightness 1,48 intacto).
+- Calidad baja degrada (sin copas/guirnalda alta bajo q 0,62, sin guirnalda
+  de cornisa bajo q 0,72); modo calma congela pulso y pétalos.
+- Sin tocar geometría, enemigos, jefe, economía, ids ni guardado. Zona Cero
+  integrada V42 intacta. Canon Cross intacto.
+
+MEDICIÓN ANTES -> DESPUÉS (misma parada y método)
+---------------------------------------------------
+Entrada Plaza: lum 65,2 -> 67,7; oscuro 31,5 % -> 28,9 %;
+  centro lum 82,3 -> 85,4; centro oscuro 12,2 % -> 10,5 %.
+  Por bandas: pie lum 34,6 -> 38,2 (oscuro 69,4 % -> 62,8 %; el resto del
+  pie son controles/HUD oscuros compartidos), copas 76,5 -> 80,0.
+Mitad Plaza:   lum 75,2 -> 79,4; oscuro 19,0 % -> 17,4 %;
+  centro lum 89,6 -> 94,7 (sin lavarse: sigue noche en captura).
+Causa compartida medida: Colonias entrada 65,8 -> 66,0 (centro 81,6),
+Zapopan entrada 73,3 -> 73,8, mitad 81,0 -> 81,8. Sin lavar ninguna.
+La entrada de la Plaza ya no es lo peor: queda sobre Colonias y Escuela
+vecina. Siguiente peor candidato medido: Colonias entrada lum 66,0 /
+oscuro 29,5 % (centro 81,6) y Escuela vecina entrada 66,0 / 26,8 %
+(centro 78,0, el centro más bajo de los tres), luego Escuela ruinas 66,7.
+
+PRUEBAS
+-------
+- Baseline V94 antes de tocar nada: test:node verde (213 ✓) y test:cross
+  verde, registrados.
+- test:node completo verde, incluye suite nueva v95_plaza_entrada 5/5
+  (identidad/luz acotada al tramo, pie sin piso falso, calma/calidad,
+  geometría/jefe/presupuestos intactos, versión 95.0.0 HTML<->sw).
+- test:cross verde. test:contracts no corre: falta tsc en la VM (igual que
+  en rondas anteriores); no se afirma que pasó.
+- QA Chromium tests/qa_v95_cdp.js 78/78, 0 errores JS: escritorio 1280x720
+  entrada+mitad, teléfono 390x844 y 844x390 con giro sin reinicio, nada
+  tapa HUD ni controles. Capturas revisadas a ojo.
+- Versión 95.0.0 consistente en config/build, package, lock, SW cache,
+  cache-busting HTML<->sw y tests.
+
+LÍMITES HONESTOS
+----------------
+- La entrada sigue incluyendo paneles HUD y controles oscuros en la medición
+  completa; el centro jugable quedó en 85,4 sin dejar de ser noche. Subir
+  más lavaría la plaza final. El pie sigue siendo la banda más oscura por
+  los controles compartidos, no por el fondo.
+- Arte procedural, no réplica fotográfica de la plaza. Sin prueba en
+  teléfono real de Viridiana; guirnalda y pulso se congelan en calma.
+- Kit de publicación/APK siguen lagando tras V94 por su regla: se
+  reconstruyen al final. Push a GitHub sigue pendiente por autenticación;
+  no reintentado.

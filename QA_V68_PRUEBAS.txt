@@ -1,0 +1,38 @@
+QA V68.0.0 · 2026-12-15
+Base e3387b0 V67.0.0, rama muse/premium-v66. Sin push, sin FLUX/créditos.
+
+SUITES ANTES (base) Y DESPUÉS
+- physics 45/45, metro_trains 22/22, motocross 9/9, parafalls_boss 10/10, chase 18/18, v67_systems 16/16, motocross smoke 1/1.
+- Nueva v68_systems 8/8: resume Cross, calma, precios/total, HP/densidad, depósito Calzada sin duplicar, extras, opciones Puente/QA y fuentes clave.
+- node --check en JS tocados y tests nuevos: OK.
+- HTML <-> sw.js: referencias ?v= de archivos tocados actualizadas a 68.0.0 en ambos; CACHE 68.0.0; package/lock solo campos version 68.0.0; Android deriva versionName/Code de config.js (68.0.0 -> 680000).
+
+QA CHROMIUM REAL (tests/qa_v68_cdp.js, CDP por pipe, sin Playwright)
+- Escritorio 1280×720, teléfono horizontal 844×390 y vertical 390×844/360×640.
+- 22 capturas revisadas a ojo: menú, escuela, Guadalajara centro/Zapopan/Barranca, jefe, Calzada tráiler, Metro, Cross, submarino, espacial, Parafalls, Guardián HP10, opciones 22 filas, tienda FALTAN N, Puente título/jugando/vertical.
+- ERRORES_JS 0.
+- Calidad escritorio: antes 1280×720, q=0,55 -> 704×396, restaurar -> 1280×720.
+- Puente QA con dificultad difícil, shake no, botones grandes, zurdos, texto grande, música 25, efectos 50, vib 0, calm 1: start PLAY hard, step(240) time 240, shake/flash/hitStop 0.
+
+MEDIDAS ANTES/DESPUÉS, MISMO MÉTODO HEADLESS (ops/cuadro; ms p50 de dibujo)
+Escena | drawImage | fillRect | grad lineal | grad radial | fill | stroke | ms p50
+GDL centro antes | 279 | 152 | 18 | 17 | 241 | 93 | 13,3
+GDL centro después | 278 | 113 | 14 | 0 | 188 | 79 | 13,5
+Barranca antes | 172 | 125 | 5 | 9 | 257 | 147 | 1,7
+Barranca después | 169 | 64 | 4 | 0 | 155 | 47 | 1,9
+Calzada antes | 96 | 170 | 21 | 6 | 109 | 80 | 0,9
+Calzada después | 96 | 170 | 15 | 6 | 109 | 80 | 1,0
+Metro antes | 41 | 216 | 8 | 24 | 353 | 83 | 1,0
+Metro después | 64 | 216 | 8 | 1 | 330 | 83 | 1,0
+Parafalls antes | 61 | 26 | 2 | 18 | 142 | 33 | 32,4
+Parafalls después | 79 | 26 | 2 | 0 | 125 | 33 | 33,2
+Nota: máximos con picos de decodificación/caché en GDL/Barranca; p50 y ops son la comparación. Sin GPU real, los ms absolutos no se transfieren a teléfono. Parafalls elimina radiales pero el p50 headless no bajó en esta corrida; no se presenta como mejora de ms probada.
+
+ECONOMÍA Y TTK (auditoría -> V68)
+- Catálogo 3800 -> 3450; máximo teórico plataforma 3101, realista ~1941 según auditoría; vida2 750->550, moto2 600->450.
+- TTK auditado: Capitán HP4 ~18 s -> HP3; Callejón/Barranca HP6 ~26 s -> HP4; Emperador HP7 ~8 s -> HP8 + retroceso; Guardián HP10 intacto.
+
+RIESGOS
+- Teléfono real no probado. Playwright ausente en este entorno; QA fue Chromium CDP real.
+- APK sin construir: llave de firma no está en el repo.
+- Guadalajara procedural frente a ilustración; fondo/cuerpos mejoran coste y lectura, no igualan panel pintado.

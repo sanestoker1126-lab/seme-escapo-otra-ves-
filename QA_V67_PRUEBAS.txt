@@ -1,0 +1,35 @@
+QA V67.0.0 · PRUEBAS
+====================
+Línea base (V66.2.0) y después de V67, mismas suites:
+- physics:        45/45 → 45/45
+- metro_trains:   22/22 → 22/22
+- motocross:       9/9  → 9/9
+- parafalls_boss: 10/10 → 10/10
+- chase:          18/18 → 18/18
+- smoke Cross:     1/1  → 1/1
+- NUEVA v67_systems: 16/16 (pausa/cinemática, fuentes de entrada, importación
+  normalizada, skid/chaseSkid, háptica sin duplicar, banco en checkpoints
+  especiales, SW núcleo+allSettled con núcleo existente en disco, tope de
+  controles, importación normalizada en main).
+- node --check en todos los JS tocados: OK.
+- HTML ↔ sw.js: 54 archivos versionados, 0 desajustes de ?v=.
+
+QA Chromium real (tests/qa_v67_cdp.js, CDP sin puertos; Playwright no está):
+- Escritorio 1280×720: menú, escuela, Guadalajara centro/Zapopan/Barranca,
+  tarjeta de jefe (caja 122–278 px de 720, aviso en cola con opacidad 0),
+  Calzada tráiler (jefe vivo), Metro L3, submarino abismo, espacial, título
+  Puente Grande.
+- Teléfono: menú 390×844 y 360×640 (CONTINUAR visible sin desplazar:
+  borde inferior 834/844 y 630/640), escuela vertical, Cross 844×390,
+  Parafalls vertical (chip TABLONES borde derecho 382/390, pausa visible),
+  Puente vertical (un solo VOLVER).
+- Errores JS: 0. Capturas revisadas a ojo (v67-*.png).
+- El gameplay del iframe de Puente Grande no se auto-inicia en QA (solo título
+  y aviso de girar): no se tocó su lógica, solo contraste del título.
+
+NO PROBADO / RIESGOS
+- Teléfono real: pendiente (controles, rendimiento, háptica).
+- APK: no construido; la llave de firma no está en el repo.
+- Guadalajara sigue procedural a la hora dorada, por debajo de los paneles
+  pintados de otros mundos; la costura lateral no se tocó (riesgo de romper el
+  mosaico sin ganancia clara en captura).

@@ -1,0 +1,42 @@
+QA V72.0.0 · ESTACIÓN DE FRENTE Y GUADALAJARA COHERENTE
+======================================================
+Línea base V71 (antes de tocar): suites node 197/197 + Cross smoke verde; contratos
+TypeScript no corrieron por «tsc: not found» en el entorno (falla preexistente).
+
+DESPUÉS
+- npm run test:node: 214/214 (197 anteriores + 17 nuevas de
+  tests/v72_estacion_coherencia.test.js). Cross smoke verde. Total 214+1.
+- Contratos TypeScript: siguen sin correr, «tsc: not found» (no es de esta versión).
+- node --check en todos los .js tocados: OK. HTML↔sw: 0 desajustes de ?v=.
+- Versión 72.0.0 en config/package/package-lock/sw CACHE/?v= de tocados; Android la
+  deriva de config (versionCode 720000).
+
+PRUEBAS NUEVAS (17/17)
+- Estación: mismo id/índice 11/tamaño 1120×2048, prebuilt, sin piezas viejas; 4 vías
+  con sentidos + − + −, 8 fosos, 3 huecos, ≥5 andenes elegibles, caídas ≤513 u.
+- Tren: alto 104 u, vagón 190 u, local ≈394 u/s, exprés ≈640 u/s; aviso por
+  dificultad con mínimo 1,60 s en difícil; peor refugio 269 u = 0,74 s.
+- Interbloqueo forzado, refugios foso/andén sin golpe, exprés que no mata a la Paloma,
+  registro W.rail con alias Línea 3 y especial metro_l3 con 5 vías.
+- Contrato sin viento (jefe + rápido 80 + cadena 8); kit de estación sobre andenes.
+- Bot que lee semáforos: arena en 21,6/20,6/18,3 s (fácil/normal/difícil) sin golpe
+  de tren en el cruce; en fácil vence a la Paloma y llega a la salida en 26,8 s.
+- Coherencia: 14 letreros únicos sin peces/vehículos, rebote por zona (barranca hoja,
+  Tlaquepaque sombrilla), cuerpo por lugar, hito en cuadro, hora monótona, meta HUD.
+
+QA CHROMIUM REAL (tests/qa_v72_cdp.js)
+- Escritorio 1280×720 y teléfono 844×390 / 390×844: 0 errores JS.
+- Capturas revisadas a ojo: vestíbulo, tren de frente, aviso/refugio, arena Paloma,
+  estación jugando, los 14 tramos en su parada media, plaza arena Ruta 6 y teléfono
+  horizontal/vertical. Iteración tras la primera pasada: fondo de estación a elevación
+  lateral nocturna (la imagen en perspectiva competía), fosos menos «cartel verde» con
+  peldaños y banner de acto solo en su tramo.
+- Coste de dibujo (headless, proxy ops/cuadro): estación ≈50 ms/dibujo frente a Metro
+  ≈49 ms en el mismo equipo y sesión; sin coste extra apreciable del nuevo tramo.
+
+RIESGOS HONESTOS
+- La arena Paloma + exprés es exigente: el bot en normal/difícil cruza sin golpe de
+  tren pero la Paloma lo vence a contactos; en fácil completa en 26,8 s. En teléfono
+  real hay que confirmar que el aviso de 1,60 s en difícil se lee bien.
+- Perros bravos gigantes en parque/mercado: escala de enemigo preexistente, no tocada.
+- APK no construido (sin llave de firma en el repo); prueba en teléfono real pendiente.

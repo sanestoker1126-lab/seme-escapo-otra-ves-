@@ -1,0 +1,85 @@
+V96.0.0 · PATIO DE LA SECUNDARIA VIVO DE NOCHE (la causa, sin regenerar la escena)
+====================================================================================
+Ronda "siguiente tramo peor" tras V95, encolada por Viridiana ("Continua"
+mientras corría la V95). Sin APK hasta el final (regla suya), sin publicar,
+sin push, sin FLUX. Todo procedural/cacheado: ningún frame nuevo hizo falta.
+Zona Cero integrada V42 intacta. Canon Cross intacto.
+
+AUDITORÍA (50 capturas frescas, entrada+mitad de los 24 niveles + Calzada +
+Cross, misma parada que V89–V95, sobre V95 intacta)
+------------------------------------------------------------------------------------
+Método declarado: captura 1280x720 reducida a 320x180, luminancia Rec.709 media
+y % de píxeles oscuros con lum < 40; centro jugable = x 10–90 %, y 15–85 %.
+Ranking peor→mejor: Escuela vecina entrada lum 66,0 / oscuro 26,8 % (centro
+78,0, el centro más bajo), Colonias entrada 66,0 / 29,5 % (centro 81,6),
+Escuela ruinas entrada 66,7 (centro 79,4), Plaza entrada ya en 67,7 tras la
+V95, Escuela vecina mitad 70,2 (centro 76,0) contra Colonias mitad 75,9,
+Guadalajara dorada 103–105, Parafalls 120–127 referencia.
+Confirmado con evidencia fresca: la entrada del Patio de la secundaria
+(escuela_vecina) era lo peor —empate en lum con Colonias, pero centro y mitad
+más bajos, y Colonias ya tuvo la V90 y el suelo vivo de la V95—.
+Diagnóstico por bandas de la entrada: la fachada baja caía banda a banda
+(50–60 % lum 71,1; 70–80 % 66,4; 80–90 % 60,7 con 32,7 % oscuro) y el pie
+90–100 % lum 26,4. Causa: triple velo apilado sobre la lámina pintada de día
+—grado nocturno (multiply #93a3d4 + wash 0,10 + cielo 0,22), viñeta escuela
+0,42 y velo inferior 0,18, los más fuertes del juego— apagaba la fachada sin
+darle luz propia de patio. La escena es parallax de la Escuela Miguel
+Hidalgo: se respeta su arte y capas, no se regenera ni se rompe la alineación.
+
+QUÉ SE REHIZO (solo escuela_vecina + causa compartida acotada)
+-------------------------------------------------------------------
+- Velos de escuela suavizados (causa compartida, medida en las hermanas):
+  grado nocturno mul #9fb0dc, wash 0,08, cielo 0,18; viñeta escuela 0,42→0,30
+  y velo inferior 0,18→0,10, luz cálida superior 0,06→0,09. Sigue noche.
+- Patio vivo propio (drawPatioVivo, acotado por id a escuela_vecina, detrás
+  de plataformas, Sofía, enemigos y cristales, sin piso falso): reflectores
+  cálidos del patio —pozos de luz de posada en pantalla (screen) sobre la
+  fachada, en retícula determinista— y guirnalda de focos de colores cruzando
+  el patio con catenaria y titileo suave.
+- Calidad baja degrada (sin guirnalda bajo q 0,62); modo calma congela pulso
+  y titileo. Nada tapa HUD ni controles; giro sin reinicio verificado en QA.
+- Sin tocar geometría, ids, índices, enemigos, jefe, economía ni guardado.
+  Zona Cero integrada V42 intacta. Canon Cross intacto.
+
+MEDICIÓN ANTES -> DESPUÉS (misma parada y método)
+---------------------------------------------------
+Entrada Patio: lum 66,0 -> 78,5; oscuro 26,8 % -> 20,2 %;
+  centro lum 78,0 -> 93,7; centro oscuro 12,8 % -> 7,1 %.
+  Por bandas: 80–90 % lum 60,7 -> 69,8; 10–20 % 73,3 -> 87,3 (el resto del
+  pie 90–100 %, lum 29,2, son controles/HUD oscuros compartidos).
+Mitad Patio:   lum 70,2 -> 83,0; oscuro 17,7 % -> 8,3 %;
+  centro lum 76,0 -> 88,8 (sin lavarse: en captura sigue noche, cielo azul
+  profundo y fachada con luz cálida de posada).
+Causa compartida medida: Escuela entrada 72,2 -> 79,0 (centro 87,7 -> 95,9),
+Escuela ruinas entrada 66,7 -> 71,1 (centro 79,4 -> 84,7), mitad 69,8 -> 75,2.
+Colonias intacta (66,0 / 29,5 %, centro 81,6): es el siguiente peor candidato
+medido, luego Barranca entrada 69,9 y Escuela ruinas mitad 75,2.
+
+PRUEBAS
+-------
+- Baseline V95 antes de tocar nada: test:node verde (380 líneas ok/✓) y
+  test:cross verde, registrados.
+- test:node completo verde (385 líneas ok/✓, +5 de la suite nueva
+  v96_patio_vecina 5/5: patio acotado, velos sin lavar la noche,
+  calma/calidad, geometría/jefe/presupuestos intactos, versión 96.0.0
+  HTML<->sw). La aserción del grado en la suite V84 se actualizó a los
+  valores V96.
+- test:cross verde. test:contracts no corre: falta tsc en la VM (igual que
+  en rondas anteriores); no se afirma que pasó.
+- QA Chromium tests/qa_v96_cdp.js 78/78, 0 errores JS: escritorio 1280x720
+  entrada+mitad, teléfono 390x844 y 844x390 con giro sin reinicio, nada
+  tapa HUD ni controles. Capturas revisadas a ojo.
+- Versión 96.0.0 consistente en config/build, package, lock, SW cache,
+  cache-busting HTML<->sw y tests.
+
+LÍMITES HONESTOS
+----------------
+- La entrada sigue incluyendo paneles HUD y controles oscuros en la medición
+  completa; el centro jugable quedó en 93,7 sin dejar de ser noche. Subir más
+  lavaría el patio.
+- Arte procedural sobre la lámina existente, no réplica fotográfica ni escena
+  regenerada. Sin prueba en teléfono real de Viridiana; guirnalda y pulso se
+  congelan en calma.
+- Kit de publicación/APK siguen lagando tras V95 por su regla: se
+  reconstruyen al final. Push a GitHub sigue pendiente por autenticación;
+  no reintentado.

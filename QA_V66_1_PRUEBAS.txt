@@ -1,0 +1,21 @@
+QA V66.1.0 · CÁMARA CERCA EN LA CALZADA (15-12-2026)
+
+Sin navegador (antes → después): physics 45/45, metro_trains 22/22, motocross 9/9,
+parafalls_boss 10/10, motocross smoke 1/1, chase 16/16 → 18/18 (2 pruebas nuevas de cámara:
+zoom/lookahead por velocidad y moto 1,6–1,9× con proporciones intactas).
+node --check en chase_render.js, main.js y tests/qa_cdp.js: OK.
+
+Chromium real (tests/qa_cdp.js, CDP sin Playwright): errores JS 0.
+- Conducción escritorio 1280×720 a 800 u/s: zoom 1,52, ancla 0,177, moto 110 px, vista ~22 m,
+  2 rozones reales y cadena activa (igual que V66).
+- Escala a crucero: zoom 1,72, moto 136 px, sedán 253 px, tráiler 736 px (proporciones V66).
+- Nitro pleno 1120 u/s: zoom 1,32, ancla 0,155, moto 104 px: se abre y se ve más camino.
+- Takedown con patada: banner ¡TAKEDOWN! visible, sin tapar HUD.
+- Teléfono horizontal 844×390: zoom 1,52, moto 79 px. Vertical 390×844: zoom 1,35 a 800 u/s,
+  moto 63 px, botones libres.
+- Regresión Metro L3 y Cross horizontal: sin errores.
+Capturas revisadas a ojo: nada cortado, tapado ni ilegible; el tráiler cercano domina como debe
+un 11 m a cámara cerca.
+
+Sin probar: teléfono real (reacción a alta velocidad con menos vista, vibración), Playwright
+(no instalado; la ruta CDP lo replica), APK (la llave de firma no está en el repo).

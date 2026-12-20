@@ -1,0 +1,86 @@
+QA V74.0.0 · FONDOS LATERALES EN 7 TRAMOS
+==========================================
+Base: 5a04487 V73.0.0, rama muse/premium-v66. Sin push, sin FLUX
+(7 generaciones GPT del trabajador 1, 0 regeneraciones).
+
+SUITES (antes → después)
+- Antes: 223/223 node + Cross smoke 1/1 (verificado en la base limpia).
+- Después: 227/227 node (223 + 4 nuevos de tests/v74_fondos.test.js)
+  + Cross smoke 1/1. Cobertura de backgrounds V71 verde (9/9) y
+  snapshot V73 verde (9/9): la sustitución en la misma ruta no movió
+  src, contratos, retos, presupuestos ni dimensiones.
+- Nueva suite V74 (4/4): los 7 fondos son 1600×900 (16:9 lateral),
+  pesan <130 KiB cada uno y 559.466 B en total (<0,6 MiB; antes
+  2.814.942 B), están en SCENES/precache de sw.js, el focus de los 7
+  tramos queda en 0,40–0,45 y el del resto no se mueve (Metro 0,68,
+  Estación 0,36, overlay 0,42/0,38/0,45), versión 74.0.0 consistente
+  (config/package/lock/sw CACHE/?v=) y HTML↔sw 0 desajustes.
+- node --check en los JS tocados (config, guadalajara_scene, sw,
+  pruebas nuevas y QA): sin errores de sintaxis.
+
+CHROMIUM (tests/qa_v74_cdp.js, escritorio 1280×720 + teléfono 844×390 y
+390×844, CDP por pipe, sin puertos; corrida ANTES y DESPUÉS con el
+mismo script)
+- 0 errores JS en ambas corridas. Jugó los 7 tramos con fondo nuevo
+  (420 pasos corriendo/saltando en cada uno): 5 en estado playing;
+  Zapopan terminó en gameover y Tlaquepaque en dying por caída del bot
+  ciego, igual antes y después (no es del fondo ni error JS).
+- Capturas revisadas a ojo: 14 tramos en parada media, parque/zapopan
+  junto al bravo, teléfono H/V en los 7 tramos y cinemática de plaza
+  (set calzada, «¡Por fin, la Ruta 6!»). En los 7: sin piso falso,
+  Sofía/enemigos/cristales legibles, hito visible (Basílica centrada,
+  arcos de Arcadas y El Parián, puestos del Mercado, lago del Parque,
+  casas de Colonias, jacarandas de la Plaza), sin costuras feas y el
+  hito procedural a alfa 0,14 no duplica sobre el fondo nuevo. La
+  cinemática de plaza se lee mejor que antes (jacarandas + Catedral/
+  Degollado tras el camión). No hizo falta iterar velo/alfa/franja.
+  Honesto: los cuerpos de plataforma V73 tapan buena parte del fondo en
+  parada media (sobre todo Plaza y Zapopan); el fondo se lee entre
+  plataformas y en los huecos, y manda en cinemáticas y teléfono.
+- Luminancia media de la captura en parada media (mismo método
+  antes/después, cuadro completo reducido a 320×180): Colonias
+  50,7→45,8 · Zapopan 61,7→57,7 · Arcadas 87,3→89,9 · Mercado
+  92,1→84,6 · Parque 91,0→88,7 · Tlaquepaque 61,8→72,1 · Plaza
+  51,7→46,8. Los nocturnos bajan un poco a propósito (tercio inferior
+  tranquilo y oscuro); la legibilidad en captura no se resintió.
+- Rendimiento mismo método (120 cuadros step+draw en parada media,
+  Chromium sin GPU, render por software): Parque 247,5 → 249,9
+  ms/cuadro y Plaza 306,4 → 310,9 ms/cuadro (+1 % y +1,5 %, ruido de
+  medición: processedImage ya reducía a 900 px, el coste de dibujo no
+  cambia). La ganancia real es peso: −2.255.476 B (−2,15 MiB, −80 %)
+  de precache/APK y decodificación de imágenes 1600×900 en vez de
+  postales de hasta 2816×1584.
+
+RIESGOS HONESTOS
+- No probado en teléfono real: si los fondos nocturnos (Colonias,
+  Plaza) se leen igual de bien en pantalla chica con brillo bajo.
+- Los .png hermanos quedan como la postal anterior (excluidos del APK,
+  el código usa el .webp): si algún día se usa el PNG, saldría la postal.
+- Arcos/Centro/Portales siguen postales con overlay alineado: ronda
+  propia pendiente (fondo + overlay juntos).
+- APK sin construir (sin llave de firma en el repo), como antes.
+
+VERIFICACIÓN INDEPENDIENTE (trabajador 3/3, antes del commit)
+- git status/diff contra 5a04487: 17 modificados + 4 nuevos
+  (CAMBIOS_V74.txt, QA_V74_PRUEBAS.txt, tests/qa_v74_cdp.js,
+  tests/v74_fondos.test.js) = 21 archivos; git diff --check limpio.
+- Suites re-corridas completas: node 227/227 (18 suites, incluye
+  backgrounds 9/9 y v74_fondos 4/4) + Cross smoke 1/1.
+  test:contracts no se corrió: no hay tsc instalado en el repo
+  (node_modules ausente), como en rondas anteriores.
+- node --check OK en los 7 JS tocados/nuevos (config,
+  guadalajara_scene, sw, v68_1, v73, v74_fondos, qa_v74_cdp).
+- HTML↔sw: 52 refs ?v= en HTML, 49 en CODE de sw, 0 desajustes
+  en las comunes; versión 74.0.0 en config/package/lock/CACHE y
+  ?v= de config y guadalajara_scene.
+- Fondos medidos con PIL: los 7 WebP 1600×900, total 559.466 B
+  (43.438–98.176 B cada uno); focus 0,40–0,45 en los 7 tramos y
+  los 7 en SCENES/precache de sw.js.
+- Ojo: hoja de 14 tramos, antes/después de Plaza y Mercado y
+  teléfono vertical de Plaza (39 capturas en capturas_v74/).
+  Fuera el piso falso y la aguja en perspectiva de la Plaza; en
+  Mercado se lee la fila de toldos; Sofía, enemigo y cristal
+  legibles en vertical. Honesto: los cuerpos de plataforma tapan
+  buena parte del fondo en parada media y Plaza/Colonias quedan
+  oscuras (a propósito); el fondo manda entre plataformas, en
+  cinemáticas y en teléfono.

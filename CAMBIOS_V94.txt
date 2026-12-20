@@ -1,0 +1,36 @@
+V94.0.0 · Zona Cero sincronizado a la V42 (antes V41 dentro del nivel)
+- El nivel ZONA CERO · SOFÍA (tras La Calzada, mismo candado «PASA LA CALZADA ·
+  ATRÁPAME» y progreso x/7) ahora trae la V42 standalone completa: los 7
+  backgrounds nuevos que Viridiana autorizó («Los autorizo, mételos al juego
+  (V42)») —Centro Histórico, Mercado San Juan de Dios, Calzada · Hospicio
+  Cabañas, Av. Juárez · Arcos, La Minerva, Tlaquepaque y Tonalá— en tarjeta
+  del selector, panel del menú, horizonte WebGL de cada nivel y modos
+  libre/extra, sustituyendo los fondos V39, con cielo/niebla/atenuación
+  ajustados al color de cada imagen. Sobre barrio vivo V41, interactivos V39
+  y secretos/retos/medallas V40.
+- Conservado de V77-V82: jefes y modos extra V38, fachadas tapatías V78 solo
+  donde encajan (colonial/casa, Centro y Tlaquepaque) con atlas2 POT 16 filas,
+  puente postMessage (+50 ◆ por zona, una vez, origen verificado; los modos
+  extra no marcan zonas ni farmean ◆), banner pequeño que no tapa juego ni
+  controles en vertical/horizontal ni al girar, tarjeta con arte, progreso
+  real x/7, botón volver 44 px, ATRÁS Android, fondos menu/entrada/desbloqueo
+  del anfitrión y precache SW renovado a 94.0.0.
+- Descripción del selector actualizada con los backgrounds nuevos de cada
+  zona. Guardado separado sofia-zona-cero-v16-progress: el guardado V41 migra
+  intacto (completed/bosses/modes/secrets/challenges/medals); los backgrounds
+  no tocan balance, spawns, cámara, escala ni guardado.
+- zona_cero.html: 3.436.202 → 3.493.724 bytes (V42 sola: 3.490.237; delta de
+  fusión +3.487, el mismo de V82, verificado por diff línea a línea).
+  Sin FLUX (saldo 0) ni generaciones.
+- Versión 94.0.0 consistente en config/build, package, lock, SW cache,
+  referencias ?v= HTML↔sw y suites. Android derivaría versionName 94.0.0 /
+  versionCode 940000 de config.js, sin tocar Gradle.
+- Suites node completas en verde (40 suites incl. nueva v94_zona_cero_v42 6/6,
+  213 ✓; base V93: 39 suites, 207 ✓) y Cross en verde. QA Chromium con WebGL
+  real (swiftshader, tests/qa_v94_cdp.js): candado, desbloqueo, entrada V42,
+  backgrounds nuevos embebidos/cargando, Centro con background nuevo, puente
+  +50 una vez, vuelta al menú y teléfono vertical/horizontal/giro,
+  0 errores JS. Falta su Android real.
+- Sin APK, sin zip de itch y sin tocar el kit de publicación hasta el final
+  (regla de Viridiana); kit/APK siguen en V82 y se reconstruyen al final.
+  Nada pusheado a GitHub ni publicado.

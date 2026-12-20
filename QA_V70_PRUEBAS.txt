@@ -1,0 +1,68 @@
+QA V70.0.0 · SIGUE MEJORANDO LOS NIVELES (2026-12-15)
+=====================================================
+
+SUITES NODE (antes V69 → después V70)
+-------------------------------------
+physics          45/45 → 45/45
+metro_trains     22/22 → 22/22 (actualizada: la fase II de la Rata llama un
+                 segundo tren una vez; se verifica aviso, vuelta a ready y
+                 que no hay tercer tren)
+motocross         9/9  →  9/9
+parafalls_boss   10/10 → 10/10 (actualizada: parada previa V70 en parafalls_3)
+chase            18/18 → 18/18
+v67_systems      16/16 → 16/16
+v68_systems       8/8  →  8/8
+v68_1_systems     3/3  →  3/3 (versión 70.0.0 consistente)
+level_geometry   21/21 → 24/24 (+hueco máximo entre paradas, +espera de
+                 móvil ≤4,49 s, +regla de banda de parejas)
+boss_phases       —    → 10/10 (patrón enojado por kind, ningún ataque sin
+                 windup completo, tiempo de muerte con bot no crece)
+retos             —    →  9/9 (registro, recompensa única/idempotente, save
+                 viejo compatible, import/export conserva, práctica no cobra,
+                 reto de tiempo solo desde el inicio)
+cross_tricks      —    →  5/5 (tabla gas/nitro/trucos, pares 11/14/16,
+                 misiones y reto +15 una vez)
+economy           —    →  6/6 (primera 100 %, repetición 50 % ceil,
+                 idempotencia, GDL ruta principal, catálogo 3450)
+playthrough_bot   —    →  3/3 (mínimos medidos; NO completa: escuela 4,0 %,
+                 guadalajara 3,9 % llega al tramo 2 y muere, parafalls 11,8 %)
+smoke Cross       1/1  →  1/1
+Total: 152+1 → 188+1. node --check en todos los archivos tocados: ok.
+HTML↔sw: 0 desajustes de ?v=.
+
+CROSS MEDIDO (bot con control de inclinación en el aire)
+--------------------------------------------------------
+pista        gas    gas+nitro  +trucos   par V70 (antes)
+Lomas        11,05  8,83       8,70      11 (14)
+Cañón        13,60  10,97      10,97     14 (17)
+Freestyle    16,02  14,32      14,32     16 (20)
+
+PUENTE GRANDE OLEADA 7+ (QA CDP, semilla 7, god solo-QA)
+--------------------------------------------------------
+Oleada 8 alcanzada (660 s simulados), nivel 38 con 37 elecciones (ninguna
+perdida), 6 tiendas entre hordas abiertas al instante, pendingLevels máx 1,
+1418 bajas. Flujo real sin cambios (PUENTE_QA solo existe con ?qa=1).
+
+QA CHROMIUM REAL (tests/qa_v70_cdp.js, escritorio 1280×720 y teléfono
+390×844 / 844×390): 0 errores JS. 16 capturas v70-* revisadas a ojo:
+menú con reto ◆ y detalle de tramo, menú teléfono (botón visible), timbre
+escuela vecina con murciélago despierto, parada ruinas, fase II Guardián
+de las Jacarandas (toast «¡DOBLE EMBESTIDA!», murciélagos en swoop), Rata
+del Metro llamando tren (warn, toast palanca 1,6 s), parada fosa submarina
+(bandera ½), corriente bosque (última franja dir −1, 362,5 u/s), Emperador
+fase II (toast «¡LLUVIA DE METEORITOS!»), cadena alta Parafalls con aro,
+parada parafalls_3, Cross par 11, Calzada escritorio y teléfono, Puente
+oleada 8 en tienda y Puente teléfono (pide horizontal, como antes).
+Nota: en Cross/Calzada se ve la barra del jefe de Parafalls de la escena
+anterior del QA (artefacto del guion de QA, no del juego).
+Reaparición en la parada nueva de la fosa verificada en Node: Sofía
+reaparece, la física le asigna el agua y nada (startMidId exacto).
+
+RIESGOS / NO PROBADO
+--------------------
+- Teléfono real sin probar (solo emulación Chromium).
+- APK sin construir: no hay llave de firma en el repo (versionCode derivado
+  700000 desde config.js).
+- Playwright ausente: QA por CDP propio, como en rondas anteriores.
+- El bot de tramos no completa ningún mundo; no se declara completado.
+- npm test: test:node + smoke verdes; test:contracts no corre aquí (tsc no instalado, sin node_modules; preexistente).
