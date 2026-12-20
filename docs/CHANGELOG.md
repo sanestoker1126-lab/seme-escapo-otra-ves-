@@ -2,6 +2,103 @@
 
 Formato: lo más reciente arriba. Solo se anota lo comprobado con archivos o pruebas; lo no verificado lleva `TODO: VERIFICAR`.
 
+## 2026-12-20 (4.ª entrega) · Voces propias para 8 personajes (paquete Audio v2) y sonidos de sus ataques
+
+Pedido: «Integra las voces a los principales personajes y los sonidos a sus ataques», con `Audio_v2_parte_1_1.zip` y
+`Audio_v2_parte_2_1.zip` (SHA-256 en `sources/audio_usuario/v2/ORIGEN_SHA256.txt`; 11 personajes × 10 frases y 27
+efectos). Según el catálogo del propio paquete, las voces son **síntesis de voz (TTS)**, no actores, y los efectos están
+**sintetizados por procedimiento**; los MP3 de voz traen además metadatos XMP (`trainedAlgorithmicMedia`, sistema
+«Muse» v1, editor «Meta»), anotados en `tools/audio/fuentes.json`. **La simulación no cambia** (todo es presentación; huella igual con y sin audio) y
+**el resto del reparto suena igual que antes** (comprobado paso a paso, ver «Comprobado»). Nada de esto se ha
+**escuchado**: volúmenes y recortes se eligieron midiendo (**TODO: VERIFICAR** de oído).
+
+**Quién usa qué voz** (`data/voices.json` → `characters`; la voz anterior queda anotada en `_nota`)
+
+| Personaje del juego | Voz del paquete | Por qué |
+|---|---|---|
+| `el_prisionero` | El Prisionero | mismo nombre |
+| `el_patron` | El Patrón | mismo nombre |
+| `gasu_harlequin` | El Verde | decisión del usuario del 2026-12-14 (El Verde = Gasu redibujado; vale para sus dos trajes) |
+| `luchador_v2` | El de la Chaqueta | decisión del usuario del 2026-12-14 (= Omar redibujado) |
+| `chimuelo` | El Naranja | decisión del usuario del 2026-12-14 (= Chimuelo redibujado) |
+| `el_dengue` | El Limpiador | **por el diseño** (conserje de overol con trapeador; súper «¡Inundación total!») · **TODO: VERIFICAR** |
+| `marta_tere` | La Santa Muerte | **por el diseño** (cara de calavera; voz de mujer) · **TODO: VERIFICAR** |
+| `el_aedillo` | El de las Vendas | **por el diseño** (barba, vendas rojas en las manos, chamarra negra) · **TODO: VERIFICAR** |
+
+Sin personaje del juego (no se archivaron; esperan decisión del usuario): La Jefa, La Halcona y El Sicario.
+
+**Añadido**
+- `assets/audio/voces/v2_*/` (8 bancos, 96 MP3) y `assets/audio/golpes_v2/` (17 WAV), generados por
+  `tools/build_audio.py` desde `sources/audio_usuario/v2/` (solo los 97 originales que se usan, con su SHA-256 en
+  `tools/audio/fuentes.json`). Cada banco: `fuerte` (frase de ataque), `esp` (especial), `super` (DM), `dolor`, `dolor_f`,
+  `ko` (caída), `derrota`, `victoria`, `burla`, `seleccion` e `intro`.
+  - `dolor` = solo la interjección con que empiezan las frases de «daño» y «caída»: se corta a la mitad de la primera
+    pausa (< −35 dB, ≥ 80 ms) y antes de la palabra siguiente; un reconocedor de voz (Vosk, español) confirmó que los 16
+    recortes contienen solo la interjección. `dolor_f` = la frase de daño completa.
+  - Volumen: perfil `frase` (−16 dB RMS activo, pico −1.5 dBFS) y banco a 0.8 (medido: en ventanas de 400 ms quedaban
+    ~2 dB por encima de las voces genéricas).
+- `data/sonidos_ataque.json` (nuevo, se edita a mano): qué efecto suena en cada golpe de **esos 8** (tabla en
+  `assets/audio/LEEME.txt`): ligero/medio/fuerte por daño; codazo, rodillazo o patada si el nombre del movimiento lo
+  dice; bloqueo o impacto en guardia; agarre y caída del lanzamiento; silbido al aire de cada golpe normal; especial,
+  DM y explosión en el remate del súper; K.O. Sin sintetizador debajo y a 0.6 de volumen (medido: 3-5 dB más fuertes que
+  los golpes genéricos). Si un archivo no carga, suena el golpe genérico.
+- `engine/pg_audio.js`:
+  - `PGAudio.voiceLine(ids, evento)`: frase suelta de menú (selección, VS). La nueva corta la anterior, «Round»/«Fight!»
+    la apagan y se descarta si el archivo llega más de 1.5 s tarde.
+  - Frases largas: en los bancos de frases, una de más de 0.9 s no la corta otra menos importante (sí el súper, el K.O.
+    o el dolor sobre un ataque) y derrota/K.O./victoria no se cortan nunca. Separación mínima por categoría
+    (`receta.json` → `espaciado`): fuerte 2 s, especial 2.5 s, dolor completo 8 s, burla 15 s.
+  - Final de la pelea: quien pierde dice `derrota` (por K.O. o por tiempo) y el ganador dice `victoria` en su pose,
+    0.25 s después de que calle el perdedor (máximo 2.5 s de espera). En los bancos de frases no hay microvariación de tono.
+  - Para las pruebas: `PGAudio.getAtkStats()` y `getVoiceStats()` con frases, retenciones y la última voz.
+- `engine/pg_frontend.js`: frase de selección al elegir (carta o «Al azar») y de presentación en la VS (la del 1P; si no
+  tiene, la del rival).
+- `tools/voces_v2_test.mjs` (`npm run test:voces2`, 17.ª suite): 4 peleas pack contra pack con duraciones reales de los
+  archivos (huella igual con y sin audio; cada uno solo con su banco; derrota y victoria en orden; burla al activar MAX;
+  espaciado; ninguna frase larga cortada por algo menos importante; velocidad 1), una pelea que acaba por tiempo, 13
+  casos de la regla de muestra por golpe, 6 eventos sin chispa, personajes sin pack sin cambios, selección/VS/«Round 1».
+- `tools/chispa_sonido_test.mjs`: un atacante del paquete suena con su muestra propia; los demás, con la genérica.
+- `tools/navegador_humo.mjs` (paso 2c, Chromium real): decodifica los 113 archivos v2; clic real en la carta de
+  `el_patron` → su frase de selección; un personaje sin paquete no dice nada; «Pelear» → VS con la presentación y el
+  combate arranca; pelea CPU `el_patron` vs `el_prisionero` → suenan muestras de `golpes_v2/`, solo de atacantes del
+  paquete, y las voces salen del banco v2. (Se comprueba que el sonido se programa en el WebAudio del navegador; nadie lo
+  escucha.) El chequeo de voces del barrido 3 ahora cuenta desde su propio inicio (antes sumaba lo del paso 2c).
+
+**Comprobado**
+- Motor anterior contra el nuevo, paso a paso (qué archivo suena, cuándo y con qué tono), en 5 peleas sin personajes del
+  paquete (tobi–calavera, valentina_niebla–garravas, mateo–sofi, cadena–regente, semillas–cochibomba): **idénticas**
+  (`qa/runs/2026-12-20d/comparacion_motor.txt`; en el_patron–tobi cambian solo los sonidos de el_patron).
+  Al principio no lo eran y se corrigió: la microvariación de tono alcanzaba a `derrota` (cambiaba el tono del K.O. final
+  de los bancos viejos) y la regla de frase larga actuaba sobre bancos viejos con clips de más de 0.9 s (en mateo–sofi se
+  perdían 2 voces de especial). Las dos quedaron limitadas a los bancos de frases.
+- 10 motores rotos a propósito (sin prioridad de frase larga, sin espaciado, sin derrota, victoria sin esperar, regla de
+  codazo rota, evento con el lado equivocado, microvariación en frases, «Round» que no apaga la presentación, sonidos
+  propios para todos, golpe propio ignorado): las 12 combinaciones mutante-prueba **fallan**, como deben
+  (`qa/runs/2026-12-20d/mutantes.txt`).
+- `build_audio.py`: antes de escribir se corrió en seco: solo cambian los archivos nuevos y `data/voices.json`; todo lo
+  generado antes sale con los mismos bytes. Después, `--check` dio «al día» (`qa/runs/2026-12-20d/regenerar_audio.txt`).
+- Las 17 suites de Node y la de Chromium: todas OK (`qa/runs/2026-12-20d/RESUMEN.txt`).
+- APK debug compilado desde una copia limpia: 114 667 684 bytes, misma firma y `applicationId`; las 711 entradas de
+  `assets/` iguales byte a byte al proyecto (`android_compilacion.txt`). **No se instaló en un teléfono.**
+
+**Hallazgos (no cambiados)**
+- Cada categoría del paquete tiene **una sola frase**: en peleas CPU contra CPU la misma frase de especial se repitió
+  hasta 35 veces en una pelea (con la separación mínima de 2.5 s). En KOF es normal que el especial siempre diga lo
+  mismo, pero puede cansar: se ajusta en `receta.json` → `espaciado.esp`. **TODO: VERIFICAR** jugando.
+- Los golpes ligeros de estos 8 no dicen nada (el paquete no trae frase para ellos; `atk` vacío): se oye solo el silbido.
+- Sus especiales «de proyectil» no crean proyectiles en la simulación (no hay evento `energy`): el efecto `proyectil` no
+  suena en peleas reales (solo en la prueba con el evento directo).
+- La `victoria` puede seguir sonando cuando aparece la pantalla de resultados, y la presentación de la VS sigue durante
+  el encuentro previo hasta que «Round 1» la apaga (la más larga, la de El Patrón, dura 3.7 s).
+
+**Cambiado**
+- `tools/build_audio.py`: categorías nuevas, opciones por banco (`frases`, `espaciado`, `gain`, `rate`), perfiles
+  `frase` y `sfx`, sección `sfx_v2` → `golpes_v2/`; las fuentes del usuario conservan su subcarpeta.
+  `tools/audio/receta.json` se edita a mano desde esta entrega.
+- `docs/LICENCIAS_AUDIO.md` (una fila por personaje del paquete y una de efectos; aviso de TTS; redacción sin suponer el
+  género del usuario), `assets/audio/LEEME.txt`, `README.md`, `CONTINUAR_AQUI.md` (17 suites; `test:voces2`; la
+  auditoría revisa 168 JSON con el nuevo `data/sonidos_ataque.json`).
+
 ## 2026-12-20 (3.ª entrega) · Música del usuario con bucles, voces sin silencio inicial y prueba de chispa + sonido por golpe
 
 Pedido: «Continúa» (pendiente de audio de la guía: corregir DC/clipping/bucles, regenerar los índices y prueba de

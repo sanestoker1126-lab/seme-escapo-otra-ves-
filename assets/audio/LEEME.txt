@@ -24,7 +24,8 @@ El motor cuenta con una capa de reserva (fallback) automática y transparente:
 
 ESTADO DE LOS ASSETS INCLUIDOS (2026-12-20):
 ---------------------------------------------
-Todo lo nuevo es CC0 (dominio público) salvo 6 archivos del usuario (3 golpes y las 3 músicas);
+Todo lo nuevo es CC0 (dominio público) salvo lo que subió el usuario: 3 golpes y las 3 músicas
+(sudio.zip) y el paquete Audio v2 (voces TTS de 8 personajes y 17 efectos sintetizados);
 créditos y licencias en docs/LICENCIAS_AUDIO.md. NO hay audio de KOF, MUGEN ni de otro juego comercial.
 Se GENERA con tools/build_audio.py y tools/build_musica.py (no editar estos archivos a mano; ver
 "Cómo regenerar").
@@ -39,6 +40,25 @@ Se GENERA con tools/build_audio.py y tools/build_musica.py (no editar estos arch
   En light, heavy, head, block y crush el sintetizador sigue sonando DEBAJO al 35 % como color
   (config audio.synthUnderSample; 0 = solo la muestra). down suena solo con la muestra.
 
+  golpes_v2/ (WAV 16 bit mono 44.1 kHz): los 17 efectos del paquete Audio v2 del usuario. Suenan
+    SOLO cuando ataca uno de los 8 personajes de data/sonidos_ataque.json -> "personajes"; el resto
+    del reparto sigue con los golpes de arriba. Qué efecto suena en cada caso (data/sonidos_ataque.json,
+    se edita a mano):
+      golpe que conecta     golpe_ligero / golpe_medio / golpe_fuerte según el daño (un nivel más
+                            fuerte en el golpe final, súper u oculto); codazo, rodillazo o patada si
+                            el nombre del movimiento lo dice (p. ej. "Rodilla", "Pisotón")
+      golpe en guardia      bloqueo; impacto_guardia si el golpe era fuerte, especial o súper
+      agarre / lanzamiento  agarre al sujetar; caida_suelo cuando cae el daño del lanzamiento
+      golpe normal al aire  whiff_puno / whiff_patada (suena al salir el golpe, conecte o no)
+      especial / súper      especial al iniciar un especial; dm_super al iniciar el súper;
+                            explosion_especial en el golpe final del súper
+      proyectil             proyectil al lanzarlo (hoy ninguno de los 8 lanza proyectiles reales:
+                            en la práctica no suena)
+      K.O.                  ko, si el que gana la ronda es del paquete
+    Con estos efectos el sintetizador NO suena debajo (capaSintetizador 0) y el volumen va al 60 %
+    (gain 0.6: medidos, eran 3-5 dB más fuertes que los golpes genéricos). Si un archivo no carga,
+    suena el golpe genérico de siempre.
+
   anunciador/ (WAV): round1, round2, round3, fight, ko, dblko, timeover
     "Fight Voiceover" de dynajinn (Freesound), un paquete CC0 hecho para MUGEN.
     El paquete NO trae "Round 4/5" ni "Final round": en la ronda extra (4) y en las rondas 4-5 del
@@ -47,6 +67,13 @@ Se GENERA con tools/build_audio.py y tools/build_musica.py (no editar estos arch
   voces/<banco>/<categoría>_<n>.mp3 (MP3 96 kbps mono): gritos de personaje estilo KOF.
     8 bancos (6 de hombre, 2 de mujer); categorías atk, fuerte, esp, super, dolor, dolor_f, ko.
     voces/comun/ guarda los clips que comparten varios bancos (se escriben una sola vez).
+  voces/v2_<personaje>/ (MP3 96 kbps mono): las FRASES del paquete Audio v2 del usuario (voz TTS),
+    un banco por personaje del paquete: fuerte (ataque), esp (especial), super (DM), dolor (solo la
+    interjección del principio de "daño" y "caída", recortada donde termina; comprobado con un
+    reconocedor de voz), dolor_f (frase de daño completa), ko (caída), derrota, victoria, burla
+    (al activar el Modo MAX), seleccion (al elegirlo) e intro (pantalla VS). Sin atk: los golpes
+    ligeros de estos personajes no dicen nada. Las frases largas no se cortan entre sí salvo por una
+    más importante, y cada categoría tiene una separación mínima (receta.json -> "espaciado").
     Qué banco y tono usa cada personaje: data/voices.json -> "characters" (eso SÍ se edita a mano).
     Los MP3 llevan la cabecera Info/LAME: así el navegador quita el retardo del codificador y la voz
     no empieza con 25 ms de silencio (comprobado en Chromium y con ffmpeg).
@@ -70,7 +97,8 @@ Se GENERA con tools/build_audio.py y tools/build_musica.py (no editar estos arch
 
   intro_narration_es_mx.wav    Narración inicial (ya venía en el proyecto).
 
-  Siguen con el sintetizador procedural: energy, super (activación e IMPACTO: no hay super.wav),
+  Siguen con el sintetizador procedural (para los 8 personajes del paquete algunos de estos eventos
+  usan golpes_v2, ver arriba): energy, super (activación e IMPACTO: no hay super.wav),
   boss, ko (golpe), round (campana, solo si no está el "Fight!"), time (solo si no está "Time over"),
   perfect, dizzy, counter, tech, angelic, special_angelic, rekka, ui, confirm y cancel.
 
@@ -124,6 +152,7 @@ Puntos de bucle: data/music.json (loopStart/loopEnd en segundos; null = el archi
 ARCHIVOS DE NARRACIÓN INCLUIDOS:
 --------------------------------
 intro_narration_es_mx.wav  Narración cinematográfica inicial en español neutro / mexicano.
-(Las voces de personaje y el anunciador están arriba, en voces/ y anunciador/.)
+(Las voces de personaje y el anunciador están arriba, en voces/ y anunciador/; los 17 efectos del
+paquete Audio v2, en golpes_v2/.)
 
 ===============================================================================

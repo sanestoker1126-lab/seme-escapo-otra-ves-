@@ -712,6 +712,8 @@
   P.isVisible = function(){ return !!this._visible; };
   P.isCapturing = function(){ return !!this._capture; };
   P._sfx = function(n){ if (this.audio) this.audio.sfx(n); };
+  // frase de un personaje fuera del combate (selección, VS): ids en orden de preferencia; calla si ninguno la tiene
+  P._voz = function(ids, ev){ if (this.audio && this.audio.voiceLine) this.audio.voiceLine(ids, ev); };
   // seleccionables: jugables que no estén ocultos (o que ya se desbloquearon en este dispositivo: PGStore.unlocked)
   P._playable = function(){ var st = this.store; return this.roster.characters.filter(function(c){
     return c.status === "playable" && (!c.hidden || (st && st.isUnlocked && st.isUnlocked(c.id))); }); };
@@ -1514,6 +1516,7 @@
       if (arcade){ if (self.sel.p1 !== id) tr[0] = null; self.sel.p1 = id; self.sel.p2 = null; tr[1] = null; self.sel.slot = 0; }
       else if (self.sel.slot === 0){ if (self.sel.p1 !== id) tr[0] = null; self.sel.p1 = id; self.sel.slot = 1; }
       else { if (self.sel.p2 !== id) tr[1] = null; self.sel.p2 = id; }
+      self._voz([id], "seleccion");   // frase de selección (solo personajes con banco de frases)
       hoverId = null; centerRosterCard(cells, id, true); refresh(); }
     files.forEach(function(f){ f.addEventListener("click", function(){ self.sel.slot = +f.dataset.slot; refresh(); }); });
     if (arcade){
@@ -1532,6 +1535,7 @@
       var other = self.sel.slot === 0 ? self.sel.p2 : self.sel.p1, pool = playable.filter(function(c){ return c.id !== other; });
       var c = pool[Math.floor(Math.random() * pool.length)]; if (!c) return;
       if (arcade || self.sel.slot === 0){ self.sel.p1 = c.id; self.sel.trajes[0] = null; } else { self.sel.p2 = c.id; self.sel.trajes[1] = null; }
+      self._voz([c.id], "seleccion");
       hoverId = null; centerRosterCard(cells, c.id, true); refresh(); });
     // TRAJE de la ficha activa: original <-> el primero de roster.trajes (solo visual)
     this._click(main, "#s-traje", function(){
@@ -1815,6 +1819,8 @@
     var a = new Preview(cvs[0], { fill: 0.92, foot: 0.99 }), b = new Preview(cvs[1], { flip: true, fill: 0.92, foot: 0.99 });
     a.set(c1); b.set(c2);
     this._sfx("round");
+    // presentación (una frase por pelea): la del J1; si su personaje no la tiene, la del rival. "Round 1" la apaga si aún suena
+    this._voz([c1 && c1.id, c2 && c2.id], "intro");
     var bar = scr.querySelector(".pg-load i"), msg = scr.querySelector(".pg-vs-msg");
     var t0 = performance.now(), MIN = REDUCED ? 1000 : 1800, ready = !this.preload, failed = null;
     if (this.preload){

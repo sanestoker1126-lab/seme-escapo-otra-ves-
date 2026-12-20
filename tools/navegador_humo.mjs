@@ -4,6 +4,10 @@
    2) Flujo real con teclado: Enter en la portada lleva hasta el menú principal.
    2b) Música: el menú suena desde su archivo; cada pista decodificada mide lo que dice data/music.json, no satura y su
       costura de bucle es continua; en la pelea suena la pista de pelea con su bucle y el menú se suelta de la memoria.
+   2c) Audio v2 (pack del usuario): Chromium decodifica los 17 golpes_v2 y las voces v2; en la pantalla de selección real
+      (clics) un personaje del pack dice su frase y uno sin pack no; "Pelear" lleva a la VS, que dice la presentación y
+      arranca el combate; y en un combate pack-vs-pack de la CPU suenan las muestras propias, solo de atacantes del pack.
+      Se comprueba que el sonido se PROGRAMA en el WebAudio del navegador; nadie lo escucha aquí (TODO: VERIFICAR de oído).
    3) Barrido de combates: cada luchador jugable entra a un combate (como 1P o CPU) y cada escenario se usa al menos una
       vez; la simulación avanza, la vida es numérica y los luchadores cargados son los pedidos. En el primero se espera a
       que la CPU conecte un golpe real (vida que baja). Es una prueba de CARGA y arranque: las peleas completas de los 41
@@ -160,6 +164,87 @@ try {
   }
   check(w.errors.length === 0, 'música sin errores de consola ni 404' + (w.errors.length ? ': ' + w.errors.join(' | ') : ''));
 
+  // ---------------------------------------------------------------- 2c) audio v2 (voces del pack del usuario y golpes propios)
+  // Se recorre la pantalla de selección de verdad (clics en las cartas y en "Pelear"): un personaje del pack dice su frase de
+  // selección, uno sin pack no dice nada, y la pantalla VS dice la presentación. Luego un combate pack-vs-pack donde la CPU
+  // conecta golpes: deben sonar las muestras de golpes_v2 (no las genéricas) y solo para atacantes del pack.
+  console.log('\n=== 2c) AUDIO V2: SELECCIÓN, PRESENTACIÓN Y GOLPES PROPIOS ===');
+  {
+    const SA = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sonidos_ataque.json'), 'utf8'));
+    const PACK = SA.personajes.filter((id) => info.playable.includes(id));
+    const SIN = info.playable.filter((id) => !SA.personajes.includes(id));
+    check(PACK.length === SA.personajes.length, `personajes del pack jugables ${PACK.length}/${SA.personajes.length}: ${PACK.join(', ')}`);
+    const dv = await page.evaluate(async () => {
+      const idx = (await (await fetch('assets/audio/audio-index.json', { cache: 'no-store' })).json()).files;
+      const sel = idx.filter((p) => /^golpes_v2\/|^voces\/v2_/.test(p)), out = { n: sel.length, mal: [], sat: 0, minDur: 1e9, maxDur: 0, sr: {} };
+      for (const p of sel) {
+        try {
+          const ac = new OfflineAudioContext(1, 44100, 44100);
+          const b = await ac.decodeAudioData(await (await fetch('assets/audio/' + p, { cache: 'no-store' })).arrayBuffer());
+          let pk = 0;
+          for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (a > pk) pk = a; } }
+          if (!(b.duration > 0.02) || !Number.isFinite(pk) || pk === 0) out.mal.push(p + ' (dur ' + b.duration + ', pico ' + pk + ')');
+          if (pk >= 0.999) out.sat++;
+          out.minDur = Math.min(out.minDur, b.duration); out.maxDur = Math.max(out.maxDur, b.duration);
+          out.sr[b.sampleRate] = (out.sr[b.sampleRate] || 0) + 1;
+        } catch (e) { out.mal.push(p + ' (' + e.message + ')'); }
+      }
+      return out;
+    });
+    check(dv.n === 17 + PACK.length * 12 && dv.mal.length === 0 && dv.sat === 0,
+      `Chromium decodifica los ${dv.n} archivos v2 (17 golpes_v2 + ${PACK.length}×12 voces): ${(+dv.minDur).toFixed(3)}–${(+dv.maxDur).toFixed(3)} s · Hz ${JSON.stringify(dv.sr)} · ${dv.sat} saturados` +
+      (dv.mal.length ? ' · MAL: ' + dv.mal.join(' | ') : ''));
+
+    const A = PACK.includes('el_patron') ? 'el_patron' : PACK[0], B = SIN[0];
+    const vs = () => page.evaluate(() => window.PGAudio.getVoiceStats());
+    const b2 = w.errors.length;
+    await page.evaluate(() => { const fe = window.__PGGAME.fe; Object.assign(fe.sel, { mode: 'versus', p1: null, p2: null, slot: 0, trajes: [null, null], tag: null, track: null, mods: null }); fe.select(); });
+    await page.waitForSelector(`.pg-cell[data-id="${A}"]`, { timeout: 30000 });
+    let s0 = await vs();
+    await page.click(`.pg-cell[data-id="${A}"]`);
+    try { await page.waitForFunction((n) => { const v = window.PGAudio.getVoiceStats(); return v.lines > n; }, s0.lines, { timeout: 15000, polling: 100 }); } catch (e) { /* abajo */ }
+    let s1 = await vs();
+    check(s1.lines === s0.lines + 1 && s1.lastLine && s1.lastLine.id === A && s1.lastLine.ev === 'seleccion',
+      `clic en la carta de ${A}: frase de selección ${s1.lastLine ? s1.lastLine.path : '(ninguna)'} · frases ${s0.lines}→${s1.lines}`);
+    await shot(page, '02c_seleccion.jpg');
+    await page.click(`.pg-cell[data-id="${B}"]`);
+    await sleep(1500);
+    const s2 = await vs();
+    check(s2.lines === s1.lines, `clic en ${B} (sin pack): no dice frase (frases ${s1.lines}→${s2.lines})`);
+    await page.click('#s-go');
+    try { await page.waitForFunction((n) => window.PGAudio.getVoiceStats().lines > n, s2.lines, { timeout: 15000, polling: 100 }); } catch (e) { /* abajo */ }
+    const s3 = await vs();
+    check(s3.lines === s2.lines + 1 && s3.lastLine && s3.lastLine.id === A && s3.lastLine.ev === 'intro',
+      `"Pelear" → pantalla VS ${A} vs ${B}: presentación ${s3.lastLine ? s3.lastLine.id + ' ' + s3.lastLine.path : '(ninguna)'} · por evento ${JSON.stringify(s3.byLine)}`);
+    await shot(page, '02c_vs.jpg');
+    try {
+      await page.waitForFunction((ids) => { const G = window.__PGGAME; return G.match && G.running && G.ids && G.ids[0] === ids[0] && G.ids[1] === ids[1] && G.match.frame > 5; }, [A, B], { timeout: 60000, polling: 200 });
+      ok(`la pantalla VS arranca sola el combate ${A} vs ${B}`);
+    } catch (e) { mal(`la pantalla VS no arrancó el combate ${A} vs ${B}: ${e.message.split('\n')[0]}`); }
+    check(w.errors.length === b2, 'selección y VS sin errores de consola ni 404' + (w.errors.length > b2 ? ': ' + w.errors.slice(b2).join(' | ') : ''));
+
+    // combate pack-vs-pack con la CPU: las muestras propias deben sonar (programarse en el WebAudio real del navegador)
+    const P2 = PACK.find((id) => id !== A);
+    const a0 = await page.evaluate(() => window.PGAudio.getAtkStats());
+    const b3 = w.errors.length, t1 = Date.now();
+    try {
+      await fight(page, A, P2, 1, 24);
+      await page.waitForFunction((n) => window.PGAudio.getAtkStats().played >= n + 3, a0.played, { timeout: 150000, polling: 200 });
+    } catch (e) { /* abajo */ }
+    const a1 = await page.evaluate(() => {
+      const A = window.PGAudio, s = A.getAtkStats(), keys = Object.keys(s.byKey);
+      return { s, dec: keys.map((k) => { const b = A.getBuffer('atk:' + k); return k + (b ? '' : (b === false ? ' FALLÓ' : ' sin cargar')); }) };
+    });
+    const nuevos = a1.s.log.slice(a0.log.length), ajenos = nuevos.filter((e) => !PACK.includes(e.id));
+    check(a1.s.configLoaded && a1.s.played >= a0.played + 3 && ajenos.length === 0 && a1.dec.every((x) => !/ FALLÓ| sin cargar/.test(x)),
+      `${A} vs ${P2} (CPU): ${a1.s.played - a0.played} sonidos propios en ${((Date.now() - t1) / 1000).toFixed(1)} s · ${JSON.stringify(a1.s.byKey)} · eventos ${JSON.stringify(a1.s.byEvent)}` +
+      (ajenos.length ? ` · ${ajenos.length} de atacantes fuera del pack` : '') + (a1.dec.some((x) => / FALLÓ| sin cargar/.test(x)) ? ' · ' + a1.dec.join(', ') : ''));
+    const v4 = await vs();
+    const bancoPack = v4.lastVoice ? /^voces\/v2_/.test(v4.lastVoice.path || '') : false;
+    check(bancoPack, `las voces de combate salen del banco v2: última ${v4.lastVoice ? JSON.stringify(v4.lastVoice) : '(ninguna)'}`);
+    check(w.errors.length === b3, 'combate pack-vs-pack sin errores de consola ni 404' + (w.errors.length > b3 ? ': ' + w.errors.slice(b3).join(' | ') : ''));
+  }
+
   // ---------------------------------------------------------------- 3) barrido de combates
   console.log('\n=== 3) BARRIDO DE COMBATES (CADA JUGABLE Y CADA ESCENARIO) ===');
   const ids = info.playable.slice();
@@ -167,6 +252,8 @@ try {
   for (let i = 0; i < ids.length; i += 2) pairs.push([ids[i], ids[i + 1] || ids[0]]);
   const list = RAPIDO ? pairs.slice(0, 3) : pairs;
   const nStages = info.stages, stagesUsed = new Set();
+  // los contadores de voces son acumulados (2c ya hizo sonar voces): se mide desde aquí
+  const vBase = await page.evaluate(() => window.PGAudio.getVoiceStats());
   let n = 0;
   for (const [a, b] of list) {
     const stage = n % nStages; stagesUsed.add(stage);
@@ -188,7 +275,7 @@ try {
         await shot(page, '03_combate.jpg');
         // AUDIO REAL: Chromium decodifica las muestras (WAV de golpes/anunciador, MP3 de voces) y la capa de voces suena
         try {
-          await page.waitForFunction(() => { const v = window.PGAudio && window.PGAudio.getVoiceStats(); return v && v.played > 0 && v.announcer > 0; }, null, { timeout: 90000, polling: 200 });
+          await page.waitForFunction((b) => { const v = window.PGAudio && window.PGAudio.getVoiceStats(); return v && v.played > b.played && v.announcer > b.announcer; }, { played: vBase.played, announcer: vBase.announcer }, { timeout: 90000, polling: 200 });
         } catch (e) { /* se informa abajo con los números reales */ }
         const au = await page.evaluate(async () => {
           const A = window.PGAudio, G = window.__PGGAME;
@@ -201,7 +288,7 @@ try {
         });
         const dec = [au.light, au.heavy5, au.fight, au.round1, au.v0, au.v1];
         check(dec.every((x) => / s\/\dc\//.test(x)), 'Chromium decodifica golpes (WAV), anunciador (WAV) y voces (MP3): ' + dec.join(' · '));
-        check(au.vs.played > 0 && au.vs.announcer > 0, `voces y anunciador suenan en combate real: ${au.vs.played} voces ${JSON.stringify(au.vs.byCat)} · anunciador ${JSON.stringify(au.vs.byAnn)} · variantes ${JSON.stringify(au.vs.variants)}`);
+        check(au.vs.played > vBase.played && au.vs.announcer > vBase.announcer, `voces y anunciador suenan en combate real: ${au.vs.played - vBase.played} voces nuevas (${au.vs.played} en total) ${JSON.stringify(au.vs.byCat)} · anunciador ${JSON.stringify(au.vs.byAnn)} · variantes ${JSON.stringify(au.vs.variants)}`);
         try { await page.waitForFunction(() => window.PGAudio.getMusicStats().source === 'archivo', null, { timeout: 30000, polling: 200 }); } catch (e) { /* abajo */ }
         const mf = await page.evaluate(() => window.PGAudio.getMusicStats());
         check(mf.track === 'fight' && mf.source === 'archivo' && typeof mf.loopStart === 'number' && mf.loopEnd > mf.loopStart && mf.cached.join() === 'fight',

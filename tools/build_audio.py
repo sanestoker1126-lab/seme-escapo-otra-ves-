@@ -5,11 +5,14 @@ Uso:  python3 tools/build_audio.py --fuentes DIR [--check]
 
 DIR guarda las fuentes originales con la ruta que dice tools/audio/fuentes.json (freesound/..., oga_gritos/...,
 oga_dolor/..., kenney_impactos/...). Esas fuentes CC0 NO viven en el repositorio: las baja y verifica
-tools/audio/descargar_fuentes.py DIR (créditos y licencias: docs/LICENCIAS_AUDIO.md). Las del usuario (usuario/...) sí: sources/audio_usuario/. Se verifica el SHA-256 de todas antes de usarlas.
+tools/audio/descargar_fuentes.py DIR (créditos y licencias: docs/LICENCIAS_AUDIO.md). Las del usuario (usuario/...) sí: sources/audio_usuario/
+(usuario/v2/... = sources/audio_usuario/v2/..., paquete Audio v2). Se verifica el SHA-256 de todas antes de usarlas.
 
 Por clip: corte de la ventana de la receta -> filtro pasa-altos (quita retumbe y desvío DC) -> recorte del silencio
 inicial y final -> fundido corto de entrada/salida -> normalización (voces por RMS con techo de pico; golpes y anunciador
-por pico) -> WAV 16 bit mono 44.1 kHz (golpes y anunciador, sin retardo de códec) o MP3 96 kbps mono (voces).
+por pico) -> WAV 16 bit mono 44.1 kHz (golpes, anunciador y efectos sfx_v2, sin retardo de códec) o MP3 96 kbps mono
+(voces). Los bancos con "frases" (paquete Audio v2) usan el perfil "frase": mismo proceso, fundido de entrada de 5 ms
+para no comerse la primera consonante; sus opciones "frases" y "espaciado" pasan tal cual a data/voices.json.
 Escribe data/voices.json (bancos y anunciador; conserva "characters", "default" y las claves "_..." que ya existan) y
 al final regenera assets/audio/audio-index.json y data/offline_assets.json con tools/build_audio_index.py.
 Requiere: ffmpeg (con libmp3lame) y numpy.  --check: no escribe; sale con 1 si algo generado no coincide."""
@@ -22,13 +25,17 @@ REC = os.path.join(ROOT, "tools/audio/receta.json")
 FUE = os.path.join(ROOT, "tools/audio/fuentes.json")
 VOICES = os.path.join(ROOT, "data/voices.json")
 AUD = os.path.join(ROOT, "assets/audio")
-CATS = ["atk", "fuerte", "esp", "super", "dolor", "dolor_f", "ko"]
+CATS = ["atk", "fuerte", "esp", "super", "dolor", "dolor_f", "ko", "derrota", "victoria", "burla", "seleccion", "intro"]
+BANK_OPTS = ("frases", "espaciado", "gain", "rate")   # opciones de banco que se copian tal cual a voices.json
 # perfil de proceso por tipo de clip: pasa-altos (Hz), umbral de inicio (dB bajo el pico), umbral de cola (dB bajo el
 # pico de la envolvente), fundidos (s), normalización
 PERFIL = {
     "voz":        {"hp": 80, "ini": -30, "cola": -42, "fin": 0.035, "fout": 0.030, "rms": -16.0, "pico": -1.5},
     "anunciador": {"hp": 60, "ini": -32, "cola": -48, "fin": 0.002, "fout": 0.050, "rms": None,  "pico": -1.0},
     "golpe":      {"hp": 25, "ini": -24, "cola": -50, "fin": 0.0005, "fout": 0.015, "rms": None, "pico": -3.0, "anticlic": True},
+    "frase":      {"hp": 80, "ini": -30, "cola": -42, "fin": 0.005, "fout": 0.030, "rms": -16.0, "pico": -1.5},
+    # efectos de ataque del paquete v2: umbral de inicio bajo (-40 dB) para no cortar el arranque de los silbidos
+    "sfx":        {"hp": 25, "ini": -40, "cola": -55, "fin": 0.001, "fout": 0.020, "rms": None, "pico": -3.0},
 }
 
 
@@ -127,7 +134,7 @@ def main():
         if key not in cache:
             fp = os.path.join(args.fuentes, path)
             if path.startswith("usuario/") and not os.path.exists(fp):
-                fp = os.path.join(ROOT, "sources/audio_usuario", os.path.basename(path))
+                fp = os.path.join(ROOT, "sources/audio_usuario", path[len("usuario/"):])
             if path not in fue: raise SystemExit("fuente sin registro en fuentes.json: " + path)
             sha = hashlib.sha256(open(fp, "rb").read()).hexdigest()
             if sha != fue[path]["sha256"]: raise SystemExit("SHA-256 distinto (¿otra versión del archivo?): " + path)
@@ -145,6 +152,10 @@ def main():
         for i, s in enumerate(lst):
             name = "%s.wav" % key if i == 0 else "%s_%d.wav" % (key, i + 1)
             out["assets/audio/" + name] = ("wav", to_wav_bytes(clip({"src": s}, "golpe")))
+    # 1b) efectos de ataque del paquete v2: assets/audio/golpes_v2/<clave>.wav (los usa data/sonidos_ataque.json)
+    for key, s in rec.get("sfx_v2", {}).items():
+        if key.startswith("_"): continue
+        out["assets/audio/golpes_v2/%s.wav" % key] = ("wav", to_wav_bytes(clip({"src": s}, "sfx")))
     # 2) anunciador: assets/audio/anunciador/<clave>.wav
     ann = {}
     for key, c in rec["announcer"].items():
@@ -160,6 +171,9 @@ def main():
     banks, done, ncomun = {}, {}, 0
     for bank, spec in rec["banks"].items():
         b = {"_doc": spec.get("_doc", "")}
+        for k in BANK_OPTS:
+            if k in spec: b[k] = spec[k]
+        perfil = "frase" if spec.get("frases") else "voz"
         for cat in CATS:
             files = []
             for i, c in enumerate(spec.get(cat, [])):
@@ -169,7 +183,7 @@ def main():
                         ncomun += 1; path = "voces/comun/%s_%d.mp3" % (cat, ncomun)
                     else:
                         path = "voces/%s/%s_%d.mp3" % (bank, cat, i + 1)
-                    out["assets/audio/" + path] = ("mp3", to_mp3_bytes(clip(c, "voz")))
+                    out["assets/audio/" + path] = ("mp3", to_mp3_bytes(clip(c, perfil)))
                     done[sig] = path
                 files.append(done[sig])
             b[cat] = files
@@ -194,7 +208,7 @@ def main():
     vtxt = (json.dumps(voices, ensure_ascii=False, indent=1) + "\n").encode("utf-8")
 
     stale = []
-    for sub in ("anunciador", "voces"):
+    for sub in ("anunciador", "voces", "golpes_v2"):
         d = os.path.join(AUD, sub)
         for r, _, fs in os.walk(d):
             for f in fs:

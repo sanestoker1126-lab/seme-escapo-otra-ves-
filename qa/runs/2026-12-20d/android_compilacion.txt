@@ -1,0 +1,22 @@
+COMPILACIÓN ANDROID REAL · 2026-12-20 (4.ª entrega: Audio v2) · contenedor Linux, Java 21.0.13.1, Android SDK platform 35; aapt y apksigner de build-tools 36.0.0
+Sin teléfono físico ni ADB: el APK NO se instaló ni se jugó aquí.
+
+Copia limpia del proyecto (sin .gradle/ ni build/), chmod +x gradlew (en git ya va como ejecutable):
+  ANDROID_HOME=<sdk> ./gradlew --no-daemon --offline assembleDebug
+  BUILD SUCCESSFUL in 33s
+  rc=0
+
+  app/build/outputs/apk/debug/app-debug.apk  114667684 bytes  sha256 2119f31af16b27c38a1ef7b764ab3fdcb50f134cd7d4d23531e90cd8a57cc459
+    package: name='mx.legendofpresos.juego' versionCode='4' versionName='2026.12.15b' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+    firma: Signer #1 certificate SHA-256 digest: 584ad3135452b8a4564e35abb7be3a9899ba0533b1b37e8c333504bb19ea5ee0
+    assets/: 711 entradas (3.ª entrega: 597; +96 voces v2, +17 golpes_v2, +data/sonidos_ataque.json) · de tools/ qa/ docs/ sources/: 0
+    audio dentro: música 3 MP3 · voces 232 MP3 (136 + 96 v2) · anunciador 7 WAV · golpes 16 WAV + narración · golpes_v2 17 WAV · data/sonidos_ataque.json 1
+    las 711 entradas de assets/ son byte a byte iguales a su archivo del proyecto (SHA-256), p. ej.:
+    assets/audio/golpes_v2/codazo.wav                    e7d99713ea836543
+    assets/audio/voces/v2_el_patron/seleccion_1.mp3      3926a852ee6ec964
+    data/sonidos_ataque.json                             c8303e38b506c75b
+    data/voices.json                                     c6b3285a9624d238
+    engine/pg_audio.js                                   f0f057632af8f08b
+    engine/pg_frontend.js                                c044637f583862a9
+
+Los APK no se suben al repositorio (*.apk en .gitignore).

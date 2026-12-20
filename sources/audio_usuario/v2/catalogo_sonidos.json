@@ -1,0 +1,778 @@
+{
+ "juego": "Legend of Presos",
+ "tema": "pelea realista oscura, cartel, México",
+ "idioma": "es-MX",
+ "version": "v2 corregida 2026-12-20",
+ "nota": "SFX sintetizados proceduralmente sin samples; voces generadas por síntesis de voz, no actores reales. v2: voces adultas graves (pitch solo hacia abajo con rubberband; la v1 subía el pitch por error de sample rate) y golpes reforzados.",
+ "sfx": {
+  "golpe_ligero": {
+   "mp3": "sfx/golpe_ligero.mp3",
+   "ogg": "sfx/golpe_ligero.ogg",
+   "wav": "sfx/golpe_ligero.wav",
+   "duracion_s": 0.37
+  },
+  "golpe_medio": {
+   "mp3": "sfx/golpe_medio.mp3",
+   "ogg": "sfx/golpe_medio.ogg",
+   "wav": "sfx/golpe_medio.wav",
+   "duracion_s": 0.45
+  },
+  "golpe_fuerte": {
+   "mp3": "sfx/golpe_fuerte.mp3",
+   "ogg": "sfx/golpe_fuerte.ogg",
+   "wav": "sfx/golpe_fuerte.wav",
+   "duracion_s": 0.63
+  },
+  "patada": {
+   "mp3": "sfx/patada.mp3",
+   "ogg": "sfx/patada.ogg",
+   "wav": "sfx/patada.wav",
+   "duracion_s": 0.53
+  },
+  "codazo": {
+   "mp3": "sfx/codazo.mp3",
+   "ogg": "sfx/codazo.ogg",
+   "wav": "sfx/codazo.wav",
+   "duracion_s": 0.41
+  },
+  "rodillazo": {
+   "mp3": "sfx/rodillazo.mp3",
+   "ogg": "sfx/rodillazo.ogg",
+   "wav": "sfx/rodillazo.wav",
+   "duracion_s": 0.51
+  },
+  "bloqueo": {
+   "mp3": "sfx/bloqueo.mp3",
+   "ogg": "sfx/bloqueo.ogg",
+   "wav": "sfx/bloqueo.wav",
+   "duracion_s": 0.33
+  },
+  "impacto_guardia": {
+   "mp3": "sfx/impacto_guardia.mp3",
+   "ogg": "sfx/impacto_guardia.ogg",
+   "wav": "sfx/impacto_guardia.wav",
+   "duracion_s": 0.39
+  },
+  "whiff_puno": {
+   "mp3": "sfx/whiff_puno.mp3",
+   "ogg": "sfx/whiff_puno.ogg",
+   "wav": "sfx/whiff_puno.wav",
+   "duracion_s": 0.18
+  },
+  "whiff_patada": {
+   "mp3": "sfx/whiff_patada.mp3",
+   "ogg": "sfx/whiff_patada.ogg",
+   "wav": "sfx/whiff_patada.wav",
+   "duracion_s": 0.26
+  },
+  "caida_suelo": {
+   "mp3": "sfx/caida_suelo.mp3",
+   "ogg": "sfx/caida_suelo.ogg",
+   "wav": "sfx/caida_suelo.wav",
+   "duracion_s": 0.75
+  },
+  "levantarse": {
+   "mp3": "sfx/levantarse.mp3",
+   "ogg": "sfx/levantarse.ogg",
+   "wav": "sfx/levantarse.wav",
+   "duracion_s": 0.3
+  },
+  "especial": {
+   "mp3": "sfx/especial.mp3",
+   "ogg": "sfx/especial.ogg",
+   "wav": "sfx/especial.wav",
+   "duracion_s": 0.87
+  },
+  "dm_super": {
+   "mp3": "sfx/dm_super.mp3",
+   "ogg": "sfx/dm_super.ogg",
+   "wav": "sfx/dm_super.wav",
+   "duracion_s": 1.3
+  },
+  "hueso_crujido": {
+   "mp3": "sfx/hueso_crujido.mp3",
+   "ogg": "sfx/hueso_crujido.ogg",
+   "wav": "sfx/hueso_crujido.wav",
+   "duracion_s": 0.45
+  },
+  "ko": {
+   "mp3": "sfx/ko.mp3",
+   "ogg": "sfx/ko.ogg",
+   "wav": "sfx/ko.wav",
+   "duracion_s": 1.15
+  },
+  "campana_round": {
+   "mp3": "sfx/campana_round.mp3",
+   "ogg": "sfx/campana_round.ogg",
+   "wav": "sfx/campana_round.wav",
+   "duracion_s": 1.2
+  },
+  "round_start": {
+   "mp3": "sfx/round_start.mp3",
+   "ogg": "sfx/round_start.ogg",
+   "wav": "sfx/round_start.wav",
+   "duracion_s": 1.18
+  },
+  "seleccion_personaje": {
+   "mp3": "sfx/seleccion_personaje.mp3",
+   "ogg": "sfx/seleccion_personaje.ogg",
+   "wav": "sfx/seleccion_personaje.wav",
+   "duracion_s": 0.26
+  },
+  "menu_mover": {
+   "mp3": "sfx/menu_mover.mp3",
+   "ogg": "sfx/menu_mover.ogg",
+   "wav": "sfx/menu_mover.wav",
+   "duracion_s": 0.07
+  },
+  "menu_confirmar": {
+   "mp3": "sfx/menu_confirmar.mp3",
+   "ogg": "sfx/menu_confirmar.ogg",
+   "wav": "sfx/menu_confirmar.wav",
+   "duracion_s": 0.55
+  },
+  "salto": {
+   "mp3": "sfx/salto.mp3",
+   "ogg": "sfx/salto.ogg",
+   "wav": "sfx/salto.wav",
+   "duracion_s": 0.22
+  },
+  "aterrizaje": {
+   "mp3": "sfx/aterrizaje.mp3",
+   "ogg": "sfx/aterrizaje.ogg",
+   "wav": "sfx/aterrizaje.wav",
+   "duracion_s": 0.41
+  },
+  "agarre": {
+   "mp3": "sfx/agarre.mp3",
+   "ogg": "sfx/agarre.ogg",
+   "wav": "sfx/agarre.wav",
+   "duracion_s": 0.52
+  },
+  "proyectil": {
+   "mp3": "sfx/proyectil.mp3",
+   "ogg": "sfx/proyectil.ogg",
+   "wav": "sfx/proyectil.wav",
+   "duracion_s": 0.5
+  },
+  "explosion_especial": {
+   "mp3": "sfx/explosion_especial.mp3",
+   "ogg": "sfx/explosion_especial.ogg",
+   "wav": "sfx/explosion_especial.wav",
+   "duracion_s": 1.05
+  },
+  "ambiente_patio_noche": {
+   "mp3": "sfx/ambiente_patio_noche.mp3",
+   "ogg": "sfx/ambiente_patio_noche.ogg",
+   "wav": "sfx/ambiente_patio_noche.wav",
+   "duracion_s": 8.0
+  }
+ },
+ "voces": {
+  "la_jefa": {
+   "nombre": "La Jefa",
+   "eventos": {
+    "seleccion": {
+     "archivo": "voces/la_jefa/la_jefa_seleccion.mp3",
+     "texto": "A mi oficina. Ahora.",
+     "duracion_s": 2.05
+    },
+    "intro": {
+     "archivo": "voces/la_jefa/la_jefa_intro.mp3",
+     "texto": "En mi patio nadie pelea sin mi permiso.",
+     "duracion_s": 3.34
+    },
+    "ataque": {
+     "archivo": "voces/la_jefa/la_jefa_ataque.mp3",
+     "texto": "¡Orden!",
+     "duracion_s": 0.82
+    },
+    "especial": {
+     "archivo": "voces/la_jefa/la_jefa_especial.mp3",
+     "texto": "¡Castigo mayor!",
+     "duracion_s": 1.67
+    },
+    "dm": {
+     "archivo": "voces/la_jefa/la_jefa_dm.mp3",
+     "texto": "¡Sentencia final! ¡Expulsado de mi patio!",
+     "duracion_s": 3.58
+    },
+    "dano": {
+     "archivo": "voces/la_jefa/la_jefa_dano.mp3",
+     "texto": "¡Agh! Eso va a tu expediente.",
+     "duracion_s": 2.72
+    },
+    "caida": {
+     "archivo": "voces/la_jefa/la_jefa_caida.mp3",
+     "texto": "¡No! ¡Levántate, cobarde!",
+     "duracion_s": 2.69
+    },
+    "victoria": {
+     "archivo": "voces/la_jefa/la_jefa_victoria.mp3",
+     "texto": "Orden restaurado. A sus celdas.",
+     "duracion_s": 3.03
+    },
+    "derrota": {
+     "archivo": "voces/la_jefa/la_jefa_derrota.mp3",
+     "texto": "Imposible... mi patio...",
+     "duracion_s": 2.5
+    },
+    "burla": {
+     "archivo": "voces/la_jefa/la_jefa_burla.mp3",
+     "texto": "Reprobado. Como siempre.",
+     "duracion_s": 2.82
+    }
+   }
+  },
+  "el_limpiador": {
+   "nombre": "El Limpiador",
+   "eventos": {
+    "seleccion": {
+     "archivo": "voces/el_limpiador/el_limpiador_seleccion.mp3",
+     "texto": "Yo limpio este desastre.",
+     "duracion_s": 2.56
+    },
+    "intro": {
+     "archivo": "voces/el_limpiador/el_limpiador_intro.mp3",
+     "texto": "Treinta años cuidando este patio. No lo vas a romper.",
+     "duracion_s": 3.38
+    },
+    "ataque": {
+     "archivo": "voces/el_limpiador/el_limpiador_ataque.mp3",
+     "texto": "¡Fuera!",
+     "duracion_s": 0.73
+    },
+    "especial": {
+     "archivo": "voces/el_limpiador/el_limpiador_especial.mp3",
+     "texto": "¡Chorro a presión!",
+     "duracion_s": 1.46
+    },
+    "dm": {
+     "archivo": "voces/el_limpiador/el_limpiador_dm.mp3",
+     "texto": "¡Inundación total! ¡A recoger tus pedazos!",
+     "duracion_s": 3.29
+    },
+    "dano": {
+     "archivo": "voces/el_limpiador/el_limpiador_dano.mp3",
+     "texto": "¡Agh! Eso sí dolió.",
+     "duracion_s": 2.18
+    },
+    "caida": {
+     "archivo": "voces/el_limpiador/el_limpiador_caida.mp3",
+     "texto": "¡Ugh! El piso... está frío.",
+     "duracion_s": 3.04
+    },
+    "victoria": {
+     "archivo": "voces/el_limpiador/el_limpiador_victoria.mp3",
+     "texto": "Patio limpio otra vez.",
+     "duracion_s": 2.28
+    },
+    "derrota": {
+     "archivo": "voces/el_limpiador/el_limpiador_derrota.mp3",
+     "texto": "Me toca descansar... por hoy.",
+     "duracion_s": 2.16
+    },
+    "burla": {
+     "archivo": "voces/el_limpiador/el_limpiador_burla.mp3",
+     "texto": "Te voy a barrer como basura.",
+     "duracion_s": 2.68
+    }
+   }
+  },
+  "la_halcona": {
+   "nombre": "La Halcona",
+   "eventos": {
+    "seleccion": {
+     "archivo": "voces/la_halcona/la_halcona_seleccion.mp3",
+     "texto": "¿Listo para perder?",
+     "duracion_s": 1.55
+    },
+    "intro": {
+     "archivo": "voces/la_halcona/la_halcona_intro.mp3",
+     "texto": "Yo veo todo desde arriba. No tienes escapatoria.",
+     "duracion_s": 3.42
+    },
+    "ataque": {
+     "archivo": "voces/la_halcona/la_halcona_ataque.mp3",
+     "texto": "¡Ahí va!",
+     "duracion_s": 1.05
+    },
+    "especial": {
+     "archivo": "voces/la_halcona/la_halcona_especial.mp3",
+     "texto": "¡Ataque relámpago!",
+     "duracion_s": 1.75
+    },
+    "dm": {
+     "archivo": "voces/la_halcona/la_halcona_dm.mp3",
+     "texto": "¡Caída del halcón! ¡No te levantes!",
+     "duracion_s": 2.9
+    },
+    "dano": {
+     "archivo": "voces/la_halcona/la_halcona_dano.mp3",
+     "texto": "¡Ay! ¡Eso no estaba en el plan!",
+     "duracion_s": 2.34
+    },
+    "caida": {
+     "archivo": "voces/la_halcona/la_halcona_caida.mp3",
+     "texto": "¡No! ¡Mis alas!",
+     "duracion_s": 2.1
+    },
+    "victoria": {
+     "archivo": "voces/la_halcona/la_halcona_victoria.mp3",
+     "texto": "Visto, marcado y vencido.",
+     "duracion_s": 2.51
+    },
+    "derrota": {
+     "archivo": "voces/la_halcona/la_halcona_derrota.mp3",
+     "texto": "Me bajaron del cielo...",
+     "duracion_s": 1.71
+    },
+    "burla": {
+     "archivo": "voces/la_halcona/la_halcona_burla.mp3",
+     "texto": "Ni me viste venir, ¿verdad?",
+     "duracion_s": 2.4
+    }
+   }
+  },
+  "el_sicario": {
+   "nombre": "El Sicario",
+   "eventos": {
+    "seleccion": {
+     "archivo": "voces/el_sicario/el_sicario_seleccion.mp3",
+     "texto": "Ya estás marcado.",
+     "duracion_s": 1.48
+    },
+    "intro": {
+     "archivo": "voces/el_sicario/el_sicario_intro.mp3",
+     "texto": "No es personal. Es trabajo.",
+     "duracion_s": 3.03
+    },
+    "ataque": {
+     "archivo": "voces/el_sicario/el_sicario_ataque.mp3",
+     "texto": "¡Muere!",
+     "duracion_s": 0.91
+    },
+    "especial": {
+     "archivo": "voces/el_sicario/el_sicario_especial.mp3",
+     "texto": "¡Tiro certero!",
+     "duracion_s": 1.14
+    },
+    "dm": {
+     "archivo": "voces/el_sicario/el_sicario_dm.mp3",
+     "texto": "¡Ejecución! Se acabó tu historia.",
+     "duracion_s": 2.82
+    },
+    "dano": {
+     "archivo": "voces/el_sicario/el_sicario_dano.mp3",
+     "texto": "¡Grr! Buen golpe.",
+     "duracion_s": 1.99
+    },
+    "caida": {
+     "archivo": "voces/el_sicario/el_sicario_caida.mp3",
+     "texto": "¡Agh! Todavía no...",
+     "duracion_s": 1.61
+    },
+    "victoria": {
+     "archivo": "voces/el_sicario/el_sicario_victoria.mp3",
+     "texto": "Trabajo terminado. Sin testigos.",
+     "duracion_s": 2.87
+    },
+    "derrota": {
+     "archivo": "voces/el_sicario/el_sicario_derrota.mp3",
+     "texto": "Me ganaron... esta vez.",
+     "duracion_s": 2.2
+    },
+    "burla": {
+     "archivo": "voces/el_sicario/el_sicario_burla.mp3",
+     "texto": "Corres, pero no te escondes.",
+     "duracion_s": 2.75
+    }
+   }
+  },
+  "la_santa_muerte": {
+   "nombre": "La Santa Muerte",
+   "eventos": {
+    "seleccion": {
+     "archivo": "voces/la_santa_muerte/la_santa_muerte_seleccion.mp3",
+     "texto": "Tu hora se acerca.",
+     "duracion_s": 1.75
+    },
+    "intro": {
+     "archivo": "voces/la_santa_muerte/la_santa_muerte_intro.mp3",
+     "texto": "Todos llegan a mí, tarde o temprano.",
+     "duracion_s": 3.04
+    },
+    "ataque": {
+     "archivo": "voces/la_santa_muerte/la_santa_muerte_ataque.mp3",
+     "texto": "¡Ven a mí!",
+     "duracion_s": 1.39
+    },
+    "especial": {
+     "archivo": "voces/la_santa_muerte/la_santa_muerte_especial.mp3",
+     "texto": "¡Manto de la muerte!",
+     "duracion_s": 1.89
+    },
+    "dm": {
+     "archivo": "voces/la_santa_muerte/la_santa_muerte_dm.mp3",
+     "texto": "¡Tu alma es mía! ¡Descansa en paz!",
+     "duracion_s": 3.35
+    },
+    "dano": {
+     "archivo": "voces/la_santa_muerte/la_santa_muerte_dano.mp3",
+     "texto": "¡Ah! Ni la muerte sangra así.",
+     "duracion_s": 3.02
+    },
+    "caida": {
+     "archivo": "voces/la_santa_muerte/la_santa_muerte_caida.mp3",
+     "texto": "¡No! Aún no es mi hora.",
+     "duracion_s": 3.05
+    },
+    "victoria": {
+     "archivo": "voces/la_santa_muerte/la_santa_muerte_victoria.mp3",
+     "texto": "Otro nombre en mi lista.",
+     "duracion_s": 1.87
+    },
+    "derrota": {
+     "archivo": "voces/la_santa_muerte/la_santa_muerte_derrota.mp3",
+     "texto": "Volveré por ti... siempre vuelvo.",
+     "duracion_s": 2.67
+    },
+    "burla": {
+     "archivo": "voces/la_santa_muerte/la_santa_muerte_burla.mp3",
+     "texto": "Reza. Te queda poco tiempo.",
+     "duracion_s": 2.88
+    }
+   }
+  },
+  "el_de_las_vendas": {
+   "nombre": "El de las Vendas",
+   "eventos": {
+    "seleccion": {
+     "archivo": "voces/el_de_las_vendas/el_de_las_vendas_seleccion.mp3",
+     "texto": "No preguntes por las vendas.",
+     "duracion_s": 1.9
+    },
+    "intro": {
+     "archivo": "voces/el_de_las_vendas/el_de_las_vendas_intro.mp3",
+     "texto": "Ya sobreviví a lo peor. Tú no eres lo peor.",
+     "duracion_s": 3.4
+    },
+    "ataque": {
+     "archivo": "voces/el_de_las_vendas/el_de_las_vendas_ataque.mp3",
+     "texto": "¡Toma!",
+     "duracion_s": 1.02
+    },
+    "especial": {
+     "archivo": "voces/el_de_las_vendas/el_de_las_vendas_especial.mp3",
+     "texto": "¡Furia vendada!",
+     "duracion_s": 1.36
+    },
+    "dm": {
+     "archivo": "voces/el_de_las_vendas/el_de_las_vendas_dm.mp3",
+     "texto": "¡Golpe final! ¡Quédate en el suelo!",
+     "duracion_s": 2.6
+    },
+    "dano": {
+     "archivo": "voces/el_de_las_vendas/el_de_las_vendas_dano.mp3",
+     "texto": "¡Agh! Una cicatriz más.",
+     "duracion_s": 2.63
+    },
+    "caida": {
+     "archivo": "voces/el_de_las_vendas/el_de_las_vendas_caida.mp3",
+     "texto": "¡Ugh! Otra vez al suelo...",
+     "duracion_s": 2.1
+    },
+    "victoria": {
+     "archivo": "voces/el_de_las_vendas/el_de_las_vendas_victoria.mp3",
+     "texto": "Sigo de pie. Como siempre.",
+     "duracion_s": 2.2
+    },
+    "derrota": {
+     "archivo": "voces/el_de_las_vendas/el_de_las_vendas_derrota.mp3",
+     "texto": "Las vendas... no aguantaron.",
+     "duracion_s": 2.82
+    },
+    "burla": {
+     "archivo": "voces/el_de_las_vendas/el_de_las_vendas_burla.mp3",
+     "texto": "¿Eso es todo lo que traes?",
+     "duracion_s": 1.85
+    }
+   }
+  },
+  "el_verde": {
+   "nombre": "El Verde",
+   "eventos": {
+    "seleccion": {
+     "archivo": "voces/el_verde/el_verde_seleccion.mp3",
+     "texto": "¡Órale, a darle!",
+     "duracion_s": 1.3
+    },
+    "intro": {
+     "archivo": "voces/el_verde/el_verde_intro.mp3",
+     "texto": "En el barrio me conocen. Y me respetan.",
+     "duracion_s": 2.96
+    },
+    "ataque": {
+     "archivo": "voces/el_verde/el_verde_ataque.mp3",
+     "texto": "¡Órale!",
+     "duracion_s": 0.7
+    },
+    "especial": {
+     "archivo": "voces/el_verde/el_verde_especial.mp3",
+     "texto": "¡Ráfaga del barrio!",
+     "duracion_s": 1.53
+    },
+    "dm": {
+     "archivo": "voces/el_verde/el_verde_dm.mp3",
+     "texto": "¡Remate callejero! ¡A dormir!",
+     "duracion_s": 2.52
+    },
+    "dano": {
+     "archivo": "voces/el_verde/el_verde_dano.mp3",
+     "texto": "¡Ay, güey! ¡Eso dolió!",
+     "duracion_s": 2.22
+    },
+    "caida": {
+     "archivo": "voces/el_verde/el_verde_caida.mp3",
+     "texto": "¡No manches! ¡Al suelo!",
+     "duracion_s": 2.33
+    },
+    "victoria": {
+     "archivo": "voces/el_verde/el_verde_victoria.mp3",
+     "texto": "El barrio manda, compa.",
+     "duracion_s": 1.57
+    },
+    "derrota": {
+     "archivo": "voces/el_verde/el_verde_derrota.mp3",
+     "texto": "Me bajaron... ni modo.",
+     "duracion_s": 1.65
+    },
+    "burla": {
+     "archivo": "voces/el_verde/el_verde_burla.mp3",
+     "texto": "Te falta barrio, campeón.",
+     "duracion_s": 1.67
+    }
+   }
+  },
+  "el_de_la_chaqueta": {
+   "nombre": "El de la Chaqueta",
+   "eventos": {
+    "seleccion": {
+     "archivo": "voces/el_de_la_chaqueta/el_de_la_chaqueta_seleccion.mp3",
+     "texto": "Sin ruido. Sin testigos.",
+     "duracion_s": 2.69
+    },
+    "intro": {
+     "archivo": "voces/el_de_la_chaqueta/el_de_la_chaqueta_intro.mp3",
+     "texto": "Habla poco. Pega primero.",
+     "duracion_s": 2.19
+    },
+    "ataque": {
+     "archivo": "voces/el_de_la_chaqueta/el_de_la_chaqueta_ataque.mp3",
+     "texto": "¡Ya!",
+     "duracion_s": 0.57
+    },
+    "especial": {
+     "archivo": "voces/el_de_la_chaqueta/el_de_la_chaqueta_especial.mp3",
+     "texto": "¡Golpe frío!",
+     "duracion_s": 1.32
+    },
+    "dm": {
+     "archivo": "voces/el_de_la_chaqueta/el_de_la_chaqueta_dm.mp3",
+     "texto": "¡Silencio total! Nadie vio nada.",
+     "duracion_s": 2.7
+    },
+    "dano": {
+     "archivo": "voces/el_de_la_chaqueta/el_de_la_chaqueta_dano.mp3",
+     "texto": "¡Hm! Bien.",
+     "duracion_s": 1.51
+    },
+    "caida": {
+     "archivo": "voces/el_de_la_chaqueta/el_de_la_chaqueta_caida.mp3",
+     "texto": "¡Agh! ...Levántate.",
+     "duracion_s": 2.07
+    },
+    "victoria": {
+     "archivo": "voces/el_de_la_chaqueta/el_de_la_chaqueta_victoria.mp3",
+     "texto": "Listo. Vámonos.",
+     "duracion_s": 1.75
+    },
+    "derrota": {
+     "archivo": "voces/el_de_la_chaqueta/el_de_la_chaqueta_derrota.mp3",
+     "texto": "Me encontraron...",
+     "duracion_s": 2.12
+    },
+    "burla": {
+     "archivo": "voces/el_de_la_chaqueta/el_de_la_chaqueta_burla.mp3",
+     "texto": "Mucho ruido para tan poco.",
+     "duracion_s": 2.71
+    }
+   }
+  },
+  "el_prisionero": {
+   "nombre": "El Prisionero",
+   "eventos": {
+    "seleccion": {
+     "archivo": "voces/el_prisionero/el_prisionero_seleccion.mp3",
+     "texto": "De aquí no salgo. Tú tampoco.",
+     "duracion_s": 2.97
+    },
+    "intro": {
+     "archivo": "voces/el_prisionero/el_prisionero_intro.mp3",
+     "texto": "Años entre rejas te enseñan a pelear sucio.",
+     "duracion_s": 3.3
+    },
+    "ataque": {
+     "archivo": "voces/el_prisionero/el_prisionero_ataque.mp3",
+     "texto": "¡Aguanta!",
+     "duracion_s": 1.19
+    },
+    "especial": {
+     "archivo": "voces/el_prisionero/el_prisionero_especial.mp3",
+     "texto": "¡Furia de celda!",
+     "duracion_s": 1.36
+    },
+    "dm": {
+     "archivo": "voces/el_prisionero/el_prisionero_dm.mp3",
+     "texto": "¡Cadena perpetua! ¡Aquí te quedas!",
+     "duracion_s": 2.88
+    },
+    "dano": {
+     "archivo": "voces/el_prisionero/el_prisionero_dano.mp3",
+     "texto": "¡Grr! Peor me han hecho.",
+     "duracion_s": 2.24
+    },
+    "caida": {
+     "archivo": "voces/el_prisionero/el_prisionero_caida.mp3",
+     "texto": "¡Ugh! El suelo de siempre...",
+     "duracion_s": 2.35
+    },
+    "victoria": {
+     "archivo": "voces/el_prisionero/el_prisionero_victoria.mp3",
+     "texto": "En este patio mando yo.",
+     "duracion_s": 2.21
+    },
+    "derrota": {
+     "archivo": "voces/el_prisionero/el_prisionero_derrota.mp3",
+     "texto": "Otra vez... entre rejas.",
+     "duracion_s": 2.69
+    },
+    "burla": {
+     "archivo": "voces/el_prisionero/el_prisionero_burla.mp3",
+     "texto": "Bienvenido a mi casa, visitante.",
+     "duracion_s": 2.37
+    }
+   }
+  },
+  "el_naranja": {
+   "nombre": "El Naranja",
+   "eventos": {
+    "seleccion": {
+     "archivo": "voces/el_naranja/el_naranja_seleccion.mp3",
+     "texto": "¡Listo para el combate!",
+     "duracion_s": 1.68
+    },
+    "intro": {
+     "archivo": "voces/el_naranja/el_naranja_intro.mp3",
+     "texto": "Disciplina y honor, hasta en este patio.",
+     "duracion_s": 2.88
+    },
+    "ataque": {
+     "archivo": "voces/el_naranja/el_naranja_ataque.mp3",
+     "texto": "¡Toma esto!",
+     "duracion_s": 0.84
+    },
+    "especial": {
+     "archivo": "voces/el_naranja/el_naranja_especial.mp3",
+     "texto": "¡Patada giratoria!",
+     "duracion_s": 1.63
+    },
+    "dm": {
+     "archivo": "voces/el_naranja/el_naranja_dm.mp3",
+     "texto": "¡Técnica suprema! ¡Fin del combate!",
+     "duracion_s": 2.84
+    },
+    "dano": {
+     "archivo": "voces/el_naranja/el_naranja_dano.mp3",
+     "texto": "¡Agh! Buena técnica.",
+     "duracion_s": 2.14
+    },
+    "caida": {
+     "archivo": "voces/el_naranja/el_naranja_caida.mp3",
+     "texto": "¡No! ¡A levantarme!",
+     "duracion_s": 2.12
+    },
+    "victoria": {
+     "archivo": "voces/el_naranja/el_naranja_victoria.mp3",
+     "texto": "La disciplina vence a la fuerza.",
+     "duracion_s": 2.77
+    },
+    "derrota": {
+     "archivo": "voces/el_naranja/el_naranja_derrota.mp3",
+     "texto": "Me faltó disciplina...",
+     "duracion_s": 2.35
+    },
+    "burla": {
+     "archivo": "voces/el_naranja/el_naranja_burla.mp3",
+     "texto": "Tu guardia es un desastre.",
+     "duracion_s": 2.4
+    }
+   }
+  },
+  "el_patron": {
+   "nombre": "El Patrón",
+   "eventos": {
+    "seleccion": {
+     "archivo": "voces/el_patron/el_patron_seleccion.mp3",
+     "texto": "Aquí nadie sale sin mi permiso.",
+     "duracion_s": 3.21
+    },
+    "intro": {
+     "archivo": "voces/el_patron/el_patron_intro.mp3",
+     "texto": "Este patio es mío. Y tú me debes respeto.",
+     "duracion_s": 3.78
+    },
+    "ataque": {
+     "archivo": "voces/el_patron/el_patron_ataque.mp3",
+     "texto": "¡Codo!",
+     "duracion_s": 0.62
+    },
+    "especial": {
+     "archivo": "voces/el_patron/el_patron_especial.mp3",
+     "texto": "¡Rodilla del patrón!",
+     "duracion_s": 1.93
+    },
+    "dm": {
+     "archivo": "voces/el_patron/el_patron_dm.mp3",
+     "texto": "¡Muay thai! ¡Codos y rodillas! ¡Se acabó!",
+     "duracion_s": 3.11
+    },
+    "dano": {
+     "archivo": "voces/el_patron/el_patron_dano.mp3",
+     "texto": "¡Grr! Te atreves a tocarme.",
+     "duracion_s": 2.76
+    },
+    "caida": {
+     "archivo": "voces/el_patron/el_patron_caida.mp3",
+     "texto": "¡Imposible! ¡Yo no caigo!",
+     "duracion_s": 2.3
+    },
+    "victoria": {
+     "archivo": "voces/el_patron/el_patron_victoria.mp3",
+     "texto": "El patrón sigue mandando.",
+     "duracion_s": 2.19
+    },
+    "derrota": {
+     "archivo": "voces/el_patron/el_patron_derrota.mp3",
+     "texto": "Mi patio... mi reino...",
+     "duracion_s": 2.25
+    },
+    "burla": {
+     "archivo": "voces/el_patron/el_patron_burla.mp3",
+     "texto": "Arrodíllate. Todavía puedes.",
+     "duracion_s": 2.78
+    }
+   }
+  }
+ }
+}

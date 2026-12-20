@@ -1,0 +1,66 @@
+$ node tools/navegador_humo.mjs --capturas qa/runs/2026-12-20d/capturas
+=== 1) ARRANQUE DE game.html EN CHROMIUM REAL ===
+OK    __READY en 219 ms · escena "splash" · 41 jugables · 11 escenarios · WebGL 2.0 (OpenGL ES 3.0 Chromium) · textura máx 8192
+OK    arranque sin errores de consola, excepciones ni 404
+
+=== 2) FLUJO REAL CON TECLADO (PORTADA -> MENÚ) ===
+OK    Enter lleva al menú principal: cinematic > menu
+
+=== 2b) MÚSICA DESDE ARCHIVO ===
+OK    menú: suena "archivo" · 59.80 s · bucle archivo completo · en memoria [menu]
+OK    menu: 2637180 muestras (esperadas 2637180) · 2c/44100 Hz · pico -1.33 dBFS · 0 muestras ≥0.999 · sin bucle
+OK    fight: 3354817 muestras (esperadas 3354817) · 2c/44100 Hz · pico -1.08 dBFS · 0 muestras ≥0.999 · costura del bucle -31.5 dB
+OK    boss: 3118176 muestras (esperadas 3118176) · 2c/44100 Hz · pico -1.17 dBFS · 0 muestras ≥0.999 · costura del bucle -38.9 dB
+OK    música sin errores de consola ni 404
+
+=== 2c) AUDIO V2: SELECCIÓN, PRESENTACIÓN Y GOLPES PROPIOS ===
+OK    personajes del pack jugables 8/8: el_prisionero, el_patron, gasu_harlequin, luchador_v2, chimuelo, el_dengue, marta_tere, el_aedillo
+OK    Chromium decodifica los 113 archivos v2 (17 golpes_v2 + 8×12 voces): 0.179–3.744 s · Hz {"44100":113} · 0 saturados
+OK    clic en la carta de el_patron: frase de selección voces/v2_el_patron/seleccion_1.mp3 · frases 0→1
+OK    clic en personaje_08 (sin pack): no dice frase (frases 1→1)
+OK    "Pelear" → pantalla VS el_patron vs personaje_08: presentación el_patron voces/v2_el_patron/intro_1.mp3 · por evento {"seleccion":1,"intro":1}
+OK    la pantalla VS arranca sola el combate el_patron vs personaje_08
+OK    selección y VS sin errores de consola ni 404
+OK    el_patron vs el_prisionero (CPU): 3 sonidos propios en 7.0 s · {"especial":1,"golpe_ligero":2} · eventos {"especial":1,"golpe":2}
+OK    las voces de combate salen del banco v2: última {"side":0,"id":"el_patron","cat":"dolor","played":"dolor","path":"voces/v2_el_patron/dolor_1.mp3","t":18.09124716553288,"dur":0.736984126984127}
+OK    combate pack-vs-pack sin errores de consola ni 404
+
+=== 3) BARRIDO DE COMBATES (CADA JUGABLE Y CADA ESCENARIO) ===
+OK    personaje_08 vs wasirris · escenario 0 · cuadro 25 (fight) · vida 300/300 · 4.9 s
+OK    golpe conectado en WebGL real: vida 280/300 en el cuadro 285 (4.4 s)
+OK    Chromium decodifica golpes (WAV), anunciador (WAV) y voces (MP3): 0.264 s/1c/44100 Hz · 0.454 s/1c/44100 Hz · 0.988 s/1c/44100 Hz · 2.035 s/1c/44100 Hz · voces/h_grito_a/atk_1.mp3 0.315 s/1c/44100 Hz · voces/comun/dolor_4.mp3 0.469 s/1c/44100 Hz
+OK    voces y anunciador suenan en combate real: 2 voces nuevas (4 en total) {"esp":1,"dolor":1,"fuerte":1,"dolor_f":1} · anunciador {"round1":3,"fight":3} · variantes {"crush":2,"heavy":4,"light":4}
+OK    música de pelea desde archivo con bucle 23.71→76.073 s · en memoria [fight] (el menú se soltó: 1 pista(s) liberada(s))
+OK    valentina_niebla vs diego_cancha · escenario 1 · cuadro 25 (fight) · vida 300/300 · 4.9 s
+OK    tobi vs semillas · escenario 2 · cuadro 25 (fight) · vida 300/300 · 4.8 s
+OK    cochibomba vs mateo · escenario 3 · cuadro 26 (fight) · vida 300/300 · 4.8 s
+OK    nadia vs garravas · escenario 4 · cuadro 25 (fight) · vida 300/300 · 4.7 s
+OK    regente vs cadena · escenario 5 · cuadro 26 (fight) · vida 300/300 · 4.8 s
+OK    calavera vs morado · escenario 6 · cuadro 26 (fight) · vida 300/300 · 4.9 s
+OK    cartel vs carmesi · escenario 7 · cuadro 26 (fight) · vida 300/300 · 4.9 s
+OK    mecanico vs tatuado · escenario 8 · cuadro 25 (fight) · vida 300/300 · 4.8 s
+OK    morado_urbano vs bigotes · escenario 9 · cuadro 25 (fight) · vida 300/300 · 4.8 s
+OK    pocheche vs pocheche_tijeras · escenario 10 · cuadro 25 (fight) · vida 300/300 · 4.8 s
+OK    gasu_harlequin vs negrito_nito · escenario 0 · cuadro 25 (fight) · vida 300/300 · 4.8 s
+OK    luchador_v2 vs gordo · escenario 1 · cuadro 27 (fight) · vida 300/300 · 4.9 s
+OK    don_garras vs warriza_wasa · escenario 2 · cuadro 25 (fight) · vida 300/300 · 4.8 s
+OK    wasita vs sofi · escenario 3 · cuadro 25 (fight) · vida 300/300 · 4.8 s
+OK    el_aedillo vs el_paisa_sistem · escenario 4 · cuadro 25 (fight) · vida 300/300 · 4.8 s
+OK    personaje_complementario vs joven_kof · escenario 5 · cuadro 27 (fight) · vida 300/300 · 5.0 s
+OK    personaje_maestro vs peleadora · escenario 6 · cuadro 26 (fight) · vida 300/300 · 4.9 s
+OK    marta_tere vs chimuelo · escenario 7 · cuadro 26 (fight) · vida 300/300 · 4.8 s
+OK    el_dengue vs el_prisionero · escenario 8 · cuadro 25 (fight) · vida 300/300 · 4.7 s
+OK    el_patron vs personaje_08 · escenario 9 · cuadro 25 (fight) · vida 300/300 · 4.7 s
+OK    escenarios usados 11/11
+OK    luchadores jugables cubiertos 41/41
+
+=== 4) TELÉFONO EMULADO (TÁCTIL, HORIZONTAL) ===
+OK    controles táctiles visibles en combate (7 botones)
+OK    tocar Puño llega al controlador de 1P y se suelta al levantar el dedo
+OK    teléfono emulado sin errores de consola, excepciones ni 404
+
+INFO  avisos de rendimiento "GL Driver Message" del driver GL de Chromium (no son errores; origen sin confirmar): 4
+
+TODO OK — el juego arranca y pelea en Chromium real
+
+EXIT=0 · 131.2 s

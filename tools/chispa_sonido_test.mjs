@@ -10,6 +10,8 @@
 //  4. Cada evento de golpe hace sonar en ese paso una MUESTRA real de su tipo (light_*.wav, heavy_*.wav, head.wav,
 //     block.wav, crush_*.wav), que empieza en el instante actual del contexto (sin retraso).
 //     El impacto de súper no tiene archivo propio: se informa cuántos quedan solo con el sintetizador.
+//     Los personajes de data/sonidos_ataque.json usan SU muestra (assets/audio/golpes_v2/*.wav) en lugar de la genérica:
+//     en todo paso con un solo atacante posible se exige la del atacante si es uno de ellos, y la genérica si no lo es.
 // Lo que NO prueba: que suene bien (nadie lo escuchó aquí) ni el dibujo de las partículas de PGFx (eso lo cubre
 // tools/impact_vfx_test.mjs con su arnés de PixiJS).
 // Uso: node tools/chispa_sonido_test.mjs [--rapido]
@@ -82,6 +84,11 @@ const spriteOf = fx => {
 };
 const PROCEDURAL = new Set(["block", "clash"]);          // destellos de PGFx sin sprite (fx_library: hitsparks.block = null)
 const SAMPLE = { light: /\/light(_\d+)?\.wav$/, heavy: /\/heavy(_\d+)?\.wav$/, head: /\/head\.wav$/, block: /\/block\.wav$/, crush: /\/crush(_\d+)?\.wav$/ };
+const atkCfg = J("data/sonidos_ataque.json"), PACK = new Set(atkCfg.personajes);
+const ATK_RE = new RegExp("/" + atkCfg.dir + "/[a-z_]+\\.wav$");
+// muestras que puede usar un golpe que CONECTA (o se bloquea) de un personaje con sonidos propios
+const ATK_HIT = new Set([...atkCfg.golpe.map(g => g.usa), ...atkCfg.porNombre.map(r => r.usa),
+  atkCfg.eventos.bloqueo, atkCfg.eventos.bloqueoFuerte, atkCfg.eventos.lanzamiento, atkCfg.eventos.superFinal, atkCfg.eventos.agarre]);
 const HIT_EV = new Set(["light", "heavy", "head", "super", "block", "crush"]);
 
 PGAudio.init(Object.assign({}, cfg.audio));
@@ -89,8 +96,9 @@ await settle();
 const missingSamples = Object.keys(SAMPLE).filter(k => !PGAudio.getBuffer(k));
 ok(missingSamples.length === 0, "muestras de golpe cargadas desde audio-index.json antes de pelear" + (missingSamples.length ? ": faltan " + missingSamples.join(", ") : ""));
 
-const T = { steps: 0, dmgSteps: 0, sparks: 0, sparkKinds: {}, sprites: {}, procedural: 0, ev: {}, samples: {}, superSynth: 0, grabStarts: 0 };
-const bad = { dmgNoSpark: [], dmgNoSound: [], sparkNoSound: [], soundNoSpark: [], noSprite: [], evNoSample: [], late: [] };
+const T = { steps: 0, dmgSteps: 0, sparks: 0, sparkKinds: {}, sprites: {}, procedural: 0, ev: {}, samples: {}, superSynth: 0, grabStarts: 0,
+  atk: 0, atkKeys: {}, atkChecked: 0, genericChecked: 0, atkFallback: 0, propias: {} };
+const bad = { dmgNoSpark: [], dmgNoSound: [], sparkNoSound: [], soundNoSpark: [], noSprite: [], evNoSample: [], late: [], wrongAtk: [], foreignAtk: [] };
 const note = (arr, s) => { if (arr.length < 6) arr.push(s); else arr.push(null); };
 
 async function fight(p1, p2, seed, maxSteps) {
@@ -131,19 +139,40 @@ async function fight(p1, p2, seed, maxSteps) {
       else T.sprites[a] = (T.sprites[a] || 0) + 1;
     }
     // 4) sonido real por evento, en este instante
-    const n0 = rec.started.length;
+    const n0 = rec.started.length, l0 = PGAudio.getAtkStats().log.length;
     if (m.events.length) PGAudio.events(m.events, m, D);
     PGAudio.watch(m, D);
     const now = rec.started.slice(n0);
+    const atkNow = PGAudio.getAtkStats().log.slice(l0);
+    // muestras propias de un golpe que conecta (o se bloquea): cuentan como la muestra real de ese evento
+    const atkHits = atkNow.filter(a => a.ev === "golpe" || a.ev === "guardia" || a.ev === "agarre");
+    for (const a of atkNow) { T.atk++; T.atkKeys[a.k] = (T.atkKeys[a.k] || 0) + 1;
+      if (!PACK.has(a.id) || !D.some(d => d.id === a.id)) note(bad.foreignAtk, `${where}: ${a.k} (${a.ev}) de "${a.id}"`); }
     const superImpacts = sparks.filter(fx => fx.kind === "super").length;
     for (const e of hitEvs) T.ev[e] = (T.ev[e] || 0) + 1;
+    let spareAtk = atkHits.length;
     for (const k of Object.keys(SAMPLE)) {
       const want = hitEvs.filter(e => e === k).length, got = now.filter(s => SAMPLE[k].test(s.path)).length;
       T.samples[k] = (T.samples[k] || 0) + got;
-      if (got < want) note(bad.evNoSample, `${where}: ${want} "${k}" y suenan ${got} muestras (${now.map(s => s.path.split("/").pop()).join(",") || "nada"})`);
+      const use = Math.min(spareAtk, Math.max(0, want - got)); spareAtk -= use; T.propias[k] = (T.propias[k] || 0) + use;
+      if (got + use < want) note(bad.evNoSample, `${where}: ${want} "${k}" y suenan ${got} muestras (${now.map(s => s.path.split("/").pop()).join(",") || "nada"})`);
     }
-    T.superSynth += Math.min(superImpacts, hitEvs.filter(e => e === "super").length);
-    for (const s of now) if (Object.values(SAMPLE).some(r => r.test(s.path)) && !(s.t >= rec.now - 1e-9 && s.t <= rec.now + 0.02)) note(bad.late, `${where}: ${s.path} empieza en ${s.t.toFixed(3)} (ahora ${rec.now.toFixed(3)})`);
+    // ¿la muestra es la del ATACANTE? Solo en pasos sin duda: un único luchador perdió vida y nadie más golpeó
+    const hurt = m.fighters.map((f, i) => f.hp < hp0[i]);
+    if (dmg && hurt.filter(Boolean).length === 1 && hitEvs.filter(e => e !== "super").length === 1 && t > 120) {
+      const attId = D[hurt[0] ? 1 : 0].id, genericNow = now.filter(s => Object.values(SAMPLE).some(r => r.test(s.path))).length;
+      const mine = atkHits.filter(a => a.id === attId);
+      if (PACK.has(attId)) {
+        T.atkChecked++;
+        if (!mine.length && genericNow) T.atkFallback++;     // su muestra aún no cargaba: sonó la genérica (se informa)
+        else if (!mine.length || !mine.every(a => ATK_HIT.has(a.k))) note(bad.wrongAtk, `${where}: golpe de ${attId} sin su muestra (${now.map(s => s.path.split("/").pop()).join(",") || "nada"})`);
+      } else {
+        T.genericChecked++;
+        if (mine.length || !genericNow) note(bad.wrongAtk, `${where}: golpe de ${attId} (sin sonidos propios) suena ${now.map(s => s.path.split("/").pop()).join(",") || "nada"}`);
+      }
+    }
+    T.superSynth += Math.max(0, Math.min(superImpacts, hitEvs.filter(e => e === "super").length) - atkHits.filter(a => a.ev === "golpe").length);
+    for (const s of now) if ((Object.values(SAMPLE).some(r => r.test(s.path)) || ATK_RE.test(s.path)) && !(s.t >= rec.now - 1e-9 && s.t <= rec.now + 0.02)) note(bad.late, `${where}: ${s.path} empieza en ${s.t.toFixed(3)} (ahora ${rec.now.toFixed(3)})`);
     m.events.length = 0;
     rec.now += 1 / 60;
     if (t % 30 === 0) await settle();
@@ -154,7 +183,9 @@ async function fight(p1, p2, seed, maxSteps) {
 const ids = roster.characters.filter(c => c.status === "playable").map(c => c.id);
 const pairs = [];
 for (let i = 0; i < ids.length; i += 2) pairs.push([ids[i], ids[i + 1] || ids[0], 500 + i]);
-const list = RAPIDO ? pairs.slice(0, 4) : pairs;
+// --rapido: las 4 primeras parejas + la primera con UN personaje de sonidos propios y la primera con DOS
+const nPack = p => p.slice(0, 2).filter(id => PACK.has(id)).length;
+const list = RAPIDO ? [...pairs.slice(0, 4), pairs.find(p => nPack(p) === 1), pairs.find(p => nPack(p) === 2)].filter(Boolean) : pairs;
 const t0 = Date.now();
 let ended = 0;
 for (const [a, b, seed] of list) { const m = await fight(a, b, seed, 60 * 60 * 5); if (m.over) ended++; }
@@ -166,9 +197,13 @@ ok(bad.dmgNoSound.length === 0, `pasos con daño: todos con evento de sonido de 
 ok(T.sparks > 0 && bad.sparkNoSound.length === 0, `${T.sparks} chispas ${JSON.stringify(T.sparkKinds)}: todas con su sonido en el mismo paso` + (bad.sparkNoSound.length ? " -> " + fmt(bad.sparkNoSound) : ""));
 ok(bad.soundNoSpark.length === 0, "todo sonido de golpe tiene su chispa en el mismo paso (agarres al agarrar y activaciones de súper aparte)" + (bad.soundNoSpark.length ? " -> " + fmt(bad.soundNoSpark) : ""));
 ok(bad.noSprite.length === 0, `chispas dibujables: ${T.sparks - T.procedural} con sprite de fx_library ${JSON.stringify(T.sprites)} + ${T.procedural} destellos procedurales (bloqueo/choque)` + (bad.noSprite.length ? " -> " + fmt(bad.noSprite) : ""));
-ok(bad.evNoSample.length === 0 && Object.keys(SAMPLE).every(k => (T.ev[k] || 0) === 0 || T.samples[k] >= T.ev[k]),
-  `cada evento de golpe suena con su muestra real: eventos ${JSON.stringify(T.ev)} · muestras ${JSON.stringify(T.samples)}` + (bad.evNoSample.length ? " -> " + fmt(bad.evNoSample) : ""));
+ok(bad.evNoSample.length === 0 && Object.keys(SAMPLE).every(k => (T.ev[k] || 0) === 0 || T.samples[k] + (T.propias[k] || 0) >= T.ev[k]),
+  `cada evento de golpe suena con su muestra real: eventos ${JSON.stringify(T.ev)} · muestras genéricas ${JSON.stringify(T.samples)} · propias del atacante ${JSON.stringify(T.propias)}` + (bad.evNoSample.length ? " -> " + fmt(bad.evNoSample) : ""));
 ok(bad.late.length === 0, "las muestras de golpe empiezan en el instante del golpe (sin retraso)" + (bad.late.length ? " -> " + fmt(bad.late) : ""));
+const packIn = [...new Set(list.flatMap(p => p.slice(0, 2)))].filter(id => PACK.has(id));
+ok(bad.wrongAtk.length === 0 && T.atkChecked > 20 && T.genericChecked > 20 && T.atkFallback <= 2,
+  `cada golpe suena con la muestra de SU atacante: ${T.atkChecked} golpes de ${packIn.join(", ")} con la suya, ${T.genericChecked} de los demás con la genérica (${T.atkFallback} con la genérica porque la suya aún no cargaba)` + (bad.wrongAtk.length ? " -> " + fmt(bad.wrongAtk) : ""));
+ok(bad.foreignAtk.length === 0 && T.atk > 0, `muestras propias solo de personajes de data/sonidos_ataque.json que están peleando (${T.atk}: ${JSON.stringify(T.atkKeys)})` + (bad.foreignAtk.length ? " -> " + fmt(bad.foreignAtk) : ""));
 // la ruptura de guardia es rara en IA contra IA: se comprueba aparte con el evento y la chispa que emite PGSim (crush + chispa "heavy")
 if (!T.ev.crush) {
   const m = PGSim.createMatch(1, structuredClone(cfg)), D = [def(ids[0]), def(ids[1])], n0 = rec.started.length;
@@ -177,7 +212,7 @@ if (!T.ev.crush) {
   const got = rec.started.slice(n0).filter(x => SAMPLE.crush.test(x.path)).map(x => x.path.split("/").pop());
   ok(got.length === 1, `ruptura de guardia (no salió en estas peleas; evento directo): suena ${got.join(",") || "nada"}`);
 }
-console.log(`INFO  impactos de súper sin archivo propio (suenan solo con el sintetizador): ${T.superSynth} · agarres (evento "heavy" sin chispa al agarrar, como en KOF): ${T.grabStarts}`);
+console.log(`INFO  impactos de súper sin muestra (solo sintetizador; los personajes con sonidos propios sí la tienen): ${T.superSynth} · agarres (evento "heavy" sin chispa al agarrar, como en KOF): ${T.grabStarts}`);
 ok(rec.missing.length === 0, `cero peticiones a archivos inexistentes (${rec.requests.length} peticiones)` + (rec.missing.length ? ": " + [...new Set(rec.missing)].slice(0, 4).join(", ") : ""));
 ok(errors.length === 0, "consola limpia" + (errors.length ? ": " + errors.slice(0, 3).join(" | ") : ""));
 console.log(fails ? `\nPROBLEMAS: ${fails}` : "\nTODO OK");

@@ -30,6 +30,7 @@ Proyecto web **Node.js sin dependencias externas** (Node ≥ 20):
 | `npm run test:voces` | Voces de personaje y anunciador: determinismo con y sin audio, voces por ronda, K.O., Double K.O., Time over y los 43 personajes con banco válido |
 | `npm run test:musica` | Música desde archivo: puntos de bucle de `data/music.json`, no se reinicia al repetir la pista, fundido al cambiar, una sola pista en memoria, carrera de cargas y sintetizador si falta el archivo |
 | `npm run test:chispa` | Chispa + sonido por golpe en peleas IA vs IA de los 41 jugables: cada golpe que quita vida trae chispa dibujable y su muestra real en el mismo paso |
+| `npm run test:voces2` | Voces propias (paquete Audio v2) de 8 personajes y sonidos de sus ataques: cada uno con su banco, derrota y victoria en orden, burla en MAX, espaciado, frases largas sin cortar, reglas de muestra por golpe, selección y VS |
 | `npm run musica` / `musica:check` | Regenera / comprueba la música (`tools/build_musica.py`: `sources/audio_usuario/music_*.ogg` → `assets/audio/music_*.mp3` + `data/music.json`) |
 | `npm run audio` / `audio:check` | Regenera / comprueba `assets/audio/audio-index.json` y `data/offline_assets.json` (el audio completo: `tools/build_audio.py`, ver `docs/LICENCIAS_AUDIO.md`) |
 | `npm run test:todo` | Todas las suites de `tools/` en Node, con resumen (`--navegador` añade Chromium real) |
@@ -60,6 +61,9 @@ Abrir `/` o `/game.html`. **No** abrir los HTML con `file://`. Con `?diag=1` se 
   voces de personaje estilo KOF, todo CC0 o del usuario (créditos en `docs/LICENCIAS_AUDIO.md`; detalle en
   `assets/audio/LEEME.txt`). Música del usuario (menú, pelea y jefe) desde archivo, con intro y bucle en pelea y jefe
   (puntos de bucle medidos, **TODO: VERIFICAR de oído**); sin los archivos vuelve el sintetizador.
+  Desde la 4.ª entrega, 8 personajes hablan con su propia voz del paquete Audio v2 del usuario (voz TTS: selección,
+  presentación, ataques, daño, derrota, victoria, burla) y sus golpes suenan con los efectos del paquete
+  (`data/sonidos_ataque.json`); el resto del reparto suena igual.
 - HUD renovado: barras segmentadas, marco obsidiana/carmesí/oro, indicador MAX.
 - Clip de mareo animado (`dizzy`) en los 39 luchadores, hecho solo con cuadros existentes de cada atlas.
 - La IA de la CPU usa las secuencias de 3 etapas.
@@ -72,7 +76,7 @@ Abrir `/` o `/game.html`. **No** abrir los HTML con `file://`. Con `?diag=1` se 
 
 `tools/audit.mjs` comprueba:
 1. Sintaxis de todos los scripts del motor.
-2. Que todos los JSON sean válidos (167 al 2026-12-20).
+2. Que todos los JSON sean válidos (168 al 2026-12-20).
 3. Que toda ruta de recurso citada en código, CSS, HTML y datos exista (los FX `runtime:false` y los inventarios
    heredados `runtime_manifest.json` / `offline_assets.json` no los carga el motor y se omiten).
 4. Integridad de cada luchador: atlas, cuadros dentro de la hoja, clips de cada movimiento, `cancelInto`, entradas,

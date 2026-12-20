@@ -17,7 +17,7 @@ No abras los HTML con `file://`.
 
 ## Probar
 ```bash
-npm run test:todo              # las 16 suites en Node (≈35 s)
+npm run test:todo              # las 17 suites en Node (≈40 s)
 node tools/correr_todo.mjs --navegador --guardar qa/runs/AAAA-MM-DD   # + Chromium real, guarda la evidencia
 npm run test:navegador         # solo la de Chromium (necesita Playwright; PG_CHROMIUM=/ruta si hace falta)
 npm run manifest:check         # integridad contra MANIFEST_SHA256.txt
@@ -34,6 +34,9 @@ npm run audio:check                                            # audio-index.jso
 Los puntos de bucle de la música se cambian en `tools/audio/musica.json` (`bucle: [inicio, fin]` o `null`) y luego
 `npm run musica`; `data/music.json` es generado.
 Qué voz usa cada personaje: `data/voices.json` → `characters` (se edita a mano; lo demás lo genera `build_audio.py`).
+Paquete Audio v2 del usuario (voces TTS de 8 personajes y 17 efectos): originales en `sources/audio_usuario/v2/`; bancos
+y recortes en `tools/audio/receta.json` (se edita a mano: `banks.v2_*` y `sfx_v2`); qué efecto suena en cada golpe de
+esos 8: `data/sonidos_ataque.json` (a mano). Prueba propia: `npm run test:voces2`.
 Créditos y licencias: `docs/LICENCIAS_AUDIO.md`. Nunca metas audio de KOF/MUGEN u otro juego comercial: el repo es público.
 
 ## Compilar el APK

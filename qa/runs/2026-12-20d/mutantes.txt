@@ -1,0 +1,15 @@
+$ python3 mutar_v2.py <raíz> <carpeta temporal>   (cada mutante cambia UNA línea de engine/pg_audio.js; se espera que la prueba FALLE)
+sin prioridad de frase larga     voces_v2_test        rc=1 FALLA el_prisionero vs el_patron: ninguna frase larga cortada por algo menos importante -> el_prisionero: dolo | FALLA gasu_harlequin vs luchador_v2: ninguna frase larga cortada por algo menos importante -> gasu_harlequin: 
+sin espaciado                    voces_v2_test        rc=1 FALLA el_prisionero vs el_patron: espaciado de las frases respetado (fuerte 2 s, esp 2.5 s, dolor_f 8 s, burla | FALLA gasu_harlequin vs luchador_v2: espaciado de las frases respetado (fuerte 2 s, esp 2.5 s, dolor_f 8 s, bu
+derrota nunca                    voces_v2_test        rc=1 FALLA el_prisionero vs el_patron: el_patron dice su derrota y el_prisionero su victoria al terminar (0 / 1; la | FALLA gasu_harlequin vs luchador_v2: gasu_harlequin dice su derrota y luchador_v2 su victoria al terminar (0 /
+victoria sin esperar             voces_v2_test        rc=1 FALLA el_prisionero vs el_patron: el_patron dice su derrota y el_prisionero su victoria al terminar (1 / 1; la | FALLA gasu_harlequin vs luchador_v2: gasu_harlequin dice su derrota y luchador_v2 su victoria al terminar (1 /
+regla codazo rota                voces_v2_test        rc=1 FALLA regla de muestra por golpe en 13 casos (codazo, rodillazo, patada, escalones por daño, remate, súper, gu
+evento con el lado equivocado    voces_v2_test        rc=1 FALLA eventos sin chispa con el sonido del atacante (6 casos: súper, Modo MAX, agarre, proyectil, especial, K.
+microvariación en frases         voces_v2_test        rc=1 FALLA el_prisionero vs el_patron: frases sin microvariación de tono (velocidad 1) -> assets/audio/voces/v2_el_ | FALLA gasu_harlequin vs luchador_v2: frases sin microvariación de tono (velocidad 1) -> assets/audio/voces/v2_
+Round no apaga la presentación   voces_v2_test        rc=1 FALLA "Round 1" apaga la frase de presentación que aún sonaba (empezó 1586.53 s, dura 3.74 s, se apaga en nunc
+todos con sonidos propios        voces_v2_test        rc=1 FALLA regla de muestra por golpe en 13 casos (codazo, rodillazo, patada, escalones por daño, remate, súper, gu | FALLA los mismos eventos de personajes sin sonidos propios (tobi, calavera) suenan como antes
+todos con sonidos propios        chispa_sonido_test   rc=1 FALLA cada golpe suena con la muestra de SU atacante: 130 golpes de gasu_harlequin, marta_tere, chimuelo con l | FALLA muestras propias solo de personajes de data/sonidos_ataque.json que están peleando (1708: {"whiff_puno":
+golpe propio ignorado            voces_v2_test        rc=1 FALLA sonidos de ataque propios en las 4 peleas: {"aire":366,"especial":202,"ko":8,"super":1} · {"whiff_patada | FALLA regla de muestra por golpe en 13 casos (codazo, rodillazo, patada, escalones por daño, remate, súper, gu
+golpe propio ignorado            chispa_sonido_test   rc=1 FALLA cada golpe suena con la muestra de SU atacante: 130 golpes de gasu_harlequin, marta_tere, chimuelo con l
+detectados 12 de 12
+EXIT=0

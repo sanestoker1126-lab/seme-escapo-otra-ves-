@@ -1,0 +1,31 @@
+{
+ "_doc": "Sonidos de ataque POR PERSONAJE (capa de presentación de engine/pg_audio.js; no toca la simulación). Se edita a mano. Solo los ids de \"personajes\" los usan; el resto del roster suena como antes. Archivos: assets/audio/<dir>/<nombre>.wav, generados por tools/build_audio.py (sección sfx_v2 de tools/audio/receta.json) desde los efectos del paquete Audio v2 del usuario. Golpe que conecta: 1) guardia -> eventos.bloqueo (daño < 20) o eventos.bloqueoFuerte (daño >= 20, especial o súper); 2) lanzamiento de un agarre -> eventos.lanzamiento; 3) remate de un súper u oculto -> eventos.superFinal; 4) la primera regla de porNombre cuya expresión (sin distinguir mayúsculas) aparece en la clave o el nombre del movimiento; 5) por daño, el primer escalón de \"golpe\" con daño >= min (un escalón más fuerte en remates y súpers). Eventos sin chispa: agarre (arranque del agarre), proyectil (al lanzarlo), especial (al arrancar un especial), super (al activar un súper; la activación del Modo MAX conserva su sonido), ko (golpe del K.O.). aire: silbido de los golpes normales al salir. Si un archivo aún no cargó suena el sonido genérico. gain: volumen de estas muestras (medido: ~3-5 dB más fuertes que los golpes genéricos; 0.6 lo compensa: TODO: VERIFICAR escuchando). capaSintetizador: 0 = sin la capa de sintetizador que llevan debajo los golpes genéricos.",
+ "_personajes": "8 personajes con voz del paquete Audio v2 (ver _nota de cada uno en data/voices.json). La Jefa, La Halcona y El Sicario del paquete no tienen personaje asignado todavía.",
+ "enabled": true,
+ "dir": "golpes_v2",
+ "gain": 0.6,
+ "capaSintetizador": 0,
+ "personajes": ["el_prisionero", "el_patron", "gasu_harlequin", "luchador_v2", "chimuelo", "el_dengue", "marta_tere", "el_aedillo"],
+ "porNombre": [
+  {"re": "codo|codazo", "usa": "codazo"},
+  {"re": "rodill", "usa": "rodillazo"},
+  {"re": "patada|kick|teep|barrida|pisot|hachazo", "usa": "patada"}
+ ],
+ "golpe": [
+  {"min": 20, "usa": "golpe_fuerte"},
+  {"min": 14, "usa": "golpe_medio"},
+  {"min": 0, "usa": "golpe_ligero"}
+ ],
+ "eventos": {
+  "bloqueo": "bloqueo",
+  "bloqueoFuerte": "impacto_guardia",
+  "lanzamiento": "caida_suelo",
+  "superFinal": "explosion_especial",
+  "agarre": "agarre",
+  "proyectil": "proyectil",
+  "especial": "especial",
+  "super": "dm_super",
+  "ko": "ko"
+ },
+ "aire": {"puno": "whiff_puno", "patada": "whiff_patada", "re": "patada|kick|teep|barrida|pisot|hachazo", "gain": 0.75}
+}

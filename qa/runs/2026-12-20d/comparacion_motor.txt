@@ -1,0 +1,18 @@
+$ node comparar_motor.mjs <raíz> <motor anterior: engine/pg_audio.js del commit 46540be> <peleas>
+motor anterior sha256: 1d54f874467d69e9…  (= git show 46540be:engine/pg_audio.js: 1d54f874467d69e9…)
+motor nuevo sha256:    f0f057632af8f08b…
+tobi vs calavera: antes 349 sonidos, ahora 349; IDÉNTICOS
+valentina_niebla vs garravas: antes 186 sonidos, ahora 186; IDÉNTICOS
+mateo vs sofi: antes 227 sonidos, ahora 227; IDÉNTICOS
+cadena vs regente: antes 219 sonidos, ahora 219; IDÉNTICOS
+semillas vs cochibomba: antes 450 sonidos, ahora 450; IDÉNTICOS
+el_patron vs tobi: antes 330 sonidos, ahora 371; primera diferencia en el #2: antes «320 assets/audio/voces/h_punos/fuerte_1.mp3 0.9750 0.000» ahora «314 assets/audio/golpes_v2/whiff_patada.wav 1.0000 0.000»
+   solo antes: {"light":8,"block":26,"voces/v2_el_patron/dolor":11,"voces/v2_el_patron/dolor_f":9,"voces/v2_el_patron/esp":26,"head":49,"voces/v2_el_patron/fuerte":4,"heavy":1}
+   solo ahora: {"golpes_v2/whiff_patada":12,"golpes_v2/patada":2,"golpes_v2/codazo":41,"golpes_v2/whiff_puno":22,"golpes_v2/bloqueo":10,"voces/v2_el_patron/dolor":10,"voces/v2_el_patron/dolor_f":7,"golpes_v2/especial":20,"voces/v2_el_patron/esp":14,"golpes_v2/impacto_guardia":16,"voces/v2_el_patron/fuerte":4,"golpes_v2/golpe_ligero":10,"golpes_v2/golpe_medio":2,"golpes_v2/rodillazo":1,"voces/v2_el_patron/burla":
+EXIT=0
+
+Nota: los dos motores corren con los datos NUEVOS (data/voices.json, data/sonidos_ataque.json). Para los personajes sin
+paquete, los datos nuevos solo añaden listas vacías de las categorías nuevas (que el motor anterior no lee) y todos los
+archivos de audio generados antes salen con los mismos bytes; por eso «idénticos» aquí = suenan igual que en la entrega
+anterior. La última pelea (con el_patron, del paquete) debe diferir, y solo en sonidos de el_patron.
+Herramienta (de apoyo, no forma parte del juego): comparar_motor.mjs, en esta misma carpeta.

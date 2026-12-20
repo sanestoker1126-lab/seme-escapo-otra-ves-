@@ -109,7 +109,8 @@ for (const [p1, p2, seed] of pairs) {
   ok(a.final === b.final, `${p1} vs ${p2}: misma huella del combate con y sin audio (${a.final.slice(0, 12)})`);
   ok(d("atk") + d("fuerte") > 0 && d("esp") + d("super") >= 0, `${p1} vs ${p2}: gritos de ataque (atk ${d("atk")}, fuerte ${d("fuerte")}, esp ${d("esp")}, super ${d("super")})`);
   ok(d("dolor") + d("dolor_f") > 0, `${p1} vs ${p2}: voces de dolor (${d("dolor")} + ${d("dolor_f")})`);
-  ok(d("ko") > 0, `${p1} vs ${p2}: grito de K.O. (${d("ko")})`);
+  // el K.O. que termina la pelea pide "derrota"; un banco de gritos sin esa frase grita su K.O. de siempre
+  ok(d("ko") + d("derrota") > 0, `${p1} vs ${p2}: grito de K.O. (${d("ko")} + ${d("derrota")} al perder la pelea)`);
   const rounds = a.m.round, rN = [1, 2, 3].filter(n => n <= rounds).every(n => da("round" + n) === 1);
   ok(rN && da("fight") === rounds && da("ko") + da("dblko") + da("timeover") >= 1, `${p1} vs ${p2}: anunciador en ${rounds} rondas (round1 ${da("round1")}, round2 ${da("round2")}, round3 ${da("round3")}, fight ${da("fight")}, ko ${da("ko")}, dblko ${da("dblko")}, timeover ${da("timeover")})`);
   const vp = rec.started.map(s => s.path || "").filter(p => p.includes("/voces/"));
@@ -146,7 +147,7 @@ for (const [p1, p2, seed] of pairs) {
   for (const c of roster.characters) {
     const v = voices.characters[c.id]; if (!v) { bad.push(c.id + ": sin voz"); continue; }
     const bank = voices.banks[v.bank]; if (!bank) { bad.push(c.id + ": banco " + v.bank + " no existe"); continue; }
-    for (const cat of ["atk", "fuerte", "esp", "super", "dolor", "dolor_f", "ko"]) for (const p of bank[cat] || []) {
+    for (const cat of ["atk", "fuerte", "esp", "super", "dolor", "dolor_f", "ko", "derrota", "victoria", "burla", "seleccion", "intro"]) for (const p of bank[cat] || []) {
       if (!idx.has(p)) bad.push(p + " fuera de audio-index.json");
       if (!fs.existsSync(root + "assets/audio/" + p)) bad.push(p + " no existe");
     }

@@ -1,5 +1,5 @@
 {
- "_doc": "Receta del audio (CC0 + archivos del usuario). GENERADA; la lee tools/build_audio.py.",
+ "_doc": "Receta del audio (CC0 + archivos del usuario); la lee tools/build_audio.py. La primera versión la escribió un script de apoyo (2026-12-20); desde el paquete Audio v2 se edita a mano: bancos v2_* (frases del usuario; «win» = ventana en segundos de la fuente decodificada, «_texto» = lo que dice, solo documentación) y sfx_v2.",
  "banks": {
   "h_grito_a": {
    "_doc": "Hombre: vocalista \"1\" de Male Gruntyelling Sounds (HaelDB). Dolor prestado: EZduzziteh.",
@@ -1117,6 +1117,734 @@
      "src": "freesound/fs235590_tcrocker68.mp3"
     }
    ]
+  },
+  "v2_el_prisionero": {
+   "_doc": "El Prisionero: paquete Audio v2 del usuario (voz sintetizada, TTS). Frases enteras salvo «dolor»: la interjección inicial de «daño» y «caída», cortada en su primera pausa (medido y comprobado con reconocimiento de voz; no escuchado).",
+   "frases": true,
+   "gain": 0.8,
+   "_gain": "0.8 (-1.9 dB): medido, el máximo de 400 ms de las frases queda ~2 dB sobre los gritos de los bancos viejos con el mismo RMS. TODO: VERIFICAR escuchando.",
+   "espaciado": {
+    "fuerte": 120,
+    "esp": 150,
+    "dolor_f": 480,
+    "burla": 900
+   },
+   "fuerte": [
+    {
+     "src": "usuario/v2/voces/el_prisionero/el_prisionero_ataque.mp3",
+     "_texto": "¡Aguanta!"
+    }
+   ],
+   "esp": [
+    {
+     "src": "usuario/v2/voces/el_prisionero/el_prisionero_especial.mp3",
+     "_texto": "¡Furia de celda!"
+    }
+   ],
+   "super": [
+    {
+     "src": "usuario/v2/voces/el_prisionero/el_prisionero_dm.mp3",
+     "_texto": "¡Cadena perpetua! ¡Aquí te quedas!"
+    }
+   ],
+   "dolor": [
+    {
+     "src": "usuario/v2/voces/el_prisionero/el_prisionero_dano.mp3",
+     "win": [
+      0,
+      0.955
+     ],
+     "_texto": "¡Grr!"
+    },
+    {
+     "src": "usuario/v2/voces/el_prisionero/el_prisionero_caida.mp3",
+     "win": [
+      0,
+      0.715
+     ],
+     "_texto": "¡Ugh!"
+    }
+   ],
+   "dolor_f": [
+    {
+     "src": "usuario/v2/voces/el_prisionero/el_prisionero_dano.mp3",
+     "_texto": "¡Grr! Peor me han hecho."
+    }
+   ],
+   "ko": [
+    {
+     "src": "usuario/v2/voces/el_prisionero/el_prisionero_caida.mp3",
+     "_texto": "¡Ugh! El suelo de siempre..."
+    }
+   ],
+   "derrota": [
+    {
+     "src": "usuario/v2/voces/el_prisionero/el_prisionero_derrota.mp3",
+     "_texto": "Otra vez... entre rejas."
+    }
+   ],
+   "victoria": [
+    {
+     "src": "usuario/v2/voces/el_prisionero/el_prisionero_victoria.mp3",
+     "_texto": "En este patio mando yo."
+    }
+   ],
+   "burla": [
+    {
+     "src": "usuario/v2/voces/el_prisionero/el_prisionero_burla.mp3",
+     "_texto": "Bienvenido a mi casa, visitante."
+    }
+   ],
+   "seleccion": [
+    {
+     "src": "usuario/v2/voces/el_prisionero/el_prisionero_seleccion.mp3",
+     "_texto": "De aquí no salgo. Tú tampoco."
+    }
+   ],
+   "intro": [
+    {
+     "src": "usuario/v2/voces/el_prisionero/el_prisionero_intro.mp3",
+     "_texto": "Años entre rejas te enseñan a pelear sucio."
+    }
+   ],
+   "_espaciado": "pasos de simulación (60 = 1 s) entre dos frases de la misma categoría: fuerte 2 s, especial 2.5 s, daño largo 8 s (mientras, la interjección corta), burla 15 s. Valores de DISEÑO para que una frase de 1-3 s no se repita encima de sí misma; TODO: VERIFICAR jugando."
+  },
+  "v2_el_patron": {
+   "_doc": "El Patrón: paquete Audio v2 del usuario (voz sintetizada, TTS). Frases enteras salvo «dolor»: la interjección inicial de «daño» y «caída», cortada en su primera pausa (medido y comprobado con reconocimiento de voz; no escuchado).",
+   "frases": true,
+   "gain": 0.8,
+   "_gain": "0.8 (-1.9 dB): medido, el máximo de 400 ms de las frases queda ~2 dB sobre los gritos de los bancos viejos con el mismo RMS. TODO: VERIFICAR escuchando.",
+   "espaciado": {
+    "fuerte": 120,
+    "esp": 150,
+    "dolor_f": 480,
+    "burla": 900
+   },
+   "fuerte": [
+    {
+     "src": "usuario/v2/voces/el_patron/el_patron_ataque.mp3",
+     "_texto": "¡Codo!"
+    }
+   ],
+   "esp": [
+    {
+     "src": "usuario/v2/voces/el_patron/el_patron_especial.mp3",
+     "_texto": "¡Rodilla del patrón!"
+    }
+   ],
+   "super": [
+    {
+     "src": "usuario/v2/voces/el_patron/el_patron_dm.mp3",
+     "_texto": "¡Muay thai! ¡Codos y rodillas! ¡Se acabó!"
+    }
+   ],
+   "dolor": [
+    {
+     "src": "usuario/v2/voces/el_patron/el_patron_dano.mp3",
+     "win": [
+      0,
+      0.895
+     ],
+     "_texto": "¡Grr!"
+    },
+    {
+     "src": "usuario/v2/voces/el_patron/el_patron_caida.mp3",
+     "win": [
+      0,
+      1.17
+     ],
+     "_texto": "¡Imposible!"
+    }
+   ],
+   "dolor_f": [
+    {
+     "src": "usuario/v2/voces/el_patron/el_patron_dano.mp3",
+     "_texto": "¡Grr! Te atreves a tocarme."
+    }
+   ],
+   "ko": [
+    {
+     "src": "usuario/v2/voces/el_patron/el_patron_caida.mp3",
+     "_texto": "¡Imposible! ¡Yo no caigo!"
+    }
+   ],
+   "derrota": [
+    {
+     "src": "usuario/v2/voces/el_patron/el_patron_derrota.mp3",
+     "_texto": "Mi patio... mi reino..."
+    }
+   ],
+   "victoria": [
+    {
+     "src": "usuario/v2/voces/el_patron/el_patron_victoria.mp3",
+     "_texto": "El patrón sigue mandando."
+    }
+   ],
+   "burla": [
+    {
+     "src": "usuario/v2/voces/el_patron/el_patron_burla.mp3",
+     "_texto": "Arrodíllate. Todavía puedes."
+    }
+   ],
+   "seleccion": [
+    {
+     "src": "usuario/v2/voces/el_patron/el_patron_seleccion.mp3",
+     "_texto": "Aquí nadie sale sin mi permiso."
+    }
+   ],
+   "intro": [
+    {
+     "src": "usuario/v2/voces/el_patron/el_patron_intro.mp3",
+     "_texto": "Este patio es mío. Y tú me debes respeto."
+    }
+   ],
+   "_espaciado": "pasos de simulación (60 = 1 s) entre dos frases de la misma categoría: fuerte 2 s, especial 2.5 s, daño largo 8 s (mientras, la interjección corta), burla 15 s. Valores de DISEÑO para que una frase de 1-3 s no se repita encima de sí misma; TODO: VERIFICAR jugando."
+  },
+  "v2_el_verde": {
+   "_doc": "El Verde: paquete Audio v2 del usuario (voz sintetizada, TTS). Frases enteras salvo «dolor»: la interjección inicial de «daño» y «caída», cortada en su primera pausa (medido y comprobado con reconocimiento de voz; no escuchado).",
+   "frases": true,
+   "gain": 0.8,
+   "_gain": "0.8 (-1.9 dB): medido, el máximo de 400 ms de las frases queda ~2 dB sobre los gritos de los bancos viejos con el mismo RMS. TODO: VERIFICAR escuchando.",
+   "espaciado": {
+    "fuerte": 120,
+    "esp": 150,
+    "dolor_f": 480,
+    "burla": 900
+   },
+   "fuerte": [
+    {
+     "src": "usuario/v2/voces/el_verde/el_verde_ataque.mp3",
+     "_texto": "¡Órale!"
+    }
+   ],
+   "esp": [
+    {
+     "src": "usuario/v2/voces/el_verde/el_verde_especial.mp3",
+     "_texto": "¡Ráfaga del barrio!"
+    }
+   ],
+   "super": [
+    {
+     "src": "usuario/v2/voces/el_verde/el_verde_dm.mp3",
+     "_texto": "¡Remate callejero! ¡A dormir!"
+    }
+   ],
+   "dolor": [
+    {
+     "src": "usuario/v2/voces/el_verde/el_verde_dano.mp3",
+     "win": [
+      0,
+      1.12
+     ],
+     "_texto": "¡Ay, güey!"
+    },
+    {
+     "src": "usuario/v2/voces/el_verde/el_verde_caida.mp3",
+     "win": [
+      0,
+      1.325
+     ],
+     "_texto": "¡No manches!"
+    }
+   ],
+   "dolor_f": [
+    {
+     "src": "usuario/v2/voces/el_verde/el_verde_dano.mp3",
+     "_texto": "¡Ay, güey! ¡Eso dolió!"
+    }
+   ],
+   "ko": [
+    {
+     "src": "usuario/v2/voces/el_verde/el_verde_caida.mp3",
+     "_texto": "¡No manches! ¡Al suelo!"
+    }
+   ],
+   "derrota": [
+    {
+     "src": "usuario/v2/voces/el_verde/el_verde_derrota.mp3",
+     "_texto": "Me bajaron... ni modo."
+    }
+   ],
+   "victoria": [
+    {
+     "src": "usuario/v2/voces/el_verde/el_verde_victoria.mp3",
+     "_texto": "El barrio manda, compa."
+    }
+   ],
+   "burla": [
+    {
+     "src": "usuario/v2/voces/el_verde/el_verde_burla.mp3",
+     "_texto": "Te falta barrio, campeón."
+    }
+   ],
+   "seleccion": [
+    {
+     "src": "usuario/v2/voces/el_verde/el_verde_seleccion.mp3",
+     "_texto": "¡Órale, a darle!"
+    }
+   ],
+   "intro": [
+    {
+     "src": "usuario/v2/voces/el_verde/el_verde_intro.mp3",
+     "_texto": "En el barrio me conocen. Y me respetan."
+    }
+   ],
+   "_espaciado": "pasos de simulación (60 = 1 s) entre dos frases de la misma categoría: fuerte 2 s, especial 2.5 s, daño largo 8 s (mientras, la interjección corta), burla 15 s. Valores de DISEÑO para que una frase de 1-3 s no se repita encima de sí misma; TODO: VERIFICAR jugando."
+  },
+  "v2_el_de_la_chaqueta": {
+   "_doc": "El de la Chaqueta: paquete Audio v2 del usuario (voz sintetizada, TTS). Frases enteras salvo «dolor»: la interjección inicial de «daño» y «caída», cortada en su primera pausa (medido y comprobado con reconocimiento de voz; no escuchado).",
+   "frases": true,
+   "gain": 0.8,
+   "_gain": "0.8 (-1.9 dB): medido, el máximo de 400 ms de las frases queda ~2 dB sobre los gritos de los bancos viejos con el mismo RMS. TODO: VERIFICAR escuchando.",
+   "espaciado": {
+    "fuerte": 120,
+    "esp": 150,
+    "dolor_f": 480,
+    "burla": 900
+   },
+   "fuerte": [
+    {
+     "src": "usuario/v2/voces/el_de_la_chaqueta/el_de_la_chaqueta_ataque.mp3",
+     "_texto": "¡Ya!"
+    }
+   ],
+   "esp": [
+    {
+     "src": "usuario/v2/voces/el_de_la_chaqueta/el_de_la_chaqueta_especial.mp3",
+     "_texto": "¡Golpe frío!"
+    }
+   ],
+   "super": [
+    {
+     "src": "usuario/v2/voces/el_de_la_chaqueta/el_de_la_chaqueta_dm.mp3",
+     "_texto": "¡Silencio total! Nadie vio nada."
+    }
+   ],
+   "dolor": [
+    {
+     "src": "usuario/v2/voces/el_de_la_chaqueta/el_de_la_chaqueta_dano.mp3",
+     "win": [
+      0,
+      0.62
+     ],
+     "_texto": "¡Hm!"
+    },
+    {
+     "src": "usuario/v2/voces/el_de_la_chaqueta/el_de_la_chaqueta_caida.mp3",
+     "win": [
+      0,
+      0.835
+     ],
+     "_texto": "¡Agh!"
+    }
+   ],
+   "dolor_f": [
+    {
+     "src": "usuario/v2/voces/el_de_la_chaqueta/el_de_la_chaqueta_dano.mp3",
+     "_texto": "¡Hm! Bien."
+    }
+   ],
+   "ko": [
+    {
+     "src": "usuario/v2/voces/el_de_la_chaqueta/el_de_la_chaqueta_caida.mp3",
+     "_texto": "¡Agh! ...Levántate."
+    }
+   ],
+   "derrota": [
+    {
+     "src": "usuario/v2/voces/el_de_la_chaqueta/el_de_la_chaqueta_derrota.mp3",
+     "_texto": "Me encontraron..."
+    }
+   ],
+   "victoria": [
+    {
+     "src": "usuario/v2/voces/el_de_la_chaqueta/el_de_la_chaqueta_victoria.mp3",
+     "_texto": "Listo. Vámonos."
+    }
+   ],
+   "burla": [
+    {
+     "src": "usuario/v2/voces/el_de_la_chaqueta/el_de_la_chaqueta_burla.mp3",
+     "_texto": "Mucho ruido para tan poco."
+    }
+   ],
+   "seleccion": [
+    {
+     "src": "usuario/v2/voces/el_de_la_chaqueta/el_de_la_chaqueta_seleccion.mp3",
+     "_texto": "Sin ruido. Sin testigos."
+    }
+   ],
+   "intro": [
+    {
+     "src": "usuario/v2/voces/el_de_la_chaqueta/el_de_la_chaqueta_intro.mp3",
+     "_texto": "Habla poco. Pega primero."
+    }
+   ],
+   "_espaciado": "pasos de simulación (60 = 1 s) entre dos frases de la misma categoría: fuerte 2 s, especial 2.5 s, daño largo 8 s (mientras, la interjección corta), burla 15 s. Valores de DISEÑO para que una frase de 1-3 s no se repita encima de sí misma; TODO: VERIFICAR jugando."
+  },
+  "v2_el_naranja": {
+   "_doc": "El Naranja: paquete Audio v2 del usuario (voz sintetizada, TTS). Frases enteras salvo «dolor»: la interjección inicial de «daño» y «caída», cortada en su primera pausa (medido y comprobado con reconocimiento de voz; no escuchado).",
+   "frases": true,
+   "gain": 0.8,
+   "_gain": "0.8 (-1.9 dB): medido, el máximo de 400 ms de las frases queda ~2 dB sobre los gritos de los bancos viejos con el mismo RMS. TODO: VERIFICAR escuchando.",
+   "espaciado": {
+    "fuerte": 120,
+    "esp": 150,
+    "dolor_f": 480,
+    "burla": 900
+   },
+   "fuerte": [
+    {
+     "src": "usuario/v2/voces/el_naranja/el_naranja_ataque.mp3",
+     "_texto": "¡Toma esto!"
+    }
+   ],
+   "esp": [
+    {
+     "src": "usuario/v2/voces/el_naranja/el_naranja_especial.mp3",
+     "_texto": "¡Patada giratoria!"
+    }
+   ],
+   "super": [
+    {
+     "src": "usuario/v2/voces/el_naranja/el_naranja_dm.mp3",
+     "_texto": "¡Técnica suprema! ¡Fin del combate!"
+    }
+   ],
+   "dolor": [
+    {
+     "src": "usuario/v2/voces/el_naranja/el_naranja_dano.mp3",
+     "win": [
+      0,
+      0.67
+     ],
+     "_texto": "¡Agh!"
+    },
+    {
+     "src": "usuario/v2/voces/el_naranja/el_naranja_caida.mp3",
+     "win": [
+      0,
+      0.845
+     ],
+     "_texto": "¡No!"
+    }
+   ],
+   "dolor_f": [
+    {
+     "src": "usuario/v2/voces/el_naranja/el_naranja_dano.mp3",
+     "_texto": "¡Agh! Buena técnica."
+    }
+   ],
+   "ko": [
+    {
+     "src": "usuario/v2/voces/el_naranja/el_naranja_caida.mp3",
+     "_texto": "¡No! ¡A levantarme!"
+    }
+   ],
+   "derrota": [
+    {
+     "src": "usuario/v2/voces/el_naranja/el_naranja_derrota.mp3",
+     "_texto": "Me faltó disciplina..."
+    }
+   ],
+   "victoria": [
+    {
+     "src": "usuario/v2/voces/el_naranja/el_naranja_victoria.mp3",
+     "_texto": "La disciplina vence a la fuerza."
+    }
+   ],
+   "burla": [
+    {
+     "src": "usuario/v2/voces/el_naranja/el_naranja_burla.mp3",
+     "_texto": "Tu guardia es un desastre."
+    }
+   ],
+   "seleccion": [
+    {
+     "src": "usuario/v2/voces/el_naranja/el_naranja_seleccion.mp3",
+     "_texto": "¡Listo para el combate!"
+    }
+   ],
+   "intro": [
+    {
+     "src": "usuario/v2/voces/el_naranja/el_naranja_intro.mp3",
+     "_texto": "Disciplina y honor, hasta en este patio."
+    }
+   ],
+   "_espaciado": "pasos de simulación (60 = 1 s) entre dos frases de la misma categoría: fuerte 2 s, especial 2.5 s, daño largo 8 s (mientras, la interjección corta), burla 15 s. Valores de DISEÑO para que una frase de 1-3 s no se repita encima de sí misma; TODO: VERIFICAR jugando."
+  },
+  "v2_el_limpiador": {
+   "_doc": "El Limpiador: paquete Audio v2 del usuario (voz sintetizada, TTS). Frases enteras salvo «dolor»: la interjección inicial de «daño» y «caída», cortada en su primera pausa (medido y comprobado con reconocimiento de voz; no escuchado).",
+   "frases": true,
+   "gain": 0.8,
+   "_gain": "0.8 (-1.9 dB): medido, el máximo de 400 ms de las frases queda ~2 dB sobre los gritos de los bancos viejos con el mismo RMS. TODO: VERIFICAR escuchando.",
+   "espaciado": {
+    "fuerte": 120,
+    "esp": 150,
+    "dolor_f": 480,
+    "burla": 900
+   },
+   "fuerte": [
+    {
+     "src": "usuario/v2/voces/el_limpiador/el_limpiador_ataque.mp3",
+     "_texto": "¡Fuera!"
+    }
+   ],
+   "esp": [
+    {
+     "src": "usuario/v2/voces/el_limpiador/el_limpiador_especial.mp3",
+     "_texto": "¡Chorro a presión!"
+    }
+   ],
+   "super": [
+    {
+     "src": "usuario/v2/voces/el_limpiador/el_limpiador_dm.mp3",
+     "_texto": "¡Inundación total! ¡A recoger tus pedazos!"
+    }
+   ],
+   "dolor": [
+    {
+     "src": "usuario/v2/voces/el_limpiador/el_limpiador_dano.mp3",
+     "win": [
+      0,
+      0.715
+     ],
+     "_texto": "¡Agh!"
+    },
+    {
+     "src": "usuario/v2/voces/el_limpiador/el_limpiador_caida.mp3",
+     "win": [
+      0,
+      0.655
+     ],
+     "_texto": "¡Ugh!"
+    }
+   ],
+   "dolor_f": [
+    {
+     "src": "usuario/v2/voces/el_limpiador/el_limpiador_dano.mp3",
+     "_texto": "¡Agh! Eso sí dolió."
+    }
+   ],
+   "ko": [
+    {
+     "src": "usuario/v2/voces/el_limpiador/el_limpiador_caida.mp3",
+     "_texto": "¡Ugh! El piso... está frío."
+    }
+   ],
+   "derrota": [
+    {
+     "src": "usuario/v2/voces/el_limpiador/el_limpiador_derrota.mp3",
+     "_texto": "Me toca descansar... por hoy."
+    }
+   ],
+   "victoria": [
+    {
+     "src": "usuario/v2/voces/el_limpiador/el_limpiador_victoria.mp3",
+     "_texto": "Patio limpio otra vez."
+    }
+   ],
+   "burla": [
+    {
+     "src": "usuario/v2/voces/el_limpiador/el_limpiador_burla.mp3",
+     "_texto": "Te voy a barrer como basura."
+    }
+   ],
+   "seleccion": [
+    {
+     "src": "usuario/v2/voces/el_limpiador/el_limpiador_seleccion.mp3",
+     "_texto": "Yo limpio este desastre."
+    }
+   ],
+   "intro": [
+    {
+     "src": "usuario/v2/voces/el_limpiador/el_limpiador_intro.mp3",
+     "_texto": "Treinta años cuidando este patio. No lo vas a romper."
+    }
+   ],
+   "_espaciado": "pasos de simulación (60 = 1 s) entre dos frases de la misma categoría: fuerte 2 s, especial 2.5 s, daño largo 8 s (mientras, la interjección corta), burla 15 s. Valores de DISEÑO para que una frase de 1-3 s no se repita encima de sí misma; TODO: VERIFICAR jugando."
+  },
+  "v2_la_santa_muerte": {
+   "_doc": "La Santa Muerte: paquete Audio v2 del usuario (voz sintetizada, TTS). Frases enteras salvo «dolor»: la interjección inicial de «daño» y «caída», cortada en su primera pausa (medido y comprobado con reconocimiento de voz; no escuchado).",
+   "frases": true,
+   "gain": 0.8,
+   "_gain": "0.8 (-1.9 dB): medido, el máximo de 400 ms de las frases queda ~2 dB sobre los gritos de los bancos viejos con el mismo RMS. TODO: VERIFICAR escuchando.",
+   "espaciado": {
+    "fuerte": 120,
+    "esp": 150,
+    "dolor_f": 480,
+    "burla": 900
+   },
+   "fuerte": [
+    {
+     "src": "usuario/v2/voces/la_santa_muerte/la_santa_muerte_ataque.mp3",
+     "_texto": "¡Ven a mí!"
+    }
+   ],
+   "esp": [
+    {
+     "src": "usuario/v2/voces/la_santa_muerte/la_santa_muerte_especial.mp3",
+     "_texto": "¡Manto de la muerte!"
+    }
+   ],
+   "super": [
+    {
+     "src": "usuario/v2/voces/la_santa_muerte/la_santa_muerte_dm.mp3",
+     "_texto": "¡Tu alma es mía! ¡Descansa en paz!"
+    }
+   ],
+   "dolor": [
+    {
+     "src": "usuario/v2/voces/la_santa_muerte/la_santa_muerte_dano.mp3",
+     "win": [
+      0,
+      0.73
+     ],
+     "_texto": "¡Ah!"
+    },
+    {
+     "src": "usuario/v2/voces/la_santa_muerte/la_santa_muerte_caida.mp3",
+     "win": [
+      0,
+      1.025
+     ],
+     "_texto": "¡No!"
+    }
+   ],
+   "dolor_f": [
+    {
+     "src": "usuario/v2/voces/la_santa_muerte/la_santa_muerte_dano.mp3",
+     "_texto": "¡Ah! Ni la muerte sangra así."
+    }
+   ],
+   "ko": [
+    {
+     "src": "usuario/v2/voces/la_santa_muerte/la_santa_muerte_caida.mp3",
+     "_texto": "¡No! Aún no es mi hora."
+    }
+   ],
+   "derrota": [
+    {
+     "src": "usuario/v2/voces/la_santa_muerte/la_santa_muerte_derrota.mp3",
+     "_texto": "Volveré por ti... siempre vuelvo."
+    }
+   ],
+   "victoria": [
+    {
+     "src": "usuario/v2/voces/la_santa_muerte/la_santa_muerte_victoria.mp3",
+     "_texto": "Otro nombre en mi lista."
+    }
+   ],
+   "burla": [
+    {
+     "src": "usuario/v2/voces/la_santa_muerte/la_santa_muerte_burla.mp3",
+     "_texto": "Reza. Te queda poco tiempo."
+    }
+   ],
+   "seleccion": [
+    {
+     "src": "usuario/v2/voces/la_santa_muerte/la_santa_muerte_seleccion.mp3",
+     "_texto": "Tu hora se acerca."
+    }
+   ],
+   "intro": [
+    {
+     "src": "usuario/v2/voces/la_santa_muerte/la_santa_muerte_intro.mp3",
+     "_texto": "Todos llegan a mí, tarde o temprano."
+    }
+   ],
+   "_espaciado": "pasos de simulación (60 = 1 s) entre dos frases de la misma categoría: fuerte 2 s, especial 2.5 s, daño largo 8 s (mientras, la interjección corta), burla 15 s. Valores de DISEÑO para que una frase de 1-3 s no se repita encima de sí misma; TODO: VERIFICAR jugando."
+  },
+  "v2_el_de_las_vendas": {
+   "_doc": "El de las Vendas: paquete Audio v2 del usuario (voz sintetizada, TTS). Frases enteras salvo «dolor»: la interjección inicial de «daño» y «caída», cortada en su primera pausa (medido y comprobado con reconocimiento de voz; no escuchado).",
+   "frases": true,
+   "gain": 0.8,
+   "_gain": "0.8 (-1.9 dB): medido, el máximo de 400 ms de las frases queda ~2 dB sobre los gritos de los bancos viejos con el mismo RMS. TODO: VERIFICAR escuchando.",
+   "espaciado": {
+    "fuerte": 120,
+    "esp": 150,
+    "dolor_f": 480,
+    "burla": 900
+   },
+   "fuerte": [
+    {
+     "src": "usuario/v2/voces/el_de_las_vendas/el_de_las_vendas_ataque.mp3",
+     "_texto": "¡Toma!"
+    }
+   ],
+   "esp": [
+    {
+     "src": "usuario/v2/voces/el_de_las_vendas/el_de_las_vendas_especial.mp3",
+     "_texto": "¡Furia vendada!"
+    }
+   ],
+   "super": [
+    {
+     "src": "usuario/v2/voces/el_de_las_vendas/el_de_las_vendas_dm.mp3",
+     "_texto": "¡Golpe final! ¡Quédate en el suelo!"
+    }
+   ],
+   "dolor": [
+    {
+     "src": "usuario/v2/voces/el_de_las_vendas/el_de_las_vendas_dano.mp3",
+     "win": [
+      0,
+      0.83
+     ],
+     "_texto": "¡Agh!"
+    },
+    {
+     "src": "usuario/v2/voces/el_de_las_vendas/el_de_las_vendas_caida.mp3",
+     "win": [
+      0,
+      0.755
+     ],
+     "_texto": "¡Ugh!"
+    }
+   ],
+   "dolor_f": [
+    {
+     "src": "usuario/v2/voces/el_de_las_vendas/el_de_las_vendas_dano.mp3",
+     "_texto": "¡Agh! Una cicatriz más."
+    }
+   ],
+   "ko": [
+    {
+     "src": "usuario/v2/voces/el_de_las_vendas/el_de_las_vendas_caida.mp3",
+     "_texto": "¡Ugh! Otra vez al suelo..."
+    }
+   ],
+   "derrota": [
+    {
+     "src": "usuario/v2/voces/el_de_las_vendas/el_de_las_vendas_derrota.mp3",
+     "_texto": "Las vendas... no aguantaron."
+    }
+   ],
+   "victoria": [
+    {
+     "src": "usuario/v2/voces/el_de_las_vendas/el_de_las_vendas_victoria.mp3",
+     "_texto": "Sigo de pie. Como siempre."
+    }
+   ],
+   "burla": [
+    {
+     "src": "usuario/v2/voces/el_de_las_vendas/el_de_las_vendas_burla.mp3",
+     "_texto": "¿Eso es todo lo que traes?"
+    }
+   ],
+   "seleccion": [
+    {
+     "src": "usuario/v2/voces/el_de_las_vendas/el_de_las_vendas_seleccion.mp3",
+     "_texto": "No preguntes por las vendas."
+    }
+   ],
+   "intro": [
+    {
+     "src": "usuario/v2/voces/el_de_las_vendas/el_de_las_vendas_intro.mp3",
+     "_texto": "Ya sobreviví a lo peor. Tú no eres lo peor."
+    }
+   ],
+   "_espaciado": "pasos de simulación (60 = 1 s) entre dos frases de la misma categoría: fuerte 2 s, especial 2.5 s, daño largo 8 s (mientras, la interjección corta), burla 15 s. Valores de DISEÑO para que una frase de 1-3 s no se repita encima de sí misma; TODO: VERIFICAR jugando."
   }
  },
  "announcer": {
@@ -1171,5 +1899,25 @@
   "down": [
    "usuario/sfx_derribo_caida.mp3"
   ]
+ },
+ "sfx_v2": {
+  "_doc": "Efectos de ataque del paquete Audio v2 (sintetizados por procedimiento). Salen a assets/audio/golpes_v2/<clave>.wav; quién y cuándo los usa: data/sonidos_ataque.json.",
+  "golpe_ligero": "usuario/v2/sfx/golpe_ligero.wav",
+  "golpe_medio": "usuario/v2/sfx/golpe_medio.wav",
+  "golpe_fuerte": "usuario/v2/sfx/golpe_fuerte.wav",
+  "patada": "usuario/v2/sfx/patada.wav",
+  "codazo": "usuario/v2/sfx/codazo.wav",
+  "rodillazo": "usuario/v2/sfx/rodillazo.wav",
+  "bloqueo": "usuario/v2/sfx/bloqueo.wav",
+  "impacto_guardia": "usuario/v2/sfx/impacto_guardia.wav",
+  "whiff_puno": "usuario/v2/sfx/whiff_puno.wav",
+  "whiff_patada": "usuario/v2/sfx/whiff_patada.wav",
+  "agarre": "usuario/v2/sfx/agarre.wav",
+  "proyectil": "usuario/v2/sfx/proyectil.wav",
+  "especial": "usuario/v2/sfx/especial.wav",
+  "dm_super": "usuario/v2/sfx/dm_super.wav",
+  "explosion_especial": "usuario/v2/sfx/explosion_especial.wav",
+  "ko": "usuario/v2/sfx/ko.wav",
+  "caida_suelo": "usuario/v2/sfx/caida_suelo.wav"
  }
 }

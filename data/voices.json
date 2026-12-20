@@ -1,5 +1,5 @@
 {
- "_doc": "Voces de personaje y anunciador estilo KOF. Capa de PRESENTACIÓN de engine/pg_audio.js (PGAudio.watch): solo lee el combate y nunca toca la simulación. \"banks\" y \"announcer\" los GENERA tools/build_audio.py (no editar a mano); \"characters\" (banco y tono de cada id del roster) y \"default\" sí se editan a mano. rate: tono/velocidad (1 = original). Categorías: atk (golpe débil), fuerte (golpe fuerte/agarre), esp (especial), super (súper/oculto), dolor, dolor_f (lanzado/guardia rota), ko.",
+ "_doc": "Voces de personaje y anunciador estilo KOF. Capa de PRESENTACIÓN de engine/pg_audio.js (PGAudio.watch): solo lee el combate y nunca toca la simulación. \"banks\" y \"announcer\" los GENERA tools/build_audio.py (no editar a mano); \"characters\" (banco y tono de cada id del roster) y \"default\" sí se editan a mano. rate: tono/velocidad (1 = original). Categorías: atk (golpe débil), fuerte (golpe fuerte/agarre), esp (especial), super (súper/oculto), dolor, dolor_f (lanzado/guardia rota), ko; solo en los bancos de FRASES (v2_*, paquete Audio v2 del usuario): derrota (K.O. o tiempo que pierde la pelea), victoria (pose del ganador al final), burla (activación del Modo MAX), seleccion (al elegirlo) e intro (pantalla VS). frases: sin microvariación de tono y con prioridad de frase larga; espaciado: pasos mínimos entre dos frases de la misma categoría.",
  "_genero": "Voz de mujer: La Tapia (calavera, canon); La Bichota (valentina_niebla), Peleadora, Marta Tere, La Sofi y Nina KOF (aún no jugable) por arte y nombre (TODO: VERIFICAR las provisionales). El resto, voz de hombre por arte y nombre. Los gritos de ataque de cada banco son de UNA sola grabación CC0, pero en 7 de los 8 bancos el dolor y/o el K.O. se tomaron de OTRA persona (ver _doc de cada banco), así que puede notarse el cambio de voz; solo m_grito_a es toda de la misma intérprete. Además, varios personajes comparten banco con otro tono: no son voces de actor propias como en KOF.",
  "enabled": true,
  "gain": 0.9,
@@ -55,7 +55,12 @@
    "ko": [
     "voces/h_grito_a/super_2.mp3",
     "voces/h_grito_a/ko_2.mp3"
-   ]
+   ],
+   "derrota": [],
+   "victoria": [],
+   "burla": [],
+   "seleccion": [],
+   "intro": []
   },
   "h_grito_b": {
    "_doc": "Hombre: vocalista \"3\" de Male Gruntyelling Sounds (HaelDB). Dolor prestado: craigsmith.",
@@ -99,7 +104,12 @@
     "voces/h_grito_b/ko_1.mp3",
     "voces/h_grito_b/ko_2.mp3",
     "voces/h_grito_b/ko_3.mp3"
-   ]
+   ],
+   "derrota": [],
+   "victoria": [],
+   "burla": [],
+   "seleccion": [],
+   "intro": []
   },
   "h_grito_c": {
    "_doc": "Hombre: vocalista sin prefijo de Male Gruntyelling Sounds (HaelDB); gritos largos (jefes). Dolor prestado: EZduzziteh.",
@@ -136,7 +146,12 @@
    "ko": [
     "voces/h_grito_c/ko_1.mp3",
     "voces/h_grito_c/ko_2.mp3"
-   ]
+   ],
+   "derrota": [],
+   "victoria": [],
+   "burla": [],
+   "seleccion": [],
+   "intro": []
   },
   "h_grito_d": {
    "_doc": "Hombre: vocalista \"2\" de Male Gruntyelling Sounds (HaelDB). Dolor prestado: craigsmith.",
@@ -173,7 +188,12 @@
    "ko": [
     "voces/h_grito_d/ko_1.mp3",
     "voces/h_grito_d/ko_2.mp3"
-   ]
+   ],
+   "derrota": [],
+   "victoria": [],
+   "burla": [],
+   "seleccion": [],
+   "intro": []
   },
   "h_punos": {
    "_doc": "Hombre: ShoutingPunches_Male (BaggoNotes, Freesound). Súper: el grito más largo; dolor y K.O. prestados: craigsmith.",
@@ -224,7 +244,12 @@
    "ko": [
     "voces/comun/ko_13.mp3",
     "voces/comun/dolor_f_10.mp3"
-   ]
+   ],
+   "derrota": [],
+   "victoria": [],
+   "burla": [],
+   "seleccion": [],
+   "intro": []
   },
   "h_grunido": {
    "_doc": "Hombre: Male Fight Grunts (ale-batec, Freesound). Dolor prestado: EZduzziteh; K.O.: craigsmith.",
@@ -268,7 +293,12 @@
    "ko": [
     "voces/comun/ko_13.mp3",
     "voces/comun/dolor_f_10.mp3"
-   ]
+   ],
+   "derrota": [],
+   "victoria": [],
+   "burla": [],
+   "seleccion": [],
+   "intro": []
   },
   "m_grito_a": {
    "_doc": "Mujer: Female Fighting Grunts (craigsmith, Freesound). Todo de la misma intérprete.",
@@ -302,7 +332,12 @@
    ],
    "ko": [
     "voces/m_grito_a/ko_1.mp3"
-   ]
+   ],
+   "derrota": [],
+   "victoria": [],
+   "burla": [],
+   "seleccion": [],
+   "intro": []
   },
   "m_grito_b": {
    "_doc": "Mujer: Female voice sample, fighting noises (BlueSiren, Freesound); solo gritos de una sílaba (desde 33 s; las frases habladas quedan fuera). K.O. prestado: Girl_Scream_Short (tcrocker68).",
@@ -335,6 +370,379 @@
    ],
    "ko": [
     "voces/m_grito_b/ko_1.mp3"
+   ],
+   "derrota": [],
+   "victoria": [],
+   "burla": [],
+   "seleccion": [],
+   "intro": []
+  },
+  "v2_el_prisionero": {
+   "_doc": "El Prisionero: paquete Audio v2 del usuario (voz sintetizada, TTS). Frases enteras salvo «dolor»: la interjección inicial de «daño» y «caída», cortada en su primera pausa (medido y comprobado con reconocimiento de voz; no escuchado).",
+   "frases": true,
+   "espaciado": {
+    "fuerte": 120,
+    "esp": 150,
+    "dolor_f": 480,
+    "burla": 900
+   },
+   "gain": 0.8,
+   "atk": [],
+   "fuerte": [
+    "voces/v2_el_prisionero/fuerte_1.mp3"
+   ],
+   "esp": [
+    "voces/v2_el_prisionero/esp_1.mp3"
+   ],
+   "super": [
+    "voces/v2_el_prisionero/super_1.mp3"
+   ],
+   "dolor": [
+    "voces/v2_el_prisionero/dolor_1.mp3",
+    "voces/v2_el_prisionero/dolor_2.mp3"
+   ],
+   "dolor_f": [
+    "voces/v2_el_prisionero/dolor_f_1.mp3"
+   ],
+   "ko": [
+    "voces/v2_el_prisionero/ko_1.mp3"
+   ],
+   "derrota": [
+    "voces/v2_el_prisionero/derrota_1.mp3"
+   ],
+   "victoria": [
+    "voces/v2_el_prisionero/victoria_1.mp3"
+   ],
+   "burla": [
+    "voces/v2_el_prisionero/burla_1.mp3"
+   ],
+   "seleccion": [
+    "voces/v2_el_prisionero/seleccion_1.mp3"
+   ],
+   "intro": [
+    "voces/v2_el_prisionero/intro_1.mp3"
+   ]
+  },
+  "v2_el_patron": {
+   "_doc": "El Patrón: paquete Audio v2 del usuario (voz sintetizada, TTS). Frases enteras salvo «dolor»: la interjección inicial de «daño» y «caída», cortada en su primera pausa (medido y comprobado con reconocimiento de voz; no escuchado).",
+   "frases": true,
+   "espaciado": {
+    "fuerte": 120,
+    "esp": 150,
+    "dolor_f": 480,
+    "burla": 900
+   },
+   "gain": 0.8,
+   "atk": [],
+   "fuerte": [
+    "voces/v2_el_patron/fuerte_1.mp3"
+   ],
+   "esp": [
+    "voces/v2_el_patron/esp_1.mp3"
+   ],
+   "super": [
+    "voces/v2_el_patron/super_1.mp3"
+   ],
+   "dolor": [
+    "voces/v2_el_patron/dolor_1.mp3",
+    "voces/v2_el_patron/dolor_2.mp3"
+   ],
+   "dolor_f": [
+    "voces/v2_el_patron/dolor_f_1.mp3"
+   ],
+   "ko": [
+    "voces/v2_el_patron/ko_1.mp3"
+   ],
+   "derrota": [
+    "voces/v2_el_patron/derrota_1.mp3"
+   ],
+   "victoria": [
+    "voces/v2_el_patron/victoria_1.mp3"
+   ],
+   "burla": [
+    "voces/v2_el_patron/burla_1.mp3"
+   ],
+   "seleccion": [
+    "voces/v2_el_patron/seleccion_1.mp3"
+   ],
+   "intro": [
+    "voces/v2_el_patron/intro_1.mp3"
+   ]
+  },
+  "v2_el_verde": {
+   "_doc": "El Verde: paquete Audio v2 del usuario (voz sintetizada, TTS). Frases enteras salvo «dolor»: la interjección inicial de «daño» y «caída», cortada en su primera pausa (medido y comprobado con reconocimiento de voz; no escuchado).",
+   "frases": true,
+   "espaciado": {
+    "fuerte": 120,
+    "esp": 150,
+    "dolor_f": 480,
+    "burla": 900
+   },
+   "gain": 0.8,
+   "atk": [],
+   "fuerte": [
+    "voces/v2_el_verde/fuerte_1.mp3"
+   ],
+   "esp": [
+    "voces/v2_el_verde/esp_1.mp3"
+   ],
+   "super": [
+    "voces/v2_el_verde/super_1.mp3"
+   ],
+   "dolor": [
+    "voces/v2_el_verde/dolor_1.mp3",
+    "voces/v2_el_verde/dolor_2.mp3"
+   ],
+   "dolor_f": [
+    "voces/v2_el_verde/dolor_f_1.mp3"
+   ],
+   "ko": [
+    "voces/v2_el_verde/ko_1.mp3"
+   ],
+   "derrota": [
+    "voces/v2_el_verde/derrota_1.mp3"
+   ],
+   "victoria": [
+    "voces/v2_el_verde/victoria_1.mp3"
+   ],
+   "burla": [
+    "voces/v2_el_verde/burla_1.mp3"
+   ],
+   "seleccion": [
+    "voces/v2_el_verde/seleccion_1.mp3"
+   ],
+   "intro": [
+    "voces/v2_el_verde/intro_1.mp3"
+   ]
+  },
+  "v2_el_de_la_chaqueta": {
+   "_doc": "El de la Chaqueta: paquete Audio v2 del usuario (voz sintetizada, TTS). Frases enteras salvo «dolor»: la interjección inicial de «daño» y «caída», cortada en su primera pausa (medido y comprobado con reconocimiento de voz; no escuchado).",
+   "frases": true,
+   "espaciado": {
+    "fuerte": 120,
+    "esp": 150,
+    "dolor_f": 480,
+    "burla": 900
+   },
+   "gain": 0.8,
+   "atk": [],
+   "fuerte": [
+    "voces/v2_el_de_la_chaqueta/fuerte_1.mp3"
+   ],
+   "esp": [
+    "voces/v2_el_de_la_chaqueta/esp_1.mp3"
+   ],
+   "super": [
+    "voces/v2_el_de_la_chaqueta/super_1.mp3"
+   ],
+   "dolor": [
+    "voces/v2_el_de_la_chaqueta/dolor_1.mp3",
+    "voces/v2_el_de_la_chaqueta/dolor_2.mp3"
+   ],
+   "dolor_f": [
+    "voces/v2_el_de_la_chaqueta/dolor_f_1.mp3"
+   ],
+   "ko": [
+    "voces/v2_el_de_la_chaqueta/ko_1.mp3"
+   ],
+   "derrota": [
+    "voces/v2_el_de_la_chaqueta/derrota_1.mp3"
+   ],
+   "victoria": [
+    "voces/v2_el_de_la_chaqueta/victoria_1.mp3"
+   ],
+   "burla": [
+    "voces/v2_el_de_la_chaqueta/burla_1.mp3"
+   ],
+   "seleccion": [
+    "voces/v2_el_de_la_chaqueta/seleccion_1.mp3"
+   ],
+   "intro": [
+    "voces/v2_el_de_la_chaqueta/intro_1.mp3"
+   ]
+  },
+  "v2_el_naranja": {
+   "_doc": "El Naranja: paquete Audio v2 del usuario (voz sintetizada, TTS). Frases enteras salvo «dolor»: la interjección inicial de «daño» y «caída», cortada en su primera pausa (medido y comprobado con reconocimiento de voz; no escuchado).",
+   "frases": true,
+   "espaciado": {
+    "fuerte": 120,
+    "esp": 150,
+    "dolor_f": 480,
+    "burla": 900
+   },
+   "gain": 0.8,
+   "atk": [],
+   "fuerte": [
+    "voces/v2_el_naranja/fuerte_1.mp3"
+   ],
+   "esp": [
+    "voces/v2_el_naranja/esp_1.mp3"
+   ],
+   "super": [
+    "voces/v2_el_naranja/super_1.mp3"
+   ],
+   "dolor": [
+    "voces/v2_el_naranja/dolor_1.mp3",
+    "voces/v2_el_naranja/dolor_2.mp3"
+   ],
+   "dolor_f": [
+    "voces/v2_el_naranja/dolor_f_1.mp3"
+   ],
+   "ko": [
+    "voces/v2_el_naranja/ko_1.mp3"
+   ],
+   "derrota": [
+    "voces/v2_el_naranja/derrota_1.mp3"
+   ],
+   "victoria": [
+    "voces/v2_el_naranja/victoria_1.mp3"
+   ],
+   "burla": [
+    "voces/v2_el_naranja/burla_1.mp3"
+   ],
+   "seleccion": [
+    "voces/v2_el_naranja/seleccion_1.mp3"
+   ],
+   "intro": [
+    "voces/v2_el_naranja/intro_1.mp3"
+   ]
+  },
+  "v2_el_limpiador": {
+   "_doc": "El Limpiador: paquete Audio v2 del usuario (voz sintetizada, TTS). Frases enteras salvo «dolor»: la interjección inicial de «daño» y «caída», cortada en su primera pausa (medido y comprobado con reconocimiento de voz; no escuchado).",
+   "frases": true,
+   "espaciado": {
+    "fuerte": 120,
+    "esp": 150,
+    "dolor_f": 480,
+    "burla": 900
+   },
+   "gain": 0.8,
+   "atk": [],
+   "fuerte": [
+    "voces/v2_el_limpiador/fuerte_1.mp3"
+   ],
+   "esp": [
+    "voces/v2_el_limpiador/esp_1.mp3"
+   ],
+   "super": [
+    "voces/v2_el_limpiador/super_1.mp3"
+   ],
+   "dolor": [
+    "voces/v2_el_limpiador/dolor_1.mp3",
+    "voces/v2_el_limpiador/dolor_2.mp3"
+   ],
+   "dolor_f": [
+    "voces/v2_el_limpiador/dolor_f_1.mp3"
+   ],
+   "ko": [
+    "voces/v2_el_limpiador/ko_1.mp3"
+   ],
+   "derrota": [
+    "voces/v2_el_limpiador/derrota_1.mp3"
+   ],
+   "victoria": [
+    "voces/v2_el_limpiador/victoria_1.mp3"
+   ],
+   "burla": [
+    "voces/v2_el_limpiador/burla_1.mp3"
+   ],
+   "seleccion": [
+    "voces/v2_el_limpiador/seleccion_1.mp3"
+   ],
+   "intro": [
+    "voces/v2_el_limpiador/intro_1.mp3"
+   ]
+  },
+  "v2_la_santa_muerte": {
+   "_doc": "La Santa Muerte: paquete Audio v2 del usuario (voz sintetizada, TTS). Frases enteras salvo «dolor»: la interjección inicial de «daño» y «caída», cortada en su primera pausa (medido y comprobado con reconocimiento de voz; no escuchado).",
+   "frases": true,
+   "espaciado": {
+    "fuerte": 120,
+    "esp": 150,
+    "dolor_f": 480,
+    "burla": 900
+   },
+   "gain": 0.8,
+   "atk": [],
+   "fuerte": [
+    "voces/v2_la_santa_muerte/fuerte_1.mp3"
+   ],
+   "esp": [
+    "voces/v2_la_santa_muerte/esp_1.mp3"
+   ],
+   "super": [
+    "voces/v2_la_santa_muerte/super_1.mp3"
+   ],
+   "dolor": [
+    "voces/v2_la_santa_muerte/dolor_1.mp3",
+    "voces/v2_la_santa_muerte/dolor_2.mp3"
+   ],
+   "dolor_f": [
+    "voces/v2_la_santa_muerte/dolor_f_1.mp3"
+   ],
+   "ko": [
+    "voces/v2_la_santa_muerte/ko_1.mp3"
+   ],
+   "derrota": [
+    "voces/v2_la_santa_muerte/derrota_1.mp3"
+   ],
+   "victoria": [
+    "voces/v2_la_santa_muerte/victoria_1.mp3"
+   ],
+   "burla": [
+    "voces/v2_la_santa_muerte/burla_1.mp3"
+   ],
+   "seleccion": [
+    "voces/v2_la_santa_muerte/seleccion_1.mp3"
+   ],
+   "intro": [
+    "voces/v2_la_santa_muerte/intro_1.mp3"
+   ]
+  },
+  "v2_el_de_las_vendas": {
+   "_doc": "El de las Vendas: paquete Audio v2 del usuario (voz sintetizada, TTS). Frases enteras salvo «dolor»: la interjección inicial de «daño» y «caída», cortada en su primera pausa (medido y comprobado con reconocimiento de voz; no escuchado).",
+   "frases": true,
+   "espaciado": {
+    "fuerte": 120,
+    "esp": 150,
+    "dolor_f": 480,
+    "burla": 900
+   },
+   "gain": 0.8,
+   "atk": [],
+   "fuerte": [
+    "voces/v2_el_de_las_vendas/fuerte_1.mp3"
+   ],
+   "esp": [
+    "voces/v2_el_de_las_vendas/esp_1.mp3"
+   ],
+   "super": [
+    "voces/v2_el_de_las_vendas/super_1.mp3"
+   ],
+   "dolor": [
+    "voces/v2_el_de_las_vendas/dolor_1.mp3",
+    "voces/v2_el_de_las_vendas/dolor_2.mp3"
+   ],
+   "dolor_f": [
+    "voces/v2_el_de_las_vendas/dolor_f_1.mp3"
+   ],
+   "ko": [
+    "voces/v2_el_de_las_vendas/ko_1.mp3"
+   ],
+   "derrota": [
+    "voces/v2_el_de_las_vendas/derrota_1.mp3"
+   ],
+   "victoria": [
+    "voces/v2_el_de_las_vendas/victoria_1.mp3"
+   ],
+   "burla": [
+    "voces/v2_el_de_las_vendas/burla_1.mp3"
+   ],
+   "seleccion": [
+    "voces/v2_el_de_las_vendas/seleccion_1.mp3"
+   ],
+   "intro": [
+    "voces/v2_el_de_las_vendas/intro_1.mp3"
    ]
   }
  },
@@ -439,16 +847,18 @@
    "rate": 1.02
   },
   "gasu_harlequin": {
-   "bank": "h_grito_d",
-   "rate": 1.08
+   "bank": "v2_el_verde",
+   "rate": 1.0,
+   "_nota": "voz de «El Verde» (paquete Audio v2): el usuario decidió el 2026-12-14 que El Verde es Gasu redibujado (su traje alterno «Traje oscuro»); la voz vale para los dos trajes. Antes: h_grito_d, rate 1.08."
   },
   "negrito_nito": {
    "bank": "h_punos",
    "rate": 1.1
   },
   "luchador_v2": {
-   "bank": "h_punos",
-   "rate": 0.97
+   "bank": "v2_el_de_la_chaqueta",
+   "rate": 1.0,
+   "_nota": "voz de «El de la Chaqueta» (paquete Audio v2): decisión del usuario del 2026-12-14, El de la Chaqueta = Omar redibujado (traje alterno). Antes: h_punos, rate 0.97."
   },
   "gordo": {
    "bank": "h_grunido",
@@ -477,8 +887,9 @@
    "_nota": "mujer por el nombre; aún no es jugable (needs_data). TODO: VERIFICAR"
   },
   "el_aedillo": {
-   "bank": "h_grito_d",
-   "rate": 0.92
+   "bank": "v2_el_de_las_vendas",
+   "rate": 1.0,
+   "_nota": "voz de «El de las Vendas» (paquete Audio v2) por el DISEÑO: barba, vendas rojas en las manos y chamarra negra, mismo dibujo. TODO: VERIFICAR con el usuario. Antes: h_grito_d, rate 0.92."
   },
   "el_paisa_sistem": {
    "bank": "h_grito_a",
@@ -502,25 +913,29 @@
    "_nota": "mujer por el arte; nombre provisional. TODO: VERIFICAR"
   },
   "marta_tere": {
-   "bank": "m_grito_a",
-   "rate": 0.94,
-   "_nota": "mujer por el arte y el nombre del usuario"
+   "bank": "v2_la_santa_muerte",
+   "rate": 1.0,
+   "_nota": "voz de «La Santa Muerte» (paquete Audio v2, voz de mujer) por el DISEÑO: luchadora con cara de calavera. TODO: VERIFICAR con el usuario. Antes: m_grito_a, rate 0.94."
   },
   "chimuelo": {
-   "bank": "h_punos",
-   "rate": 0.92
+   "bank": "v2_el_naranja",
+   "rate": 1.0,
+   "_nota": "voz de «El Naranja» (paquete Audio v2): decisión del usuario del 2026-12-14, El Naranja = Chimuelo redibujado (traje alterno). Antes: h_punos, rate 0.92."
   },
   "el_dengue": {
-   "bank": "h_grunido",
-   "rate": 1.0
+   "bank": "v2_el_limpiador",
+   "rate": 1.0,
+   "_nota": "voz de «El Limpiador» (paquete Audio v2) por el DISEÑO: conserje de overol azul y gorra que pelea con el trapeador y agua; su súper es «¡Inundación total!». TODO: VERIFICAR con el usuario. Antes: h_grunido, rate 1.0."
   },
   "el_prisionero": {
-   "bank": "h_grito_c",
-   "rate": 0.98
+   "bank": "v2_el_prisionero",
+   "rate": 1.0,
+   "_nota": "El Prisionero: su propia voz del paquete Audio v2 (mismo nombre). Antes: h_grito_c, rate 0.98."
   },
   "el_patron": {
-   "bank": "h_grito_d",
-   "rate": 0.9
+   "bank": "v2_el_patron",
+   "rate": 1.0,
+   "_nota": "El Patrón: su propia voz del paquete Audio v2 (mismo nombre). Antes: h_grito_d, rate 0.9."
   }
  }
 }

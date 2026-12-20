@@ -25,6 +25,7 @@
     "test:voces": "node tools/voces_test.mjs",
     "test:musica": "node tools/musica_test.mjs",
     "test:chispa": "node tools/chispa_sonido_test.mjs",
+    "test:voces2": "node tools/voces_v2_test.mjs",
     "audio": "python3 tools/build_audio_index.py",
     "audio:check": "python3 tools/build_audio_index.py --check",
     "musica": "python3 tools/build_musica.py",
