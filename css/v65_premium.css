@@ -1,0 +1,280 @@
+/* V65 · Premium: zona segura del aviso (#toast).
+   El recuadro del Metro/Huentitán y la caja de desafíos de Cross viven arriba al centro
+   (aprox. y=82–132 según pantalla); el aviso base caía en y≈102 y los tapaba. Durante la
+   partida el aviso baja a una franja libre bajo esas cajas y bajo el letrero de combo.
+   Con tarjeta de tramo, ui.js sigue poniendo el aviso justo bajo su borde real (inline).
+   Con barra de jefe se conserva el desplazamiento de V64. */
+body.playing #toast{top:calc(max(10px,env(safe-area-inset-top)) + 150px)}
+@media(orientation:landscape) and (max-height:520px){
+  body.playing #toast{top:calc(max(8px,env(safe-area-inset-top)) + 142px)}
+}
+body.playing.bossBarOn:not(.bannerOn) #toast{top:calc(max(8px,env(safe-area-inset-top)) + 172px)}
+@media(orientation:landscape) and (max-height:380px){
+  body.playing.bossBarOn:not(.bannerOn) #toast{top:150px}
+}
+/* Entrada suave del aviso (sin animación si el sistema pide reducir movimiento). */
+#toast{transform:translateX(-50%) translateY(-4px);transition:opacity .18s,transform .18s}
+@media(prefers-reduced-motion:reduce){#toast{transition:opacity .18s;transform:translateX(-50%)}}
+
+/* V66 · Tarjeta de tramo en Cross: el banner centrado arriba (release_visual.css, top≈8px) caía sobre
+   la caja de desafío que dibuja el canvas (centrada, 28px de alto: y≈102–130 en pantalla normal,
+   y≈82–110 en compacta horizontal, y≈132–160 en vertical con los paneles apilados). En Cross el
+   banner baja justo debajo de esa caja; el aviso (#toast) lo sigue solo, porque ui.js placeToast()
+   lo pone bajo el borde real del banner. Fuera de Cross no cambia nada. */
+body.crossMode #banner{top:calc(max(8px,env(safe-area-inset-top)) + 138px)}
+@media(orientation:landscape) and (max-height:439px),(orientation:landscape) and (max-width:619px){
+  body.crossMode #banner{top:calc(max(8px,env(safe-area-inset-top)) + 118px)}
+}
+/* Horizontal muy angosta (≤464px): los paneles del HUD se apilan como en vertical y la caja baja a y≈132–160. */
+@media(orientation:landscape) and (max-width:464px){
+  body.crossMode #banner{top:calc(max(8px,env(safe-area-inset-top)) + 168px);width:min(88vw,340px)}
+}
+@media(orientation:portrait){
+  body.crossMode #banner{top:calc(max(8px,env(safe-area-inset-top)) + 168px);width:min(88vw,340px)}
+}
+
+/* V66.2 · Tarjeta de tramo en La Calzada: el banner centrado arriba caía sobre la barra de progreso
+   que dibuja el canvas (y≈14–48 en horizontal; en vertical va bajo el panel izquierdo, y≈118).
+   En chaseMode el banner baja justo debajo de esa barra; el aviso lo sigue vía placeToast(). */
+body.chaseMode:not(.crossMode) #banner{top:calc(max(8px,env(safe-area-inset-top)) + 56px)}
+@media(orientation:landscape) and (max-height:439px){
+  body.chaseMode:not(.crossMode) #banner{top:calc(max(8px,env(safe-area-inset-top)) + 50px)}
+}
+@media(orientation:portrait){
+  body.chaseMode:not(.crossMode) #banner{top:calc(max(8px,env(safe-area-inset-top)) + 152px);width:min(88vw,340px)}
+}
+
+/* ================= V67 · PULE MÁS AÚN TODO ================= */
+/* Tarjeta de jefe compacta bajo el HUD: ya no cubre a Sofía ni al jefe (antes centrada a pantalla completa). */
+#bossCard{place-items:start center;padding-top:max(118px,17vh)}
+#bossCard .bcBar{height:5.5vh}
+#bossCard .bcBody{width:min(680px,92vw);padding:10px 22px 12px;border-radius:14px;
+  background:linear-gradient(90deg,transparent,#000d 14%,#000d 86%,transparent);animation-duration:2s}
+#bossCard .bcName{font-size:clamp(22px,4.2vw,44px)}
+#bossCard .bcEpi{font-size:clamp(10px,1.4vw,14px)}
+@media(orientation:portrait){#bossCard{padding-top:max(168px,21vh)}#bossCard .bcName{font-size:clamp(20px,6.4vw,32px)}}
+@media(orientation:landscape) and (max-height:420px){#bossCard{padding-top:76px}#bossCard .bcBar{display:none}}
+/* Objetivo HUD en vertical: tercera línea permitida, sin tapar gameplay (la caja crece hacia abajo). */
+@media(orientation:portrait){
+  #hud .objective{-webkit-line-clamp:3;line-clamp:3;font-size:7.8px;line-height:1.32}
+  /* Chip TABLONES dentro de pantalla, bajo la caja derecha; pausa siempre visible. */
+  #builderHud{position:absolute;top:calc(max(8px,env(safe-area-inset-top)) + 96px);right:8px;max-width:44vw}
+  #pause{display:block;visibility:visible}
+  /* Menú teléfono: JUGAR/CONTINUAR sin desplazar en pantallas cortas. */
+  #menu.menu{gap:7px;padding:10px 11px}
+  #menu .menuBrand h1{font-size:clamp(22px,6.6vw,31px)}
+  #menu .menuStat{padding:5px 7px}#menu .menuStat b{font-size:14px}
+  #menu #missions .mission{min-height:56px}
+  #menu .worldHero{min-height:78px}
+  #worldTitle{font-size:20px}#worldDesc{font-size:9.5px}
+  #menu .tramo{height:28px}
+  /* Puente en vertical: el iframe ya trae su VOLVER; el del puente sobra. */
+  .surviveBack{display:none}
+  #bubble{width:min(88vw,400px);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 196px)}
+}
+/* V71 · Puente Grande con arte propio en hero y tarjeta: la calle de su atlas parallax
+   (antes el hero caía al arte de Escuela y la tarjeta era solo degradado CSS). */
+#menu[data-selection=puente_grande]{--accent:#ffd35a;--worldArt:url('../assets/puente_grande/backgrounds/atlas_parallax_calle.webp')}
+#menu[data-selection=puente_grande] .worldHero{background-position:center 30%;background-size:cover}
+#menu #missions .mission[data-m=puente_grande]{--cardAccent:#ffd35a;--cardArt:url('../assets/puente_grande/backgrounds/atlas_parallax_calle.webp');--art:url('../assets/puente_grande/backgrounds/atlas_parallax_calle.webp');--mission-art:url('../assets/puente_grande/backgrounds/atlas_parallax_calle.webp');
+  background-image:linear-gradient(180deg,#140f244d 0%,#140f2473 52%,#0a0f22d9 100%),var(--cardArt);
+  background-position:center 30%;background-size:cover}
+#menu #missions .mission[data-m=puente_grande] .mName{color:#fff3c4}
+/* Calzada: el aviso va sobre la banqueta cercana, encima de los controles, no sobre el carril. */
+body.chaseMode:not(.crossMode) #toast{top:auto;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 118px)}
+@media(orientation:portrait){body.chaseMode:not(.crossMode) #toast{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 212px)}}
+
+/* V68 contraste y detalle sin corte */
+body.contrast .panel,body.contrast .optRow,body.contrast #menu .tramoInfo{background:#020914f2!important;color:#fff!important;border-color:#fff!important}
+body.contrast button,body.contrast .mMeta,body.contrast small{color:#fff!important}
+body.contrast button:focus-visible{outline:3px solid #ffe45e;outline-offset:2px}
+#menu .tramoInfo small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.35}
+
+/* V71 · El aviso nunca se estira: con top y bottom a la vez (tarjeta de capítulo + Calzada)
+   crecía como rectángulo negro vacío sobre el centro. Alto según contenido, siempre. */
+#toast{height:max-content;max-height:38vh;overflow:hidden}
+
+/* V77 · Zona Cero · Sofía: fondo propio del selector (Centro infectado) */
+#menu[data-selection=zona_cero]{--accent:#b6ff5e;--worldArt:url('../assets/zona_cero/menu_centro.webp')}
+#menu #missions .mission[data-m=zona_cero]{--cardArt:url('../assets/zona_cero/menu_centro.webp');--art:url('../assets/zona_cero/menu_centro.webp');--mission-art:url('../assets/zona_cero/menu_centro.webp');--cardAccent:#b6ff5e;background-position:center 38%}
+#menu[data-selection=zona_cero] .worldHero{background-position:center 35%;background-size:cover}
+
+/* ================= V83 · NADA TAPA EL JUEGO =================
+   Regla de Viridiana: ningún banner/mensaje/HUD/control tapa el juego ni los controles,
+   al empezar ni durante, en vertical ni en horizontal; safe areas respetadas.
+   Este bloque va al final del último CSS que carga el HTML y solo acota geometría:
+   no cambia ids, clases ni el comportamiento de input.js. */
+
+/* --- 1 · Banner de entrada slim: chip superior bajo el HUD, nunca centro de pantalla.
+   Antes medía 340×120 (vertical, y176–296) y 321×129 (horizontal, y126–255) y tapaba
+   desafío Cross, combo y moto. Ahora alto acotado, título a 1 línea y línea a 2 líneas
+   con truncado; el driver se oculta en pantallas bajas/angostas. --- */
+#banner{pointer-events:none;overflow:hidden;max-height:92px;padding:7px 12px 8px;
+  width:min(88vw,380px);text-align:left}
+#banner .tag{font-size:8.5px;letter-spacing:.18em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#banner h2{margin:2px 0 3px;font-size:clamp(15px,2.4vw,20px);line-height:1.05;letter-spacing:-.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#banner p{font-size:11px;line-height:1.3;max-width:none;margin:0;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+#banner .driver{margin-top:3px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:640px),(max-height:540px){
+  #banner{max-height:76px;padding:6px 10px 7px}
+  #banner h2{font-size:16px}
+  #banner p{font-size:10.5px;line-height:1.28}
+  #banner .driver{display:none}
+}
+/* Plataformas: bajo las pastillas del HUD en vertical (antes top:100px rozaba el HUD);
+   en horizontal va en la franja central libre entre pastillas. Cross/Calzada conservan
+   sus tops de V66/V66.2 (bajo la caja de desafío / barra de progreso del canvas). */
+@media(orientation:portrait){
+  body:not(.crossMode):not(.chaseMode) #banner{top:calc(max(8px,env(safe-area-inset-top)) + 112px)}
+}
+@media(orientation:landscape) and (max-height:540px){
+  /* V84: centrado entre pastillas (la izquierda mide ~248px): antes x242 rozaba el HUD
+     al girar a horizontal con el banner vivo (solape medido de 18px en 844x390). */
+  body:not(.crossMode):not(.chaseMode) #banner{top:calc(max(8px,env(safe-area-inset-top)) + 58px);left:calc(50% + 48px);width:min(36vw,340px)}
+}
+
+/* --- 2 · Toast en zona segura: ancho acotado, máx. 2 líneas, nunca sobre los clusters
+   táctiles. Antes en horizontal llegaba a 686px y tapaba joystick y RAMPA/NITRO.
+   ui.js placeToast() lo pone bajo el borde real del banner/tarjeta y lo recalcula al
+   girar; sin banner manda la franja CSS bajo el HUD/desafío. --- */
+#toast{pointer-events:none;width:max-content;max-width:min(92vw,520px);height:max-content;
+  max-height:52px;padding:7px 12px;font-size:11px;line-height:1.3;letter-spacing:.06em;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+@media(orientation:landscape) and (max-height:540px){
+  /* Centrado entre clusters: ni joystick (izquierda) ni rejilla Cross (derecha). */
+  #toast{max-width:min(56vw,calc(100vw - 352px),520px)}
+  body.playing #toast{top:calc(max(8px,env(safe-area-inset-top)) + 140px)}
+}
+@media(orientation:portrait){
+  /* Bajo la caja de desafío Cross (y≈132–160) y bajo el HUD de plataformas. */
+  body.playing #toast{top:calc(max(8px,env(safe-area-inset-top)) + 168px)}
+  body.playing:not(.crossMode):not(.chaseMode) #toast{top:calc(max(8px,env(safe-area-inset-top)) + 196px)}
+}
+/* La Calzada conserva su aviso sobre la banqueta (V65), con el ancho nuevo acotado. */
+body.chaseMode:not(.crossMode) #toast{top:auto;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 126px)}
+@media(orientation:portrait){body.chaseMode:not(.crossMode) #toast{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 212px)}}
+/* Con barra de jefe el aviso sigue bajo ella (V64/V65), sin invadir controles. */
+body.playing.bossBarOn:not(.bannerOn) #toast{top:calc(max(8px,env(safe-area-inset-top)) + 172px)}
+@media(orientation:landscape) and (max-height:420px){
+  body.playing.bossBarOn:not(.bannerOn) #toast{top:150px}
+}
+
+/* --- 3 · #bubble y #card en zona segura.
+   Bubble: sobre la franja de controles en vertical; en horizontal corto va centrado y
+   angosto entre clusters (antes bottom:18px tapaba controles y moto).
+   Card: slim bajo el HUD, en el mismo hueco que el banner (la cola de ui.js los
+   muestra de uno en uno) y el toast se recoloca bajo su borde real. --- */
+#bubble{pointer-events:none;width:min(88vw,400px);max-height:84px;overflow:hidden;
+  bottom:calc(max(12px,env(safe-area-inset-bottom)) + 204px)}
+#bubble #bubbleText{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+@media(orientation:landscape) and (max-height:540px){
+  #bubble{width:min(44vw,360px);bottom:calc(max(8px,env(safe-area-inset-bottom)) + 128px)}
+}
+#card{pointer-events:none;overflow:hidden;max-height:80px;padding:7px 12px 8px;
+  width:min(88vw,360px);text-align:left;top:calc(max(8px,env(safe-area-inset-top)) + 112px)}
+#card .tag{font-size:8.5px;letter-spacing:.16em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#card h3{margin:2px 0 3px;font-size:16px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#card p{font-size:11px;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;
+  -webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+body.crossMode #card{top:calc(max(8px,env(safe-area-inset-top)) + 138px)}
+body.chaseMode:not(.crossMode) #card{top:calc(max(8px,env(safe-area-inset-top)) + 56px)}
+@media(orientation:portrait){
+  body.crossMode #card{top:calc(max(8px,env(safe-area-inset-top)) + 168px)}
+  body.chaseMode:not(.crossMode) #card{top:calc(max(8px,env(safe-area-inset-top)) + 152px)}
+}
+@media(orientation:landscape) and (max-height:540px){
+  #card{top:calc(max(8px,env(safe-area-inset-top)) + 58px);width:min(44vw,360px)}
+  body.crossMode #card{top:calc(max(8px,env(safe-area-inset-top)) + 118px)}
+  body.chaseMode:not(.crossMode) #card{top:calc(max(8px,env(safe-area-inset-top)) + 50px)}
+}
+
+/* --- 4 · Controles táctiles Cross más bajos (objetivos ≥40px) y safe areas laterales.
+   Antes en horizontal corto la franja medía ~190px (trucos 52×44 + filas 54/74 +
+   joystick 104) y en vertical ~200px; ahora ~172px y ~190px con la moto despejada. --- */
+#touch{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));
+  bottom:max(10px,env(safe-area-inset-bottom))}
+@media(orientation:landscape) and (max-height:540px){
+  body.crossMode #touch .crossControls{gap:6px}
+  body.crossMode #touch .crossTricks{gap:6px}
+  body.crossMode #touch .crossTricks .crossBtn{width:48px;height:40px;border-radius:12px}
+  body.crossMode #touch .crossTricks .crossBtn span{font-size:15px}
+  body.crossMode #touch .crossTricks .crossBtn small{font-size:7.5px}
+  body.crossMode #touch .crossMain{grid-template-columns:64px 92px;grid-template-rows:50px 68px;gap:6px}
+  body.crossMode #touch .crossMain .crossBtn span{font-size:20px}
+  body.crossMode #touch .crossMain .crossBtn.gas span{font-size:24px}
+  body.crossMode #touch #stickBase{width:96px;height:96px}
+  body.crossMode #touch #stickKnob{width:40px;height:40px}
+}
+@media(orientation:portrait) and (max-width:640px){
+  body.crossMode #touch .crossControls{gap:7px}
+  body.crossMode #touch .crossTricks{gap:6px}
+  body.crossMode #touch .crossTricks .crossBtn{width:52px;height:44px;border-radius:13px}
+  body.crossMode #touch .crossMain{grid-template-columns:68px 96px;grid-template-rows:56px 76px;gap:7px}
+  body.crossMode #touch #stickBase{width:104px;height:104px}
+}
+
+/* --- 5 · Selector en vertical: la columna de juego (hero + descripción + paradas +
+   detalle) va primero y los mundos debajo, con scroll propio del menú; JUGAR sigue
+   fijo abajo pero ya no cae sobre la descripción de Zona Cero ni sobre #tramoInfo
+   (antes descripción y804–927 bajo JUGAR y780–834 y detalle en y1035). La franja
+   inferior reserva espacio y lleva fondo opaco para que nada se lea bajo el botón. --- */
+@media(orientation:portrait) and (max-width:640px){
+  #menu.menu{overflow-y:auto;overscroll-behavior:contain;
+    padding-bottom:calc(max(10px,env(safe-area-inset-bottom)) + 86px)}
+  #menu .menuBody{grid-template-columns:1fr;gap:10px}
+  #menu .menuPlayCol{order:-1;padding:10px}
+  #menu .menuWorldsCol{order:0}
+  #menu .worldHero{min-height:0;padding:10px 12px;margin-bottom:8px}
+  #menu .worldHeroCopy{max-width:88%}
+  #worldTitle{font-size:20px}
+  #worldDesc{font-size:10.5px;line-height:1.32}
+  #menu .heroCast{opacity:.55}
+  #menu .tramo{height:34px}
+  #menu .tramoInfo{margin-top:7px;padding:7px 10px}
+  #menu #start{position:fixed;left:0;right:0;bottom:0;z-index:20;
+    width:min(calc(100vw - 24px),520px);margin:0 auto;
+    min-height:54px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));
+    box-shadow:0 -18px 28px 10px #070c17f2,0 3px 0 #0007}
+  /* Velo opaco tras la barra JUGAR: el contenido que pasa por debajo no se encime. */
+  #menu.menu::after{background:linear-gradient(180deg,#060b16dc 0%,#060b16c8 42%,#060b16f2 100%)}
+}
+/* Tarjetas bloqueadas legibles (Puente Grande casi negra): arte distinguible, texto
+   claro y candado visible; sigue sin poder tocarse (disabled en ui.js). */
+#menu #missions .mission.locked{filter:grayscale(.35) brightness(.94);opacity:1;color:#eef4fc;
+  border-color:#ffffff4d;cursor:not-allowed}
+#menu #missions .mission.locked::before{background:linear-gradient(180deg,#0b0f1e14 0%,#0b0f1eb8 86%)}
+#menu #missions .mission.locked .mNum{background:#ffd35a;color:#231400;font-size:12px;
+  border:1px solid #fff3c4;padding:2px 7px}
+#menu #missions .mission.locked .mName{color:#ffffff}
+#menu #missions .mission.locked .mMeta{color:#ffe9a8;opacity:1}
+#menu .tramo.locked{background:#2a3a4d;color:#a9bfd2}
+
+/* --- 6 · Tarjeta de desbloqueo Zona Cero: nunca más alta que la pantalla; botones
+   siempre alcanzables en horizontal (antes quedaban fuera/cortados). --- */
+#zonaUnlockCard{padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right))
+  max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#zonaUnlockCard .zonaUnlockBox{max-width:560px;width:min(100%,calc(100vw - 32px));
+  max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
+#zonaUnlockCard .zonaUnlockImg{width:100%;display:block;max-height:34dvh;object-fit:cover}
+#zonaUnlockCard button{min-height:44px}
+@media(orientation:landscape) and (max-height:540px){
+  #zonaUnlockCard .zonaUnlockImg{max-height:28dvh}
+  #zonaUnlockCard .zonaUnlockBody{padding:10px 14px 12px!important}
+  #zonaUnlockCard h2{font-size:22px!important;margin:4px 0 6px!important}
+  #zonaUnlockCard p{margin-bottom:10px!important;line-height:1.35!important}
+}
+
+/* --- 7 · Pausa y resultados dentro de pantalla en horizontal corta (740×360):
+   alto acotado con scroll propio si el contenido no cabe. --- */
+#pausePanel,#result{max-height:96dvh;overflow-y:auto;overscroll-behavior:contain}
+@media(orientation:landscape) and (max-height:440px){
+  #pausePanel,#result{padding:12px 16px;width:min(94vw,640px)}
+  #pausePanel h1,#result h1{font-size:clamp(24px,5vh,34px);margin:4px 0}
+  #pausePanel p{font-size:11.5px;line-height:1.35;margin:4px 0}
+}
+@media(orientation:portrait) and (max-width:640px){
+  /* La meta de la bloqueada (cómo se abre) se lee también en el teléfono. */
+  #menu #missions .mission.extra.locked .mMeta{display:block;font-size:8px;line-height:1.25}
+}
