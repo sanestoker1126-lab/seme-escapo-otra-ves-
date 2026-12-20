@@ -22,11 +22,44 @@ El motor cuenta con una capa de reserva (fallback) automática y transparente:
    automáticamente y de inmediato al sintetizador procedural WebAudio en tiempo real.
    El juego NUNCA se queda mudo ni se congela por falta de archivos.
 
-ESTADO DE LOS ASSETS INCLUIDOS:
---------------------------------
-El paquete incluye `intro_narration_es_mx.wav`; todavía no incluye los SFX de combate
-ni las tres pistas musicales esperadas. Hasta que se agreguen, esos sonidos siguen
-usando el sintetizador procedural.
+ESTADO DE LOS ASSETS INCLUIDOS (2026-12-20):
+---------------------------------------------
+Todo lo nuevo es CC0 (dominio público) salvo 3 archivos del usuario; créditos y licencias en
+docs/LICENCIAS_AUDIO.md. NO hay audio de KOF, MUGEN ni de otro juego comercial.
+Se GENERA con tools/build_audio.py (no editar estos archivos a mano; ver "Cómo regenerar").
+
+  Golpes (WAV 16 bit mono 44.1 kHz; el motor alterna las variantes _2.._5; el tono sube
+  un poco con cada golpe del combo y baja en el golpe final):
+    light.wav + light_2..5     Kenney "Impact Sounds" (impactPunch_medium)
+    heavy.wav + heavy_2..5     Kenney "Impact Sounds" (impactPunch_heavy)
+    crush.wav + crush_2..3     Kenney "Impact Sounds" (impactGlass_heavy) — guardia rota
+    head.wav / block.wav       del usuario (sudio.zip: sfx_head.ogg / sfx_block.ogg)
+    down.wav                   del usuario (sudio.zip: sfx_derribo_caida.mp3) — caída al suelo
+  En light, heavy, head, block y crush el sintetizador sigue sonando DEBAJO al 35 % como color
+  (config audio.synthUnderSample; 0 = solo la muestra). down suena solo con la muestra.
+
+  anunciador/ (WAV): round1, round2, round3, fight, ko, dblko, timeover
+    "Fight Voiceover" de dynajinn (Freesound), un paquete CC0 hecho para MUGEN.
+    El paquete NO trae "Round 4/5" ni "Final round": en la ronda extra (4) y en las rondas 4-5 del
+    modo Equipos solo se oye "Fight!". "Perfect" sigue sintetizado.
+
+  voces/<banco>/<categoría>_<n>.mp3 (MP3 96 kbps mono): gritos de personaje estilo KOF.
+    8 bancos (6 de hombre, 2 de mujer); categorías atk, fuerte, esp, super, dolor, dolor_f, ko.
+    voces/comun/ guarda los clips que comparten varios bancos (se escriben una sola vez).
+    Qué banco y tono usa cada personaje: data/voices.json -> "characters" (eso SÍ se edita a mano).
+
+  intro_narration_es_mx.wav    Narración inicial (ya venía en el proyecto).
+
+  Siguen con el sintetizador procedural: energy, super, boss, ko (golpe), round (campana, solo si no
+  está el "Fight!"), time (solo si no está "Time over"), perfect, dizzy, counter, tech, angelic,
+  special_angelic, rekka, ui, confirm, cancel y las tres músicas (menu, fight, boss).
+
+CÓMO REGENERAR:
+---------------
+  python3 tools/audio/descargar_fuentes.py DIR    (baja las fuentes CC0 y verifica su SHA-256)
+  python3 tools/build_audio.py --fuentes DIR       (escribe assets/audio/ y data/voices.json)
+  python3 tools/build_audio.py --fuentes DIR --check
+  Si solo agregas o quitas un archivo a mano: python3 tools/build_audio_index.py (o npm run audio)
 
 FORMATOS Y PARÁMETROS RECOMENDADOS:
 -----------------------------------
@@ -66,8 +99,9 @@ music_menu.wav             Música de títulos, menús y selección de personaje
 music_fight.wav            Música de fondo durante combates estándar.
 music_boss.wav             Música de fondo para el combate contra el jefe final.
 
-ARCHIVOS DE NARRACIÓN / VOCES INCLUIDOS:
-----------------------------------------
+ARCHIVOS DE NARRACIÓN INCLUIDOS:
+--------------------------------
 intro_narration_es_mx.wav  Narración cinematográfica inicial en español neutro / mexicano.
+(Las voces de personaje y el anunciador están arriba, en voces/ y anunciador/.)
 
 ===============================================================================

@@ -11,15 +11,22 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
 - Android: dos proyectos Gradle que compilan el mismo WebView (`android/app/src/main/…`):
   - raíz (`settings.gradle` + `app/build.gradle`, wrapper Gradle 9.3.1, AGP 9.1.1): `./gradlew assembleDebug`;
   - `android/` (AGP 8.7.3, Gradle ≥ 8.9 del sistema): `ANDROID_HOME=… tools/build_android.sh`.
+- **Audio (2.ª entrega del 2026-12-20):** golpes con muestra real (light, heavy, crush, head, block, down), anunciador
+  estilo MUGEN (Round 1-3, Fight!, K.O., Double K.O., Time over) y voces de personaje estilo KOF para los 43 ids
+  (`data/voices.json`). Todo CC0 salvo 3 archivos del usuario; nada de KOF/MUGEN. Detalle: `assets/audio/LEEME.txt`,
+  créditos: `docs/LICENCIAS_AUDIO.md`. Música y el resto de efectos siguen sintetizados.
 
-## Pruebas (salida real en `qa/runs/2026-12-20/`)
+## Pruebas (salida real en `qa/runs/2026-12-20b/`; la 1.ª entrega en `qa/runs/2026-12-20/`)
 | Suite | Resultado |
 |---|---|
 | `audit` (41 combates CPU vs CPU ×2, determinismo) | OK · 0 problemas · 3 avisos `[REF]` heredados (solo texto `source`) |
 | `vestia`, `golpes_nuevos`, `trajes`, `tempo`, `estilos --rapido` | OK |
 | `tobi_combo`, `toker_combo`, `special_flurry`, `sequence_audio`, `max_aura_taunts`, `cache_uncaught`, `impact_vfx` | OK |
-| `navegador_humo` (Chromium real, nueva) | OK · 41/41 jugables y 11/11 escenarios cargan, golpe real, táctil emulado |
-| Compilación Android (raíz debug+release y `tools/build_android.sh`) | OK tras el arreglo de firma; **sin instalar en teléfono** |
+| `voces_test` (nueva: voces, anunciador, determinismo con y sin audio) | OK |
+| `navegador_humo` (Chromium real) | OK · 41/41 jugables y 11/11 escenarios cargan, golpe real, táctil emulado; decodifica golpes/anunciador/voces y suenan en combate |
+| Compilación Android (raíz, debug) con el audio nuevo | OK · ver `qa/runs/2026-12-20b/android_compilacion.txt`; **sin instalar en teléfono** |
+| Regenerar el audio desde cero (`descargar_fuentes.py` + `build_audio.py --check`) | OK · 85/85 SHA-256 y mismos bytes |
+| **Escuchar** golpes, voces y anunciador | **NO EJECUTADO** (aquí no se puede oír; se eligió midiendo) |
 | Android físico, Reto Bluetooth, rendimiento real | **NO EJECUTADO** (no hay teléfono ni ADB) |
 | `estilos_test` completo (sin `--rapido`) | no ejecutado en esta entrega |
 
@@ -40,6 +47,14 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
 5. `game.html` menciona en un comentario `tools/sync_android.sh`, que no existe (la copia la hace `copyGame` en Gradle).
 6. Chromium muestra 4 avisos de rendimiento «GL Driver Message: GPU stall due to ReadPixels». No son errores; el motor
    no llama `readPixels`/`getImageData`; origen sin confirmar.
+7. **Audio sin escuchar.** Golpes, voces y anunciador se eligieron por medición (duración, pico, RMS, sílabas,
+   espectrogramas). Puede haber clips que suenen mal o fuera de lugar: `TODO: VERIFICAR` de oído, en PC y en teléfono.
+8. **Anunciador incompleto:** no hay «Round 4/5» ni «Final round» CC0 con la misma voz; en esas rondas solo suena
+   «Fight!». El paquete «Voiceover Pack: Fighter» de Kenney (CC0) sí trae `round_4`, `round_5` y `final_round`, pero
+   con otra voz y sin «K.O.»; no se mezcló para no cambiar de locutor a mitad de pelea.
+9. **Voces mezcladas:** en 7 de 8 bancos el dolor o el K.O. vienen de otra persona que los gritos de ataque.
+10. `light_3.wav` y `light_5.wav` acaban con un fundido de 15 ms desde unos −36 dB (los otros tres caen solos a −50 dB):
+   la fuente de Kenney trae rebotes que la guarda anti-clic corta. No debería oírse en combate; `TODO: VERIFICAR`.
 
 ## Correcciones a la auditoría de AI Studio (`docs/AUDIT_INITIAL_AI_STUDIO.md`)
 - Dice 12 provisionales: en `data/roster.json` son 13 (`don_garras`, `warriza_wasa`, `wasita`, `el_aedillo`,
@@ -60,7 +75,8 @@ no cambiaría nada. El resto (ritmo `tempo`/`comboRamp` de La Tapia) es cambio d
    `diego_cancha`, `pocheche`, `pocheche_tijeras`, `gordo`, `personaje_08`, `cadena`, `regente` y los 3 sin nombre
    (`joven_kof`, `personaje_maestro`, `peleadora`). Confirmados solo: Tobi = «El Sobrino» (protagonista) y
    `calavera` = «La Tapia».
-2. **22 WAV de audio** (19 efectos + 3 músicas, lista en `assets/audio/LEEME.txt`). Hoy suena el sintetizador.
+2. **Audio pendiente:** las 3 músicas y los efectos que siguen sintetizados (lista en `assets/audio/LEEME.txt`).
+   Confirmar de oído las voces elegidas y los géneros provisionales (`data/voices.json`, `TODO: VERIFICAR`).
 3. **Historia:** 8 cinemáticas individuales provisionales (`joven_kof`, `personaje_maestro`, `peleadora`, `marta_tere`,
    `chimuelo`, `el_dengue`, `el_prisionero`, `el_patron`). Equipos usa el texto de Solo: `TODO: VERIFICAR` si quieres
    capítulos propios (p. ej. el combate 3 de Equipos lo encabeza `carmesi`, no `calavera`). El reemplazo
@@ -68,3 +84,20 @@ no cambiaría nada. El resto (ritmo `tempo`/`comboRamp` de La Tapia) es cambio d
 4. **Poses faltantes** de los provisionales y trajes oscuros (sin hoja fuente no se inventan).
 5. **Aprobar o descartar** el ritmo de La Tapia.
 6. **Probar en Android físico** el APK firmado con la llave de prueba.
+
+## Audio que mandó el usuario (2026-12-20)
+`sudio.zip` (SHA-256 `22456d46…`) y `audio_escenario_diego_wasirris_2.zip` (`8cca9e58…`). Medido por canal, a su
+frecuencia nativa, sin mezclar a mono («>1.0» = muestras por encima de 0 dBFS al decodificar).
+
+| Archivo | Medición | Decisión |
+|---|---|---|
+| `audio/sfx_block.ogg`, `sfx_head.ogg`, `sfx_derribo_caida.mp3` | limpios (pico −0.7 / −14.3 / −1.4 dBFS, 0 muestras >1.0) | **Usados** (block, head, down); copia en `sources/audio_usuario/` |
+| `audio/sfx_light.ogg` | DC 0.057, 84 muestras >1.0, 29 tramos recortados | No usado (DC y recorte) |
+| `audio/sfx_heavy.ogg` | casi limpio (4 >1.0), pero ataque lento de 58 ms (sube como un «bum») | No usado: no suena a golpe seco |
+| `sfx/*.wav` (6 `combat_*` y `special_dark_impact_01`) y `processed/*.ogg` (7) | técnicamente limpios (sin recorte; ataque de 1-2 ms); en el espectrograma: bandas armónicas parejas, barridos y envolvente que pulsa (rasgos de sonido sintetizado). Los `sfx/*.wav` son en realidad **OGG Vorbis con extensión .wav** | No usados por **preferencia** (golpe grabado de Kenney), no por defecto. Si los prefieres de oído, se cambian: copiarlos a `sources/audio_usuario/` y apuntarlos en `tools/audio/fuentes.json` y `receta.json` |
+| `audio/sfx_body_impact.ogg`, `sfx_effort_grunt.ogg`, `sfx_energy.ogg`, `sfx_super.ogg` | leves (26 / 13 / 4 / 0 muestras >1.0) | No usados: fuera de lo pedido (golpes y voces); un solo gruñido no alcanza para un banco de voz |
+| `audio/music_menu/fight/boss.ogg` | 60-92 s; 652 / 140 / 59 muestras >1.0; terminan con 3.3-6.5 s por debajo de −30 dB (al repetirse en bucle quedaría un hueco) | No integradas: la música no se pidió; arreglarlas = recortar el final y bajar 1 dB |
+| `street/entrada_g`, `remate_g`, `super_g` | 6.5-7 s, limpios; son cortinillas musicales | No usados (no son voces ni golpes) |
+| `audio/intro_narration_es_mx.wav` | idéntico al que ya trae el juego | Sin cambio |
+| gatos, camión, `cancion_fondo`, `princesa_sofia`, `boss_*_v37`, `guadalajara_*`, `ambiente_*` | del otro juego («Se me fue el camión») | No usados |
+| Diego/Wasirris: `tema_escenario_callejero.wav` (123 s, 23.6 MB, 0 muestras >1.0), `sfx_diego_*`, `sfx_wasirris_*`, `sfx_parry_wasirris`, `sfx_inicio_round_callejero`, `sfx_ambiente_lluvia_cancha` (pico −26 dBFS) | `sfx_diego_golpe_potente` muy bajo (pico −23.6 dBFS); `sfx_wasirris_*` con 5-19 muestras >1.0 | No integrados: el motor no tiene sonidos por personaje ni por escenario (haría falta código nuevo). Pendiente de tu decisión |

@@ -1,0 +1,21 @@
+COMPILACIÓN ANDROID REAL · 2026-12-20 (2.ª entrega: audio) · contenedor Linux, Java 21.0.13.1, Android SDK platform 35; aapt y apksigner de build-tools 36.0.0
+Sin teléfono físico ni ADB: el APK NO se instaló ni se jugó aquí.
+
+Copia limpia del proyecto (sin .gradle/ ni build/), chmod +x gradlew (en git ya va como ejecutable):
+  ANDROID_HOME=<sdk> ./gradlew --no-daemon --offline assembleDebug
+  BUILD SUCCESSFUL in 18s
+  rc=0
+
+  app/build/outputs/apk/debug/app-debug.apk  106406804 bytes  sha256 2ffcf71a844507622438e9f48868e4db0650dededf38d8a40edbf03f609d9222
+    package: name='mx.legendofpresos.juego' versionCode='4' versionName='2026.12.15b' platformBuildVersionName='15' platform
+    firma: Signer #1 certificate SHA-256 digest: 584ad3135452b8a4564e35abb7be3a9899ba0533b1b37e8c333504bb19ea5ee0
+    assets/: 593 entradas (1.ª entrega: 433) · de tools/ qa/ docs/ sources/: 0
+    audio nuevo dentro: voces 136 MP3 · anunciador 7 WAV · golpes 16 WAV · data/voices.json 1
+    assets/assets/audio/light_3.wav                  e5c16672596bd65a
+    (proyecto) assets/audio/light_3.wav              e5c16672596bd65a
+    assets/assets/audio/voces/m_grito_a/ko_1.mp3     ddf5d0bd3154ede4
+    (proyecto) assets/audio/voces/m_grito_a/ko_1.mp3 ddf5d0bd3154ede4
+    assets/data/voices.json                          d9407f390f4fe922
+    (proyecto) data/voices.json                      d9407f390f4fe922
+
+Los APK no se suben al repositorio (*.apk en .gitignore).

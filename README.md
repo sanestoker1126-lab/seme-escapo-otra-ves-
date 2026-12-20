@@ -27,6 +27,8 @@ Proyecto web **Node.js sin dependencias externas** (Node ≥ 20):
 | `npm run test:golpes` | Golpes agachados, Gancho de cerca, guardia de pie, daño agachado, carrera animada y secuencias con arte propio |
 | `npm run test:estilos` | Encuentro antes de la ronda 1 (duración, saltar, CPU quieta) y estilos de pelea de la CPU: mide qué hace cada estilo, equilibrio y determinismo (~2 min; `--rapido` ~10 s) |
 | `npm run test:trajes` | Trajes alternos (solo visuales: mismos golpes, cuadros y combate idéntico con y sin traje) y los personajes nuevos El Prisionero y El Patrón |
+| `npm run test:voces` | Voces de personaje y anunciador: determinismo con y sin audio, voces por ronda, K.O., Double K.O., Time over y los 43 personajes con banco válido |
+| `npm run audio` / `audio:check` | Regenera / comprueba `assets/audio/audio-index.json` y `data/offline_assets.json` (el audio completo: `tools/build_audio.py`, ver `docs/LICENCIAS_AUDIO.md`) |
 | `npm run test:todo` | Todas las suites de `tools/` en Node, con resumen (`--navegador` añade Chromium real) |
 | `npm run test:navegador` | Prueba de humo en Chromium real con Playwright (los 41 jugables, 11 escenarios, táctil emulado) |
 | `npm run manifest:check` | Comprueba `MANIFEST_SHA256.txt` (`npm run manifest` lo regenera) |
@@ -51,6 +53,9 @@ Abrir `/` o `/game.html`. **No** abrir los HTML con `file://`. Con `?diag=1` se 
 - Especiales secuenciales de 3 etapas (`seq_1 → seq_2 → seq_3`, comando ↓↙← + P y luego P/K al conectar).
 - Normales de comando (→ + P / → + K), súper y Arcano Oculto (Modo MAX) para todos, con árboles `cancelInto` completos.
 - Arcanos Ocultos con coro angelical sintetizado, estallido celestial, plumas de luz y banner de retrato (Cut-In).
+- Audio (2026-12-20): golpes con muestra real, anunciador estilo MUGEN (Round, Fight!, K.O., Double K.O., Time over) y
+  voces de personaje estilo KOF, todo CC0 o del usuario (créditos en `docs/LICENCIAS_AUDIO.md`; detalle en
+  `assets/audio/LEEME.txt`). La música sigue sintetizada.
 - HUD renovado: barras segmentadas, marco obsidiana/carmesí/oro, indicador MAX.
 - Clip de mareo animado (`dizzy`) en los 39 luchadores, hecho solo con cuadros existentes de cada atlas.
 - La IA de la CPU usa las secuencias de 3 etapas.
@@ -63,7 +68,7 @@ Abrir `/` o `/game.html`. **No** abrir los HTML con `file://`. Con `?diag=1` se 
 
 `tools/audit.mjs` comprueba:
 1. Sintaxis de todos los scripts del motor.
-2. Que los 155 JSON sean válidos.
+2. Que todos los JSON sean válidos (166 al 2026-12-20).
 3. Que toda ruta de recurso citada en código, CSS, HTML y datos exista (los FX `runtime:false` y los inventarios
    heredados `runtime_manifest.json` / `offline_assets.json` no los carga el motor y se omiten).
 4. Integridad de cada luchador: atlas, cuadros dentro de la hoja, clips de cada movimiento, `cancelInto`, entradas,

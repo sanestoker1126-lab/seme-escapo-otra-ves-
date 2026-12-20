@@ -1,0 +1,526 @@
+{
+ "_doc": "Voces de personaje y anunciador estilo KOF. Capa de PRESENTACIÓN de engine/pg_audio.js (PGAudio.watch): solo lee el combate y nunca toca la simulación. \"banks\" y \"announcer\" los GENERA tools/build_audio.py (no editar a mano); \"characters\" (banco y tono de cada id del roster) y \"default\" sí se editan a mano. rate: tono/velocidad (1 = original). Categorías: atk (golpe débil), fuerte (golpe fuerte/agarre), esp (especial), super (súper/oculto), dolor, dolor_f (lanzado/guardia rota), ko.",
+ "_genero": "Voz de mujer: La Tapia (calavera, canon); La Bichota (valentina_niebla), Peleadora, Marta Tere, La Sofi y Nina KOF (aún no jugable) por arte y nombre (TODO: VERIFICAR las provisionales). El resto, voz de hombre por arte y nombre. Los gritos de ataque de cada banco son de UNA sola grabación CC0, pero en 7 de los 8 bancos el dolor y/o el K.O. se tomaron de OTRA persona (ver _doc de cada banco), así que puede notarse el cambio de voz; solo m_grito_a es toda de la misma intérprete. Además, varios personajes comparten banco con otro tono: no son voces de actor propias como en KOF.",
+ "enabled": true,
+ "gain": 0.9,
+ "announcer": {
+  "enabled": true,
+  "gain": 1.0,
+  "dir": "anunciador",
+  "clips": {
+   "round1": "round1.wav",
+   "round2": "round2.wav",
+   "round3": "round3.wav",
+   "fight": "fight.wav",
+   "ko": "ko.wav",
+   "dblko": "dblko.wav",
+   "timeover": "timeover.wav"
+  }
+ },
+ "banks": {
+  "h_grito_a": {
+   "_doc": "Hombre: vocalista \"1\" de Male Gruntyelling Sounds (HaelDB). Dolor prestado: EZduzziteh.",
+   "atk": [
+    "voces/h_grito_a/atk_1.mp3",
+    "voces/h_grito_a/atk_2.mp3",
+    "voces/h_grito_a/atk_3.mp3",
+    "voces/h_grito_a/atk_4.mp3"
+   ],
+   "fuerte": [
+    "voces/h_grito_a/fuerte_1.mp3",
+    "voces/h_grito_a/fuerte_2.mp3",
+    "voces/h_grito_a/fuerte_3.mp3"
+   ],
+   "esp": [
+    "voces/h_grito_a/esp_1.mp3",
+    "voces/h_grito_a/esp_2.mp3",
+    "voces/h_grito_a/esp_3.mp3",
+    "voces/h_grito_a/esp_4.mp3",
+    "voces/h_grito_a/esp_5.mp3",
+    "voces/h_grito_a/esp_6.mp3"
+   ],
+   "super": [
+    "voces/h_grito_a/super_1.mp3",
+    "voces/h_grito_a/super_2.mp3"
+   ],
+   "dolor": [
+    "voces/comun/dolor_1.mp3",
+    "voces/comun/dolor_2.mp3",
+    "voces/comun/dolor_3.mp3"
+   ],
+   "dolor_f": [
+    "voces/comun/dolor_3.mp3",
+    "voces/comun/dolor_1.mp3"
+   ],
+   "ko": [
+    "voces/h_grito_a/super_2.mp3",
+    "voces/h_grito_a/ko_2.mp3"
+   ]
+  },
+  "h_grito_b": {
+   "_doc": "Hombre: vocalista \"3\" de Male Gruntyelling Sounds (HaelDB). Dolor prestado: craigsmith.",
+   "atk": [
+    "voces/h_grito_b/atk_1.mp3",
+    "voces/h_grito_b/atk_2.mp3",
+    "voces/h_grito_b/atk_3.mp3",
+    "voces/h_grito_b/atk_4.mp3",
+    "voces/h_grito_b/atk_5.mp3"
+   ],
+   "fuerte": [
+    "voces/h_grito_b/fuerte_1.mp3",
+    "voces/h_grito_b/fuerte_2.mp3"
+   ],
+   "esp": [
+    "voces/h_grito_b/esp_1.mp3",
+    "voces/h_grito_b/esp_2.mp3",
+    "voces/h_grito_b/esp_3.mp3",
+    "voces/h_grito_b/esp_4.mp3"
+   ],
+   "super": [
+    "voces/h_grito_b/super_1.mp3",
+    "voces/h_grito_b/super_2.mp3",
+    "voces/h_grito_b/super_3.mp3",
+    "voces/h_grito_b/super_4.mp3"
+   ],
+   "dolor": [
+    "voces/comun/dolor_4.mp3",
+    "voces/comun/dolor_5.mp3",
+    "voces/comun/dolor_6.mp3",
+    "voces/comun/dolor_7.mp3",
+    "voces/comun/dolor_8.mp3",
+    "voces/comun/dolor_9.mp3"
+   ],
+   "dolor_f": [
+    "voces/comun/dolor_f_10.mp3",
+    "voces/comun/dolor_f_11.mp3",
+    "voces/comun/dolor_f_12.mp3"
+   ],
+   "ko": [
+    "voces/h_grito_b/ko_1.mp3",
+    "voces/h_grito_b/ko_2.mp3",
+    "voces/h_grito_b/ko_3.mp3"
+   ]
+  },
+  "h_grito_c": {
+   "_doc": "Hombre: vocalista sin prefijo de Male Gruntyelling Sounds (HaelDB); gritos largos (jefes). Dolor prestado: EZduzziteh.",
+   "atk": [
+    "voces/h_grito_c/atk_1.mp3",
+    "voces/h_grito_c/atk_2.mp3"
+   ],
+   "fuerte": [
+    "voces/h_grito_c/atk_1.mp3",
+    "voces/h_grito_c/atk_2.mp3",
+    "voces/h_grito_c/fuerte_3.mp3"
+   ],
+   "esp": [
+    "voces/h_grito_c/esp_1.mp3",
+    "voces/h_grito_c/fuerte_3.mp3",
+    "voces/h_grito_c/esp_3.mp3",
+    "voces/h_grito_c/esp_4.mp3"
+   ],
+   "super": [
+    "voces/h_grito_c/super_1.mp3",
+    "voces/h_grito_c/super_2.mp3",
+    "voces/h_grito_c/super_3.mp3",
+    "voces/h_grito_c/super_4.mp3"
+   ],
+   "dolor": [
+    "voces/comun/dolor_1.mp3",
+    "voces/comun/dolor_2.mp3",
+    "voces/comun/dolor_3.mp3"
+   ],
+   "dolor_f": [
+    "voces/comun/dolor_3.mp3",
+    "voces/comun/dolor_1.mp3"
+   ],
+   "ko": [
+    "voces/h_grito_c/ko_1.mp3",
+    "voces/h_grito_c/ko_2.mp3"
+   ]
+  },
+  "h_grito_d": {
+   "_doc": "Hombre: vocalista \"2\" de Male Gruntyelling Sounds (HaelDB). Dolor prestado: craigsmith.",
+   "atk": [
+    "voces/h_grito_d/atk_1.mp3"
+   ],
+   "fuerte": [
+    "voces/h_grito_d/fuerte_1.mp3",
+    "voces/h_grito_d/fuerte_2.mp3",
+    "voces/h_grito_d/fuerte_3.mp3"
+   ],
+   "esp": [
+    "voces/h_grito_d/esp_1.mp3",
+    "voces/h_grito_d/esp_2.mp3",
+    "voces/h_grito_d/esp_3.mp3"
+   ],
+   "super": [
+    "voces/h_grito_d/super_1.mp3",
+    "voces/h_grito_d/esp_3.mp3"
+   ],
+   "dolor": [
+    "voces/comun/dolor_4.mp3",
+    "voces/comun/dolor_5.mp3",
+    "voces/comun/dolor_6.mp3",
+    "voces/comun/dolor_7.mp3",
+    "voces/comun/dolor_8.mp3",
+    "voces/comun/dolor_9.mp3"
+   ],
+   "dolor_f": [
+    "voces/comun/dolor_f_10.mp3",
+    "voces/comun/dolor_f_11.mp3",
+    "voces/comun/dolor_f_12.mp3"
+   ],
+   "ko": [
+    "voces/h_grito_d/ko_1.mp3",
+    "voces/h_grito_d/ko_2.mp3"
+   ]
+  },
+  "h_punos": {
+   "_doc": "Hombre: ShoutingPunches_Male (BaggoNotes, Freesound). Súper: el grito más largo; dolor y K.O. prestados: craigsmith.",
+   "atk": [
+    "voces/h_punos/atk_1.mp3",
+    "voces/h_punos/atk_2.mp3",
+    "voces/h_punos/atk_3.mp3",
+    "voces/h_punos/atk_4.mp3",
+    "voces/h_punos/atk_5.mp3",
+    "voces/h_punos/atk_6.mp3",
+    "voces/h_punos/atk_7.mp3",
+    "voces/h_punos/atk_8.mp3",
+    "voces/h_punos/atk_9.mp3",
+    "voces/h_punos/atk_10.mp3"
+   ],
+   "fuerte": [
+    "voces/h_punos/fuerte_1.mp3",
+    "voces/h_punos/fuerte_2.mp3",
+    "voces/h_punos/fuerte_3.mp3",
+    "voces/h_punos/fuerte_4.mp3",
+    "voces/h_punos/fuerte_5.mp3",
+    "voces/h_punos/fuerte_6.mp3"
+   ],
+   "esp": [
+    "voces/h_punos/esp_1.mp3",
+    "voces/h_punos/esp_2.mp3",
+    "voces/h_punos/esp_3.mp3",
+    "voces/h_punos/esp_4.mp3",
+    "voces/h_punos/esp_5.mp3"
+   ],
+   "super": [
+    "voces/h_punos/esp_1.mp3",
+    "voces/h_punos/esp_2.mp3"
+   ],
+   "dolor": [
+    "voces/comun/dolor_4.mp3",
+    "voces/comun/dolor_5.mp3",
+    "voces/comun/dolor_6.mp3",
+    "voces/comun/dolor_7.mp3",
+    "voces/comun/dolor_8.mp3",
+    "voces/comun/dolor_9.mp3"
+   ],
+   "dolor_f": [
+    "voces/comun/dolor_f_10.mp3",
+    "voces/comun/dolor_f_11.mp3",
+    "voces/comun/dolor_f_12.mp3"
+   ],
+   "ko": [
+    "voces/comun/ko_13.mp3",
+    "voces/comun/dolor_f_10.mp3"
+   ]
+  },
+  "h_grunido": {
+   "_doc": "Hombre: Male Fight Grunts (ale-batec, Freesound). Dolor prestado: EZduzziteh; K.O.: craigsmith.",
+   "atk": [
+    "voces/h_grunido/atk_1.mp3",
+    "voces/h_grunido/atk_2.mp3",
+    "voces/h_grunido/atk_3.mp3",
+    "voces/h_grunido/atk_4.mp3",
+    "voces/h_grunido/atk_5.mp3",
+    "voces/h_grunido/atk_6.mp3",
+    "voces/h_grunido/atk_7.mp3",
+    "voces/h_grunido/atk_8.mp3",
+    "voces/h_grunido/atk_9.mp3",
+    "voces/h_grunido/atk_10.mp3"
+   ],
+   "fuerte": [
+    "voces/h_grunido/fuerte_1.mp3",
+    "voces/h_grunido/fuerte_2.mp3",
+    "voces/h_grunido/fuerte_3.mp3",
+    "voces/h_grunido/fuerte_4.mp3"
+   ],
+   "esp": [
+    "voces/h_grunido/esp_1.mp3",
+    "voces/h_grunido/esp_2.mp3",
+    "voces/h_grunido/esp_3.mp3"
+   ],
+   "super": [
+    "voces/h_grunido/esp_1.mp3",
+    "voces/h_grunido/esp_2.mp3"
+   ],
+   "dolor": [
+    "voces/comun/dolor_1.mp3",
+    "voces/comun/dolor_2.mp3",
+    "voces/comun/dolor_3.mp3"
+   ],
+   "dolor_f": [
+    "voces/comun/dolor_f_10.mp3",
+    "voces/comun/dolor_f_11.mp3",
+    "voces/comun/dolor_f_12.mp3"
+   ],
+   "ko": [
+    "voces/comun/ko_13.mp3",
+    "voces/comun/dolor_f_10.mp3"
+   ]
+  },
+  "m_grito_a": {
+   "_doc": "Mujer: Female Fighting Grunts (craigsmith, Freesound). Todo de la misma intérprete.",
+   "atk": [
+    "voces/m_grito_a/atk_1.mp3",
+    "voces/m_grito_a/atk_2.mp3",
+    "voces/m_grito_a/atk_3.mp3",
+    "voces/m_grito_a/atk_4.mp3"
+   ],
+   "fuerte": [
+    "voces/m_grito_a/fuerte_1.mp3",
+    "voces/m_grito_a/fuerte_2.mp3"
+   ],
+   "esp": [
+    "voces/m_grito_a/fuerte_2.mp3",
+    "voces/m_grito_a/esp_2.mp3",
+    "voces/m_grito_a/esp_3.mp3"
+   ],
+   "super": [
+    "voces/m_grito_a/super_1.mp3",
+    "voces/m_grito_a/esp_2.mp3"
+   ],
+   "dolor": [
+    "voces/m_grito_a/dolor_1.mp3",
+    "voces/m_grito_a/dolor_2.mp3",
+    "voces/m_grito_a/dolor_3.mp3",
+    "voces/m_grito_a/dolor_4.mp3"
+   ],
+   "dolor_f": [
+    "voces/m_grito_a/esp_3.mp3"
+   ],
+   "ko": [
+    "voces/m_grito_a/ko_1.mp3"
+   ]
+  },
+  "m_grito_b": {
+   "_doc": "Mujer: Female voice sample, fighting noises (BlueSiren, Freesound); solo gritos de una sílaba (desde 33 s; las frases habladas quedan fuera). K.O. prestado: Girl_Scream_Short (tcrocker68).",
+   "atk": [
+    "voces/m_grito_b/atk_1.mp3",
+    "voces/m_grito_b/atk_2.mp3",
+    "voces/m_grito_b/atk_3.mp3",
+    "voces/m_grito_b/atk_4.mp3",
+    "voces/m_grito_b/atk_5.mp3"
+   ],
+   "fuerte": [
+    "voces/m_grito_b/fuerte_1.mp3",
+    "voces/m_grito_b/fuerte_2.mp3"
+   ],
+   "esp": [
+    "voces/m_grito_b/esp_1.mp3",
+    "voces/m_grito_b/esp_2.mp3",
+    "voces/m_grito_b/esp_3.mp3"
+   ],
+   "super": [
+    "voces/m_grito_b/super_1.mp3",
+    "voces/m_grito_b/esp_3.mp3"
+   ],
+   "dolor": [
+    "voces/m_grito_b/dolor_1.mp3",
+    "voces/m_grito_b/dolor_2.mp3"
+   ],
+   "dolor_f": [
+    "voces/m_grito_b/dolor_f_1.mp3"
+   ],
+   "ko": [
+    "voces/m_grito_b/ko_1.mp3"
+   ]
+  }
+ },
+ "default": {
+  "bank": "h_grito_a",
+  "rate": 1.0
+ },
+ "characters": {
+  "personaje_08": {
+   "bank": "h_grito_a",
+   "rate": 1.06
+  },
+  "wasirris": {
+   "bank": "h_grito_d",
+   "rate": 1.0
+  },
+  "valentina_niebla": {
+   "bank": "m_grito_b",
+   "rate": 1.0,
+   "_nota": "La Bichota: mujer por el arte y el nombre"
+  },
+  "diego_cancha": {
+   "bank": "h_punos",
+   "rate": 0.95
+  },
+  "mateo_alcaide": {
+   "bank": "h_grito_b",
+   "rate": 1.0
+  },
+  "tobi": {
+   "bank": "h_punos",
+   "rate": 1.0
+  },
+  "semillas": {
+   "bank": "h_grito_a",
+   "rate": 1.0
+  },
+  "cochibomba": {
+   "bank": "h_grunido",
+   "rate": 0.88
+  },
+  "mateo": {
+   "bank": "h_grito_b",
+   "rate": 1.0
+  },
+  "nadia": {
+   "bank": "h_grito_a",
+   "rate": 1.1,
+   "_nota": "\"El Armandito\": voz de hombre por el nombre que dio el usuario; el arte (id \"nadia\") no deja claro si es hombre o mujer. TODO: VERIFICAR"
+  },
+  "garravas": {
+   "bank": "h_grito_c",
+   "rate": 0.86
+  },
+  "regente": {
+   "bank": "h_grito_c",
+   "rate": 0.92
+  },
+  "cadena": {
+   "bank": "h_grunido",
+   "rate": 0.9
+  },
+  "calavera": {
+   "bank": "m_grito_a",
+   "rate": 1.0,
+   "_nota": "La Tapia: mujer (canon)"
+  },
+  "morado": {
+   "bank": "h_grito_d",
+   "rate": 1.04
+  },
+  "cartel": {
+   "bank": "h_grito_a",
+   "rate": 0.97
+  },
+  "carmesi": {
+   "bank": "h_grunido",
+   "rate": 1.0
+  },
+  "mecanico": {
+   "bank": "h_grito_b",
+   "rate": 0.95
+  },
+  "tatuado": {
+   "bank": "h_punos",
+   "rate": 1.04
+  },
+  "morado_urbano": {
+   "bank": "h_grito_d",
+   "rate": 0.96
+  },
+  "bigotes": {
+   "bank": "h_grito_b",
+   "rate": 0.9
+  },
+  "pocheche": {
+   "bank": "h_grunido",
+   "rate": 0.94
+  },
+  "pocheche_tijeras": {
+   "bank": "h_grito_a",
+   "rate": 1.02
+  },
+  "gasu_harlequin": {
+   "bank": "h_grito_d",
+   "rate": 1.08
+  },
+  "negrito_nito": {
+   "bank": "h_punos",
+   "rate": 1.1
+  },
+  "luchador_v2": {
+   "bank": "h_punos",
+   "rate": 0.97
+  },
+  "gordo": {
+   "bank": "h_grunido",
+   "rate": 0.86
+  },
+  "don_garras": {
+   "bank": "h_grito_c",
+   "rate": 0.95
+  },
+  "warriza_wasa": {
+   "bank": "h_grito_c",
+   "rate": 1.0
+  },
+  "wasita": {
+   "bank": "h_grito_b",
+   "rate": 1.04
+  },
+  "sofi": {
+   "bank": "m_grito_b",
+   "rate": 1.16,
+   "_nota": "La Sofi: el arte es una niña; no hay voz infantil CC0 en el paquete: voz de mujer más aguda. TODO: VERIFICAR"
+  },
+  "nina_kof": {
+   "bank": "m_grito_a",
+   "rate": 1.06,
+   "_nota": "mujer por el nombre; aún no es jugable (needs_data). TODO: VERIFICAR"
+  },
+  "el_aedillo": {
+   "bank": "h_grito_d",
+   "rate": 0.92
+  },
+  "el_paisa_sistem": {
+   "bank": "h_grito_a",
+   "rate": 0.94
+  },
+  "personaje_complementario": {
+   "bank": "h_grunido",
+   "rate": 0.92
+  },
+  "joven_kof": {
+   "bank": "h_punos",
+   "rate": 1.06
+  },
+  "personaje_maestro": {
+   "bank": "h_grito_b",
+   "rate": 1.06
+  },
+  "peleadora": {
+   "bank": "m_grito_b",
+   "rate": 0.94,
+   "_nota": "mujer por el arte; nombre provisional. TODO: VERIFICAR"
+  },
+  "marta_tere": {
+   "bank": "m_grito_a",
+   "rate": 0.94,
+   "_nota": "mujer por el arte y el nombre del usuario"
+  },
+  "chimuelo": {
+   "bank": "h_punos",
+   "rate": 0.92
+  },
+  "el_dengue": {
+   "bank": "h_grunido",
+   "rate": 1.0
+  },
+  "el_prisionero": {
+   "bank": "h_grito_c",
+   "rate": 0.98
+  },
+  "el_patron": {
+   "bank": "h_grito_d",
+   "rate": 0.9
+  }
+ }
+}

@@ -1,0 +1,34 @@
+$ node tools/impact_vfx_test.mjs 
+=== 1) TEXTURAS PROCEDURALES (<= 16 UNIDADES WEBGL) ===
+OK    texturas procedurales creadas (15 <= 16 límite WebGL): incluye bolt y burst
+
+=== 2) ESCALADO CINEMÁTICO: RÁFAGA ESPECIAL, SÚPER, OCULTO MAX Y REKKA ×3 (TOBI) ===
+OK    tobi.uppercut (angelic): mid=2 (86 part.) -> remate=105 part., burst+ring en todos, punch=0.044->0.058
+OK    tobi.super: reinforced=5, superFinisher=1, finPart=170, smoke=14, impactFrame=1
+OK    tobi.dm_oculto (MAX): reinforced=8, finPart=197, plumas=14, impactFrame=2
+OK    tobi Rekka 3 etapas: etapas=1,2,3, impactos=6, remateEtapa3=true
+
+=== 3) FIRMAS VISUALES PERSONALIZADAS POR ESTILO DE PERSONAJE ===
+OK    mateo.estocada_carmesi: style=blade, hits=3, tex 'slash' presente, paleta=[0xfff2d0,0xe61e2e,0xff9f1c]
+OK    regente.fireball: style=electric, hits=3, tex 'bolt' presente, paleta=[0xe0f2fe,0x38bdf8,0xffd15c]
+OK    calavera.fireball: style=mist, hits=4, tex 'smoke' presente, paleta=[0xffe4e6,0xef4444,0xfbbf24]
+OK    cadena.fireball: style=chain_arc, hits=5, tex 'shard' presente, paleta=[0xfff4c2,0xf59e0b,0xcbd5e1]
+OK    wasirris.sentencia_firme: style=glitch, hits=5, tex 'bolt' presente, paleta=[0xd8f8ff,0x38bdf8,0xfff1b0]
+OK    morado.uppercut: style=violet_orbit, hits=3, tex 'star' presente, paleta=[0xf3e8ff,0xa855f7,0xffd15c]
+OK    el_aedillo.ascendente_fuego: style=clock_ring, hits=3, tex 'spark' presente, paleta=[0xe0f2fe,0x38bdf8,0xfde68a]
+OK    personaje_08.uppercut: style=slash, hits=3, tex 'slash' presente, paleta=[0xfff4c2,0xff3b4e,0xffc44d]
+OK    Modo Vestía: style=vestia_claw, paleta violeta/magenta, zarpazos múltiples presentes
+OK    proyectil multigolpe (personaje_08.fireball): hits=3, isEnergy=true, remate=true
+
+=== 4) BLOQUEO REFORZADO, CALIDAD SIMPLE, POOL Y COBERTURA 41 PERSONAJES ===
+OK    tobi.super bloqueado: blocksReinforced=5, remateEnGuardia=true
+OK    calidad simple y reciclaje del pool: maxLive=177/220, tras drenar live=0, pool=177
+OK    cobertura personalizada en 41/41 personajes jugables (10 estilos únicos activos: angelic, blade, chain_arc, clock_ring, electric, glitch, mist, slash, violet_orbit, zigzag)
+
+=== 5) COMPATIBILIDAD RETROACTIVA Y DETERMINISMO ESTRICTO DE PGSIM ===
+OK    Director.observe(match, dt) sin defs mantiene compatibilidad retroactiva sin errores
+OK    determinismo PGSim intacto (0 mutación): super=41a79f7c4c22==41a79f7c4c22, oculto=25c2a9b0a23f==25c2a9b0a23f
+
+TODO OK — partículas explosivas y de impacto cinemáticas validadas
+
+EXIT=0 · 0.3 s

@@ -17,12 +17,21 @@ No abras los HTML con `file://`.
 
 ## Probar
 ```bash
-npm run test:todo              # las 13 suites en Node (≈30 s)
+npm run test:todo              # las 14 suites en Node (≈30 s)
 node tools/correr_todo.mjs --navegador --guardar qa/runs/AAAA-MM-DD   # + Chromium real, guarda la evidencia
 npm run test:navegador         # solo la de Chromium (necesita Playwright; PG_CHROMIUM=/ruta si hace falta)
 npm run manifest:check         # integridad contra MANIFEST_SHA256.txt
 ```
 Esperado: todo `OK`; `audit` con 0 problemas y 3 avisos `[REF]` heredados.
+
+## Audio (voces, anunciador, golpes)
+```bash
+python3 tools/audio/descargar_fuentes.py ../fuentes_audio      # baja las fuentes CC0 (no viven en el repo) y verifica SHA-256
+python3 tools/build_audio.py --fuentes ../fuentes_audio [--check]
+npm run audio:check                                            # audio-index.json y offline_assets.json al día
+```
+Qué voz usa cada personaje: `data/voices.json` → `characters` (se edita a mano; lo demás lo genera `build_audio.py`).
+Créditos y licencias: `docs/LICENCIAS_AUDIO.md`. Nunca metas audio de KOF/MUGEN u otro juego comercial: el repo es público.
 
 ## Compilar el APK
 ```bash

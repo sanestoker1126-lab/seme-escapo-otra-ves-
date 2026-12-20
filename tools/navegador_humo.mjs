@@ -145,6 +145,22 @@ try {
             (w.errors.length > b4 ? ' · ' + w.errors.slice(b4).join(' | ') : ''));
         } catch (e) { mal('ningún golpe conectó en 150 s: ' + e.message.split('\n')[0]); }
         await shot(page, '03_combate.jpg');
+        // AUDIO REAL: Chromium decodifica las muestras (WAV de golpes/anunciador, MP3 de voces) y la capa de voces suena
+        try {
+          await page.waitForFunction(() => { const v = window.PGAudio && window.PGAudio.getVoiceStats(); return v && v.played > 0 && v.announcer > 0; }, null, { timeout: 90000, polling: 200 });
+        } catch (e) { /* se informa abajo con los números reales */ }
+        const au = await page.evaluate(async () => {
+          const A = window.PGAudio, G = window.__PGGAME;
+          const V = await (await fetch('data/voices.json', { cache: 'no-store' })).json();
+          const info = (k) => { const b = A.getBuffer(k); return b ? (b.duration.toFixed(3) + ' s/' + b.numberOfChannels + 'c/' + b.sampleRate + ' Hz') : (b === false ? 'FALLÓ' : 'sin cargar'); };
+          const bank = (id) => (V.characters[id] || V.default).bank;
+          const p0 = V.banks[bank(G.ids[0])].atk[0], p1 = V.banks[bank(G.ids[1])].dolor[0];
+          return { vs: A.getVoiceStats(), light: info('light'), heavy5: info('heavy#5'), fight: info('ann:fight'), round1: info('ann:round1'),
+            v0: p0 + ' ' + info('vox:' + p0), v1: p1 + ' ' + info('vox:' + p1) };
+        });
+        const dec = [au.light, au.heavy5, au.fight, au.round1, au.v0, au.v1];
+        check(dec.every((x) => / s\/\dc\//.test(x)), 'Chromium decodifica golpes (WAV), anunciador (WAV) y voces (MP3): ' + dec.join(' · '));
+        check(au.vs.played > 0 && au.vs.announcer > 0, `voces y anunciador suenan en combate real: ${au.vs.played} voces ${JSON.stringify(au.vs.byCat)} · anunciador ${JSON.stringify(au.vs.byAnn)} · variantes ${JSON.stringify(au.vs.variants)}`);
       }
     } catch (e) { mal(`${a} vs ${b} · escenario ${stage}: ${e.message.split('\n')[0]}`); }
     n++;

@@ -5,6 +5,10 @@
    - Sonido angelical con formantes vocales reales ("Aaaah") + arpa cristalina y reverb de catedral al activar
      Especiales (`special_angelic`), Súpers (`super`) y Arcanos Ocultos (`angelic`).
    - Capa dual: si existen archivos de audio en assets/audio/ los usa; si no, corre el motor realista en tiempo real.
+   - Golpes con muestra: varias variantes por clave (light.wav, light_2.wav...) que se alternan; el sintetizador queda
+     DEBAJO como capa de color (config audio.synthUnderSample) para conservar los matices de energía/cuchilla/súper.
+   - Voces de personaje y anunciador estilo KOF (data/voices.json + assets/audio/voces|anunciador): PGAudio.watch()
+     observa el combate en cada paso (solo LEE match/defs) y dispara gritos de ataque, especial, súper, dolor y K.O.
    - No toca la simulación ni el RNG; 100 % presentación. */
 (function (global) {
   "use strict";
@@ -37,6 +41,9 @@
   var audioIndexPromise = null;
   var musicSource = null;
   var audioConfig = null, sfxVoices = [];
+  var variantCache = {};   // clave -> [AudioBuffer...] (k.wav, k_2.wav, ...): se alternan para que el mismo golpe no suene idéntico
+  var sampleVarIdx = 0;
+  var voiceBus = null;     // voces de personaje + anunciador (sin la saturación del bus de impactos)
 
   var SFX_KEYS = [
     "light", "heavy", "head", "block", "energy", "super", "boss", "ko",
@@ -145,6 +152,15 @@
     angelicBus.connect(aRev);
     aRev.connect(reverbNode);
 
+    // Bus de voces/anunciador: limpio (sin la saturación de impactos) y con un poco de sala
+    voiceBus = ctx.createGain();
+    voiceBus.gain.value = 1.0;
+    voiceBus.connect(sfxBus);
+    var vRev = ctx.createGain();
+    vRev.gain.value = 0.10;
+    voiceBus.connect(vRev);
+    vRev.connect(reverbNode);
+
     configureSfxVoices();
 
     // Buffer de ruido blanco (1.5 s) + curva de distorsión cálida
@@ -217,6 +233,35 @@
     MUSIC_KEYS.forEach(function (k) {
       loadAudioFile("music_" + k, ["assets/audio/music_" + k + ".wav", "assets/audio/music_" + k + ".ogg", "assets/audio/music_" + k + ".mp3"]);
     });
+    probeVariants();
+    loadVoiceConfig().then(function (cfg) { if (cfg) preloadAnnouncer(cfg); });
+  }
+
+  // Variantes numeradas de cada efecto (light_2.wav, light_3.wav...): solo las que lista audio-index.json.
+  function probeVariants() {
+    loadAudioIndex().then(function (files) {
+      Object.keys(files).sort().forEach(function (path) {
+        var mm = /^([a-z_]+)_(\d+)\.(wav|ogg|mp3)$/.exec(path);
+        if (!mm || SFX_KEYS.indexOf(mm[1]) < 0) return;
+        var key = mm[1], n = Number(mm[2]);
+        loadAudioFile(key + "#" + n, ["assets/audio/" + path]).then(function (buf) {
+          if (!buf) return;
+          var list = variantCache[key] || (variantCache[key] = []);
+          list.push({ n: n, buf: buf });
+          list.sort(function (a, b) { return a.n - b.n; });
+        });
+      });
+    });
+  }
+
+  // Buffer a tocar para una clave: alterna entre el archivo base y sus variantes ya cargadas.
+  function pickBuffer(key) {
+    var base = bufferCache[key];
+    var vars = variantCache[key];
+    if (!base) return base;
+    if (!vars || !vars.length) return base;
+    var i = (sampleVarIdx++) % (vars.length + 1);
+    return i === 0 ? base : vars[i - 1].buf;
   }
 
   function playBuffer(buf, bus, loop) {
@@ -799,10 +844,18 @@
     }
   }
 
-  function synthImpact(kind, meta) {
+  function getAngelicBus() { return angelicBus; }
+
+  function synthImpact(kind, meta, layerGain) {
     var m = meta || {};
     var t = now();
     var outBus = routeImpact(m.pan || 0);
+    var angelicBus = getAngelicBus();   // local: en modo capa apunta a un atenuador hacia el bus angelical
+    // Capa bajo una muestra real: el mismo diseño de síntesis, atenuado, para dar color (energía, cuchilla, súper...)
+    if (typeof layerGain === "number" && layerGain < 1) {
+      var lgI = ctx.createGain(); lgI.gain.value = Math.max(0, layerGain); lgI.connect(outBus); outBus = lgI;
+      var lgA = ctx.createGain(); lgA.gain.value = Math.max(0, layerGain); lgA.connect(getAngelicBus()); angelicBus = lgA;
+    }
     var micro = MICRO_VAR[hitVarIdx++ % MICRO_VAR.length];
     var step = m.isBlock
       ? clampVal(m.pulseIdx || 0, 0, 8)
@@ -1006,12 +1059,16 @@
     if (!ensure() || state.muted) return;
     if (ctx.state === "suspended") ctx.resume();
 
-    var buf = bufferCache[kind];
+    var buf = pickBuffer(kind);
     if (buf) {
       var step = m.isFlurry ? clampVal(m.pulseIdx || 0, 0, 8) : clampVal((m.combo || 1) - 1, 0, 8);
       var rate = Math.pow(2, (step * 0.55) / 12) * (m.isFinal ? 0.94 : 1.0);
       var gv = m.isFinal ? 1.15 : (m.isFlurry ? 0.92 : 1.0);
       playBufferDynamic(buf, rate, gv, m.pan || 0);
+      // el sintetizador queda debajo como color (0 = solo la muestra); por omisión 0.35
+      var under = Number(audioConfig && audioConfig.synthUnderSample);
+      if (!Number.isFinite(under)) under = 0.35;
+      if (under > 0) synthImpact(kind, m, Math.min(1, under));
       return;
     }
     if (buf === undefined) {
@@ -1024,7 +1081,7 @@
     haptic(type);
     if (!ensure() || state.muted) return;
     if (ctx.state === "suspended") ctx.resume();
-    var buf = bufferCache[type];
+    var buf = pickBuffer(type);
     if (buf) { playBuffer(buf, sfxBus, false); return; }
     if (buf === undefined) {
       loadAudioFile(type, ["assets/audio/" + type + ".wav", "assets/audio/" + type + ".ogg", "assets/audio/" + type + ".mp3"]);
@@ -1110,6 +1167,16 @@
         impact(t, buildHitMeta(t, hFx, match, defs, hasCounter, true));
         continue;
       }
+
+      // ANUNCIADOR (si data/voices.json y sus archivos están): "Fight!" reemplaza la campanita de inicio;
+      // "K.O."/"Double K.O." va sobre el golpe de K.O.; "Time over" reemplaza los metales del tiempo agotado.
+      if (t === "round" && annBuffer("fight")) { haptic("round"); playAnnouncer("fight", 0); continue; }
+      if (t === "ko") {
+        sfx("ko");
+        playAnnouncer(match.roundEnd === "double" ? "dblko" : "ko", 0.12);
+        continue;
+      }
+      if (t === "time" && annBuffer("timeover")) { haptic("time"); playAnnouncer("timeover", 0); continue; }
 
       sfx(t);
     }
@@ -1260,6 +1327,192 @@
     state.track = null;
   }
 
+  // =========================================================================
+  // VOCES DE PERSONAJE Y ANUNCIADOR (estilo KOF) — 100 % presentación
+  // PGAudio.watch(match, defs) se llama una vez por paso de simulación DESPUÉS de PGSim.step: solo LEE el estado
+  // (fase, estado/golpe/vida de cada luchador) y nunca escribe en match, defs ni PGRng. Sin datos o sin archivos, calla.
+  // Datos: data/voices.json · archivos: assets/audio/voces/** y assets/audio/anunciador/** (listados en audio-index.json)
+  // =========================================================================
+  var voiceCfg = null, voiceCfgPromise = null;
+  var VOICE_CATS = ["atk", "fuerte", "esp", "super", "dolor", "dolor_f", "ko"];
+  var VOICE_FALLBACK = { fuerte: ["atk"], esp: ["fuerte", "atk"], "super": ["esp", "fuerte"], dolor_f: ["dolor"], ko: ["dolor_f", "dolor"], atk: [], dolor: [] };
+  var HURT_STATES = { HITSTUN: 1, LAUNCHED: 1, GUARD_CRUSH: 1, THROWN: 1 };
+  var ATTACK_STATES = { ATTACK: 1, AIR_ATTACK: 1, SPECIAL: 1, SUPER: 1 };
+  var voiceStats = { played: 0, byCat: {}, announcer: 0, byAnn: {}, skippedNoBuffer: 0 };
+  function newSide() {
+    return { id: null, state: null, move: null, sf: -1, hp: null, ko: false, pend: null, pendSteps: 0, pendDone: true,
+             lastVoice: -999, lastHurt: -999, rot: {}, pat: { atk: 0, fuerte: 0, dolor: 0 }, src: null, gain: null };
+  }
+  var VW = { match: null, step: 0, annRound: -1, sides: [newSide(), newSide()] };
+
+  function loadVoiceConfig() {
+    if (!voiceCfgPromise) voiceCfgPromise = fetch("data/voices.json", { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("No se pudo leer data/voices.json");
+      return r.json();
+    }).then(function (cfg) { voiceCfg = cfg; return cfg; })
+      .catch(function (e) { state.lastError = "voices: " + String(e); voiceCfg = null; return null; });
+    return voiceCfgPromise;
+  }
+  function voicesOn() { return !!(voiceCfg && voiceCfg.enabled !== false); }
+  function voiceOf(id) {
+    if (!voiceCfg) return null;
+    var c = (voiceCfg.characters && id && voiceCfg.characters[id]) || voiceCfg["default"] || null;
+    if (!c || !voiceCfg.banks || !voiceCfg.banks[c.bank]) return null;
+    return c;
+  }
+  function voiceKey(path) { return "vox:" + path; }
+  function preloadVoice(id) {
+    var vc = voiceOf(id); if (!vc || !ctx) return;
+    var bank = voiceCfg.banks[vc.bank];
+    VOICE_CATS.forEach(function (cat) {
+      (bank[cat] || []).forEach(function (path) { loadAudioFile(voiceKey(path), ["assets/audio/" + path]); });
+    });
+  }
+  function preloadAnnouncer(cfg) {
+    var a = cfg && cfg.announcer; if (!a || a.enabled === false || !a.clips || !ctx) return;
+    Object.keys(a.clips).forEach(function (k) {
+      loadAudioFile("ann:" + k, ["assets/audio/" + (a.dir || "anunciador") + "/" + a.clips[k]]);
+    });
+  }
+  function annBuffer(key) {
+    var a = voiceCfg && voiceCfg.announcer;
+    if (!a || a.enabled === false || !a.clips || !a.clips[key]) return null;
+    return bufferCache["ann:" + key] || null;
+  }
+  // Anunciador: un solo canal; una frase nueva corta la anterior con un fundido corto.
+  var annSrc = null, annGain = null;
+  function playAnnouncer(key, delay) {
+    if (!ensure() || state.muted) return false;
+    var buf = annBuffer(key); if (!buf) return false;
+    if (ctx.state === "suspended") ctx.resume();
+    var t = now() + (delay || 0);
+    if (annSrc && annGain) { try { annGain.gain.setTargetAtTime(0, t, 0.025); annSrc.stop(t + 0.15); } catch (e) {} }
+    var src = ctx.createBufferSource(); src.buffer = buf;
+    var g = ctx.createGain(); g.gain.value = Number(voiceCfg.announcer.gain) || 1.0;
+    src.connect(g); g.connect(voiceBus || sfxBus); src.start(t);
+    annSrc = src; annGain = g;
+    voiceStats.announcer++; voiceStats.byAnn[key] = (voiceStats.byAnn[key] || 0) + 1;
+    return true;
+  }
+
+  function pickVoicePath(sd, bank, cat) {
+    var order = [cat].concat(VOICE_FALLBACK[cat] || []);
+    for (var i = 0; i < order.length; i++) {
+      var list = bank[order[i]];
+      if (!list || !list.length) continue;
+      // rotación sin repetir el mismo clip dos veces seguidas
+      var r = sd.rot[order[i]] = ((sd.rot[order[i]] == null ? -1 : sd.rot[order[i]]) + 1) % list.length;
+      return list[r];
+    }
+    return null;
+  }
+  // Una voz por luchador: un grito nuevo corta el anterior (como en KOF). El K.O. no se corta.
+  function playVoice(side, cat, fighter) {
+    if (!ensure() || state.muted || !voicesOn()) return false;
+    var sd = VW.sides[side]; var vc = voiceOf(sd.id); if (!vc) return false;
+    var bank = voiceCfg.banks[vc.bank];
+    var path = pickVoicePath(sd, bank, cat); if (!path) return false;
+    var buf = bufferCache[voiceKey(path)];
+    if (!buf) { voiceStats.skippedNoBuffer++; if (buf === undefined) loadAudioFile(voiceKey(path), ["assets/audio/" + path]); return false; }
+    if (ctx.state === "suspended") ctx.resume();
+    var t = now();
+    if (sd.src && sd.gain) { try { sd.gain.gain.setTargetAtTime(0, t, 0.02); sd.src.stop(t + 0.12); } catch (e) {} }
+    var src = ctx.createBufferSource(); src.buffer = buf;
+    var micro = MICRO_VAR[(VW.step + side * 3) % MICRO_VAR.length];
+    var rate = (Number(vc.rate) || 1) * (Number(bank.rate) || 1) * (cat === "ko" ? 1 : micro);
+    if (src.playbackRate) src.playbackRate.value = clampVal(rate, 0.7, 1.45);
+    var g = ctx.createGain();
+    g.gain.value = clampVal((Number(voiceCfg.gain) || 0.9) * (Number(bank.gain) || 1) * (Number(vc.gain) || 1), 0, 1.5);
+    src.connect(g);
+    var target = voiceBus || sfxBus;
+    var arenaW = (global.PGSim && global.PGSim.ARENA && global.PGSim.ARENA.W) ? global.PGSim.ARENA.W : 960;
+    if (fighter && typeof fighter.x === "number" && typeof ctx.createStereoPanner === "function") {
+      var sp = ctx.createStereoPanner();
+      sp.pan.value = clampVal(((fighter.x - arenaW * 0.5) / (arenaW * 0.5)) * 0.4, -0.4, 0.4);
+      g.connect(sp); sp.connect(target);
+    } else {
+      g.connect(target);
+    }
+    src.start(t);
+    if (cat !== "ko") { sd.src = src; sd.gain = g; } else { sd.src = null; sd.gain = null; }
+    sd.lastVoice = VW.step;
+    voiceStats.played++; voiceStats.byCat[cat] = (voiceStats.byCat[cat] || 0) + 1;
+    return true;
+  }
+
+  // Categoría de voz de un golpe según sus datos (sin inventar nada: solo banderas que ya existen en el char.json)
+  function moveVoiceCat(mv, name) {
+    if (!mv) return "atk";
+    if (mv.hidden || mv.super) return "super";
+    if (mv.special) return "esp";
+    if (mv.type === "throw" || mv.type === "command_grab") return "fuerte";
+    if ((mv.damage || 0) >= 18 || /heavy|fuerte|pesad/i.test(String(name || ""))) return "fuerte";
+    return "atk";
+  }
+  // Frecuencia tipo KOF: especiales y súper siempre; fuertes 3 de 4; normales débiles 1 de 2 (con enfriamiento).
+  function wantsVoice(sd, cat) {
+    var since = VW.step - sd.lastVoice;
+    if (cat === "super") return true;
+    if (cat === "esp") return since >= 6;
+    if (cat === "fuerte") { sd.pat.fuerte = (sd.pat.fuerte + 1) % 4; return sd.pat.fuerte !== 0 && since >= 10; }
+    sd.pat.atk = (sd.pat.atk + 1) % 2; return sd.pat.atk === 1 && since >= 16;
+  }
+
+  function watch(match, defs) {
+    if (!match || !match.fighters) return;
+    if (!voiceCfg) { if (ensure()) loadVoiceConfig(); return; }
+    if (VW.match !== match) { VW.match = match; VW.step = 0; VW.annRound = -1; VW.sides = [newSide(), newSide()]; }
+    VW.step++;
+    // "Round N" al empezar la presentación normal de la ronda (después del encuentro de la ronda 1, si lo hay)
+    var tm = (match.cfg && match.cfg.timing) || {};
+    if (match.phase === "intro" && VW.annRound !== match.round &&
+        (typeof match.phaseT !== "number" || match.phaseT <= (tm.roundIntro || 75))) {
+      VW.annRound = match.round;
+      playAnnouncer("round" + match.round, 0);
+    }
+    for (var s = 0; s < 2; s++) {
+      var f = match.fighters[s]; if (!f) continue;
+      var sd = VW.sides[s];
+      var id = (defs && defs[s] && defs[s].id) || null;
+      if (id !== sd.id) {   // luchador nuevo (inicio o relevo de equipo): precarga su banco y no grita este paso
+        sd.id = id; sd.ko = (f.state === "KO"); preloadVoice(id);
+        sd.state = f.state; sd.move = f.move; sd.sf = f.stateFrame; sd.hp = f.hp; sd.pendDone = true;
+        continue;
+      }
+      var st = f.state, prev = sd.state;
+      if (match.phase === "intro") sd.ko = false;
+      if (st === "KO" && prev !== "KO") {
+        sd.ko = true; playVoice(s, "ko", f);
+      } else if (!sd.ko && st !== "KO") {
+        var dmg = (typeof sd.hp === "number" && typeof f.hp === "number" && f.hp < sd.hp) ? (sd.hp - f.hp) : 0;
+        if (HURT_STATES[st] && (!HURT_STATES[prev] || (st === "LAUNCHED" && prev !== "LAUNCHED") || (st === "GUARD_CRUSH" && prev !== "GUARD_CRUSH"))) {
+          var big = (st === "LAUNCHED" || st === "GUARD_CRUSH" || st === "THROWN" || dmg >= 20);
+          var gap = VW.step - sd.lastHurt;
+          if (big ? gap >= 8 : gap >= 20) {
+            sd.pat.dolor = (sd.pat.dolor + 1) % 3;
+            if (big || sd.pat.dolor !== 0) { playVoice(s, big ? "dolor_f" : "dolor", f); sd.lastHurt = VW.step; }
+          }
+        }
+        if (st === "THROW" && prev !== "THROW") playVoice(s, "fuerte", f);
+        if (ATTACK_STATES[st]) {
+          var fresh = (f.move !== sd.move) || !ATTACK_STATES[prev] || (typeof f.stateFrame === "number" && f.stateFrame < sd.sf);
+          if (fresh) { sd.pend = f.move; sd.pendSteps = 0; sd.pendDone = false; }
+          sd.pendSteps++;
+          if (!sd.pendDone && sd.pend) {
+            var mv = defs && defs[s] && defs[s].moves ? defs[s].moves[sd.pend] : null;
+            var cat = moveVoiceCat(mv, sd.pend);
+            // normales: se espera la ventana de dos botones (un golpe normal puede volverse rodada o MAX y no debe gritar)
+            var wait = (cat === "atk" || cat === "fuerte") ? ((tm.simulWindow || 3) + 1) : 1;
+            if (sd.pendSteps >= wait) { sd.pendDone = true; if (wantsVoice(sd, cat)) playVoice(s, cat, f); }
+          }
+        } else {
+          sd.pendDone = true;
+        }
+      }
+      sd.state = st; sd.move = f.move; sd.sf = f.stateFrame; sd.hp = f.hp;
+    }
+  }
+
   var PGAudio = {
     init: function (config) { audioConfig = config || audioConfig; if (ctx) configureSfxVoices(); return ensure(); },
     resume: function () { if (ensure() && ctx.state === "suspended") return ctx.resume(); },
@@ -1297,6 +1550,12 @@
       impactStats.superActivations = 0; impactStats.superImpacts = 0; impactStats.hiddenImpacts = 0;
       impactStats.lastMeta = null;
       for (var s = 0; s < seqTrack.length; s++) { seqTrack[s].move = null; seqTrack[s].hits = 0; seqTrack[s].blocks = 0; seqTrack[s].frame = -999; seqTrack[s].projActive = false; }
+    },
+    watch: watch,
+    getVoiceStats: function () {
+      return { played: voiceStats.played, byCat: JSON.parse(JSON.stringify(voiceStats.byCat)), announcer: voiceStats.announcer,
+               byAnn: JSON.parse(JSON.stringify(voiceStats.byAnn)), skippedNoBuffer: voiceStats.skippedNoBuffer,
+               configLoaded: !!voiceCfg, variants: Object.keys(variantCache).reduce(function (o, k) { o[k] = variantCache[k].length; return o; }, {}) };
     },
     music: startMusic,
     stopMusic: stopMusic,

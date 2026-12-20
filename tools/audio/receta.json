@@ -1,0 +1,1175 @@
+{
+ "_doc": "Receta del audio (CC0 + archivos del usuario). GENERADA; la lee tools/build_audio.py.",
+ "banks": {
+  "h_grito_a": {
+   "_doc": "Hombre: vocalista \"1\" de Male Gruntyelling Sounds (HaelDB). Dolor prestado: EZduzziteh.",
+   "atk": [
+    {
+     "src": "oga_gritos/1yell9.wav"
+    },
+    {
+     "src": "oga_gritos/1yell16.wav"
+    },
+    {
+     "src": "oga_gritos/1yell1.wav"
+    },
+    {
+     "src": "oga_gritos/1yell15.wav"
+    }
+   ],
+   "fuerte": [
+    {
+     "src": "oga_gritos/1yell7.wav"
+    },
+    {
+     "src": "oga_gritos/1yell14.wav"
+    },
+    {
+     "src": "oga_gritos/1yell6.wav"
+    }
+   ],
+   "esp": [
+    {
+     "src": "oga_gritos/1yell8.wav"
+    },
+    {
+     "src": "oga_gritos/1yell13.wav"
+    },
+    {
+     "src": "oga_gritos/1yell10.wav"
+    },
+    {
+     "src": "oga_gritos/1yell2.wav"
+    },
+    {
+     "src": "oga_gritos/1yell4.wav"
+    },
+    {
+     "src": "oga_gritos/1yell5.wav"
+    }
+   ],
+   "super": [
+    {
+     "src": "oga_gritos/1yell3.wav"
+    },
+    {
+     "src": "oga_gritos/1yell12.wav"
+    }
+   ],
+   "dolor": [
+    {
+     "src": "oga_dolor/hurt_01.mp3"
+    },
+    {
+     "src": "oga_dolor/hurt_03.mp3"
+    },
+    {
+     "src": "oga_dolor/hurt_05.mp3"
+    }
+   ],
+   "dolor_f": [
+    {
+     "src": "oga_dolor/hurt_05.mp3"
+    },
+    {
+     "src": "oga_dolor/hurt_01.mp3"
+    }
+   ],
+   "ko": [
+    {
+     "src": "oga_gritos/1yell12.wav"
+    },
+    {
+     "src": "oga_gritos/1yell11.wav"
+    }
+   ]
+  },
+  "h_grito_b": {
+   "_doc": "Hombre: vocalista \"3\" de Male Gruntyelling Sounds (HaelDB). Dolor prestado: craigsmith.",
+   "atk": [
+    {
+     "src": "oga_gritos/3grunt4.wav"
+    },
+    {
+     "src": "oga_gritos/3grunt1.wav"
+    },
+    {
+     "src": "oga_gritos/3yell3.wav"
+    },
+    {
+     "src": "oga_gritos/3grunt5.wav"
+    },
+    {
+     "src": "oga_gritos/3grunt3.wav"
+    }
+   ],
+   "fuerte": [
+    {
+     "src": "oga_gritos/3yell4.wav"
+    },
+    {
+     "src": "oga_gritos/3yell5.wav"
+    }
+   ],
+   "esp": [
+    {
+     "src": "oga_gritos/3yell15.wav"
+    },
+    {
+     "src": "oga_gritos/3yell8.wav"
+    },
+    {
+     "src": "oga_gritos/3yell12.wav"
+    },
+    {
+     "src": "oga_gritos/3yell7.wav"
+    }
+   ],
+   "super": [
+    {
+     "src": "oga_gritos/3yell14.wav"
+    },
+    {
+     "src": "oga_gritos/3yell11.wav"
+    },
+    {
+     "src": "oga_gritos/3yell2.wav"
+    },
+    {
+     "src": "oga_gritos/3yell10.wav"
+    }
+   ],
+   "dolor": [
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      25.84,
+      26.32
+     ]
+    },
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      25.46,
+      25.75
+     ]
+    },
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      11.39,
+      11.72
+     ]
+    },
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      1.7,
+      2.17
+     ]
+    },
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      20.5,
+      20.8
+     ]
+    },
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      31.83,
+      32.27
+     ]
+    }
+   ],
+   "dolor_f": [
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      17.54,
+      18.46
+     ]
+    },
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      18.81,
+      19.57
+     ]
+    },
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      12.27,
+      13.08
+     ]
+    }
+   ],
+   "ko": [
+    {
+     "src": "oga_gritos/3yell1.wav"
+    },
+    {
+     "src": "oga_gritos/3yell9.wav"
+    },
+    {
+     "src": "oga_gritos/3yell6.wav"
+    }
+   ]
+  },
+  "h_grito_c": {
+   "_doc": "Hombre: vocalista sin prefijo de Male Gruntyelling Sounds (HaelDB); gritos largos (jefes). Dolor prestado: EZduzziteh.",
+   "atk": [
+    {
+     "src": "oga_gritos/yell12.wav"
+    },
+    {
+     "src": "oga_gritos/yell13.wav"
+    }
+   ],
+   "fuerte": [
+    {
+     "src": "oga_gritos/yell12.wav"
+    },
+    {
+     "src": "oga_gritos/yell13.wav"
+    },
+    {
+     "src": "oga_gritos/yell7.wav"
+    }
+   ],
+   "esp": [
+    {
+     "src": "oga_gritos/yell6.wav"
+    },
+    {
+     "src": "oga_gritos/yell7.wav"
+    },
+    {
+     "src": "oga_gritos/yell3.wav"
+    },
+    {
+     "src": "oga_gritos/yell8.wav"
+    }
+   ],
+   "super": [
+    {
+     "src": "oga_gritos/yell4.wav"
+    },
+    {
+     "src": "oga_gritos/yell1.wav"
+    },
+    {
+     "src": "oga_gritos/yell5.wav"
+    },
+    {
+     "src": "oga_gritos/yell2.wav"
+    }
+   ],
+   "dolor": [
+    {
+     "src": "oga_dolor/hurt_01.mp3"
+    },
+    {
+     "src": "oga_dolor/hurt_03.mp3"
+    },
+    {
+     "src": "oga_dolor/hurt_05.mp3"
+    }
+   ],
+   "dolor_f": [
+    {
+     "src": "oga_dolor/hurt_05.mp3"
+    },
+    {
+     "src": "oga_dolor/hurt_01.mp3"
+    }
+   ],
+   "ko": [
+    {
+     "src": "oga_gritos/yell10.wav"
+    },
+    {
+     "src": "oga_gritos/yell11.wav"
+    }
+   ]
+  },
+  "h_grito_d": {
+   "_doc": "Hombre: vocalista \"2\" de Male Gruntyelling Sounds (HaelDB). Dolor prestado: craigsmith.",
+   "atk": [
+    {
+     "src": "oga_gritos/2yell1.wav"
+    }
+   ],
+   "fuerte": [
+    {
+     "src": "oga_gritos/2yell10.wav"
+    },
+    {
+     "src": "oga_gritos/2yell7.wav"
+    },
+    {
+     "src": "oga_gritos/2yell9.wav"
+    }
+   ],
+   "esp": [
+    {
+     "src": "oga_gritos/2yell2.wav"
+    },
+    {
+     "src": "oga_gritos/2yell3.wav"
+    },
+    {
+     "src": "oga_gritos/2yell11.wav"
+    }
+   ],
+   "super": [
+    {
+     "src": "oga_gritos/2yell8.wav"
+    },
+    {
+     "src": "oga_gritos/2yell11.wav"
+    }
+   ],
+   "dolor": [
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      25.84,
+      26.32
+     ]
+    },
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      25.46,
+      25.75
+     ]
+    },
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      11.39,
+      11.72
+     ]
+    },
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      1.7,
+      2.17
+     ]
+    },
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      20.5,
+      20.8
+     ]
+    },
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      31.83,
+      32.27
+     ]
+    }
+   ],
+   "dolor_f": [
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      17.54,
+      18.46
+     ]
+    },
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      18.81,
+      19.57
+     ]
+    },
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      12.27,
+      13.08
+     ]
+    }
+   ],
+   "ko": [
+    {
+     "src": "oga_gritos/2yell4.wav"
+    },
+    {
+     "src": "oga_gritos/2yell5.wav"
+    }
+   ]
+  },
+  "h_punos": {
+   "_doc": "Hombre: ShoutingPunches_Male (BaggoNotes, Freesound). Súper: el grito más largo; dolor y K.O. prestados: craigsmith.",
+   "atk": [
+    {
+     "src": "freesound/fs718967_BaggoNotes.mp3",
+     "win": [
+      0.87,
+      1.15
+     ]
+    },
+    {
+     "src": "freesound/fs718967_BaggoNotes.mp3",
+     "win": [
+      1.79,
+      2.1
+     ]
+    },
+    {
+     "src": "freesound/fs718967_BaggoNotes.mp3",
+     "win": [
+      2.7,
+      2.99
+     ]
+    },
+    {
+     "src": "freesound/fs718967_BaggoNotes.mp3",
+     "win": [
+      5.66,
+      5.94
+     ]
+    },
+    {
+     "src": "freesound/fs718967_BaggoNotes.mp3",
+     "win": [
+      6.63,
+      6.91
+     ]
+    },
+    {
+     "src": "freesound/fs718967_BaggoNotes.mp3",
+     "win": [
+      7.61,
+      7.87
+     ]
+    },
+    {
+     "src": "freesound/fs718967_BaggoNotes.mp3",
+     "win": [
+      11.05,
+      11.34
+     ]
+    },
+    {
+     "src": "freesound/fs718967_BaggoNotes.mp3",
+     "win": [
+      19.67,
+      19.96
+     ]
+    },
+    {
+     "src": "freesound/fs718967_BaggoNotes.mp3",
+     "win": [
+      24.75,
+      25.04
+     ]
+    },
+    {
+     "src": "freesound/fs718967_BaggoNotes.mp3",
+     "win": [
+      22.05,
+      22.35
+     ]
+    }
+   ],
+   "fuerte": [
+    {
+     "src": "freesound/fs718967_BaggoNotes.mp3",
+     "win": [
+      0.06,
+      0.41
+     ]
+    },
+    {
+     "src": "freesound/fs718967_BaggoNotes.mp3",
+     "win": [
+      3.67,
+      4.05
+     ]
+    },
+    {
+     "src": "freesound/fs718967_BaggoNotes.mp3",
+     "win": [
+      4.65,
+      5.01
+     ]
+    },
+    {
+     "src": "freesound/fs718967_BaggoNotes.mp3",
+     "win": [
+      12.14,
+      12.49
+     ]
+    },
+    {
+     "src": "freesound/fs718967_BaggoNotes.mp3",
+     "win": [
+      13.37,
+      13.72
+     ]
+    },
+    {
+     "src": "freesound/fs718967_BaggoNotes.mp3",
+     "win": [
+      14.64,
+      14.97
+     ]
+    }
+   ],
+   "esp": [
+    {
+     "src": "freesound/fs718967_BaggoNotes.mp3",
+     "win": [
+      17.11,
+      17.54
+     ]
+    },
+    {
+     "src": "freesound/fs718967_BaggoNotes.mp3",
+     "win": [
+      20.83,
+      21.24
+     ]
+    },
+    {
+     "src": "freesound/fs718967_BaggoNotes.mp3",
+     "win": [
+      8.76,
+      9.16
+     ]
+    },
+    {
+     "src": "freesound/fs718967_BaggoNotes.mp3",
+     "win": [
+      9.86,
+      10.18
+     ]
+    },
+    {
+     "src": "freesound/fs718967_BaggoNotes.mp3",
+     "win": [
+      18.38,
+      18.72
+     ]
+    }
+   ],
+   "super": [
+    {
+     "src": "freesound/fs718967_BaggoNotes.mp3",
+     "win": [
+      17.11,
+      17.54
+     ]
+    },
+    {
+     "src": "freesound/fs718967_BaggoNotes.mp3",
+     "win": [
+      20.83,
+      21.24
+     ]
+    }
+   ],
+   "dolor": [
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      25.84,
+      26.32
+     ]
+    },
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      25.46,
+      25.75
+     ]
+    },
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      11.39,
+      11.72
+     ]
+    },
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      1.7,
+      2.17
+     ]
+    },
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      20.5,
+      20.8
+     ]
+    },
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      31.83,
+      32.27
+     ]
+    }
+   ],
+   "dolor_f": [
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      17.54,
+      18.46
+     ]
+    },
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      18.81,
+      19.57
+     ]
+    },
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      12.27,
+      13.08
+     ]
+    }
+   ],
+   "ko": [
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      34.57,
+      36.02
+     ]
+    },
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      17.54,
+      18.46
+     ]
+    }
+   ]
+  },
+  "h_grunido": {
+   "_doc": "Hombre: Male Fight Grunts (ale-batec, Freesound). Dolor prestado: EZduzziteh; K.O.: craigsmith.",
+   "atk": [
+    {
+     "src": "freesound/fs511023_alebatec.mp3",
+     "win": [
+      2.04,
+      2.33
+     ]
+    },
+    {
+     "src": "freesound/fs511023_alebatec.mp3",
+     "win": [
+      3.94,
+      4.24
+     ]
+    },
+    {
+     "src": "freesound/fs511023_alebatec.mp3",
+     "win": [
+      7.23,
+      7.49
+     ]
+    },
+    {
+     "src": "freesound/fs511023_alebatec.mp3",
+     "win": [
+      11.48,
+      11.79
+     ]
+    },
+    {
+     "src": "freesound/fs511023_alebatec.mp3",
+     "win": [
+      17.13,
+      17.45
+     ]
+    },
+    {
+     "src": "freesound/fs511023_alebatec.mp3",
+     "win": [
+      18.27,
+      18.56
+     ]
+    },
+    {
+     "src": "freesound/fs511023_alebatec.mp3",
+     "win": [
+      20.4,
+      20.71
+     ]
+    },
+    {
+     "src": "freesound/fs511023_alebatec.mp3",
+     "win": [
+      21.3,
+      21.57
+     ]
+    },
+    {
+     "src": "freesound/fs511023_alebatec.mp3",
+     "win": [
+      22.27,
+      22.56
+     ]
+    },
+    {
+     "src": "freesound/fs511023_alebatec.mp3",
+     "win": [
+      24.3,
+      24.58
+     ]
+    }
+   ],
+   "fuerte": [
+    {
+     "src": "freesound/fs511023_alebatec.mp3",
+     "win": [
+      0.52,
+      0.84
+     ]
+    },
+    {
+     "src": "freesound/fs511023_alebatec.mp3",
+     "win": [
+      5.35,
+      5.68
+     ]
+    },
+    {
+     "src": "freesound/fs511023_alebatec.mp3",
+     "win": [
+      13.73,
+      14.07
+     ]
+    },
+    {
+     "src": "freesound/fs511023_alebatec.mp3",
+     "win": [
+      23.49,
+      23.82
+     ]
+    }
+   ],
+   "esp": [
+    {
+     "src": "freesound/fs511023_alebatec.mp3",
+     "win": [
+      26.29,
+      26.85
+     ]
+    },
+    {
+     "src": "freesound/fs511023_alebatec.mp3",
+     "win": [
+      9.04,
+      9.42
+     ]
+    },
+    {
+     "src": "freesound/fs511023_alebatec.mp3",
+     "win": [
+      16.65,
+      17.02
+     ]
+    }
+   ],
+   "super": [
+    {
+     "src": "freesound/fs511023_alebatec.mp3",
+     "win": [
+      26.29,
+      26.85
+     ]
+    },
+    {
+     "src": "freesound/fs511023_alebatec.mp3",
+     "win": [
+      9.04,
+      9.42
+     ]
+    }
+   ],
+   "dolor": [
+    {
+     "src": "oga_dolor/hurt_01.mp3"
+    },
+    {
+     "src": "oga_dolor/hurt_03.mp3"
+    },
+    {
+     "src": "oga_dolor/hurt_05.mp3"
+    }
+   ],
+   "dolor_f": [
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      17.54,
+      18.46
+     ]
+    },
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      18.81,
+      19.57
+     ]
+    },
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      12.27,
+      13.08
+     ]
+    }
+   ],
+   "ko": [
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      34.57,
+      36.02
+     ]
+    },
+    {
+     "src": "freesound/fs481753_craigsmith.mp3",
+     "win": [
+      17.54,
+      18.46
+     ]
+    }
+   ]
+  },
+  "m_grito_a": {
+   "_doc": "Mujer: Female Fighting Grunts (craigsmith, Freesound). Todo de la misma intérprete.",
+   "atk": [
+    {
+     "src": "freesound/fs482814_craigsmith.mp3",
+     "win": [
+      16.82,
+      17.3
+     ]
+    },
+    {
+     "src": "freesound/fs482814_craigsmith.mp3",
+     "win": [
+      21.91,
+      22.44
+     ]
+    },
+    {
+     "src": "freesound/fs482814_craigsmith.mp3",
+     "win": [
+      6.74,
+      7.34
+     ]
+    },
+    {
+     "src": "freesound/fs482814_craigsmith.mp3",
+     "win": [
+      17.88,
+      18.5
+     ]
+    }
+   ],
+   "fuerte": [
+    {
+     "src": "freesound/fs482814_craigsmith.mp3",
+     "win": [
+      9.48,
+      10.12
+     ]
+    },
+    {
+     "src": "freesound/fs482814_craigsmith.mp3",
+     "win": [
+      15.79,
+      16.45
+     ]
+    }
+   ],
+   "esp": [
+    {
+     "src": "freesound/fs482814_craigsmith.mp3",
+     "win": [
+      15.79,
+      16.45
+     ]
+    },
+    {
+     "src": "freesound/fs482814_craigsmith.mp3",
+     "win": [
+      19.13,
+      19.83
+     ]
+    },
+    {
+     "src": "freesound/fs482814_craigsmith.mp3",
+     "win": [
+      8.06,
+      8.84
+     ]
+    }
+   ],
+   "super": [
+    {
+     "src": "freesound/fs482814_craigsmith.mp3",
+     "win": [
+      5.58,
+      6.55
+     ]
+    },
+    {
+     "src": "freesound/fs482814_craigsmith.mp3",
+     "win": [
+      19.13,
+      19.83
+     ]
+    }
+   ],
+   "dolor": [
+    {
+     "src": "freesound/fs482814_craigsmith.mp3",
+     "win": [
+      3.54,
+      4.04
+     ]
+    },
+    {
+     "src": "freesound/fs482814_craigsmith.mp3",
+     "win": [
+      12.76,
+      13.28
+     ]
+    },
+    {
+     "src": "freesound/fs482814_craigsmith.mp3",
+     "win": [
+      25.43,
+      25.9
+     ]
+    },
+    {
+     "src": "freesound/fs482814_craigsmith.mp3",
+     "win": [
+      3.01,
+      3.47
+     ]
+    }
+   ],
+   "dolor_f": [
+    {
+     "src": "freesound/fs482814_craigsmith.mp3",
+     "win": [
+      8.06,
+      8.84
+     ]
+    }
+   ],
+   "ko": [
+    {
+     "src": "freesound/fs482814_craigsmith.mp3",
+     "win": [
+      20.29,
+      21.32
+     ]
+    }
+   ]
+  },
+  "m_grito_b": {
+   "_doc": "Mujer: Female voice sample, fighting noises (BlueSiren, Freesound); solo gritos de una sílaba (desde 33 s; las frases habladas quedan fuera). K.O. prestado: Girl_Scream_Short (tcrocker68).",
+   "atk": [
+    {
+     "src": "freesound/fs379301_BlueSiren.mp3",
+     "win": [
+      41.07,
+      41.46
+     ]
+    },
+    {
+     "src": "freesound/fs379301_BlueSiren.mp3",
+     "win": [
+      45.29,
+      45.71
+     ]
+    },
+    {
+     "src": "freesound/fs379301_BlueSiren.mp3",
+     "win": [
+      46.76,
+      47.19
+     ]
+    },
+    {
+     "src": "freesound/fs379301_BlueSiren.mp3",
+     "win": [
+      70.42,
+      70.8
+     ]
+    },
+    {
+     "src": "freesound/fs379301_BlueSiren.mp3",
+     "win": [
+      43.78,
+      44.18
+     ]
+    }
+   ],
+   "fuerte": [
+    {
+     "src": "freesound/fs379301_BlueSiren.mp3",
+     "win": [
+      35.7,
+      36.2
+     ]
+    },
+    {
+     "src": "freesound/fs379301_BlueSiren.mp3",
+     "win": [
+      66.2,
+      66.69
+     ]
+    }
+   ],
+   "esp": [
+    {
+     "src": "freesound/fs379301_BlueSiren.mp3",
+     "win": [
+      33.48,
+      34.05
+     ]
+    },
+    {
+     "src": "freesound/fs379301_BlueSiren.mp3",
+     "win": [
+      48.68,
+      49.27
+     ]
+    },
+    {
+     "src": "freesound/fs379301_BlueSiren.mp3",
+     "win": [
+      38.93,
+      39.59
+     ]
+    }
+   ],
+   "super": [
+    {
+     "src": "freesound/fs379301_BlueSiren.mp3",
+     "win": [
+      52.21,
+      52.97
+     ]
+    },
+    {
+     "src": "freesound/fs379301_BlueSiren.mp3",
+     "win": [
+      38.93,
+      39.59
+     ]
+    }
+   ],
+   "dolor": [
+    {
+     "src": "freesound/fs379301_BlueSiren.mp3",
+     "win": [
+      64.47,
+      65.01
+     ]
+    },
+    {
+     "src": "freesound/fs379301_BlueSiren.mp3",
+     "win": [
+      73.33,
+      73.98
+     ]
+    }
+   ],
+   "dolor_f": [
+    {
+     "src": "freesound/fs379301_BlueSiren.mp3",
+     "win": [
+      60.16,
+      60.86
+     ]
+    }
+   ],
+   "ko": [
+    {
+     "src": "freesound/fs235590_tcrocker68.mp3"
+    }
+   ]
+  }
+ },
+ "announcer": {
+  "round1": {
+   "src": "freesound/fs276252_dynajinn.mp3"
+  },
+  "round2": {
+   "src": "freesound/fs276258_dynajinn.mp3"
+  },
+  "round3": {
+   "src": "freesound/fs276257_dynajinn.mp3"
+  },
+  "fight": {
+   "src": "freesound/fs276254_dynajinn.mp3"
+  },
+  "ko": {
+   "src": "freesound/fs276253_dynajinn.mp3"
+  },
+  "dblko": {
+   "src": "freesound/fs276255_dynajinn.mp3"
+  },
+  "timeover": {
+   "src": "freesound/fs276256_dynajinn.mp3"
+  }
+ },
+ "impacts": {
+  "light": [
+   "kenney_impactos/impactPunch_medium_000.ogg",
+   "kenney_impactos/impactPunch_medium_001.ogg",
+   "kenney_impactos/impactPunch_medium_002.ogg",
+   "kenney_impactos/impactPunch_medium_003.ogg",
+   "kenney_impactos/impactPunch_medium_004.ogg"
+  ],
+  "head": [
+   "usuario/sfx_head.ogg"
+  ],
+  "heavy": [
+   "kenney_impactos/impactPunch_heavy_000.ogg",
+   "kenney_impactos/impactPunch_heavy_001.ogg",
+   "kenney_impactos/impactPunch_heavy_002.ogg",
+   "kenney_impactos/impactPunch_heavy_003.ogg",
+   "kenney_impactos/impactPunch_heavy_004.ogg"
+  ],
+  "block": [
+   "usuario/sfx_block.ogg"
+  ],
+  "crush": [
+   "kenney_impactos/impactGlass_heavy_000.ogg",
+   "kenney_impactos/impactGlass_heavy_001.ogg",
+   "kenney_impactos/impactGlass_heavy_002.ogg"
+  ],
+  "down": [
+   "usuario/sfx_derribo_caida.mp3"
+  ]
+ }
+}

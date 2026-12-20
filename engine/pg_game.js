@@ -475,7 +475,8 @@
     if (G.mode === "net"){   // lockstep: cada teléfono simula todo; solo se intercambian los botones de cada cuadro
       return PGNet.tick(function(){ return mergeInputs(G.p1ctl.snapshot(), global.PGGamepad ? PGGamepad.snapshot(0) : null, 0); },
         function(i0, i1){ PGSim.step(m, G.defs, [i0, i1]); trackStats(m);
-          if (m.events.length){ if (global.PGAudio) PGAudio.events(m.events, m, G.defs); m.events.length = 0; } }, m);
+          if (m.events.length){ if (global.PGAudio) PGAudio.events(m.events, m, G.defs); m.events.length = 0; }
+          if (global.PGAudio && PGAudio.watch) PGAudio.watch(m, G.defs); }, m);
     }
     // P1
     var in0 = mergeInputs(G.p1ctl.snapshot(), global.PGGamepad?PGGamepad.snapshot(0):null, 0);
@@ -489,6 +490,7 @@
     if (G.train) trainingStep(m);
     trackStats(m);
     if (m.events.length){ if (global.PGAudio) PGAudio.events(m.events, m, G.defs); m.events.length = 0; }
+    if (global.PGAudio && PGAudio.watch) PGAudio.watch(m, G.defs);   // voces/anunciador: solo LEE el estado (presentación)
   }
 
   // EQUIPOS: cuando la simulación hace entrar al siguiente integrante (al terminar el K.O.), el orquestador cambia los

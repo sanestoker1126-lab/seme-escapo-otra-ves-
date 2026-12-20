@@ -2,6 +2,54 @@
 
 Formato: lo más reciente arriba. Solo se anota lo comprobado con archivos o pruebas; lo no verificado lleva `TODO: VERIFICAR`.
 
+## 2026-12-20 (2.ª entrega) · Voces de personaje estilo KOF, anunciador y golpes con sonido real
+
+Pedido: «añádele las voces y los sonidos de los impactos… como los de KOF / MUGEN». **No se usó audio de KOF, MUGEN
+ni de ningún juego comercial** (derechos de SNK; el repositorio es público): todo es CC0 salvo 3 archivos del usuario.
+Créditos, licencias y cómo regenerar: `docs/LICENCIAS_AUDIO.md`. **La simulación no cambia**: misma huella de
+determinismo con y sin audio (`tools/voces_test.mjs`). Los clips se eligieron **midiendo** (duración, pico, RMS, sílabas,
+espectrogramas): **nadie los ha escuchado todavía** (`TODO: VERIFICAR` de oído).
+
+**Añadido**
+- Golpes con muestra real (`assets/audio/`, WAV 16 bit mono): `light` ×5 y `heavy` ×5 (Kenney «Impact Sounds»),
+  `crush` ×3 (Kenney, cristal), `head`, `block` y `down` (archivos del usuario de `sudio.zip`). El motor alterna las
+  variantes y deja el sintetizador debajo al 35 % (`audio.synthUnderSample` en `data/config.json`; 0 = solo muestra).
+- Anunciador (`assets/audio/anunciador/`): Round 1/2/3, Fight!, K.O., Double K.O. y Time over — «Fight Voiceover» de
+  dynajinn, un paquete CC0 hecho para MUGEN. «Fight!» sustituye la campanita y «Time over» los metales del tiempo.
+- Voces de personaje (`assets/audio/voces/`, 136 MP3): 8 bancos (6 de hombre, 2 de mujer) con gritos de golpe débil,
+  fuerte, especial, súper, dolor, dolor fuerte y K.O. `data/voices.json` asigna banco y tono a los 43 ids del roster.
+  Capa nueva `PGAudio.watch(match, defs)` en `engine/pg_audio.js`: **solo lee** el combate (no escribe nada), una voz
+  por luchador, con pausas para no gritar en cada golpe (1 paso = 1/60 s): súper siempre; especial si pasaron ≥ 6 pasos
+  desde su última voz; fuerte 3 de cada 4 (≥ 10 pasos); débil 1 de cada 2 (≥ 16 pasos); dolor fuerte ≥ 8 pasos; dolor
+  leve 2 de cada 3 (≥ 20 pasos).
+- `tools/audio/descargar_fuentes.py` (baja las 85 fuentes CC0 y verifica su SHA-256), `tools/build_audio.py` (corta,
+  limpia DC y clics, normaliza; `--check`), `tools/build_audio_index.py` (`npm run audio` / `audio:check`),
+  `tools/audio/fuentes.json` (88 fuentes con SHA-256, autor, página y licencia) y `tools/audio/receta.json`.
+- `tools/voces_test.mjs` (`npm run test:voces`): determinismo con y sin audio, 0 escrituras al combate, voces y
+  anunciador en cada ronda, K.O., Double K.O., Time over, los 43 personajes con banco válido y 0 archivos faltantes.
+- `tools/navegador_humo.mjs`: en Chromium real comprueba que se decodifican golpes, anunciador y voces y que suenan en
+  un combate.
+- `docs/LICENCIAS_AUDIO.md`; `sources/audio_usuario/` (los 3 archivos del usuario que se usan).
+
+**Cambiado**
+- `engine/pg_audio.js`: variantes por clave (`light_2.wav`…), bus de voces, anunciador y `watch`; `engine/pg_game.js`:
+  llama `PGAudio.watch` después de los eventos (en local y en el Reto Bluetooth). `assets/audio/LEEME.txt` al día.
+- `README.md`: decía «155 JSON»; la auditoría revisa hoy 166.
+
+**Arreglado**
+- `gradlew` y `tools/build_android.sh` estaban en git sin permiso de ejecución (venían así en el ZIP): en un clon de
+  Linux/Mac `./gradlew` daba «Permission denied». Ahora son ejecutables.
+
+**Límites conocidos (no resueltos)**
+- El paquete del anunciador no trae «Round 4», «Round 5» ni «Final round»: en la ronda extra y en las rondas 4-5 de
+  Equipos solo se oye «Fight!». «Perfect» sigue sintetizado.
+- Los gritos de ataque de cada banco son de una sola persona, pero en 7 de 8 bancos el dolor o el K.O. son de otra:
+  puede notarse el cambio de voz. Varios personajes comparten banco con otro tono (no son voces de actor propias).
+- Voz de mujer provisional para Peleadora, Marta Tere, La Sofi (el arte es una niña: no hay voz infantil CC0) y Nina
+  KOF; «El Armandito» (`nadia`) con voz de hombre por el nombre. `TODO: VERIFICAR` (lista en `data/voices.json`).
+- Música (menú, pelea, jefe) y los demás efectos (energía, súper, mareo, contragolpe, menús) siguen sintetizados.
+- APK compilado con el audio dentro, **no instalado ni probado en un teléfono**.
+
 ## 2026-12-20 · Rama `puente-grande-leyendas-de-presos-26` (base: ZIP «el mero bueno», 19-dic-2026 21:21)
 
 Origen: ZIP subido en 4 partes, unido y comprobado (`unzip -t`: sin errores, 613 entradas). SHA-256 del ZIP unido:
