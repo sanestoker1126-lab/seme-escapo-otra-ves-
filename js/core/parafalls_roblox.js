@@ -37,7 +37,7 @@
       rings: [
         { x: 215, y: 245, pts: 150 },
         { x: -230, y: 455, pts: 150 },
-        { x: -185, y: 720, pts: 180 },
+        { x: 235, y: 560, pts: 180 },   // V70 reubicado sobre la cadena alta opcional
         { x: -245, y: 1270, pts: 180 }
       ],
       pads: [
@@ -61,7 +61,7 @@
       ],
       rings: [
         { x: 240, y: 1900, pts: 160 },
-        { x: 175, y: 2165, pts: 170 },
+        { x: -235, y: 2205, pts: 170 },   // V70 reubicado sobre la cadena alta opcional
         { x: -185, y: 2585, pts: 180 },
         { x: -230, y: 2890, pts: 200 }
       ],
@@ -125,7 +125,6 @@
     const pads = [];
     const airdrops = [];
     const phaseBlocks = [];
-    const stars = [];
 
     for (let s = 0; s < W.scenes.length; s++) {
       const sc = W.scenes[s], cfg = LAYOUT[s];
@@ -191,23 +190,12 @@
           phaseBlocks.push(plat);
         }
       });
-      [2, 9].forEach((platIdx, idx) => {
-        const pl = surfs[platIdx];
-        if (!pl) return;
-        stars.push({
-          id: 'pf-star-' + s + '-' + idx,
-          scene: s, region: 'main',
-          x: Math.round(pl.x1 + (pl.x2 - pl.x1) * (idx === 0 ? 0.5 : 0.7)),
-          y: Math.round(pl.y - 36),
-          got: false, phase: s * 2 + idx
-        });
-      });
     }
 
     if (phaseBlocks.length) sortPlatforms(W);
 
     const state = {
-      beacons, rings, pads, airdrops, phaseBlocks, stars,
+      beacons, rings, pads, airdrops, phaseBlocks,
       sceneBonus: savedSceneBonus,
       streak: Math.max(0, Number(saved && saved.streak) || 0),
       bestStreak: Math.max(0, Number(saved && saved.bestStreak) || 0),
@@ -219,7 +207,6 @@
       punches: Math.max(0, Number(saved && saved.punches) || 0),
       glideTime: Math.max(0, Number(saved && saved.glideTime) || 0),
       glideHintT: 0,
-      airChain: 0,
       callout: null,
       calloutT: 0
     };
@@ -278,7 +265,6 @@
       }
     }
     P.hyperBlox = state.hyperT > 0;
-    if (P.ground) state.airChain = 0;
     if (P.parachute) state.glideTime += dt;
     if (!P.ground && P.vy > 180 && state.glideTime < 0.35) state.glideHintT = Math.min(2.5, state.glideHintT + dt);
     else state.glideHintT = Math.max(0, state.glideHintT - dt * 2);
@@ -340,14 +326,12 @@
         P.noCut = true;
         P.airDashes = (NS.CONFIG && NS.CONFIG.phys ? NS.CONFIG.phys.airDashes : 1);
         P.airTopFoot = P.y + P.h / 2;
-        state.airChain = (state.airChain || 0) + 1;
-        const chainBonus = state.airChain >= 2 ? 8 : 0;
-        addStreakAndEnergy(state, 22 + chainBonus, events);
+        addStreakAndEnergy(state, 22, events);
         const mult = multOf(state);
-        const pts = r.pts * mult + (state.airChain >= 2 ? 60 * state.airChain : 0);
-        setCallout(state, state.airChain >= 2 ? '◎ CADENA AÉREA ×' + state.airChain + ' +' + pts : '◎ ARO DEL CIELO ×' + mult + ' +' + pts, '#7ef5ff');
+        const pts = r.pts * mult;
+        setCallout(state, '◎ ARO DEL CIELO ×' + mult + ' +' + pts, '#7ef5ff');
         events.push({
-          type: 'ring', ring: r, pts, gems: 1, mult, airChain: state.airChain,
+          type: 'ring', ring: r, pts, gems: 1, mult,
           gotTotal: state.rings.filter((q) => q.got).length, total: state.rings.length
         });
       }
@@ -402,24 +386,6 @@
             type: 'airdrop', airdrop: ad, pts, gems: 3, reward: ad.reward, mult,
             openedTotal: state.airdrops.filter((q) => q.state === 'broken').length, total: state.airdrops.length
           });
-        }
-      }
-    }
-
-    // 6. Estrellas Obby de Velocidad
-    if (P.obbyStarT > 0) P.obbyStarT = Math.max(0, P.obbyStarT - dt);
-    if (state.stars) {
-      for (const st of state.stars) {
-        st.phase += dt * 4;
-        if (st.got) continue;
-        if (Math.hypot(P.x - st.x, P.y - st.y) < 34) {
-          st.got = true;
-          P.obbyStarT = 2.6;
-          addStreakAndEnergy(state, 18, events);
-          const mult = multOf(state);
-          const pts = 220 * mult;
-          setCallout(state, '★ ESTRELLA OBBY ×' + mult + ' +' + pts, '#fde047');
-          events.push({ type: 'obbyStar', star: st, pts, gems: 1, mult });
         }
       }
     }

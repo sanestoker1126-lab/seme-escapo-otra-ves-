@@ -32,7 +32,7 @@
   const ASTEROID = { wait: [1.6, 3.4], warn: 1.0, fall: 0.55, rise: 300, run: 200, r: 17, impact: 0.5, nearY: 520, nearX: 760 };
   // V64.2 · Metro: alto del tren y largo de cada vagón (u), distancia a la que despierta una vía, margen de «¡por un
   // pelo!» sobre el techo, enfriamiento de la palanca, alcance de la patada a la palanca y ciclo de las puertas (s).
-  const TREN = { height: 86, car: 150, gap: 8, wake: 470, near: 36, cool: 3.2, leverR: 46, inset: 3,
+  const TREN = { height: 86, car: 150, gap: 8, wake: 470, near: 36, cool: 2.2, leverR: 46, inset: 3,   // V69 enfriamiento palanca 3,2→2,2 s
     doorOpen: 2.6, doorShut: 2.4, chime: 0.6 };
 
   function addSpikes(W, o) {
@@ -69,8 +69,10 @@
       manual, ride, express, label, reaction (CONFIG.difficulty: alarga o acorta pausas y avisos), scene, region } */
   function addTrain(W, o) {
     const cars = Math.max(1, o.cars | 0), k = o.reaction || 1;
+    const carLen = o.car || TREN.car;
     const h = { type: 'tren', id: nid(W, o.scope, 'tren'), x1: o.x1, x2: o.x2, y: o.y, dir: o.dir < 0 ? -1 : 1, cars,
-      length: cars * TREN.car + (cars - 1) * TREN.gap, height: TREN.height, speed: o.speed,
+      car: carLen, length: cars * carLen + (cars - 1) * TREN.gap, height: o.height || TREN.height, speed: o.speed,
+      livery: o.livery || null, bossSafe: !!o.bossSafe, interlock: !!o.interlock,
       green: (o.green && o.green.length ? o.green : [3]).map((g) => g * k), gi: 0, warnT: (o.warn || 2) * k,
       first: o.first === 'warn' ? 'warn' : 'green', manual: !!o.manual, ride: !!o.ride, express: !!o.express, label: o.label || 'VÍA',
       state: 'idle', t: 0, dur: 0, x: null, pass: 0, hitPass: 0, nearPass: 0, surfPass: 0, roof: null, lever: null,
@@ -155,7 +157,21 @@
     return null;
   }
 
-  function tickTrain(h, P, dt, ctx, ev) {
+  /** Registro ferroviario del mundo (V72): todas las escenas con vías; W.metro es alias de la Línea 3. */
+  function railOf(W) {
+    if (W.rail) return W.rail;
+    const M = W.metro;
+    return M ? { trains: M.trains, doors: M.doors, pits: M.pits, shafts: M.shafts, portals: M.portals, cars: M.cars, byScene: { [M.scene]: M } }
+      : { trains: [], doors: [], pits: [], shafts: [], portals: [], cars: [], byScene: {} };
+  }
+  /** V72 interbloqueo: una vía no entra en aviso si su vecina (misma escena, ±1) avisa o pasa. */
+  function neighbourBusy(W, h) {
+    if (!h.interlock) return false;
+    return railOf(W).trains.some((o) => o !== h && o.scene === h.scene && Math.abs(o.track - h.track) === 1 &&
+      (o.state === 'warn' || o.state === 'pass'));
+  }
+
+  function tickTrain(h, P, dt, ctx, ev, W) {
     const near = trainNear(h, P, ctx);
     if (h.state === 'idle') {
       if (!near) return;
@@ -169,9 +185,17 @@
     if (!near && (h.state === 'green' || h.state === 'ready' || h.state === 'cool')) return;
     h.t += dt;
     if (h.state === 'green') {
-      if (h.t >= h.dur) { h.state = 'warn'; h.t = 0; ev.push({ type: 'trenWarn', hazard: h }); }
+      // V72: con la vecina en aviso/paso, el verde se estira (nunca dos trenes a la vez en vías vecinas).
+      if (h.t >= h.dur && !neighbourBusy(W, h)) { h.state = 'warn'; h.t = 0; ev.push({ type: 'trenWarn', hazard: h }); }
     } else if (h.state === 'warn') {
-      if (h.t >= h.warnT) { h.state = 'pass'; h.t = 0; h.pass++; h.x = h.dir > 0 ? h.x1 : h.x2; ev.push({ type: 'trenPass', hazard: h }); }
+      // V69 gracia de aterrizaje: caer desde arriba a la vía con aviso <0,9 s extiende el aviso a ≥1,2 s, una vez por paso.
+      const foot = P.y + P.h / 2;
+      const inPit = W && railOf(W).pits.some((p) => p.scene === h.scene && p.track === h.track && P.x > p.x1 - 6 && P.x < p.x2 + 6);
+      if (!h.graceUsed && !inPit && !P.dead && !P.ground && P.vy > 250 && P.x > h.x1 && P.x < h.x2 && foot < h.y - 40 && foot > h.y - 170 && h.warnT - h.t < 0.9) {
+        h.graceUsed = true; h.t = Math.max(0, h.warnT - 1.2);
+        ev.push({ type: 'trenGrace', hazard: h });
+      }
+      if (h.t >= h.warnT) { h.state = 'pass'; h.t = 0; h.pass++; h.graceUsed = false; h.x = h.dir > 0 ? h.x1 : h.x2; ev.push({ type: 'trenPass', hazard: h }); }
     } else if (h.state === 'pass') {
       h.x += h.dir * h.speed * dt;
       if (h.t >= h.passT) {
@@ -207,10 +231,10 @@
   /** Antes de mover a Sofía (game.step): relojes de las vías, techos surfeables y puertas. Devuelve eventos. */
   function drive(W, P, dt, ctx, ev) {
     ev = ev || [];
-    const M = W.metro;
-    if (!M) return ev;
+    const M = railOf(W);
+    if (!M.trains.length && !M.doors.length) return ev;
     for (const h of M.trains) {
-      tickTrain(h, P, dt, ctx, ev);
+      tickTrain(h, P, dt, ctx, ev, W);
       if (h.lever) h.lever.pullT += dt;   // tiempo desde la última patada (lo anima el render)
       const roof = h.roof;
       if (!roof) continue;
@@ -238,6 +262,7 @@
     // Arrollados: solo lo que está a la vista (cerca de la cámara); el jefe pierde 2 de vida, una vez por paso.
     for (const f of W.foes) {
       if (f.dead || f.trenHit === key || f.region !== h.region || f.scene !== h.scene) continue;
+      if (h.bossSafe && f.isBoss) continue;   // V72: la Paloma vuela sobre el exprés de su arena
       if (!ctx.active(f.x, f.y) || !U.overlap(EN.box(f), box)) continue;
       f.trenHit = key;
       f.hitCD = 0;
@@ -323,6 +348,6 @@
     }
   }
 
-  NS.Obstacles = { SPARK, POT, CURRENT, ASTEROID, TREN, addSpikes, addSpark, addPuddle, addPot, addCurrent, addAsteroid, addTrain, update, drive, sparkState,
+  NS.Obstacles = { SPARK, POT, CURRENT, ASTEROID, TREN, addSpikes, addSpark, addPuddle, addPot, addCurrent, addAsteroid, addTrain, update, drive, sparkState, railOf, neighbourBusy,
     currentState, asteroidBox, trainSpan, trainBox, trainEta };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

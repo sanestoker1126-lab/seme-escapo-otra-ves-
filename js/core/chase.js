@@ -21,6 +21,33 @@
   const NS = root.CAMION = root.CAMION || {};
 
   const LANES = 3;
+
+  /* V66 · ESCALA EN METROS. Todo el tamaño de vehículos y de Sofía sale de aquí: 38 unidades de mundo por metro.
+     Antes la moto de Sofía medía 170 u y un sedán 128 u (la moto era más larga que el coche); ahora cada vehículo
+     mide lo que mide en la calle y KIND/TUNE se derivan de estas medidas reales (redondeadas a unidades enteras).
+     Las velocidades ya eran plausibles con esta escala y no cambian: crucero 560 u/s ≈ 53 km/h, tope 800 ≈ 76 km/h,
+     nitro 1120 ≈ 106 km/h, mínimo 250 ≈ 24 km/h (kmh = u/s ÷ 38 × 3.6; ver SCALE.kmh). */
+  const U_PER_M = 38;
+  const m2u = (m) => Math.round(m * U_PER_M);
+  const veh = (lenM, hM) => Object.freeze({ lenM, hM, lenU: m2u(lenM), hU: m2u(hM) });
+  const SCALE = Object.freeze({
+    uPerM: U_PER_M,
+    laneM: 3.5, laneU: m2u(3.5),                       // carril de avenida: 3.5 m (133 u)
+    sofia: Object.freeze({ motoLenM: 2.2, seatedHM: 1.55, motoLenU: m2u(2.2), seatedHU: m2u(1.55) }),
+    vehicles: Object.freeze({
+      sedan: veh(4.5, 1.45), taxi: veh(4.5, 1.45), vocho: veh(4.0, 1.53),
+      pickup: veh(5.3, 1.85), microbus: veh(7.0, 2.9),   // tráfico civil nuevo con arte (V83)
+      patrol: veh(4.7, 1.62), suv: veh(4.9, 1.8),
+      // Motos: el largo es el de la moto; el alto es el piloto sentado (el niño, más bajo; el maestro, más alto).
+      moto: veh(2.1, 1.55), kid: veh(2.2, 1.35), maestro: veh(2.3, 1.7),
+      mjefe: veh(2.2, 1.7), cuchara: veh(2.0, 1.6),   // scooter de la Señora de la Cuchara
+      truck: veh(11, 4.0)                              // tráiler/camión: 11 m de largo, 4 m de alto
+    }),
+    cone: Object.freeze({ hM: 0.75, hU: m2u(0.75) }),
+    barrier: Object.freeze({ hM: 1.0, hU: m2u(1.0) }),
+    toU: m2u,
+    kmh: (uPerS) => uPerS / U_PER_M * 3.6
+  });
   const TUNE = Object.freeze({
     cruise: 560, vMin: 250, vMax: 800, vBoost: 1120,
     accel: 520, brake: 900, drift: 260,
@@ -30,30 +57,40 @@
     ramTime: 0.32, ramCooldown: 0.75, ramReach: 150,
     catsCooldown: 7, catsRange: 1100,
     invuln: 1.25, slowmo: 0.42,
-    busLen: 170, busH: 110   // V58.8.24: la moto de Doña Tóxica (antes, el camión de 236 u)
+    // V66: la moto de Doña Tóxica a escala real: 2.2 m de largo (84 u), Sofía sentada 1.55 m (59 u).
+    busLen: SCALE.sofia.motoLenU, busH: SCALE.sofia.seatedHU,
+    chainTime: 5.5            // V69: 4,5→5,5 s para renovar la cadena (antes se rompía entre civiles)
   });
+  const kindOf = (name, hp) => Object.freeze({ len: SCALE.vehicles[name].lenU, h: SCALE.vehicles[name].hU,
+    lenM: SCALE.vehicles[name].lenM, hM: SCALE.vehicles[name].hM, hp });
   const KIND = Object.freeze({
-    sedan: { len: 128, h: 52, hp: 0 }, taxi: { len: 128, h: 52, hp: 0 }, vocho: { len: 104, h: 50, hp: 0 },
-    patrol: { len: 136, h: 54, hp: 2 }, suv: { len: 150, h: 66, hp: 2 }, moto: { len: 70, h: 52, hp: 1 },
-    // V58.8.26 · Perseguidores en moto (arte aportado): el niño de las piedras y El Maestro Enojón.
-    kid: { len: 150, h: 120, hp: 2 }, maestro: { len: 160, h: 128, hp: 3 },
-    // V58.8.29 · El Maestro Enojón en su moto roja (hoja de «RECURSOS_CURADOS_V1»): jefe del tramo 2.
-    mjefe: { len: 172, h: 140, hp: 5 },
-    // V58.8.37 · La Señora de la Cuchara en su scooter rosa (hoja del mismo paquete; NO es Doña Tóxica): jefa del tramo 3.
-    cuchara: { len: 185, h: 140, hp: 5 },
-    truck: { len: 330, h: 128, hp: 6 }
+    sedan: kindOf('sedan', 0), taxi: kindOf('taxi', 0), vocho: kindOf('vocho', 0),
+    pickup: kindOf('pickup', 0), microbus: kindOf('microbus', 0),
+    patrol: kindOf('patrol', 2), suv: kindOf('suv', 2), moto: kindOf('moto', 1),
+    // Perseguidores en moto: el niño de las piedras y El Maestro Enojón.
+    kid: kindOf('kid', 2), maestro: kindOf('maestro', 3),
+    // El Maestro Enojón en su moto roja: jefe del tramo 2. La Señora de la Cuchara en su scooter rosa: jefa del tramo 3.
+    mjefe: kindOf('mjefe', 5), cuchara: kindOf('cuchara', 5),
+    truck: kindOf('truck', 6)
   });
+  /* V71 · Background por tramo: panorama alineado al tramo (no ciclo) y tarjeta de capítulo;
+     patrullas/zopilotes generan su tarjeta procedural y el tráiler usa fondo procedural de barranca. */
   const SECTIONS = Object.freeze([
     { id: 'arranque', x: 0, title: 'ARRANQUE · AVENIDA ALCALDE',
-      line: 'Sofía arranca la moto de su mamá. Esquiva el tráfico, junta nitro y llega a la Calzada.' },
+      line: 'Sofía arranca la moto de su mamá. Pasa rozando el tráfico para encadenar rozones, junta nitro y llega a la Calzada.',
+      background: { kind: 'panorama', layers: ['panorama-tramo', 'banqueta', 'calle'], src: 'assets/calzada/fondos/agua_azul.webp', parallax: 0.35, coverage: 'full', fallback: 'procedural-cache', card: 'assets/calzada/tarjetas/arranque.webp' } },
     { id: 'patrullas', x: 9000, title: 'LAS PATRULLAS Y EL MAESTRO',
-      line: 'Patrullas y El Maestro Enojón en moto. Al final, el duelo con su moto roja: patéalo cuando levante la regla y embístelo cuando frene.' },
+      line: 'Patrullas y El Maestro Enojón en moto: derríbalos con estilo y mantén viva la cadena. Al final, el duelo con su moto roja: patéalo cuando levante la regla y embístelo cuando frene.',
+      background: { kind: 'panorama', layers: ['panorama-tramo', 'banqueta', 'calle'], src: 'assets/calzada/fondos/macro_calzada.webp', parallax: 0.35, coverage: 'full', fallback: 'procedural-cache', card: 'procedural:patrullas' } },
     { id: 'rampas', x: 24000, title: 'LAS RAMPAS DE LA OBRA',
-      line: 'El puente está a medio construir: toma las rampas con velocidad para volar sobre las zanjas. Al final, la Señora de la Cuchara en su scooter rosa: patéala cuando levante la cuchara y embístela cuando frene.' },
+      line: 'El puente está a medio construir: toma las rampas con velocidad para volar sobre las zanjas. Al final, la Señora de la Cuchara en su scooter rosa: patéala cuando levante la cuchara y embístela cuando frene.',
+      background: { kind: 'panorama', layers: ['panorama-tramo', 'banqueta', 'calle'], src: 'assets/calzada/fondos/mercado_san_juan.webp', parallax: 0.35, coverage: 'full', fallback: 'procedural-cache', card: 'assets/calzada/tarjetas/rampas.webp' } },
     { id: 'zopilotes', x: 38500, title: 'LOS ZOPILOTES Y EL NIÑO',
-      line: 'Los Zopilotes lanzan barriles y el niño de las piedras te apunta desde su moto. Mira el carril marcado y cámbiate.' },
+      line: 'Los Zopilotes lanzan barriles y el niño de las piedras te apunta desde su moto. Mira el carril marcado, cámbiate y no dejes caer la cadena.',
+      background: { kind: 'panorama', layers: ['panorama-tramo', 'banqueta', 'calle'], src: 'assets/calzada/fondos/morelos.webp', parallax: 0.35, coverage: 'full', fallback: 'procedural-cache', card: 'procedural:zopilotes' } },
     { id: 'trailer', x: 53000, title: 'EL TRÁILER BLINDADO',
-      line: 'El tráiler de Los Zopilotes bloquea la Calzada. Cuando abra las puertas, embístelo por detrás.' }
+      line: 'El tráiler de Los Zopilotes bloquea la Calzada. Cuando abra las puertas, embístelo por detrás y cierra la cadena con el derribo final.',
+      background: { kind: 'panorama-procedural', layers: ['cielo-atardecer', 'barranca', 'puente-roto', 'guarnicion'], motif: 'barranca-puente', parallax: 0.35, coverage: 'full', fallback: 'procedural-cache', card: 'assets/calzada/tarjetas/trailer.webp' } }
   ]);
   // V62.2 · Diálogos breves de «Atrápame / La Calzada».
   const ROAD_DIALOGUE = Object.freeze({
@@ -67,6 +104,8 @@
     maestro: ['MAESTRO: ¡Te voy a dar un reglazo! · SOFÍA: ¡Levanta la regla y te paso!', 'MAESTRO: ¡Frena ahora! · SOFÍA: ¡Ni soñando!'],
     mjefe: ['MAESTRO: ¡Esta moto roja te alcanza! · SOFÍA: ¡La mía conoce la ruta!', 'MAESTRO: ¡No pasarás! · SOFÍA: ¡Ya pasé la primera curva!'],
     cuchara: ['SEÑORA: ¡Te voy a servir un cucharazo! · SOFÍA: ¡Yo prefiero nitro!', 'SEÑORA: ¡Frena, muchacha! · SOFÍA: ¡La meta está adelante!'],
+    pickup: ['PICKUP: ¡Órale, muchacha, con cuidado! · SOFÍA: ¡Voy pegada al camión!', 'PICKUP: ¡Esa moto no es pa\' ti! · SOFÍA: ¡Hoy sí!'],
+    microbus: ['MICROBÚS: ¡Suben, suben, últimos lugares! · SOFÍA: ¡Yo sigo de largo!', 'MICROBÚS: ¡Aguas con la puerta! · SOFÍA: ¡Ya pasé!'],
     truck: ['TRÁILER: ¡La Calzada termina aquí! · SOFÍA: ¡Todavía me queda un salto!', 'TRÁILER: ¡No pasarás mis puertas! · SOFÍA: ¡Cuando se abran, será mi turno!']
   });
   /* V58.8.37 · Duelos en la Calzada: misma mecánica avisada (golpe con el arma, embestida y salto con media vida);
@@ -96,6 +135,12 @@
     return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   }
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  /* Hash determinista de un id (FNV-1a): la reacción de cada civil sale de aquí, sin rnd() en el paso. */
+  function hashId(id) {
+    let h = 2166136261; const s = String(id);
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
   const sectionAt = (x) => { let i = 0; for (let k = 0; k < SECTIONS.length; k++) if (x >= SECTIONS[k].x) i = k; return i; };
 
   /* ---------- Trazado de la Calzada ----------
@@ -110,7 +155,7 @@
     const row = (x, kind, lanes) => lanes.forEach((l) => add({ kind, x: x + Math.round((R() - 0.5) * 30), lane: l }));
     const twoLanes = () => { const free = Math.floor(R() * LANES); return [0, 1, 2].filter((l) => l !== free); };
     const oneLane = () => [Math.floor(R() * LANES)];
-    const civilian = () => ['sedan', 'taxi', 'vocho'][Math.floor(R() * 3)];
+    const civilian = () => ['sedan', 'taxi', 'vocho', 'sedan', 'pickup', 'microbus'][Math.floor(R() * 6)];
 
     // Tramo 0 · tutorial: conos, tráfico lento y las primeras latas de nitro.
     for (let x = 1400; x < 8600; x += 900 + Math.round(R() * 300)) {
@@ -119,6 +164,8 @@
       else if (k % 3 === 1) traffic.push({ kind: civilian(), x, lane: Math.floor(R() * LANES), v: 300 + R() * 60 });
       else add({ kind: 'nitro', x, lane: Math.floor(R() * LANES) });
     }
+    traffic.push({ kind: 'sedan', x: 2600, lane: 0, v: 320 }, { kind: 'taxi', x: 6200, lane: 2, v: 320 });   // V69 civiles de práctica para rozones
+    add({ kind: 'ramp', x: 6800, lane: 1 });   // V69 rampa de práctica sin zanja
     add({ kind: 'repair', x: 7600, lane: 1 });
 
     // Tramo 1 · patrullas: tres oleadas que salen por detrás + tráfico que estorba.
@@ -134,7 +181,6 @@
       else row(x, 'barrier', oneLane());
     }
     [11600, 17200, 22000].forEach((x) => add({ kind: 'nitro', x, lane: Math.floor(R() * LANES) }));
-    [13400, 19200].forEach((x) => add({ kind: 'barrel_fuel', x, lane: Math.floor(R() * LANES) }));
     add({ kind: 'repair', x: 21500, lane: 0 });
     // V58.8.29: al final del tramo, el duelo con El Maestro Enojón en su moto roja (la avenida se despeja).
     triggers.push({ x: hard ? 22000 : easy ? 20200 : 21000, kind: 'mjefe', count: 1, done: false });
@@ -150,7 +196,6 @@
       add({ kind: 'gem', x: x + len / 2, lane: rampLanes[0], z: 130 });
     });
     add({ kind: 'oil', x: 27900, lane: 1 }); add({ kind: 'oil', x: 33500, lane: 0 });
-    add({ kind: 'barrel_fuel', x: 30900, lane: 2 });
     add({ kind: 'repair', x: 36500, lane: 2 });
     // V58.8.37: al final de las rampas, el duelo con la Señora de la Cuchara (la avenida se despeja, como con el Maestro).
     triggers.push({ x: hard ? 37200 : easy ? 36800 : 37000, kind: 'cuchara', count: 1, done: false });
@@ -167,7 +212,6 @@
       else row(x, R() < 0.5 ? 'barrier' : 'cone', R() < 0.35 ? twoLanes() : oneLane());
     }
     [41000, 45800, 51500].forEach((x) => add({ kind: 'nitro', x, lane: Math.floor(R() * LANES) }));
-    [42300, 48800].forEach((x) => add({ kind: 'barrel_fuel', x, lane: Math.floor(R() * LANES) }));
     add({ kind: 'repair', x: 52200, lane: 1 });
     // Tramo 4 · el tráiler aparece más adelante (ver spawnBoss).
     triggers.push({ x: BOSS_X - 900, kind: 'boss', count: 1, done: false });
@@ -189,7 +233,9 @@
       practice: !!opts.practice, events: [], P: null, course: null, foes: [], fx: [], debris: [], projectiles: [],
       section: 0, checkpoint: 0, deaths: opts.deaths || 0, timeScale: 1, slowT: 0, shakeT: 0, flashT: 0,
       boss: null, mb: null, shift: 0, finale: null, cam: { x: 0 }, stats: null, cats: { cd: 0, t: 0, target: null },
-      helpers: { luna: false, morita: false }, TUNE, SECTIONS, LANES
+      // V66: cadena de riesgo estilo Burnout y cartel de derribo (lo dibuja el render; aquí solo vive el estado).
+      chain: { n: 0, mult: 1, t: 0, best: 0, totalGiven: false }, banner: null,
+      helpers: { luna: false, morita: false }, TUNE, SECTIONS, LANES, SCALE
     };
     const D = () => DIFF[S.difficulty];
     let rnd = rng((S.seed * 7919) ^ 0x5eed);
@@ -215,34 +261,87 @@
       S.course.statics = S.course.statics.filter((s) => s.x > x0 + 500);
       S.course.traffic = S.course.traffic.filter((c) => c.x > x0 + 900);
       S.course.triggers.forEach((tr) => { tr.done = tr.x < x0; });
-      S.foes = S.course.traffic.map((c, i) => ({ id: 'tr' + i, kind: c.kind, civil: true, x: c.x, lane: c.lane, ly: c.lane, v: c.v, hp: 0, state: 'drive', t: 0 }));
+      // V66: cada civil guarda su velocidad de crucero y su reacción (acelerar o apartarse) sale de un hash de su
+      // id: determinista, sin gastar rnd() en el paso de simulación.
+      S.foes = S.course.traffic.map((c, i) => {
+        const id = 'tr' + i, h = hashId(id);
+        return { id, kind: c.kind, civil: true, x: c.x, lane: c.lane, ly: c.lane, v: c.v, vCruise: c.v, hp: 0,
+          state: 'drive', t: 0, react: (h & 1) ? 'yield' : 'accel', yieldDir: (h & 2) ? 1 : -1, horned: false };
+      });
       S.projectiles = []; S.fx = []; S.debris = [];
       S.P = {
         x: x0, v: TUNE.cruise * 0.8, lane: 1, ly: 1, z: 0, vz: 0, air: false, airT: 0, airMax: 0, overGap: false,
         // V58.8.27: mejoras de la tienda (MOTO REFORZADA, TANQUE DE NITRO).
         hp: D().hp + ((opts.upgrades && opts.upgrades.chaseHp) | 0), maxHp: D().hp + ((opts.upgrades && opts.upgrades.chaseHp) | 0),
         nitro: Math.min(TUNE.nitroMax, (start === 0 ? 30 : 60) + ((opts.upgrades && opts.upgrades.chaseNitro) | 0)), boostT: 0, invT: 1.2, ramCD: 0, ramT: 0, ramDir: 0,
-        wobbleT: 0, wobbleDir: 1, hurtT: 0, tilt: 0, laneCD: 0, drafting: false
+        wobbleT: 0, wobbleDir: 1, hurtT: 0, tilt: 0, laneCD: 0
       };
-      S.section = start; S.checkpoint = start; S.boss = null; S.finale = null; S.mb = null; S.shift = 0; S.nearTimer = 0;
+      S.section = start; S.checkpoint = start; S.boss = null; S.finale = null; S.mb = null; S.shift = 0;
       S.helpers = { luna: false, morita: false };
       S.timeScale = 1; S.slowT = 0; S.shakeT = 0; S.flashT = 0;
       S.cats = { cd: 0, t: 0, target: null };
-      S.stats = Object.assign({ score: 0, takedowns: 0, nearMiss: 0, nearChain: 0, nearMax: 0, jumps: 0, gems: 0, hits: 0, startSection: start, t: 0 }, o.carry || {});
+      S.chain = { n: 0, mult: 1, t: 0, best: 0, totalGiven: false };
+      S.banner = null;
+      S.stats = Object.assign({ score: 0, takedowns: 0, nearMiss: 0, jumps: 0, gems: 0, hits: 0, bankedGems: 0, bankedScore: 0, bankedTotal: 0, startSection: start, t: 0,
+        chainBest: 0, takedownStyles: {}, routeMax: x0, distFrac: 0 }, o.carry || {});   // V69 anti-farmeo
       S.cam.x = S.P.x - 160;
       S.t = 0; S.state = 'playing'; S.events.length = 0;
       emit('chapter', { index: start, section: SECTIONS[start], total: SECTIONS.length });
       return S;
     }
-    function retry() { newRun({ section: S.checkpoint, carry: { score: Math.round(S.stats.score * 0.5), hits: S.stats.hits | 0 } }); S.deaths++; }
+    function retry() { const st=S.stats; newRun({ section: S.checkpoint, carry: { score: Math.round(st.score * 0.5), hits: st.hits | 0, takedowns: st.takedowns | 0, gems: st.bankedGems | 0, bankedGems: st.bankedGems | 0, bankedScore: Math.round((st.bankedScore | 0) * 0.5), bankedTotal: st.bankedTotal | 0 } }); S.deaths++; }
 
     /* ---------- Utilidades de colisión ---------- */
     const laneOverlap = (a, b, tol = 0.55) => Math.abs(a - b) < tol;
     const xOverlap = (ax, alen, bx, blen) => Math.abs(ax - bx) < (alen + blen) / 2;
+
+    /* V66 · CADENA DE RIESGO (estilo Burnout). Cada acción arriesgada (rozón, derribo, acrobacia, romper una valla
+       con nitro, empujar un civil con nitro) suma un eslabón y renueva el reloj (TUNE.chainTime). El multiplicador
+       sube con la cadena: ×1, ×2 desde 2, ×3 desde 5 y ×5 desde 8; puntos y nitro de la acción se multiplican
+       (el nitro sigue topado por la barra). Al llegar a ×3 por primera vez en la cadena, el nitro se llena entero.
+       Recibir un golpe o dejar que el reloj expire rompe la cadena. */
+    function award(action, basePoints, baseNitro) {
+      const ch = S.chain, prevMult = ch.mult;
+      ch.n++; ch.t = TUNE.chainTime;
+      ch.best = Math.max(ch.best, ch.n);
+      if (S.stats) S.stats.chainBest = Math.max(S.stats.chainBest | 0, ch.best);
+      ch.mult = ch.n >= 8 ? 5 : ch.n >= 5 ? 3 : ch.n >= 2 ? 2 : 1;
+      const points = Math.round(basePoints * ch.mult);
+      const nitro = Math.round((baseNitro || 0) * ch.mult);
+      S.stats.score += points;
+      if (nitro) P_nitro(nitro);
+      emit('chain', { action, n: ch.n, mult: ch.mult, points, nitro });
+      if (ch.mult >= 3 && prevMult < 3 && !ch.totalGiven) {
+        ch.totalGiven = true;
+        S.P.nitro = TUNE.nitroMax;
+        message('nitroTotal', '¡NITRO TOTAL! CADENA ×3', 4, 1);
+        emit('sfx', { name: 'power' });
+      }
+      return { points, nitro, mult: ch.mult, n: ch.n };
+    }
+    function breakChain(why) {
+      const ch = S.chain;
+      if (ch.n > 0) emit('chainBreak', { why, n: ch.n, mult: ch.mult, best: ch.best });
+      ch.n = 0; ch.mult = 1; ch.t = 0; ch.totalGiven = false;
+    }
+    /* V69 · Carril libre garantizado: si a ±900 u hay una fila que bloquea 2 carriles, el carril libre
+       no se marca con proyectil (la piedra/tachuela/barril/caja no puede cerrar la única salida). */
+    function freeLaneBlocked(lane, x) {
+      const rows = new Map();
+      for (const s of S.course.statics) {
+        if (s.got || s.held || (s.kind !== 'cone' && s.kind !== 'barrier') || Math.abs(s.x - x) > 900) continue;
+        const key = Math.round(s.x / 140);
+        if (!rows.has(key)) rows.set(key, new Set());
+        rows.get(key).add(s.lane);
+      }
+      for (const set of rows.values()) if (set.size >= 2 && !set.has(lane)) return true;
+      return false;
+    }
     function hurt(reason, push) {
       const P = S.P;
       if (P.invT > 0 || S.state !== 'playing') return false;
       P.hp -= 1; P.invT = TUNE.invuln; P.hurtT = 0.45; S.shakeT = 0.4; S.flashT = 0.18;
+      breakChain('hurt');   // V66: un golpe rompe la cadena de riesgo
       S.stats.hits = (S.stats.hits | 0) + 1;   // V60: golpes recibidos (hazaña «sin un rasguño»)
       P.v = Math.max(TUNE.vMin, P.v * 0.72);
       if (push) { P.ly = clamp(P.ly + push * 0.35, 0, LANES - 1); }
@@ -262,7 +361,7 @@
       S.shakeT = Math.max(S.shakeT, big ? 0.8 : 0.45); S.flashT = Math.max(S.flashT, big ? 0.3 : 0.12);
       emit('sfx', { name: big ? 'explosionBig' : 'explosion' });
     }
-    function slowmo(sec, why) { S.slowT = Math.max(S.slowT, sec); if (why) emit('slowmo', { why }); }
+    function slowmo(sec, why) { if (NS.Accessibility && NS.Accessibility.calm()) { S.slowT=0; S.timeScale=1; return; } S.slowT = Math.max(S.slowT, sec); if (why) emit('slowmo', { why }); }
 
     /* ---------- Enemigos ---------- */
     function spawn(kind, x, lane, extra) {
@@ -335,15 +434,29 @@
       S.course.gaps.forEach((g) => { if (g.held) { g.x1 += delta - MB_HOLD; g.x2 += delta - MB_HOLD; g.held = false; } });
       S.shift += delta;
     }
-    function mbDown(f) {
+    /* V66 · Derribos con estilo: el porqué del golpe final clasifica el derribo, alimenta la cadena y pone el
+       cartel ¡TAKEDOWN! que dibuja el render (S.banner). El conteo de derribos no cambia: la estrella de ≥6
+       derribos vale lo mismo que antes. */
+    const TAKEDOWN_STYLES = { kick: 'DERRIBO LATERAL', boost: 'EMBESTIDA NITRO', ram: 'EMBESTIDA', cats: 'DERRIBO DE LAS GATAS' };
+    function registerTakedown(f, why, basePoints, baseNitro) {
+      const style = TAKEDOWN_STYLES[why] ? why : 'ram';
+      S.stats.takedowns++;
+      if (!S.stats.takedownStyles) S.stats.takedownStyles = {};
+      S.stats.takedownStyles[style] = (S.stats.takedownStyles[style] | 0) + 1;
+      const a = award('takedown', basePoints, baseNitro);
+      S.banner = { text: '¡TAKEDOWN!', sub: TAKEDOWN_STYLES[style] + ' ×' + a.mult, t: 1.6 };
+      emit('takedown', { foe: f, total: S.stats.takedowns, style, mult: a.mult, points: a.points });
+      return a;
+    }
+    function mbDown(f, why) {
       const P = S.P;
-      f.dead = true; f.deadT = 0; f.z = 0; S.stats.takedowns++; S.stats.score += 2500;
+      f.dead = true; f.deadT = 0; f.z = 0;
+      registerTakedown(f, why, 2500, 40);
       explode(f.x, f.ly, false);
       slowmo(1.6, 'bossDown');
       emit('bossDefeated', { foe: f, mini: true });
-      emit('takedown', { foe: f, total: S.stats.takedowns });
       message('mbDown' + f.kind, DUELS[f.kind].down, 5, 5);
-      P.hp = Math.min(P.maxHp, P.hp + 1); P_nitro(40);
+      P.hp = Math.min(P.maxHp, P.hp + 1);
       releaseCourse();
     }
     function mbAI(f, dt) {
@@ -365,7 +478,7 @@
         if (f.cd <= 0 && Math.abs(dx) < 120) {
           const atk = ['swing', 'dash', 'wheelie'][f.pattern++ % (enraged ? 3 : 2)];
           f.atk = atk; f.state = 'tele';
-          f.tele = (atk === 'swing' ? (enraged ? 0.75 : 0.9) : 1.0) / aggr; f.teleMax = f.tele;
+          f.tele = (atk === 'swing' ? (enraged ? 0.8 : 1.0) : 1.0) / aggr;   // V69 aviso de reglazo 0,9→1,0 s f.teleMax = f.tele;
           f.dropLane = atk === 'swing' ? null : P.lane;
           emit('foeWindup', { foe: f });
           if (atk === 'dash') message('mbDash', '¡VA A EMBESTIR POR TU CARRIL! CÁMBIATE', 3, 2);
@@ -390,7 +503,7 @@
         if (f.swingT <= 0) { f.state = 'ride'; f.cd = (enraged ? 1.4 : 2.0) / aggr; }
       } else if (f.state === 'dash') {
         f.dashT -= dt; f.v = P.v + 820;
-        if (dx > 520 || f.dashT <= 0) { f.state = 'dizzy'; f.dizzyT = enraged ? 1.5 : 1.9; emit('sfx', { name: 'skid' }); }
+        if (dx > 520 || f.dashT <= 0) { f.state = 'dizzy'; f.dizzyT = enraged ? 1.5 : 1.9; emit('sfx', { name: 'chaseSkid' }); }
       } else if (f.state === 'jump') {
         const dur = 0.85; f.jumpT += dt; f.v = P.v + 330;
         f.z = Math.sin(Math.min(1, f.jumpT / dur) * Math.PI) * 130;
@@ -424,9 +537,37 @@
         return;
       }
       if (f.civil) {
-        // Tráfico: avanza en su carril; frena un poco si la moto lo alcanza (no cambia de carril).
+        /* V66 · Tráfico vivo, determinista (sin rnd() aquí): cada civil tiene su velocidad de crucero y su reacción
+           fijada por el hash de su id. Si Sofía viene detrás en su carril, más rápido y a menos de 320 u, o acelera
+           o se aparta media franja (±0.45 de carril, siempre dentro de [-0.5, 2.5]) y toca el claxon una vez.
+           Apartarse no vale junto a una zanja ni en pleno duelo: ahí acelera, para no cerrar la salida justa.
+           Si lleva un vehículo delante en su carril a menos de 240 u, frena hacia su velocidad; si no, vuelve a
+           su crucero y a su carril. */
+        if (f.vCruise == null) f.vCruise = f.v;
+        if (!f.react) { const h = hashId(f.id); f.react = (h & 1) ? 'yield' : 'accel'; f.yieldDir = (h & 2) ? 1 : -1; }
+        let targetV = f.vCruise, targetLy = f.lane;
+        let ahead = null;
+        for (const o of S.foes) {
+          if (o === f || o.dead || o.state === 'leave') continue;
+          const odx = o.x - f.x;
+          if (odx > 0 && odx < 240 && Math.abs(o.ly - f.ly) < 0.5 && (!ahead || odx < ahead.x - f.x)) ahead = o;
+        }
+        if (ahead) targetV = Math.min(targetV, ahead.v);
+        const dxP = f.x - P.x;   // Sofía detrás: el civil va delante de ella
+        if (dxP > 0 && dxP < 320 && Math.abs(P.ly - f.ly) < 0.5 && P.v > f.v) {
+          if (!f.horned) { f.horned = true; emit('sfx', { name: 'horn' }); }
+          const gapNear = S.course && S.course.gaps.some((g) => f.x > g.x1 - 800 && f.x < g.x2 + 200);
+          if (f.react === 'yield' && !gapNear && !mbActive() && !(S.boss && !S.boss.dead))
+            targetLy = clamp(f.lane + (f.yieldDir || 1) * 0.45, -0.5, 2.5);
+          else targetV = Math.max(targetV, Math.min(P.v + 40, f.vCruise + 280));
+        }
+        // Mientras Sofía lo está pasando de cerca, no vuelve a su carril encima de ella: aguanta donde está.
+        if (targetLy === f.lane && Math.abs(dxP) < 280 && Math.abs(P.ly - f.ly) < 1.0) targetLy = f.ly;
+        f.v += clamp(targetV - f.v, -460 * dt, 320 * dt);   // frena más fuerte de lo que acelera
         f.x += f.v * dt;
-        if (f.bumpT > 0) { f.bumpT -= dt; f.ly += (f.bumpLane - f.ly) * Math.min(1, dt * 6); } else f.ly += (f.lane - f.ly) * Math.min(1, dt * 6);
+        if (f.bumpT > 0) { f.bumpT -= dt; f.ly += (f.bumpLane - f.ly) * Math.min(1, dt * 6); }
+        else f.ly += clamp(targetLy - f.ly, -0.85 * dt, 0.85 * dt);
+        f.ly = clamp(f.ly, -0.5, 2.5);
         if (!f.talked && Math.abs(f.x - P.x) < 330) {
           f.talked = true;
           message('trafficTalk', roadDialogue(f.kind), 1, 6.5);
@@ -455,7 +596,7 @@
           // No cruza a través de la moto: si para llegar a su carril tendría que atravesarlo, se queda atrás.
           if (Math.abs(dx) < 260 && (f.ly - P.ly) * (want2 - P.ly) < 0) f.v = P.v - 220;
           else f.targetLane = want2;
-          if (Math.abs(dx - want) < 90 && f.cd <= 0) {
+          if (Math.abs(dx - want) < 90 && f.cd <= 0 && !((f.kind === 'kid' || f.kind === 'moto') && freeLaneBlocked(P.lane, P.x + 520))) {
             f.state = 'tele'; f.tele = (f.kind === 'kid' || f.kind === 'maestro' ? 0.85 : 0.75) / aggr; f.teleMax = f.tele;
             if (f.kind === 'moto' || f.kind === 'kid') f.dropLane = P.lane;
             emit('foeWindup', { foe: f });
@@ -509,7 +650,7 @@
         f.cd -= dt;
         const want = 560;
         f.v = P.v + clamp((want - dx) * 1.2, -300, 300);
-        if (f.state === 'lead' && f.cd <= 0) { f.state = 'tele'; f.tele = 0.9 / aggr; f.dropLane = P.lane; emit('foeWindup', { foe: f }); }
+        if (f.state === 'lead' && f.cd <= 0 && !freeLaneBlocked(P.lane, P.x + 560)) { f.state = 'tele'; f.tele = 0.9 / aggr; f.dropLane = P.lane; emit('foeWindup', { foe: f }); }
         else if (f.state === 'tele') {
           f.tele -= dt;
           if (f.tele <= 0) {
@@ -539,13 +680,14 @@
           b.state = 'tele'; b.tele = (enraged ? 0.75 : 0.95) / aggr;
           const free = Math.floor(rnd() * LANES);
           b.dropLanes = [0, 1, 2].filter((l) => l !== free);
+          if (freeLaneBlocked(free, P.x + 400)) b.dropLanes = b.dropLanes.slice(0, 1);   // V69 no cerrar la única salida
           emit('foeWindup', { foe: b });
         }
       } else if (b.state === 'tele') {
         b.v = P.v + clamp((540 - dx) * 1.3, -300, 300);
         b.tele -= dt;
         if (b.tele <= 0) {
-          for (const l of b.dropLanes) S.projectiles.push({ kind: 'crate', x: b.x - TUNE.busLen * 0.6, lane: l, ly: l, v: P.v - (enraged ? 520 : 430), t: 0, spin: 0 });
+          for (const l of b.dropLanes) S.projectiles.push({ kind: 'crate', x: b.x - KIND.truck.len / 2 - 10, lane: l, ly: l, v: P.v - (enraged ? 520 : 430), t: 0, spin: 0 });
           b.dropN++;
           emit('sfx', { name: 'clank' });
           // Tras la última ráfaga espera a que las cajas pasen a la moto antes de abrir: nunca hay que alinearse
@@ -565,7 +707,7 @@
         b.doors = Math.min(1, b.doors + dt * 3);
         b.v = P.v - 120;
         b.doorsT -= dt;
-        if (dx < TUNE.busLen * 0.5 + 200) b.v = P.v + 40;
+        if (dx < (KIND.truck.len + TUNE.busLen) / 2 + 40) b.v = P.v + 40;
         if (b.doorsT <= 0) { b.state = 'drive'; b.cd = 1.4; }
       } else if (b.state === 'hit') {
         b.hitT -= dt; b.v = P.v + 380;
@@ -592,39 +734,36 @@
         emit('bossHit', { foe: f, hp: f.hp });
         sparks(f.x, f.ly, 16, '#ffe08a');
         S.shakeT = Math.max(S.shakeT, 0.3);
-        if (f.hp <= 0) mbDown(f); else { f.state = 'hit'; f.hitT = 0.5; f.swingHit = true; }
+        if (f.hp <= 0) mbDown(f, why); else { f.state = 'hit'; f.hitT = 0.5; f.swingHit = true; }
         return true;
       }
       if (f.boss) {
-        if (f.state !== 'doors' && why !== 'boost') { message('armor', '¡ESTÁ BLINDADO! ESPERA A QUE ABRA LAS PUERTAS', 3, 2); emit('sfx', { name: 'clank' }); return false; }
+        // Ni el nitro atraviesa el blindaje: el tráiler solo recibe daño con las puertas abiertas.
+        if (f.state !== 'doors') { message('armor', '¡ESTÁ BLINDADO! ESPERA A QUE ABRA LAS PUERTAS', 3, 2); emit('sfx', { name: 'clank' }); return false; }
         f.hp -= n; f.state = 'hit'; f.hitT = 0.8; f.doors = 0;
         emit('bossHit', { foe: f, hp: f.hp });
         sparks(f.x - KIND.truck.len / 2, f.ly, 22, '#ffe08a');
         S.shakeT = Math.max(S.shakeT, 0.35);
-        if (f.hp <= 0) bossDown(f);
+        if (f.hp <= 0) bossDown(f, why);
         return true;
       }
       f.hp -= n;
       sparks(f.x, f.ly, 10, '#ffd27a');
       emit('foeHit', { foe: f });
       if (f.hp <= 0) {
-        const heavy = f.kind === 'suv' || f.kind === 'maestro';
-        f.dead = true; f.deadT = 0; S.stats.takedowns++; S.stats.score += f.kind === 'suv' ? 900 : 600;
+        f.dead = true; f.deadT = 0;
+        registerTakedown(f, why, f.kind === 'suv' ? 900 : 600, 15);
         explode(f.x, f.ly, false);
+        slowmo(0.55, 'takedown');   // V66: respiro breve para saborear el derribo
         // Chatarra incandescente adicional: el vehículo queda reconocible mientras se aleja.
         sparks(f.x - KIND[f.kind].len * 0.25, f.ly, 8, '#ff9f42');
-        S.fx.push({ kind: 'shock', x: f.x, ly: f.ly, t: 0, life: 0.42, r: heavy ? 190 : 145 });
-        slowmo(heavy ? 0.85 : 0.62, 'takedown');
-        S.flashT = Math.max(S.flashT || 0, 0.14);
-        S.shakeT = Math.max(S.shakeT, heavy ? 0.34 : 0.24);
-        emit('takedown', { foe: f, total: S.stats.takedowns });
         message('td', '¡DERRIBO! ' + ({ patrol: 'PATRULLA', suv: 'CAMIONETA', moto: 'MOTO', kid: 'EL NIÑO DE LAS PIEDRAS', maestro: 'EL MAESTRO ENOJÓN' }[f.kind] || '') + ' FUERA', 3, 0.6);
-        P_nitro(15);
       } else { f.state = 'stunned'; f.stunT = 1.1; }
       return true;
     }
-    function bossDown(b) {
-      b.dead = true; b.deadT = 0; S.stats.takedowns++; S.stats.score += 5000;
+    function bossDown(b, why) {
+      b.dead = true; b.deadT = 0;
+      registerTakedown(b, why, 5000, 50);
       explode(b.x, b.ly, true); explode(b.x - 140, b.ly, true);
       slowmo(2.2, 'bossDown');
       emit('bossDefeated', { foe: b });
@@ -648,6 +787,9 @@
       if (S.slowT > 0) { S.slowT -= dtReal; S.timeScale += (TUNE.slowmo - S.timeScale) * Math.min(1, dtReal * 10); }
       else S.timeScale += (1 - S.timeScale) * Math.min(1, dtReal * 5);
       const dt = dtReal * S.timeScale;
+      // V66: la cadena y el cartel corren en tiempo real (la cámara lenta del derribo no los estira).
+      if (S.chain.n > 0) { S.chain.t -= dtReal; if (S.chain.t <= 0) breakChain('expire'); }
+      if (S.banner) { S.banner.t -= dtReal; if (S.banner.t <= 0) S.banner = null; }
       const previousT = S.t;
       S.t += dt; S.stats.t += dtReal;
       // Las ayudantes se conocen por separado para que cada llegada tenga su propio momento.
@@ -664,24 +806,12 @@
       const P = S.P;
       if (S.state === 'finale') { finaleStep(dt); return; }
 
-      // Velocidad y succión (drafting) detrás de vehículos en el mismo carril.
+      // Velocidad.
       const vTop = P.boostT > 0 ? TUNE.vBoost : TUNE.vMax;
-      P.drafting = false;
       if (!P.air) {
-        for (let fi = 0; fi < S.foes.length; fi++) {
-          const f = S.foes[fi];
-          if (f.dead || Math.abs(f.ly - P.ly) >= 0.42) continue;
-          const dx = f.x - P.x;
-          if (dx > 80 && dx < 310) {
-            P.drafting = true;
-            P_nitro(10 * dt);
-            break;
-          }
-        }
         if (inp.right) P.v = Math.min(vTop, P.v + TUNE.accel * dt);
         else if (inp.left) P.v = Math.max(TUNE.vMin, P.v - TUNE.brake * dt);
         else P.v += clamp(TUNE.cruise - P.v, -TUNE.drift * dt, TUNE.drift * dt);
-        if (P.drafting) P.v = Math.min(vTop, P.v + 180 * dt);
         if (P.boostT > 0) P.v = Math.min(TUNE.vBoost, P.v + 1400 * dt);
       }
       P.v = clamp(P.v, 0, TUNE.vBoost);
@@ -690,8 +820,8 @@
       const downEdge = !!inp.downPressed || (!!inp.downHeld && !prevDown);
       prevUp = !!inp.upHeld; prevDown = !!inp.downHeld;
       if (!P.air) {
-        if (upEdge && P.lane > 0) { P.lane--; emit('sfx', { name: 'skid' }); }
-        if (downEdge && P.lane < LANES - 1) { P.lane++; emit('sfx', { name: 'skid' }); }
+        if (upEdge && P.lane > 0) { P.lane--; emit('sfx', { name: 'chaseSkid' }); }
+        if (downEdge && P.lane < LANES - 1) { P.lane++; emit('sfx', { name: 'chaseSkid' }); }
       }
       let targetLy = P.lane;
       if (P.wobbleT > 0) { P.wobbleT -= dt; targetLy += Math.sin(P.wobbleT * 18) * 0.35 * P.wobbleDir; }
@@ -708,14 +838,14 @@
       // Embestida lateral.
       P.ramCD -= dt;
       if (inp.kickPressed && P.ramCD <= 0 && !P.air) {
-        const alongside = S.foes.filter((f) => !f.dead && !f.civil && Math.abs(f.ly - P.ly) > 0.5 && Math.abs(f.ly - P.ly) < 1.6 && Math.abs(f.x - P.x) < TUNE.busLen / 2 + KIND[f.kind].len / 2 + 40);
+        const alongside = S.foes.filter((f) => !f.dead && !f.civil && Math.abs(f.ly - P.ly) > 0.5 && Math.abs(f.ly - P.ly) < 1.6 && Math.abs(f.x - P.x) < TUNE.busLen / 2 + KIND[f.kind].len / 2 + SCALE.toU(1));
         alongside.sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x));
         const tgt = alongside[0];
         P.ramDir = tgt ? Math.sign(tgt.ly - P.ly) : (P.lane === 0 ? 1 : P.lane === 2 ? -1 : 1);
         P.ramT = TUNE.ramTime; P.ramCD = TUNE.ramCooldown;
-        emit('sfx', { name: 'skid' });
+        emit('sfx', { name: 'chaseSkid' });
         if (tgt) {
-          damageFoe(tgt, P.boostT > 0 ? 2 : 1, 'ram');
+          damageFoe(tgt, P.boostT > 0 ? 2 : 1, 'kick');   // V66: patada lateral = DERRIBO LATERAL
           if (!tgt.dead && !tgt.boss) { tgt.targetLane = clamp(tgt.lane + P.ramDir, 0, LANES - 1); tgt.ly += P.ramDir * 0.4; }
           S.shakeT = Math.max(S.shakeT, 0.25);
           emit('sfx', { name: 'crash' });
@@ -768,12 +898,7 @@
       // Enemigos, proyectiles y disparadores.
       for (const tr of S.course.triggers) if (!tr.done && P.x >= tr.x) { tr.done = true; fireTrigger(tr); }
       for (const f of S.foes) foeAI(f, dt);
-      let fw = 0;
-      for (let i = 0; i < S.foes.length; i++) {
-        const f = S.foes[i];
-        if (!(f.dead && ((f.deadT || 0) > 2.5 || f.gone)) && f.x > P.x - 2600 && f.x < P.x + 9000) S.foes[fw++] = f;
-      }
-      S.foes.length = fw;
+      S.foes = S.foes.filter((f) => !(f.dead && ((f.deadT || 0) > 2.5 || f.gone)) && f.x > P.x - 2600 && f.x < P.x + 9000);
       for (const q of S.projectiles) {
         q.x += q.v * dt; q.t += dt; q.spin = (q.spin || 0) + dt * 8;
         if (q.kind === 'rock' && !q.hit) {
@@ -792,26 +917,25 @@
           }
         }
       }
-      let qw = 0;
-      for (let i = 0; i < S.projectiles.length; i++) {
-        const q = S.projectiles[i];
-        if (q.x > P.x - 600 && !q.hit && q.t < 12) S.projectiles[qw++] = q;
-      }
-      S.projectiles.length = qw;
+      S.projectiles = S.projectiles.filter((q) => q.x > P.x - 600 && !q.hit && q.t < 12);
       // Tramos y puntos de reaparición (durante el duelo con el maestro la ruta está en pausa).
       const sec = mbActive() ? S.section : sectionAt(P.x - S.shift);
       if (sec > S.section) {
         S.section = sec;
-        if (sec > S.checkpoint) { S.checkpoint = sec; emit('checkpoint', { section: sec }); }
+        if (sec > S.checkpoint) { S.checkpoint = sec; emit('checkpoint', { section: sec, stats: S.stats }); }
         emit('chapter', { index: sec, section: SECTIONS[sec], total: SECTIONS.length });
       }
-      // Puntuación por distancia y efectos.
-      S.stats.score += Math.round(P.v * dt * 0.05);
-      if (S.nearTimer > 0) {
-        S.nearTimer = Math.max(0, S.nearTimer - dt);
-        if (S.nearTimer <= 0) S.stats.nearChain = 0;
+      // V69 anti-farmeo: la distancia solo puntúa al superar el máximo de ruta (tope BOSS_X+1500);
+      // quedarse estancado 60 s da Δ=0.
+      const routeX = Math.min(P.x - S.shift, BOSS_X + 1500);
+      if (routeX > S.stats.routeMax) {
+        S.stats.distFrac += (routeX - S.stats.routeMax) * 0.05;
+        const whole = Math.floor(S.stats.distFrac);
+        if (whole > 0) { S.stats.score += whole; S.stats.distFrac -= whole; }
+        S.stats.routeMax = routeX;
       }
       P.invT = Math.max(0, P.invT - dt); P.hurtT = Math.max(0, P.hurtT - dt);
+      if (NS.Accessibility && NS.Accessibility.calm()) { S.shakeT=0; S.flashT=0; S.slowT=0; S.timeScale=1; }
       S.shakeT = Math.max(0, S.shakeT - dtReal); S.flashT = Math.max(0, S.flashT - dtReal);
       tickFx(dt);
       S.cam.x += ((P.x - 150 - (P.v - TUNE.cruise) * 0.25) - S.cam.x) * Math.min(1, dtReal * 6);
@@ -822,17 +946,16 @@
       S.stats.jumps++;
       const big = P.airMax > 140;
       const bonus = Math.round(P.airT * 600);
-      S.stats.score += bonus;
-      P_nitro(big ? 25 : 12);
+      const a = award('stunt', bonus, big ? 25 : 12);   // V66: aterrizar suma a la cadena
       S.shakeT = Math.max(S.shakeT, big ? 0.35 : 0.18);
       sparks(P.x - 60, P.ly, big ? 18 : 8, '#ffcf7a');
-      emit('land', { air: P.airT, big, bonus }); emit('sfx', { name: 'landing' });
-      if (big) message('stunt', '¡ACROBACIA! +' + bonus + ' · NITRO', 2, 1);
+      emit('land', { air: P.airT, big, bonus: a.points }); emit('sfx', { name: 'landing' });
+      if (big) message('stunt', '¡ACROBACIA! +' + a.points + (a.mult > 1 ? ' ×' + a.mult : '') + ' · NITRO', 2, 1);
     }
     function fallInGap(g) {
       const P = S.P;
       emit('sfx', { name: 'hard' });
-      message('gap', '¡A LA ZANJA! TOMA LA RAMPA CON VELOCIDAD', 3, 1.5);
+      message('gap', '¡A LA ZANJA! LA RAMPA SE TOMA A FONDO O CON NITRO', 3, 1.5);
       P.invT = 0; hurt('gap');
       if (S.state !== 'playing') return;
       // La moto reaparece del otro lado (la grúa de la obra lo saca), más lento.
@@ -845,33 +968,20 @@
       for (const s of S.course.statics) {
         if (s.x > P.x + 400) break;
         if (s.got || s.kind === 'ramp' || s.x < P.x - 400) continue;
-        if (!xOverlap(P.x, busLen * 0.9, s.x, 40) || !laneOverlap(s.lane, P.ly)) continue;
+        // Ancho a escala: cono 0.75 m, barrera 1.0 m; los recogibles conservan su caja generosa de ~1 m.
+        const sLen = s.kind === 'cone' ? SCALE.cone.hU : s.kind === 'barrier' ? SCALE.barrier.hU : 40;
+        if (!xOverlap(P.x, busLen * 0.9, s.x, sLen) || !laneOverlap(s.lane, P.ly)) continue;
         const zok = (s.z || 0) === 0 ? P.z < 40 : Math.abs(P.z - s.z) < 90;
         if (!zok) continue;
         if (s.kind === 'nitro') { s.got = true; P_nitro(30); S.stats.score += 100; emit('sfx', { name: 'power' }); message('nitro', '+NITRO ⚡', 1, 0.6); }
         else if (s.kind === 'repair') { s.got = true; P.hp = Math.min(P.maxHp, P.hp + 1); emit('sfx', { name: 'item' }); message('repair', '¡REPARACIÓN! +1 A LA MOTO', 2, 0.6); }
         else if (s.kind === 'gem') { s.got = true; S.stats.gems++; S.stats.score += 150; emit('sfx', { name: 'gem' }); }
         else if (s.kind === 'cone') { s.got = true; s.flyT = 0; S.stats.score += 25; P.v *= 0.95; emit('sfx', { name: 'stomp' }); debrisAt(s, '#ff7a2f', 5); }
-        else if (s.kind === 'oil') { s.got = true; P.wobbleT = 0.9; P.wobbleDir = P.lane === 2 ? -1 : 1; message('oil', '¡ACEITE! SUELTA EL ACELERADOR', 2, 1.5); emit('sfx', { name: 'skid' }); }
+        else if (s.kind === 'oil') { s.got = true; P.wobbleT = 0.9; P.wobbleDir = P.lane === 2 ? -1 : 1; message('oil', '¡ACEITE! SUELTA EL ACELERADOR', 2, 1.5); emit('sfx', { name: 'chaseSkid' }); }
         else if (s.kind === 'barrier') {
           s.got = true; debrisAt(s, '#ffd23a', 9);
-          if (P.boostT > 0) { S.stats.score += 200; emit('sfx', { name: 'crash' }); S.shakeT = Math.max(S.shakeT, 0.2); }
+          if (P.boostT > 0) { award('barrier', 200, 6); emit('sfx', { name: 'crash' }); S.shakeT = Math.max(S.shakeT, 0.2); }
           else hurt('barrier');
-        } else if (s.kind === 'barrel_fuel') {
-          s.got = true;
-          explode(s.x, s.lane, P.boostT > 0);
-          debrisAt(s, '#ff5b3b', 12);
-          if (P.boostT > 0 || P.ramT > 0) {
-            S.stats.score += 350; P_nitro(16);
-            let blasted = 0;
-            for (const f of S.foes) {
-              if (!f.dead && !f.civil && !f.boss && !f.miniboss && Math.abs(f.x - s.x) < 540) {
-                damageFoe(f, 2, 'boost');
-                blasted++;
-              }
-            }
-            message('fuelBarrel', blasted > 0 ? '💥 ¡BIDÓN EXPLOSIVO! ×' + blasted + ' · +350 PTS' : '💥 ¡BIDÓN EXPLOSIVO! +350 PTS · +NITRO', 3, 1.5);
-          } else hurt('barrel_fuel');
         }
       }
       // Proyectiles.
@@ -883,37 +993,50 @@
         if (q.kind === 'spikes') { if (P.boostT > 0) { S.stats.score += 100; } else { hurt('spikes'); P.wobbleT = 0.6; } }
         else { explodeSmall(q); if (P.boostT > 0 && (q.kind === 'barrel' || q.kind === 'rock')) S.stats.score += 150; else hurt(q.kind === 'rock' ? 'piedra' : q.kind); }
       }
-      // Vehículos.
+      // Vehículos. V66: el contacto real es |Δly| < 0.38 de carril (media anchura del coche ≈0.26 + media moto
+      // ≈0.12, con carril de 3.5 m); entre 0.38 y 1.2 es rozón, no choque.
       for (const f of S.foes) {
         if (f.dead || f.boss && f.state === 'enter' || f.state === 'leave') continue;   // los que se retiran ya no estorban
         const k = KIND[f.kind];
-        if (!xOverlap(P.x, busLen * 0.92, f.x, k.len * 0.92) || !laneOverlap(f.ly, P.ly, 0.62) || P.z > k.h * 0.8) {
-          // Rozón: pasar muy cerca de un vehículo da nitro y encadena multiplicador.
-          if (!f.nearDone && !P.air && Math.abs(f.ly - P.ly) < 1.15 && Math.abs(f.ly - P.ly) > 0.62 && Math.abs(f.x - P.x) < 30 && P.v > 650) {
-            f.nearDone = true;
-            S.stats.nearMiss++;
-            S.nearTimer = 3.2;
-            S.stats.nearChain = Math.min(6, (S.stats.nearChain || 0) + 1);
-            S.stats.nearMax = Math.max(S.stats.nearMax || 0, S.stats.nearChain);
-            const pts = 75 * S.stats.nearChain;
-            P_nitro(6 + Math.min(8, S.stats.nearChain * 2));
-            S.stats.score += pts;
-            emit('sfx', { name: S.stats.nearChain > 1 ? 'nearChain' : 'power' });
-            message('near', (S.stats.nearChain > 1 ? '⚡ ¡ROCE PERFECTO ×' + S.stats.nearChain + '! +' + pts : '¡ROZÓN! +NITRO'), 1, 1.0);
+        const dly = Math.abs(f.ly - P.ly);
+        if (!xOverlap(P.x, busLen * 0.92, f.x, k.len * 0.92) || dly >= 0.38 || P.z > k.h * 0.8) {
+          /* Rozón de verdad, una vez por vehículo: carril vecino (|Δly| 0.62–1.2) o mismo carril apretado
+             (0.38–0.62), adelantando de verdad (velocidad relativa > 160 u/s y Sofía a más de 600), sin volar. */
+          if (!f.nearDone && !P.air && dly >= 0.38 && dly <= 1.2 && Math.abs(f.x - P.x) < 45 && P.v >= 575 && P.v - f.v > 140) {   // V69 rozón alcanzable en crucero
+            f.nearDone = true; S.stats.nearMiss++;
+            const a = award('nearMiss', 75, 8);
+            emit('nearMiss', { foe: f, mult: a.mult, points: a.points, nitro: a.nitro, n: a.n });
+            message('near', '¡ROZÓN!' + (a.mult > 1 ? ' ×' + a.mult : '') + ' +NITRO', 1, 0.5);
           }
           continue;
         }
         const behind = f.x > P.x;   // el vehículo va delante: lo golpeamos con el frente de la moto
         if (f.civil) {
-          if (P.boostT > 0 && behind) { f.bumpT = 0.6; f.bumpLane = f.lane === 0 ? -0.6 : f.lane === 2 ? 2.6 : (f.lane + (rnd() < 0.5 ? -1 : 1) * 0.8); f.x += 60; f.v += 300; S.stats.score += 120; emit('sfx', { name: 'crash' }); S.shakeT = Math.max(S.shakeT, 0.15); }
-          else if (hurt('traffic')) { if (behind) { f.x = P.x + busLen / 2 + k.len / 2 + 8; f.v = Math.max(f.v, P.v + 60); } }
+          if (P.boostT > 0 && behind) {
+            f.bumpT = 0.6;
+            f.bumpLane = clamp(f.lane === 0 ? -0.5 : f.lane === 2 ? 2.5 : f.lane + (rnd() < 0.5 ? -1 : 1) * 0.8, -0.5, 2.5);
+            f.x += 60; f.v += 300; award('push', 120, 6);
+            emit('sfx', { name: 'crash' }); S.shakeT = Math.max(S.shakeT, 0.15);
+          } else {
+            // Choque justo: estrellarse contra un civil a más de 750 sin nitro se siente (cámara lenta, velocidad
+            // al mínimo, invulnerabilidad larga, cadena rota) pero cuesta lo mismo de siempre: 1 HP, sin extra.
+            const wreck = P.v > 750 && P.boostT <= 0;
+            if (hurt('traffic')) {
+              if (wreck) {
+                slowmo(0.7, 'wreck'); P.v = TUNE.vMin;
+                P.invT = Math.max(P.invT, TUNE.invuln * 1.8);
+                message('wreck', '¡CHOQUE!', 3, 1);
+              }
+              if (behind) { f.x = P.x + busLen / 2 + k.len / 2 + 8; f.v = Math.max(f.v, P.v + 60); }
+            }
+          }
           continue;
         }
         if (f.miniboss) {
           if (f.state === 'jump' && f.z > 40) continue;
           if (f.state === 'dash') { hurt((DUELS[f.kind] || DUELS.mjefe).dash, Math.sign(P.ly - f.ly) || 1); continue; }
           if (behind && f.x - P.x > (busLen + k.len) * 0.3) {   // embestida por detrás (no un roce de lado)
-            if (!damageFoe(f, P.boostT > 0 ? 2 : 1, P.boostT > 0 ? 'boostRam' : 'ram') && f.blocked) hurt('crash');   // lo para con la regla
+            if (!damageFoe(f, P.boostT > 0 ? 2 : 1, P.boostT > 0 ? 'boost' : 'ram') && f.blocked) hurt('crash');   // lo para con la regla
             P.v = Math.max(TUNE.vMin, f.v - 160); P.x = f.x - busLen / 2 - k.len / 2 - 6;
           } else if (!behind) { f.v = P.v - 260; f.x = Math.min(f.x, P.x - busLen / 2 - k.len / 2 - 4); }   // roce: solo lo frena
           else f.targetLane = clamp(f.lane + (Math.sign(f.ly - P.ly) || 1), 0, LANES - 1);
@@ -921,7 +1044,7 @@
         }
         if (f.boss) {
           if (behind) {
-            const ok = damageFoe(f, P.boostT > 0 ? 2 : 1, P.boostT > 0 ? 'boostRam' : 'ram');
+            const ok = damageFoe(f, P.boostT > 0 ? 2 : 1, P.boostT > 0 ? 'boost' : 'ram');
             if (!ok && P.boostT <= 0) hurt('truck');
             P.v = Math.max(TUNE.vMin, f.v - 160);
             P.x = f.x - busLen / 2 - k.len / 2 - 6;
@@ -939,25 +1062,10 @@
     function debrisAt(s, color, n) { for (let i = 0; i < n; i++) S.debris.push({ x: s.x, ly: s.lane, z: 10, vx: 200 + rnd() * 500, vz: 200 + rnd() * 350, rot: rnd() * 6, vr: (rnd() - 0.5) * 16, t: 0, life: 1, s: 5 + rnd() * 7, color }); }
     function explodeSmall(q) { S.fx.push({ kind: 'boom', x: q.x, ly: q.ly, t: 0, life: 0.5, r: 70 }); emit('sfx', { name: 'explosion' }); }
     function tickFx(dt) {
-      let fxW = 0;
-      for (let i = 0; i < S.fx.length; i++) {
-        const p = S.fx[i];
-        p.t += dt;
-        if (p.kind === 'spark' || p.kind === 'drop') {
-          p.x += p.vx * dt;
-          p.vz -= (p.kind === 'drop' ? 1400 : 900) * dt;
-          p.z += p.vz * dt;
-        }
-        if (p.t < p.life) S.fx[fxW++] = p;
-      }
-      S.fx.length = fxW;
-      let dbW = 0;
-      for (let i = 0; i < S.debris.length; i++) {
-        const d = S.debris[i];
-        d.t += dt; d.x += d.vx * dt; d.vz -= 1300 * dt; d.z = Math.max(0, d.z + d.vz * dt); d.rot += d.vr * dt;
-        if (d.t < d.life) S.debris[dbW++] = d;
-      }
-      S.debris.length = dbW;
+      for (const p of S.fx) { p.t += dt; if (p.kind === 'spark' || p.kind === 'drop') { p.x += p.vx * dt; p.vz -= (p.kind === 'drop' ? 1400 : 900) * dt; p.z += p.vz * dt; } }
+      S.fx = S.fx.filter((p) => p.t < p.life);
+      for (const d of S.debris) { d.t += dt; d.x += d.vx * dt; d.vz -= 1300 * dt; d.z = Math.max(0, d.z + d.vz * dt); d.rot += d.vr * dt; }
+      S.debris = S.debris.filter((d) => d.t < d.life);
     }
 
     /* ---------- Final de película ---------- */
@@ -995,7 +1103,13 @@
       }
     }
     function stars() { return 1 + (S.deaths === 0 && S.stats.startSection === 0 ? 1 : 0) + (S.stats.takedowns >= 6 ? 1 : 0); }
-    function summary() { return Object.assign({}, S.stats, { hp: S.P.hp, maxHp: S.P.maxHp, deaths: S.deaths, section: S.section, practice: S.practice, difficulty: S.difficulty }); }
+    function summary() {
+      // V66: chainBest y los contadores (rozones, derribos y derribos por estilo) viajan en el resumen.
+      return Object.assign({}, S.stats, { takedownStyles: Object.assign({}, S.stats.takedownStyles),
+        chainBest: Math.max(S.stats.chainBest | 0, S.chain.best),
+        chain: { n: S.chain.n, mult: S.chain.mult, best: S.chain.best },
+        hp: S.P.hp, maxHp: S.P.maxHp, deaths: S.deaths, section: S.section, practice: S.practice, difficulty: S.difficulty });
+    }
     function drainEvents() { const e = S.events.slice(); S.events.length = 0; return e; }
 
     /** Posición en el trazado original (para la barra de progreso): el duelo del maestro no avanza la ruta. */
@@ -1005,38 +1119,58 @@
   }
 
   /* Progreso: llegar a un tramo lo deja abierto en el menú; ganar abre la misión 3 (el submarino). */
-  function applyCheckpoint(save, section) {
+  const bankValue=(stats)=>Math.max(0,(stats&&stats.gems|0))+Math.floor(Math.max(0,stats&&stats.score|0)/500);
+  function depositDelta(save,stats){
+    if(!stats) return {banked:0,total:0};
+    const total=bankValue(stats), already=Math.max(0,stats.bankedTotal|0), delta=Math.max(0,total-already);
+    // V70 · Rendimiento decreciente: primera ruta 100 %, repetirla 50 % (redondeo a favor). La tasa se
+    // fija en la primera llamada de la partida (stats.depositRate): los depósitos por miniboss de la
+    // primera pasada no se castigan entre sí. Reto único de cadena ×5 (8 eslabones): +25 una vez.
+    if(!save.deposited) save.deposited={};
+    if(stats.depositRate===undefined){
+      stats.depositRate=save.deposited['calzada:ruta']?0.5:1;
+      save.deposited['calzada:ruta']=1;
+    }
+    const reduced=stats.depositRate<1;
+    let banked=reduced?Math.ceil(delta/2):delta;
+    save.chase=save.chase||{};
+    save.chase.bestChain=Math.max(save.chase.bestChain|0,stats.chainBest|0);
+    let retoReward=0;
+    if((stats.chainBest|0)>=8&&!save.chase.chainReto){
+      save.chase.chainReto=1; retoReward=25; banked+=25;
+    }
+    const UP=NS.Upgrades; if(UP&&banked) UP.deposit(save,banked);
+    stats.bankedGems=stats.gems|0; stats.bankedScore=stats.score|0; stats.bankedTotal=Math.max(already,total);
+    const PR=NS.Progress; if(PR&&banked) PR.add(save,'gems',banked);
+    return {banked,total:stats.bankedTotal,reduced,retoReward};
+  }
+  function applyCheckpoint(save, section, stats) {
     if (!save.missions) save.missions = {};
     save.missions.calzada = Math.max(save.missions.calzada || 0, (section | 0) + 1);
-    return save;
+    const d=depositDelta(save,stats);
+    return {save,banked:d.banked,bankedTotal:d.total};
   }
   function applyVictory(save, stats) {
+    const dep=depositDelta(save,stats);
     applyCheckpoint(save, SECTIONS.length - 1);
     save.missions.submarino = Math.max(save.missions.submarino || 0, 1);
     save.chase = save.chase || {};
+    let rank=null;
     if (stats) {
       save.chase.bestScore = Math.max(save.chase.bestScore || 0, stats.score | 0);
       save.chase.bestTakedowns = Math.max(save.chase.bestTakedowns || 0, stats.takedowns | 0);
       if (stats.startSection === 0 && (!save.chase.bestTime || stats.t < save.chase.bestTime)) save.chase.bestTime = Math.round(stats.t);
     }
     save.chase.wins = (save.chase.wins || 0) + 1;
-    // V58.8.27: cristales al banco y calificación (resistencia que quedó, derribos y caídas).
     const UP = NS.Upgrades;
-    if (UP && stats) {
-      UP.deposit(save, stats.gems | 0);
-      if (stats.startSection === 0) {
-        const g = UP.rank({ contracts: { total: 1, main: 1, bonus: (stats.takedowns | 0) >= 6 ? 1 : 0 }, lives: stats.hp, maxLives: stats.maxHp, deaths: stats.deaths });
-        save.chase.lastRank = g.rank; UP.recordRank(save, 'calzada', g.rank);
-      }
+    if (UP && stats && stats.startSection === 0) {
+      const g = UP.rank({ contracts: { total: 1, main: 1, bonus: (stats.takedowns | 0) >= 6 ? 1 : 0 }, lives: stats.hp, maxLives: stats.maxHp, deaths: stats.deaths });
+      rank=g.rank; save.chase.lastRank = g.rank; UP.recordRank(save, 'calzada', g.rank);
     }
-    // V60: misión terminada, hazañas y cristales que pasaron por el banco (js/core/progress.js).
     const PR = NS.Progress;
-    if (PR && stats) {
-      PR.win(save, 'calzada', { fullRun: stats.startSection === 0, hits: stats.hits | 0, deaths: stats.deaths | 0, difficulty: stats.difficulty });
-      PR.add(save, 'gems', stats.gems | 0);
-    }
-    return save;
+    if (PR && stats) PR.win(save, 'calzada', { fullRun: stats.startSection === 0, hits: stats.hits | 0, deaths: stats.deaths | 0, difficulty: stats.difficulty });
+    return {save,banked:dep.banked,bankedTotal:dep.total,rank,reduced:dep.reduced,retoReward:dep.retoReward};
   }
 
-  NS.Chase = { createChase, buildCourse, applyCheckpoint, applyVictory, SECTIONS, TUNE, KIND, LANES, BOSS_X, sectionAt, DUELS };
+  NS.Chase = { createChase, buildCourse, applyCheckpoint, applyVictory, bankValue, depositDelta, SECTIONS, TUNE, KIND, LANES, BOSS_X, sectionAt, DUELS, SCALE };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

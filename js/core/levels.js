@@ -169,7 +169,7 @@
     { y: 1010, dir: 1, cars: 3, speed: 400, green: [3.4, 4.2, 3.0], warn: 2.0, ride: true, label: 'VÍA 2', pits: [450, 760], shaft: [1056, 1176] },
     { y: 1250, dir: 1, cars: 1, speed: 720, green: [2.6, 3.4, 3.0], warn: 1.8, express: true, label: 'VÍA 3 · EXPRÉS', pits: [450, 760], shaft: [24, 144] },
     { y: 1490, dir: -1, cars: 2, speed: 640, green: [3.0, 2.4, 3.6], warn: 1.8, express: true, label: 'VÍA 4 · EXPRÉS', pits: [450, 760], shaft: [860, 980] },
-    { y: 1814, dir: 1, cars: 2, speed: 520, warn: 2.0, manual: true, label: 'COCHERA', x1: 160, x2: 1040, lever: 600, lintel: true }
+    { y: 1814, dir: 1, cars: 2, speed: 520, warn: 1.6, manual: true, label: 'COCHERA', x1: 160, x2: 1040, lever: 600, lintel: true }   // V69 aviso maniobras 2,0→1,6 s
   ];
   function buildMetroMap() {
     const W = 1200, G = METRO_GEO, half = G.pitW / 2;
@@ -178,7 +178,7 @@
       stairs: [], movers: [], belts: [], crumbles: [], gems: [], signs: [], exitX: 600,
       planks: [
         { x1: 330, x2: 520, y: 820, look: 'pasarela', metro: 'catwalk' }, { x1: 600, x2: 790, y: 820, look: 'pasarela', metro: 'catwalk' },
-        { x1: 200, x2: 370, y: 1692, look: 'anden', metro: 'ledge' }, { x1: 860, x2: 1030, y: 1692, look: 'anden', metro: 'ledge' }
+        { x1: 200, x2: 370, y: 1692, look: 'anden', metro: 'ledge', mid: true, midX: 285 }, { x1: 860, x2: 1030, y: 1692, look: 'anden', metro: 'ledge' }
       ],
       metro: Object.assign({}, G, {
         tracks: METRO_TRACKS,
@@ -221,6 +221,77 @@
     return o;
   }
   const METRO_MAP = buildMetroMap();
+
+  /* V72 · ANDÉN DEL TREN LIGERO rehecho (queja de Viridiana: «solo mete trenes que pasen por las
+     vías que van de frente, como Parafalls, y se vea más peligroso»). Mismo tamaño que su versión
+     V58 (1120 × 2048), mismo id/índice: ya no hay espejo, serpentina de andamios, tirolesa, banda,
+     sombrilla ni tren decorativo de fondo. Solo vías frontales con trenes de verdad:
+     · VESTÍBULO (y 150): elevado y seguro; desde ahí se ve el ciclo completo de la Vía 1
+       (verde → bocina y ámbar → tren de frente) antes de bajar por el hueco de la derecha.
+     · 4 VÍAS que se recorren alternando sentido, siempre con el tren viniendo DE FRENTE
+       (sentidos +, −, +, −), separadas por ANDENES-REFUGIO seguros donde se lee el siguiente
+       semáforo. Huecos de bajada en extremos alternos; 2 fosos verdes por vía.
+     · Tren a escala peligrosa: 104 u de alto (1,68 × Sofía), vagón de 190 u; local de 3 vagones
+       a ≈394 u/s con aviso de 2,4 s, exprés de 2 a ≈640 u/s con aviso de 2,0 s (en difícil
+       1,92/1,60 s: el refugio más lejano queda a ≤0,35 s corriendo). Interbloqueo: ninguna vía
+       entra en aviso si su vecina avisa o pasa. Los locales se pueden surfear; el exprés, no.
+     · ARENA (vía 4): la Paloma del Andén (HP 6) vuela sobre el exprés periódico; fosos y dos
+       andenes altos son el refugio durante la pelea. Sin reja: nadie queda atrapado junto al tren. */
+  const ANDEN_GEO = { pitW: 110, pitDepth: 80, portalW: 24, portalH: 215 };
+  const ANDEN_TRACKS = [
+    { y: 400, dir: 1, cars: 3, speed: 480, green: [3.6, 4.2, 3.2], warn: 2.4, first: 'warn', ride: true, label: 'VÍA 1', pits: [340, 700], shaft: [100, 220] },
+    { y: 900, dir: -1, cars: 3, speed: 480, green: [4.0, 3.2, 4.2], warn: 2.4, ride: true, label: 'VÍA 2', pits: [420, 780], shaft: [900, 1020] },
+    { y: 1400, dir: 1, cars: 3, speed: 480, green: [3.2, 4.0, 3.6], warn: 2.4, ride: true, label: 'VÍA 3', pits: [340, 700], shaft: [100, 220] },
+    { y: 1900, dir: -1, cars: 2, speed: 780, green: [3.0, 3.6, 2.8], warn: 2.0, express: true, bossSafe: true, label: 'VÍA 4 · EXPRÉS', pits: [360, 760] }
+  ];
+  function buildAndenMap() {
+    const W = 1120, G = ANDEN_GEO, half = G.pitW / 2;
+    const o = { id: 'anden_tren_ligero', width: W, height: 2048, v58: true, prebuilt: true,
+      surfaces: [
+        { x1: 0, x2: 920, y: 150, start: true, startX: 120, metro: 'anden' },       // vestíbulo
+        { x1: 1040, x2: 1120, y: 150, metro: 'anden' },
+        { x1: 0, x2: 420, y: 630, metro: 'anden', mid: true, midX: 210 },           // andén-refugio A
+        { x1: 700, x2: 1120, y: 1130, metro: 'anden' },                             // andén-refugio B
+        { x1: 0, x2: 420, y: 1630, metro: 'anden', mid: true, midX: 210 },         // andén-refugio C
+        { x1: 60, x2: 300, y: 1760, metro: 'anden' },                               // refugios altos de la arena
+        { x1: 820, x2: 1060, y: 1760, metro: 'anden' }
+      ],
+      stairs: [], movers: [], belts: [], crumbles: [], pigeons: [], bouncers: [], zips: [], planks: [],
+      gems: [], signs: [], exitX: 560,
+      metro: Object.assign({}, G, { tracks: ANDEN_TRACKS, livery: 'ligero', interlock: true, height: 104, cars: [], crates: [], puddles: [], lamps: [], spikes: [] })
+    };
+    for (const t of ANDEN_TRACKS) { t.height = 104; t.car = 190; }
+    // Piso de cada vía: de lado a lado, menos fosos y hueco de bajada (como el Metro L3).
+    ANDEN_TRACKS.forEach((t, k) => {
+      const holes = t.pits.map((cx) => [cx - half, cx + half]).concat(t.shaft ? [t.shaft] : []).sort((a, b) => a[0] - b[0]);
+      let x = 0;
+      const seg = (a, b) => {
+        if (b - a < 30) return;
+        const q = { x1: a, x2: b, y: t.y, track: k };
+        if (k === 3 && a <= o.exitX && o.exitX <= b) q.exit = true;   // la arena es la salida
+        o.surfaces.push(q);
+      };
+      for (const [a, b] of holes) { seg(x, a); x = b; }
+      seg(x, W);
+    });
+    // Cristales: guían el recorrido (vestíbulo → hueco, sobre cada foso, andenes y arena).
+    o.gems.push({ x: 240, y: 114 }, { x: 480, y: 114 }, { x: 720, y: 114 }, { x: 980, y: 210 }, { x: 1080, y: 114 },
+      { x: 860, y: 364 }, { x: 700, y: 330 }, { x: 520, y: 364 }, { x: 340, y: 330 }, { x: 160, y: 364 },
+      { x: 120, y: 594 }, { x: 300, y: 594 },
+      { x: 520, y: 864 }, { x: 420, y: 830 }, { x: 600, y: 864 }, { x: 780, y: 830 }, { x: 960, y: 864 },
+      { x: 820, y: 1094 }, { x: 1000, y: 1094 },
+      { x: 860, y: 1364 }, { x: 700, y: 1330 }, { x: 520, y: 1364 }, { x: 340, y: 1330 }, { x: 160, y: 1364 },
+      { x: 120, y: 1594 }, { x: 300, y: 1594 },
+      { x: 180, y: 1724 }, { x: 940, y: 1724 },
+      { x: 180, y: 1864 }, { x: 360, y: 1830 }, { x: 560, y: 1864 }, { x: 760, y: 1830 }, { x: 960, y: 1864 });
+    o.signs.push({ x: 430, y: 150, text: 'ESTACIÓN DEL TREN LIGERO · MIRA EL SEMÁFORO: VERDE = VÍA LIBRE · ÁMBAR Y BOCINA = ¡VIENE DE FRENTE!' },
+      { x: 880, y: 150, text: 'BAJA POR EL HUECO A LA VÍA 1 · ESCÓNDETE EN LOS FOSOS VERDES O EN EL ANDÉN' },
+      { x: 210, y: 630, text: 'ANDÉN SEGURO · LEE EL SEMÁFORO DE LA VÍA 2 Y BAJA POR LA ORILLA' },
+      { x: 910, y: 1130, text: 'ANDÉN SEGURO · LA VÍA 3 VIENE DE FRENTE: FOSO VERDE O TECHO DEL LOCAL' },
+      { x: 210, y: 1630, text: 'ABAJO: LA PALOMA Y EL EXPRÉS · LOS FOSOS Y LOS ANDENES ALTOS SON TU REFUGIO' });
+    return o;
+  }
+  const ANDEN_STATION_MAP = buildAndenMap();
 
   /* NUEVO · Tlaquepaque: mapa ANCHO con SOMBRILLAS rebotadoras sobre los huecos del callejón.
      Ida hacia la derecha, vuelta hacia la izquierda; la paloma-trampolín lleva a los cristales altos. */
@@ -631,7 +702,8 @@
   function genRows(o, yFirst, yExit, cfg, dir, markMid) {
     const W = o.width, n = Math.max(1, rnd((yExit - yFirst) / 128)), gap = (yExit - yFirst) / n;
     const pieces = cfg.pieces || ['plain'];
-    const span = (d) => (d > 0 ? [0, 0.85 * W] : [0.15 * W, W]);
+    const spanF = cfg.spanFrac || 0.85;   // V69: ancho de fila variable por tramo (anti-plantilla Guadalajara)
+    const span = (d) => (d > 0 ? [0, spanF * W] : [(1 - spanF) * W, W]);
     for (let k = 0; k < n; k++) {
       const yk = rnd(yFirst + k * gap), yn = rnd(yFirst + (k + 1) * gap), last = k === n - 1;
       const [lo, hi] = span(dir), next = last ? [0.06 * W, 0.94 * W] : span(-dir);
@@ -640,7 +712,7 @@
       const S = (x1, x2, extra) => { const a = Math.min(x1, x2), b = Math.max(x1, x2); if (b - a >= 40) o.surfaces.push(Object.assign({ x1: rnd(a), x2: rnd(b), y: yk, gen: true }, extra || {})); };
       const gem = (x, y) => o.gems.push({ x: rnd(x), y: rnd(y) });
       const walk = (x1, x2, m) => { const a = Math.min(x1, x2) + 30, b = Math.max(x1, x2) - 30; for (let i = 0; i < m; i++) gem(a + (b - a) * (i + 0.5) / m, yk - 36); };
-      const piece = pieces[(k + (cfg.offset || 0)) % pieces.length];
+      const piece = pieces[(k * (cfg.pieceStep || 1) + (cfg.offset || 0)) % pieces.length];   // V69 paso de rotación por tramo
       if (piece === 'zip') {
         // Fila más corta; al salir por su extremo Sofía se cuelga sola del cable y baja hasta la entrada de la siguiente.
         const xe = at(0.72);
@@ -721,33 +793,50 @@
     let yFirst = base.height + 118;
     if (cfg.sea) yFirst = genSea(o, base.height, cfg.sea) + 150;
     const yExit = yFirst + (cfg.rowsHeight || base.height - 152);
-    genRows(o, yFirst, yExit, cfg, cfg.startDir || 1, true);
+    const vary = cfg.varySeed || 0;   // V69: rota piezas, sentido inicial y ancho de fila por tramo
+    // V73 · Paso coprimo con el nº de piezas cuando el tramo lo declara: con paso 2 y 4 piezas
+    // solo salían 2 de las 4 (barranca sin lianas ni crumble, mercado sin vehículos ni tirolesas).
+    genRows(o, yFirst, yExit, Object.assign({}, cfg, { offset: vary, pieceStep: cfg.pieceStep || (vary % 2 ? 2 : 1), spanFrac: [0.85, 0.78, 0.90][vary % 3] }), cfg.startDir || (vary % 2 ? -1 : 1), true);
+    if (cfg.river) {
+      // V73 · Cauce somero jugable en el estrato bajo: poza a la izquierda de la arena (se vadea,
+      // no se nada) con hoja rebotadora encima; la arena del jefe queda seca sobre su repisa.
+      o.water.push({ x1: rnd(0.06 * o.width), x2: rnd(0.40 * o.width), y: rnd(yExit - 24), depth: 24, kind: 'rio', banks: ['left'] });
+      o.bouncers.push({ x1: rnd(0.16 * o.width), x2: rnd(0.30 * o.width), y: rnd(yExit - 58), look: 'hoja', gen: true });
+    }
     finishMap(o, yExit);
     return o;
   }
 
   /* Piezas y aspecto por nivel (vehicle/bouncer/crumbleLook/zipLook son solo arte: la física es la misma). */
+  /* V72 · Identidad del rebote por lugar (misma física, distinto objeto): la sombrilla arcoíris
+     queda solo en Tlaquepaque; la barranca rebota en hojas, el parque en nenúfares, el mercado
+     en toldos de puesto y la plaza en el chorro de la fuente. */
+  const BOUNCE_LOOK = {
+    guadalajara: 'toldo', gdl_noche: 'toldo_noche', azoteas: 'tendedero', centro_historico: 'toldo',
+    portales: 'toldo', zapopan: 'paraguas', arcadas: 'toldo', mercado_tapatio: 'toldo_mercado',
+    parque_metropolitano: 'nenufar', tlaquepaque: 'sombrilla', barranca_verde: 'hoja', plaza_jacarandas: 'fuente'
+  };
   const V58_CFG = {
     // `text`: rótulos del arte pintado (px de la imagen) que se vuelven a dibujar sin reflejar en la copia espejo.
     escuela:              { painted: true, pieces: ['zip', 'plain', 'bounce', 'vehicle'], vehicle: 'carrito', text: [[75, 5, 350, 88], [228, 212, 124, 25], [365, 545, 113, 78]] },
     // Mantiene la generación de mapa en el mismo modo pintado declarado por el tramo: las cornisas y escaleras
     // pertenecen al arte/overlay del fondo, no a plataformas texturizadas dibujadas por encima.
-    guadalajara:          { keepWidth: true, painted: true, pieces: ['plain', 'zip', 'bounce'] },
+    guadalajara:          { keepWidth: true, painted: true, pieces: ['plain', 'zip', 'bounce'] , varySeed: 0 },
     escuela_vecina:       { pieces: ['zip', 'crumble', 'vehicle', 'bounce'], vehicle: 'carrito' },
-    gdl_noche:            { pieces: ['zip', 'bounce', 'crumble'], zipLook: 'cable' },
-    azoteas:              { pieces: ['crumble', 'zip', 'bounce', 'zip'], vehicle: 'carrito', zipLook: 'tendedero' },
+    gdl_noche:            { pieces: ['zip', 'bounce', 'crumble'], zipLook: 'cable' , varySeed: 1 },
+    azoteas:              { pieces: ['crumble', 'zip', 'bounce', 'zip'], vehicle: 'carrito', zipLook: 'tendedero' , varySeed: 2 },
     escuela_ruinas:       { pieces: ['crumble', 'zip', 'vehicle', 'belt'], vehicle: 'carrito' },
-    centro_historico:     { pieces: ['zip', 'bounce', 'crumble'] },
-    portales:             { painted: true, pieces: ['zip', 'bounce', 'belt'] },
-    zapopan:              { pieces: ['zip', 'crumble', 'bounce'] },
-    arcadas:              { pieces: ['belt', 'zip', 'bounce'] },
+    centro_historico:     { pieces: ['zip', 'bounce', 'crumble'] , varySeed: 3 },
+    portales:             { painted: true, pieces: ['zip', 'bounce', 'belt'] , varySeed: 4 },
+    zapopan:              { pieces: ['zip', 'crumble', 'bounce'] , varySeed: 5 },
+    arcadas:              { pieces: ['belt', 'zip', 'bounce'] , varySeed: 6 },
     metro:                { pieces: ['belt', 'vehicle', 'zip', 'belt'], vehicle: 'tren' },   // V64.2: sin uso (su mapa ya viene trazado: `prebuilt`)
-    mercado_tapatio:      { pieces: ['vehicle', 'bounce', 'zip', 'crumble'], vehicle: 'carrito' },
-    parque_metropolitano: { pieces: ['zip', 'vehicle', 'bounce', 'zip'], vehicle: 'carrito' },
-    barranca_verde:       { keepWidth: true, pieces: ['zip', 'plain', 'crumble', 'bounce'], zipLook: 'liana' },
-    tlaquepaque:          { keepWidth: true, pieces: ['bounce', 'zip', 'vehicle'], vehicle: 'carrito' },
-    anden_tren_ligero:    { pieces: ['vehicle', 'belt', 'zip', 'bounce'], vehicle: 'tren' },
-    plaza_jacarandas:     { pieces: ['zip', 'crumble', 'belt', 'vehicle', 'bounce'], vehicle: 'camion' }
+    mercado_tapatio:      { pieces: ['vehicle', 'bounce', 'zip', 'crumble'], vehicle: 'carrito' , varySeed: 7, pieceStep: 3 },   // V73 paso coprimo: vehículos y tirolesas de verdad
+    parque_metropolitano: { pieces: ['zip', 'vehicle', 'bounce', 'zip'], vehicle: 'carrito' , varySeed: 8 },
+    barranca_verde:       { keepWidth: true, pieces: ['zip', 'plain', 'crumble', 'bounce'], zipLook: 'liana' , varySeed: 11, pieceStep: 3, river: true },   // V73 lianas/crumble reales + cauce somero
+    tlaquepaque:          { keepWidth: true, pieces: ['bounce', 'zip', 'vehicle'], vehicle: 'carrito' , varySeed: 9 },
+    anden_tren_ligero:    { pieces: ['vehicle', 'belt', 'zip', 'bounce'], vehicle: 'tren' , varySeed: 10 },
+    plaza_jacarandas:     { pieces: ['zip', 'crumble', 'belt', 'vehicle', 'bounce'], vehicle: 'camion' , varySeed: 12 }
   };
   /* ============ V58.8.42 · El mar vuelve a sus escenarios: la isla → la ciudad hundida → el abismo ============
      Las tres láminas de 971 × 976 px de la portada de la misión (carpeta abyss_v7) se apilan sin reescalar ni cortar:
@@ -824,7 +913,7 @@
       [115, 332, 2758],
       [520, 630, 2750],   // roca media
       [722, 900, 2766],   // piso de la cueva derecha
-      [540, 792, 2826],   // arrecife del fondo (de aquí se baja al santuario)
+      [540, 792, 2826, { mid: true, midX: 660 }],   // arrecife del fondo · V70 parada intermedia (hueco 2588 u partido)
       [470, 540, 2848]
     ],
     // Escaleras de piedra de la isla (peldaños: se bajan caminando).
@@ -991,7 +1080,7 @@
       [690, 905, 815],     // puente metálico con franjas
       [950, 1180, 865],    // repisa derecha (escalera)
       [315, 640, 925],     // repisa bajo el tubo
-      [315, 600, 1075],    // repisa de las cajas
+      [315, 600, 1075, { mid: true, midX: 450 }],    // repisa de las cajas · V69 parada intermedia (antes CP→MID 2824 u)
       [620, 750, 1105],    // pasarela sobre la torre
       [1130, 1365, 1120],  // repisa de los cristales
       [760, 900, 1165],    // puente de la caverna
@@ -1021,7 +1110,7 @@
       // Banda de roca (sólida; dos grietas la cruzan hacia la ciudad)
       [315, 380, 2030],
       [425, 600, 2030],
-      [600, 950, 2088],
+      [600, 950, 2088, { mid: true, midX: 775 }],   // V69 parada intermedia bajo la banda de roca
       [950, 1100, 2045],
       [1150, 1365, 2045],
       // Ciudad bajo la Luna
@@ -1075,6 +1164,7 @@
   const WATERFALL_CHECKPOINTS = { 1: { id: 'P01_01', x: 165 }, 2: { id: 'P02_01', x: 150 }, 3: { id: 'P03_02', x: 740 } };
   const WATERFALL_EXITS = { 1: { id: 'P01_13', x: 430 }, 2: { id: 'P02_17', x: 740 }, 3: { id: 'P03_15', x: 468 } };
   const WATERFALL_ARENA_STOP = { 3: 214 };
+  const WATERFALL_MID_STOP = { 1: { id: 'P01_06', x: 255 }, 2: { id: 'P02_09', x: 189 }, 3: { id: 'P03_11', x: 780 } };   // V69 Parafalls 1/2 · V70 Parafalls 3 (su única «parada» era la salida)
   const WATERFALL_POSTS = new Set(['P01_04', 'P01_07', 'P02_02', 'P02_10', 'P03_01', 'P03_10']);
   function waterfallTrace(page) {
     const offset = (page - 1) * PARAFALLS_DATA.sceneHeight;
@@ -1086,6 +1176,7 @@
       // V63.7 · La repisa del portal es la arena del Gran Guardián: su orilla izquierda es una parada intermedia
       // (al caer en la pelea se reaparece ahí y no hasta arriba de las cascadas).
       if (p.id === ex.id && WATERFALL_ARENA_STOP[page]) { opts.mid = true; opts.midX = WATERFALL_ARENA_STOP[page]; }
+      const ms = WATERFALL_MID_STOP[page]; if (ms && p.id === ms.id) { opts.mid = true; opts.midX = ms.x; }
       return [p.x, p.x + p.w, p.y - offset, opts];
     });
     surfaces.sort((a, b) => a[2] - b[2] || a[0] - b[0]);
@@ -1121,7 +1212,7 @@
         [0, 450, 142],       // techo del letrero ESCUELA BENITO JUÁREZ
         [0, 165, 712],       // descanso arriba de la escalera izquierda
         [0, 1286, 334],      // azotea (V58.6: la corta la barda con vidrios; se cruza con el columpio)
-        [1330, 1408, 334, { noGems: true, drop: true, descentCue: true }],   // azotea tras la barda (atravesable con BAJAR o bajando por la orilla derecha)
+        [1330, 1380, 334, { noGems: true }],   // azotea tras la barda (se baja por la orilla derecha; el columpio suele lanzar más allá)
         [150, 1501, 525],    // balcón del tercer piso
         [0, 1130, 1205, { mid: true, midX: 200 }],   // terraza frente a los salones
         [300, 1501, 712],    // balcón del segundo piso
@@ -1135,8 +1226,9 @@
         [120, 1501, 2250, { exit: true }]   // cancha de básquetbol: salida (arena del jefe)
       ],
       planks: [[470, 1501, 925]],   // cafetería
-      // V58.6: el columpio de la azotea sirve para cruzar la barda con vidrios; ajuste suave para soltar con buen arco y bajar sin trabas.
-      ropes: [{ x: 1114, y: 52.2, len: 170, look: 'columpio', arc: true, base: 334.6 }],
+      // V58.6: el columpio de la azotea sirve para cruzar la barda con vidrios (sin él no se pasa: ver la prueba
+      // v58_6_columpio.test.js). Más alto y largo que el de V58.2 para que, al soltarse, Sofía libre la barda.
+      ropes: [{ x: 1098.8, y: 52.2, len: 174.2, look: 'columpio', arc: true, base: 334.6 }],
       // Barda de azotea rematada con vidrios rotos [x1, x2, arriba, abajo] (px): sólida y dibujada; los vidrios lastiman.
       bardas: [[1286, 1330, 142.4, 334]],
       signs: [[950, 334, 'BARDA CON VIDRIOS: SALTA A LA CUERDA DEL COLUMPIO, BALANCÉATE CON ← → Y SUÉLTALA CON SALTAR.']],
@@ -1162,7 +1254,7 @@
         [0, 1400, 2255],     // banqueta de la planta baja
         [150, 1476, 2390, { exit: true }]   // cancha: salida
       ],
-      planks: [[390, 1476, 885]],   // cafetería
+      planks: [[390, 1476, 885], [900, 1400, 1810]],   // cafetería · V69 tablón intermedio (caída ciega 380+326 u)
       ropes: [{ x: 931.5, y: 88.2, len: 128.5, look: 'columpio', arc: true, base: 335 },        // V58.2: columpios del patio
         { x: 322.8, y: 1021.2, len: 128.5, look: 'columpio', arc: true, base: 1268 }, { x: 282.7, y: 2008.2, len: 128.5, look: 'columpio', arc: true, base: 2254.9 }],
       stairRuns: [[130, 700, 390, 885], [1260, 1000, 1400, 1165]],
@@ -1183,11 +1275,11 @@
         [150, 1150, 1100],   // andador techado
         [900, 1350, 1199],   // jardineras de la derecha
         [0, 900, 1345],      // patio bajo el domo
-        [0, 1400, 1700],     // cancha
+        [0, 1400, 1700, { mid: true, midX: 200 }],   // cancha · V70 parada intermedia (hueco parada→salida 1665 u → 871+793)
         [900, 1450, 1898],   // techo de la conserjería
         [0, 1400, 2400, { exit: true }]   // calle frente a la escuela y el camión escolar: salida
       ],
-      planks: [[450, 1400, 720], [0, 1100, 1610], [0, 1521, 2190]],   // cafetería, banqueta y acera de la entrada
+      planks: [[450, 1400, 720], [0, 1100, 1610], [900, 1450, 2050], [0, 1521, 2190]],   // cafetería, banqueta y acera · V69 tablón y≈2320 (hueco 568 u)
       stairRuns: [[150, 572, 450, 720], [1030, 930, 1150, 1050]],
       zips: [{ x1: 882, y1: 1836, x2: 100, y2: 2351, look: 'tendedero' }],
       exitX: 700
@@ -1198,7 +1290,11 @@
   /* Cada tramo declara qué enemigos y obstáculos puede usar y con qué intensidad.
      La colocación concreta es determinista (semilla por tramo) y se valida con pruebas de alcanzabilidad.
      art: 'painted' → el fondo trae pintadas las cornisas (no se dibujan encima).
-     skin: textura de las plataformas (assets/platforms/<skin>.png).  bg: fondo procedural cuando no hay archivo. */
+     skin: textura de las plataformas (assets/platforms/<skin>.png).  bg: fondo procedural cuando no hay archivo.
+     V66 · Guadalajara a la hora dorada: shade 0,04–0,07 y tint/wash cálidos en sus tramos (sin velo azul).
+     Metro y barranca conservan sus valores: se reusan en las misiones especiales y ahí no cambia nada;
+     dentro de la misión Guadalajara el velo reducido lo aplica render solo por missionId. Sin cambios de
+     ids, orden, storyIndex, dimensiones, checkpoints ni jefes: la geometría queda intacta. */
   const LEVEL_SEQUENCE = [
     {
       id: 'escuela', label: 'LA ESCUELA', file: 'assets/scenes/school_miguel_hidalgo/01_aulas_superiores.webp', map: SCHOOL_MAP, art: 'painted', stairsPainted: true, skin: 'concrete',
@@ -1213,101 +1309,102 @@
       id: 'guadalajara', label: 'EL CENTRO DE GUADALAJARA', file: 'assets/scenes/guadalajara_pro_v2/bg_guadalajara_pro_v2.webp', overlay: 'assets/scenes/guadalajara_pro_v2/architecture_guadalajara_pro_v2.png',
       map: SOFEVI_MAP, art: 'painted', stairsPainted: true, ledges2d: true, skin: 'stone_long',
       tint: 0xffffff, wash: 0x805633, shade: 0.045, theme: 'guadalajara', room: 'alcantarilla',
-      foes: ['rat', 'dog', 'pigeon'], obstacles: ['pot', 'puddle', 'crate'], foeBudget: 5, obstacleBudget: 3, sideFoes: 2,
+      foes: ['pigeon', 'dog', 'rat'], obstacles: ['pot', 'puddle', 'crate'], foeBudget: 5, obstacleBudget: 3, sideFoes: 2,
       boss: { kind: 'kid', name: 'DUEÑO DEL PERRO · 12 AÑOS', hp: 4 }, music: 1
     },
     {
       id: 'escuela_vecina', label: 'EL PATIO DE LA SECUNDARIA', file: 'assets/scenes/school_miguel_hidalgo/02_patio_escolar.webp', map: PATIO_MAP, skin: 'concrete',
       tint: 0x7787b8, wash: 0x0d1838, shade: 0.17, theme: 'escuela', room: 'sotano', night: true,
-      foes: ['rat', 'kid', 'dog', 'chile'], obstacles: ['spark', 'spikes', 'crate', 'pot'], foeBudget: 6, obstacleBudget: 4, sideFoes: 2,   // V58.2: + el niño de las piedras
+      foes: ['chile', 'dog', 'kid', 'rat'], obstacles: ['spark', 'spikes', 'crate', 'pot'], foeBudget: 6, obstacleBudget: 4, sideFoes: 2,   // V58.2: + el niño de las piedras
       boss: { kind: 'chile', name: 'CHILE DE LA SECUNDARIA', hp: 4 }, music: 2
     },
     {
       id: 'gdl_noche', label: 'COLONIAS DE GUADALAJARA DE NOCHE', file: 'assets/scenes/generated/guadalajara_colonia_noche.webp', map: NOCHE_MAP, skin: 'brick',
-      tint: 0xb1b7d2, wash: 0x142349, shade: 0.2, theme: 'guadalajara', room: 'alcantarilla',
-      foes: ['bat', 'pigeon', 'dog', 'rat'], obstacles: ['spark', 'pot', 'puddle'], foeBudget: 7, obstacleBudget: 4, sideFoes: 3,
-      boss: { kind: 'bat', name: 'MURCIÉLAGO CAPITÁN', hp: 4 }, music: 3
+      tint: 0xffd7b0, wash: 0x7a4a3a, shade: 0.07, theme: 'guadalajara', room: 'alcantarilla',
+      foes: ['pigeon', 'dog', 'rat', 'bat'], obstacles: ['spark', 'pot', 'puddle'], foeBudget: 7, obstacleBudget: 4, sideFoes: 3,
+      boss: { kind: 'bat', name: 'MURCIÉLAGO CAPITÁN', hp: 3 }, music: 3
     },
     {
       id: 'azoteas', label: 'AZOTEAS DE LA COLONIA', file: 'assets/scenes/generated/azoteas_colonia.webp', bg: 'azoteas', map: AZOTEAS_MAP, skin: 'tiles_a', isNew: true,
-      tint: 0xffffff, wash: 0x2b2148, shade: 0.06, theme: 'guadalajara', room: 'alcantarilla',
-      foes: ['pigeon', 'rat', 'chile', 'bat'], obstacles: ['pot', 'spark', 'crate'], foeBudget: 7, obstacleBudget: 4, sideFoes: 3,
+      tint: 0xffffff, wash: 0x6b4250, shade: 0.06, theme: 'guadalajara', room: 'alcantarilla',
+      foes: ['rat', 'chile', 'pigeon', 'bat'], obstacles: ['pot', 'spark', 'crate'], foeBudget: 7, obstacleBudget: 4, sideFoes: 3,
       boss: { kind: 'chile', name: 'CHILE DEL TENDEDERO', hp: 5 }, music: 4
     },
     {
       id: 'escuela_ruinas', label: 'PASILLOS DE LA ESCUELA BAJO LA LLUVIA', file: 'assets/scenes/school_miguel_hidalgo/03_conserjeria_entrada.webp', map: PASILLOS_MAP, skin: 'concrete',
       tint: 0x7f8fb0, wash: 0x0e1a33, shade: 0.2, theme: 'escuela', room: 'sotano', night: true,
-      foes: ['bat', 'kid', 'chile', 'dog', 'rat'], obstacles: ['spikes', 'spark', 'crate', 'puddle'], foeBudget: 7, obstacleBudget: 5, sideFoes: 3,   // V58.2: + el niño
+      foes: ['kid', 'bat', 'chile', 'dog', 'rat'], obstacles: ['spikes', 'spark', 'crate', 'puddle'], foeBudget: 7, obstacleBudget: 5, sideFoes: 3,   // V58.2: + el niño
       // V58.7: el jefe de los pasillos es El Maestro Enojón (antes el Perro Guardián, un perro bravo).
       boss: { kind: 'maestro', name: 'EL MAESTRO ENOJÓN', hp: 6 }, music: 5
     },
     {
       id: 'centro_historico', label: 'CENTRO HISTÓRICO DE GUADALAJARA', file: 'assets/scenes/guadalajara_pro_v2/bg_centro_historico_pro_v2.webp', overlay: 'assets/scenes/guadalajara_pro_v2/architecture_centro_historico_pro_v2.png',
       map: CATEDRAL_MAP, art: 'painted', stairsPainted: true, skin: 'stone_rocks',
-      tint: 0xc1a98d, wash: 0x513b2f, shade: 0.12, theme: 'guadalajara', room: 'alcantarilla',
-      foes: ['dog', 'pigeon', 'bat', 'chile'], obstacles: ['pot', 'spark', 'crate', 'puddle'], foeBudget: 8, obstacleBudget: 5, sideFoes: 3,
+      tint: 0xffe0bd, wash: 0x7a4b32, shade: 0.07, theme: 'guadalajara', room: 'alcantarilla',
+      foes: ['chile', 'dog', 'pigeon', 'bat'], obstacles: ['pot', 'spark', 'crate', 'puddle'], foeBudget: 8, obstacleBudget: 5, sideFoes: 3,
       boss: { kind: 'pigeon', name: 'PALOMA JEFA', hp: 4 }, music: 6
     },
     {
       id: 'portales', label: 'GUADALAJARA, JALISCO · LOS PORTALES', file: 'assets/scenes/guadalajara_pro_v2/bg_portales_pro_v2.webp', overlay: 'assets/scenes/guadalajara_pro_v2/architecture_portales_pro_v2.png',
       map: GDL_MAP, art: 'painted', skin: 'stone_moss', isNew: true,
-      tint: 0xffffff, wash: 0x5a3828, shade: 0.06, theme: 'guadalajara', room: 'alcantarilla',
-      foes: ['pigeon', 'dog', 'kid', 'bat'], obstacles: ['pot', 'puddle', 'spark', 'crate'], foeBudget: 8, obstacleBudget: 5, sideFoes: 3,
+      tint: 0xffffff, wash: 0x7a4b32, shade: 0.05, theme: 'guadalajara', room: 'alcantarilla',
+      foes: ['kid', 'bat', 'pigeon', 'dog'], obstacles: ['pot', 'puddle', 'spark', 'crate'], foeBudget: 8, obstacleBudget: 5, sideFoes: 3,
       boss: { kind: 'kid', name: 'EL DUEÑO DEL PERRO · REVANCHA', hp: 5 }, music: 7
     },
     {
       id: 'zapopan', label: 'ZAPOPAN · PLAZA DE LAS AMÉRICAS', file: 'assets/scenes/generated/zapopan_basilica_noche.webp', map: BASILICA_MAP, skin: 'stone_slim',
-      tint: 0xb7b5c8, wash: 0x2e324f, shade: 0.17, theme: 'guadalajara', room: 'alcantarilla',
-      foes: ['bat', 'dog', 'pigeon', 'bravo'], obstacles: ['spark', 'spikes', 'puddle', 'pot'], foeBudget: 9, obstacleBudget: 6, sideFoes: 4,
+      tint: 0xffdcbc, wash: 0x6e4a3e, shade: 0.07, theme: 'guadalajara', room: 'alcantarilla',
+      foes: ['pigeon', 'bravo', 'dog', 'bat'], obstacles: ['spark', 'spikes', 'puddle', 'pot'], foeBudget: 9, obstacleBudget: 6, sideFoes: 4,
       boss: { kind: 'bravo', name: 'PERRO BRAVO DE ZAPOPAN', hp: 5 }, music: 8
     },
     {
       id: 'arcadas', label: 'TERMINAL DE GUADALAJARA · LAS ARCADAS', file: 'assets/scenes/generated/terminal_guadalajara_amanecer.webp', map: TERMINAL_MAP, skin: 'stone_long',
-      tint: 0xa7b0a8, wash: 0x344448, shade: 0.2, theme: 'guadalajara', room: 'alcantarilla',
-      foes: ['dog', 'chile', 'bat', 'pigeon'], obstacles: ['spark', 'spikes', 'pot', 'puddle'], foeBudget: 9, obstacleBudget: 6, sideFoes: 4,
+      tint: 0xffe2c0, wash: 0x74503a, shade: 0.07, theme: 'guadalajara', room: 'alcantarilla',
+      foes: ['chile', 'dog', 'pigeon', 'bat'], obstacles: ['spark', 'spikes', 'pot', 'puddle'], foeBudget: 9, obstacleBudget: 6, sideFoes: 4,
       boss: { kind: 'rat', name: 'RATA DE LAS ARCADAS', hp: 5 }, music: 9
     },
     {
       id: 'metro', label: 'LÍNEA 3 · HORA PICO', file: 'assets/scenes/generated/metro_linea3.webp', bg: 'metro', map: METRO_MAP, skin: 'scaffold', sideWidth: 140, isNew: true,
       tint: 0xffffff, wash: 0x10202c, shade: 0.04, theme: 'guadalajara', room: 'alcantarilla',
       // V64.2: los trenes son el peligro principal; menos enemigos y obstáculos al azar (los de la vía muerta van a mano).
-      foes: ['rat', 'bat', 'chile', 'kid'], obstacles: ['spark', 'puddle', 'spikes', 'crate'], foeBudget: 8, obstacleBudget: 2, sideFoes: 5,
+      foes: ['rat', 'chile', 'kid', 'bat'], obstacles: ['spark', 'puddle', 'spikes', 'crate'], foeBudget: 8, obstacleBudget: 2, sideFoes: 5,
       boss: { kind: 'rat', name: 'RATA DEL TÚNEL', hp: 6 }, music: 10
     },
     {
       id: 'mercado_tapatio', label: 'MERCADO TAPATÍO', file: 'assets/scenes/generated/mercado_tapatio_amanecer.webp', map: MERCADO_MAP, skin: 'wood_table',
-      tint: 0xffe2bd, wash: 0x905b36, shade: 0.06, theme: 'guadalajara', room: 'alcantarilla',
-      foes: ['rat', 'dog', 'pigeon', 'kid'], obstacles: ['pot', 'puddle', 'crate', 'spark'], foeBudget: 9, obstacleBudget: 6, sideFoes: 4,
+      tint: 0xffe2bd, wash: 0x905b36, shade: 0.05, theme: 'guadalajara', room: 'alcantarilla',
+      foes: ['pigeon', 'dog', 'rat', 'kid'], obstacles: ['pot', 'puddle', 'crate', 'spark'], foeBudget: 9, obstacleBudget: 6, sideFoes: 4,
       boss: { kind: 'dog', name: 'PERRO DEL MERCADO', hp: 5 }, music: 11
     },
     {
       id: 'parque_metropolitano', label: 'PARQUE METROPOLITANO', file: 'assets/scenes/generated/parque_metropolitano_atardecer.webp', map: PARQUE_MAP, skin: 'stone_moss',
-      tint: 0xf3d6c9, wash: 0x465f53, shade: 0.11, theme: 'guadalajara', room: 'alcantarilla',
-      foes: ['bat', 'dog', 'pigeon', 'kid', 'bravo'], obstacles: ['spark', 'puddle', 'spikes', 'crate'], foeBudget: 10, obstacleBudget: 7, sideFoes: 5,
+      tint: 0xffe3c4, wash: 0x5f5a3a, shade: 0.07, theme: 'guadalajara', room: 'alcantarilla',
+      foes: ['kid', 'bat', 'pigeon', 'bravo', 'dog'], obstacles: ['spark', 'puddle', 'spikes', 'crate'], foeBudget: 10, obstacleBudget: 7, sideFoes: 5,
       boss: { kind: 'bravo', name: 'GUARDIÁN DEL PARQUE', hp: 6 }, music: 12
     },
     {
       id: 'tlaquepaque', label: 'TLAQUEPAQUE · CALLEJÓN DE LAS SOMBRILLAS', file: 'assets/scenes/generated/tlaquepaque_callejon.webp', bg: 'tlaquepaque', map: TLAQUE_MAP, skin: 'tiles_b', isNew: true,
       tint: 0xffffff, wash: 0x5b2f3a, shade: 0.04, theme: 'guadalajara', room: 'alcantarilla',
-      foes: ['pigeon', 'dog', 'chile', 'kid', 'bravo'], obstacles: ['pot', 'crate', 'spark', 'puddle'], foeBudget: 10, obstacleBudget: 7, sideFoes: 5,
-      boss: { kind: 'bat', name: 'MURCIÉLAGO DEL CALLEJÓN', hp: 6 }, music: 13
+      foes: ['chile', 'dog', 'pigeon', 'bravo', 'kid'], obstacles: ['pot', 'crate', 'spark', 'puddle'], foeBudget: 10, obstacleBudget: 7, sideFoes: 5,
+      boss: { kind: 'bat', name: 'MURCIÉLAGO DEL CALLEJÓN', hp: 4 }, music: 13
     },
     {
-      id: 'anden_tren_ligero', label: 'ANDÉN DEL TREN LIGERO', file: 'assets/scenes/generated/anden_tren_ligero_guadalajara.webp', map: ANDEN_MAP, skin: 'scaffold',
-      tint: 0xc8b6e8, wash: 0x28264b, shade: 0.13, theme: 'guadalajara', room: 'alcantarilla',
-      foes: ['pigeon', 'bat', 'dog', 'rat', 'kid'], obstacles: ['spark', 'pot', 'puddle', 'crate'], foeBudget: 10, obstacleBudget: 7, sideFoes: 5,
+      // V72: estación rehecha a mano (prebuilt, como el Metro): presupuestos ya finales, sin ×1,7.
+      id: 'anden_tren_ligero', label: 'ANDÉN DEL TREN LIGERO', file: 'assets/scenes/generated/anden_tren_ligero_guadalajara.webp', map: ANDEN_STATION_MAP, skin: 'scaffold', sideWidth: 140,
+      tint: 0xffdcc0, wash: 0x654a52, shade: 0.07, theme: 'guadalajara', room: 'alcantarilla',
+      foes: ['kid', 'bat', 'rat', 'dog', 'pigeon'], obstacles: ['spark', 'pot', 'puddle', 'crate'], foeBudget: 12, obstacleBudget: 3, sideFoes: 4,
       boss: { kind: 'pigeon', name: 'PALOMA DEL ANDÉN', hp: 6 }, music: 14
     },
     {
       id: 'barranca_verde', label: 'BARRANCA VERDE', file: 'assets/scenes/generated/barranca_verde.webp', bg: 'barranca', map: BARRANCA_MAP, skin: 'stone_moss', isNew: true,
       tint: 0xe0efcf, wash: 0x244738, shade: 0.08, theme: 'guadalajara', room: 'alcantarilla',
-      foes: ['bat', 'pigeon', 'dog', 'bravo'], obstacles: ['spark', 'spikes', 'puddle', 'crate'], foeBudget: 10, obstacleBudget: 7, sideFoes: 4,
-      boss: { kind: 'bat', name: 'MURCIÉLAGO DE LA BARRANCA', hp: 6 }, music: 12
+      foes: ['pigeon', 'bravo', 'dog', 'bat'], obstacles: ['spark', 'spikes', 'puddle', 'crate'], foeBudget: 10, obstacleBudget: 7, sideFoes: 4,
+      boss: { kind: 'bat', name: 'MURCIÉLAGO DE LA BARRANCA', hp: 4 }, music: 12
     },
     {
       id: 'plaza_jacarandas', label: 'PLAZA DE LAS JACARANDAS · FINAL', file: 'assets/scenes/generated/plaza_jacarandas_noche.webp', map: PLAZA_MAP, skin: 'stone_rocks',
-      tint: 0xd1bddf, wash: 0x26234a, shade: 0.18, theme: 'guadalajara', room: 'alcantarilla',
-      foes: ['bravo', 'bat', 'pigeon', 'chile', 'kid'], obstacles: ['spark', 'spikes', 'pot', 'puddle', 'crate'], foeBudget: 11, obstacleBudget: 8, sideFoes: 5,
+      tint: 0xffe0c8, wash: 0x6e4450, shade: 0.07, theme: 'guadalajara', room: 'alcantarilla',
+      foes: ['kid', 'bat', 'pigeon', 'bravo', 'chile'], obstacles: ['spark', 'spikes', 'pot', 'puddle', 'crate'], foeBudget: 11, obstacleBudget: 8, sideFoes: 5,
       boss: { kind: 'bravo', name: 'GUARDIÁN DE LAS JACARANDAS', hp: 7 }, final: true, music: 15
     }
   ];
@@ -1316,7 +1413,9 @@
      —murciélagos y ratas en la colonia de noche, palomas y chiles en las azoteas, perros bravos en Zapopan y en el
      parque, ratas en el metro…—; repetir un tipo le da más peso. La Plaza de las Jacarandas (final) reúne a todos.
      `foes` se conserva como el reparto clásico (motor sin modo misiones). */
-  const CAST = {'gdl_noche': ['bat', 'rat', 'bat'], 'azoteas': ['pigeon', 'chile', 'pigeon'], 'centro_historico': ['pigeon', 'dog', 'pigeon'], 'portales': ['kid', 'pigeon', 'kid'], 'zapopan': ['bravo', 'bat', 'bravo'], 'arcadas': ['rat', 'chile', 'rat'], 'metro': ['rat', 'bat', 'rat'], 'mercado_tapatio': ['dog', 'rat', 'kid'], 'parque_metropolitano': ['bravo', 'dog', 'bravo'], 'tlaquepaque': ['chile', 'pigeon', 'chile'], 'anden_tren_ligero': ['pigeon', 'kid', 'bat'], 'barranca_verde': ['bat', 'pigeon', 'bat']};
+  // V70 · Parejas complementarias: el ciclo coloca tirador/volador junto a caminante (chile+perro, niño+murciélago,
+  // paloma+bravo, rata+chile) sin subir foeBudget; world.js evita además volador+caminante+ tirador en la misma banda.
+  const CAST = {'gdl_noche': ['rat', 'bat', 'bat'], 'azoteas': ['pigeon', 'chile', 'pigeon'], 'centro_historico': ['pigeon', 'dog', 'pigeon'], 'portales': ['kid', 'pigeon', 'kid'], 'zapopan': ['bravo', 'bat', 'bravo'], 'arcadas': ['rat', 'chile', 'rat'], 'metro': ['rat', 'bat', 'rat'], 'mercado_tapatio': ['kid', 'dog', 'rat'], 'parque_metropolitano': ['bravo', 'dog', 'bravo'], 'tlaquepaque': ['chile', 'pigeon', 'chile'], 'anden_tren_ligero': ['kid', 'bat', 'pigeon'], 'barranca_verde': ['bat', 'pigeon', 'bat']};
   LEVEL_SEQUENCE.forEach((d) => { if (CAST[d.id]) d.cast = CAST[d.id]; });
 
   /* storyIndex: posición canónica de cada tramo (0..16) para que capítulos, letreros y objetos sigan al nivel
@@ -1343,6 +1442,11 @@
     d.obstacleBudget = Math.round(d.obstacleBudget * 1.6);
     d.sideFoes = Math.round(d.sideFoes * 1.4);
   });
+
+  /* V69 · Presupuestos efectivos tras el reparto ×1,7/×1,6 (densidad medida por 1000 u):
+     Tlaquepaque 20,3 foes/1000 u → foe 17→11 y obstáculos 11→7; Escuela vacía: ruinas 17→20, vecina 14→16. */
+  const V69_BUDGETS = { tlaquepaque: { foeBudget: 11, obstacleBudget: 7 }, escuela_ruinas: { foeBudget: 20 }, escuela_vecina: { foeBudget: 16 } };
+  LEVEL_SEQUENCE.forEach((d) => { if (V69_BUDGETS[d.id]) Object.assign(d, V69_BUDGETS[d.id]); });
 
   /* Niveles adicionales (misiones 3 y 4). storyIndex 17/18: su capítulo y letrero están en story.js. */
   /* V58.8.42 · El mundo marino: un tramo por lámina (isla, ciudad hundida, abismo), sin sectores laterales.
@@ -1431,8 +1535,8 @@
     tint: 0xc3c9ee, wash: 0x0b0a28, shade: 0.08, theme: 'espacial', room: 'alcantarilla', storyIndex: 18, sideWidth: 0, gravity: 0.72,
     // Drones de disparo anunciado y robots que embisten.
     // V58.1: el niño gordito de las piedras, con traje de astronauta (atlas aportado).
-    foes: ['drone', 'robot', 'kid', 'drone', 'robot'], obstacles: ['spark', 'crate'], foeBudget: 30, obstacleBudget: 10, sideFoes: 0,
-    boss: { kind: 'drone', skin: 'emperador_marciano', size: [62, 72], name: 'EMPERADOR MARCIANO', hp: 7 }, final: true, music: 15, secret: 'estacion'
+    foes: ['drone', 'robot', 'kid', 'drone', 'robot'], obstacles: ['spark', 'crate'], foeBudget: 22, obstacleBudget: 10, sideFoes: 0,
+    boss: { kind: 'drone', skin: 'emperador_marciano', size: [62, 72], name: 'EMPERADOR MARCIANO', hp: 8 }, final: true, music: 15, secret: 'estacion'
   };
 
   /* V58.7 · Zonas secretas (paquete «niveles secretos»): una ilustración panorámica por zona, con el recorrido
@@ -1495,13 +1599,128 @@
       entry: { x: -400, y: 384 }, floor: 787,
       ledges: [{ x1: 0, x2: 1520, y: 787, floor: true }],
       arrive: [90, 745], exit: [1430, 787],
-      foes: [{ kind: 'kid', plat: 'floor', x1: 650, x2: 930 }],
-      gems: [[300, 761], [540, 761], [1080, 761], [1300, 761]]
+      foes: [{ kind: 'kid', plat: 'floor', x1: 650, x2: 930 }, { kind: 'kid', plat: 'floor', x1: 1050, x2: 1330, extra: true }],
+      gems: [[300, 761], [540, 761], [760, 761], [980, 761], [1180, 761], [1300, 761]],
+      heart: [1200, 745]   // V69: el aula pobre (4 gemas, 1 niño) pasa a 6 gemas, 2 niños y corazón
     }
   };
 
   /* Misiones: separan el juego por mundos. Las 1 y 2 reúnen los 17 niveles existentes por su tema (sin cambiar su
      diseño); las 3–5 son mundos adicionales. buildWorld({ levels }) arma el mundo de cada misión. */
+
+  /* V71 · Declaración de background de CADA tramo: kind, capas, paralaje, panel/arena cuando el arte es
+     trazado (artPainted), cobertura total y respaldo procedural (nunca color plano silencioso).
+     tests/backgrounds.test.js enumera los 24 tramos + especiales y falla si algo queda sin fondo,
+     si un src no existe en disco, si un tramo de Guadalajara no declara zona/hito o si un artPainted
+     no declara panel+arena. El dibujo vive en render.js / guadalajara_scene.js; aquí solo se declara. */
+  const BG = (kind, layers, extra) => Object.freeze(Object.assign(
+    { kind, layers: Object.freeze(layers.slice()), parallax: 0.14, coverage: 'full', fallback: 'procedural-cache' }, extra || {}));
+  const GDL_BG = (zone, landmark, file, extra) => BG('gdl-image', ['cielo-zona', 'imagen-propia', 'suelo-zona', 'velo-contraste'],
+    Object.assign({ zone, landmark, src: file, parallax: 0.12 }, extra || {}));
+  const BACKGROUNDS = Object.freeze({
+    escuela: BG('painted-sheet', ['lamina', 'ambiente-escuela', 'suelo-calle'], { panel: 'lamina-completa', arena: 'cancha-con-suelo', src: 'assets/scenes/school_pro/01_aulas_superiores.webp' }),
+    escuela_vecina: BG('painted-sheet', ['lamina', 'ambiente-escuela', 'suelo-calle'], { panel: 'lamina-completa', arena: 'cancha-con-suelo', src: 'assets/scenes/school_pro/02_patio_escolar.webp' }),
+    escuela_ruinas: BG('painted-sheet', ['lamina', 'ambiente-escuela', 'suelo-calle'], { panel: 'lamina-completa', arena: 'calle-con-suelo', src: 'assets/scenes/school_pro/03_conserjeria_entrada.webp' }),
+    guadalajara: GDL_BG('guadalajara', 'arcos', 'assets/scenes/guadalajara_pro_v2/bg_guadalajara_pro_v2.webp', { panel: 'panel-pintado', arena: 'imagen-propia+suelo' }),
+    gdl_noche: GDL_BG('gdl_noche', 'colonias', 'assets/scenes/generated/guadalajara_colonia_noche.webp', { night: true }),
+    azoteas: GDL_BG('azoteas', 'azoteas', 'assets/scenes/generated/azoteas_colonia.webp'),
+    centro_historico: GDL_BG('centro_historico', 'catedral', 'assets/scenes/guadalajara_pro_v2/bg_centro_historico_pro_v2.webp', { panel: 'panel-pintado', arena: 'imagen-propia+suelo' }),
+    portales: GDL_BG('portales', 'portales', 'assets/scenes/guadalajara_pro_v2/bg_portales_pro_v2.webp', { panel: 'panel-pintado', arena: 'imagen-propia+suelo' }),
+    zapopan: GDL_BG('zapopan', 'basilica', 'assets/scenes/generated/zapopan_basilica_noche.webp', { night: true }),
+    arcadas: GDL_BG('arcadas', 'terminal', 'assets/scenes/generated/terminal_guadalajara_amanecer.webp'),
+    metro: GDL_BG('metro', 'tunel-linea-3', 'assets/scenes/generated/metro_linea3.webp', { night: true }),
+    mercado_tapatio: GDL_BG('mercado_tapatio', 'mercado', 'assets/scenes/generated/mercado_tapatio_amanecer.webp'),
+    parque_metropolitano: GDL_BG('parque_metropolitano', 'parque', 'assets/scenes/generated/parque_metropolitano_atardecer.webp'),
+    tlaquepaque: GDL_BG('tlaquepaque', 'tlaque', 'assets/scenes/generated/tlaquepaque_callejon.webp'),
+    anden_tren_ligero: GDL_BG('anden_tren_ligero', 'tren', 'assets/scenes/generated/anden_tren_ligero_guadalajara.webp'),
+    barranca_verde: GDL_BG('barranca_verde', 'barranca', 'assets/scenes/generated/barranca_verde.webp'),
+    plaza_jacarandas: GDL_BG('plaza_jacarandas', 'plaza', 'assets/scenes/generated/plaza_jacarandas_noche.webp', { night: true }),
+    submarino_isla: BG('painted-sheet', ['lamina', 'plancton'], { panel: 'lamina-completa', arena: 'roca-con-suelo', src: 'assets/parallax/marino/abyss_v7/01_marino_base_isla.webp' }),
+    submarino_bosque: BG('painted-sheet', ['lamina', 'plancton', 'burbujas'], { panel: 'lamina-completa', arena: 'ruinas-con-suelo', src: 'assets/parallax/marino/abyss_v7/02_marino_base_ciudad.webp' }),
+    submarino_fosa: BG('painted-sheet', ['lamina', 'plancton', 'santuario'], { panel: 'lamina-completa', arena: 'santuario-con-suelo', src: 'assets/parallax/marino/abyss_v7/03_marino_base_abismo.webp' }),
+    espacial: BG('painted-sheet', ['lamina', 'estrellas', 'polvo-cristales', 'suelo-lunar'], { panel: 'lamina-completa', arena: 'ciudad-lunar-con-suelo', src: 'assets/parallax/espacial/depth_v5/background/page_01.webp' }),
+    parafalls_1: BG('painted-sheet', ['lamina', 'atmosfera', 'vegetacion', 'niebla-suelo'], { panel: 'lamina-completa', arena: 'poza-con-niebla', src: 'assets/scenes/waterfalls/parafalls_v2/scene_01.webp' }),
+    parafalls_2: BG('painted-sheet', ['lamina', 'atmosfera', 'vegetacion', 'niebla-suelo'], { panel: 'lamina-completa', arena: 'poza-con-niebla', src: 'assets/scenes/waterfalls/parafalls_v2/scene_02.webp' }),
+    parafalls_3: BG('painted-sheet', ['lamina', 'atmosfera', 'vegetacion', 'niebla-suelo'], { panel: 'lamina-completa', arena: 'portal-con-niebla', src: 'assets/scenes/waterfalls/parafalls_v2/scene_03.webp' })
+  });
+  // El metro suma su túnel procedural sobre la imagen (luces, azulejo, andén): nunca mitad negra.
+  const METRO_BG = BG('gdl-image', ['tunel', 'imagen-propia', 'luces-techo', 'anden-suelo'],
+    { zone: 'metro', landmark: 'tunel-linea-3', src: 'assets/scenes/generated/metro_linea3.webp', night: true, parallax: 0.12 });
+  const ALL_LEVEL_DEFS = [...LEVEL_SEQUENCE, SUBMARINO_LEVEL_ISLA, SUBMARINO_LEVEL_BOSQUE, SUBMARINO_LEVEL_FOSA, ESPACIAL_LEVEL, ...WATERFALL_LEVELS];
+  for (const d of ALL_LEVEL_DEFS) d.background = d.id === 'metro' ? METRO_BG : BACKGROUNDS[d.id];
+  // Cuartos y secretos: fondo completo declarado (variación por mundo en render.js).
+  const ROOM_BACKGROUNDS = Object.freeze({
+    sotano: BG('room-image', ['cuarto-escuela', 'muebles', 'luz'], { src: 'assets/scenes/school_pro/room_archivo.webp' }),
+    alcantarilla: BG('room-procedural', ['ladrillo-variado', 'tuneles', 'agua-suelo', 'luz-rejilla'], { variants: 'por-tramo' }),
+    gruta: BG('room-image', ['gruta-cascada', 'roca', 'poza-suelo', 'niebla'], { src: 'assets/cinematica/llegadas/gruta_cascada.webp', variants: 'por-tramo' })
+  });
+
+  /* V76 · Identidad estructural de CADA cuarto escondido (23) y zona secreta (3), por sceneId
+     (las secretas por su id; las especiales Huentitán/Metro L3 heredan barranca_verde/metro).
+     Antes: 14 «ALCANTARILLA» idénticas, alcantarilla seca bajo el mar y en la Luna, y el sprite
+     de alcantarilla fantasma sobre la gruta. Aquí se declara label/kind/layers/prop/floor/
+     support/door únicos por cuarto; render.js dibuja esa estructura (cacheada por identidad),
+     ui.js/game.js leen el label para HUD y aviso. Sin tocar geometría, recompensas ni ids.
+     La fosa (submarino_fosa) NO tiene cuarto a propósito: añadirlo cambiaría la economía y el
+     final; queda declarado en ROOM_SIN_CUARTO y la prueba V76 lo fija. */
+  const RI = (label, kind, layers, prop, floor, support, door, accent, wall, deep, sign, plat) => Object.freeze({
+    label, kind, layers: Object.freeze(layers.slice()), prop, floor, support, door, accent, wall, deep, sign, plat });
+  const ROOM_IDENTITIES = Object.freeze({
+    escuela: RI('ARCHIVO ESCOLAR', 'archivo-escolar', ['lamina-archivo', 'estanteria-madera', 'luz-ventana', 'piso-madera'],
+      'estanteria-archivo', 'madera-archivo', 'mueble-madera', 'trampilla-madera', '#f0d8a0', '#5a5148', '#332e28', null, 'madera'),
+    escuela_vecina: RI('LABORATORIO', 'laboratorio-escolar', ['lamina-laboratorio', 'mesas-laboratorio', 'luz-ventana-doble', 'piso-azulejo-lab'],
+      'frascos-laboratorio', 'azulejo-laboratorio', 'mueble-metal', 'trampilla-metal', '#9ce9b0', '#3d5a5c', '#24383a', null, 'metal'),
+    escuela_ruinas: RI('ALMACÉN', 'almacen-conserjeria', ['lamina-almacen', 'casilleros', 'luz-ventana', 'piso-concreto-almacen'],
+      'casilleros-conserjeria', 'concreto-almacen', 'casillero-metal', 'trampilla-conserjeria', '#ffd98a', '#5c4a3e', '#382c24', null, 'concreto'),
+    guadalajara: RI('CANTERA DE LOS ARCOS', 'cantera-arcos', ['bloques-cantera', 'arcos-grandes-cantera', 'boveda-cantera', 'piso-losas-cantera'],
+      'arcos-cantera', 'losas-cantera', 'pilar-cantera', 'puerta-bodega-madera', '#ffd98a', '#6e5a44', '#42362a', 'LOS ARCOS', 'cantera'),
+    gdl_noche: RI('SÓTANO DE LA COLONIA', 'sotano-colonia', ['block-colonia', 'cables-foco', 'tinacos-fondo', 'piso-concreto-colonia'],
+      'tinacos-cables', 'concreto-colonia', 'poste-madera', 'trampilla-metal-colonia', '#ffb86c', '#4a4258', '#2c2838', 'COLONIAS', 'concreto'),
+    azoteas: RI('CUARTO DE AZOTEA', 'cuarto-azotea', ['block-azotea', 'tejas-techo', 'tinaco-tendedero', 'piso-losa-azotea'],
+      'tinaco-tendedero', 'losa-azotea', 'poste-metal-azotea', 'puerta-caseta', '#8ac8ff', '#54606e', '#333c46', 'AZOTEA', 'concreto'),
+    centro_historico: RI('CRIPTA DE CANTERA', 'cripta-catedral', ['cantera-cripta', 'columnas-cripta', 'vitral-tenue', 'piso-cantera-cripta'],
+      'vitral-columnas', 'cantera-cripta', 'columna-cripta', 'puerta-cantera', '#c9a0ff', '#5c5266', '#383040', 'CENTRO HISTÓRICO', 'cantera'),
+    portales: RI('BODEGA DE LOS PORTALES', 'bodega-portales', ['arcos-bajos-portales', 'cajas-comercio', 'vigas-bodega', 'piso-cantera-bodega'],
+      'cajas-comercio', 'cantera-bodega', 'estanteria-madera', 'cortina-bodega', '#ffb86c', '#66503c', '#403226', 'LOS PORTALES', 'madera'),
+    zapopan: RI('CRIPTA DE LA BASÍLICA', 'cripta-basilica', ['piedra-basilica', 'nichos-velas', 'boveda-basilica', 'piso-piedra-basilica'],
+      'velas-cripta', 'piedra-basilica', 'columna-velas', 'puerta-cripta', '#ffd98a', '#564a66', '#342c42', 'BASÍLICA DE ZAPOPAN', 'cantera'),
+    arcadas: RI('BODEGA DE LA TERMINAL', 'bodega-terminal', ['panel-terminal', 'maletas-terminal', 'letrero-terminal', 'piso-concreto-terminal'],
+      'maletas-terminal', 'concreto-terminal', 'estanteria-metal', 'cortina-terminal', '#8ac8ff', '#4c5a66', '#2e3840', 'TERMINAL · ARCADAS', 'metal'),
+    metro: RI('CUARTO DE SERVICIO L3', 'servicio-metro-l3', ['azulejo-metro', 'tunel-servicio', 'cables-servicio', 'piso-azulejo-servicio'],
+      'azulejo-linea3', 'azulejo-servicio', 'truss-metal', 'puerta-servicio-metal', '#4be6ff', '#33565e', '#1e363c', 'LÍNEA 3 · SERVICIO', 'azulejo'),
+    mercado_tapatio: RI('BODEGA DEL MERCADO', 'bodega-mercado', ['block-mercado', 'toldos-bodega', 'cajas-puestos', 'piso-concreto-mercado'],
+      'puestos-cajas', 'concreto-mercado', 'estanteria-mercado', 'cortina-mercado', '#ffb86c', '#6a4c38', '#423026', 'MERCADO TAPATÍO', 'madera'),
+    parque_metropolitano: RI('GRUTA DEL PARQUE', 'gruta-parque', ['tierra-parque', 'raices-parque', 'boca-gruta-parque', 'piso-tierra-parque'],
+      'raices-lago', 'tierra-parque', 'tronco-raiz', 'boca-gruta-parque', '#a9f8b9', '#44583a', '#2a3824', null, 'tierra'),
+    tlaquepaque: RI('TALLER DE TLAQUEPAQUE', 'taller-artesano', ['adobe-taller', 'papel-picado-taller', 'ceramica-taller', 'piso-barro-taller'],
+      'ceramica-papel', 'barro-taller', 'banco-madera', 'puerta-taller', '#ff9ecb', '#6e4a52', '#442e34', 'TLAQUEPAQUE', 'barro'),
+    anden_tren_ligero: RI('CUARTO TÉCNICO DEL ANDÉN', 'tecnico-tren-ligero', ['azulejo-anden', 'cables-anden', 'senal-anden', 'piso-azulejo-anden'],
+      'cables-senal', 'azulejo-anden', 'truss-anden', 'puerta-tecnica', '#8ac8ff', '#3e4c5e', '#26303c', 'TREN LIGERO · ANDÉN', 'azulejo'),
+    barranca_verde: RI('CUEVA DE LA BARRANCA', 'cueva-barranca', ['roca-barranca', 'estratos-barranca', 'cauce-barranca', 'piso-roca-cauce'],
+      'roca-cauce', 'roca-cauce', 'columna-roca', 'boca-cueva', '#7ee8a2', '#3e5a44', '#24382a', null, 'roca'),
+    plaza_jacarandas: RI('SÓTANO DE LAS JACARANDAS', 'sotano-jacarandas', ['piedra-jacaranda', 'raices-jacaranda', 'petalos-jacaranda', 'piso-tierra-jacaranda'],
+      'raices-petalos', 'tierra-jacaranda', 'raiz-jacaranda', 'trampilla-jardin', '#c9a0ff', '#4e4466', '#302a42', 'PLAZA JACARANDAS', 'tierra'),
+    submarino_isla: RI('GRUTA MARINA DE LA ISLA', 'gruta-marina-isla', ['roca-marina-isla', 'coral-isla', 'luz-superficie', 'piso-arena-marina'],
+      'coral-isla', 'arena-marina', 'roca-coral', 'grieta-roca-marina', '#75eee7', '#2a5a66', '#173a44', null, 'roca'),
+    submarino_bosque: RI('CÁMARA MARINA DEL BOSQUE', 'camara-marina-bosque', ['roca-bosque-marino', 'coral-bosque', 'algas-bosque', 'piso-arena-bosque'],
+      'coral-bosque', 'arena-bosque', 'roca-bosque-marino', 'grieta-bosque-marino', '#5ee8c8', '#24505e', '#14323e', null, 'roca'),
+    espacial: RI('CÁMARA DE LA NAVE', 'camara-nave', ['paneles-nave', 'ventana-estrellas', 'cristales-nave', 'piso-rejilla-nave'],
+      'ventana-estrellas', 'rejilla-nave', 'truss-nave', 'escotilla-nave', '#c6b7ff', '#3c4066', '#232640', 'CÁMARA DE LA NAVE', 'metal'),
+    parafalls_1: RI('GRUTA DEL DESCENSO', 'gruta-descenso', ['imagen-cascada-descenso', 'roca-descenso', 'poza-descenso', 'niebla-descenso'],
+      'poza-descenso', 'poza-descenso', 'roca-descenso', 'boca-gruta-descenso', '#9ff8ff', '#2a5a5e', '#173a3e', null, 'roca'),
+    parafalls_2: RI('GRUTA DE LAS CASCADAS', 'gruta-cascadas-medias', ['imagen-cascadas-medias', 'roca-cascada', 'poza-media', 'niebla-media'],
+      'poza-cascadas', 'poza-media', 'roca-cascada', 'boca-gruta-cascada', '#7ee8ff', '#2a5466', '#173644', null, 'roca'),
+    parafalls_3: RI('GRUTA DEL PORTAL', 'gruta-portal', ['imagen-cascada-portal', 'roca-portal', 'poza-portal', 'resplandor-portal'],
+      'poza-portal', 'poza-portal', 'roca-portal', 'boca-gruta-portal', '#c6b7ff', '#3a4a66', '#222e42', null, 'roca'),
+    aula_escolar: RI('AULA SECRETA DEL ARCHIVO', 'aula-secreta', ['lamina-aula', 'pizarron-aula', 'luz-ventana-aula', 'piso-aula'],
+      'pizarron-sofia', 'piso-aula', 'mueble-aula', 'grieta-escolar', '#f0d8a0', '#6a7268', '#40463e', null, 'madera'),
+    santuario: RI('SANTUARIO PERDIDO DE POSEIDÓN', 'santuario-poseidon', ['lamina-santuario', 'templo-sumergido', 'luz-entrada-santuario', 'losas-santuario'],
+      'templo-sumergido', 'losas-santuario', 'columna-santuario', 'grieta-marina-secreta', '#75eee7', '#1e5a74', '#0e3648', null, 'roca'),
+    estacion: RI('ESTACIÓN ORBITAL ABANDONADA', 'estacion-orbital', ['lamina-estacion', 'repisas-asteroide', 'filo-repisas', 'suelo-lunar-estacion'],
+      'repisas-asteroide', 'suelo-lunar-estacion', 'filo-repisa', 'escotilla-orbital-secreta', '#9ef7ff', '#343a66', '#1c2042', null, 'metal')
+  });
+  const ROOM_SIN_CUARTO = Object.freeze(['submarino_fosa']);
+
   const byTheme = (t) => LEVEL_SEQUENCE.filter((d) => d.theme === t);
   const MISSIONS = [
     { id: 'escuela', label: 'MISIÓN 1 · LA ESCUELA', theme: 'escuela', levels: byTheme('escuela') },
@@ -1515,26 +1734,23 @@
   const SPECIAL_MISSIONS = {
     huentitan: {
       id: 'huentitan', label: 'MISIÓN ESPECIAL · BARRANCA DE HUENTITÁN', theme: 'guadalajara', special: true,
-      levels: [Object.assign({}, byId('barranca_verde'), { label: 'BARRANCA DE HUENTITÁN · DESCENSO', storyIndex: -1 })]
+      levels: [Object.assign({}, byId('barranca_verde'), { background: GDL_BG('huentitan', 'barranca', 'assets/scenes/generated/barranca_verde.webp'), label: 'BARRANCA DE HUENTITÁN · DESCENSO', storyIndex: -1, foeBudget: byId('barranca_verde').foeBudget + 4, cast: ['bat', 'bat', 'pigeon', 'bat'] })]   // V69: +4 murciélagos, misma geometría
     },
     metro_l3: {
       id: 'metro_l3', label: 'MISIÓN ESPECIAL · METRO LÍNEA 3', theme: 'guadalajara', special: true,
-      levels: [Object.assign({}, byId('metro'), { label: 'LÍNEA 3 · HORA PICO', storyIndex: -1 })]
+      levels: [Object.assign({}, byId('metro'), { background: METRO_BG, label: 'LÍNEA 3 · HORA PICO', storyIndex: -1, metroGreenDelta: -0.4 })]   // V69: verde −0,4 s en la especial
     },
     puente_grande: {
       id: 'puente_grande', label: 'MISIÓN ESPECIAL · PUENTE GRANDE: SOBREVIVE', theme: 'puente_grande', special: true, survive: true,
-      levels: [{ id: 'puente_grande_sobrevive', label: 'PUENTE GRANDE · SOBREVIVE', isNew: true, storyIndex: -1 }]
-    },
-    zona_cero: {
-      id: 'zona_cero', label: 'MISIÓN ESPECIAL · SOFÍA: ZONA CERO', theme: 'guadalajara', special: true, zombie: true, external: true,
-      levels: [{ id: 'zona_cero_campana', label: 'ZONA CERO · CALLE INFECTADA', isNew: true, storyIndex: -1 }]
+      levels: [{ id: 'puente_grande_sobrevive', label: 'PUENTE GRANDE · SOBREVIVE', isNew: true, storyIndex: -1,
+        background: BG('puente-muro', ['cielo-anochecer', 'skyline-far', 'muro-puerta', 'banqueta', 'asfalto', 'props-coches'], { src: 'assets/puente_grande/backgrounds/atlas_parallax_calle.webp', parallax: 0.55 }) }]
     }
   };
 
   NS.LEVELS = { SCHOOL_MAP, GDL_MAP, SCHOOL_M, GDL_M, CENTRO_MAP, ZAPOPAN_MAP, SOFEVI_MAP, AZOTEAS_MAP, METRO_MAP, TLAQUE_MAP,
-    PATIO_MAP, PASILLOS_MAP, NOCHE_MAP, CATEDRAL_MAP, BASILICA_MAP, TERMINAL_MAP, MERCADO_MAP, PARQUE_MAP, ANDEN_MAP, PLAZA_MAP,
+    PATIO_MAP, PASILLOS_MAP, NOCHE_MAP, CATEDRAL_MAP, BASILICA_MAP, TERMINAL_MAP, MERCADO_MAP, PARQUE_MAP, ANDEN_MAP, ANDEN_STATION_MAP, ANDEN_TRACKS, PLAZA_MAP,
     SUBMARINO_MAP, ESPACIAL_MAP, SUBMARINO_V54_MAP, ESPACIAL_V54_MAP, SUBMARINO_BASE_MAP, ESPACIAL_BASE_MAP,
-    SUBMARINO_LEVEL, SUBMARINO_LEVEL_ISLA, SUBMARINO_LEVEL_BOSQUE, SUBMARINO_LEVEL_FOSA, SUBMARINO_ISLA_MAP, SUBMARINO_BOSQUE_MAP, SUBMARINO_FOSA_MAP, ESPACIAL_LEVEL, MISSIONS, SPECIAL_MISSIONS, LEVEL_SEQUENCE, SECRET_ROOMS, mirror, buildV58, V58_CFG, HAND,
+    SUBMARINO_LEVEL, SUBMARINO_LEVEL_ISLA, SUBMARINO_LEVEL_BOSQUE, SUBMARINO_LEVEL_FOSA, SUBMARINO_ISLA_MAP, SUBMARINO_BOSQUE_MAP, SUBMARINO_FOSA_MAP, ESPACIAL_LEVEL, MISSIONS, SPECIAL_MISSIONS, LEVEL_SEQUENCE, SECRET_ROOMS, mirror, buildV58, V58_CFG, BOUNCE_LOOK, HAND,
     MARINE_ART, MARINE_PX, MARINE_SANCTUARY, buildMarineMap, LUNAR_ART, WATERFALL_MAPS, WATERFALL_LEVELS, PARAFALLS_DATA, BARRANCA_MAP,
-    buildPaintedMap, SCHOOL_ART, SCHOOL_MAPS };
+    buildPaintedMap, SCHOOL_ART, SCHOOL_MAPS, BACKGROUNDS, ROOM_BACKGROUNDS, ROOM_IDENTITIES, ROOM_SIN_CUARTO };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

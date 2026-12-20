@@ -52,7 +52,6 @@
       totems: [],
       thermals: [],
       birds: [],
-      airCapsules: [],
       miradoresFound: 0,
       pitayasGot: 0,
       totemsRung: 0,
@@ -124,11 +123,6 @@
         for (let k = 0; k < 5; k++) {
           barranca.birds.push({ scene: si, x: x0 + 60 + k * 145, y: y0 + 120 + (k % 3) * 230, vx: (k % 2 ? 1 : -1) * (28 + k * 6), phase: k * 1.1 });
         }
-        // Cápsulas de aire ascendente
-        [0.22, 0.52, 0.80].forEach((f, k) => {
-          const pt = pickAt(plats, Math.floor(f * (n - 1)), midX + (k % 2 ? 90 : -90), y0 + h * f);
-          barranca.airCapsules.push({ id: `air_${si}_${k}`, scene: si, x: pt.x + (k === 1 ? -40 : 40), y: pt.y - 68, cd: 0, phase: k * 1.3 });
-        });
       }
 
       if (isMetro) {
@@ -306,9 +300,6 @@
         if (th.scene !== si) continue;
         th.phase += dt * 4;
         if (th.cd > 0) th.cd = Math.max(0, th.cd - dt);
-        if (inp && inp.jumpHeld && Math.abs(P.x - th.x) < 34 && P.y <= th.y + 8 && P.y >= th.y - th.h) {
-          P.vy = Math.min(P.vy, -320);
-        }
         if (th.cd <= 0 && (P.vy < 0 || (inp && inp.jumpHeld)) && Math.abs(P.x - th.x) < 30 && P.y <= th.y + 8 && P.y >= th.y - th.h) {
           th.cd = 0.45;
           B.thermalsUsed++;
@@ -317,24 +308,6 @@
           refillAirDash(P);
           ctx.emit('sfx', { name: 'bounce' });
           ctx.burst(th.x, P.y, '#c4ff9e', 8, 130);
-        }
-      }
-      // Cápsulas de aire ascendente
-      if (B.airCapsules) {
-        for (const ac of B.airCapsules) {
-          if (ac.scene !== si) continue;
-          ac.phase += dt * 3.5;
-          if (ac.cd > 0) { ac.cd = Math.max(0, ac.cd - dt); continue; }
-          if (Math.hypot(P.x - ac.x, (P.y - 20) - ac.y) < 32) {
-            ac.cd = 4.5;
-            P.vy = Math.min(P.vy, -560);
-            P.ground = null;
-            refillAirDash(P);
-            const pts = addStreak(B, 140, 16, run, P, 'barranca', ctx);
-            ctx.emit('sfx', { name: 'bounce' });
-            ctx.burst(ac.x, ac.y, '#7ef59e', 14, 160);
-            ctx.message('airCapsule', `🫧 CORRIENTE DE CAÑÓN · +${pts} PTS`, 1.4, 1.5);
-          }
         }
       }
     }
@@ -389,10 +362,17 @@
           if (plus) c.t = Math.max(0, c.t - 3);
           if (run && first) run.gems += 2;
           const nHit = stunNearbyFoes(W, si, sig.x, sig.y - 20, 300, 2.6, '#58e8ff', ctx);
+          // V69: la señal en verde retrasa el tren cercano: +2 s de verde a la vía en verde más próxima.
+          let greenPlus = false;
+          if (W.metro) {
+            const tr = W.metro.trains.filter((h) => h.scene === si && h.state === 'green')
+              .sort((a, b) => Math.abs(a.y - sig.y) - Math.abs(b.y - sig.y))[0];
+            if (tr && Math.abs(tr.y - sig.y) < 520) { tr.dur += 2; greenPlus = true; }
+          }
           const pts = first ? addStreak(M, 260, 28, run, P, 'metro', ctx) : 0;
           ctx.emit('sfx', { name: 'signalSwitch' });
           ctx.burst(sig.x, sig.y - 26, '#7ef5ff', 14, 185);
-          ctx.message('signal', `🚦 SEÑAL L3 EN VERDE${plus ? ' (+3 s)' : ''}${nHit ? ` · ${nHit} ATURDIDOS` : ''}${pts ? ` · +${pts} PTS` : ''}`, 2, 1.9);
+          ctx.message('signal', `🚦 SEÑAL L3 EN VERDE${greenPlus ? ' · TREN RETRASADO +2 s' : ''}${plus ? ' (+3 s)' : ''}${nHit ? ` · ${nHit} ATURDIDOS` : ''}${pts ? ` · +${pts} PTS` : ''}`, 2, 1.9);
         }
       }
       // Boletos dorados exprés

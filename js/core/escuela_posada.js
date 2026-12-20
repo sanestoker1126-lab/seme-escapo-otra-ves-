@@ -30,26 +30,6 @@
     ['#ffe047', '#ff476f', '#4be3ff']
   ];
 
-  const SUBJECTS = [
-    { subject: 'ESPAÑOL', prompt: 'A · E · I · O · U', bg: '#184e35' },
-    { subject: 'MATEMÁTICAS', prompt: '7 × 8 = 56', bg: '#1a4759' },
-    { subject: 'CIENCIAS', prompt: 'H₂O + O₂', bg: '#224b3a' },
-    { subject: 'HISTORIA', prompt: '1810 · MÉX', bg: '#4b3324' },
-    { subject: 'MÚSICA', prompt: 'DO · MI · SOL', bg: '#372b59' },
-    { subject: 'GEOGRAFÍA', prompt: 'JALISCO · GDL', bg: '#1b4749' }
-  ];
-
-  function calcGrade(S) {
-    const done = (S.classesDone | 0) * 2 + (S.assignmentsGot | 0) + (S.labsDone | 0) * 2;
-    const total = Math.max(1, (S.boards.length * 2) + S.desks.length + (S.labs.length * 2));
-    const r = done / total;
-    if (r >= 0.85) return '10 HONOR';
-    if (r >= 0.65) return 'A+';
-    if (r >= 0.42) return 'A';
-    if (r >= 0.20) return 'B+';
-    return 'B';
-  }
-
   function isEscuelaWorld(W) {
     return !!(W && W.schoolMission && W.scenes && W.scenes.length >= 3);
   }
@@ -64,9 +44,6 @@
     const mats = [];
     const garlands = [];
     const planes = [];
-    const boards = [];
-    const desks = [];
-    const labs = [];
 
     for (let sc = 0; sc < W.scenes.length; sc++) {
       const scene = W.scenes[sc];
@@ -210,51 +187,6 @@
           phase: sc * 2 + i * 3.1
         });
       }
-
-      // 8) Pizarrones de Materia (2 por tramo: clases interactivas con boleta escolar)
-      const boardFracs = sc === 0 ? [0.16, 0.56] : [0.22, 0.62];
-      for (let i = 0; i < boardFracs.length; i++) {
-        const pl = pickPlat(boardFracs[i]);
-        const spec = SUBJECTS[(sc * 2 + i) % SUBJECTS.length];
-        const bx = pl.x1 + pl.w * (i === 0 ? 0.52 : 0.48);
-        boards.push({
-          id: 'brd_' + sc + '_' + i,
-          scene: sc,
-          x: Math.round(bx),
-          y: Math.round(pl.y - 46),
-          subject: spec.subject,
-          prompt: spec.prompt,
-          bg: spec.bg,
-          solved: false,
-          anim: 0
-        });
-      }
-
-      // 9) Pupitres con Tareas / Exámenes A+ (3 por tramo)
-      const deskFracs = sc === 0 ? [0.11, 0.39, 0.72] : [0.14, 0.44, 0.76];
-      for (let i = 0; i < deskFracs.length; i++) {
-        const pl = pickPlat(deskFracs[i]);
-        const dx = pl.x1 + pl.w * (i === 0 ? 0.28 : i === 1 ? 0.68 : 0.44);
-        desks.push({
-          id: 'dsk_' + sc + '_' + i,
-          scene: sc,
-          x: Math.round(dx),
-          y: Math.round(pl.y),
-          done: false
-        });
-      }
-
-      // 10) Mesas de Laboratorio / Química (1 por tramo: reacción protectora y aturdimiento)
-      const labPl = pickPlat(0.68);
-      labs.push({
-        id: 'lab_' + sc,
-        scene: sc,
-        x: Math.round(labPl.x1 + labPl.w * 0.52),
-        y: Math.round(labPl.y),
-        used: false,
-        waveR: 0,
-        waveT: 0
-      });
     }
 
     return {
@@ -265,18 +197,11 @@
       mats,
       garlands,
       planes,
-      boards,
-      desks,
-      labs,
       confetti: [],
       pinatasBroken: 0,
       lockersOpened: 0,
       bellsRung: 0,
       ballGoals: 0,
-      classesDone: 0,
-      assignmentsGot: 0,
-      labsDone: 0,
-      gradeLabel: 'B',
       streak: 0,
       maxStreak: 0,
       streakT: 0,
@@ -383,9 +308,8 @@
       }
     }
 
-    // Confeti animado (compactación in-place sin crear basura por fotograma)
-    let cwIdx = 0;
-    for (let i = 0; i < S.confetti.length; i++) {
+    // Confeti animado
+    for (let i = S.confetti.length - 1; i >= 0; i--) {
       const cf = S.confetti[i];
       cf.x += cf.vx * dt;
       cf.y += cf.vy * dt;
@@ -393,9 +317,8 @@
       cf.vx *= Math.pow(0.25, dt);
       cf.rot += cf.vr * dt;
       cf.life -= dt;
-      if (cf.life > 0) S.confetti[cwIdx++] = cf;
+      if (cf.life <= 0) S.confetti.splice(i, 1);
     }
-    S.confetti.length = cwIdx;
 
     // Aviones de papel ambientales
     for (const pl of S.planes) {
@@ -583,76 +506,6 @@
       }
     }
 
-    // 6) Pizarrones de Materia (completar clases para subir la Boleta Escolar)
-    for (const brd of (S.boards || [])) {
-      if (brd.solved) { brd.anim = Math.min(1, brd.anim + dt * 4); continue; }
-      const dist = Math.hypot(px - brd.x, py - brd.y);
-      if (dist < (attacking ? 72 : 46)) {
-        brd.solved = true;
-        S.classesDone += 1;
-        addStreak(S, 1);
-        P.airDashes = Math.max(P.airDashes || 0, 1);
-        const pts = grantPoints(G, S, 320, 2);
-        spawnConfetti(S, brd.x, brd.y - 16, 16);
-        addRecreo(S, 26, brd.x, brd.y, emit);
-        S.gradeLabel = calcGrade(S);
-        S.callout = '📚 ' + brd.subject + ' COMPLETADA · NOTA ' + S.gradeLabel + ' · +' + pts;
-        S.calloutT = 1.9;
-        S.calloutColor = '#86efac';
-        if (emit) emit('escuelaBoard', { board: brd, pts, grade: S.gradeLabel });
-      }
-    }
-
-    // 7) Pupitres con Tareas / Exámenes A+
-    for (const dsk of (S.desks || [])) {
-      if (dsk.done) continue;
-      const dist = Math.hypot(px - dsk.x, py - (dsk.y - 20));
-      if (dist < (attacking ? 64 : 40)) {
-        dsk.done = true;
-        S.assignmentsGot += 1;
-        addStreak(S, 1);
-        const pts = grantPoints(G, S, 180, 1);
-        spawnConfetti(S, dsk.x, dsk.y - 22, 10);
-        addRecreo(S, 16, dsk.x, dsk.y - 20, emit);
-        S.gradeLabel = calcGrade(S);
-        S.callout = '📝 TAREA A+ ENTREGADA · +' + pts;
-        S.calloutT = 1.4;
-        S.calloutColor = '#fde047';
-        if (emit) emit('escuelaDesk', { desk: dsk, pts });
-      }
-    }
-
-    // 8) Mesas de Laboratorio / Química (reacción efervescente: escudo + aturde enemigos cercanos)
-    for (const lab of (S.labs || [])) {
-      if (lab.waveT > 0) { lab.waveT = Math.max(0, lab.waveT - dt); lab.waveR += 320 * dt; }
-      if (lab.used) continue;
-      const dist = Math.hypot(px - lab.x, py - (lab.y - 22));
-      if (dist < (attacking ? 68 : 42)) {
-        lab.used = true;
-        lab.waveT = 1.1;
-        lab.waveR = 16;
-        S.labsDone += 1;
-        addStreak(S, 1);
-        P.shield = true;
-        let stunned = 0;
-        for (const f of W.foes) {
-          if (f.dead || f.scene !== lab.scene || f.region !== 'main') continue;
-          if (Math.hypot(f.x - lab.x, f.y - lab.y) < 440) {
-            f.stunT = Math.max(f.stunT || 0, 3.0);
-            stunned += 1;
-          }
-        }
-        const pts = grantPoints(G, S, 280, 2);
-        spawnConfetti(S, lab.x, lab.y - 26, 18);
-        addRecreo(S, 24, lab.x, lab.y - 24, emit);
-        S.gradeLabel = calcGrade(S);
-        S.callout = '🧪 ¡REACCIÓN QUÍMICA! ESCUDO' + (stunned > 0 ? ' + ' + stunned + ' ATURDIDOS' : '') + ' · +' + pts;
-        S.calloutT = 1.8;
-        S.calloutColor = '#5eead4';
-        if (emit) emit('escuelaLab', { lab, stunned, pts });
-      }
-    }
-
     P.recreo = S.recreoT > 0;
   }
 
@@ -661,13 +514,10 @@
     const pPct = S.pinatasBroken / (S.pinatas.length || 1);
     const lPct = S.lockersOpened / (S.lockers.length || 1);
     const bPct = S.bellsRung / (S.bells.length || 1);
-    const cPct = (S.classesDone | 0) / ((S.boards && S.boards.length) || 1);
-    const dPct = (S.assignmentsGot | 0) / ((S.desks && S.desks.length) || 1);
-    const qPct = (S.labsDone | 0) / ((S.labs && S.labs.length) || 1);
-    const gBonus = Math.min(1, S.ballGoals / 2) * 0.08;
-    const pct = Math.min(100, Math.round((pPct * 0.28 + lPct * 0.16 + bPct * 0.12 + cPct * 0.22 + dPct * 0.10 + qPct * 0.08 + gBonus) * 100));
+    const gBonus = Math.min(1, S.ballGoals / 2) * 0.14;
+    const pct = Math.min(100, Math.round((pPct * 0.44 + lPct * 0.24 + bPct * 0.18 + gBonus) * 100));
     const rank = pct >= 85 ? 'S' : pct >= 60 ? 'A' : pct >= 35 ? 'B' : 'C';
-    const bonusBank = S.pinatasBroken * 2 + S.lockersOpened + S.bellsRung * 2 + S.ballGoals * 2 + (S.classesDone | 0) * 2 + (S.assignmentsGot | 0) + (S.labsDone | 0) * 2 + (rank === 'S' ? 12 : rank === 'A' ? 6 : 0);
+    const bonusBank = S.pinatasBroken * 2 + S.lockersOpened + S.bellsRung * 2 + S.ballGoals * 2 + (rank === 'S' ? 12 : rank === 'A' ? 6 : 0);
     return {
       pct,
       rank,
@@ -678,13 +528,6 @@
       bellsRung: S.bellsRung,
       bellsTotal: S.bells.length,
       ballGoals: S.ballGoals,
-      classesDone: S.classesDone | 0,
-      classesTotal: (S.boards && S.boards.length) || 0,
-      assignmentsGot: S.assignmentsGot | 0,
-      assignmentsTotal: (S.desks && S.desks.length) || 0,
-      labsDone: S.labsDone | 0,
-      labsTotal: (S.labs && S.labs.length) || 0,
-      gradeLabel: S.gradeLabel || calcGrade(S),
       maxStreak: S.maxStreak,
       recreoCount: S.recreoCount,
       score: S.score,
@@ -695,7 +538,7 @@
   function applyVictory(save, sum) {
     if (!save || !sum) return 0;
     if (!save.escuelaPosada || typeof save.escuelaPosada !== 'object') {
-      save.escuelaPosada = { bestPct: 0, bestPinatas: 0, bestLockers: 0, bestBells: 0, bestGoals: 0, bestClasses: 0, bestGrade: 'B', bestStreak: 0, bestRank: 'C' };
+      save.escuelaPosada = { bestPct: 0, bestPinatas: 0, bestLockers: 0, bestBells: 0, bestGoals: 0, bestStreak: 0, bestRank: 'C' };
     }
     const o = save.escuelaPosada;
     const rankOrd = { C: 0, B: 1, A: 2, S: 3 };
@@ -704,8 +547,6 @@
     if (sum.lockersOpened > (o.bestLockers || 0)) o.bestLockers = sum.lockersOpened;
     if (sum.bellsRung > (o.bestBells || 0)) o.bestBells = sum.bellsRung;
     if (sum.ballGoals > (o.bestGoals || 0)) o.bestGoals = sum.ballGoals;
-    if ((sum.classesDone | 0) > (o.bestClasses || 0)) o.bestClasses = sum.classesDone | 0;
-    if (sum.gradeLabel) o.bestGrade = sum.gradeLabel;
     if (sum.maxStreak > (o.bestStreak || 0)) o.bestStreak = sum.maxStreak;
     if ((rankOrd[sum.rank] || 0) > (rankOrd[o.bestRank] || 0)) o.bestRank = sum.rank;
     const bonus = sum.bonusBank | 0;

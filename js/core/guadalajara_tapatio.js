@@ -21,14 +21,48 @@
   const FIESTA_MAX = 100;
   const FIESTA_DUR = 9.0;
   const STREAK_TTL = 7.5;
+  /* V66 · Cinco actos sobre las escenas reales de la misión (0–13): antes apuntaban a 0/4/8/12/16 y el
+     Acto V nunca ocurría (routeComplete era imposible). Ahora: I salida (0 guadalajara), II portales
+     (4 portales), III metro (7 metro), IV fiesta (10 tlaquepaque) y V última parada (13 plaza).
+     `goal` es el objetivo corto que muestra el HUD de actos. */
   const ROUTE_BEATS = [
-    { at: 0, title: 'ACTO I · LA SALIDA', text: 'La Ruta 6 se está yendo. Activa la primera señal y consigue que el camión vuelva a verte.' },
-    { at: 4, title: 'ACTO II · EL CENTRO SE CIERRA', text: 'Los Zopilotes bloquearon los portales. Usa el mariachi y los huacales para abrir el corredor.' },
-    { at: 8, title: 'ACTO III · LA RUTA FANTASMA', text: 'El camión cambió de recorrido. Sigue las paradas azules: cada registro revela el siguiente atajo.' },
-    { at: 12, title: 'ACTO IV · FIESTA DE EMERGENCIA', text: 'El mercado y el parque son la última oportunidad. Llena la Fiesta Tapatía para cruzar la ciudad a toda velocidad.' },
-    { at: 16, title: 'ACTO V · ÚLTIMA PARADA', text: 'La Plaza de las Jacarandas está delante. Derrota al guardián y alcanza la Ruta 6 antes del cierre.' }
+    { at: 0, title: 'ACTO I · LA SALIDA', goal: 'SIGUE LAS PARADAS AZULES', text: 'La Ruta 6 se está yendo. Activa la primera señal y consigue que el camión vuelva a verte.' },
+    { at: 4, title: 'ACTO II · EL CENTRO SE CIERRA', goal: 'CRUZA LOS PORTALES', text: 'Los Zopilotes bloquearon los portales. Usa el mariachi y los huacales para abrir el corredor.' },
+    { at: 7, title: 'ACTO III · LA RUTA FANTASMA', goal: 'BAJA AL METRO · LÍNEA 3', text: 'El camión cambió de recorrido y la ruta baja al metro. Sigue las paradas azules: cada registro revela el siguiente atajo.' },
+    { at: 10, title: 'ACTO IV · FIESTA DE EMERGENCIA', goal: 'LLENA LA FIESTA TAPATÍA', text: 'Tlaquepaque, el andén y la barranca son la última oportunidad. Llena la Fiesta Tapatía para cruzar la ciudad a toda velocidad.' },
+    { at: 13, title: 'ACTO V · ÚLTIMA PARADA', goal: 'ALCANZA LA RUTA 6', text: 'La Plaza de las Jacarandas está delante. Derrota al guardián y alcanza la Ruta 6 antes del cierre.' }
   ];
 
+  /* V72 · Kit disfrazado por lugar (mismos ids y recompensas): el puesto, el toldo y las luces
+     se llaman y se visten como el sitio — en la barranca no hay guirnalda urbana, hay luciérnagas;
+     en la estación las luces cuelgan sobre los andenes, nunca sobre las vías. */
+  const KIT = {
+    guadalajara: { stall: 'TEJUINO', stripe: '#e11d48', awning: '#ec4899' },
+    gdl_noche: { stall: 'TACOS DE NOCHE', stripe: '#7c3aed', awning: '#5a6aa8' },
+    azoteas: { stall: 'AGUAS FRESCAS', stripe: '#0891b2', awning: '#f59e0b' },
+    centro_historico: { stall: 'TORTAS AHOGADAS', stripe: '#dc2626', awning: '#c96a72' },
+    portales: { stall: 'ELOTES', stripe: '#16a34a', awning: '#06b6d4' },
+    zapopan: { stall: 'BIRRIA', stripe: '#b45309', awning: '#8a5aa8' },
+    arcadas: { stall: 'LONCHES', stripe: '#ea580c', awning: '#f59e0b' },
+    metro: { stall: 'DULCES L3', stripe: '#a8325a', awning: '#06b6d4' },
+    mercado_tapatio: { stall: 'TORTAS AHOGADAS', stripe: '#dc2626', awning: '#e08a72' },
+    parque_metropolitano: { stall: 'COCOS Y AGUAS', stripe: '#16a34a', awning: '#22c55e' },
+    tlaquepaque: { stall: 'TEJUINO', stripe: '#db2777', awning: '#ec4899' },
+    anden_tren_ligero: { stall: 'CAFÉ DE ANDÉN', stripe: '#a8325a', awning: '#e8b84e' },
+    barranca_verde: { stall: 'MIRADOR · AGUAS', stripe: '#2c7a52', awning: '#4c8a4c' },
+    plaza_jacarandas: { stall: 'TEJUINO', stripe: '#7c3aed', awning: '#a855f7' }
+  };
+  /* V72 · Meta corta del tramo actual para el HUD (jerarquía: misión del contrato arriba;
+     aquí solo «ahora» del lugar, sin el objetivo de un acto viejo). */
+  const SCENE_GOALS = {
+    guadalajara: 'AHORA: LOS ARCOS → COLONIAS', gdl_noche: 'AHORA: COLONIAS → AZOTEAS',
+    azoteas: 'AHORA: AZOTEAS → CENTRO', centro_historico: 'AHORA: CATEDRAL → PORTALES',
+    portales: 'AHORA: PORTALES → ZAPOPAN', zapopan: 'AHORA: BASÍLICA → ARCADAS',
+    arcadas: 'AHORA: TERMINAL → LÍNEA 3', metro: 'AHORA: LÍNEA 3 → MERCADO',
+    mercado_tapatio: 'AHORA: MERCADO → PARQUE', parque_metropolitano: 'AHORA: PARQUE → TLAQUEPAQUE',
+    tlaquepaque: 'AHORA: TLAQUEPAQUE → ESTACIÓN', anden_tren_ligero: 'AHORA: VÍAS DE FRENTE → BARRANCA',
+    barranca_verde: 'AHORA: BARRANCA → PLAZA', plaza_jacarandas: 'AHORA: PLAZA · ALCANZA LA RUTA 6'
+  };
   const STALL_TYPES = [
     { label: 'TEJUINO', stripe: '#e11d48', accent: '#fde047' },
     { label: 'TORTAS AHOGADAS', stripe: '#dc2626', accent: '#fb923c' },
@@ -73,18 +107,19 @@
       // 1) Carrito de Tejuino / Tortas Ahogadas (el primero visible al iniciar Tramo 1)
       const pStall = pickPlat(sc === 0 ? 0.10 : 0.22, used);
       used.add(pStall.id);
-      const stInfo = STALL_TYPES[sc % STALL_TYPES.length];
+      const stInfo = KIT[scene.id] || STALL_TYPES[sc % STALL_TYPES.length];   // V72 disfraz por lugar
       const sx = sc === 0
         ? Math.max(pStall.x1 + 44, Math.min(pStall.x2 - 44, 230 - 110))
         : pStall.x1 + pStall.w * (sc % 2 === 0 ? 0.35 : 0.65);
       stalls.push({
         id: 'stall_' + sc,
+        look: scene.id === 'barranca_verde' ? 'mirador' : scene.id === 'metro' ? 'kiosco-l3' : 'carrito',   // V73 disfraz real
         scene: sc,
         x: Math.round(sx),
         y: Math.round(pStall.y),
-        label: stInfo.label,
+        label: stInfo.label || stInfo.stall,
         stripe: stInfo.stripe,
-        accent: stInfo.accent,
+        accent: stInfo.accent || '#fde047',
         used: false,
         steamPhase: sc * 1.1
       });
@@ -94,6 +129,7 @@
       used.add(pMar.id);
       mariachis.push({
         id: 'mar_' + sc,
+        look: scene.id === 'barranca_verde' ? 'totem' : 'bocina',
         scene: sc,
         x: Math.round(pMar.x1 + pMar.w * (sc % 2 === 0 ? 0.72 : 0.28)),
         y: Math.round(pMar.y),
@@ -110,6 +146,7 @@
         : pStop.x1 + pStop.w * 0.5;
       stops.push({
         id: 'stop_' + sc,
+        look: scene.id === 'barranca_verde' ? 'senal-sendero' : scene.id === 'metro' ? 'senal-l3' : 'parada-r6',
         scene: sc,
         x: Math.round(stopX),
         y: Math.round(pStop.y),
@@ -122,6 +159,7 @@
       used.add(pCrate.id);
       crates.push({
         id: 'crate_' + sc,
+        look: scene.id === 'barranca_verde' ? 'tronco' : 'huacal',
         scene: sc,
         x: Math.round(pCrate.x1 + pCrate.w * (sc % 2 === 0 ? 0.26 : 0.74)),
         y: Math.round(pCrate.y),
@@ -132,26 +170,39 @@
       const pAwn = pickPlat(sc === 0 ? 0.76 : 0.80, used);
       awnings.push({
         id: 'awn_' + sc,
+        look: scene.id === 'barranca_verde' ? 'hoja' : 'toldo',
         scene: sc,
         x: Math.round(pAwn.x1 + pAwn.w * (sc % 2 === 0 ? 0.8 : 0.2)),
         y: Math.round(pAwn.y),
         w: 66,
-        color: ['#ec4899', '#8b5cf6', '#f59e0b', '#06b6d4'][sc % 4],
+        color: (KIT[scene.id] && KIT[scene.id].awning) || ['#ec4899', '#8b5cf6', '#f59e0b', '#06b6d4'][sc % 4],
         squish: 0,
         cd: 0
       });
 
-      // 6) Guirnaldas de focos cálidos / sombrillas tapatías (2 por tramo, excepto Metro subterráneo)
-      if (scene.id !== 'metro') {
+      // 6) Luces del lugar (2 por tramo, excepto Metro subterráneo): guirnalda urbana, sombrillas
+      // en Tlaquepaque/centro/mercado, luciérnagas en la barranca y focos sobre los andenes.
+      if (scene.id === 'anden_tren_ligero') {
+        const andenes = plats.filter((pl) => pl.metro === 'anden' && pl.w >= 200).slice(0, 2);
+        andenes.forEach((pl, k) => lights.push({
+          scene: sc, x1: Math.round(pl.x1 + 24), x2: Math.round(pl.x2 - 24), y: Math.round(pl.y - 52),
+          sag: 16, umbrellas: false, kind: 'anden', seed: sc * 5 + k
+        }));
+      } else if (scene.id !== 'metro') {
+        // V73: guirnaldas ANCLADAS a plataformas reales del tramo (antes cruzaban todo el
+        // ancho a una altura arbitraria, colgando de la nada sobre el vacío).
         for (let k = 0; k < 2; k++) {
-          const ly = Math.round(scene.startY + (scene.endY - scene.startY) * (k === 0 ? 0.24 : 0.68));
+          const pl = pickPlat(k === 0 ? 0.30 : 0.72, null);
+          if (!pl || pl.w < 140) continue;
           lights.push({
             scene: sc,
-            x1: Math.round(scene.x0 + 60),
-            x2: Math.round(scene.x0 + scene.drawW - 60),
-            y: ly,
-            sag: 28 + (k % 2) * 10,
+            x1: Math.round(pl.x1 + 18),
+            x2: Math.round(pl.x2 - 18),
+            y: Math.round(pl.y - 84),
+            platY: Math.round(pl.y),
+            sag: 18 + (k % 2) * 8,
             umbrellas: scene.id === 'tlaquepaque' || scene.id === 'centro_historico' || scene.id === 'mercado_tapatio',
+            kind: scene.id === 'barranca_verde' ? 'luciernagas' : 'guirnalda',
             seed: sc * 5 + k
           });
         }
@@ -190,20 +241,10 @@
     };
   }
 
-  function addStreak(T, n = 1, foes = null, px = 0, py = 0) {
-    const prev = T.streak || 0;
-    T.streak = Math.min(5, prev + n);
+  function addStreak(T, n = 1) {
+    T.streak = Math.min(5, (T.streak || 0) + n);
     if (T.streak > T.maxStreak) T.maxStreak = T.streak;
     T.streakT = STREAK_TTL;
-    if (T.streak === 5 && prev < 5 && foes) {
-      for (let i = 0; i < foes.length; i++) {
-        const f = foes[i];
-        if (f && !f.dead && f.region === 'main' && Math.hypot(f.x - px, f.y - py) < 250) {
-          f.stunT = Math.max(f.stunT || 0, 1.8);
-        }
-      }
-      spawnPetals(T, px, py - 18, 16);
-    }
     return Math.max(1, T.streak);
   }
 
@@ -275,7 +316,7 @@
   function onFoeDefeated(G, foe, emit) {
     const T = G && G.run && G.run.guadalajaraTapatio;
     if (!T || G.room) return;
-    addStreak(T, 1, G.world && G.world.foes, foe ? foe.x : G.P.x, foe ? foe.y : G.P.y);
+    addStreak(T, 1);
     addFiesta(T, foe && foe.isBoss ? 45 : 15, foe ? foe.x : G.P.x, foe ? foe.y : G.P.y, emit);
   }
 
@@ -291,12 +332,20 @@
       T.lastScene = scene;
       const beat = ROUTE_BEATS.reduce((best, item, i) => item.at <= scene ? i : best, -1);
       if (beat >= 0 && !T.routeBeats[beat]) {
-        T.routeBeats[beat] = true;
+        // Marca también los actos anteriores: entrar a un tramo avanzado (checkpoint/reintento) no debe
+        // dejar routeComplete imposible; el aviso es solo del acto actual.
+        for (let i = 0; i <= beat; i++) T.routeBeats[i] = true;
         T.routeBeat = beat;
-        T.callout = ROUTE_BEATS[beat].title;
-        T.calloutT = 3.8;
-        T.calloutColor = '#facc15';
-        if (emit) emit('gdlBeat', { beat, chapter: ROUTE_BEATS[beat], scene });
+        T.routeGoal = SCENE_GOALS[(W.scenes[scene] || {}).id] || ROUTE_BEATS[beat].goal;   // V72 meta del lugar
+        if (scene === ROUTE_BEATS[beat].at) {   // V72: el banner del acto solo en su tramo (no «metro» en el parque)
+          T.callout = ROUTE_BEATS[beat].title;
+          T.calloutT = 3.8;
+          T.calloutColor = '#facc15';
+          if (emit) emit('gdlBeat', { beat, chapter: ROUTE_BEATS[beat], scene });
+        }
+      } else if (beat >= 0) {
+        T.routeBeat = Math.max(T.routeBeat, beat);
+        T.routeGoal = SCENE_GOALS[(W.scenes[scene] || {}).id] || ROUTE_BEATS[T.routeBeat].goal;
       }
     }
 
@@ -321,21 +370,17 @@
       }
     }
 
-    // Pétalos y notas musicales (compactación sin asignar nuevos arreglos)
-    let pw = 0;
-    for (let i = 0; i < T.petals.length; i++) {
+    // Pétalos y notas musicales
+    for (let i = T.petals.length - 1; i >= 0; i--) {
       const pt = T.petals[i];
       pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 260 * dt; pt.rot += pt.vr * dt; pt.life -= dt;
-      if (pt.life > 0) T.petals[pw++] = pt;
+      if (pt.life <= 0) T.petals.splice(i, 1);
     }
-    T.petals.length = pw;
-    let nw = 0;
-    for (let i = 0; i < T.notes.length; i++) {
+    for (let i = T.notes.length - 1; i >= 0; i--) {
       const n = T.notes[i];
       n.x += n.vx * dt; n.y += n.vy * dt; n.life -= dt;
-      if (n.life > 0) T.notes[nw++] = n;
+      if (n.life <= 0) T.notes.splice(i, 1);
     }
-    T.notes.length = nw;
 
     const px = P.x, py = P.y;
     const attacking = P.kickT > 0 || P.dashT > 0;
@@ -348,7 +393,7 @@
       if (dist < (attacking ? 68 : 42)) {
         st.used = true;
         T.stallsGot += 1;
-        addStreak(T, 1, W.foes, px, py);
+        addStreak(T, 1);
         const pts = grantPoints(G, T, 250, 2);
         spawnPetals(T, st.x, st.y - 28, 12);
         let gift = '+4 CRISTALES';
@@ -372,7 +417,7 @@
         m.waveT = 1.2;
         m.waveR = 16;
         T.mariachisPlayed += 1;
-        addStreak(T, 1, W.foes, px, py);
+        addStreak(T, 1);
         let stunned = 0;
         for (const f of W.foes) {
           if (f.dead || f.scene !== m.scene || f.region !== 'main') continue;
@@ -401,7 +446,7 @@
       if (dist < 44) {
         s.checked = true;
         T.stopsChecked += 1;
-        addStreak(T, 1, W.foes, px, py);
+        addStreak(T, 1);
         P.airDashes = Math.max(P.airDashes || 0, 1);
         const pts = grantPoints(G, T, 180, 1);
         addFiesta(T, 20, s.x, s.y - 28, emit);
@@ -419,7 +464,7 @@
       if (attacking && dist < 66) {
         cr.smashed = true;
         T.cratesSmashed += 1;
-        addStreak(T, 1, W.foes, px, py);
+        addStreak(T, 1);
         let hits = 0;
         for (const f of W.foes) {
           if (f.dead || f.scene !== cr.scene || f.region !== 'main') continue;
@@ -513,6 +558,7 @@
   }
 
   NS.GuadalajaraTapatio = {
+    ROUTE_BEATS, KIT, SCENE_GOALS,
     build,
     step,
     onFoeDefeated,
