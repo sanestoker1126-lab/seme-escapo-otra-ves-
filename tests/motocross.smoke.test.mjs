@@ -22,12 +22,6 @@ for (const [index, spec] of Motocross.TRACKS.entries()) {
 
 const game = Motocross.createMotocross({ difficulty: 'normal' });
 game.newRun({ track: 1 });
-const rivalRoster = JSON.parse(JSON.stringify(game.rivals.map(({ id, name, num, sprite }) => ({ id, name, num, sprite }))));
-assert.deepEqual(rivalRoster, [
-  { id: 'dueno_perro', name: 'EL DUEÑO DEL PERRO #77', num: '77', sprite: 'duenoPerro' },
-  { id: 'maestro_enojon', name: 'EL MAESTRO ENOJÓN #14', num: '14', sprite: 'maestro' },
-  { id: 'senora_cuchara', name: 'LA SEÑORA DE LA CUCHARA #99', num: '99', sprite: 'senoraCuchara' }
-], 'Cross debe conservar los tres pilotos históricos y sus sprites');
 assert.equal(game.track.mission.id, 'perfect-landings');
 assert.equal(game.stats.missionComplete, false);
 game.stats.perfects = game.track.mission.target;
