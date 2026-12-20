@@ -1,0 +1,86 @@
+plugins {
+    id "com.android.application"
+}
+
+def gameAssetsDir = layout.buildDirectory.dir("game").get().asFile
+// debug.keystore es la llave de CADA máquina y no viene en el proyecto: sin ella `assembleDebug` fallaba en una copia
+// limpia ("Keystore file ... debug.keystore not found"). Si no existe, se firma con la llave de PRUEBA del proyecto
+// (android/firma-prueba.keystore, la misma que usa android/app/build.gradle). applicationId y llaves no cambian.
+def debugKeystore = new File(rootDir, "debug.keystore")
+
+android {
+    namespace = "mx.legendofpresos.juego"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "mx.legendofpresos.juego"
+        minSdk = 24
+        targetSdk = 35
+        versionCode = 4
+        versionName = "2026.12.15b"
+    }
+
+    signingConfigs {
+        debugConfig {
+            storeFile = debugKeystore.exists() ? debugKeystore : file("${rootDir}/android/firma-prueba.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+        prueba {
+            storeFile = file("${rootDir}/android/firma-prueba.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled = false
+            signingConfig = signingConfigs.prueba
+        }
+        debug {
+            signingConfig = signingConfigs.debugConfig
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile "../android/app/src/main/AndroidManifest.xml"
+            java.setSrcDirs(["../android/app/src/main/java"])
+            res.setSrcDirs(["../android/app/src/main/res"])
+            assets.srcDir(gameAssetsDir)
+        }
+    }
+
+    packaging {
+        resources {
+            excludes += ["META-INF/*.kotlin_module"]
+        }
+    }
+
+    androidResources {
+        noCompress += ["png", "webp", "wav", "jpg"]
+    }
+}
+
+tasks.register("copyGame", Sync) {
+    from(rootDir) {
+        include "game.html", "manifest.webmanifest"
+        include "engine/**", "data/**", "styles/**", "assets/**"
+        exclude "**/*.md", "**/.DS_Store"
+    }
+    into(gameAssetsDir)
+}
+
+tasks.configureEach { task ->
+    if (task.name != "copyGame" && (task.name == "preBuild" || task.name.endsWith("Assets"))) {
+        task.dependsOn("copyGame")
+    }
+}

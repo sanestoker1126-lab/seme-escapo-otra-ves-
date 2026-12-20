@@ -1,0 +1,28 @@
+COMPILACIÓN ANDROID REAL · 2026-12-20 · contenedor Linux, Java 21.0.13.1, Android SDK platform 35 + build-tools 35.0.0
+Sin teléfono físico ni ADB: el APK NO se instaló ni se jugó aquí.
+
+1) PROYECTO TAL COMO LLEGÓ (copia limpia del ZIP, sin .gradle/): ./gradlew --no-daemon assembleDebug
+81:> Task :app:validateSigningDebug FAILED
+88:* What went wrong:
+90:> Keystore file '<proyecto>/debug.keystore' not found for signing config 'debugConfig'.
+98:BUILD FAILED in 50s
+   rc=1  -> app/build.gradle exigía <proyecto>/debug.keystore, que no viene en el proyecto.
+
+2) CON EL ARREGLO (si falta debug.keystore firma con android/firma-prueba.keystore): ./gradlew --no-daemon assembleDebug assembleRelease
+112:BUILD SUCCESSFUL in 32s
+   debug/app-debug.apk  103674634 bytes  sha256 01e0f44949e7eb3d1cd08f22cd7e40daabb4d7af28db054353597d1fd38ec01e
+     package: name='mx.legendofpresos.juego' versionCode='4' versionName='2026.12.15b' platformBuildVersionName='15' platform
+     firma: Signer #1 certificate SHA-256 digest: 584ad3135452b8a4564e35abb7be3a9899ba0533b1b37e8c333504bb19ea5ee0
+     assets/: 433 entradas · de tools/ qa/ docs/ sources/: 0
+   release/app-release.apk  103299253 bytes  sha256 73ab63eb0f522991d67b177b598f2786807bde4f34b2f38f1a623b93ee7eb7d0
+     package: name='mx.legendofpresos.juego' versionCode='4' versionName='2026.12.15b' platformBuildVersionName='15' platform
+     firma: Signer #1 certificate SHA-256 digest: 584ad3135452b8a4564e35abb7be3a9899ba0533b1b37e8c333504bb19ea5ee0
+     assets/: 433 entradas · de tools/ qa/ docs/ sources/: 0
+   huella de android/firma-prueba.keystore: 58:4A:D3:13:54:52:B8:A4:56:4E:35:AB:B7:BE:3A:98:99:BA:05:33:B1:B3:7E:8C:33:35:04:BB:19:EA:5E:E0
+
+3) RUTA DOCUMENTADA tools/build_android.sh (proyecto android/, Gradle 8.14.3 del sistema, AGP 8.7.3)
+   -rw-r--r-- 1 root root 102663355 Dec 20 09:58 app/build/outputs/apk/release/app-release.apk
+   6cadb34fe44a649ad97fc572e37f959e5ce33b1c3b97585a9dd739c403667f1f  app/build/outputs/apk/release/app-release.apk
+   rc=0
+
+Los APK no se suben al repositorio (*.apk en .gitignore).

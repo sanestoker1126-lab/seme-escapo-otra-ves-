@@ -1,0 +1,6 @@
+{
+  "summary": "Plan de diseño y verificación del sistema de ritmo, ventanas de cancelación y combos diferenciados de La Tapia (ID interno calavera, estilo Presión), siguiente personaje canónico tras Tobi y Toker. Incluye curva neutral progresiva, aceleración tras 3 golpes conectados diferenciada frente a Tobi y Toker, reparación de ventanas de cancelación faltantes en Ánima Carmesí y Barrida Sísmica, suite de pruebas deterministas a 60 Hz y compilación del APK Android debug.",
+  "updatedAt": "2026-12-20T03:21:25.309568351Z",
+  "requestFeedback": true,
+  "userFacing": true
+}

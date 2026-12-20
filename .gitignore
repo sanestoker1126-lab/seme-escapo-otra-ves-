@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.log
+# Android: cachés y salidas de compilación (se regeneran; no se versionan)
+.gradle/
+build/
+app/build/
+android/app/build/
+local.properties
+*.apk
+*.aab
+# llave debug propia de cada máquina (si falta, app/build.gradle firma con android/firma-prueba.keystore)
+/debug.keystore
