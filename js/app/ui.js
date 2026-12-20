@@ -26,16 +26,20 @@
     const HUENTITAN = SPECIALS.huentitan || null;
     const METRO_L3 = SPECIALS.metro_l3 || null;
     const PUENTE_GRANDE = SPECIALS.puente_grande || null;
-    const ZONA_CERO = SPECIALS.zona_cero || null;
+    /* V77 · ZONA CERO · SOFÍA: el otro juego de Viridiana como nivel nuevo, justo después de La Calzada
+       («atrapame», la persecución). Se abre solo al pasar La Calzada; antes se ve con candado. */
+    const ZONA_CERO = { id: 'zona_cero', label: 'MISIÓN ESPECIAL · ZONA CERO · SOFÍA', special: true, mode: 'zona',
+      levels: ['CENTRO HISTÓRICO','MERCADO SAN JUAN DE DIOS','CALZADA · HOSPICIO CABAÑAS','AV. JUÁREZ · ARCOS','LA MINERVA','SAN PEDRO TLAQUEPAQUE','TONALÁ · TIANGUIS ARTESANAL'].map((label)=>({ label, isNew: true, storyIndex: -1 })) };
+    const zonaUnlocked = (save) => !!save && ((save.cleared && save.cleared.calzada > 0) || (save.chase && save.chase.wins > 0));
     /* V61.2 · La secuencia de desafíos termina con PISTA DE CROSS → PUENTE GRANDE: SOBREVIVE.
        Los extras de exploración quedan después de esa cadena. */
     const MENU = MISSIONS.map((M, i) => ({ M, start: i, num: 'M' + (i + 1) }));
     if (CHASE) MENU.splice(2, 0, { M: CHASE, start: 'calzada', num: '★' });
+    MENU.splice(CHASE ? 3 : MENU.length, 0, { M: ZONA_CERO, start: 'zona_cero', num: '🧟', chained: true });
     if (CROSS) MENU.push({ M: CROSS, start: 'motocross', num: '★', extra: true });
     if (PUENTE_GRANDE) MENU.push({ M: PUENTE_GRANDE, start: 'puente_grande', num: '☠', extra: true, chained: true });
     if (HUENTITAN) MENU.push({ M: HUENTITAN, start: 'huentitan', num: '🌿', extra: true });
     if (METRO_L3) MENU.push({ M: METRO_L3, start: 'metro_l3', num: '🚇', extra: true });
-    if (ZONA_CERO) MENU.push({ M: ZONA_CERO, start: 'zona_cero', num: '🧟', extra: true });
     const STORY_STOPS = TOTAL_LEVELS + (CHASE ? CHASE.levels.length : 0);
     const STORY_WORLDS = MENU.filter((e) => !e.extra).length;   // V62: eran 6 (5 misiones + La Calzada) y el menú decía /05
     const missionArg = (v) => (v === 'calzada' || v === 'motocross' || v === 'huentitan' || v === 'metro_l3' || v === 'puente_grande' || v === 'zona_cero' ? v : Number(v));
@@ -95,9 +99,9 @@
     let cinematicIndex = 0, cinematicThen = null, cinematicT = 0, bossCineData = null, bossCineThen = null, bossCineIndex = 0, bossCineT = 0, activePanel = null;
     const hudCache = {};
     // V58.8.38: la tarjeta, la portada y el HUD usan el mismo nombre de cada mundo; cada texto dice el objetivo y el jefe.
-    const worldNames = {zona_cero:'SOFÍA: ZONA CERO',puente_grande:'PUENTE GRANDE: SOBREVIVE',escuela:'LA ESCUELA',guadalajara:'GUADALAJARA',calzada:'LA CALZADA',motocross:'PISTA DE CROSS',huentitan:'BARRANCA DE HUENTITÁN',metro_l3:'METRO LÍNEA 3',submarino:'EL SUBMARINO',espacial:'EL ESPACIO',parafalls:'CASCADAS DEL CIELO'};
-    const worldDescriptions = {zona_cero:'Calle infectada en 3D: conserva la campaña completa de Sofía con siete zonas de Guadalajara, Tlaquepaque y Tonalá, controles táctiles, armas, hordas y modo libre.',puente_grande:'DESENLACE: la Toxifamilia espera frente a los muros. Sobrevive nueve hordas, recoge monedas, levanta armas y abre la puerta de Puente Grande.',escuela:'La campana sonó. Baja por la escuela y alcanza la Ruta 6.',guadalajara:'Del centro, baja por la Barranca y cruza la Plaza de las Jacarandas para alcanzar la Ruta 6.',calzada:'Sofía arranca la moto de su mamá en el Parque Agua Azul, vence al Maestro y a la Señora de la Cuchara y derriba el tráiler blindado.',motocross:'Terracería de Jalisco con montañas de tierra para rampear, hacer backflips, frontflips y combos de trucos con Sofía.',huentitan:'Desciende por la Barranca de Huentitán: visita miradores, recoge pitayas silvestres, activa tótems de eco, usa corrientes térmicas y vence al guardián del cañón.',metro_l3:'Corre por la estación subterránea de la Línea 3: cruza torniquetes Mi Movilidad, cambia señales ferroviarias, esquiva el tren L3 en los refugios y llega a tiempo.',submarino:'Baja por la isla, bucea por la ciudad hundida y desciende al abismo de Poseidón.',espacial:'Cruza la Luna hueca y vence al Emperador Marciano para volver a la Tierra.',parafalls:'Parafalls Obby: abre tu paracaídas, enciende balizas Blox, cruza aros del cielo, salta resortes, rompe cajas y arma puentes hasta el portal.'};
-    const worldTracks = {zona_cero:'♪ ZONA CERO · RESISTENCIA',puente_grande:'♪ PUENTE GRANDE · SOBREVIVE',escuela:'♪ TEMA PRINCIPAL · LA ESCUELA',guadalajara:'♪ TEMA PRINCIPAL · GUADALAJARA',calzada:'♪ LA CALZADA · PERSECUCIÓN NOCTURNA',motocross:'♪ PISTA DE CROSS · FREESTYLE ROCK',huentitan:'♪ BARRANCA DE HUENTITÁN · AVENTURA',metro_l3:'♪ METRO LÍNEA 3 · EXPRÉS NOCTURNO',submarino:'♪ CHINOS DE SEDA · MAR',espacial:'♪ LUNA HUECA · SYNTHWAVE',parafalls:'♪ CASCADAS DEL CIELO · OBBY POP'};
+    const worldNames = {zona_cero:'ZONA CERO · SOFÍA',puente_grande:'PUENTE GRANDE: SOBREVIVE',escuela:'LA ESCUELA',guadalajara:'GUADALAJARA',calzada:'LA CALZADA',motocross:'PISTA DE CROSS',huentitan:'BARRANCA DE HUENTITÁN',metro_l3:'METRO LÍNEA 3',submarino:'EL SUBMARINO',espacial:'EL ESPACIO',parafalls:'CASCADAS DEL CIELO'};
+    const worldDescriptions = {zona_cero:'Guadalajara cayó ante los infectados y Sofía la defiende zona por zona: Centro, Mercado, Calzada, Arcos, Minerva, Tlaquepaque y Tonalá, cada una con su jefe al final y su interactivo (campana, tanque de gas, tren ligero, neón, fuente, cántaros y brasas), 21 secretos tapatíos, un reto por zona, medallas de bronce, plata y oro y el barrio vivo en cada zona (palomas en la plaza, vapor de birria, semáforo del tren, ondas en charcos, chorros de la fuente, papel picado y humo de hornos) y los backgrounds nuevos de cada zona, más Supervivencia, Contrarreloj y Solo a golpes. Libera cada zona y gana cristales para tu banco.',puente_grande:'DESENLACE: la Toxifamilia espera frente a los muros. Sobrevive 15 minutos de hordas, recoge monedas, levanta armas y abre la puerta de Puente Grande.',escuela:'La campana sonó. Baja por la escuela y alcanza la Ruta 6.',guadalajara:'Del centro, baja por la Barranca y cruza la Plaza de las Jacarandas para alcanzar la Ruta 6.',calzada:'Sofía arranca la moto de su mamá en el Parque Agua Azul, vence al Maestro y a la Señora de la Cuchara y derriba el tráiler blindado.',motocross:'Terracería de Jalisco con montañas de tierra para rampear, hacer backflips, frontflips y combos de trucos con Sofía.',huentitan:'Desciende por la Barranca de Huentitán: visita miradores, recoge pitayas silvestres, activa tótems de eco, usa corrientes térmicas y vence al guardián del cañón.',metro_l3:'Corre por la estación subterránea de la Línea 3: cruza torniquetes Mi Movilidad, cambia señales ferroviarias, esquiva el tren L3 en los refugios y llega a tiempo.',submarino:'Baja por la isla, bucea por la ciudad hundida y desciende al abismo de Poseidón.',espacial:'Cruza la Luna hueca y vence al Emperador Marciano para volver a la Tierra.',parafalls:'Parafalls Obby: abre tu paracaídas, enciende balizas Blox, cruza aros del cielo, salta resortes, rompe cajas y arma puentes hasta el portal.'};
+    const worldTracks = {puente_grande:'♪ PUENTE GRANDE · SOBREVIVE',escuela:'♪ TEMA PRINCIPAL · LA ESCUELA',guadalajara:'♪ TEMA PRINCIPAL · GUADALAJARA',calzada:'♪ LA CALZADA · PERSECUCIÓN NOCTURNA',motocross:'♪ PISTA DE CROSS · FREESTYLE ROCK',huentitan:'♪ BARRANCA DE HUENTITÁN · AVENTURA',metro_l3:'♪ METRO LÍNEA 3 · EXPRÉS NOCTURNO',zona_cero:'♪ ZONA CERO · GUADALAJARA INFECTADA',submarino:'♪ CHINOS DE SEDA · MAR',espacial:'♪ LUNA HUECA · SYNTHWAVE',parafalls:'♪ CASCADAS DEL CIELO · OBBY POP'};
 
     function show(id) {
       activePanel = id || null;
@@ -152,7 +156,6 @@
     function padNav(action) {
       if (!activePanel) return false;
       keyMode = true;
-      if (document.body && document.body.classList) document.body.classList.add('keyFocus');
       const panel = $(activePanel);
       if (!panel || !panel.querySelectorAll) return false;
       const shown = (b) => usable(b) && !b.closest('[hidden]') && b.getClientRects().length > 0;
@@ -162,16 +165,7 @@
       if (action === 'back') { const b = $(BACK[activePanel]); if (b && shown(b)) b.click(); return true; }
       const dir = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[action];
       if (!dir) return false;
-      if (!cur) {
-        const p = primaryOf(activePanel);
-        const first = items.includes(p) ? p : items[0];
-        if (first) {
-          first.focus();
-          if (first.scrollIntoView) try { first.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (_) {}
-          if (cb.nav) cb.nav();
-        }
-        return true;
-      }
+      if (!cur) { const p = primaryOf(activePanel); const first = items.includes(p) ? p : items[0]; if (first) first.focus(); return true; }
       // Desde los bordes (como la navegación de una tele): hacia la derecha solo cuenta lo que empieza donde termina el
       // botón actual; la desviación es la separación entre sus franjas (0 si se enciman). Gana el más cercano y alineado.
       const r0 = cur.getBoundingClientRect();
@@ -186,23 +180,15 @@
         const score = Math.max(0, along) + 2.2 * across;
         if (score < bestScore) { bestScore = score; best = b; }
       }
-      if (best) {
-        best.focus();
-        if (best.scrollIntoView) try { best.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (_) {}
-        if (cb.nav) cb.nav();
-      }
+      if (best) best.focus();
       return true;
     }
     /** El jugador tomó el mando: los paneles que se abran enfocan su botón principal (A lo acepta). */
-    function usingPad() { keyMode = true; if (document.body && document.body.classList) document.body.classList.add('keyFocus'); }
+    function usingPad() { keyMode = true; }
     if (typeof window !== 'undefined' && window.addEventListener) {
-      window.addEventListener('pointerdown', () => {
-        keyMode = false;
-        if (document.body && document.body.classList) document.body.classList.remove('keyFocus');
-      }, true);
+      window.addEventListener('pointerdown', () => { keyMode = false; }, true);
       window.addEventListener('keydown', (e) => {
         keyMode = true;
-        if (document.body && document.body.classList) document.body.classList.add('keyFocus');
         // V60: en el título también ESPACIO empieza (es lo primero que se aprieta en un juego).
         if (activePanel === 'title' && (e.key === ' ' || e.code === 'Space') && !e.repeat) {
           const t = $('titleStart'); if (usable(t)) { e.preventDefault(); t.click(); }
@@ -216,22 +202,6 @@
           if (usable(b) && !b.closest('[hidden]')) { e.preventDefault(); e.stopPropagation(); b.click(); }
           return;
         }
-        // V66 · Navegación completa con flechas y WASD dentro de menús y paneles abiertos en PC.
-        if (activePanel && activePanel !== 'credits' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) {
-          if (!(NS.ToxiPlayer && NS.ToxiPlayer.active) && !(document.body && document.body.classList && document.body.classList.contains('surviveOn'))) {
-            const tag = e.target && e.target.tagName;
-            if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
-              const navMap = {
-                ArrowUp: 'up', KeyW: 'up', w: 'up', W: 'up',
-                ArrowDown: 'down', KeyS: 'down', s: 'down', S: 'down',
-                ArrowLeft: 'left', KeyA: 'left', a: 'left', A: 'left',
-                ArrowRight: 'right', KeyD: 'right', d: 'right', D: 'right'
-              };
-              const act = navMap[e.key] || navMap[e.code];
-              if (act && padNav(act)) { e.preventDefault(); return; }
-            }
-          }
-        }
         if (e.key !== 'Enter' || e.repeat || !activePanel) return;
         if (NS.ToxiPlayer && NS.ToxiPlayer.active) return; // el prólogo o el epílogo van encima: ENTER es suyo (siguiente línea)
         const panel = $(activePanel), a = document.activeElement;
@@ -242,17 +212,44 @@
     }
     const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
     // El banner de tramo y la tarjeta de objeto comparten la franja superior: se muestran de uno en uno.
+    // V66 · La cola ya no descarta en silencio al llegar a 3: admite 8 tarjetas normales y las marcadas
+    // «keep» (logros) entran siempre, aunque la cola esté llena. Un logro nunca se pierde.
     const queue = [];
-    const busy = () => bannerT > 0 || cardT > 0;
-    function enqueue(fn) { if (busy()) { if (queue.length < 3) queue.push(fn); } else fn(); }
+    const busy = () => bannerT > 0 || cardT > 0 || bossCardT > 0;   // V67: nada se apila sobre la tarjeta de jefe
+    function enqueue(fn, keep) {
+      if (!busy()) { fn(); return; }
+      if (keep || queue.length < 8) queue.push({ fn, keep: !!keep });
+    }
     function setPlaying(on) { document.body.classList.toggle('playing', !!on); }
 
     /* ---------- Mensajes ---------- */
-    function toast(text, priority = 1, dur = 2.4) {
-      if (toastT > 0 && priority < toastPri) return;
+    // V65 · Cola de avisos: antes, un aviso de menor prioridad se descartaba en silencio y uno igual o mayor
+    // borraba el anterior a media lectura. Ahora esperan su turno (máx. 3, por prioridad); solo los urgentes
+    // (prioridad ≥ 4: jefes y errores) interrumpen, y el interrumpido vuelve a la cola si era importante.
+    const toastQueue = [];
+    function showToast(text, priority, dur) {
       const el = $('toast'); el.textContent = text; el.style.opacity = '1';
-      toastT = dur; toastPri = priority;
+      toastT = dur; toastPri = priority; toastText = text;
+      // V83: al mostrarse (también el urgente de prioridad alta) se coloca en su zona
+      // segura bajo el banner/tarjeta vigente, no donde quedó el aviso anterior.
       placeToast();
+      if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(placeToast);
+      setTimeout(placeToast, 380);   // V87: recoloca al asentarse la animación del banner
+    }
+    let toastText = '';
+    function queueToast(text, priority, dur) {
+      if (text === toastText || toastQueue.some((q) => q.text === text)) return;
+      toastQueue.push({ text, priority, dur });
+      toastQueue.sort((a, b) => b.priority - a.priority);
+      if (toastQueue.length > 3) toastQueue.length = 3;
+    }
+    function toast(text, priority = 1, dur = 2.4) {
+      // V67: durante la tarjeta de jefe (y en Cross mientras corre la tarjeta de tramo) el aviso espera su turno;
+      // solo lo crítico (prioridad ≥ 4) interrumpe. Sin perder información: sale de la cola al terminar.
+      if (priority < 4 && (bossCardT > 0 || (bannerT > 0 && document.body.classList.contains('crossMode')))) { queueToast(text, priority, dur); return; }
+      if (toastT > 0 && priority < 4) { queueToast(text, priority, dur); return; }
+      if (toastT > 0 && toastPri >= 2 && toastText && toastText !== text) queueToast(toastText, toastPri, Math.max(1.2, toastT));
+      showToast(text, priority, dur);
     }
     function chapter(index, ch, total, isNew) { enqueue(() => chapterNow(index, ch, total, isNew)); }
     function chapterNow(index, ch, total, isNew) {
@@ -260,58 +257,62 @@
       $('bannerTitle').textContent = ch.title;
       $('bannerLine').textContent = ch.line;
       $('bannerDriver').textContent = ch.driver;
-      const el = $('banner'); el.hidden = false; el.classList.remove('out'); bannerT = 3.6; document.body.classList.add('bannerOn');
+      const el = $('banner'); el.hidden = false; el.classList.remove('out');
+      // V83: banner slim y más breve donde más tapa (Cross y plataformas); la Calzada
+      // conserva un poco más de lectura porque su tarjeta trae arte y driver.
+      const cls = document.body && document.body.classList;
+      bannerT = cls && cls.contains('crossMode') ? 2.6 : cls && cls.contains('chaseMode') ? 3.2 : 3.0;
+      document.body.classList.add('bannerOn');
       // V63.4: ilustración opcional del tramo de fondo (con velo oscuro para que el texto se lea igual).
       el.classList.toggle('art', !!ch.art);
       el.style.backgroundImage = ch.art ? 'linear-gradient(180deg,#050d164d 0%,#050d168c 45%,#071827cc 100%), url("' + ch.art + '")' : '';
       placeToast();
+      // V66: el banner entra con animación (routeIn, 0,3 s) y su borde real se mueve unos px; al
+      // terminar se recoloca el aviso justo bajo ese borde (en Cross el banner va bajo la caja de
+      // desafío y el aviso tiene que seguirlo, no quedarse en la altura anterior).
+      if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(placeToast);
+      setTimeout(placeToast, 340);
     }
     /* V58.8.35: con la tarjeta del capítulo a la vista, el aviso va justo debajo de su borde real. Antes bajaba a una
        altura fija y, si el título ocupaba dos líneas (p. ej. «CASCADAS DEL CIELO · TRAMO MEDIO»), la tarjeta lo tapaba. */
     function placeToast() {
-      const b = $('banner'), t = $('toast');
-      if (!b || !t) return;
-      // Restablece primero el punto de partida CSS: así resize/rotación no acumulan desplazamientos.
-      t.style.removeProperty('top');
-      let top = t.getBoundingClientRect().top;
-      const baseTop = top;
-      if (!b.hidden) {
-        const r = b.getBoundingClientRect();
-        if (r.height > 0) top = Math.max(top, r.bottom + 8);
+      const t = $('toast');
+      if (!t || !t.style) return;
+      // V83: la zona segura del aviso es bajo el borde real de lo que esté arriba
+      // (banner de entrada o tarjeta de objeto/logro; la cola los muestra de uno en
+      // uno). Sin ninguno manda la franja CSS bajo el HUD/desafío, así al girar el
+      // teléfono el aviso nunca queda encimado con el banner ni sobre los controles.
+      let bottom = 0;
+      for (const id of ['banner', 'card']) {
+        const el = $(id);
+        if (!el || el.hidden || !el.getBoundingClientRect) continue;
+        const r = el.getBoundingClientRect();
+        if (r.height > 0) bottom = Math.max(bottom, r.bottom);
+        // V87: el banner entra animado (su rect crece unos px al asentarse): se reserva
+        // también su borde final (top 27 % + mitad de su alto) para que el aviso no lo roce.
+        if (id === 'banner' && el.offsetHeight > 0) bottom = Math.max(bottom, el.offsetTop + el.offsetHeight / 2);
       }
-      const current = () => {
-        t.style.top = Math.round(top) + 'px';
-        return t.getBoundingClientRect();
-      };
-      let tr = current();
-      // El HUD ocupa una caja de pantalla completa; comprobar solo sus placas visibles evita
-      // desplazar avisos por zonas vacías y mantiene legibles el objetivo del Metro y los controles.
-      const blockers = document.querySelectorAll('#hud .pill:not([hidden]), #hud #pause:not([hidden])');
-      for (const blocker of blockers) {
-        const r = blocker.getBoundingClientRect();
-        const overlapX = tr.left < r.right && tr.right > r.left;
-        const overlapY = tr.top < r.bottom && tr.bottom > r.top;
-        if (overlapX && overlapY) { top = Math.max(top, r.bottom + 8); tr = current(); }
-      }
-      // Sin colisión, se conserva la posición CSS (también las reglas compactas de paisaje).
-      if (b.hidden && Math.abs(top - baseTop) < 2) t.style.removeProperty('top');
+      if (!bottom) { t.style.removeProperty('top'); t.style.removeProperty('bottom'); return; }
+      // V71: top y bottom a la vez estiraban el aviso (rectángulo negro en Calzada).
+      t.style.bottom = 'auto'; t.style.top = Math.round(bottom + 14) + 'px';   // V87: margen tras la animación del banner (se rozaban 4 px)
+    }
+    // V83: recolocar al girar/redimensionar aunque el evento llegue tarde o el
+    // viewport visual cambie sin resize (barra del navegador, rotación en Android).
+    function schedulePlaceToast() {
+      placeToast();
+      if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(placeToast);
+      setTimeout(placeToast, 120); setTimeout(placeToast, 350);
     }
     if (typeof window !== 'undefined' && window.addEventListener) {
-      const scheduleToastLayout = () => {
-        if (root.requestAnimationFrame) root.requestAnimationFrame(placeToast);
-        else setTimeout(placeToast, 0);
-      };
-      window.addEventListener('resize', scheduleToastLayout, { passive: true });
-      window.addEventListener('orientationchange', scheduleToastLayout, { passive: true });
-      if (root.visualViewport) {
-        root.visualViewport.addEventListener('resize', scheduleToastLayout, { passive: true });
-        root.visualViewport.addEventListener('scroll', scheduleToastLayout, { passive: true });
-      }
+      window.addEventListener('resize', schedulePlaceToast);
+      window.addEventListener('orientationchange', schedulePlaceToast);
+      if (window.visualViewport && window.visualViewport.addEventListener)
+        window.visualViewport.addEventListener('resize', schedulePlaceToast);
     }
     /* V63.4: el letrero espera a que se retire la tarjeta del tramo. Al empezar un tramo se juntaban tarjeta, aviso y
        letrero (tres textos a la vez) y en un teléfono horizontal tapaban casi toda la zona de juego. */
     let pendingSign = null;
-    function sign(text) { if (bannerT > 0) { pendingSign = text; return; } signNow(text); }
+    function sign(text) { if (bannerT > 0 || bossCardT > 0) { pendingSign = text; return; } signNow(text); }
     function signNow(text) { const el = $('bubble'); $('bubbleText').textContent = text; el.hidden = false; el.classList.remove('out'); bubbleT = 4.2; }
     function itemCard(item, first, count, total) { enqueue(() => itemCardNow(item, first, count, total)); }
     function itemCardNow(item, first, count, total) {
@@ -320,15 +321,27 @@
       $('cardTitle').textContent = item.name;
       $('cardText').textContent = item.text;
       const el = $('card'); el.hidden = false; el.classList.remove('out'); cardT = 3.4;
+      placeToast();   // V83: el aviso baja bajo la tarjeta, no se encima con ella
     }
-    /** V60 · Logro desbloqueado durante la partida: tarjeta dorada en la misma cola (nunca se encima con otra). */
-    function achievement(a) { if (a) enqueue(() => achievementNow(a)); }
-    function achievementNow(a) {
-      $('cardTag').textContent = '🏆 LOGRO DESBLOQUEADO';
-      $('cardTitle').textContent = a.icon + ' ' + a.name;
-      $('cardText').textContent = a.text;
+    /** V60 · Logro desbloqueado durante la partida: tarjeta dorada en la misma cola (nunca se encima con otra).
+        V66 · Nunca se descarta: entra aunque la cola esté llena y, si ya esperan 3 tarjetas de logro,
+        se fusiona con la última (una sola tarjeta con todos los nombres) en vez de alargar la espera. */
+    function achievement(a) {
+      if (!a) return;
+      if (!busy()) { achievementNow([a]); return; }
+      const waiting = queue.filter((q) => q.ach);
+      if (waiting.length >= 3) { waiting[waiting.length - 1].ach.push(a); return; }
+      const entry = { keep: true, ach: [a], fn: () => achievementNow(entry.ach) };
+      queue.push(entry);
+    }
+    function achievementNow(list) {
+      const many = list.length > 1;
+      $('cardTag').textContent = many ? '🏆 ' + list.length + ' LOGROS DESBLOQUEADOS' : '🏆 LOGRO DESBLOQUEADO';
+      $('cardTitle').textContent = list.map((a) => a.icon + ' ' + a.name).join(' · ');
+      $('cardText').textContent = many ? list.map((a) => a.text).join(' ') : list[0].text;
       const el = $('card'); if (el.classList) el.classList.add('ach');
       el.hidden = false; if (el.classList) el.classList.remove('out'); cardT = 3.6;
+      placeToast();   // V83: idem con la tarjeta de logros
     }
     function hurtFlash() { const el = $('flash'); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); }
 
@@ -352,15 +365,20 @@
         const f = $('cineCardBarFill'); if (f) f.style.width = Math.min(100, 100 * cineCard.t / CINE_CARD_SECONDS) + '%';
         if (cineCard.t >= CINE_CARD_SECONDS) cineCardGo();
       }
-      if (toastT > 0) { toastT -= dt; if (toastT <= 0) { $('toast').style.opacity = '0'; toastPri = -1; } }
+      if (toastT > 0) { toastT -= dt; if (toastT <= 0 && bossCardT <= 0) {
+        const next = toastQueue.shift();
+        if (next) showToast(next.text, next.priority, next.dur);
+        else { $('toast').style.opacity = '0'; toastPri = -1; toastText = ''; }
+      } }
       if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0.35) $('banner').classList.add('out'); if (bannerT <= 0) { $('banner').hidden = true; document.body.classList.remove('bannerOn'); placeToast(); } }
       if (bubbleT > 0) { bubbleT -= dt; if (bubbleT <= 0.3) $('bubble').classList.add('out'); if (bubbleT <= 0) $('bubble').hidden = true; }
-      if (cardT > 0) { cardT -= dt; if (cardT <= 0.3) $('card').classList.add('out'); if (cardT <= 0) $('card').hidden = true; }
-      if (queue.length && !busy()) queue.shift()();
-      if (pendingSign && bannerT <= 0) { const t = pendingSign; pendingSign = null; signNow(t); }
+      if (cardT > 0) { cardT -= dt; if (cardT <= 0.3) $('card').classList.add('out'); if (cardT <= 0) { $('card').hidden = true; placeToast(); } }
+      if (toastT <= 0 && bossCardT <= 0 && toastQueue.length) { const next = toastQueue.shift(); showToast(next.text, next.priority, next.dur); }
+      if (queue.length && !busy()) queue.shift().fn();
+      if (pendingSign && bannerT <= 0 && bossCardT <= 0) { const t = pendingSign; pendingSign = null; signNow(t); }
     }
     function clearOverlays() {
-      toastT = 0; bannerT = 0; bubbleT = 0; cardT = 0; toastPri = -1; queue.length = 0; pendingSign = null;
+      toastT = 0; bannerT = 0; bubbleT = 0; cardT = 0; toastPri = -1; toastText = ''; toastQueue.length = 0; queue.length = 0; pendingSign = null;
       bossCardT = 0; bossDownT = 0; if ($('bossCard')) $('bossCard').hidden = true; if ($('bossDown')) $('bossDown').hidden = true;
       $('toast').style.opacity = '0'; $('banner').hidden = true; document.body.classList.remove('bannerOn'); $('bubble').hidden = true; $('card').hidden = true;
       placeToast();
@@ -430,7 +448,9 @@
       el.style.setProperty('--bc', b.color);
       $('bossCardKick').textContent = b.kicker; $('bossCardName').textContent = b.name; $('bossCardEpi').textContent = b.epi;
       el.classList.remove('out'); el.hidden = true; void el.offsetWidth; el.hidden = false;
-      bossCardT = 2.6;
+      bossCardT = 2.0;   // V67: tarjeta compacta y breve, no tapa a los luchadores
+      // V67: un aviso ya visible (no crítico) vuelve a la cola y sale al terminar la tarjeta.
+      if (toastT > 0 && toastPri < 4 && toastText) { queueToast(toastText, toastPri, Math.max(1.2, toastT)); toastT = 0; toastPri = -1; toastText = ''; $('toast').style.opacity = '0'; }
       return true;
     }
     /** Sello de derrota: destello blanco y «¡VENCIDO!» con el nombre arriba y una línea opcional abajo. */
@@ -454,12 +474,18 @@
     }
 
     /* ---------- HUD ---------- */
-    function set(id, v) { if (hudCache[id] !== v) { hudCache[id] = v; $(id).textContent = v; } }
-    function setHTML(id, v) { if (hudCache[id] !== v) { hudCache[id] = v; $(id).innerHTML = v; } }
+    // V66 · hud() corre 10 veces por segundo: los nodos del HUD y de los controles táctiles son fijos
+    // en el HTML, así que se buscan una vez y se reutilizan (antes, 5 querySelector por llamada).
+    const elCache = {}, ctlCache = {};
+    const elOf = (id) => elCache[id] || (elCache[id] = $(id));
+    const ctlOf = (sel) => ctlCache[sel] || (ctlCache[sel] = document.querySelector(sel));
+    function set(id, v) { if (hudCache[id] !== v) { hudCache[id] = v; elOf(id).textContent = v; } }
+    function setHTML(id, v) { if (hudCache[id] !== v) { hudCache[id] = v; elOf(id).innerHTML = v; } }
     function hud(G) {
       if (!G.run) return;
       const r = G.run, P = G.P, total = G.world.scenes.length;
-      set('hudTramo', G.room ? (G.room.secret ? 'ZONA SECRETA' : G.room.theme === 'alcantarilla' ? 'ALCANTARILLA' : 'SÓTANO') : 'TRAMO ' + (G.tramo + 1) + '/' + total);
+      /* V76: el cuarto se nombra por su identidad (fuera «ALCANTARILLA» ×14 y «ZONA SECRETA» genérico). */
+      set('hudTramo', G.room ? (G.room.label || G.room.schoolName || 'ZONA ESCONDIDA') : 'TRAMO ' + (G.tramo + 1) + '/' + total);
       const boss = G.world.foes.find((f) => f.isBoss && !f.dead && f.scene === G.tramo && f.region === 'main');
       // V58.7: en una zona secreta el objetivo es su jefe; ya vencido, la salida (al otro extremo).
       const secretBoss = G.room && G.room.secret ? G.world.foes.find((f) => f.isBoss && !f.dead && f.region === G.room.id) : null;
@@ -475,7 +501,7 @@
       const diving = theme === 'submarino' && !!P.water;
       if (document.body.dataset.diving !== String(diving)) {
         document.body.dataset.diving = String(diving);
-        const jump = document.querySelector('.ctl.jump small'), down = document.querySelector('.ctl.down small');
+        const jump = ctlOf('.ctl.jump small'), down = ctlOf('.ctl.down small');
         if(jump) jump.textContent = diving ? 'SUBIR' : 'SALTAR';
         if(down) down.textContent = diving ? 'BUCEAR' : 'BAJAR';
       }
@@ -494,15 +520,15 @@
           set('builderHud', 'TABLONES ' + builderState.parts + '/' + builderState.max + ' · ' + plan);
         }
       }
-      const downBtn = document.querySelector('.ctl.down');
-      const downLabel = downBtn && downBtn.querySelector('small');
+      const downBtn = ctlOf('.ctl.down');
+      const downLabel = downBtn && ctlOf('.ctl.down small');
       if (downLabel) downLabel.textContent = buildSite ? 'ARMAR' : diving ? 'BUCEAR' : 'BAJAR';
       if (downBtn) {
         downBtn.classList.toggle('buildReady', !!buildSite);
         downBtn.setAttribute('aria-label', buildSite ? 'Construir ' + buildSite.label + ' por ' + buildSite.cost + ' tablones' : diving ? 'Bucear' : 'Bajar o entrar');
       }
-      const jumpBtn = document.querySelector('.ctl.jump');
-      const jumpLabel = jumpBtn && jumpBtn.querySelector('small');
+      const jumpBtn = ctlOf('.ctl.jump');
+      const jumpLabel = jumpBtn && ctlOf('.ctl.jump small');
       if (jumpLabel && !document.body.classList.contains('chaseMode')) {
         jumpLabel.textContent = P.parachute ? 'PLANEAR'
           : P.jetpack ? 'PROPULSOR'
@@ -512,7 +538,14 @@
       const goalLabel = G.world.portal ? 'META: CRUZA EL PORTAL' : worldTheme === 'submarino' ? 'META: LLEGA A LA ESCOTILLA' : worldTheme === 'espacial' ? 'META: LLEGA AL MÓDULO' : 'META: LLEGA AL CAMIÓN';
       if (G.room && G.room.secret) set('objective', secretBoss ? 'JEFE SECRETO: ' + secretBoss.bossName : 'SALIDA: AL OTRO EXTREMO DE LA ZONA');
       else if(G.room&&G.room.schoolName){set('hudTramo',G.room.schoolName);const idx=G.room.schoolObjective;set('objective',idx===null||G.run.items.includes(idx)?'OBJETIVO RECUPERADO · BUSCA LA SALIDA':'RECUPERA '+(NS.STORY.ITEMS[idx]?.name||'EL OBJETO'));}
-      else if(G.room && G.room.theme === 'gruta') { set('hudTramo','GRUTA DE LAS CASCADAS'); set('objective','BUSCA LA SALIDA ENTRE LAS REPISAS'); }
+      else if (G.room) {
+        /* V76: objetivo del cuarto según lo que aún guarda (llave/objeto/cristales), con su nombre. */
+        set('hudTramo', G.room.label || 'ZONA ESCONDIDA');
+        const falta = G.world.pickups.find((p) => p.region === G.room.id && !p.got && (p.type === 'key' || p.type === 'item'));
+        set('objective', falta && falta.type === 'key' ? 'LA LLAVE DE LA REJA ESTÁ AQUÍ · SALIDA AL FONDO'
+          : falta ? 'RECUPERA EL OBJETO ESCONDIDO · SALIDA AL FONDO'
+          : 'CRISTALES ESCONDIDOS · SALIDA AL FONDO');
+      }
       else if(theme==='submarino'){
         const marineStages = ['LA ISLA', 'LA CIUDAD HUNDIDA', 'EL ABISMO'];
         const stage = marineStages[Math.max(0, Math.min(marineStages.length - 1, G.tramo))];
@@ -535,6 +568,7 @@
       const cc = r.contract, CTS = NS.Contracts;
       if (cc && CTS && !G.room && !cc.mainDone) set('objective', CTS.goalText(cc));
       else if (cc && CTS && !G.room && cc.bonus && !cc.bonusDone && !(G.world.schoolMission && P.y > G.world.bounds.streetY - 210)) set('objective', CTS.bonusText(cc));
+      else if (cc && CTS && !G.room && cc.reto && !cc.retoDone && !(G.world.schoolMission && P.y > G.world.bounds.streetY - 210)) set('objective', CTS.retoText(cc));   // V70 reto ◆
       // V63.7 · En la arena del Gran Guardián el HUD lee su aviso del momento (como el del maestro en la escuela).
       if (boss && boss.kind === 'guardian_rey' && !G.room && boss.plat && Math.abs(P.y + P.h / 2 - boss.y) < 70 && P.x > boss.plat.x1 - 30 && P.x < boss.plat.x2 + 30) {
         set('objective', ({ windup: '¡SALTA! · VA A EMBESTIR', charge: '¡SALTA! · EMBESTIDA', aim: boss.enraged ? 'DOS BLOQUES DE AGUA · ESQUÍVALOS' : 'ESQUIVA EL BLOQUE DE AGUA',
@@ -543,40 +577,21 @@
       }
       const urgent = !!(cc && !cc.mainDone && cc.main.type === 'contrarreloj' && cc.main.t - cc.t < 10);
       if ($('objective').classList) $('objective').classList.toggle('urgent', urgent);
-      const bump = (id) => { const el = $(id); if (el && el.classList) { el.classList.remove('hudBump'); void el.offsetWidth; el.classList.add('hudBump'); } };
       set('hudTime', fmtTime(r.t));
-      if (hudCache._prevScore != null && r.score > hudCache._prevScore) bump('score');
-      hudCache._prevScore = r.score;
       set('score', String(r.score));
       set('combo', r.combo >= 2 ? '  ×' + G.mult() + ' COMBO ' + r.combo : '');
-      document.body.classList.toggle('comboOn', r.combo >= 2);
-      document.body.classList.toggle('lowHp', r.lives === 1 && !P.dead);
-      if (hudCache._prevGems != null && r.gems > hudCache._prevGems) bump('gems');
-      hudCache._prevGems = r.gems;
       set('gems', String(r.gems));
       let life = '';
       for (let i = 0; i < r.maxLives; i++) life += (i < r.lives ? '♥' : '♡') + (i < r.maxLives - 1 ? ' ' : '');
+      if (P.shield) life += ' ◈';
+      if (P.magnetT > 0) life += ' ✦' + Math.ceil(P.magnetT);
       set('life', life);
-      const buffsEl = $('hudBuffs');
-      if (buffsEl) {
-        const buffs = [];
-        if (P.shield) buffs.push('<span class="hudBuff shield">◈ ESCUDO</span>');
-        if (P.magnetT > 0) buffs.push('<span class="hudBuff magnet">✦ IMÁN ' + Math.ceil(P.magnetT) + 's</span>');
-        if (P.supernova) buffs.push('<span class="hudBuff fever">★ SUPERNOVA</span>');
-        else if (P.hyperBlox) buffs.push('<span class="hudBuff fever">★ HYPER BLOX</span>');
-        else if (P.recreo) buffs.push('<span class="hudBuff fever">★ RECREO</span>');
-        else if (P.fiestaTapatia) buffs.push('<span class="hudBuff fever">★ FIESTA</span>');
-        else if (P.mareaPoseidon) buffs.push('<span class="hudBuff fever">★ MAREA</span>');
-        buffsEl.hidden = !buffs.length;
-        setHTML('hudBuffs', buffs.join(''));
-      }
       set('items', r.items.length + '/' + G.world.totalItems);
       setHTML('keyBadge', r.keys.size ? '<span class="key">LLAVE</span>' : '');
       // V58 · Recarga de la orden a las gatitas (texto en el HUD y anillo en el botón).
       const cmd = G.companions ? G.companions.cmdCD || 0 : 0, max = (G.companions && G.companions.cmdMax) || 1;
       set('catsHud', cmd > 0 ? 'GATAS EN ' + Math.ceil(cmd) + ' s' : 'GATAS LISTAS');
-      document.body.classList.toggle('catsReady', cmd <= 0);
-      const btn = document.querySelector('.ctl.cats');
+      const btn = ctlOf('.ctl.cats');
       if (btn) { const k = (Math.round((cmd / max) * 20) / 20).toFixed(2); if (btn.dataset.cd !== k) { btn.dataset.cd = k; btn.style.setProperty('--cd', k); btn.classList.toggle('ready', cmd <= 0); } }
     }
 
@@ -620,13 +635,14 @@
         MENU.forEach((E, mi) => {
           const M = E.M, entry = missionBtnCache[mi], b = entry.b;
           // Puente Grande es la continuación de motocross y no se ofrece antes de superar su última pista.
-          const open = M.id === 'zona_cero' ? true : M.id === 'puente_grande' ? missionUnlocked(save, M.id) >= 1 : free || missionUnlocked(save, M.id) >= 1;
+          const open = M.id === 'zona_cero' ? zonaUnlocked(save) : M.id === 'puente_grande' ? missionUnlocked(save, M.id) >= 1 : free || missionUnlocked(save, M.id) >= 1;
           const isNewM = M.levels.some((d) => d.isNew);
           const short = missionName(M);
-          const done = !!(save.cleared && save.cleared[M.id] > 0);
-          const meta = open ? (done ? '✓ TERMINADA · ' : '') + (M.id === 'zona_cero' ? 'ZOMBIS · 7 ZONAS + MODO LIBRE' : M.id === 'huentitan' ? 'CAÑÓN · DESCENSO' : M.id === 'metro_l3' ? 'HORA PICO · 4 VÍAS' : M.id === 'puente_grande' ? 'SUPERVIVENCIA · 9 HORDAS' : M.mode === 'cross' ? 'TERRACERÍA · ' + M.levels.length + ' PISTAS' : M.special ? 'PERSECUCIÓN · ' + M.levels.length + ' TRAMOS' : M.levels.length + (M.levels.length === 1 ? ' PARADA' : ' PARADAS')) : 'BLOQUEADA';
+          const zonaCleared = Math.max(0, Math.min(7, (save.cleared && save.cleared.zona_cero) | 0));
+          const done = M.id === 'zona_cero' ? zonaCleared >= 7 : !!(save.cleared && save.cleared[M.id] > 0);
+          const meta = !open && M.id==='zona_cero' ? '🔒 PASA LA CALZADA · ATRÁPAME' : !open && M.id==='puente_grande' ? 'GANA LA ÚLTIMA PISTA CROSS' : open ? (done ? '✓ TERMINADA · ' : '') + (M.id === 'zona_cero' ? (zonaCleared > 0 && zonaCleared < 7 ? zonaCleared + '/7 ZONAS LIBERADAS · ' : '') + 'INFECTADOS · 7 ZONAS + RESCATE' : M.id === 'huentitan' ? 'CAÑÓN · DESCENSO' : M.id === 'metro_l3' ? 'HORA PICO · 4 VÍAS' : M.id === 'puente_grande' ? 'SUPERVIVENCIA · 15 MINUTOS' : M.mode === 'cross' ? 'TERRACERÍA · ' + M.levels.length + ' PISTAS' : M.special ? 'PERSECUCIÓN · ' + M.levels.length + ' TRAMOS' : M.levels.length + (M.levels.length === 1 ? ' PARADA' : ' PARADAS')) : 'BLOQUEADA';
           const best = (save.ranks && save.ranks[M.id]) || '';
-          const pctW = Math.round((done ? 1 : Math.max(0, Math.min(1, ((missionUnlocked(save, M.id) | 0) - 1) / Math.max(1, M.levels.length)))) * 100);
+          const pctW = M.id === 'zona_cero' ? Math.round(zonaCleared / 7 * 100) : Math.round((done ? 1 : Math.max(0, Math.min(1, ((missionUnlocked(save, M.id) | 0) - 1) / Math.max(1, M.levels.length)))) * 100);
           b.className = 'mission' + (mi === selMission ? ' sel' : '') + (open ? '' : ' locked') + (isNewM ? ' new' : '') + (M.special ? ' special' : '') + (E.extra ? ' extra' : '') + (done ? ' done' : '');
           b.disabled = !open;
           b.setAttribute('aria-pressed', String(mi === selMission));
@@ -650,14 +666,15 @@
         } else menuEl.classList.add('swap');
       }
       menuEl.dataset.selection = M.id;
-      $('worldKicker').textContent = E.extra ? 'EXTRA · DESAFÍO' : M.special ? 'MISIÓN ESPECIAL' : 'MUNDO ' + String(E.start + 1).padStart(2, '0') + ' / ' + String(STORY_WORLDS).padStart(2, '0');
+      $('worldKicker').textContent = M.id === 'zona_cero' ? 'NIVEL NUEVO · TRAS LA CALZADA' : E.extra ? 'EXTRA · DESAFÍO' : M.special ? 'MISIÓN ESPECIAL' : 'MUNDO ' + String(E.start + 1).padStart(2, '0') + ' / ' + String(STORY_WORLDS).padStart(2, '0');
       $('worldTitle').textContent = worldNames[M.id] || missionName(M);
-      $('worldDesc').textContent = worldDescriptions[M.id] || '';
+      $('worldDesc').textContent = (M.id==='zona_cero' && !zonaUnlocked(save)) ? 'Bloqueado: pasa La Calzada (la persecución «atrapame») para abrir Zona Cero · Sofía.' : (M.id==='puente_grande' && missionUnlocked(save,M.id)<1) ? 'Bloqueado: gana la última pista de Motocross fuera de práctica para abrir Puente Grande.' : (worldDescriptions[M.id] || '');
       if ($('worldTrack')) $('worldTrack').textContent = worldTracks[M.id] || '♪ BANDA SONORA ORIGINAL';
-      const unlocked = M.id === 'zona_cero' ? 1 : M.id === 'puente_grande' ? missionUnlocked(save, M.id) : (free ? M.levels.length : missionUnlocked(save, M.id));
+      const zonaCleared = Math.max(0, Math.min(7, (save.cleared && save.cleared.zona_cero) | 0));
+      const unlocked = M.id === 'zona_cero' ? (zonaUnlocked(save) ? Math.min(7, zonaCleared + 1) : 0) : M.id === 'puente_grande' ? missionUnlocked(save, M.id) : (free ? M.levels.length : missionUnlocked(save, M.id));
       const here = PR ? PR.resume(save, M.id) : 0;   // V60: parada desde la que se continúa
       const box = $('tramos');
-      const tramosKey = M.id + '|' + unlocked + '|' + here + '|' + M.levels.map((d) => {
+      const tramosKey = M.id + '|' + unlocked + '|' + here + '|' + zonaCleared + '|' + M.levels.map((d) => {
         const m = (save.contracts && save.contracts[d.id]) || {};
         const cd = M.mode === 'cross' && save.motocross && save.motocross.trackScores && save.motocross.trackScores[d.id] > 0 ? 1 : 0;
         return (m.main ? 1 : 0) + (m.bonus ? 2 : 0) + (cd ? 4 : 0);
@@ -667,13 +684,14 @@
         box.innerHTML = '';
         const frag = document.createDocumentFragment ? document.createDocumentFragment() : box;
         M.levels.forEach((def, i) => {
-          const ok = i < unlocked || free;
+          const ok = M.id === 'zona_cero' ? i < unlocked : (i < unlocked || free);
           const ch = def.storyIndex >= 0 ? ST.CHAPTERS[def.storyIndex] : null, title = (ch && ch.title) || def.label;
           const b = document.createElement('button');
           const medal = (save.contracts && save.contracts[def.id]) || {};
           const crossDone = M.mode === 'cross' && save.motocross && save.motocross.trackScores && save.motocross.trackScores[def.id] > 0;
-          b.className = 'tramo' + (ok ? '' : ' locked') + (def.isNew ? ' new' : '') + ((medal.main || crossDone) ? ' medal' : '') + (medal.bonus ? ' medal2' : '') + (here > 0 && i === here ? ' here' : '');
-          b.textContent = ok ? String(i + 1) : '·';
+          const zonaDone = M.id === 'zona_cero' && i < zonaCleared;
+          b.className = 'tramo' + (ok ? '' : ' locked') + (def.isNew ? ' new' : '') + ((medal.main || crossDone || zonaDone) ? ' medal' : '') + (medal.bonus ? ' medal2' : '') + (here > 0 && i === here ? ' here' : '');
+          b.textContent = zonaDone ? '✓' : ok ? String(i + 1) : '·';
           b.title = ok ? title + (def.isNew ? ' (NUEVO)' : '') + (medal.main ? ' · misión cumplida' : '') + (medal.bonus ? ' · opcional cumplido' : '') : 'Bloqueado: llega a la parada de este tramo';
           b.setAttribute('aria-label', ok ? (M.mode === 'cross' ? 'Pista ' : 'Parada ') + (i + 1) + ': ' + title : 'Parada ' + (i + 1) + ' bloqueada');
           b.disabled = !ok;
@@ -691,7 +709,7 @@
       }
       paintStops();
       const tl = $('tramosLabel');
-      if (tl) tl.textContent = (M.mode === 'cross' ? 'ELIGE UNA PISTA · ' : 'ELIGE UNA PARADA · ') + M.levels.length + (M.levels.length === 1 ? ' DISPONIBLE' : ' DISPONIBLES');
+      if (tl) tl.textContent = M.mode === 'zona' ? 'ZONAS DE GUADALAJARA · ' + zonaCleared + '/7 LIBERADAS' : (M.mode === 'cross' ? 'ELIGE UNA PISTA · ' : 'ELIGE UNA PARADA · ') + M.levels.length + (M.levels.length === 1 ? ' DISPONIBLE' : ' DISPONIBLES');
       // V58.6 + V60.15: los seis objetos como puntos (caché por máscara para evitar reescribir el DOM).
       const col = $('collection');
       const colKey = ST.ITEMS.map((it) => save.items[it.id] ? '1' : '0').join('');
@@ -707,7 +725,7 @@
       if (save.bestScore) rec.push('Récord ' + save.bestScore + ' pts');
       if (save.wins) rec.push(save.wins + (save.wins === 1 ? ' llegada' : ' llegadas'));
       rec.push('Banco ' + ((save.bank | 0)) + ' ◆');
-      if (PR && !PR.nextStory(save)) rec.unshift('HISTORIA COMPLETA ✓');
+      if (PR && PR.allComplete && PR.allComplete(save)) rec.unshift('TODO COMPLETO ✓'); else if (PR && !PR.nextStory(save)) rec.unshift('HISTORIA PRINCIPAL COMPLETA · FALTAN EXTRAS');
       if ($('records')) $('records').textContent = rec.join(' · ') || 'Sin récords todavía.';
       if (PR && $('menuPct')) {
         const pct = PR.completion(save).pct;
@@ -745,17 +763,27 @@
         const sc = ms && ms.trackScores && ms.trackScores[tr.id];
         const rk = ms && ms.trackRanks && ms.trackRanks[tr.id];
         extra = sc ? esc('RÉCORD ' + sc + ' PTS' + (rk ? ' · RANGO ' + rk : '')) : esc(tr.subtitle);
+        if (tr.mission) extra += ' · <span class="tiOpt">DESAFÍO:</span><span class="tiOptS" aria-hidden="true">◆</span> ' + esc(tr.mission.label);
         if (sc) medals = '<span class="tiMedal" title="Pista superada">✓</span>';
+        if (ms && ms.missionsDone && ms.missionsDone[tr.id]) medals += '<span class="tiMedal b" title="Desafío de pista cumplido">◆</span>';   // V70
       // V61: solo LA CALZADA es persecución. Huentitán y Metro L3 también son `special` y antes mostraban «ARRANQUE ·
       // AVENIDA ALCALDE · PERSECUCIÓN» (el primer tramo de la Calzada).
-      } else if (M.id === 'calzada' && CH && CH.SECTIONS[k]) { name = CH.SECTIONS[k].title; main = 'PERSECUCIÓN'; }
+      } else if (M.id === 'calzada' && CH && CH.SECTIONS[k]) {
+        name = CH.SECTIONS[k].title; main = 'PERSECUCIÓN';
+        const chSave = menuSave && menuSave.chase;
+        extra = '<span class="tiOpt">RETO:</span><span class="tiOptS" aria-hidden="true">◆</span> CADENA ×5 (8 ESLABONES)' +
+          (chSave && chSave.bestChain ? ' · MEJOR CADENA ' + (chSave.bestChain | 0) : '');
+        if (chSave && chSave.chainReto) medals = '<span class="tiMedal b" title="Reto de cadena cumplido">◆</span>';
+      }
       else {
         const ch = def.storyIndex >= 0 ? ST.CHAPTERS[def.storyIndex] : null;
         name = (ch && ch.title) || def.label;
         const t = CT && CT.planText ? CT.planText(def.id) : null;
-        if (t) { main = t.main; extra = [t.mod && esc(t.mod), t.bonus && '<span class="tiOpt">OPCIONAL:</span><span class="tiOptS" aria-hidden="true">★</span> ' + esc(t.bonus)].filter(Boolean).join(' · '); }
+        if (t) { main = t.main; extra = [t.mod && esc(t.mod), t.bonus && '<span class="tiOpt">OPCIONAL:</span><span class="tiOptS" aria-hidden="true">★</span> ' + esc(t.bonus),
+          t.reto && '<span class="tiOpt">RETO:</span><span class="tiOptS" aria-hidden="true">◆</span> ' + esc(t.reto)].filter(Boolean).join(' · '); }
         const m = (menuSave && menuSave.contracts && menuSave.contracts[def.id]) || {};
-        medals = (m.main ? '<span class="tiMedal" title="Misión cumplida">✓</span>' : '') + (m.bonus ? '<span class="tiMedal b" title="Opcional cumplido">★</span>' : '');
+        medals = (m.main ? '<span class="tiMedal" title="Misión cumplida">✓</span>' : '') + (m.bonus ? '<span class="tiMedal b" title="Opcional cumplido">★</span>' : '') +
+          (menuSave && menuSave.retos && menuSave.retos[def.id] ? '<span class="tiMedal b" title="Reto cumplido">◆</span>' : '');   // V70
       }
       info.innerHTML = '<b>' + (M.mode === 'cross' ? 'PISTA ' : M.special ? 'TRAMO ' : 'PARADA ') + (k + 1) + '/' + M.levels.length + '</b> <span class="tiName">' + esc(name) + '</span>' + medals +
         (main ? '<small><em>' + esc(main) + '</em>' + (extra ? ' · ' + extra : '') + '</small>' : '');
@@ -767,7 +795,7 @@
     function paintStart() {
       const b = $('start');
       if (!b || !playable) return;
-      const at = selStop(), cont = startStop(), M = MENU[selMission].M, word = M.mode === 'cross' ? 'PISTA ' : M.special ? 'TRAMO ' : 'PARADA ';
+      const at = selStop(), cont = startStop(), M = MENU[selMission].M, word = M.mode === 'zona' ? 'ZONA ' : M.mode === 'cross' ? 'PISTA ' : M.special ? 'TRAMO ' : 'PARADA ';
       // V60 · CONTINUAR: el mundo sigue desde la parada más lejana alcanzada. V60.2: con otra parada elegida, esa.
       b.textContent = at !== cont ? '▶  JUGAR ' + word + (at + 1) : at > 0 ? '▶  CONTINUAR · ' + word + (at + 1) : '▶  JUGAR DESDE EL INICIO';
     }
@@ -785,9 +813,8 @@
       difficulty: (v) => (C.difficulty[v] || C.difficulty.normal).label,
       ninaLook: (v) => ({ original: 'ORIGINAL', rosa: 'ROSA' }[v] || 'ORIGINAL'),
       misiones: (v) => (v === 'opcionales' ? 'OPCIONALES' : 'OBLIGATORIAS'),
-      quality: (v) => ({ '4k': '4K ULTRA', alta: 'MÁXIMA', rendimiento: 'RENDIMIENTO', auto: 'AUTOMÁTICA' }[v] || 'AUTOMÁTICA'),   // V65
-      cineFx: (v) => (v ? 'SÍ' : 'NO'), hdrBloom: (v) => (v ? 'SÍ' : 'NO'), volumetrics: (v) => (v ? 'SÍ' : 'NO'),
-      controlHints: (v) => (v ? 'SÍ' : 'NO'), steps: (v) => (v ? 'SÍ' : 'NO')   // V63.1 / V65
+      quality: (v) => ({ alta: 'MÁXIMA', rendimiento: 'RENDIMIENTO', auto: 'AUTOMÁTICA' }[v] || 'AUTOMÁTICA'),   // V62
+      cineFx: (v) => (v ? 'SÍ' : 'NO'), controlHints: (v) => (v ? 'SÍ' : 'NO'), steps: (v) => (v ? 'SÍ' : 'NO'), contrast: (v) => (v ? 'ALTO' : 'NORMAL')
     };
     function paintOpts(opt) {
       for (const pre of ['', 'p']) {
@@ -817,9 +844,9 @@
         const row = document.createElement('div'); row.className = 'shopRow' + (cost == null ? ' maxed' : '');
         row.innerHTML = '<span class="shopIcon">' + u.icon + '</span><span class="shopInfo"><b>' + esc(u.name) + '</b><small>' + esc(u.text) + '</small><i>NIVEL ' + lvl + ' / ' + max + '</i></span>';
         const b = document.createElement('button'); b.type = 'button'; b.className = 'opt shopBuy';
-        b.textContent = cost == null ? 'MÁXIMO' : cost + ' ◆';
+        const faltan = cost==null?0:Math.max(0,cost-(save.bank|0)); b.textContent = cost == null ? 'MÁXIMO' : faltan ? 'FALTAN ' + faltan + ' ◆' : cost + ' ◆';
         b.disabled = cost == null || (save.bank | 0) < cost;
-        b.setAttribute('aria-label', cost == null ? u.name + ': nivel máximo' : 'Comprar ' + u.name + ' por ' + cost + ' cristales');
+        b.setAttribute('aria-label', cost == null ? u.name + ': nivel máximo' : faltan ? u.name + ': faltan ' + faltan + ' cristales (cuesta ' + cost + ')' : 'Comprar ' + u.name + ' por ' + cost + ' cristales');
         b.onclick = () => { const r = cb.buy && cb.buy(u.id); showShop(r && r.ok ? '¡' + u.name + ' NIVEL ' + r.level + '!' : r && r.reason === 'faltan' ? 'FALTAN ' + r.need + ' CRISTALES' : ''); };
         row.appendChild(b); list.appendChild(row);
       }
@@ -870,8 +897,16 @@
     function paintBossCinematic() {
       const c = bossCineData.scenes[bossCineIndex], word = $('bossCineWord');
       $('bossCinematic').dataset.kind = bossCineData.kind;
-      const bg = { dog: 'assets/scenes/school_miguel_hidalgo/02_patio_escolar.webp', kid: 'assets/scenes/guadalajara_pro_v2/bg_centro_historico_pro_v2.webp',
-        drone: 'assets/cinematica/llegadas/estacion_lunar.webp', guardian_rey: 'assets/cinematica/parafalls/portal_reveal.webp' }[bossCineData.kind] || 'assets/cinematica/marino/fondo_santuario.webp';
+      // V71 · Un fondo por escena del jefe (antes 1 fondo para las 3 escenas).
+      const BOSS_BGS = {
+        dog: ['assets/scenes/school_miguel_hidalgo/01_aulas_superiores.webp', 'assets/scenes/school_miguel_hidalgo/02_patio_escolar.webp', 'assets/scenes/school_miguel_hidalgo/03_conserjeria_entrada.webp'],
+        kid: ['assets/scenes/generated/plaza_jacarandas_noche.webp', 'assets/scenes/guadalajara_pro_v2/bg_centro_historico_pro_v2.webp', 'assets/scenes/generated/azoteas_colonia.webp'],
+        poseidon: ['assets/cinematica/marino/fondo_descenso.webp', 'assets/cinematica/marino/fondo_santuario.webp', 'assets/cinematica/marino/fondo_playa.webp'],
+        drone: ['assets/cinematica/llegadas/estacion_lunar.webp', 'assets/backgrounds/secretos/espacial_oculto.webp', 'assets/cinematica/llegadas/gruta_cascada.webp'],
+        guardian_rey: ['assets/scenes/waterfalls/parafalls_v2/scene_01.webp', 'assets/cinematica/parafalls/portal_reveal.webp', 'assets/scenes/waterfalls/parafalls_v2/scene_03.webp']
+      };
+      const bgList = BOSS_BGS[bossCineData.kind] || BOSS_BGS.poseidon;
+      const bg = bgList[Math.min(bossCineIndex, bgList.length - 1)];
       const stage = $('bossCineScene');
       stage.style.backgroundImage = 'linear-gradient(180deg,rgba(4,14,26,.48),rgba(4,12,24,.9)),url("' + bg + '")';
       stage.style.backgroundSize = 'cover'; stage.style.backgroundPosition = 'center';
@@ -949,6 +984,7 @@
         const cc = G.run.contract, CTS = NS.Contracts, live = cc && CTS && !G.room;
         goal = live ? CTS.goalText(cc) : ($('objective').textContent || '');
         bonus = live && cc.bonus ? CTS.bonusText(cc) : '';
+        if (live && cc.reto) bonus += (bonus ? ' · ' : '') + CTS.retoText(cc);   // V70 reto ◆ en pausa
       }
       $('pauseWhere').textContent = where; $('pauseGoal').textContent = goal; $('pauseBonus').textContent = bonus;
       $('pauseBonus').hidden = !bonus; box.hidden = !goal;
@@ -956,9 +992,6 @@
     }
 
     /* ---------- Resultados ---------- */
-    const statGrid = (cells) => '<div class="resGrid">' + cells.map(([lbl, val, cls]) =>
-      '<div class="resStat' + (cls ? ' ' + cls : '') + '"><small>' + esc(lbl) + '</small><b>' + esc(String(val)) + '</b></div>'
-    ).join('') + '</div>';
     function itemsList(found) {
       return '<div class="itemsRow">' + ST.ITEMS.map((it, i) => '<span class="it' + (found.includes(i) ? ' got' : '') + '">' + (found.includes(i) ? esc(it.name) : '???') + '</span>').join('') + '</div>';
     }
@@ -971,7 +1004,9 @@
         $('resultTag').textContent = 'TRAMO ' + (s.tramo + 1) + ' · MISIÓN DEL TRAMO';
         $('resultTitle').innerHTML = 'MISIÓN<br><span>FALLIDA</span>';
         $('resultText').innerHTML = esc(e.contract.reason) + '<br><br><b>' + esc(e.contract.goal) + '</b><br><small>' + esc(e.contract.why) + '</small><br><br>Reintentas desde la última parada sin perder vidas.' +
-          (s.practice ? '<br><small>Práctica · el progreso y los récords de campaña se conservan.</small>' : '');
+          (e.bank != null ? '<br><small>+' + (e.banked|0) + ' cristales al banco · total ' + (e.bank|0) + ' ◆' +
+            (e.retoReward ? ' · ◆ reto de cadena ×5 +' + e.retoReward : '') +
+            (e.reduced ? ' · depósito reducido por repetición' : '') + '</small>' : '') + (s.practice ? '<br><small>Práctica · el progreso y los récords de campaña se conservan.</small>' : '');
         $('resultStars').innerHTML = ''; $('resultItems').innerHTML = '';
         $('retry').textContent = 'REINTENTAR LA MISIÓN'; $('retry').dataset.mode = 'retry';
         if ($('postCredits')) $('postCredits').hidden = true;
@@ -980,13 +1015,7 @@
       }
       $('resultTag').textContent = 'TE QUEDASTE EN EL TRAMO ' + tr;   // V62: misma numeración que el botón de reintentar
       $('resultTitle').innerHTML = 'SE FUE<br><span>OTRA VEZ…</span>';
-      const goGrid = statGrid([
-        ['TIEMPO', fmtTime(s.time)],
-        ['PUNTOS', s.score + (e.newScore ? ' ★' : ''), e.newScore ? 'hi' : ''],
-        ['CRISTALES', s.gems + ' ◆', 'gem'],
-        ['DESCENSO', s.depth + ' m']
-      ]);
-      $('resultText').innerHTML = goGrid + (G.checkpoint?.abyss ? 'Reaparecerás en la baliza de rescate ' + (G.checkpoint.index + 1) + '.' : 'La ruta sigue abierta. Reaparecerás en la parada del tramo ' + tr + '.');
+      $('resultText').innerHTML = 'Tiempo ' + fmtTime(s.time) + ' · ' + s.score + ' pts' + (e.newScore ? ' (¡récord!)' : '') + ' · ' + plural(s.gems, 'cristal', 'cristales') + ' · ' + s.depth + ' m<br>' + (G.checkpoint?.abyss ? 'Reaparecerás en la baliza de rescate ' + (G.checkpoint.index + 1) + '.' : 'La ruta sigue abierta. Reaparecerás en la parada del tramo ' + tr + '.');
       if (s.practice) $('resultText').innerHTML += '<br><small>Práctica · el progreso y los récords de campaña se conservan.</small>';
       $('resultStars').innerHTML = '';
       $('resultItems').innerHTML = s.totalItems > 0 ? itemsList(s.items) : '';
@@ -1013,15 +1042,7 @@
       delete $('retry').dataset.tramo;
       $('resultTag').textContent = e.mission === 0 ? 'ESCUELA BENITO JUÁREZ · RUTA 6' : (e.mission === 'huentitan' ? 'BARRANCA DE HUENTITÁN · GUADALAJARA' : e.mission === 'metro_l3' ? 'METRO LÍNEA 3 · MI TREN' : (MISSIONS[e.mission]?.label || 'TERMINAL ARCADAS · RUTA 6'));
       $('resultTitle').innerHTML = e.mission===0?'¡ESCUELA<br><span>SUPERADA!</span>':e.mission==='huentitan'?'¡BARRANCA<br><span>SUPERADA!</span>':e.mission==='metro_l3'?'¡METRO L3<br><span>SUPERADO!</span>':e.ending.title;
-      const vCells = [
-        ['TIEMPO', fmtTime(s.time) + (e.newTime ? ' ★' : ''), e.newTime ? 'hi' : ''],
-        ['PUNTOS', s.score + (e.newScore ? ' ★' : ''), e.newScore ? 'hi' : ''],
-        ['CRISTALES', s.gems + ' ◆', 'gem'],
-        ['ENEMIGOS', s.kills]
-      ];
-      if (s.totalBosses > 0) vCells.push(['JEFES', s.bosses + '/' + s.totalBosses]);
-      if (s.totalSecrets) vCells.push(['ZONA SECRETA', s.secrets ? 'SÍ' : 'NO']);
-      $('resultText').innerHTML = esc(e.mission===0?'Sofía, Luna y Morita cruzaron el portón y alcanzaron la Ruta 6. El viaje continúa por Guadalajara.':e.ending.text) + statGrid(vCells) + (s.practice ? '<small>Práctica · el progreso y los récords de campaña se conservan.</small>' : s.relaxed ? '<small>Modo relajado activo: los récords cuentan igual, pero sin perder vidas.</small>' : '') + (e.fullRun ? '' : '<br><small>Empezaste en un tramo intermedio: el mejor tiempo solo cuenta desde el tramo 1.</small>');
+      $('resultText').innerHTML = esc(e.mission===0?'Sofía, Luna y Morita cruzaron el portón y alcanzaron la Ruta 6. El viaje continúa por Guadalajara.':e.ending.text) + '<br><br>Tiempo ' + fmtTime(s.time) + (e.newTime ? ' (¡mejor tiempo!)' : '') + ' · ' + s.score + ' pts' + (e.newScore ? ' (¡récord!)' : '') + ' · ' + plural(s.gems, 'cristal', 'cristales') + ' · ' + plural(s.kills, 'enemigo', 'enemigos') + (s.totalBosses > 0 ? ' · jefes ' + s.bosses + '/' + s.totalBosses : '') + (s.totalSecrets ? ' · zona secreta ' + (s.secrets ? 'encontrada' : 'sin encontrar') : '') + (s.practice ? '<br><small>Práctica · el progreso y los récords de campaña se conservan.</small>' : s.relaxed ? '<br><small>Modo relajado activo: los récords cuentan igual, pero sin perder vidas.</small>' : '') + (e.fullRun ? '' : '<br><small>Empezaste en un tramo intermedio: el mejor tiempo solo cuenta desde el tramo 1.</small>');
       // V63.6: las estrellas ganadas aparecen una por una (main.js toca una nota por cada una con el mismo ritmo).
       $('resultStars').innerHTML = starsHtml(e.stars);
       // V58 · Llaves USB (los seis objetos) y escena post-créditos.
@@ -1029,13 +1050,14 @@
         (e.postCredits ? ' · ¡ESCENA POST-CRÉDITOS DESBLOQUEADA!' : e.lastMission ? ' · Reúne las seis para ver la escena final.' : '') +
         // V58.8.38: dónde quedó cada llave que falta (cuarto secreto de esa parada).
         (e.missingKeys && e.missingKeys.length ? '<br><small>Faltan: ' + e.missingKeys.map((k) => esc(k.name.toLowerCase()) + ' (' + esc(k.world.replace(/^MISIÓN \d+ · /, '').toLowerCase()) + ', parada ' + k.tramo + ')').join(' · ') + '. Están en los cuartos secretos.</small>' : '');
-      const cs = s.contracts, contractLine = cs && cs.total ? '<br><b>MISIONES CUMPLIDAS: ' + cs.main + ' / ' + cs.total + ' · OPCIONALES: ' + cs.bonus + ' / ' + cs.total + '</b>' : '';
+      const cs = s.contracts, contractLine = cs && cs.total ? '<br><b>MISIONES CUMPLIDAS: ' + cs.main + ' / ' + cs.total + ' · OPCIONALES: ' + cs.bonus + ' / ' + cs.total +
+        (cs.retoTotal ? ' · RETOS ◆ ' + cs.reto + ' / ' + cs.retoTotal : '') + '</b>' : '';   // V70
       const ob = e.parafallsObby;
       const obbyLine = ob ? '<br><b>DESAFÍO OBBY BLOX (' + ob.obbyRank + ' · ' + ob.pct + '%):</b> Balizas ' + ob.beaconsLit + '/' + ob.beaconsTotal + ' · Aros ' + ob.ringsGot + '/' + ob.ringsTotal + ' · Cajas ' + ob.dropsOpen + '/' + ob.dropsTotal + ' · Talleres ' + ob.buildsDone + '/3' + (ob.bestStreak >= 2 ? ' · Racha máx. ' + ob.bestStreak : '') : '';
       const eo = e.espacialOrbital;
       const orbitalLine = eo ? '<br><b>DESAFÍO ORBITAL (' + eo.rank + ' · ' + eo.pct + '%):</b> Células ' + eo.cellsGot + '/' + eo.cellsTotal + ' · Aros ' + eo.ringsHit + '/' + eo.ringsTotal + ' · Antenas ' + eo.satsActive + '/' + eo.satsTotal + (eo.meteorsParried ? ' · Meteoritos ' + eo.meteorsParried : '') + (eo.maxStreak >= 2 ? ' · Racha máx. ' + eo.maxStreak : '') : '';
       const ep = e.escuelaPosada;
-      const posadaLine = ep ? '<br><b>DÍA DE CLASES Y POSADA (' + ep.rank + ' · ' + ep.pct + '%):</b> Boleta <b>' + esc(ep.gradeLabel || 'B') + '</b> · Clases ' + (ep.classesDone | 0) + '/' + (ep.classesTotal || 6) + ' · Tareas ' + (ep.assignmentsGot | 0) + '/' + (ep.assignmentsTotal || 9) + ' · Lab ' + (ep.labsDone | 0) + '/' + (ep.labsTotal || 3) + ' · Piñatas ' + ep.pinatasBroken + '/' + ep.pinatasTotal + ' · Casilleros ' + ep.lockersOpened + '/' + ep.lockersTotal + (ep.maxStreak >= 2 ? ' · Racha máx. ' + ep.maxStreak : '') : '';
+      const posadaLine = ep ? '<br><b>POSADA ESCOLAR (' + ep.rank + ' · ' + ep.pct + '%):</b> Piñatas ' + ep.pinatasBroken + '/' + ep.pinatasTotal + ' · Casilleros ' + ep.lockersOpened + '/' + ep.lockersTotal + ' · Timbres ' + ep.bellsRung + '/' + ep.bellsTotal + (ep.ballGoals ? ' · Goles ' + ep.ballGoals : '') + (ep.maxStreak >= 2 ? ' · Racha máx. ' + ep.maxStreak : '') : '';
       const gt = e.guadalajaraTapatio;
       const tapatioLine = gt ? '<br><b>RUTA TAPATÍA (' + gt.rank + ' · ' + gt.pct + '%):</b> Actos ' + (gt.acts || 0) + '/' + (gt.actsTotal || 5) + (gt.routeComplete ? ' · RUTA 6 REACTIVADA' : '') + ' · Tejuinos ' + gt.stallsGot + '/' + gt.stallsTotal + ' · Mariachis ' + gt.mariachisPlayed + '/' + gt.mariachisTotal + ' · Paradas R6 ' + gt.stopsChecked + '/' + gt.stopsTotal + (gt.cratesSmashed ? ' · Huacales ' + gt.cratesSmashed : '') + (gt.maxStreak >= 2 ? ' · Racha máx. ' + gt.maxStreak : '') : '';
       const sa = e.submarinoAbisal;
@@ -1071,24 +1093,18 @@
     function showChaseResult(e) {
       const s = e.stats || {}, SEC = NS.Chase.SECTIONS;
       const nextButton = $('nextSchoolMission');
-      const cGrid = statGrid([
-        ['TIEMPO', fmtTime(s.t || 0)],
-        ['PUNTOS', s.score || 0, 'hi'],
-        ['DERRIBOS', s.takedowns || 0],
-        ['SALTOS', s.jumps || 0],
-        ['CRISTALES', (s.gems || 0) + ' ◆', 'gem']
-      ]);
+      const line = 'Tiempo ' + fmtTime(s.t || 0) + ' · ' + (s.score || 0) + ' pts · ' + plural(s.takedowns || 0, 'derribo', 'derribos') + ' · ' + plural(s.jumps || 0, 'salto', 'saltos') + ' · ' + plural(s.gems || 0, 'cristal', 'cristales');
       if (e.won) {
         nextButton.hidden = false; nextButton.dataset.mission = '2'; delete nextButton.dataset.tramo; nextButton.textContent = 'CONTINUAR · EL SUBMARINO';
         $('retry').classList.add('secondary');
         $('resultTag').textContent = 'MISIÓN ESPECIAL · LA CALZADA';
         $('resultTitle').innerHTML = '¡CALZADA<br><span>SUPERADA!</span>';
-        $('resultText').innerHTML = esc('El Maestro Enojón se quedó sin moto, la Señora de la Cuchara sin scooter, el tráiler de Los Zopilotes quedó atrás y la moto de mamá voló sobre la barranca. La corriente de la presa llevó a Sofía, Luna y Morita hasta el mar.') + cGrid +
-          (e.best && e.best.bestTime ? '<small>Mejor tiempo completo ' + fmtTime(e.best.bestTime) + ' · récord ' + (e.best.bestScore || 0) + ' pts</small>' : '') +
-          (s.practice ? '<br><small>Práctica · el progreso y los récords de campaña se conservan.</small>' : '');
+        $('resultText').innerHTML = esc('El Maestro Enojón se quedó sin moto, la Señora de la Cuchara sin scooter, el tráiler de Los Zopilotes quedó atrás y la moto de mamá voló sobre la barranca. La corriente de la presa llevó a Sofía, Luna y Morita hasta el mar.') + '<br><br>' + line +
+          (e.best && e.best.bestTime ? '<br><small>Mejor tiempo completo ' + fmtTime(e.best.bestTime) + ' · récord ' + (e.best.bestScore || 0) + ' pts</small>' : '') +
+          (e.bank != null ? '<br><small>+' + (e.banked|0) + ' cristales al banco · total ' + (e.bank|0) + ' ◆</small>' : '') + (s.practice ? '<br><small>Práctica · el progreso y los récords de campaña se conservan.</small>' : '');
         $('resultStars').innerHTML = starsHtml(e.stars || 1);
         $('retry').textContent = 'JUGAR OTRA VEZ'; $('retry').dataset.mode = 'again'; $('retry').dataset.mission = 'calzada'; delete $('retry').dataset.tramo;
-        if (e.best && e.best.lastRank) $('resultText').innerHTML += '<br><span class="rankBadge r' + e.best.lastRank + '">' + e.best.lastRank + '</span> <b>CALIFICACIÓN ' + e.best.lastRank + '</b>';
+        if (e.rank) $('resultText').innerHTML += '<br><span class="rankBadge r' + e.rank + '">' + e.rank + '</span> <b>CALIFICACIÓN ' + e.rank + '</b>'; else if (!s.practice && s.startSection>0) $('resultText').innerHTML += '<br><small>Calificación solo desde el tramo 1.</small>';
         $('resultText').innerHTML += achLine(e.achievements);
       } else {
         nextButton.hidden = true;
@@ -1096,7 +1112,7 @@
         const why = { traffic: 'Chocaste con el tráfico', barrier: 'Te estrellaste contra una valla', ram: 'Una patrulla te embistió', crash: 'Te cerraron el paso', gap: 'Caíste a la zanja', crate: 'Una caja del tráiler te detuvo', barrel: 'Un barril de Los Zopilotes te detuvo', spikes: 'Las tachuelas te poncharon la llanta', truck: 'Chocaste con el tráiler blindado', piedra: 'Una piedra del niño te detuvo', regla: 'El Maestro te alcanzó con la regla', dash: 'El Maestro te embistió', caballito: 'El Maestro te cayó encima en caballito', cuchara: 'La Señora de la Cuchara te alcanzó con su cuchara', scooter: 'La Señora de la Cuchara te embistió con su scooter', salto: 'La Señora de la Cuchara te cayó encima con su scooter' }[e.reason] || 'La moto ya no aguanta';
         $('resultTag').textContent = 'LA CALZADA · TRAMO ' + ((s.section | 0) + 1) + ' · ' + (SEC[s.section | 0] ? SEC[s.section | 0].title : '');
         $('resultTitle').innerHTML = '¡TE<br><span>DETUVIERON!</span>';
-        $('resultText').innerHTML = esc(why + '.') + cGrid + 'Reaparecerás al inicio del tramo ' + ((e.section | 0) + 1) + ' con la moto reparada.';
+        $('resultText').innerHTML = esc(why + '.') + '<br><br>' + line + (e.bank != null && e.banked ? '<br><small>+' + (e.banked|0) + ' cristales ya depositados al banco · total ' + (e.bank|0) + ' ◆</small>' : '') + '<br>Reaparecerás al inicio del tramo ' + ((e.section | 0) + 1) + ' con la moto reparada.';
         $('resultStars').innerHTML = '';
         $('retry').textContent = 'REINTENTAR DESDE EL TRAMO ' + ((e.section | 0) + 1); $('retry').dataset.mode = 'retry';
       }
@@ -1113,14 +1129,9 @@
       const nextTrack = e.nextTrack != null && TR[e.nextTrack] ? TR[e.nextTrack] : null;
       const nextMission = e.nextMission === 'puente_grande';
       const nextButton = $('nextSchoolMission');
-      const xGrid = statGrid([
-        ['POSICIÓN', (s.place || 1) + '.º / 4', (s.place || 1) === 1 ? 'hi' : ''],
-        ['TIEMPO', fmtTime(s.t || 0)],
-        ['PUNTOS', s.score || 0, 'hi'],
-        ['TRUCOS', (s.tricks || 0) + ' (' + (s.flips || 0) + ' giros)'],
-        ['AROS / REBASES', (s.gatesHit || 0) + ' / ' + (s.overtakes || 0)],
-        ['CRISTALES', (s.gems || 0) + ' ◆', 'gem']
-      ]);
+      const line = 'Tiempo ' + fmtTime(s.t || 0) + ' · ' + (s.score || 0) + ' pts · ' +
+        plural(s.tricks || 0, 'truco', 'trucos') + ' · ' + plural(s.flips || 0, 'giro', 'giros') + ' · ' +
+        plural(s.perfects || 0, 'aterrizaje perfecto', 'aterrizajes perfectos') + ' · ' + plural(s.gems || 0, 'cristal', 'cristales');
       if (e.won) {
         nextButton.hidden = !nextTrack && !nextMission;
         if (nextTrack) {
@@ -1135,13 +1146,14 @@
         $('retry').classList.toggle('secondary', !!nextTrack || nextMission);
         $('resultTag').textContent = 'PISTA DE CROSS · ' + cur.title;
         $('resultTitle').innerHTML = '¡META<br><span>DE CROSS!</span>';
-        $('resultText').innerHTML = esc('¡Gran exhibición de terracería! Sofía, Luna y Morita dominaron las montañas de tierra y terminaron ' + (s.place || 1) + '.º de 4 en la meta.') +
-          xGrid +
-          (s.podiumBonus ? '<b>BONO DE PODIO: +' + s.podiumBonus + ' PTS</b> · ' : '') +
-          (s.bestCombo ? '<b>MEJOR COMBO AÉREO: ' + s.bestCombo + ' PTS</b>' : '') +
+        $('resultText').innerHTML = esc('¡Gran exhibición de terracería! Sofía, Luna y Morita dominaron las montañas de tierra y cruzaron la meta.') +
+          '<br><br>' + line +
+          (s.bestCombo ? '<br><b>MEJOR COMBO AÉREO: ' + s.bestCombo + ' PTS</b>' : '') +
           (s.mission ? '<br><b>' + (s.missionComplete ? '✓ DESAFÍO COMPLETADO: ' : 'DESAFÍO: ') + esc(s.mission.label) + ' · ' + (s.missionProgress | 0) + '/' + (s.mission.target | 0) + (s.missionComplete ? ' · +' + (s.missionBonus | 0) + ' pts' : '') + '</b>' : '') +
           (e.rank ? '<br><span class="rankBadge r' + e.rank + '">' + e.rank + '</span> <b>CALIFICACIÓN ' + e.rank + '</b>' : '') +
-          (e.banked != null ? '<br><small>+' + (e.banked | 0) + ' cristales al banco · total ' + (e.bank | 0) + ' ◆</small>' : '') +
+          (e.banked != null ? '<br><small>+' + (e.banked | 0) + ' cristales al banco · total ' + (e.bank | 0) + ' ◆' +
+            (s.retoReward ? ' · ◆ desafío de pista +' + s.retoReward : '') +
+            (s.depositReduced ? ' · depósito reducido por repetición' : '') + '</small>' : '') +
           (s.practice ? '<br><small>Práctica · el progreso y los récords se conservan.</small>' : '');
         $('resultStars').innerHTML = starsHtml(e.stars || 1);
         $('retry').textContent = 'CORRER ESTA PISTA OTRA VEZ';
@@ -1152,7 +1164,7 @@
         $('resultTag').textContent = 'PISTA DE CROSS · ' + cur.title;
         $('resultTitle').innerHTML = '¡CAÍDA<br><span>EN TIERRA!</span>';
         $('resultText').innerHTML = esc('Se agotaron los cascos en las montañas de terracería. Equilibra la moto antes de aterrizar y aprovecha el nitro antes de cada rampa.') +
-          xGrid + 'Volverás al último punto de control con la moto lista.';
+          '<br><br>' + line + '<br>Volverás al último punto de control con la moto lista.';
         $('resultStars').innerHTML = '';
         $('retry').textContent = 'REINTENTAR DESDE EL CHECKPOINT';
         $('retry').dataset.mode = 'retry';
@@ -1277,7 +1289,7 @@
     /* ---------- Cableado de botones ---------- */
     function bind() {
       $('start').onclick = () => playSelected();
-      if ($('titleVersion')) $('titleVersion').textContent = 'V' + C.version + ' · EDICIÓN CONSOLA 4K ULTRA';
+      if ($('titleVersion')) $('titleVersion').textContent = 'V' + C.version + ' · EDICIÓN PREMIUM';
       // V62 · Respaldo de partida: exporta un JSON o carga el de otro dispositivo.
       if ($('optExport')) $('optExport').onclick = () => { cb.click(); if (cb.exportSave) cb.exportSave(); };
       if ($('optImport')) $('optImport').onclick = () => { cb.click(); const f = $('optImportFile'); if (f) f.click(); };
@@ -1287,10 +1299,10 @@
         e.target.value = '';
       };
       // V60 · logros, créditos y título.
-      if ($('btnProgress')) $('btnProgress').onclick = () => { cb.click(); if (cb.duck) cb.duck(true); showProgress(); };
-      if ($('progressBack')) $('progressBack').onclick = () => { (cb.back ? cb.back : cb.click)(); if (cb.duck) cb.duck(false); cb.menu(); };
+      if ($('btnProgress')) $('btnProgress').onclick = () => { cb.click(); showProgress(); };
+      if ($('progressBack')) $('progressBack').onclick = () => { cb.click(); cb.menu(); };
       if ($('btnCredits')) $('btnCredits').onclick = () => { cb.click(); showCredits({ from: 'progress' }); };
-      if ($('creditsBack')) $('creditsBack').onclick = () => { (cb.back ? cb.back : cb.click)(); skipCredits(); };
+      if ($('creditsBack')) $('creditsBack').onclick = () => { cb.click(); skipCredits(); };
       if ($('creditsNext')) $('creditsNext').onclick = () => { cb.click(); cb.epilogue && cb.epilogue(); };
       if ($('titleStart')) $('titleStart').onclick = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); if (cb.titleStart) cb.titleStart(); };
       if ($('title')) $('title').onclick = () => { const b = $('titleStart'); if (b && !b.disabled && cb.titleStart) cb.titleStart(); };
@@ -1299,16 +1311,16 @@
       // el prólogo y empezaba el juego).
       $('btnStory').onclick = () => { cb.click(); if (cb.cine) cb.cine(); else if (!(cb.story && cb.story())) showCinematic(null); };
       $('cineCardNext').onclick = () => { cb.click(); cineCardGo(); };
-      $('cineCardExit').onclick = () => { (cb.back ? cb.back : cb.click)(); cineCardQuit(); };
-      $('btnHowto').onclick = () => { cb.click(); if (cb.duck) cb.duck(true); show('guide'); };
-      $('guideBack').onclick = () => { (cb.back ? cb.back : cb.click)(); if (cb.duck) cb.duck(false); cb.menu(); };
-      $('guidePlay').onclick = () => { cb.click(); if (cb.duck) cb.duck(false); playSelected(); };
+      $('cineCardExit').onclick = () => { cb.click(); cineCardQuit(); };
+      $('btnHowto').onclick = () => { cb.click(); show('guide'); };
+      $('guideBack').onclick = () => { cb.click(); cb.menu(); };
+      $('guidePlay').onclick = () => { cb.click(); playSelected(); };
       $('cineNext').onclick = () => { cb.click(); cinematicNext(); };
-      $('cineSkip').onclick = () => { (cb.back ? cb.back : cb.click)(); cinematicFinish(); };
+      $('cineSkip').onclick = () => { cb.click(); cinematicFinish(); };
       $('bossCineNext').onclick = () => { cb.click(); bossCinematicNext(); };
-      $('bossCineSkip').onclick = () => { (cb.back ? cb.back : cb.click)(); bossCinematicFinish(); };
+      $('bossCineSkip').onclick = () => { cb.click(); bossCinematicFinish(); };
       $('introNext').onclick = () => { cb.click(); introNext(); };
-      $('introSkip').onclick = () => { (cb.back ? cb.back : cb.click)(); introSkip(); };
+      $('introSkip').onclick = () => { cb.click(); introSkip(); };
       // Tocar la pantalla (fuera de los botones) avanza/salta la cinemática.
       const tapAdvance = (panelId, fn) => {
         const el = $(panelId);
@@ -1323,11 +1335,11 @@
       tapAdvance('intro', introNext);
       $('optDiff').onclick = () => cb.option('difficulty');
       // V50: panel de opciones completo (desde el menú y desde la pausa).
-      $('btnOptions').onclick = () => { cb.click(); if (cb.duck) cb.duck(true); showOptions('menu'); };
-      if ($('btnShop')) $('btnShop').onclick = () => { cb.click(); if (cb.duck) cb.duck(true); showShop(); };
-      if ($('shopBack')) $('shopBack').onclick = () => { (cb.back ? cb.back : cb.click)(); if (cb.duck) cb.duck(false); cb.menu(); };
+      $('btnOptions').onclick = () => { cb.click(); showOptions('menu'); };
+      if ($('btnShop')) $('btnShop').onclick = () => { cb.click(); showShop(); };
+      if ($('shopBack')) $('shopBack').onclick = () => { cb.click(); cb.menu(); };
       $('poptMore').onclick = () => { cb.click(); showOptions('pausePanel'); };
-      $('optBack').onclick = () => { (cb.back ? cb.back : cb.click)(); if (optReturn === 'menu' && cb.duck) cb.duck(false); show(optReturn); };
+      $('optBack').onclick = () => { cb.click(); show(optReturn); };
       for (const b of document.querySelectorAll('#optionsPanel [data-opt]')) b.onclick = () => cb.option(b.dataset.opt);
       $('optReset').onclick = () => {
         const now = Date.now();
@@ -1342,10 +1354,10 @@
       $('pause').onclick = () => cb.togglePause();
       $('resumeBtn').onclick = () => cb.togglePause();
       $('restartBtn').onclick = () => cb.retryFromCheckpoint();
-      $('quitBtn').onclick = () => { (cb.back ? cb.back : cb.click)(); cb.menu(); };
+      $('quitBtn').onclick = () => cb.menu();
       $('nextSchoolMission').onclick = () => { cb.click(); cb.start(missionArg($('nextSchoolMission').dataset.mission), Number($('nextSchoolMission').dataset.tramo) || 0); };
       $('retry').onclick = () => ($('retry').dataset.mode === 'again' ? cb.start(missionArg($('retry').dataset.mission ?? MENU[selMission].start), Number($('retry').dataset.tramo) || 0) : cb.retry());
-      $('back').onclick = () => { (cb.back ? cb.back : cb.click)(); cb.menu(); };
+      $('back').onclick = () => cb.menu();
     }
     bind();
 
@@ -1384,7 +1396,7 @@
       }, true);
     })();
 
-    return { STAR_STEP, bossCard, bossDown, showCineCard, achievement, menuNotice, showProgress, showCredits, titleProgress, titleReady, show, toast, chapter, sign, itemCard, hurtFlash, tick, clearOverlays, hud, paintMenu, paintOpts, showIntro, showCinematic, showBossCinematic, bossCinematicIndex: kind => BOSS_CINEMATICS[kind]?.saveIndex, showOptions, bossCinematicActive: () => activePanel === 'bossCinematic', showGuide: () => show('guide'), showGameOver, showVictory, showChaseResult, showCrossResult, showShop, setLoading, setPlaying, fmtTime, paintPause, padNav, usingPad, goBack };
+    return { STAR_STEP, bossCard, bossDown, showCineCard, achievement, menuNotice, placeToast, showProgress, showCredits, titleProgress, titleReady, show, toast, chapter, sign, itemCard, hurtFlash, tick, clearOverlays, hud, paintMenu, paintOpts, showIntro, showCinematic, showBossCinematic, bossCinematicIndex: kind => BOSS_CINEMATICS[kind]?.saveIndex, showOptions, bossCinematicActive: () => activePanel === 'bossCinematic', activePanel: () => activePanel, showGuide: () => show('guide'), showGameOver, showVictory, showChaseResult, showCrossResult, showShop, setLoading, setPlaying, fmtTime, paintPause, padNav, usingPad, goBack };
   }
 
   NS.UI = { createUI };
