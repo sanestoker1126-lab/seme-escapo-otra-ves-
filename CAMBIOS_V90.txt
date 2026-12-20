@@ -1,0 +1,69 @@
+V90.0.0 · COLONIAS DE NOCHE VIVA (apagón habitado, sin lavar la noche)
+======================================================================
+Ronda "siguiente tramo peor" tras V89, a petición de Viridiana ("Continúa").
+Sin APK hasta el final (regla suya), sin publicar, sin push, sin FLUX.
+Todo procedural/cacheado: ningún frame nuevo hizo falta.
+
+AUDITORÍA (44 capturas frescas, entrada+mitad, misma parada que V89)
+--------------------------------------------------------------------
+Método declarado: captura 1280x720 reducida a 320x180, luminancia Rec.709
+media y % de píxeles oscuros con lum < 40; además recorte central.
+Antes, lo peor: entrada Colonias de noche (gdl_noche, misión 1 tramo 1)
+lum 51,3 / oscuro 43,4 % (centro 59,3 / 33,0 %). Siguiente: Plaza entrada
+54,5 / 43,2 % (centro 65,4). Espacio entrada ya quedó en 76,2 (centro 89,3)
+tras V89. Confirmado: Colonias era lo peor.
+
+QUÉ SE REHIZO (solo gdl_noche / estilo noche, causa acotada)
+------------------------------------------------------------
+- Cielo violeta vivo (sigue siendo noche) y suelo nuevo calle_noche: asfalto
+  azul-gris, reflejos de farol, pétalos de jacaranda y charco con luna.
+- Imagen propia del apagón procesada aparte (brightness 1.66 solo en este
+  tramo; el resto de la noche conserva 1.14) con resplandor cálido horneado
+  sobre el horizonte y menos oscurecido/viñeta. Velo cálido que levanta en
+  vez de oscurecer, solo en el apagón. Hito de casas de colonia 0,24->0,42.
+- Capa nueva drawColoniasViva tras la ruta: ventanas cálidas escasas
+  (~1 de cada 3, apagón habitado; una veladora parpadea), faroles de calle
+  con halo y charco de luz, postes con cables en catenaria cruzando el cielo
+  y tinacos en el horizonte. El cable con corriente peligroso sigue siendo
+  el obstáculo firmado de la ruta, no el fondo.
+- Fachada noche más cálida, ventanas encendidas legibles, tendedero bajo la
+  cornisa y arreglo real: el farol de fachada se dibujaba sobre la repisa
+  pero la caché del cuerpo solo reservaba 6 px arriba y lo recortaba; ahora
+  reserva 110 (como la copa de jacaranda de Plaza con 150).
+- Calidad baja degrada (sin postes/faroles bajo q 0,62); modo calma y
+  reducir movimiento congelan el pulso de faroles y la veladora.
+- Sin tocar geometría, enemigos, economía ni guardado.
+
+MEDICIÓN ANTES -> DESPUÉS (misma parada y método)
+-------------------------------------------------
+Entrada Colonias: lum 51,3 -> 65,8; oscuro 43,4 % -> 29,9 %;
+  centro lum 59,3 -> 80,5; centro oscuro 33,0 % -> 12,8 %.
+Mitad Colonias:   lum 60,6 -> 75,6; oscuro 32,0 % -> 19,4 %;
+  centro lum 70,8 -> 90,7 (sin lavarse: sigue noche en captura).
+Re-auditoría completa después: Colonias entrada ya no es lo peor.
+Siguiente peor candidato: Plaza entrada lum 54,5 / oscuro 43,2 %
+(centro 65,4), luego Plaza mitad 59,8.
+
+PRUEBAS
+-------
+- Baseline V89 test:node verde antes de tocar nada.
+- test:node completo verde, incluye suite nueva v90_colonias_noche 5/5
+  (apagón acotado, luz solo en el tramo, calma/calidad, geometría/jefe/
+  presupuestos intactos, versión 90.0.0 HTML<->sw).
+- test:cross verde. test:contracts no corre: falta tsc en la VM (igual que
+  en rondas anteriores); no se afirma que pasó.
+- QA Chromium tests/qa_v90_cdp.js 78/78, 0 errores JS: escritorio
+  1280x720 entrada+mitad, teléfono 390x844 y 844x390 con giro sin
+  reinicio, nada tapa HUD ni controles.
+- Versión 90.0.0 consistente en config/build, package, lock, SW cache,
+  cache-busting HTML<->sw y tests.
+
+LÍMITES HONESTOS
+----------------
+- La entrada sigue incluyendo paneles HUD oscuros en la medición completa;
+  el centro jugable quedó en 80,5, cerca del nivel de Espacio (89,3) sin
+  dejar de ser noche. Subir más lavaría el apagón.
+- Sin prueba en teléfono real de Viridiana; el pulso de faroles es
+  procedural y se congela en calma.
+- Kit de publicación/APK siguen lagando por su regla: se reconstruyen al
+  final. Push a GitHub sigue pendiente por autenticación; no reintentado.

@@ -1,0 +1,19 @@
+V80.0.0 · Zona Cero sincronizado a la V38 (antes V34 dentro del nivel)
+- El nivel ZONA CERO · SOFÍA (tras La Calzada, mismo candado «PASA LA CALZADA ·
+  ATRÁPAME» y progreso x/7) ahora trae la V38 standalone completa: detalle
+  nivel por nivel (V35), estructura propia por nivel (V36: glorieta Minerva,
+  andador Tlaquepaque, camellón Calzada, plaza Centro, tianguis Tonalá),
+  fachadas/ambiente por nivel (V37) y jefes + modos extra (V38: un jefe por
+  zona con registro, Supervivencia infinita, Contrarreloj y Solo a golpes con
+  récords en el guardado separado; los modos no marcan zonas, no farmean ◆).
+- Fachadas tapatías V78 conservadas donde encajan: frentes fotográficos solo
+  en colonial/casa (Centro y Tlaquepaque); nave/hotel/avenida/glorieta/taller
+  conservan su identidad V37 (cortinas, neón, marquesina, esquina redondeada,
+  cántaros). Atlas2 a 16 filas POT: las 12 filas NPOT de V78/V79 dejaban la
+  textura incompleta en WebGL1 (frentes y letreros negros, verificado en QA).
+- Conservado de V77/V78: puente postMessage (+50 ◆ por zona, origen
+  verificado), banner pequeño que no tapa, tarjeta con arte, progreso real,
+  iframe endurecido, botón volver 44 px, ATRÁS Android, precache SW 80.0.0.
+- zona_cero.html: 3.332.452 → 3.374.426 bytes. Sin FLUX ni generaciones.
+- Suites node completas y QA Chromium con WebGL (swiftshader); falta su
+  Android real. Nada pusheado ni publicado.

@@ -1,0 +1,29 @@
+SE ME ESCAPÓ OTRA VEZ · V68.0.0 · PULIDO, RENDIMIENTO Y FLUJO
+Fecha: 2026-12-15. Rama: muse/premium-v66. Sin push.
+
+RENDIMIENTO Y GUADALAJARA
+- Calidad adaptativa: escritorio ya reduce píxeles (1280×720 -> 704×396 con q=0,55 en QA); cuenta cuadros durante cooldown; baja con cooldown 2,5 s y sube tras 120 cuadros rápidos con cooldown 5 s.
+- Precarga/decodificación en idle del tramo actual y los dos siguientes; entryArt incluye arte, overlay y piel siguientes.
+- Cuerpos de plataforma de Guadalajara cacheados como sprite por plataforma/estilo/tipo/ancho/calidad, con textura procedural de cantera, teja, roca y follaje al pintar la caché.
+- Fondo con paralaje vertical por progreso del tramo; skyline y capa cercana pintadas con copias envueltas; bruma y lavado dorado fusionados en un velo; ventanas encendidas más tenues; cantera menos rosa.
+- Barranca: thin/stair como cuña de roca tallada con tablón, cuerdas y vegetación, sin zancos.
+
+METRO, PARAFALLS Y CALZADA
+- Metro: velo máximo 0,07, sombra de unión 0,3, gradación viñeta/base/luz 0,32/0,12/0,10, luces siempre a alfa baja fuera de noche, halos cacheados y andén/rieles más claros. Fosos y túneles siguen negros; rojo/ámbar intactos.
+- Parafalls: halos de cristales cacheados por color; radiales por cuadro 18 -> 0 en la medida QA.
+- Calzada: degradados estáticos y glow cacheados por coordenadas/colores cuantizados; escala y cámara intactas.
+
+EQUILIBRIO, ACCESIBILIDAD Y FLUJO
+- Cross: continuar usa TRACKS.length; ya no vuelve siempre a la pista 1.
+- Calma global única: reducir movimiento del sistema OR sacudida=no. Apaga trauma, hitStop y cámara lenta en plataformas, Calzada, Cross y Puente.
+- Nueva opción Contraste normal/alto para paneles/avisos y Puente.
+- Puente Grande recibe por query dificultad, shake, botones, zurdos, texto, volúmenes, vibración, calma y contraste, con whitelist/clamps. PUENTE_QA (?qa) añade start(dificultad), state y step(n); producción integrada no expone el gancho.
+- Tienda: vida nivel 2 750 -> 550 y moto nivel 2 600 -> 450; catálogo 3800 -> 3450. Nivel 1 intacto. Botones muestran FALTAN N ◆ visible.
+- Calzada: depósito por checkpoint y victoria con gemas + floor(score/500), idempotente al reintentar/continuar; resultado muestra +N cristales al banco y solo la calificación de esta partida.
+- Jefes: Capitán HP 4 -> 3; Callejón/Barranca HP 6 -> 4; Emperador HP 7 -> 8 con retroceso/recolocación tras golpe; aviso primera vez en arena del Guardián: PATADA ×2 = PUÑETAZO BLOX. Densidad espacial: foeBudget 30 -> 22.
+- Flujo: extras Cross/Puente/Huentitán/Metro cuentan aparte; ya no dice historia completa si faltan extras. Puente bloqueado explica ganar la última pista Cross fuera de práctica. Textos unificados a 15 minutos. Detalle de parada sin corte por ellipsis.
+
+LÍMITES HONESTOS
+- Guadalajara sigue procedural, no ilustración pintada nueva.
+- Medidas headless sin GPU real: sirven para comparar ops y p50 con el mismo método, no como absolutos de teléfono.
+- Teléfono real no probado; APK no construido por falta de llave de firma en el repo.

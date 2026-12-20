@@ -1,0 +1,64 @@
+V71.0.0 · BACKGROUNDS COMPLETOS (15-12-2026)
+Nada queda sin fondo: cada tramo, modo, cuarto, menú y cinemática declara su background
+(kind, capas, parallax, panel/arena, cobertura, fallback) y tests/backgrounds.test.js lo
+enumera todo y falla si algo queda sin fondo, con placeholder, con src inexistente, sin
+zona/hito en Guadalajara o sin panel+arena en arte pintado. Sin FLUX: pintura procedural
+en código + assets que ya existían en el repo y estaban invisibles, cacheados como sprites.
+
+MATRIZ DE COBERTURA · ANTES -> DESPUÉS
+- Guadalajara 14: ANTES la imagen propia de 10 tramos era sustituida por fachadas coloniales
+  procedurales a todo el alto (tapaba cielo/sol/hito, beige/terracota repetido, cornisas =
+  pisos falsos; Basílica invisible; "noche" con luz dorada; parque = edificio gris; barranca
+  trapecios sobre verde plano; paneles pintados en un cuadrante con costura en cruz; sangrado
+  del vecino en bordes con texto espejado; Metro borde derecho con mitad inferior casi negra;
+  Plaza salida muro azul con óvalos y calle negra).
+  DESPUÉS cada tramo usa SU imagen existente como capa principal procesada una sola vez
+  (desaturada, oscurecida hacia abajo, viñeta) con cielo de zona visible, sol o luna/estrellas
+  según la hora real (noche en gdl_noche/zapopan/plaza/metro), suelo texturizado propio al pie
+  (plaza/calle/azotea/mercado/parque/andén/barranca), túnel procedural en Metro (luces, azulejo,
+  letrero LÍNEA 3 al derecho), sin espejo ni fundido de vecino, costuras de panel fundidas en
+  toda calidad, arenas de jefe con suelo+resplandor, cuerpos de plataforma translúcidos (0,58)
+  para que la imagen se lea detrás. Respaldo procedural completo si la imagen no cargó.
+- Menú Puente Grande: ANTES hero con arte de Escuela y tarjeta solo degradado CSS.
+  DESPUÉS hero y tarjeta con la calle de su atlas parallax (recorte propio). Las 10
+  selecciones del menú tienen arte verificado por prueba.
+- Cuartos: ANTES alcantarilla idéntica x18 (óvalos negros sobre ladrillo) y gruta x3 con
+  banda plana. DESPUÉS variación por tramo (azulejo metro, raíces barranca/parque, cajas
+  mercado, papel picado Tlaquepaque, pétalos plaza, velas Zapopan, coral submarino,
+  cristales espacial), túneles con arco y luz, rejillas, agua con reflejos; gruta a cobertura
+  total con marco/poza/cristales, sin banda plana. Cacheado por variante.
+- Cross: ANTES 1 panorama para 3 pistas, solo paleta. DESPUÉS motivo procedural cacheado por
+  pista sobre el panorama: lomas con mezquites/agaves/cerca, cañón con paredes y estratos,
+  freestyle nocturno con luna, torres de reflectores, grada y banderines. Respaldo completo
+  de tres relieves + motivo si la imagen falla.
+- Calzada: ANTES 4 panoramas en ciclo desalineados de 5 tramos, sin tarjetas de patrullas/
+  zopilotes y toast "¡NITRO TOTAL!" como rectángulo negro estirado. DESPUÉS panorama alineado
+  por tramo con fundido en la frontera, 5º fondo procedural de barranca con puente roto,
+  tarjetas de patrullas y zopilotes generadas proceduralmente en el estilo existente y toast
+  corregido (top+bottom ya no lo estiran; alto medido 33 px).
+- Puente Grande: ANTES capa mid del atlas definida y nunca dibujada, calle en mosaico 3x
+  idéntico con texto espejado, ~65% asfalto plano, Sofía indistinguible. DESPUÉS far+mid+street
+  con recorte variado por mosaico sin espejo, props del atlas por posición del mundo, suelo con
+  charcos/manchas/escombros/líneas y tinte alterno, mood por oleada (velo cálido + viñeta) y
+  halo+anillo bajo Sofía.
+- Escuela: ANTES banda inferior azul plana ~18% en la salida y sin ambiente. DESPUÉS suelo
+  texturizado (adoquín/cancha/hojas) bajo la lámina y ambiente ligero cacheado de polvo/
+  luciérnagas nocturnas.
+- Espacio y Parafalls: ANTES ~35% inferior degradado plano e inicio vacío; banda plana y
+  espejo lateral pobre. DESPUÉS suelo lunar con cristales/estrellas/polvo, niebla+vegetación+
+  espuma en Parafalls, ambiente de motas; sin huecos.
+- Especiales: Huentitán y Metro L3 usan la misma escena completa de Guadalajara (identidad
+  unificada; antes Huentitán lavado pálido y Metro L3 oscuro plano).
+- Cinemáticas: ANTES fondos repetidos entre sets, Puente y calzada_fin con arte marino/de
+  mercado, jefes con 1 fondo para 3 escenas. DESPUÉS fondos propios reasignados con assets
+  existentes (Puente: atlas calle/plaza noche/azoteas; calzada_fin: barranca y poza; Parafalls
+  scene_01/02/03; llegada GDL centro histórico; tiburones playa; apagón colonia noche; voz/USB
+  mercado/terminal), 3 fondos distintos por jefe y epílogo negro intencional respetado.
+- Respaldos: ningún tramo cae a color plano silencioso; el respaldo es sprite texturizado
+  cacheado y la prueba lo exige (fallback procedural-cache en toda declaración).
+
+RENDIMIENTO (ops de canvas/cuadro, escritorio 1280x720, Chromium software)
+- Zapopan 692 -> 659 · Metro 746 -> 747 · Plaza 707 -> 674 · Cross 117 -> 121 ·
+  Calzada 349 -> 353 · Puente 206 -> 336-475 (varía con enemigos/proyectiles; ms/cuadro
+  22,3 -> 14,4-20,4 en software). Fondos cacheados; en calidad baja las capas esenciales
+  (cielo, imagen/respaldo, suelo, túnel) nunca desaparecen.

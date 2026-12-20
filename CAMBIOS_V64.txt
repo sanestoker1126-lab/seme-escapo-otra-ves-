@@ -174,38 +174,95 @@ Detalles conocidos:
      los desafíos.
    - El APK 64.2.0 no trae los desafíos de Cross; los trae un APK 64.3.0 (android/LEEME_ANDROID.txt).
 
+V64.4.0 · LA CALZADA, NUEVA GENERACIÓN
 
-V64.4.0 · HUD MÓVIL Y ACCESIBILIDAD
+Motivo: la persecución en moto (La Calzada) se veía como un demo: asfalto liso, banqueta de un solo color, la misma luz
+en los 5 tramos y objetos del camino simples. Ahora cambia la luz del amanecer a la noche, con texturas, sombras, faros
+y clima. Todo se dibuja con código, sin imágenes nuevas. No cambia cómo se juega: js/core/chase.js (la simulación) no
+se tocó.
 
-1. AVISOS Y LEGIBILIDAD
-   - #toast se recalcula al aparecer y ante resize, orientación y cambios de visualViewport. Baja de forma dinámica bajo el
-     banner o las placas HUD que realmente se cruzan, sin acumular desplazamientos entre giros.
-   - Cross convierte la posición DOM del toast a coordenadas lógicas Canvas y coloca debajo la caja del desafío; el combo
-     y la pila de callouts respetan ese espacio. La pila compacta de avisos ya no se recorta por arriba en horizontal.
-   - Se permite ampliar con los gestos del navegador (sin maximum-scale=1/user-scalable=no); el joystick y los botones
-     conservan touch-action:none en sus zonas para no perder precisión.
-   - Movimiento reducido desactiva más animaciones; en teléfonos táctiles horizontales se reemplaza el blur por placas
-     opacas de contraste similar para bajar trabajo de GPU.
-2. VERSIONADO Y PRUEBAS
-   - 64.4.0 en config.js y package.json; recursos versionados y caché 66.3.0. El HTML y la lista CODE del service worker
-     están sincronizados; el runtime Android recibió las mismas fuentes y estilos.
-   - Pasaron build:types y pruebas de Metro (22), física (40), Cross (8), Parafalls (10) y Cross smoke. El barrido Chromium
-     se inició, pero terminó con código 137 antes de completar; no se considera aprobado.
-   - No se recompiló ni firmó APK.
-
-V64.5.0 · SOFÍA: ZONA CERO INTEGRADA
-
-1. NUEVA MISIÓN EXTRA, SIN QUITAR CONTENIDO
-   - Se agrega «SOFÍA: ZONA CERO» al menú de misiones especiales. Abre la página 3D original en pantalla completa y no
-     sustituye los mundos, los niveles, la historia ni Puente Grande del juego principal.
-   - Se conserva la campaña completa de siete zonas (Centro, San Juan de Dios, Calzada, Juárez, Minerva, Tlaquepaque y
-     Tonalá), sus oleadas, élites, armas, controles táctiles/teclado, subtítulos, ajustes y modo libre de rescate.
-   - El iframe se crea solo al entrar; su botón «Volver a misiones» descarga el WebGL al salir. La victoria final de Tonalá
-     se comunica una sola vez al juego principal y queda guardada en su progreso.
-2. MÓVIL, OFFLINE Y ANDROID
-   - Se permite ampliar la vista de Zona Cero con gestos del navegador y se actualiza el rótulo del juego a V31/7 zonas.
-   - El service worker precarga el HTML autónomo y su puente, con caché renovada para jugar sin conexión.
-   - android/construir_apk.py incluye y valida la página; scripts/copy-runtime-assets.mjs también la copia a dist/. Se sincroniza el runtime Android, sin compilar ni firmar APK.
-3. PRUEBAS Y VERSIÓN
-   - 64.5.0 en config.js y package.json; se añade test:zona-cero a npm test y se versionan niveles, interfaz y puente.
-   - La prueba completa de Chromium de V64.4.0 quedó abortada con exit 137; esta integración no se presenta como probada en Chromium.
+1. LUZ SEGÚN EL AVANCE (js/app/chase_scene.js, archivo nuevo)
+   - La luz sigue la x de la ruta (la de la barra de progreso) y pasa poco a poco de una a otra:
+       · arranque: amanecer dorado;
+       · patrullas: del amanecer al día (completo desde 11500);
+       · rampas: día;
+       · zopilotes: tarde (39000) y atardecer (46000);
+       · tráiler: del atardecer a la noche de tormenta (completa en 54500, antes de que aparezca el tráiler en 55500).
+   - Con cada luz cambian el tono del cielo (sobre el panorama, sin borrar sus nubes), el sol con su halo y rayos, el
+     destello de lente, la dirección y el largo de las sombras, la bruma entre planos, la gradación de color y la
+     viñeta.
+   - Pétalos de jacaranda al amanecer y, menos, de día.
+   - De noche: lluvia con salpicaduras, piso mojado con reflejos, nubes de tormenta y relámpagos (un destello doble cada
+     7 s, más o menos). Con «reducir movimiento» del sistema no hay relámpagos: quedan la lluvia y las nubes.
+   - De noche la escena se oscurece en dos pasos: primero el escenario y luego lo que se juega, para que la moto, los
+     rivales y los objetos se lean.
+   - Faros, calaveras, torretas, faroles, reflectantes y la lámpara de las vallas se suman después de la gradación: de
+     noche brillan en vez de apagarse con el resto. Se encienden desde el atardecer.
+   - Los avisos de peligro («!», carriles marcados, estrellas de aturdido) se dibujan al final, sin gradación ni bruma:
+     se leen igual de día que de noche.
+2. ASFALTO Y CALLE
+   - Textura hecha una vez: grano, manchas, parches de bacheo con orillas chuecas y su sello, grietas y huellas de
+     llantas. Con la velocidad se usa una versión barrida, ya preparada (no se mezcla en cada cuadro).
+   - Detalles fijos al mundo: pasos de cebra con línea de alto, alcantarillas, baches (más en la obra; de noche con
+     agua), «MI MACRO» en el carril de arriba, flechas en los otros dos y derrapes viejos. Cada cuadra es distinta y se
+     repite igual en cada partida.
+   - Líneas de carril con su propio desgaste, raya por raya, y reflectantes que de noche brillan.
+3. BANQUETA Y PRIMER PLANO
+   - Guarnición y banqueta en perspectiva: las juntas de las losetas se inclinan al avanzar. Losetas de tono distinto,
+     chicles, coladeras en la guarnición y, de día, la sombra de las copas de los árboles con manchas de sol.
+   - Objetos por tramo, en 3/4, con volumen, sombra y oclusión en la base:
+       · arranque: jardineras, bancas, bolardos, hidrantes y botes de basura;
+       · patrullas: paradas de camión y quioscos;
+       · la obra: vallas, mallas, tambos y varilla;
+       · zona industrial: cadenas, gabinetes eléctricos con la marca «ZOPI», llantas y tambos de aceite;
+       · noche: charcos.
+     Dos casillas seguidas no repiten objeto.
+   - Una fila de objetos muy cerca de la cámara, desenfocada y oscura, pasa casi al doble de rápido.
+   - Con el sol bajo, los árboles y faroles de la banqueta lejana tiran sombras largas sobre la calle
+     (js/app/chase_render.js).
+4. VEHÍCULOS Y OBJETOS DEL CAMINO (js/app/chase_render.js)
+   - Cada vehículo proyecta su sombra según el sol (con la silueta de su arte) y tiene sombra de contacto. Desde el
+     atardecer, faros con haz, calaveras y torretas, con su reflejo en el piso mojado.
+   - Los vehículos sin arte aportado se dibujan con más detalle:
+       · el tráiler jefe: lámina remachada, faldón de franjas, puertas traseras, defensa, cromo y luces de gálibo;
+       · la camioneta de Los Zopilotes (nueva): negra, vidrios polarizados, rines oscuros, defensa de tubo y luz verde
+         abajo;
+       · la moto de Los Zopilotes: deportiva negra con verde, chamarra con la Z y casco de visor verde.
+   - El letrero «LOS ZOPILOTES» del tráiler se achica si no cabe junto al emblema (antes la «Z» tocaba el texto).
+   - Objetos del camino rehechos:
+       · rampa de lámina antiderrapante con armadura, remaches, franja de precaución y flechas;
+       · cono con franjas reflejantes;
+       · valla de obra con lámpara que destella (de noche alumbra el piso);
+       · mancha de aceite tornasol;
+       · tanque de nitro;
+       · caja de herramientas (reparación);
+       · gema que gira.
+5. RENDIMIENTO Y CALIDAD
+   - Lo caro se hace una vez y se guarda: texturas, siluetas, halos y objetos. El asfalto se rellena con un patrón. La
+     viñeta va junto con la gradación en una sola pasada.
+   - Calidad de efectos q (la misma escala 0,55–1 de la resolución adaptativa; RENDIMIENTO fija 0,7):
+       · q < 0,9: sin rayos de sol ni velo de color;
+       · q < 0,8: cielo teñido más simple, sin fantasmas del destello de lente, lluvia y pétalos más ralos y el primer
+         plano sin desenfoque;
+       · q < 0,75: sin sombras de hojas, chicles, barrido del asfalto por la velocidad, salpicaduras, reflejos de las
+         luces en el piso mojado ni sombras largas de la banqueta lejana;
+       · q < 0,7: sin sombras proyectadas (quedan las de contacto) ni viñeta, y la noche oscurece todo por igual;
+       · q < 0,6: sin la fila de objetos más cercana.
+   - CORRECCIÓN (js/app/main.js): con la calidad fija RENDIMIENTO solo bajaba la resolución; los efectos de La Calzada
+     y del Cross seguían al máximo. Ahora bajan también. Ya pasaba antes de esta versión.
+   - Si chase_scene.js no cargara, La Calzada se dibuja como antes.
+6. VERSIONES Y PRUEBAS
+   - 64.4.0 en js/core/config.js (build v64-4-0-calzada-nueva-generacion), package.json, package-lock.json (decía
+     63.3.0) y en la caché de sw.js.
+   - En el HTML y en sw.js: chase_scene.js (nuevo), chase_render.js, config.js y main.js a ?v=64.4.0.
+   - tests/navegador_humo.js juega los 5 tramos de La Calzada, en horizontal y en teléfono. Revisa también que la luz
+     vaya del amanecer a la noche, y que la calidad baja y el dibujo de antes funcionen sin errores.
+Detalles conocidos:
+   - RENDIMIENTO: la escena nueva cuesta varias veces más que la anterior. Medido aquí, en Chromium sin GPU (dibujo por
+     software), con la resolución y los efectos que pone cada calidad. Los números están en QA_V64_PRUEBAS.txt. En un
+     teléfono real, con GPU, no se ha medido. Si un teléfono no aguanta, el modo AUTOMÁTICO baja solo la resolución y
+     los efectos (hasta 0,55). También se puede elegir RENDIMIENTO en Opciones.
+   - Los relámpagos aclaran toda la pantalla un instante: dos golpes de luz en poco más de medio segundo, con 0,3 de
+     opacidad como máximo. Solo se quitan con «reducir movimiento» del sistema; el juego no tiene una opción propia para
+     los destellos.
+   - El APK 64.3.0 y anteriores no traen esta Calzada: hace falta un APK 64.4.0 (android/LEEME_ANDROID.txt).

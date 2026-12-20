@@ -1,0 +1,29 @@
+V66.2.0 · GUADALAJARA MÁS LUMINOSO Y PULIDO (15-12-2026)
+Pedido de Viridiana: «Continua aplicando las mejoras i El rediseño».
+
+GUADALAJARA (js/app/guadalajara_scene.js, gradación en js/app/render.js)
+- Capas con más presencia: skyline 0,44 → 0,62 de alfa, capa cercana 0,34 → 0,55, hito a alfa
+  completa; bruma y lavado dorado más suaves (separan sin apagar); paleta de cantera más
+  saturada y luminosa; primer plano de papel/jacaranda 0,42–0,45.
+- Skyline con torres de iglesia con aguja y cruz dorada entre edificios, ventanas más encendidas.
+- Andén del tren ligero como estación: marquesina con filo dorado, pilares de cantera con nicho
+  y luz, muro con juntas, letreros de estación, faroles y bancas.
+- Portales cercanos: columnas soleadas y en sombra, fondo de arco oscuro, macetas con flores.
+- Azoteas: teja rojiza, parapeto soleado y plantas en la azotea.
+- Soportes de plataforma sin andamio en X: el andén se apoya en pilares de cantera con capitel,
+  base, viga y panel de azulejo; el tablón en ménsulas de madera; la móvil cuelga de cadenas
+  con contrapeso.
+- Fachadas con hiladas de cantera, balcón corrido con barandal y macetas de barro con geranios,
+  y halo cálido en ventanas encendidas (calidad alta).
+- Gradación: viñeta 0,20 → 0,13 y luz cenital 0,13 → 0,18. Sigue siendo escena procedural:
+  no es ilustración pintada nueva (eso gastaría generaciones, decisión de Viridiana).
+
+LA CALZADA CON LA CÁMARA NUEVA
+- En vertical la calzada baja y se ensancha (far 0,40 / near 0,76): antes media pantalla era
+  banqueta vacía bajo la acción.
+- Tarjeta de tramo ya no tapa la barra de progreso: en chaseMode el banner baja bajo esa barra
+  (css/v65_premium.css); el aviso lo sigue vía placeToast().
+
+SISTEMA
+- Sin cambios de guardado, controles ni índices. Rendimiento: el detalle nuevo va en sprites
+  cacheados o tras puertas de calidad (q ≥ 0,62/0,72/0,85).

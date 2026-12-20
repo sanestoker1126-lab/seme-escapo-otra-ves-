@@ -1,0 +1,15 @@
+V79.0.0 · Zona Cero sincronizado a la V34 (antes V31 dentro del nivel)
+- El nivel ZONA CERO · SOFÍA (tras La Calzada, mismo candado y progreso x/7)
+  ahora trae la V34 standalone completa: puntería por peligro y botón FUEGO
+  twin-stick (V32), victoria/caída/señalar en 8 ángulos, 228 frames de Sofía
+  (V33), patrullas/autos/calle y pulido de rendimiento (V34).
+- Conservado de V78: las 16 fachadas tapatías (assets/zona_cero/
+  fachadas_guadalajara.webp) edificio por edificio, ahora un frente por
+  segmento de cuadra sobre la estructura V32/V34 (alturas, cornisa, azotea,
+  tinaco/antena); atlas2 a 12 filas y shader igual que V78. Las ventanas/
+  local/puerta procedurales se retiran porque el frame ya los trae.
+- Conservado de V77/V78: puente postMessage (+50 ◆ por zona), banner pequeño
+  que no tapa, tarjeta con arte, progreso real, iframe endurecido, ATRÁS.
+- zona_cero.html: 2.884.415 → 3.332.452 bytes. Sin FLUX ni generaciones.
+- Suites node completas y QA Chromium; WebGL de Zona Cero no disponible en el
+  Chromium de QA (igual que V77/V78): falta su Android real.

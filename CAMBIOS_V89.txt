@@ -1,0 +1,47 @@
+V89.0.0 · Espacio: superficie viva y legible (sobre V88)
+Siguiente tramo peor tras re-auditar todo el juego (44 capturas frescas escritorio
+entrada+mitad, luminancia Rec.709 zona central 80 %×70 %, oscuro = % píxeles <40):
+Espacio entrada 45,2 / 64,3 % oscuro < Colonias noche entrada 59,9 < Plaza 67,6 <
+Pasillos mitad 72,2 < Patio 75,1 < Escuela mitad 76,7 < Metro 78,5 < Calzada 85,2 <
+Cross 100,4 < Guadalajara dorada 95–125 < Submarino 119–133 < Parafalls 138–156
+(referencia). La mitad de Espacio (cueva, 92,6) ya leía bien: se rehace solo la
+superficie/entrada de Luna Hueca. Solo dibujo/ambiente: geometría, gravedad 0,72,
+enemigos, jefe Emperador Marciano, economía, guardado y constantes intactos.
+
+LUZ (solo zona de cielo/superficie, detrás de plataformas y personajes)
+- Nebulosa violeta/teal cacheada (sprite 1024×640 pintado una vez) con vía láctea
+  diagonal y estrellas, en «lighten»: rellena el cielo casi negro sin lavar la
+  estación ni los planetas pintados. Parallax lejano f 0,08, mosaico espejo.
+  Fundido de alfa entre y 430 y 760 del mundo: la cueva no recibe luz nueva.
+- Tierra naciente procedural (océano, continentes, nubes, limbo de atmósfera) a la
+  derecha, donde la postal estaba muerta; se pone tras el horizonte al bajar.
+- Resplandor de horizonte lunar teal/violeta en la franja del cielo.
+- Causa compartida acotada: la viñeta/velo inferior de la gradación espacial
+  (vigA 0,52→0,38, botA 0,20→0,12) se apilaba sobre el cielo oscuro; shade/wash
+  del nivel sin tocar. La cueva apenas se mueve (ver medidas).
+
+IDENTIDAD DE ESTACIÓN/SUPERFICIE (plano de juego, sin tapar aterrizaje/controles)
+- Balizas de pista que pulsan suave en onda sobre las plataformas trazadas de
+  superficie (solo y ≤ 1650 del mundo; nada en cueva/ciudad) + filo pisable claro
+  como V72/V84 y balizas de esquina con parpadeo rojo (antena/estación).
+- Plataforma de aterrizaje: huellas de rover, bandera ondeando y cristales con
+  brillo en el suelo lunar. Polvo lunar a la deriva sobre la superficie.
+- Todo procedural/cacheado o por retícula sin estado; calidad baja degrada
+  (paso de balizas 64→96, sin resplandores ni polvo) y calma/«reducir movimiento»
+  congela el pulso (balizas encendidas fijas, sin parpadeo agresivo).
+
+MEDIDAS (misma parada y método que la auditoría: start(3,0)+40 pasos derecha;
+mitad en checkpoint medio)
+- Entrada: lum 45,2 → 90,1 · oscuro 64,3 % → 1,8 % (meta ≥70 y ≤35 % cumplida;
+  queda al nivel de Cross/Guadalajara, sin lavar: la estación sigue nocturna).
+- Mitad (cueva): lum 92,6 → 94,2 · oscuro 6,0 % → 5,3 % (solo la viñeta suave;
+  sin luz de cielo, no se lava).
+
+Versión 89.0.0 consistente: config (version+build), package/lock, CACHE sw y
+?v= HTML↔SW (depth_layers renovado a 89.0.0). Sin APK ni zip de itch ni kit
+hasta el final (regla de Viridiana). Pruebas: suite nueva
+v89_espacio_superficie 4/4 en test:node, todas las suites en verde, QA Chromium
+tests/qa_v89_cdp.js 78/78 (escritorio entrada/mitad, teléfono 390×844 y
+844×390, giro sin reinicio, nada tapa HUD/controles, 0 errores JS). Capturas
+antes/después en files/capturas_v89_espacio/. Siguiente peor candidato según la
+auditoría: Colonias noche entrada (59,9 / 31,1 % oscuro), luego Plaza (67,6).

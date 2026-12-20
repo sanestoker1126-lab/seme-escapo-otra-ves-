@@ -1,0 +1,57 @@
+¡SE ME FUE EL CAMIÓN! · V67.0.0 · PULE MÁS AÚN TODO
+====================================================
+
+SISTEMAS
+- Pausa: ESC/P durante la cinemática de la Toxifamilia ya no deja una pausa
+  rancia que se abre sola al terminar; desde opciones abiertas desde la pausa,
+  ESC/P ya no reanuda el juego cerrando el panel.
+- Cristales al banco: el depósito se guarda siempre, también en la
+  conserjería, el abismo, la parada intermedia y paradas ya desbloqueadas
+  (antes se podían perder al cerrar).
+- Entradas equivalentes: soltar una de dos teclas/botones que hacen lo mismo
+  (← con A, tecla con botón táctil, dos botones SALTAR) ya no cancela la acción.
+- Controles «grande»: la escala se limita por ancho/alto de pantalla; en
+  vertical estrecho ya no se enciman joystick y racimo.
+- Sonido: el derrape de plataformas (skid) y el de La Calzada (chaseSkid) ya
+  no se pisan; cada uno suena como debe.
+- Háptica: un golpe en La Calzada vibra una sola vez (dedupe temporal).
+- Importar partida: se normaliza contra defaults y rangos reales (banco,
+  mejoras, misiones, stats); saves antiguos siguen valiendo.
+- Rendimiento: presupuesto de píxeles también en escritorio retina, resize sin
+  reasignar si nada cambia, menos asignaciones por paso (pickups, plataformas,
+  mando).
+- Sin conexión: el service worker precarga un núcleo obligatorio y el resto
+  tolerante (antes todo-o-nada de ~71,6 MiB); la caché completa lo que falte.
+- Objetivo del HUD en vertical: tercera línea permitida, sin truncar.
+
+LEGIBILIDAD (por mundo)
+- Jefes: tarjeta de entrada compacta bajo el HUD (2,0 s), ya no cubre a Sofía
+  ni al jefe; aviso y letrero esperan en cola tras la tarjeta sin perderse.
+  Cross: tarjeta de tramo, desafío y aviso escalonados.
+- Escuela: barda/pilar con juntas, sombra y filo; columpio con asiento de
+  madera, cadenas gruesas y anclajes; casillero con sombra y patas; primer
+  plano más ligero y con hueco mayor alrededor de Sofía.
+- Guadalajara: noche del contrato menos cerrada (Zapopan legible, murciélago
+  con contorno y ojos); Barranca con cuerpos de roca, estratos y vegetación,
+  sin ventanas de bloque verde; fondo menos saturado; carrito con sombra de
+  contacto.
+- Metro L3: sin niebla verde sobre cristales y vías; temporizadores de tren
+  dentro de pantalla bajo el HUD; peligro del tren intacto.
+- Submarino/Espacio: halo cálido y anillo claro tras cada coleccionable;
+  cámara que nunca deja a Sofía cortada al borde tras avanzar.
+- Etiquetas LUNA/MORITA/¡CUIDADO! con fondo oscuro y separadas.
+- Parafalls en teléfono: chip TABLONES dentro de pantalla, pausa visible.
+- Menú en teléfono: CONTINUAR/JUGAR visible sin desplazar (también en 360×640);
+  tarjeta Puente Grande con arte en degradado y contraste.
+- Puente Grande: un solo VOLVER en vertical, texto unificado a «15 minutos»
+  (antes «nueve hordas» en el menú) y título con más contraste.
+- La Calzada: banner del tráiler sobre la acción, placa del tráiler legible de
+  noche (contorno y banda reflectante), coches de fondo sobre el asfalto y no
+  en la banqueta, el niño de la moto a tamaño de niño, botella de nitro
+  apoyada en el carril y aviso sobre la banqueta, no sobre el carril.
+  Escala real y cámara V66.1 intactas.
+
+VERSIONADO
+- 67.0.0 en config/package/lock (dependencias del lock restauradas desde sus
+  URLs: figuraban todas como 66.2.0), CACHE del SW y ?v= de los archivos
+  cambiados, HTML y sw.js coincidiendo. Android deriva 67.0.0 / 670000.

@@ -1,0 +1,57 @@
+V65.0.0 · PREMIUM (sensación, ambiente y avisos que ya no se tapan)
+
+Motivo: el juego ya traía paso fijo de 60 Hz con interpolación, coyote time, buffer de salto, salto variable,
+gradación por mundo, La Calzada con luz dinámica y calidad adaptativa. La V65 no duplica eso: cierra los huecos
+que quedaban para que se sienta de consola en el teléfono, sin tocar alcances de salto ni diseño de niveles.
+
+1. FÍSICA Y SENSACIÓN (js/core/physics.js, js/core/game.js, js/app/render.js, js/app/audio.js)
+   - Derrape al girar: cambiar de dirección a más de 250 u/s en suelo seco levanta polvo, suena el freno
+     (SFX nuevo «skid») y vibra breve. Con enfriamiento de 0,45 s. La física no cambia (el turnBoost ya frenaba).
+   - Aterrizaje proporcional: el evento «land» ahora trae la velocidad real de impacto; el aplastamiento
+     (squash) escala con ella y al despegar hay un estirón breve (stretch). Antes el squash era fijo.
+   - Háptica de aterrizaje: «land» vibra 12 ms y «perfectLand» de Cross 18 ms (tabla VIB de audio.js).
+
+2. CÁMARA (js/app/render.js, js/app/motocross_render.js)
+   - Trauma en dos ejes: la sacudida crece con el cuadrado del trauma y usa ruido suave en X e Y (antes un seno
+     solo vertical). Mismas fuentes (G.shakeT / S.shakeT), misma opción de intensidad.
+   - Zoom de velocidad (FOV sutil): a alta velocidad la cámara se acerca hasta 3 % con suavizado y vuelve al
+     frenar. Acercar, no alejar, para no asomar fuera del arte pintado. No aplica en cuartos ni con
+     «reducir movimiento» ni en calidad baja.
+
+3. GRÁFICOS (js/app/render.js)
+   - Ambiente con pool fijo de 90 partículas (sin asignaciones por fotograma): pétalos en Guadalajara,
+     polvo dorado en el Metro, motas en el espacio, burbujas tenues bajo el agua, etc. Tres planos con
+     parallax propio; el conteo baja con la calidad y se aquieta con «reducir movimiento».
+   - Líneas de velocidad en los bordes en dash o a velocidad alta (plataformas) y con nitro o a fondo (Cross).
+   - Brillo aditivo breve alrededor de Sofía en dash (bloom barato y selectivo, sin postproceso completo).
+
+4. RENDIMIENTO (js/app/main.js)
+   - La calidad automática ya puede RECUPERARSE en pantallas de 60 Hz: antes exigía EMA < 13 ms para subir,
+     imposible con vsync de 16,7 ms, así que bajaba y no volvía. Ahora «rápido» es sostener el ritmo de 60
+     (EMA < 17,4 durante 240 fotogramas) y «lento» es EMA > 19,5.
+   - Los efectos de La Calzada/Cross solo se reconfiguran cuando la calidad cambia (antes: dos objetos
+     asignados por fotograma).
+
+5. AVISOS QUE YA NO SE TAPAN (js/app/ui.js, css/v65_premium.css, js/app/motocross_render.js, js/core/motocross.js)
+   - Cola de toast con prioridad (máx. 3): un aviso ya no se descarta en silencio ni borra el anterior a media
+     lectura. Solo prioridad ≥ 4 (jefes, errores) interrumpe, y el interrumpido vuelve a la cola.
+   - Zona segura: durante la partida el aviso baja bajo el recuadro del Metro/Huentitán y bajo la caja de
+     desafíos de Cross (antes caía encima de ambos). Con tarjeta de tramo sigue bajo su borde real; con barra
+     de jefe conserva el desplazamiento de V64.
+   - Avisos flotantes de Cross: la pila cuelga debajo del HUD (paneles + desafío + combo) y crece hacia abajo
+     con separación adaptativa. Antes crecía hacia arriba y el 5º aviso se cortaba fuera de pantalla en
+     horizontal. El aviso repetido se renueva en vez de apilar copias.
+   - Desafío de Cross completado: se quitó el toast duplicado; queda el aviso grande en el juego.
+
+6. VERSIONES Y PRUEBAS
+   - 65.0.0 en js/core/config.js (build v65-0-0-premium), package.json, package-lock.json y caché de sw.js.
+     Android toma versionName 65.0.0 / versionCode 650000 de config.js sin tocar Gradle.
+   - ?v=65.0.0 en HTML y sw.js para los archivos tocados; css/v65_premium.css nuevo (HTML + EXTRA_CODE).
+   - Pruebas nuevas: física 40 → 45 (coyote, buffer, salto variable, impacto, derrape) y Cross 8 → 9
+     (avisos sin copias). Detalle en QA_V65_PRUEBAS.txt.
+
+Detalles conocidos:
+   - Esto es el máximo premium fluido en Canvas 2D para teléfono; no es literalmente una consola de última
+     generación. El siguiente salto sería WebGL (shaders, bloom real, sombras dinámicas) y arte nuevo.
+   - El APK sigue sin construirse en esta versión: hace falta la llave de firma, que no está en el repositorio.
+   - La Calzada y el Cross en teléfono real siguen sin medirse; el modo AUTOMÁTICO baja resolución y efectos.

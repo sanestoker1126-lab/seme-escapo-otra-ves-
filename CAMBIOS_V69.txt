@@ -1,0 +1,119 @@
+¡SE ME FUE EL CAMIÓN! · V69.0.0 · CONTINÚA MEJORANDO LOS NIVELES
+================================================================
+Ronda de diseño de niveles sobre la V68.1.0, a partir de auditorías medidas
+(física de Sofía: salto 126,8 u, salto corriendo 325 u, +dash ≈505 u, coyote
+0,11 s ≈40 u; caída >400 u aturde, >640 u daña). Sin cambios de escala,
+guardado, índices de misión, precios V68 ni HP de jefes V68. Geometría
+compatible con partidas guardadas: ninguna superficie obligatoria se movió;
+se añadieron paradas, tablones y rejas sobre lo existente.
+
+PLATAFORMAS (P1)
+----------------
+- Varias paradas intermedias por tramo: antes solo se activaba la primera.
+  Ahora se recogen todas (superficies y tablones con «mid»), se activan por
+  altura dentro del tramo y al reintentar se reaparece en la parada exacta.
+- El Espacio (5290 u): paradas nuevas en superficies existentes a y≈1852 y
+  y≈3596, sin mover la de y≈3100. Huecos CP→salida: 2824+2110 u → máximo
+  1576 u (1576/1248/496/1613).
+- Parafalls 1 y 2 (1461/1305 u sin parada): parada en repisa existente a
+  y≈861 (P01) y y≈753 (P02), sin cambiar el orden de superficies.
+- Guadalajara anti-plantilla: la mitad baja era la misma plantilla en 11
+  tramos y la alta su espejo. Ahora cada tramo rota piezas (offset y paso
+  de rotación), alterna el sentido inicial y varía el ancho de fila
+  (span 0,78/0,85/0,90). Mismos y, parada, salida, jefe y gemas por fila.
+  Ningún par de tramos comparte >50 % de filas generadas idénticas
+  (prueba nueva).
+- Arenas de jefe (592–1884 u, 0 peligros, techo de la fila superior
+  78–122 u < salto): al entrar Sofía con el jefe vivo la arena se cierra
+  con rejas visibles a ±320 u (Escuela) / ±260 u (resto) y tapa a
+  arena−150 u; se abre al vencer, si Sofía sale o al reintentar (el mundo
+  se reconstruye abierto: sin rejas fantasma). Sin cambio de HP.
+  Excepciones sin reja, documentadas: Poseidón/tiburón (agua), Emperador
+  (arena de 344 u, demasiado estrecha), Gran Guardián, Maestro de la
+  calle y Rata del Metro (la palanca manda).
+
+PLATAFORMAS (P2)
+----------------
+- Caídas ciegas Escuela: tablón intermedio en ruinas (y≈2320 del tramo,
+  hueco de 568 u partido) y en vecina (huecos 380+326 u), sin gemas nuevas.
+- Tlaquepaque (20,3 enemigos/1000 u): presupuesto efectivo 17→11 enemigos
+  y 11→7 obstáculos, solo ese tramo. Guadalajara-0 ya era ligero: sin cambio.
+- Escuela vacía: ruinas 17→20 y vecina 14→16 de presupuesto de enemigos
+  (la colocación ya evita parada/salida/arena).
+- Especiales reutilizadas sin tocar geometría ni índices: Huentitán +4 de
+  presupuesto con murciélagos; Metro L3 con verde −0,4 s.
+- Secretos: el aula secreta pasa de 4 gemas/1 niño a 6 gemas, 2 niños y
+  corazón; cada grieta tiene letrero fijo a ≤120 u («✦ GRIETA EN LA
+  PARED · BAJA CON ↓ PARA ENTRAR»).
+- Población: los caminantes respetan su minPlatform al colocarse (antes
+  30 enemigos caían en plataformas <160 u ignorándolo; ahora 0).
+- Comentario de salto corregido en config: 135 → ≈127 u (medido 126,8).
+
+PUENTE GRANDE (P0)
+------------------
+- Cola de niveles: subir varios niveles de golpe encola una elección por
+  nivel (antes se perdían). Gemas de jefe: 10 gemas con v=ceil(xp/10).
+- Acantilado de la oleada 7 (HP/s entrante 7, 15, 36, 76, 102, 207, 668,
+  977, 1602): oleadas 7–9 con hpx 2,4/2,9/3,5→1,9/2,2/2,6, ritmo
+  18/15/13→20/17/15, tope 84/94/100→76/84/90 y bruto con peso ~12 %.
+- Machete orbital (144–1008 DPS): enfriamiento por enemigo de 0,35 s.
+- Tienda: las permanentes se aplican al instante al comprar (antes se
+  cobraban y aplicaban en la siguiente partida); «valor de monedas» ahora
+  multiplica en vez de sobrescribir. Aviso: las monedas no se guardan
+  entre partidas.
+- Gema de vida: probabilidad 4 %→6 %, curación +20→+25.
+- Difícil suavizado (constantes): HP enemigo 1,24→1,18, velocidad
+  1,10→1,08, daño 1,24→1,18, spawn 0,80→0,84, tope 1,18→1,14, XP 0,92→0,95.
+
+LA CALZADA
+----------
+- Anti-farmeo: los puntos de distancia solo cuentan al superar el máximo
+  alcanzado (routeX), con tope BOSS_X+1500. Estancado = Δ0.
+- Cadena 4,5→5,5 s; rozón con v≥575 y relativa >140 (antes >600/>160).
+- +2 civiles en el acto 0 (x≈2600 carril 0, x≈6200 carril 2, v≈320) y
+  rampa de práctica en x≈6800 carril central, sin zanja. Al caer en zanja:
+  «¡A LA ZANJA! LA RAMPA SE TOMA A FONDO O CON NITRO».
+- Carril libre garantizado: si a ±900 u hay una fila que bloquea 2
+  carriles, ningún proyectil marca el carril libre (niño/moto/SUV no
+  entran; el tráiler reduce sus cajas de 2 carriles a 1).
+- Swing del miniboss: aviso 0,9→1,0 s (enfurecido 0,75→0,8 s).
+- Depósito idempotente al caer cada miniboss (depositDelta V68).
+
+CROSS
+-----
+- Pares 26/32/38→14/17/20 s; bono de tiempo ×18 con tope 350.
+- Anti-spam de trucos: enfriamiento global 0,55 s, rendimiento decreciente
+  en el mismo vuelo desde el 5.º truco (×0,65^n, suelo 0,25) y airMult
+  con tope 5→4.
+- Game over con coste: al perder el último casco se reinicia la pista con
+  2 cascos y puntuación ×0,7 (antes fin seco).
+- Nitro automático más exigente: umbral ≥85 y pendiente >0,32
+  (antes ≥60 y >0,24). El bot solo-gas pasa de 9,6/12,0/13,1 s a
+  10,0/15,4/16,1 s: los pares nuevos siguen siendo alcanzables jugando.
+- Látigo con teclado: en el aire ↓ emite el flanco de LÁTIGO (en suelo
+  sigue frenando); guía HTML corregida (K salta, ↑ acelera, ↓ látigo).
+- Bandas de impulso del lodo 120 u antes (Cañón 7600→7480,
+  Freestyle 8780→8660).
+
+METRO
+-----
+- Gracia de aterrizaje en vía: si Sofía cae desde arriba sobre la vía con
+  el aviso del tren a <0,9 s, el aviso se extiende a ≥1,2 s una vez por
+  paso (no aplica en fosos ni con el tren ya pasando).
+- Segunda parada intermedia en el andén/tablón existente y=1692 (con su
+  depósito de cristales al activarla).
+- La señal de L3 retrasa +2 s el verde del tren cercano de la misma
+  escena. Palanca: enfriamiento 3,2→2,2 s. Aviso de maniobras/cochera
+  2,0→1,6 s. HP del jefe intacto (6).
+
+TRANSVERSAL
+-----------
+- Avisos de primera vez por guardado: Calzada acto 0, Cross pista 1,
+  Puente primera tienda y primer enemigo a rango de patada.
+
+DECISIONES FUTURAS / NO HECHO
+-----------------------------
+- Tope de depósito M2: NO implementado a propósito (riesgo de economía y
+  contratos). Queda como decisión futura de Viridiana.
+- La gracia del Metro solo extiende el aviso; con el tren ya en paso no
+  hay extensión (sería injusto al revés: el tren ya está encima).

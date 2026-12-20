@@ -1,0 +1,102 @@
+¡SE ME FUE EL CAMIÓN! · V70.0.0 · SIGUE MEJORANDO LOS NIVELES
+================================================================
+Ronda sobre la V69.0.0: fases de jefe que faltaban, capa reto ◆ por tramo,
+momentos especiales por mundo, parejas de enemigos, rutas opcionales y
+validación (Cross, economía, Puente oleada 7+, bot de tramos). Sin cambios
+de escala/cámara de La Calzada, índices de misión/levelId, precios V68, HP
+de jefes, windup/recover, geometría/paradas/rejas V69 ni gracia del Metro.
+Guardado compatible hacia atrás: todo lo nuevo es aditivo en normalizeSave.
+
+FASES DE JEFE (P0-1) — mismo aviso/windup y recover, enfriamiento −15 % máx
+----------------------------------------------------------------------------
+- Chile: ráfaga de 2 semillas separadas 0,4 s tras el aviso 0,6; cooldown
+  2,6→2,3 enojado. Un golpe interrumpe la segunda semilla.
+- Poseidón: ola en abanico de 2 (±0,18 rad, mismo aim/recover 1,65);
+  cooldown 2,2→1,9.
+- Perro/Bravo: doble embestida (segundo windup igual, dirección contraria,
+  tras el primer mareo; el castigo es el mareo final).
+- Niño: piedra doble (segunda 0,35 s después, mismo throwWindup).
+- Murciélago: doble picada (segundo alert 0,4 s en el sitio + swoop corto).
+- Paloma: doble regalito ±40 u con telegraph 0,32→0,45 enojada.
+- Rata: alertMul 1,6→1,9 con pausa de alerta visible de 0,3 s.
+- Aviso de fase específico por kind («¡RÁFAGA DE SEMILLAS!», «¡DOBLE
+  EMBESTIDA!»…), ya no el genérico «SE ACELERA». Umbral floor(maxHp/2) igual.
+
+CAPA RETO ◆ POR TRAMO (P0-2)
+----------------------------
+- Tercer objetivo por tramo (24 tramos), tipo distinto al opcional ★:
+  intacto→reto rápido; cristales→cadena; gatas→intacto; Parafalls
+  cadena/rápido; submarino/espacial cristales/cadena. Cadena usa el combo
+  máximo del tramo (run.maxCombo).
+- Recompensa única de 8 cristales la primera vez (192 máx, ~5,6 % del
+  catálogo de 3450), anunciada e idempotente; repetir no paga. Práctica no
+  cobra ni registra. Marca ◆ en el detalle de tramo junto a ✓/★, línea en
+  resultados, HUD y pausa. No entra en rango ni en completion() en V70.
+- Justicia: escala con startFrac/recursos; el reto de tiempo solo se ofrece
+  desde el inicio del tramo.
+- Cross: desafío de pista cumplido +15 una vez por pista (missionsDone).
+  Calzada: mejor cadena guardada y reto único cadena ×5 (8 eslabones) +25.
+
+MOMENTOS ESPECIALES POR MUNDO (P1-1) — sistemas existentes, sin arte nuevo
+--------------------------------------------------------------------------
+- Escuela vecina (NUEVO): al activar la parada intermedia suena el
+  «¡TIMBRE DE SALIDA!» y despiertan 2 murciélagos dormidos pre-colocados
+  (alert 0,4 s antes de lanzarse).
+- Plaza Jacarandas, final M2 (NUEVO): 2 murciélagos dormidos en la arena
+  despiertan con la fase II del Guardián.
+- Metro (NUEVO): la Rata en fase II llama una vez al tren de maniobras con
+  el aviso de palanca de 1,6 s existente (si la vía enfría, se reintenta).
+- Submarino bosque (NUEVO): la última franja de corriente del descenso
+  final va fuerte a favor (dir fija, +25 % velocidad).
+- Espacio (NUEVO): el Emperador en fase II llama meteoritos más seguido
+  (6,2→3,4 s) con el aviso luminoso de 1,15 s intacto y sin spawnear sobre
+  la arena estrecha del jefe.
+- Ya existían y se documentan: La Calzada (actos/minijefes y cadena de
+  riesgo), Parafalls (balizas/aros/talleres y Gran Guardián), Cross
+  (desafíos por pista), Puente Grande (oleadas y tienda entre hordas),
+  Huentitán (térmicas) y Metro L3 (semáforos y trenes).
+
+PAREJAS DE ENEMIGOS (P1-2) — mismo foeBudget
+-------------------------------------------
+- Ciclo de reparto Escuela/Guadalajara reordenado a pares complementarios
+  (chile alto + perro abajo, niño + murciélago, paloma + bravo, rata +
+  chile), mismo multiconjunto por tramo.
+- Regla de banda (simétrica): ningún volador solapado en x con un caminante
+  a <140 u verticales si ya hay un tirador en esa banda. Validado en
+  level_geometry (minPlatform 0 violaciones, un caminante por plataforma).
+
+VERTICALIDAD, RUTAS Y HUECOS DE PARADA (P1-3) — añadir encima, opcional
+-----------------------------------------------------------------------
+- Parada intermedia en superficie existente: escuela_ruinas (hueco
+  1665→872 u), submarino_fosa (2588→1700 u) y parafalls_3 (1170→990 u).
+- Parafalls 1/2: cadena opcional alta de 4 tejas crumble paralela al
+  descenso con aro reubicado sobre ella; la ruta baja segura intacta.
+  Sin gemas nuevas (2 existentes reubicadas).
+- Escuela vecina: móvil ferry sobre hueco existente como atajo con riesgo
+  (espera máxima π/0,9 ≈ 3,5 s); ruta de escaleras intacta.
+- Telégrafo de fase en plataformas móviles: flecha en el sentido del viaje
+  y ritmo de puntos según la fase, sin tocar geometría. Espera máxima de
+  cualquier móvil: medio periodo π/speed ≤ 4,49 s (medido).
+
+VALIDACIÓN Y PENDIENTES V69 (P1-4)
+----------------------------------
+- Cross: pares 14/17/20 → 11/14/16. Medido con bot: solo gas
+  11,05/13,60/16,02; gas+nitro 8,83/10,97/14,32; +trucos 8,70/10,97/14,32.
+- Depósito con rendimiento decreciente en los 3 depósitos (plataformas,
+  Cross, Calzada): primera finalización 100 %, repetir tramo/pista/ruta
+  50 % redondeando a favor, con mensaje «depósito reducido por repetición».
+  Los contratos de cristales cuentan recogidas: intactos. Sin tope duro a
+  Guadalajara (1396 cristales en ruta principal normal; catálogo 3450).
+- Puente Grande: PUENTE_QA ampliado solo-QA (state completo, pick/buy/
+  buyShop/continueShop/setKeys/seed/god) y simulación hasta oleada 8 sin
+  elecciones perdidas (nivel 38, 37 elecciones, 6 tiendas). Flujo real igual.
+- Bot de tramos honesto (tests/playthrough_bot.test.js): progreso/tiempo/
+  daños por mundo con mínimos medidos; NO completa los mundos.
+- npm test corre las suites Node + smoke + contratos TS.
+- Arreglo: recordContract leía un `banked` no definido (ReferenceError si
+  nada cambiaba); corregido.
+
+VERSIÓN
+-------
+70.0.0 consistente en config/package/lock/sw CACHE/?v= de archivos tocados
+(HTML↔sw 0 desajustes); Android deriva de config.js (versionCode 700000).

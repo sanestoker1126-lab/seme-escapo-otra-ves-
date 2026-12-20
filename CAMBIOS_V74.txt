@@ -1,0 +1,77 @@
+V74.0.0 · FONDOS LATERALES: FUERA LA POSTAL EN 7 TRAMOS
+========================================================
+Tras V73 (Metro y Barranca rehechos en elevación lateral), quedaba la raíz
+que CAMBIOS_V73 nombraba: en 7 tramos la capa jugable iba pegada sobre una
+«postal» vertical en perspectiva (calle/plaza/lago fugándose a un punto,
+piso brillante que parecía pisable, balcones apilados compitiendo con las
+plataformas). V74 les da fondo pintado en ELEVACIÓN LATERAL, como la
+estación V72 y el Metro V73, sin tocar geometría ni juego.
+
+LOS 7 TRAMOS (orden de la clasificación V73, peor → mejor)
+- Parque Metropolitano (9): lago como banda horizontal al atardecer,
+  arboleda con jacarandas, kiosco al centro, cerros lejanos. Fuera el
+  sendero y la escalinata en perspectiva hacia el lago.
+- Zapopan (5): la Basílica de frente como elevación plana centrada, dos
+  torres con luz cálida y cúpula, anochecer índigo. Fuera la plaza en
+  perspectiva con terrazas que tapaban el hito.
+- Tlaquepaque (10): El Parián como fachada larga de arcos de frente con
+  luz interior, papel picado horizontal y sombrillas colgantes. Fuera el
+  callejón de adoquín fugándose (piso pisable falso de manual).
+- Plaza Jacarandas (13): fila lateral de jacarandas moradas de noche,
+  Catedral y columnas del Degollado al centro, farolas cálidas. Fuera la
+  plaza con piso mojado reflectante y la aguja dorada en perspectiva.
+- Mercado Tapatío (8): fachada larga de mercado de frente con toldos de
+  colores en línea horizontal y luz cálida. Antes ni se leía mercado:
+  era una calle en perspectiva con la Catedral al fondo.
+- Colonias de noche (1): fila plana de casas modestas en apagón, tinacos,
+  antenas, pocas ventanas encendidas, agujas de la Catedral al horizonte.
+  Fuera el callejón entre balcones apilados con pisos falsos.
+- Arcadas (6): fachada larga de arcos altos de cantera de frente con luz
+  interior al anochecer. Fuera la terminal en perspectiva con niveles y
+  escaleras que parecían plataformas jugables.
+
+CÓMO SE GENERARON
+- 7 generaciones GPT en total, 0 regeneraciones, sin FLUX (saldo 0).
+  Prompt común (resumen): «Painted 2D side-scroller video game background,
+  flat side elevation, layered parallax silhouettes, wide panoramic 16:9»
+  + hito tapatío del tramo + hora coherente con la zona en código + hito
+  en el tercio vertical central (para el recorte a vertical en teléfono)
+  + tercio inferior tranquilo, oscuro y casi sin detalle para que
+  plataformas y Sofía se lean + «Absolutely NO perspective: no street/
+  plaza/path/ground plane receding toward a vanishing point, no walkable-
+  looking floor, no stairs, no terraces» + sin personas en primer plano,
+  sin texto legible, sin marco. Son interpretaciones pintadas, no fotos.
+
+INTEGRACIÓN (mínima y segura: misma ruta)
+- Cada fondo nuevo sustituye el contenido en la MISMA ruta
+  assets/scenes/generated/*.webp de su tramo. Así no cambian ni file:,
+  ni background.src, ni la declaración V71 (GDL_BG en levels.js), ni la
+  prueba de cobertura, ni el snapshot V73, ni las cinemáticas que reusan
+  la imagen (toxifamilia: colonias ×2, arcadas, mercado, plaza ×2; la
+  tarjeta del niño en ui.js usa plaza): todas heredan el fondo lateral.
+- Versiones de juego 1600×900 WebP calidad 80. Peso por fondo:
+  Colonias 43.438 B · Zapopan 65.494 B · Arcadas 84.672 B ·
+  Mercado 93.632 B · Parque 79.976 B · Tlaquepaque 94.078 B ·
+  Plaza 98.176 B. Total 559.466 B (0,53 MiB) contra 2.814.942 B
+  (2,68 MiB) de las postales: el precache/APK baja ≈2,15 MiB.
+- focus de zona (altura del hito en su imagen) a 0,40–0,45 en los siete:
+  zapopan 0,34→0,42, mercado 0,38→0,42, tlaquepaque 0,50→0,42 y
+  plaza 0,20→0,42; colonias 0,40, parque 0,40 y arcadas 0,45 ya estaban.
+  Velo de contraste (0,02–0,09), hito procedural (alfa 0,14) y franja de
+  suelo (0,34+prog·0,40) NO se tocaron: en captura Sofía, enemigos y
+  cristales se leen en los 7 tramos y el hito procedural no duplica feo
+  sobre el fondo nuevo.
+- Service worker: los 7 archivos ya estaban en SCENES/precache; solo
+  sube la CACHE a 74.0.0 con la versión (config/package/lock/?v= de
+  config y guadalajara_scene; Android deriva de config.js).
+- Los .png hermanos en assets/scenes/generated/ quedan como la postal
+  anterior: el código pide el .webp y el PNG está excluido del APK
+  (android/excluir_del_apk.txt). No se regeneraron.
+
+SIN CAMBIOS: estación V72, Metro V73, cuerpos con apoyo, escala,
+geometría, guardado, índices, economía, retos, contratos, presupuestos y
+cobertura de backgrounds V71. Descartados de esta ronda: Metro/Estación
+(ya laterales), Barranca y Azoteas (sin piso falso claro) y
+Arcos/Centro/Portales (fondo con overlay de arquitectura alineado a las
+colisiones: necesitan ronda propia que rehaga fondo + overlay juntos;
+recomendada como siguiente ronda de fondos).

@@ -1,0 +1,81 @@
+V92.0.0 · ZAPOPAN VIVO AL ANOCHECER (Plaza de las Américas de fiesta, sin lavar el anochecer)
+==============================================================================================
+Ronda "siguiente tramo peor" tras V91, a petición de Viridiana ("Continúa").
+Sin APK hasta el final (regla suya), sin publicar, sin push, sin FLUX.
+Todo procedural/cacheado: ningún frame nuevo hizo falta.
+
+AUDITORÍA (48 capturas frescas, entrada+mitad de los 24 niveles, misma parada que V91)
+---------------------------------------------------------------------------------------
+Método declarado: captura 1280x720 reducida a 320x180, luminancia Rec.709 media
+y % de píxeles oscuros con lum < 40; centro jugable = x 10–90 %, y 15–85 %.
+Ranking peor→mejor (entrada/mitad): Zapopan entrada 62,7/35,6 % (centro 80,2),
+Metro mitad 63,0/28,2 %, Colonias entrada 65,4 tras V90, Escuela vecina 66,1,
+Metro entrada 66,2, Plaza entrada 66,7 tras V91 (mitad 75,2), Barranca 68,7,
+Zapopan mitad 69,3/27,8 % (centro 84,6), Mercado 69,6, Espacio entrada 76,1
+(centro 90,6), Guadalajara dorada 105,6, Submarino 105–109, Parafalls 119–128
+referencia. Confirmado: Zapopan entrada era lo peor. Qué estaba débil: cielo
+casi negro arriba, la masa de árboles de la imagen propia en hueco negro abajo,
+cuerpos de plataforma como torres grises genéricas con ventanas apagadas y sin
+identidad de plaza (ni faroles, ni papel, ni Arcos); la Basílica de la imagen
+se leía, pero el hito procedural a alfa 0,14 era invisible.
+
+QUÉ SE REHIZO (solo zapopan / estilo basilica, causa acotada)
+--------------------------------------------------------------
+- Cielo violeta-rosa de anochecer vivo (sigue siendo anochecer) y suelo nuevo
+  zapopan: adoquín de cantera rosada, reflejos de farol más fuertes, alfombra
+  de pétalos y pie sin negro. Papel picado también en primer plano (esquinas).
+- Imagen propia de Zapopan procesada aparte (brightness 1.40 solo en este
+  tramo; el resto de la noche conserva 1.14, Colonias su 1.66 y Plaza su 1.48)
+  con resplandor horneado índigo/rosa/cálido y menos oscurecido/viñeta. Velo
+  cálido que levanta en vez de oscurecer, solo en Zapopan. Hito Basílica
+  0,14->0,30.
+- Capa nueva drawZapopanViva tras la ruta: Arcos de Zapopan (portal de doble
+  arco de cantera con filo cálido) en el horizonte, faroles clásicos de plaza
+  con halo y charco de luz, papel picado de fiesta entre faroles y bancas.
+- Cuerpo de cantera rosada cálida (como la Basílica iluminada), ventanas
+  encendidas legibles (alfa 0,72, como Colonias/Plaza), faroles y macetas en
+  el cuerpo y papel picado bajo la cornisa; el farol ya no se recorta en caché.
+- Calidad baja degrada (sin papel picado bajo q 0,62); modo calma y reducir
+  movimiento congelan el pulso de faroles y el balanceo del papel.
+- Sin tocar geometría, enemigos, economía ni guardado.
+
+MEDICIÓN ANTES -> DESPUÉS (misma parada y método)
+---------------------------------------------------
+Entrada Zapopan: lum 62,7 -> 72,3; oscuro 35,6 % -> 27,9 %;
+  centro lum 80,2 -> 93,7; centro oscuro 15,1 % -> 8,3 %.
+Mitad Zapopan:   lum 69,3 -> 81,0; oscuro 27,8 % -> 15,6 %;
+  centro lum 84,6 -> 98,7 (sin lavarse: sigue anochecer en captura).
+La entrada ya no es lo peor: queda sobre Colonias (65,4) y Plaza (66,7), con
+el centro sobre Espacio (90,6). Siguiente peor candidato medido: Metro mitad
+lum 63,0 / oscuro 28,2 % (centro 76,1), luego Colonias entrada 65,4.
+
+PRUEBAS
+-------
+- Baseline V91 test:node + test:cross verdes antes de tocar nada (28 suites
+  con conteo en el registro; test:contracts no corre: falta tsc en la VM,
+  igual en baseline y al final; no se afirma que pasó).
+- test:node completo verde (29 suites con conteo), incluye suite nueva
+  v92_zapopan_vivo 5/5 (Zapopan vivo acotado, luz solo en el tramo,
+  calma/calidad, geometría/jefe/presupuestos intactos, versión 92.0.0
+  HTML<->sw). La suite v90 actualizó sus dos asertos de alcance (velo cálido
+  y farol sin recorte) para incluir Zapopan V92.
+- test:cross verde.
+- QA Chromium tests/qa_v92_cdp.js 78/78, 0 errores JS: escritorio 1280x720
+  entrada+mitad, teléfono 390x844 y 844x390 con giro sin reinicio, nada tapa
+  HUD ni controles.
+- Versión 92.0.0 consistente en config/build, package, lock, SW cache,
+  cache-busting HTML<->sw y tests.
+
+LÍMITES HONESTOS
+----------------
+- La entrada sigue incluyendo paneles HUD oscuros en la medición completa;
+  el centro jugable quedó en 93,7 sin dejar de ser anochecer. Subir más
+  lavaría la plaza. Los cuerpos de plataforma siguen siendo losas grandes:
+  ahora de cantera rosada con ventanas/faroles/papel, pero su silueta es la
+  existente, no geometría nueva.
+- Los Arcos de Zapopan son una silueta procedural de doble arco en el
+  horizonte, no una réplica exacta del portal real.
+- Sin prueba en teléfono real de Viridiana; papel y pulso son procedurales
+  y se congelan en calma.
+- Kit de publicación/APK siguen lagando por su regla: se reconstruyen al
+  final. Push a GitHub sigue pendiente por autenticación; no reintentado.
