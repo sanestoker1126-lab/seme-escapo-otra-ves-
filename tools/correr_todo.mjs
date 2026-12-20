@@ -18,7 +18,8 @@ const suites = [
   ['audit', []], ['vestia_test', []], ['golpes_nuevos_test', []], ['trajes_test', []], ['tempo_test', []],
   ['estilos_test', args.includes('--completo') ? [] : ['--rapido']],
   ['tobi_combo_test', []], ['toker_combo_test', []], ['special_flurry_test', []], ['sequence_audio_test', []],
-  ['max_aura_taunts_test', []], ['cache_uncaught_test', []], ['impact_vfx_test', []], ['voces_test', []]
+  ['max_aura_taunts_test', []], ['cache_uncaught_test', []], ['impact_vfx_test', []], ['voces_test', []],
+  ['musica_test', []], ['chispa_sonido_test', []]
 ];
 if (args.includes('--navegador')) suites.push(['navegador_humo', OUT ? ['--capturas', path.relative(ROOT, path.join(OUT, 'capturas'))] : []]);
 if (OUT) fs.mkdirSync(OUT, { recursive: true });

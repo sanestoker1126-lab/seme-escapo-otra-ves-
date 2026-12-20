@@ -13,7 +13,7 @@ por pico) -> WAV 16 bit mono 44.1 kHz (golpes y anunciador, sin retardo de códe
 Escribe data/voices.json (bancos y anunciador; conserva "characters", "default" y las claves "_..." que ya existan) y
 al final regenera assets/audio/audio-index.json y data/offline_assets.json con tools/build_audio_index.py.
 Requiere: ffmpeg (con libmp3lame) y numpy.  --check: no escribe; sale con 1 si algo generado no coincide."""
-import argparse, hashlib, io, json, os, subprocess, sys, wave
+import argparse, hashlib, io, json, os, subprocess, sys, tempfile, wave
 import numpy as np
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -93,9 +93,14 @@ def to_wav_bytes(y):
 
 
 def to_mp3_bytes(y):
-    cmd = ["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-c:a", "libmp3lame",
-           "-b:a", "96k", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-f", "mp3", "-"]
-    return subprocess.run(cmd, input=y.astype(np.float32).tobytes(), capture_output=True, check=True).stdout
+    # A un ARCHIVO y no a una tubería: así ffmpeg escribe la cabecera Info/LAME con el retardo y el relleno del
+    # codificador, y Chromium/ffmpeg los recortan (probado: sin ella cada voz empezaba con 25 ms de silencio).
+    with tempfile.TemporaryDirectory() as tmp:
+        out = os.path.join(tmp, "v.mp3")
+        cmd = ["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-c:a", "libmp3lame",
+               "-b:a", "96k", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", out]
+        subprocess.run(cmd, input=y.astype(np.float32).tobytes(), capture_output=True, check=True)
+        return open(out, "rb").read()
 
 
 def verify_decoded(data, ext, label, problems):

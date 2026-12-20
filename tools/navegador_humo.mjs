@@ -2,6 +2,8 @@
    Las demás pruebas de tools/ corren el motor en Node con un DOM falso; esta abre game.html de verdad:
    1) Arranque: game.html llega a window.__READY, sin errores de consola, sin excepciones y sin respuestas HTTP >= 400.
    2) Flujo real con teclado: Enter en la portada lleva hasta el menú principal.
+   2b) Música: el menú suena desde su archivo; cada pista decodificada mide lo que dice data/music.json, no satura y su
+      costura de bucle es continua; en la pelea suena la pista de pelea con su bucle y el menú se suelta de la memoria.
    3) Barrido de combates: cada luchador jugable entra a un combate (como 1P o CPU) y cada escenario se usa al menos una
       vez; la simulación avanza, la vida es numérica y los luchadores cargados son los pedidos. En el primero se espera a
       que la CPU conecte un golpe real (vida que baja). Es una prueba de CARGA y arranque: las peleas completas de los 41
@@ -119,6 +121,45 @@ try {
   check(seen.includes('menu'), 'Enter lleva al menú principal: ' + seen.join(' > '));
   await shot(page, '02_menu.jpg');
 
+  // MÚSICA REAL: el menú suena desde su archivo (no el sintetizador) y cada pista decodificada por Chromium mide lo que dice
+  // data/music.json, no satura y su costura de bucle es continua (los 100 ms antes de loopEnd ≈ los 100 ms antes de loopStart).
+  console.log('\n=== 2b) MÚSICA DESDE ARCHIVO ===');
+  try {
+    await page.waitForFunction(() => { const m = window.PGAudio && window.PGAudio.getMusicStats(); return m && m.track === 'menu' && m.source === 'archivo'; }, null, { timeout: 60000, polling: 200 });
+  } catch (e) { /* se informa abajo con los números reales */ }
+  const ms0 = await page.evaluate(() => window.PGAudio.getMusicStats());
+  check(ms0.track === 'menu' && ms0.source === 'archivo' && ms0.duration > 30 && ms0.cached.join() === 'menu',
+    `menú: suena "${ms0.source}" · ${(+ms0.duration).toFixed(2)} s · bucle ${ms0.loopStart === null ? 'archivo completo' : ms0.loopStart + '→' + ms0.loopEnd} · en memoria [${ms0.cached}]`);
+  const mus = await page.evaluate(async () => {
+    const cfg = (await (await fetch('data/music.json', { cache: 'no-store' })).json()).tracks, out = {};
+    for (const k of Object.keys(cfg)) {
+      const t = cfg[k], ac = new OfflineAudioContext(2, 44100, 44100);
+      const b = await ac.decodeAudioData(await (await fetch('assets/audio/' + t.file, { cache: 'no-store' })).arrayBuffer());
+      const r = { len: b.length, sr: b.sampleRate, ch: b.numberOfChannels, esperado: Math.round(t.duracion * 44100), pico: 0, sat: 0, costura: null };
+      for (let c = 0; c < b.numberOfChannels; c++) {
+        const d = b.getChannelData(c);
+        for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (a > r.pico) r.pico = a; if (a >= 0.999) r.sat++; }
+      }
+      if (typeof t.loopStart === 'number') {
+        const L = Math.round(t.loopEnd * 44100), S = Math.round(t.loopStart * 44100), n = 4410;
+        let e = 0, s = 0;
+        for (let c = 0; c < b.numberOfChannels; c++) {
+          const d = b.getChannelData(c);
+          for (let i = 0; i < n; i++) { const x = d[L - n + i], y = d[S - n + i]; e += (x - y) * (x - y); s += y * y; }
+        }
+        r.costura = 10 * Math.log10(e / Math.max(s, 1e-12));
+      }
+      out[k] = r;
+    }
+    return out;
+  });
+  for (const [k, r] of Object.entries(mus)) {
+    const fino = Math.abs(r.len - r.esperado) <= 2 && r.sr === 44100 && r.ch === 2 && r.sat === 0 && (r.costura === null || r.costura < -20);
+    check(fino, `${k}: ${r.len} muestras (esperadas ${r.esperado}) · ${r.ch}c/${r.sr} Hz · pico ${(20 * Math.log10(r.pico)).toFixed(2)} dBFS · ${r.sat} muestras ≥0.999` +
+      (r.costura === null ? ' · sin bucle' : ` · costura del bucle ${r.costura.toFixed(1)} dB`));
+  }
+  check(w.errors.length === 0, 'música sin errores de consola ni 404' + (w.errors.length ? ': ' + w.errors.join(' | ') : ''));
+
   // ---------------------------------------------------------------- 3) barrido de combates
   console.log('\n=== 3) BARRIDO DE COMBATES (CADA JUGABLE Y CADA ESCENARIO) ===');
   const ids = info.playable.slice();
@@ -161,6 +202,10 @@ try {
         const dec = [au.light, au.heavy5, au.fight, au.round1, au.v0, au.v1];
         check(dec.every((x) => / s\/\dc\//.test(x)), 'Chromium decodifica golpes (WAV), anunciador (WAV) y voces (MP3): ' + dec.join(' · '));
         check(au.vs.played > 0 && au.vs.announcer > 0, `voces y anunciador suenan en combate real: ${au.vs.played} voces ${JSON.stringify(au.vs.byCat)} · anunciador ${JSON.stringify(au.vs.byAnn)} · variantes ${JSON.stringify(au.vs.variants)}`);
+        try { await page.waitForFunction(() => window.PGAudio.getMusicStats().source === 'archivo', null, { timeout: 30000, polling: 200 }); } catch (e) { /* abajo */ }
+        const mf = await page.evaluate(() => window.PGAudio.getMusicStats());
+        check(mf.track === 'fight' && mf.source === 'archivo' && typeof mf.loopStart === 'number' && mf.loopEnd > mf.loopStart && mf.cached.join() === 'fight',
+          `música de pelea desde archivo con bucle ${mf.loopStart}→${(+mf.loopEnd).toFixed(3)} s · en memoria [${mf.cached}] (el menú se soltó: ${mf.evicted} pista(s) liberada(s))`);
       }
     } catch (e) { mal(`${a} vs ${b} · escenario ${stage}: ${e.message.split('\n')[0]}`); }
     n++;

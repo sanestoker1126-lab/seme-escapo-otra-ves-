@@ -1,0 +1,25 @@
+COMPILACIÓN ANDROID REAL · 2026-12-20 (3.ª entrega: música) · contenedor Linux, Java 21.0.13.1, Android SDK platform 35; aapt y apksigner de build-tools 36.0.0
+Sin teléfono físico ni ADB: el APK NO se instaló ni se jugó aquí.
+
+Copia limpia del proyecto (sin .gradle/ ni build/), chmod +x gradlew (en git ya va como ejecutable):
+  ANDROID_HOME=<sdk> ./gradlew --no-daemon --offline assembleDebug
+  BUILD SUCCESSFUL in 34s
+  rc=0
+
+  app/build/outputs/apk/debug/app-debug.apk  111415641 bytes  sha256 84a5dbc480a3eb70c6760f7ecb0dbe34748ac65c973858102422f3092ffa3adb
+    package: name='mx.legendofpresos.juego' versionCode='4' versionName='2026.12.15b' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+    firma: Signer #1 certificate SHA-256 digest: 584ad3135452b8a4564e35abb7be3a9899ba0533b1b37e8c333504bb19ea5ee0
+    assets/: 597 entradas (2.ª entrega: 593) · de tools/ qa/ docs/ sources/: 0
+    audio dentro: música 3 MP3 · voces 136 MP3 · anunciador 7 WAV · golpes 16 WAV · data/music.json 1
+    assets/assets/audio/music_fight.mp3            3799c9cf50aa80ba
+    (proyecto) assets/audio/music_fight.mp3        3799c9cf50aa80ba
+    assets/assets/audio/music_menu.mp3             951cd5b826bab7bd
+    (proyecto) assets/audio/music_menu.mp3         951cd5b826bab7bd
+    assets/assets/audio/voces/h_grito_a/atk_1.mp3  3233edc45c419af2
+    (proyecto) assets/audio/voces/h_grito_a/atk_1.mp3 3233edc45c419af2
+    assets/data/music.json                         89957b75f31882f5
+    (proyecto) data/music.json                     89957b75f31882f5
+    assets/engine/pg_audio.js                      1d54f874467d69e9
+    (proyecto) engine/pg_audio.js                  1d54f874467d69e9
+
+Los APK no se suben al repositorio (*.apk en .gitignore).

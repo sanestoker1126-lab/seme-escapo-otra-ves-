@@ -1037,6 +1037,39 @@
    "archivo": "subido por el usuario en sudio.zip (carpeta audio/)",
    "licencia": "del usuario (TODO: VERIFICAR origen)",
    "licencia_url": null
+  },
+  {
+   "path": "usuario/music_menu.ogg",
+   "sha256": "d1c3dc6e7bc41ebc8aec3de5163fc60f285fc0dcc2a0959498b6df4dc3a16853",
+   "bytes": 1045258,
+   "titulo": "music_menu.ogg",
+   "autor": "el usuario (dueño del proyecto)",
+   "pagina": null,
+   "archivo": "subido por el usuario en sudio.zip (carpeta audio/)",
+   "licencia": "del usuario (TODO: VERIFICAR origen)",
+   "licencia_url": null
+  },
+  {
+   "path": "usuario/music_fight.ogg",
+   "sha256": "2312f28d70c0a15f75cbb8a06719cc678bedc4817eb220fe902bf02bd8efd539",
+   "bytes": 1667115,
+   "titulo": "music_fight.ogg",
+   "autor": "el usuario (dueño del proyecto)",
+   "pagina": null,
+   "archivo": "subido por el usuario en sudio.zip (carpeta audio/)",
+   "licencia": "del usuario (TODO: VERIFICAR origen)",
+   "licencia_url": null
+  },
+  {
+   "path": "usuario/music_boss.ogg",
+   "sha256": "8884d63236d405c9995b9eef26a0d257c1dee73d200e1565c54153e6e4a6c459",
+   "bytes": 1644315,
+   "titulo": "music_boss.ogg",
+   "autor": "el usuario (dueño del proyecto)",
+   "pagina": null,
+   "archivo": "subido por el usuario en sudio.zip (carpeta audio/)",
+   "licencia": "del usuario (TODO: VERIFICAR origen)",
+   "licencia_url": null
   }
  ]
 }

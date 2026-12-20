@@ -14,19 +14,25 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
 - **Audio (2.ª entrega del 2026-12-20):** golpes con muestra real (light, heavy, crush, head, block, down), anunciador
   estilo MUGEN (Round 1-3, Fight!, K.O., Double K.O., Time over) y voces de personaje estilo KOF para los 43 ids
   (`data/voices.json`). Todo CC0 salvo 3 archivos del usuario; nada de KOF/MUGEN. Detalle: `assets/audio/LEEME.txt`,
-  créditos: `docs/LICENCIAS_AUDIO.md`. Música y el resto de efectos siguen sintetizados.
+  créditos: `docs/LICENCIAS_AUDIO.md`.
+- **Música (3.ª entrega del 2026-12-20):** las 3 pistas del usuario desde archivo (`assets/audio/music_*.mp3`, generadas
+  por `tools/build_musica.py`); pelea y jefe con intro y bucle, el menú repite la canción completa (no tiene bucle
+  limpio). Puntos de bucle en `data/music.json`. Siguen sintetizados los efectos de la lista de `assets/audio/LEEME.txt`
+  (entre ellos el impacto de súper).
 
-## Pruebas (salida real en `qa/runs/2026-12-20b/`; la 1.ª entrega en `qa/runs/2026-12-20/`)
+## Pruebas (salida real en `qa/runs/2026-12-20c/`; entregas anteriores en `qa/runs/2026-12-20b/` y `qa/runs/2026-12-20/`)
 | Suite | Resultado |
 |---|---|
 | `audit` (41 combates CPU vs CPU ×2, determinismo) | OK · 0 problemas · 3 avisos `[REF]` heredados (solo texto `source`) |
 | `vestia`, `golpes_nuevos`, `trajes`, `tempo`, `estilos --rapido` | OK |
 | `tobi_combo`, `toker_combo`, `special_flurry`, `sequence_audio`, `max_aura_taunts`, `cache_uncaught`, `impact_vfx` | OK |
-| `voces_test` (nueva: voces, anunciador, determinismo con y sin audio) | OK |
-| `navegador_humo` (Chromium real) | OK · 41/41 jugables y 11/11 escenarios cargan, golpe real, táctil emulado; decodifica golpes/anunciador/voces y suenan en combate |
-| Compilación Android (raíz, debug) con el audio nuevo | OK · ver `qa/runs/2026-12-20b/android_compilacion.txt`; **sin instalar en teléfono** |
-| Regenerar el audio desde cero (`descargar_fuentes.py` + `build_audio.py --check`) | OK · 85/85 SHA-256 y mismos bytes |
-| **Escuchar** golpes, voces y anunciador | **NO EJECUTADO** (aquí no se puede oír; se eligió midiendo) |
+| `voces_test` (voces, anunciador, determinismo con y sin audio) | OK |
+| `musica_test` (nueva: bucles, sin reinicio, fundido, una pista en memoria, carrera de cargas, sintetizador de reserva) | OK · detecta 3 motores rotos a propósito |
+| `chispa_sonido_test` (nueva: 21 peleas IA vs IA, chispa + muestra real en cada golpe, en el mismo paso) | OK · detecta 4 motores rotos a propósito |
+| `navegador_humo` (Chromium real) | OK · 41/41 jugables y 11/11 escenarios cargan, golpe real, táctil emulado; decodifica golpes/anunciador/voces y suenan en combate; el menú y la pelea suenan desde archivo con su bucle; cada pista decodificada mide lo esperado a la muestra, 0 muestras saturadas, costura −31.5 / −38.9 dB |
+| Compilación Android (raíz, debug) con la música | OK · 111 415 641 bytes, misma firma `584ad313…`, música y `data/music.json` dentro con los mismos bytes (`qa/runs/2026-12-20c/android_compilacion.txt`); **sin instalar en teléfono** |
+| Regenerar el audio (`build_audio.py --check` con las fuentes de esta sesión y con una descarga desde cero; `build_musica.py --check`; `build_audio_index.py --check`) | OK · «al día» (mismos bytes) |
+| **Escuchar** golpes, voces, anunciador y los bucles de la música | **NO EJECUTADO** (aquí no se puede oír; se eligió midiendo) |
 | Android físico, Reto Bluetooth, rendimiento real | **NO EJECUTADO** (no hay teléfono ni ADB) |
 | `estilos_test` completo (sin `--rapido`) | no ejecutado en esta entrega |
 
@@ -55,6 +61,14 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
 9. **Voces mezcladas:** en 7 de 8 bancos el dolor o el K.O. vienen de otra persona que los gritos de ataque.
 10. `light_3.wav` y `light_5.wav` acaban con un fundido de 15 ms desde unos −36 dB (los otros tres caen solos a −50 dB):
    la fuente de Kenney trae rebotes que la guarda anti-clic corta. No debería oírse en combate; `TODO: VERIFICAR`.
+11. **Bucles de música elegidos midiendo:** en pelea y jefe la armonía y el ritmo coinciden por encima del percentil 99 de
+   600 pares al azar, pero eso no garantiza que el salto no se note. El menú no tiene bucle limpio: en cada vuelta (59.8 s)
+   se oye el final desvanecido y la canción vuelve a empezar. `TODO: VERIFICAR` de oído.
+12. **Golpe a la cabeza repetitivo:** en peleas IA vs IA, el 86 % de los golpes que conectan son a la cabeza y suenan con
+   `head.wav` (un solo archivo, del usuario, sin variantes; solo cambia el tono con el combo).
+13. **Memoria y carga de la música:** cada pista decodificada ocupa 20-28 MiB (estéreo, float; según la frecuencia del
+   teléfono). Solo se tiene una a la vez, así que cada cambio de pista la vuelve a bajar y decodificar: medido en Chromium
+   en este contenedor (4 núcleos), 120-180 ms por pista; en teléfono **no medido**. Mientras carga no suena música.
 
 ## Correcciones a la auditoría de AI Studio (`docs/AUDIT_INITIAL_AI_STUDIO.md`)
 - Dice 12 provisionales: en `data/roster.json` son 13 (`don_garras`, `warriza_wasa`, `wasita`, `el_aedillo`,
@@ -75,8 +89,9 @@ no cambiaría nada. El resto (ritmo `tempo`/`comboRamp` de La Tapia) es cambio d
    `diego_cancha`, `pocheche`, `pocheche_tijeras`, `gordo`, `personaje_08`, `cadena`, `regente` y los 3 sin nombre
    (`joven_kof`, `personaje_maestro`, `peleadora`). Confirmados solo: Tobi = «El Sobrino» (protagonista) y
    `calavera` = «La Tapia».
-2. **Audio pendiente:** las 3 músicas y los efectos que siguen sintetizados (lista en `assets/audio/LEEME.txt`).
-   Confirmar de oído las voces elegidas y los géneros provisionales (`data/voices.json`, `TODO: VERIFICAR`).
+2. **Audio pendiente:** los efectos que siguen sintetizados (lista en `assets/audio/LEEME.txt`; p. ej. no hay
+   `super.wav`). Confirmar de oído las voces, los géneros provisionales (`data/voices.json`) y los bucles de la música
+   (`TODO: VERIFICAR`). **Origen de tu música:** si no es tuya o de uso libre, este repositorio público la redistribuye.
 3. **Historia:** 8 cinemáticas individuales provisionales (`joven_kof`, `personaje_maestro`, `peleadora`, `marta_tere`,
    `chimuelo`, `el_dengue`, `el_prisionero`, `el_patron`). Equipos usa el texto de Solo: `TODO: VERIFICAR` si quieres
    capítulos propios (p. ej. el combate 3 de Equipos lo encabeza `carmesi`, no `calavera`). El reemplazo
@@ -96,7 +111,7 @@ frecuencia nativa, sin mezclar a mono («>1.0» = muestras por encima de 0 dBFS 
 | `audio/sfx_heavy.ogg` | casi limpio (4 >1.0), pero ataque lento de 58 ms (sube como un «bum») | No usado: no suena a golpe seco |
 | `sfx/*.wav` (6 `combat_*` y `special_dark_impact_01`) y `processed/*.ogg` (7) | técnicamente limpios (sin recorte; ataque de 1-2 ms); en el espectrograma: bandas armónicas parejas, barridos y envolvente que pulsa (rasgos de sonido sintetizado). Los `sfx/*.wav` son en realidad **OGG Vorbis con extensión .wav** | No usados por **preferencia** (golpe grabado de Kenney), no por defecto. Si los prefieres de oído, se cambian: copiarlos a `sources/audio_usuario/` y apuntarlos en `tools/audio/fuentes.json` y `receta.json` |
 | `audio/sfx_body_impact.ogg`, `sfx_effort_grunt.ogg`, `sfx_energy.ogg`, `sfx_super.ogg` | leves (26 / 13 / 4 / 0 muestras >1.0) | No usados: fuera de lo pedido (golpes y voces); un solo gruñido no alcanza para un banco de voz |
-| `audio/music_menu/fight/boss.ogg` | 60-92 s; 652 / 140 / 59 muestras >1.0; terminan con 3.3-6.5 s por debajo de −30 dB (al repetirse en bucle quedaría un hueco) | No integradas: la música no se pidió; arreglarlas = recortar el final y bajar 1 dB |
+| `audio/music_menu/fight/boss.ogg` | 60-92 s; 652 / 140 / 59 muestras >1.0; pico verdadero +2.8 / +1.5 / +1.7 dBTP; DC hasta 0.0067; terminan con 3.3-6.5 s por debajo de −30 dB (al repetirse en bucle quedaría un hueco) | **Usadas** (3.ª entrega): pasa-altos 20 Hz, −1 dBTP, pelea y jefe con bucle medido (sin el final), menú completo con su final; copia en `sources/audio_usuario/` |
 | `street/entrada_g`, `remate_g`, `super_g` | 6.5-7 s, limpios; son cortinillas musicales | No usados (no son voces ni golpes) |
 | `audio/intro_narration_es_mx.wav` | idéntico al que ya trae el juego | Sin cambio |
 | gatos, camión, `cancion_fondo`, `princesa_sofia`, `boss_*_v37`, `guadalajara_*`, `ambiente_*` | del otro juego («Se me fue el camión») | No usados |

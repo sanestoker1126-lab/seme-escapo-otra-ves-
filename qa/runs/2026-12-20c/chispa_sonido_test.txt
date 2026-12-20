@@ -1,0 +1,18 @@
+$ node tools/chispa_sonido_test.mjs 
+OK    muestras de golpe cargadas desde audio-index.json antes de pelear
+OK    21 peleas IA vs IA terminadas (41 luchadores, 143823 pasos, 1.5 s)
+OK    2258 pasos con daño: todos con chispa de golpe en el mismo paso
+OK    pasos con daño: todos con evento de sonido de golpe
+OK    3205 chispas {"block":940,"light":201,"grab":23,"head":1703,"launch":276,"super":58,"heavy":4}: todas con su sonido en el mismo paso
+OK    todo sonido de golpe tiene su chispa en el mismo paso (agarres al agarrar y activaciones de súper aparte)
+OK    chispas dibujables: 2265 con sprite de fx_library {"hit_ligero":201,"impacto_tierra":26,"hit_fuerte":1727,"azul_explosion":11,"hit_corte":275,"esp_valentina_niebla_onda":1,"rafaga_impacto":8,"violeta_estallido":3,"carmesi_estallido":8,"don_garras_fx_burst":4,"wasita_fx_burst":1} + 940 destellos procedurales (bloqueo/choque)
+OK    cada evento de golpe suena con su muestra real: eventos {"block":940,"light":227,"heavy":59,"head":1949,"super":87} · muestras {"light":227,"heavy":59,"head":1949,"block":940,"crush":0}
+OK    las muestras de golpe empiezan en el instante del golpe (sin retraso)
+OK    ruptura de guardia (no salió en estas peleas; evento directo): suena crush_2.wav
+INFO  impactos de súper sin archivo propio (suenan solo con el sintetizador): 58 · agarres (evento "heavy" sin chispa al agarrar, como en KOF): 28
+OK    cero peticiones a archivos inexistentes (161 peticiones)
+OK    consola limpia
+
+TODO OK
+
+EXIT=0 · 1.6 s

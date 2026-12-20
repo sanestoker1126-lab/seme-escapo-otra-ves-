@@ -9,6 +9,8 @@
      DEBAJO como capa de color (config audio.synthUnderSample) para conservar los matices de energía/cuchilla/súper.
    - Voces de personaje y anunciador estilo KOF (data/voices.json + assets/audio/voces|anunciador): PGAudio.watch()
      observa el combate en cada paso (solo LEE match/defs) y dispara gritos de ataque, especial, súper, dolor y K.O.
+   - Música desde archivo con puntos de bucle (data/music.json), carga bajo demanda de una sola pista y fundido al
+     cambiar; pedir la pista que ya suena no la reinicia.
    - No toca la simulación ni el RNG; 100 % presentación. */
 (function (global) {
   "use strict";
@@ -230,9 +232,7 @@
     SFX_KEYS.forEach(function (k) {
       loadAudioFile(k, ["assets/audio/" + k + ".wav", "assets/audio/" + k + ".ogg", "assets/audio/" + k + ".mp3"]);
     });
-    MUSIC_KEYS.forEach(function (k) {
-      loadAudioFile("music_" + k, ["assets/audio/music_" + k + ".wav", "assets/audio/music_" + k + ".ogg", "assets/audio/music_" + k + ".mp3"]);
-    });
+    // la música NO se precarga: startMusic carga solo la pista que se pide (ver evictMusic)
     probeVariants();
     loadVoiceConfig().then(function (cfg) { if (cfg) preloadAnnouncer(cfg); });
   }
@@ -1294,37 +1294,88 @@
     }
   }
 
-  function startMusic(track) {
-    if (!ensure()) return;
-    stopMusic();
-    state.track = track;
-
-    var mKey = "music_" + track;
-    var mBuf = bufferCache[mKey];
-    if (mBuf) { musicSource = playBuffer(mBuf, musicBus, true); return; }
-    if (mBuf === undefined) {
-      loadAudioFile(mKey, ["assets/audio/music_" + track + ".wav", "assets/audio/music_" + track + ".ogg", "assets/audio/music_" + track + ".mp3"]).then(function (loaded) {
-        if (loaded && state.track === track && !musicSource) {
-          if (state.raf) { cancelAnimationFrame(state.raf); state.raf = 0; }
-          musicSource = playBuffer(loaded, musicBus, true);
-        }
-      });
-    }
-
+  // MÚSICA DESDE ARCHIVO (assets/audio/music_<pista>.*). data/music.json da los puntos de bucle (loopStart/loopEnd en
+  // segundos; null = el archivo completo). Se carga SOLO la pista que se pide y se suelta la anterior: decodificada, una
+  // pista ocupa 20-28 MiB (estéreo float a 44.1-48 kHz) y las tres juntas, 70-76 MiB. Sin archivo, el sintetizador de siempre.
+  var musicCfgPromise = null, musicCfg = null, musicGain = null, musicWait = null;
+  var musicStats = { track: null, source: null, loopStart: null, loopEnd: null, duration: 0, starts: 0, evicted: 0 };
+  function loadMusicConfig() {
+    if (!musicCfgPromise) musicCfgPromise = fetch("data/music.json", { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { musicCfg = (j && j.tracks) || {}; return musicCfg; })
+      .catch(function () { musicCfg = {}; return musicCfg; });
+    return musicCfgPromise;
+  }
+  function musicUrls(track) {
+    return ["assets/audio/music_" + track + ".wav", "assets/audio/music_" + track + ".ogg", "assets/audio/music_" + track + ".mp3"];
+  }
+  // suelta de la memoria las pistas que no suenan (se vuelven a cargar si se piden)
+  function evictMusic(keep) {
+    MUSIC_KEYS.forEach(function (k) {
+      var key = "music_" + k;
+      if (k !== keep && bufferCache[key]) { bufferCache[key] = undefined; delete loadPromises[key]; musicStats.evicted++; }
+    });
+  }
+  function playMusicBuffer(track, buf) {
+    var cfg = (musicCfg && musicCfg[track]) || {};
+    var src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    var ls = cfg.loopStart, le = cfg.loopEnd;
+    if (typeof ls === "number" && typeof le === "number" && le > ls + 1 && ls >= 0 && le <= buf.duration + 0.01) {
+      src.loopStart = ls; src.loopEnd = Math.min(le, buf.duration);
+    } else { ls = null; le = null; }
+    var g = ctx.createGain(); g.gain.value = 1;
+    src.connect(g); g.connect(musicBus); src.start(now());
+    musicSource = src; musicGain = g;
+    musicStats.track = track; musicStats.source = "archivo"; musicStats.loopStart = ls; musicStats.loopEnd = le;
+    musicStats.duration = buf.duration; musicStats.starts++;
+  }
+  function startSynth(track) {
     state.step = 0;
     // Semicorchea real por BPM: menu = 88 BPM (170ms), fight = 126 BPM (119ms), boss = 138 BPM (108.7ms)
     state.stepDur = track === "fight" ? 0.1190 : track === "boss" ? 0.1087 : 0.1704;
     state.nextT = now() + 0.03;
     state.raf = requestAnimationFrame(pump);
+    musicStats.track = track; musicStats.source = "sintetizador"; musicStats.loopStart = null; musicStats.loopEnd = null;
+    musicStats.duration = 0; musicStats.starts++;
+  }
+
+  function startMusic(track) {
+    if (!ensure()) return;
+    // la misma pista ya suena (o se está cargando): no se reinicia desde el principio al cambiar de pantalla
+    if (state.track === track && (musicSource || state.raf || musicWait === track)) return;
+    stopMusic();
+    state.track = track;
+
+    var mKey = "music_" + track;
+    var mBuf = bufferCache[mKey];
+    if (mBuf) { evictMusic(track); playMusicBuffer(track, mBuf); return; }
+    if (mBuf === false) { startSynth(track); return; }
+    // primera vez: se espera al archivo (sin poner el sintetizador encima); si no hay archivo, entra el sintetizador
+    musicWait = track; musicStats.track = track; musicStats.source = "cargando";
+    Promise.all([loadMusicConfig(), loadAudioFile(mKey, musicUrls(track))]).then(function (r) {
+      var loaded = r[1];
+      if (musicWait === track) musicWait = null;
+      if (state.track !== track) { evictMusic(state.track); return; }      // ya se pidió otra pista
+      if (musicSource || state.raf) return;
+      if (loaded) { evictMusic(track); playMusicBuffer(track, loaded); }
+      else startSynth(track);
+    });
   }
 
   function stopMusic() {
     if (musicSource) {
-      try { musicSource.stop(); } catch (e) { state.lastError = "stopMusic: " + String(e); }
-      musicSource = null;
+      // fundido corto (150 ms) en vez de un corte seco al cambiar de pista
+      var src = musicSource, g = musicGain, t = now();
+      try {
+        if (g && ctx.state === "running") { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 0.15); src.stop(t + 0.16); }
+        else src.stop();
+      } catch (e) { state.lastError = "stopMusic: " + String(e); }
+      musicSource = null; musicGain = null;
     }
+    musicWait = null;
     if (state.raf) { cancelAnimationFrame(state.raf); state.raf = 0; }
     state.track = null;
+    musicStats.source = null; musicStats.track = null;
   }
 
   // =========================================================================
@@ -1552,6 +1603,7 @@
       for (var s = 0; s < seqTrack.length; s++) { seqTrack[s].move = null; seqTrack[s].hits = 0; seqTrack[s].blocks = 0; seqTrack[s].frame = -999; seqTrack[s].projActive = false; }
     },
     watch: watch,
+    getMusicStats: function () { var o = {}; for (var k in musicStats) o[k] = musicStats[k]; o.cached = MUSIC_KEYS.filter(function (k) { return !!bufferCache["music_" + k]; }); return o; },
     getVoiceStats: function () {
       return { played: voiceStats.played, byCat: JSON.parse(JSON.stringify(voiceStats.byCat)), announcer: voiceStats.announcer,
                byAnn: JSON.parse(JSON.stringify(voiceStats.byAnn)), skippedNoBuffer: voiceStats.skippedNoBuffer,

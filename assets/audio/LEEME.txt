@@ -24,9 +24,10 @@ El motor cuenta con una capa de reserva (fallback) automática y transparente:
 
 ESTADO DE LOS ASSETS INCLUIDOS (2026-12-20):
 ---------------------------------------------
-Todo lo nuevo es CC0 (dominio público) salvo 3 archivos del usuario; créditos y licencias en
-docs/LICENCIAS_AUDIO.md. NO hay audio de KOF, MUGEN ni de otro juego comercial.
-Se GENERA con tools/build_audio.py (no editar estos archivos a mano; ver "Cómo regenerar").
+Todo lo nuevo es CC0 (dominio público) salvo 6 archivos del usuario (3 golpes y las 3 músicas);
+créditos y licencias en docs/LICENCIAS_AUDIO.md. NO hay audio de KOF, MUGEN ni de otro juego comercial.
+Se GENERA con tools/build_audio.py y tools/build_musica.py (no editar estos archivos a mano; ver
+"Cómo regenerar").
 
   Golpes (WAV 16 bit mono 44.1 kHz; el motor alterna las variantes _2.._5; el tono sube
   un poco con cada golpe del combo y baja en el golpe final):
@@ -47,18 +48,38 @@ Se GENERA con tools/build_audio.py (no editar estos archivos a mano; ver "Cómo 
     8 bancos (6 de hombre, 2 de mujer); categorías atk, fuerte, esp, super, dolor, dolor_f, ko.
     voces/comun/ guarda los clips que comparten varios bancos (se escriben una sola vez).
     Qué banco y tono usa cada personaje: data/voices.json -> "characters" (eso SÍ se edita a mano).
+    Los MP3 llevan la cabecera Info/LAME: así el navegador quita el retardo del codificador y la voz
+    no empieza con 25 ms de silencio (comprobado en Chromium y con ffmpeg).
+
+  music_menu.mp3 / music_fight.mp3 / music_boss.mp3 (MP3 192 kbps estéreo 44.1 kHz)
+    Del usuario (sudio.zip: music_menu.ogg / music_fight.ogg / music_boss.ogg; originales intactos en
+    sources/audio_usuario/). Las genera tools/build_musica.py según tools/audio/musica.json; los puntos
+    de bucle quedan en data/music.json (generado) y engine/pg_audio.js los aplica al tocar la pista:
+      menu   59.80 s  se repite la canción COMPLETA: no se encontró un punto de bucle limpio (el ritmo
+                      no coincide), así que en cada vuelta se oye su final desvanecido y vuelve a empezar.
+      fight  76.07 s  la intro (0 a 23.71 s) suena una vez; después repite 23.71 -> 76.07 s.
+      boss   70.71 s  la intro (0 a 23.75 s) suena una vez; después repite 23.75 -> 70.71 s.
+    Los puntos de bucle se eligieron MIDIENDO armonía y ritmo, no escuchando: TODO: VERIFICAR de oído.
+    Proceso: se quita la componente continua (pasa-altos 20 Hz); el volumen baja a -1 dBTP porque los
+    originales pasaban de 0 dBFS (+1.5 a +2.8 dBTP de pico verdadero; decodificados, de 59 a 652
+    muestras por encima de 1.0, que recortan en cualquier salida de 16 bits); en la
+    costura del bucle se copia lo que sigue al punto de regreso y se funde 120 ms (diferencia medida
+    -31.5 dB en fight y -38.9 dB en boss).
+    En memoria solo está la pista que suena (decodificada ocupa 20-28 MiB); la anterior se suelta.
+    Sin estos archivos el motor vuelve al sintetizador de siempre.
 
   intro_narration_es_mx.wav    Narración inicial (ya venía en el proyecto).
 
-  Siguen con el sintetizador procedural: energy, super, boss, ko (golpe), round (campana, solo si no
-  está el "Fight!"), time (solo si no está "Time over"), perfect, dizzy, counter, tech, angelic,
-  special_angelic, rekka, ui, confirm, cancel y las tres músicas (menu, fight, boss).
+  Siguen con el sintetizador procedural: energy, super (activación e IMPACTO: no hay super.wav),
+  boss, ko (golpe), round (campana, solo si no está el "Fight!"), time (solo si no está "Time over"),
+  perfect, dizzy, counter, tech, angelic, special_angelic, rekka, ui, confirm y cancel.
 
 CÓMO REGENERAR:
 ---------------
   python3 tools/audio/descargar_fuentes.py DIR    (baja las fuentes CC0 y verifica su SHA-256)
   python3 tools/build_audio.py --fuentes DIR       (escribe assets/audio/ y data/voices.json)
   python3 tools/build_audio.py --fuentes DIR --check
+  python3 tools/build_musica.py [--check]          (música: escribe music_*.mp3 y data/music.json)
   Si solo agregas o quitas un archivo a mano: python3 tools/build_audio_index.py (o npm run audio)
 
 FORMATOS Y PARÁMETROS RECOMENDADOS:
@@ -93,11 +114,12 @@ ui.wav                     Navegación por menús y botones (bip sutil).
 confirm.wav                Confirmación de selección en menús.
 cancel.wav                 Cancelar / retroceder en menús.
 
-LISTA DE ARCHIVOS DE MÚSICA ESPERADOS (Loops):
-----------------------------------------------
-music_menu.wav             Música de títulos, menús y selección de personajes.
-music_fight.wav            Música de fondo durante combates estándar.
-music_boss.wav             Música de fondo para el combate contra el jefe final.
+LISTA DE ARCHIVOS DE MÚSICA (incluidos como .mp3; el motor acepta .wav, .ogg o .mp3):
+-------------------------------------------------------------------------------------
+music_menu                 Música de títulos, menús y selección de personajes.
+music_fight                Música de fondo durante combates estándar.
+music_boss                 Música de fondo para el combate contra el jefe final.
+Puntos de bucle: data/music.json (loopStart/loopEnd en segundos; null = el archivo completo).
 
 ARCHIVOS DE NARRACIÓN INCLUIDOS:
 --------------------------------

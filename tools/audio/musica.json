@@ -1,0 +1,20 @@
+{
+ "_doc": "Receta de la música (la lee tools/build_musica.py). Fuentes: las 3 pistas que mandó el usuario (sources/audio_usuario/, SHA-256 en fuentes.json). 'bucle': inicio y fin APROXIMADOS (s) de un tramo que se repite; el constructor los afina al milisegundo por ritmo y fase del bajo. null = la canción completa se repite tal cual (solo se quita el silencio final). Los puntos salieron de comparar armonía (croma) y ritmo alrededor de cada par contra 600 pares al azar; nadie los ha escuchado: TODO: VERIFICAR de oído.",
+ "pistas": {
+  "menu": {
+   "src": "usuario/music_menu.ogg",
+   "bucle": null,
+   "_evidencia": "El mejor par (12.52 -> 46.80 s, 24 compases a ~168 BPM) tiene armonía 0.80 (p100) pero ritmo 0.51 (p96, el azar llega a 0.76 en p99) y la 2.ª pasada suena 2-5 dB más fuerte: no basta para un bucle limpio. Se repite la canción completa (termina con su desvanecimiento)."
+  },
+  "fight": {
+   "src": "usuario/music_fight.ogg",
+   "bucle": [23.71, 76.07],
+   "_evidencia": "52.36 s = 96 tiempos (24 compases) a 110 BPM. Armonía 0.739 (azar p99 0.730), ritmo 0.808 (azar p99 0.756), nivel +1.0 dB."
+  },
+  "boss": {
+   "src": "usuario/music_boss.ogg",
+   "bucle": [23.75, 70.70],
+   "_evidencia": "46.95 s = 96 tiempos (24 compases) a ~122.7 BPM. Armonía 0.921 (azar p99 0.706), ritmo 0.763 (azar p99 0.581), nivel +0.3 dB."
+  }
+ }
+}

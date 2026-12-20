@@ -1,0 +1,23 @@
+{
+ "_doc": "GENERADO por tools/build_musica.py desde tools/audio/musica.json (no editar a mano). loopStart/loopEnd: segundos dentro del archivo; null = se repite el archivo completo. engine/pg_audio.js los usa al tocar la pista.",
+ "tracks": {
+  "menu": {
+   "loopStart": null,
+   "loopEnd": null,
+   "file": "music_menu.mp3",
+   "duracion": 59.8
+  },
+  "fight": {
+   "loopStart": 23.71,
+   "loopEnd": 76.072948,
+   "file": "music_fight.mp3",
+   "duracion": 76.072948
+  },
+  "boss": {
+   "loopStart": 23.75,
+   "loopEnd": 70.706939,
+   "file": "music_boss.mp3",
+   "duracion": 70.706939
+  }
+ }
+}

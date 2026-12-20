@@ -2,6 +2,59 @@
 
 Formato: lo más reciente arriba. Solo se anota lo comprobado con archivos o pruebas; lo no verificado lleva `TODO: VERIFICAR`.
 
+## 2026-12-20 (3.ª entrega) · Música del usuario con bucles, voces sin silencio inicial y prueba de chispa + sonido por golpe
+
+Pedido: «Continúa» (pendiente de audio de la guía: corregir DC/clipping/bucles, regenerar los índices y prueba de
+chispa + sonido por golpe). **La simulación no cambia** (todo es presentación; huella igual con y sin audio). Nada de
+esto se ha **escuchado**: los puntos de bucle se eligieron midiendo (**TODO: VERIFICAR** de oído).
+
+**Añadido**
+- Música desde archivo: `music_menu.mp3`, `music_fight.mp3`, `music_boss.mp3` (MP3 192 kbps estéreo) hechas de los
+  `music_*.ogg` del usuario (`sudio.zip`; originales en `sources/audio_usuario/`). `tools/build_musica.py`
+  (`npm run musica` / `musica:check`) las genera según `tools/audio/musica.json` y escribe `data/music.json`:
+  - pelea: intro 0–23.71 s una vez y bucle 23.71 → 76.07 s (52.36 s = 96 tiempos a 110 BPM); jefe: intro 0–23.75 s y
+    bucle 23.75 → 70.71 s. Elegidos por armonía (croma) y ritmo (ataques) contra 600 pares al azar: en los dos
+    superan el percentil 99 de los pares al azar. El punto se afina ±20 ms por ataques y ±2 ms por la forma de onda del
+    bajo; en la costura se copia lo que sigue al punto de regreso y se funde 120 ms (diferencia medida −31.5 dB y
+    −38.9 dB).
+  - menú: **sin bucle limpio** (el mejor candidato tenía la armonía pero no el ritmo, y un salto de 2–5 dB): se repite
+    la canción completa (59.8 s), así que en cada vuelta se oye su final desvanecido.
+  - las tres: pasa-altos 20 Hz (componente continua de hasta 0.0067 → 0.0000) y volumen a −1 dBTP (los originales
+    llegaban a +1.5…+2.8 dBTP: 59 a 652 muestras por encima de 1.0 al decodificar). Se usa MP3 escrito a archivo
+    (con cabecera Info/LAME) para que el largo decodificado sea exacto y los puntos de bucle caigan donde deben.
+- `engine/pg_audio.js`: lee `data/music.json` y aplica `loopStart`/`loopEnd`; carga **solo** la pista que se pide y
+  suelta la anterior (una pista decodificada ocupa 20-28 MiB; las tres juntas, 70-76 MiB); pedir
+  la pista que ya suena o que se está cargando no la reinicia; fundido de 150 ms al cambiar; si se pide otra pista antes
+  de que termine de cargar la primera, suena la última. La música ya no se precarga al arrancar. Sin archivo, el
+  sintetizador de siempre. `PGAudio.getMusicStats()` para las pruebas.
+- `tools/musica_test.mjs` (`npm run test:musica`, 14 comprobaciones; probada con 3 motores rotos a propósito: los
+  detecta).
+- `tools/chispa_sonido_test.mjs` (`npm run test:chispa`): 21 peleas IA vs IA de los 41 jugables; en cada paso con daño
+  hay chispa y sonido; toda chispa tiene sonido y todo sonido de golpe tiene chispa; la chispa se puede dibujar (sprite
+  de `fx_library.json` con la regla de `PGRenderer._fxAnim`, o destello de PGFx en bloqueo/choque); cada golpe hace
+  sonar su muestra real en el mismo instante. Probada con 4 motores rotos a propósito (sin sonido de cabeza, bloqueo sin
+  chispa, sin sprite, muestra retrasada 0.12 s): los 4 fallan.
+- `tools/navegador_humo.mjs`: en Chromium real el menú suena desde su archivo; cada pista decodificada mide lo que dice
+  `data/music.json` (exacto a la muestra), no satura y su costura es continua; en la pelea suena la pista de pelea con
+  su bucle y el menú se suelta de la memoria.
+
+**Cambiado**
+- `README.md`, `CONTINUAR_AQUI.md`: scripts nuevos (`test:musica`, `test:chispa`, `musica`, `musica:check`); la auditoría
+  revisa 167 JSON (nuevo `data/music.json`); `npm run test:todo` corre 16 suites en Node.
+- `docs/LICENCIAS_AUDIO.md` y `assets/audio/LEEME.txt`: la música y sus 3 archivos de origen.
+
+**Arreglado**
+- Las 136 voces empezaban con **25 ms de silencio** de más y decodificadas medían 33–48 ms de más: `ffmpeg` escribía el MP3 a una tubería y
+  así no puede poner la cabecera Info/LAME que le dice al decodificador cuánto relleno quitar (medido en Chromium: con
+  cabecera el primer sonido cae en la muestra 0; sin ella, en la 1105). `tools/build_audio.py` ahora escribe a archivo.
+  Ejemplo: `voces/h_grito_a/atk_1.mp3` pasa de 0.366 s (primer sonido a 35 ms) a 0.315 s (a 10 ms).
+
+**Hallazgos medidos (no cambiados)**
+- En 21 peleas IA vs IA, 1949 de los 2265 golpes que conectan (86 %) son «a la cabeza» y suenan con `head.wav`, **un solo
+  archivo** (el del usuario; sin variantes): puede sonar repetitivo. `TODO: VERIFICAR` jugando.
+- El impacto de súper no tiene archivo propio (`super.wav`): suena solo el sintetizador (58 impactos en esas peleas).
+- La ruptura de guardia no salió en esas 21 peleas; su muestra se comprueba con el evento directo.
+
 ## 2026-12-20 (2.ª entrega) · Voces de personaje estilo KOF, anunciador y golpes con sonido real
 
 Pedido: «añádele las voces y los sonidos de los impactos… como los de KOF / MUGEN». **No se usó audio de KOF, MUGEN
