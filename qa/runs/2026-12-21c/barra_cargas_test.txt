@@ -1,0 +1,38 @@
+$ node tools/barra_cargas_test.mjs 
+OK    3 cargas: meter.max 300 = 3 × stock 100
+OK    costos: especial 100 (1) · súper 200 (2) · oculto 300 (3)
+OK    bloquear no da barra · oculto con barra llena · MAX y rodada de guardia = 1 carga
+OK    golpe conectado: barra 0 -> 10 (= daño 12 × 0.8)
+OK    golpe BLOQUEADO: la barra no sube (0, vida rival 300)
+OK    agarre conectado: barra +16 (grab.meterGain 16)
+OK    tope: 295 + golpe = 300 (nunca más de 300)
+OK    especial por comando con 1 carga: sale y cobra (barra 100 -> 0)
+OK    sin carga completa (99) el comando da el golpe normal (heavy_punch)
+OK    botón Especial con 1 carga: su especial y cobra (fireball, barra 0)
+OK    botón Especial sin carga: no sale nada (nada, barra 50)
+OK    súper por comando con 2 cargas: sale y cobra 2 (super, barra 0)
+OK    súper con 199: no sale (uppercut)
+OK    botón Súper solo (sin comando) con 2 cargas: su súper (super, barra 0)
+OK    llave de comando que AGARRA: cobra 1 carga (THROW, barra 0)
+OK    llave de comando FUERA de alcance: no agarra ni cobra (nada, barra 100)
+OK    secuencia: la 1.ª etapa cobra 1 carga y la 2.ª y 3.ª nada (seq_1 → seq_2 → seq_3, barra al final 19)
+OK    barra llena + Especial = oculto y gasta las 3 (dm_oculto, barra 0)
+OK    barra llena + Súper = oculto (dm_oculto, barra 0)
+OK    con 299 (2 cargas y algo) Especial da el especial normal (fireball, barra 199)
+OK    barra llena + comando con Puño: el especial de siempre, no el oculto (fireball, barra 200)
+OK    barra llena: golpe que conecta + Súper = cancelación al oculto (punch,dm_oculto)
+OK    MAX + barra llena en secuencia: Especial sigue la secuencia (seq_1,seq_2)
+OK    MAX + barra llena en secuencia: Súper suelta el oculto (seq_1,dm_oculto)
+OK    MAX con 99: no se activa
+OK    MAX con 1 carga: se activa y cobra 1 (barra 0)
+OK    rodada de guardia con 1 carga: sale y cobra 1 (barra 0)
+OK    carryRounds true: barra en la ronda 2 = 260 (esperado 260)
+OK    carryRounds false: barra en la ronda 2 = 0 (esperado 0)
+OK    CPU contra CPU (88 peleas): ningún especial/súper/oculto sin pagar (0)
+OK    la barra nunca sale de [0, 300] (0 pasos fuera)
+OK    especiales por luchador y ronda: 0.68 (antes de las cargas ~3,98; tope de la prueba 1,5)
+OK    la CPU también suelta ocultos con la barra llena (24 en 199 rondas)
+OK    determinismo (misma entrada = mismo MatchState 9f78856b603a)
+TODO OK
+
+EXIT=0 · 3.7 s

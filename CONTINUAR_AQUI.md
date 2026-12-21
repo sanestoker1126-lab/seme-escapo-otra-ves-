@@ -17,7 +17,7 @@ No abras los HTML con `file://`.
 
 ## Probar
 ```bash
-npm run test:todo              # las 20 suites en Node (≈60 s)
+npm run test:todo              # las 21 suites en Node (≈60 s)
 node tools/correr_todo.mjs --navegador --guardar qa/runs/AAAA-MM-DD   # + Chromium real, guarda la evidencia
 npm run test:navegador         # solo la de Chromium (necesita Playwright; PG_CHROMIUM=/ruta si hace falta)
 npm run manifest:check         # integridad contra MANIFEST_SHA256.txt
@@ -48,6 +48,9 @@ lista de `inputs` del personaje donde está el golpe (`specials` / `supers` / `h
 `gainHitMul` cambia el combate: vuelve a medir con `node qa/runs/2026-12-21b/medir_barra.mjs . 176` y corre
 `npm run test:barra`. Los niveles de «Resplandores» están en `data/config.json` → `render.glow` (solo dibujo);
 prueba: `npm run test:resplandor`; capturas antes/después: `qa/runs/2026-12-21b/medir_resplandor.mjs`.
+Velocidad del combate (7.ª entrega): `data/config.json` → `gameSpeed` (niveles y el de fábrica) y `G.stepMs` en
+`engine/pg_game.js`; la simulación no la lee. Medición real en Chromium: `qa/runs/2026-12-21c/velocidad_navegador.mjs`.
+El número de golpes sobre el rival se apaga/enciende en `render.hitCount.enabled`.
 
 ## Compilar el APK
 ```bash

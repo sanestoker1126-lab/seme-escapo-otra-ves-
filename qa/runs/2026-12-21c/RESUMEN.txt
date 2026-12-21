@@ -1,0 +1,25 @@
+OK           rc=0      4.5 s  audit                      PROBLEMAS: 0
+OK           rc=0      0.1 s  vestia_test                TODO OK
+OK           rc=0      0.1 s  golpes_nuevos_test         TODO OK
+OK           rc=0      2.5 s  trajes_test                TODO OK
+OK           rc=0      0.1 s  tempo_test                 TODO OK
+OK           rc=0     19.5 s  estilos_test --rapido      TODO OK
+OK           rc=0      0.1 s  tobi_combo_test            TODO OK
+OK           rc=0      0.2 s  toker_combo_test           TODO OK
+OK           rc=0      0.3 s  special_flurry_test        TODO OK — ráfagas multigolpe y doble duración validadas
+OK           rc=0      0.2 s  sequence_audio_test        TODO OK — audio dinámico de secuencias activas validado
+OK           rc=0      0.3 s  max_aura_taunts_test       TODO OK — brillo MAX ceñido al cuerpo y burlas de activación verificadas
+OK           rc=0      1.2 s  cache_uncaught_test        ALL CACHE & UNCAUGHT CHECKS PASSED.
+OK           rc=0      0.3 s  impact_vfx_test            TODO OK — partículas explosivas y de impacto cinemáticas validadas
+OK           rc=0      3.2 s  voces_test                 TODO OK
+OK           rc=0      0.1 s  musica_test                TODO OK
+OK           rc=0      1.7 s  chispa_sonido_test         TODO OK
+OK           rc=0     13.6 s  voces_v2_test              TODO OK
+OK           rc=0     10.3 s  efectos_v2_test            TODO OK
+OK           rc=0      3.7 s  barra_cargas_test          TODO OK
+OK           rc=0      0.1 s  resplandor_test            TODO OK — resplandores reducibles sin tocar la simulación
+OK           rc=0      0.2 s  velocidad_test             TODO OK — velocidad del combate y número sobre el rival
+OK           rc=0    188.1 s  navegador_humo --capturas qa/runs/2026-12-21c/capturas TODO OK — el juego arranca y pelea en Chromium real
+
+Node v22.23.5 · 2026-12-21T06:32:51.112Z
+TODAS LAS SUITES EJECUTADAS PASARON

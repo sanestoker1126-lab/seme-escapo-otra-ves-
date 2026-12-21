@@ -649,6 +649,8 @@
     // conectar el siguiente, el anterior se apaga rápido para no amontonarse. Solo dibujo: lee fx.combo de la simulación.
     _hitCounts(match, dt){
       const L=this.countLayer; if(!L) return; const fxs=match.fx||[];
+      // 2026-12-21: apagado por config (render.hitCount.enabled:false) porque tapaba la pelea; queda el contador del HUD
+      const HC=match.cfg&&match.cfg.render&&match.cfg.render.hitCount; if(HC && HC.enabled===false){ for(const c of this._cnt) c.box.visible=false; return; }
       for(let i=0;i<fxs.length;i++){ const fx=fxs[i]; if(fx.t!=="hit" || !fx.combo || this._cntSeen.has(fx)) continue; this._cntSeen.add(fx);
         for(const c of this._cnt) if(c.life>8) c.life=8;
         let c=this._cnt.find(o=>o.life<=0);

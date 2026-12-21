@@ -2,6 +2,39 @@
 
 Formato: lo más reciente arriba. Solo se anota lo comprobado con archivos o pruebas; lo no verificado lleva `TODO: VERIFICAR`.
 
+## 2026-12-21 (7.ª entrega) · Combate 20 % más pausado y sin número de golpes encima del rival
+
+Pedido: «Los ataques siguen siendo muy rápidos, hazlos un poco más lentos para que se alcancen a apreciar; también quita
+efectos especiales que tapen la pelea» (transcrito). Decisiones del usuario a las preguntas: **todo el juego más lento**
+(no solo los golpes), **20 %**, y de los efectos, quitar **solo el número de golpes que sale encima del rival**
+(los destellos blancos, el aura/estelas y las luces del Oculto se quedan como en la 6.ª entrega).
+
+**Velocidad del combate** (`engine/pg_game.js`, `data/config.json` → `gameSpeed`): Opciones › Partida › Velocidad del
+combate: 100 % / 90 % / **80 % (de fábrica)**. El bucle da 60 × nivel pasos de simulación por segundo real (80 % → un
+paso cada 20.8 ms en vez de 16.7). **La simulación es la misma cuadro a cuadro**: combos, ventajas, daños, la IA y la
+huella no cambian; solo corre más pausada, todo por igual (golpes, saltos, caminar, cinemáticas y el reloj: los 99 del
+reloj duran 124 s reales). La música y las voces no se alargan. En el Reto Bluetooth el anfitrión manda su velocidad en el
+mensaje de inicio; si su versión no la manda, se juega al 100 % (como antes) para no desincronizar el ritmo.
+
+**Número de golpes sobre el rival**: apagado (`render.hitCount.enabled: false`). Queda el contador del costado del HUD
+(«2 GOLPES · 31 DE DAÑO»). Se vuelve a encender con `true`.
+
+**Comprobado**
+- `tools/velocidad_test.mjs` (nueva, `npm run test:velocidad`): config, `speedFactor` real (valores, basura, límites),
+  bucle con `G.stepMs`, Reto Bluetooth, opción, misma huella con 100 % y 80 %, y el renderizador real sin número (y con
+  número si se enciende). Detecta 12 de 12 mutantes (`qa/runs/2026-12-21c/mutantes_velocidad.txt`; uno solo por
+  revisión de texto porque es equivalente en conducta, explicado ahí).
+- Chromium real (`velocidad_navegador.txt`): **48.1 / 54.1 / 60.2 pasos por segundo real** con 80 / 90 / 100 % (80 contra
+  100 en la misma corrida: ×0.80). Con la ruta Puño → Patada de `tobi_combo_test` conectando: 0 números sobre el rival;
+  el mismo guion contra la entrega anterior (`28e54b7`) mostraba hasta 2 (`velocidad_navegador_control_28e54b7.txt`,
+  `numero_antes_despues.jpg`). Consola limpia.
+
+- `tools/correr_todo.mjs --navegador`: las 21 suites y la prueba en Chromium pasan (`qa/runs/2026-12-21c/`).
+- APK debug compilado (`qa/runs/2026-12-21c/apk.txt`): misma firma, paquete y versión; sus 722 archivos de `assets/`
+  iguales al proyecto. **No probado en un teléfono.**
+
+**No probado**: cómo se siente al 80 % en un teléfono (`TODO: VERIFICAR` jugando) y el Reto Bluetooth con dos teléfonos.
+
 ## 2026-12-21 (6.ª entrega) · Barra de 3 cargas (los especiales cuestan) y menos resplandores
 
 Pedido: «Baja un poco los efectos especiales, ya que demasiados resplandores tapan el juego; y también los especiales son

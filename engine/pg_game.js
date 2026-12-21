@@ -5,7 +5,7 @@
    determinista (pg_sim.js), solo la alimenta y la dibuja. Modular. */
 (function (global) {
   "use strict";
-  var STEP_MS = 1000/60, MAX_STEPS = 5;
+  var STEP_MS = 1000/60, MAX_STEPS = 5;   // STEP_MS = paso al 100 %; la partida usa G.stepMs (Opciones › Partida › Velocidad)
 
   var G = {
     app:null, cfgBase:null, roster:null, fe:null,
@@ -377,6 +377,9 @@
     // RETO BLUETOOTH: la semilla y las reglas las manda el anfitrión (los dos teléfonos simulan exactamente lo mismo)
     G.match = PGSim.createMatch(sel.mode === "net" ? (sel.seed >>> 0) : (Math.random()*1e9)>>>0, cfg, matchOpts(pre.teams));
     if (sel.mode === "net"){ G.netSide = sel.side; PGNet.begin(sel.side); }
+    // VELOCIDAD DEL COMBATE: misma simulación, menos pasos por segundo. Reto Bluetooth: la del anfitrión (o 100 % si no la manda)
+    G.speed = speedFactor(cfg, sel.mode === "net" ? ((G.netCfg && G.netCfg.gameSpeed) || "100") : PGStore.get("gameSpeed"));
+    G.stepMs = STEP_MS / G.speed;
     // FX de sprite: solo las páginas que usan estos dos luchadores + hitsparks genéricos (memoria acotada en Android)
     G.render = new PGRender(G.app, [p0, p1], { targetFrameH: (cfg.render&&cfg.render.targetFrameH)||180, stageDef: pre.stageDef, stageTex: pre.stageTex, fx: pre.fx,
       names: G.names, cpu: G.mode==="arcade" || G.mode==="training" || (G.mode==="team" && !G.teamVs), touch: padWanted(), fxK: shakeFactor(), glowK: glowFactor(cfg),
@@ -411,6 +414,12 @@
     var v = PGStore.get("shake");
     if (v == null) v = (global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches) ? "soft" : "full";
     return v === "off" ? 0 : v === "soft" ? 0.45 : 1;
+  }
+  // "Velocidad del combate" (Opciones › Partida): factor del ritmo real; niveles en data/config.json gameSpeed
+  function speedFactor(cfg, v){
+    var g = cfg && cfg.gameSpeed, L = (g && g.levels) || { "100": 1, "90": 0.9, "80": 0.8 };
+    if (L[v] == null) v = (g && g.default) || "80";
+    var k = +L[v]; return (isFinite(k) && k > 0) ? Math.max(0.5, Math.min(1, k)) : 1;
   }
   // "Resplandores" (Opciones › Pantalla): factor de dibujo de auras/halos/destellos; niveles en data/config.json render.glow
   function glowFactor(cfg){
@@ -466,9 +475,10 @@
       if (!G.paused){
         G.acc += now - G.last;
         var steps = 0;
-        while (G.acc >= STEP_MS && steps < MAX_STEPS){
-          if (simStep() === false){ G.acc = Math.min(G.acc, STEP_MS * 2); break; }   // RETO BLUETOOTH: falta la entrada del rival
-          G.acc -= STEP_MS; steps++; }
+        var stepMs = G.stepMs || STEP_MS;
+        while (G.acc >= stepMs && steps < MAX_STEPS){
+          if (simStep() === false){ G.acc = Math.min(G.acc, stepMs * 2); break; }   // RETO BLUETOOTH: falta la entrada del rival
+          G.acc -= stepMs; steps++; }
         if (steps === MAX_STEPS) G.acc = 0;
       } else { G.last = now; }
       G.last = now;

@@ -29,6 +29,7 @@
     "test:efectos2": "node tools/efectos_v2_test.mjs",
     "test:barra": "node tools/barra_cargas_test.mjs",
     "test:resplandor": "node tools/resplandor_test.mjs",
+    "test:velocidad": "node tools/velocidad_test.mjs",
     "audio": "python3 tools/build_audio_index.py",
     "audio:check": "python3 tools/build_audio_index.py --check",
     "musica": "python3 tools/build_musica.py",

@@ -1,4 +1,4 @@
-# Estado del proyecto · 2026-12-21 (6.ª entrega)
+# Estado del proyecto · 2026-12-21 (7.ª entrega)
 
 Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Android `versionName 2026.12.15b`
 (`versionCode 4`). Entrada del juego: `game.html` (`index.html` es una copia idéntica para AI Studio).
@@ -38,8 +38,11 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
   y en Difícil ahorra para el Oculto. Detalle: `docs/CHANGELOG.md` y `data/config.json` → `meter._doc`.
 - **Resplandores (6.ª entrega, solo dibujo):** Opciones › Pantalla › Resplandores, de fábrica «Bajos»: menos opacidad y
   tamaño en las manchas de luz de impacto, auras, estelas y halos; el negativo de pantalla completa solo en el K.O.
+- **Velocidad del combate (7.ª entrega, a petición):** Opciones › Partida, de fábrica **80 %** (100 / 90 / 80). Misma
+  simulación, menos pasos por segundo real (48 en vez de 60): todo va 20 % más pausado. Reto Bluetooth: la del anfitrión.
+- **Sin número de golpes encima del rival (7.ª entrega):** `render.hitCount.enabled: false`; queda el contador del HUD.
 
-## Pruebas (salida real en `qa/runs/2026-12-21b/`; entregas anteriores en `qa/runs/2026-12-21/`, `…20d/`, `…20c/`, `…20b/` y `qa/runs/2026-12-20/`)
+## Pruebas (salida real en `qa/runs/2026-12-21c/`; 6.ª entrega en `qa/runs/2026-12-21b/`; anteriores en `qa/runs/2026-12-21/`, `…20d/`, `…20c/`, `…20b/` y `qa/runs/2026-12-20/`)
 | Suite | Resultado |
 |---|---|
 | `audit` (41 combates CPU vs CPU ×2, determinismo) | OK · 0 problemas · 3 avisos `[REF]` heredados (solo texto `source`) |
@@ -53,10 +56,14 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
 | Entrega anterior completa (motor + datos + audio de `1216a98`) contra esta, paso a paso, en 5 peleas (`comparacion_efectos.txt`) | quitando los 5 archivos nuevos de combate (salto, aterrizaje, levantarse, doble campanada, crujido), **idénticas** |
 | Motor de audio anterior contra el nuevo, paso a paso, en 5 peleas sin personajes del paquete (4.ª entrega, `qa/runs/2026-12-20d/comparacion_motor.txt`) | **idénticas** (qué suena, cuándo y con qué tono) |
 | `navegador_humo` (Chromium real) | OK · 41/41 jugables y 11/11 escenarios cargan, golpe real, táctil emulado; decodifica golpes/anunciador/voces y suenan en combate; el menú y la pelea suenan desde archivo con su bucle; cada pista decodificada mide lo esperado a la muestra, 0 muestras saturadas, costura −31.5 / −38.9 dB; **v2:** decodifica los 113 archivos, clic real en la carta de El Patrón → su frase, uno sin paquete calla, VS → presentación y arranca el combate, pelea CPU pack contra pack → suenan `golpes_v2` solo de atacantes del paquete; **efectos generales (2d):** decodifica los 10, clic en una carta → `pick`, el ambiente suena en el patio y se apaga al salir o cambiar de escenario, doble campanada con el «Fight!», un salto/aterrizaje/levantada real; con OfflineAudioContext, silencio = 0 exacto y los 10 a ±0.2 dB del volumen fijado |
+| Compilación Android (raíz, debug), 7.ª entrega (`qa/runs/2026-12-21c/apk.txt`) | OK · 115 618 024 bytes, misma firma `584ad313…`, mismo `applicationId` y versión; las 722 entradas de `assets/` iguales byte a byte al proyecto |
 | Compilación Android (raíz, debug), 6.ª entrega (`qa/runs/2026-12-21b/apk.txt`) | OK · 115 616 948 bytes, misma firma `584ad313…`, mismo `applicationId` y versión; 722 entradas en `assets/`, **las 722 iguales byte a byte al proyecto** |
 | Compilación Android (raíz, debug) con los 10 efectos | OK · 115 610 820 bytes, misma firma `584ad313…`, mismo `applicationId` y versión; 722 entradas en `assets/` (+10 WAV, +`data/sonidos_extra.json`), **las 722 iguales byte a byte al proyecto** (`qa/runs/2026-12-21/android_compilacion.txt`); **sin instalar en teléfono** |
 | Regenerar el audio (`build_audio.py --check` con las fuentes de esta sesión, incluido Audio v2 desde `sources/audio_usuario/v2/`; `build_audio_index.py --check`) | OK · «al día» (`regenerar_audio.txt`). Antes de escribir, solo cambiaron los 10 archivos nuevos y los índices. La prueba con una descarga desde cero es de la 3.ª entrega (las fuentes externas no cambiaron) |
 | Volumen de los 10 efectos a la salida del motor (Chromium, OfflineAudioContext; `niveles_efectos.txt`) | a ±0.2 dB de lo fijado (ventana máx. de 10 ms) contra el sonido que reemplaza, medido en la misma corrida |
+| `correr_todo --navegador` (21 suites + Chromium, 7.ª entrega) | OK · todas pasan (`qa/runs/2026-12-21c/`) |
+| `velocidad_test` (nueva, 7.ª entrega: velocidad del combate y número sobre el rival) | OK · detecta 12 de 12 mutantes (`qa/runs/2026-12-21c/mutantes_velocidad.txt`) |
+| Velocidad real en Chromium (`qa/runs/2026-12-21c/velocidad_navegador.txt`) | 48.1 / 54.1 / 60.2 pasos por segundo con 80 / 90 / 100 %; 0 números sobre el rival (la entrega anterior: hasta 2 con el mismo guion); consola limpia |
 | `barra_cargas_test` (nueva, 6.ª entrega: costos por papel, Oculto con la barra llena, secuencias, llaves, botón Súper solo, paso de round, 88 peleas CPU sin movimientos sin pagar) | OK · detecta 21 de 23 mutantes (`mutantes_barra.txt`; los 2 restantes explicados ahí) |
 | `resplandor_test` (nueva) + `max_aura_taunts_test` §4 (aura, ecos, FX procedurales) | OK · detecta 23 de 23 mutantes (`mutantes_resplandor.txt`; 2 solo por revisión de texto del código) |
 | Opción «Resplandores» en Chromium real (`opcion_resplandores.txt` / `.jpg`) | OK · se ve en Opciones › Pantalla (al pie: el panel tiene scroll), marca «Bajos» de fábrica, guarda full/low/min y la partida siguiente usa 1 / 0.6 / 0.3; consola limpia |
@@ -113,6 +120,16 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
    regla «Súper 2», pero el usuario no lo decidió explícitamente.
 19. **«Bajos» de resplandores elegido midiendo capturas**: en el remate del Oculto el destello blanco todavía tapa parte
    del rival (bajó, no desapareció). Si molesta: «Mínimos». `TODO: VERIFICAR` en el teléfono.
+
+20. **Velocidad al 80 % sin jugar (7.ª entrega).** Elegida por el usuario (20 %), medida en Chromium pero no sentida en un
+   teléfono. Además, 48 pasos por segundo en una pantalla de 60 Hz no reparten parejo: 1 de cada 5 cuadros de pantalla
+   repite el anterior (el juego no interpola). Puede notarse un leve tirón al caminar o saltar. `TODO: VERIFICAR` en el
+   teléfono; si molesta, 100 % lo quita.
+21. **Rondas más largas en tiempo real:** al 80 %, los 99 del reloj duran 124 s.
+22. **Reto Bluetooth con versiones distintas:** si el anfitrión es la versión anterior, no manda velocidad y el invitado
+   nuevo juega al 100 %: van parejos. Si el anfitrión es esta versión (80 %) y el invitado la anterior, el invitado corre
+   al 100 % y se queda esperando los botones del anfitrión: en su pantalla la pelea se entrecorta. Instalar la misma
+   versión en los dos (no probado con dos teléfonos).
 
 ## Correcciones a la auditoría de AI Studio (`docs/AUDIT_INITIAL_AI_STUDIO.md`)
 - Dice 12 provisionales: en `data/roster.json` son 13 (`don_garras`, `warriza_wasa`, `wasita`, `el_aedillo`,

@@ -1,0 +1,35 @@
+$ node tools/sequence_audio_test.mjs 
+=== 1) CADENA DE MASTERIZACIÓN DE IMPACTOS Y ESTÉREO ===
+OK    bus de impactos con saturación suave y compresor dedicado (shapers=1, comps=2)
+
+=== 2) RÁFAGA ESPECIAL (tobi.uppercut): ESCALADO + REMATE FINAL CONTUNDENTE ===
+OK    tobi.uppercut ráfaga capturada: totalHits=3 (intermedios=2, remate=1)
+OK    dinámica progresiva: bpFreqs=2096->2339 Hz, midMaxDur=0.092s, finDur=0.210s
+OK    háptica escalada (mid=light -> fin=heavy) y panorámica estéreo activa (pan=-0.08)
+
+=== 3) SÚPER MULTIGOLPE (tobi.super y diego_cancha.tiempo_extra): 1 ACTIVACIÓN + IMPACTOS DINÁMICOS ===
+OK    tobi.super: activaciones=1 (sin coros duplicados), impactos=5 (mid=4, fin=1)
+OK      claridad en ráfaga: midMaxDur=0.104s, finDur=0.300s, hapticFin=super
+OK    diego_cancha.tiempo_extra: activaciones=1 (sin coros duplicados), impactos=5 (mid=4, fin=1)
+OK      claridad en ráfaga: midMaxDur=0.104s, finDur=0.300s, hapticFin=super
+
+=== 4) OCULTO MAX (tobi.dm_oculto): ACTIVACIÓN ANGELICAL + RÁFAGA CRISTALINA + REMATE ===
+OK    tobi.dm_oculto: hiddenImpacts=8, mid=7 (maxDur=0.150s), finDur=0.420s (acorde=7 oscs)
+
+=== 5) ESPECIAL SECUENCIAL REKKA 3 ETAPAS (tobi.seq_1 -> seq_2 -> seq_3) ===
+OK    cadena Rekka 3 etapas sonorizada: etapas=1,2,3, impactos=6, remateEtapa3=true
+
+=== 6) PROYECTIL MULTIGOLPE Y PERFILES ACÚSTICOS (ENERGY / BLADE / VESTÍA / HEAVY) ===
+OK    proyectil multigolpe (personaje_08.fireball): hits=3, flavor=energy, remate=true
+OK    clasificación acústica en 41 personajes (359 movimientos): strike=180, blade=13, energy=44, heavy=122
+
+=== 7) RÁFAGA BLOQUEADA (tobi.super EN GUARDIA) ===
+OK    tobi.super bloqueado: blocks=5, activaciones=1, freqBloqueo=2828->3155->3286->3639 Hz
+
+=== 8) COMPATIBILIDAD RETROACTIVA Y DETERMINISMO ESTRICTO DE PGSIM ===
+OK    PGAudio.events(list) sin match/defs compatible sin errores
+OK    determinismo PGSim intacto (0 mutación): super=dd612ede0d2b==dd612ede0d2b, oculto=5f9885de1f71==5f9885de1f71
+
+TODO OK — audio dinámico de secuencias activas validado
+
+EXIT=0 · 0.2 s

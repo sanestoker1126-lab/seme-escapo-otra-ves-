@@ -1452,7 +1452,7 @@
     function maybeStart(){
       if (me !== 0 || !L.ready[0] || !L.ready[1] || !L.pick[0] || !L.pick[1]) return;
       var start = { t: "start", seed: (Math.random() * 4294967296) >>> 0, p1: L.pick[0], p2: L.pick[1], stage: L.stage,
-        cfg: { roundsToWin: self.store.get("roundsToWin") || 2, roundTime: self.store.get("roundTime") || 99 } };
+        cfg: { roundsToWin: self.store.get("roundsToWin") || 2, roundTime: self.store.get("roundTime") || 99, gameSpeed: self.store.get("gameSpeed") || "80" } };
       PGNet.send(start); launch(start);
     }
     function launch(m){
@@ -1977,6 +1977,8 @@
     } else if (tab === "match"){
       opt("Dificultad de la CPU", "Arcade y entrenamiento", seg(DIFF, S.get("difficulty") - 1, function(i){ S.set("difficulty", i + 1); self.sel.difficulty = i + 1; }));
       opt("Rondas para ganar", null, seg(["1", "2", "3"], S.get("roundsToWin") - 1, function(i){ S.set("roundsToWin", i + 1); }));
+      var gs = S.get("gameSpeed"); if (gs !== "100" && gs !== "90") gs = "80";
+      opt("Velocidad del combate", "Más lenta = se aprecian los golpes. Todo va igual de pausado (no cambia el combate)", seg(["100 %", "90 %", "80 %"], gs === "100" ? 0 : gs === "90" ? 1 : 2, function(i){ S.set("gameSpeed", ["100", "90", "80"][i]); }));
       var rt = S.get("roundTime"); opt("Tiempo por ronda", null, seg(["60 s", "99 s", "Sin límite"], rt === 60 ? 0 : rt === 99 ? 1 : 2, function(i){ S.set("roundTime", [60, 99, 5940][i]); }));
     } else if (tab === "controls"){
       // vista previa EN VIVO de los controles táctiles (los mismos de combate, montados sobre un controlador de prueba)

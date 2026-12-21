@@ -1,0 +1,11 @@
+OK    PGStore de fábrica: gameSpeed = "80"
+OK    Opciones › Partida › Velocidad del combate: 100 % / 90 % / 80 %; marcado 80 %
+OK    80 %: guarda "80", G.speed 0.8, paso 20.83 ms → 48.1 / 48.0 pasos por segundo real (esperado 48 ±6 %)
+OK    90 %: guarda "90", G.speed 0.9, paso 18.52 ms → 54.2 / 54.0 pasos por segundo real (esperado 54 ±6 %)
+OK    100 %: guarda "100", G.speed 1, paso 16.67 ms → 60.2 / 60.1 pasos por segundo real (esperado 60 ±6 %)
+OK    80 % contra 100 % medidos en la misma corrida: ×0.799 (esperado 0.8)
+OK    golpes conectados (la vida del rival se restablece en cada intento), eventos de golpe con conteo vistos 25, combo máximo 2
+OK    ningún número de golpes encima del rival (máximo visible: 0; antes salía uno por golpe conectado)
+OK    el contador del costado sí aparece (captura combo_sin_numero.png)
+OK    sin errores de consola ni excepciones
+TODO OK

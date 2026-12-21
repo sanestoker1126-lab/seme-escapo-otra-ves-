@@ -1,0 +1,10 @@
+# CONTROL: el mismo guion contra la entrega anterior (commit 28e54b7, sin la opción). Las FALLA de velocidad son esperadas (la opción no existía);
+# lo que importa: con la misma ruta de golpes, el número sobre el rival SÍ salía (máximo visible > 0).
+FALLA PGStore de fábrica: gameSpeed = "80"
+FALLA Opciones › Partida › Velocidad del combate: ; marcado 
+FALLA 80 % contra 100 % medidos en la misma corrida: ×NaN (esperado 0.8)
+OK    golpes conectados (la vida del rival se restablece en cada intento), eventos de golpe con conteo vistos 21, combo máximo 2
+FALLA ningún número de golpes encima del rival (máximo visible: 2; antes salía uno por golpe conectado)
+OK    el contador del costado sí aparece (captura combo_sin_numero.png)
+OK    sin errores de consola ni excepciones
+FALLÓ (4)

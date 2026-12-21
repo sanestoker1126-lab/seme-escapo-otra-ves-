@@ -1,0 +1,13 @@
+$ node tools/vestia_test.mjs 
+OK    Vestía una sola vez por ronda (moves: modo_vestia)
+OK    queda transformada
+OK    letrero, evento y estallido (ev round,angelic,vestia)
+OK    MAX sin transformar -> Vestía (moves: modo_vestia)
+OK    MAX ya transformada y barra llena -> Arcano Oculto (moves: dm_oculto)
+OK    MAX transformada con 2 cargas: sin Arcano (cuesta 3) (moves: embestida_cuernos)
+OK    barra llena + Especial, transformada -> Arcano (moves: dm_oculto)
+OK    barra llena + Súper SIN transformar -> su súper (no el Arcano) (moves: super_festiva)
+OK    determinismo (misma entrada = mismo MatchState)
+TODO OK
+
+EXIT=0 · 0.1 s

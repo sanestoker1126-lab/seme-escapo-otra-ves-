@@ -1,0 +1,16 @@
+el bucle sigue a 60 pasos fijos            DETECTADO 1 fallas: el bucle descuenta G.stepMs = (1000/60) / velocidad por paso (80 % → 20.8 ms)
+paso multiplicado en vez de dividido       DETECTADO 1 fallas: el bucle descuenta G.stepMs = (1000/60) / velocidad por paso (80 % → 20.8 ms)
+de fábrica 100 %                           DETECTADO 2 fallas: sin guardar/null/100/90/80/basura/80(número) = 1, 1, 1, 0.9, 0.8, 1, 0.8
+sin tope inferior                          DETECTADO 1 fallas: límites: 0.1 se recorta a 0.1; 0 o inválido = 1; sin bloque en config = 0.8
+red usa la opción local                    DETECTADO 1 fallas: Reto Bluetooth: usa la velocidad que manda el anfitrión (100 % si su versión no la manda)
+el anfitrión no manda la velocidad         DETECTADO 1 fallas: el anfitrión manda su gameSpeed en el mensaje de inicio
+opción con orden cambiado                  DETECTADO 1 fallas: Opciones › Partida › Velocidad del combate: 100 % / 90 % / 80 % guarda "100" / "90" / "80
+PGStore de fábrica 100                     DETECTADO 1 fallas: PGStore.DEFAULTS.gameSpeed = "80" (también para quien ya tenía opciones guardadas)
+config: 80 % = 0.7                         DETECTADO 2 fallas: data/config.json gameSpeed: de fábrica "80", niveles 100 % · 90 % · 80 %, con TODO: VERIF
+config: número sobre el rival encendido    DETECTADO 1 fallas: data/config.json render.hitCount.enabled = false (número sobre el rival apagado)
+el renderizador ignora el interruptor      DETECTADO 1 fallas: con render.hitCount.enabled=false no sale ningún número sobre el rival (visibles: 1)
+la simulación lee la velocidad             DETECTADO 1 fallas: pg_sim.js y pg_ai.js no mencionan gameSpeed
+detectados 12 de 12
+# Nota: el mutante «la simulación lee la velocidad» (resta 1 al reloj al empezar resetRound) es EQUIVALENTE en conducta:
+# resetRound vuelve a asignar match.timer unas líneas después, así que la pelea no cambia. Solo lo caza la revisión de texto
+# (pg_sim.js / pg_ai.js no mencionan gameSpeed). La parte D (misma huella con 100 % y 80 %) cubre que la simulación no cambie.

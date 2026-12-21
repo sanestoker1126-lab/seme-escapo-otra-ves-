@@ -83,6 +83,10 @@ Sofi: con 2 cargas, abajo, abajo-adelante, adelante (dos veces)
 ¿Mucho brillo en los especiales? Opciones > Pantalla > Resplandores
 (Normales / Bajos / Mínimos). De fábrica: Bajos.
 
+¿Golpes muy rápidos? Opciones > Partida > Velocidad del combate
+(100 % / 90 % / 80 %). De fábrica: 80 % (todo va 20 % más pausado;
+el combate es el mismo). En el Reto Bluetooth manda la del anfitrión.
+
 --------------------------------------------------
 ¿Prefieres no instalar nada?
 --------------------------------------------------
