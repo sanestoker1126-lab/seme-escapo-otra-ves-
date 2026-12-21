@@ -1,4 +1,4 @@
-# Estado del proyecto · 2026-12-20
+# Estado del proyecto · 2026-12-21
 
 Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Android `versionName 2026.12.15b`
 (`versionCode 4`). Entrada del juego: `game.html` (`index.html` es una copia idéntica para AI Studio).
@@ -25,8 +25,14 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
   `el_prisionero`, `el_patron`, `gasu_harlequin` (El Verde), `luchador_v2` (El de la Chaqueta), `chimuelo` (El Naranja),
   y **por el diseño, sin confirmar**: `el_dengue` (El Limpiador), `marta_tere` (La Santa Muerte), `el_aedillo` (El de las
   Vendas). El resto del reparto suena igual que antes (comprobado paso a paso).
+- **Los otros 10 efectos de Audio v2 (5.ª entrega del 2026-12-21), para todo el reparto:** menús (`ui`, `confirm`),
+  elegir luchador (`pick`), una campanada en la VS (`round`), doble campanada con el «Fight!» (`roundstart`), crujido
+  en cada counter (`counter`), salto, aterrizaje (también de pie tras un golpe en el aire) y levantarse, y un ambiente
+  nocturno en bucle en `patio_verde` y `penal_puente_grande`. Interruptores, escenarios y volumen del ambiente en
+  `data/sonidos_extra.json`. Con esto se usan los 27 efectos del paquete. Arreglado de paso: el saturador de impactos
+  dejaba −41.5 dB de componente continua en la salida aunque no sonara nada (ahora 0 exacto).
 
-## Pruebas (salida real en `qa/runs/2026-12-20d/`; entregas anteriores en `qa/runs/2026-12-20c/`, `…b/` y `qa/runs/2026-12-20/`)
+## Pruebas (salida real en `qa/runs/2026-12-21/`; entregas anteriores en `qa/runs/2026-12-20d/`, `…c/`, `…b/` y `qa/runs/2026-12-20/`)
 | Suite | Resultado |
 |---|---|
 | `audit` (41 combates CPU vs CPU ×2, determinismo) | OK · 0 problemas · 3 avisos `[REF]` heredados (solo texto `source`) |
@@ -36,11 +42,14 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
 | `musica_test` (nueva: bucles, sin reinicio, fundido, una pista en memoria, carrera de cargas, sintetizador de reserva) | OK · detecta 3 motores rotos a propósito |
 | `chispa_sonido_test` (21 peleas IA vs IA, chispa + muestra real en cada golpe, en el mismo paso; desde la 4.ª entrega, la muestra propia si el atacante es del paquete v2) | OK · detecta 4 motores rotos a propósito (y 2 de los mutantes v2) |
 | `voces_v2_test` (nueva: 4 peleas pack contra pack con duraciones reales, final por tiempo, reglas de muestra, eventos sin chispa, selección/VS/«Round 1») | OK · 47 comprobaciones · detecta 10 motores rotos a propósito (12 de 12 combinaciones mutante-prueba: `mutantes.txt`) |
-| Motor de audio anterior contra el nuevo, paso a paso, en 5 peleas sin personajes del paquete (`comparacion_motor.txt`) | **idénticas** (qué suena, cuándo y con qué tono) |
-| `navegador_humo` (Chromium real) | OK · 41/41 jugables y 11/11 escenarios cargan, golpe real, táctil emulado; decodifica golpes/anunciador/voces y suenan en combate; el menú y la pelea suenan desde archivo con su bucle; cada pista decodificada mide lo esperado a la muestra, 0 muestras saturadas, costura −31.5 / −38.9 dB; **v2:** decodifica los 113 archivos, clic real en la carta de El Patrón → su frase, uno sin paquete calla, VS → presentación y arranca el combate, pelea CPU pack contra pack → suenan `golpes_v2` solo de atacantes del paquete |
-| Compilación Android (raíz, debug) con Audio v2 | OK · 114 667 684 bytes, misma firma `584ad313…`, mismo `applicationId` y versión; 711 entradas en `assets/` (+96 voces v2, +17 `golpes_v2`, +`data/sonidos_ataque.json`), **las 711 iguales byte a byte al proyecto** (`qa/runs/2026-12-20d/android_compilacion.txt`); **sin instalar en teléfono** |
-| Regenerar el audio (`build_audio.py --check` con las fuentes de esta sesión, incluido Audio v2 desde `sources/audio_usuario/v2/`; `build_musica.py --check`; `build_audio_index.py --check`) | OK · «al día» (mismos bytes; `regenerar_audio.txt`). La prueba con una descarga desde cero es de la 3.ª entrega (las fuentes externas no cambiaron) |
-| **Escuchar** golpes, voces, anunciador y los bucles de la música | **NO EJECUTADO** (aquí no se puede oír; se eligió midiendo) |
+| `efectos_v2_test` (nueva: 3 peleas IA vs IA con la configuración real, interruptores, JSON ausente, archivos ausentes, ambiente) | OK · 45 comprobaciones · detecta 18 motores rotos a propósito de 18 (`mutantes_efectos.txt`) |
+| Entrega anterior completa (motor + datos + audio de `1216a98`) contra esta, paso a paso, en 5 peleas (`comparacion_efectos.txt`) | quitando los 5 archivos nuevos de combate (salto, aterrizaje, levantarse, doble campanada, crujido), **idénticas** |
+| Motor de audio anterior contra el nuevo, paso a paso, en 5 peleas sin personajes del paquete (4.ª entrega, `qa/runs/2026-12-20d/comparacion_motor.txt`) | **idénticas** (qué suena, cuándo y con qué tono) |
+| `navegador_humo` (Chromium real) | OK · 41/41 jugables y 11/11 escenarios cargan, golpe real, táctil emulado; decodifica golpes/anunciador/voces y suenan en combate; el menú y la pelea suenan desde archivo con su bucle; cada pista decodificada mide lo esperado a la muestra, 0 muestras saturadas, costura −31.5 / −38.9 dB; **v2:** decodifica los 113 archivos, clic real en la carta de El Patrón → su frase, uno sin paquete calla, VS → presentación y arranca el combate, pelea CPU pack contra pack → suenan `golpes_v2` solo de atacantes del paquete; **efectos generales (2d):** decodifica los 10, clic en una carta → `pick`, el ambiente suena en el patio y se apaga al salir o cambiar de escenario, doble campanada con el «Fight!», un salto/aterrizaje/levantada real; con OfflineAudioContext, silencio = 0 exacto y los 10 a ±0.2 dB del volumen fijado |
+| Compilación Android (raíz, debug) con los 10 efectos | OK · 115 610 820 bytes, misma firma `584ad313…`, mismo `applicationId` y versión; 722 entradas en `assets/` (+10 WAV, +`data/sonidos_extra.json`), **las 722 iguales byte a byte al proyecto** (`qa/runs/2026-12-21/android_compilacion.txt`); **sin instalar en teléfono** |
+| Regenerar el audio (`build_audio.py --check` con las fuentes de esta sesión, incluido Audio v2 desde `sources/audio_usuario/v2/`; `build_audio_index.py --check`) | OK · «al día» (`regenerar_audio.txt`). Antes de escribir, solo cambiaron los 10 archivos nuevos y los índices. La prueba con una descarga desde cero es de la 3.ª entrega (las fuentes externas no cambiaron) |
+| Volumen de los 10 efectos a la salida del motor (Chromium, OfflineAudioContext; `niveles_efectos.txt`) | a ±0.2 dB de lo fijado (ventana máx. de 10 ms) contra el sonido que reemplaza, medido en la misma corrida |
+| **Escuchar** golpes, voces, anunciador, los bucles de la música y los 10 efectos nuevos | **NO EJECUTADO** (aquí no se puede oír; se eligió midiendo) |
 | Android físico, Reto Bluetooth, rendimiento real | **NO EJECUTADO** (no hay teléfono ni ADB) |
 | `estilos_test` completo (sin `--rapido`) | no ejecutado en esta entrega |
 
@@ -106,6 +115,17 @@ no cambiaría nada. El resto (ritmo `tempo`/`comboRamp` de La Tapia) es cambio d
 18. **Efecto del paquete que no suena en peleas reales:** `proyectil` (sus especiales «de proyectil» no crean
    proyectiles en la simulación). La `victoria` puede seguir sonando al aparecer los resultados y la
    presentación de la VS se oye durante el encuentro previo hasta «Round 1» (máx. 3.7 s).
+19. **Los 10 efectos generales cambian a TODO el reparto** (antes solo cambiaban los 8 del paquete): en una pelea CPU
+   contra CPU suenan de 26 a 85 sonidos más que antes (saltos, aterrizajes, levantadas, crujidos y la doble campanada;
+   `comparacion_efectos.txt`). Si cansan, `data/sonidos_extra.json` → `movimiento.enabled: false`.
+20. **Volumen igualado por pico, no por sensación:** se igualó la ventana máxima de 10 ms al sonido reemplazado, pero
+   `confirm`, `round` y `counter` duran más que los sintetizados (RMS 7-10 dB mayor con el mismo pico) y pueden
+   sentirse más fuertes; el ambiente quedó unos 15 dB bajo la música, criterio propio (`TODO: VERIFICAR` de oído). El
+   del ambiente se cambia sin regenerar (`ambiente.gain`); los otros, con `db` en la receta y `build_audio.py` (que pide
+   las fuentes CC0 descargadas).
+21. **El crujido de hueso reemplaza al «ting» del counter:** el aviso visual «COUNTER» sigue, pero el tono agudo que lo
+   anunciaba desaparece. Y el ambiente de patio se puso en los dos escenarios de patio de noche por su imagen
+   (`patio_verde` = «Patio del penal», `penal_puente_grande`); `TODO: VERIFICAR` si lo quieres en otros.
 
 ## Bloqueado por decisiones o material del usuario
 1. **Nombres y canon** (tabla en `docs/AUDIT_INITIAL_AI_STUDIO.md` §4.C): `cartel`, `tatuado`, `luchador_v2`,
@@ -116,8 +136,8 @@ no cambiaría nada. El resto (ritmo `tempo`/`comboRamp` de La Tapia) es cambio d
    `super.wav`). Confirmar de oído las voces, los géneros provisionales (`data/voices.json`) y los bucles de la música
    (`TODO: VERIFICAR`). **Origen de tu música:** si no es tuya o de uso libre, este repositorio público la redistribuye.
    **Audio v2:** ¿a quién van La Jefa, La Halcona y El Sicario (o a nadie)?; ¿son correctas las 3 asignaciones por
-   diseño (riesgo 15)?; ¿qué sintetizador de voz se usó y qué permite? Quedan sin usar 10 efectos del paquete
-   (interfaz, salto/aterrizaje, campana, ambiente): se pueden integrar si los quieres.
+   diseño (riesgo 15)?; ¿qué sintetizador de voz se usó y qué permite? Los 27 efectos del paquete ya se usan (5.ª
+   entrega); falta confirmar de oído sus volúmenes y el ambiente (riesgos 19-21).
 3. **Historia:** 8 cinemáticas individuales provisionales (`joven_kof`, `personaje_maestro`, `peleadora`, `marta_tere`,
    `chimuelo`, `el_dengue`, `el_prisionero`, `el_patron`). Equipos usa el texto de Solo: `TODO: VERIFICAR` si quieres
    capítulos propios (p. ej. el combate 3 de Equipos lo encabeza `carmesi`, no `calavera`). El reemplazo
@@ -142,4 +162,4 @@ frecuencia nativa, sin mezclar a mono («>1.0» = muestras por encima de 0 dBFS 
 | `audio/intro_narration_es_mx.wav` | idéntico al que ya trae el juego | Sin cambio |
 | gatos, camión, `cancion_fondo`, `princesa_sofia`, `boss_*_v37`, `guadalajara_*`, `ambiente_*` | del otro juego («Se me fue el camión») | No usados |
 | Diego/Wasirris: `tema_escenario_callejero.wav` (123 s, 23.6 MB, 0 muestras >1.0), `sfx_diego_*`, `sfx_wasirris_*`, `sfx_parry_wasirris`, `sfx_inicio_round_callejero`, `sfx_ambiente_lluvia_cancha` (pico −26 dBFS) | `sfx_diego_golpe_potente` muy bajo (pico −23.6 dBFS); `sfx_wasirris_*` con 5-19 muestras >1.0 | No integrados. Desde la 4.ª entrega hay sonidos de ataque por personaje (`data/sonidos_ataque.json`), pero con **un solo juego de efectos** para todos los de la lista; darles a Diego y a Wasirris los suyos exige ampliarlo (una carpeta por personaje). Por escenario sigue sin haber nada. Pendiente de tu decisión |
-| **Audio v2** (`Audio_v2_parte_1_1.zip` `837b0832…`, `Audio_v2_parte_2_1.zip` `1bf31bb0…`): 11 personajes × 10 frases (voz TTS) y 27 efectos sintetizados | las 80 frases archivadas duran 0.6-3.8 s; las de «daño» y «caída» empiezan con una interjección seguida de una pausa (base del recorte de `dolor`); efectos 3-5 dB más fuertes que los genéricos | **Usados** (4.ª entrega): 8 personajes y 17 efectos (detalle arriba y en `docs/CHANGELOG.md`). Sin usar: La Jefa, La Halcona, El Sicario y 10 efectos; no archivados |
+| **Audio v2** (`Audio_v2_parte_1_1.zip` `837b0832…`, `Audio_v2_parte_2_1.zip` `1bf31bb0…`): 11 personajes × 10 frases (voz TTS) y 27 efectos sintetizados | las 80 frases archivadas duran 0.6-3.8 s; las de «daño» y «caída» empiezan con una interjección seguida de una pausa (base del recorte de `dolor`); efectos 3-5 dB más fuertes que los genéricos | **Usados**: 8 personajes y 17 efectos (4.ª entrega) y los otros 10 efectos (5.ª entrega, 2026-12-21; detalle arriba y en `docs/CHANGELOG.md`). Sin usar: La Jefa, La Halcona y El Sicario; no archivados |

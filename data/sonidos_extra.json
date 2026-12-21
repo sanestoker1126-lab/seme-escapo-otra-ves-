@@ -1,0 +1,22 @@
+{
+ "_doc": "Efectos generales del paquete Audio v2 (capa de presentación de engine/pg_audio.js; no toca la simulación). Los archivos los genera tools/build_audio.py (receta: efectos_v2). Sin este archivo, movimiento e inicioRonda siguen activos si están sus archivos, y no hay ambiente. Volúmenes: TODO: VERIFICAR de oído en el teléfono.",
+ "movimiento": {
+  "_doc": "jump.wav al despegar un salto, land.wav al aterrizar de un salto (o de un ataque en el aire) y getup.wav al levantarse del suelo. Todos los personajes, sin vibración.",
+  "enabled": true
+ },
+ "inicioRonda": {
+  "_doc": "roundstart.wav (doble campanada) junto con el \"Fight!\" del anunciador. Sin anunciador suena round.wav (una campanada).",
+  "enabled": true
+ },
+ "ambiente": {
+  "_doc": "Bucle de fondo por escenario (id de data/stages.json -> ruta relativa a assets/audio/). Va por el bus de música: lo regula el volumen de música. gain 0-2 (0.16 = RMS unos 15 dB bajo la música de pelea, medido en Chromium); fadeIn/fadeOut en segundos.",
+  "enabled": true,
+  "gain": 0.16,
+  "fadeIn": 1.5,
+  "fadeOut": 0.6,
+  "escenarios": {
+   "patio_verde": "ambiente/patio_noche.wav",
+   "penal_puente_grande": "ambiente/patio_noche.wav"
+  }
+ }
+}

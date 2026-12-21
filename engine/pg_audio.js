@@ -16,6 +16,8 @@
      silbido del golpe al aire, solo para los personajes que lista ese archivo; los demás suenan como antes.
    - Música desde archivo con puntos de bucle (data/music.json), carga bajo demanda de una sola pista y fundido al
      cambiar; pedir la pista que ya suena no la reinicia.
+   - Efectos generales del paquete Audio v2 (data/sonidos_extra.json): salto, aterrizaje y levantarse para todo el
+     reparto (sin vibración), doble campanada con el "Fight!" y ambiente en bucle por escenario (PGAudio.ambience).
    - No toca la simulación ni el RNG; 100 % presentación. */
 (function (global) {
   "use strict";
@@ -55,8 +57,12 @@
   var SFX_KEYS = [
     "light", "heavy", "head", "block", "energy", "super", "boss", "ko",
     "round", "time", "perfect", "dizzy", "counter", "crush", "down", "tech",
-    "ui", "confirm", "cancel", "angelic", "special_angelic", "rekka"
+    "ui", "confirm", "cancel", "angelic", "special_angelic", "rekka",
+    "pick", "jump", "land", "getup", "roundstart"
   ];
+  // Efectos SIN sonido sintetizado propio (paquete Audio v2): si su archivo falta o aún carga suena el respaldo que se
+  // indica aquí, o nada (null). Sin esta tabla caerían en el ruido genérico de synthSfx().
+  var SYNTH_FALLBACK = { pick: "ui", jump: null, land: null, getup: null, roundstart: null };
   var MUSIC_KEYS = ["menu", "fight", "boss"];
 
   function buildReverbIR(ac) {
@@ -77,10 +83,13 @@
     return buf;
   }
 
+  // Curva de longitud IMPAR y simétrica: la entrada 0 cae justo en curve[128] = tanh(0) = 0. Con 256 puntos (x de -1 a
+  // +0.992) el silencio salía como -0.006 y el saturador de impactos, siempre conectado, dejaba una componente continua
+  // de -41.5 dB en la salida aunque no sonara nada (medido con OfflineAudioContext: -0.0084 constante; ahora 0).
   function buildDistCurve(amount) {
-    var n = 256, curve = new Float32Array(n);
+    var n = 257, curve = new Float32Array(n);
     for (var i = 0; i < n; i++) {
-      var x = (i * 2) / n - 1;
+      var x = (i * 2) / (n - 1) - 1;
       curve[i] = Math.tanh(x * amount);
     }
     return curve;
@@ -241,6 +250,7 @@
     probeVariants();
     loadVoiceConfig().then(function (cfg) { if (cfg) preloadAnnouncer(cfg); });
     loadAtkConfig();
+    loadExtraConfig();
   }
 
   // Variantes numeradas de cada efecto (light_2.wav, light_3.wav...): solo las que lista audio-index.json.
@@ -1099,7 +1109,17 @@
     if (buf === undefined) {
       loadAudioFile(type, ["assets/audio/" + type + ".wav", "assets/audio/" + type + ".ogg", "assets/audio/" + type + ".mp3"]);
     }
-    synthSfx(type);
+    if (Object.prototype.hasOwnProperty.call(SYNTH_FALLBACK, type)) { if (SYNTH_FALLBACK[type]) synthSfx(SYNTH_FALLBACK[type]); }
+    else synthSfx(type);
+  }
+  // Igual que sfx() pero sin vibración: para los sonidos de movimiento, que se repiten mucho.
+  function sfxQuiet(type) {
+    if (!ensure() || state.muted) return false;
+    var buf = pickBuffer(type);
+    if (buf) { playBuffer(buf, sfxBus, false); extraStats.played++; extraStats.byKey[type] = (extraStats.byKey[type] || 0) + 1; return true; }
+    if (buf === undefined) loadAudioFile(type, ["assets/audio/" + type + ".wav"]);
+    extraStats.missed++;
+    return false;
   }
 
   function consumeFx(pool, predicate) {
@@ -1202,7 +1222,12 @@
 
       // ANUNCIADOR (si data/voices.json y sus archivos están): "Fight!" reemplaza la campanita de inicio;
       // "K.O."/"Double K.O." va sobre el golpe de K.O.; "Time over" reemplaza los metales del tiempo agotado.
-      if (t === "round" && annBuffer("fight")) { haptic("round"); playAnnouncer("fight", 0); continue; }
+      // con el "Fight!" suena además la doble campanada de inicio (roundstart.wav), si data/sonidos_extra.json lo permite
+      if (t === "round" && annBuffer("fight")) {
+        haptic("round"); playAnnouncer("fight", 0);
+        if (extraOn("inicioRonda")) sfxQuiet("roundstart");
+        continue;
+      }
       if (t === "ko") {
         if (match.roundWinner >= 0 && playAtkEvent("ko", match.roundWinner, match, defs)) haptic("ko");
         else sfx("ko");
@@ -1718,6 +1743,7 @@
 
   function watch(match, defs) {
     if (!match || !match.fighters) return;
+    watchMoves(match);
     if (!voiceCfg) { if (ensure()) { loadVoiceConfig(); loadAtkConfig(); } return; }
     if (VW.match !== match) { VW.match = match; VW.step = 0; VW.annRound = -1; VW.endDone = false; VW.winPend = null; VW.sides = [newSide(), newSide()]; }
     VW.step++;
@@ -1800,6 +1826,92 @@
     }
   }
 
+  // =========================================================================
+  // EFECTOS GENERALES DEL PAQUETE AUDIO v2 — 100 % presentación
+  // data/sonidos_extra.json: interruptores de los sonidos de movimiento (salto, aterrizaje, levantarse), de la doble
+  // campanada que acompaña al "Fight!" y el AMBIENTE en bucle por escenario. Solo LEE el MatchState (nunca escribe en
+  // match, defs ni PGRng). Sin ese JSON: movimiento y campanada siguen (mandan los archivos) y no hay ambiente (el mapa
+  // escenario -> archivo solo vive ahí). Sin archivo, calla (sin sintetizado: ver SYNTH_FALLBACK).
+  // =========================================================================
+  var extraCfg = null, extraCfgPromise = null;
+  var extraStats = { played: 0, byKey: {}, missed: 0 };
+  var amb = { want: null, url: null, src: null, gain: null, loading: false, starts: 0, stops: 0, failed: 0 };
+  var MW = { match: null, sides: [null, null] };
+  function loadExtraConfig() {
+    if (!extraCfgPromise) extraCfgPromise = fetch("data/sonidos_extra.json", { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("No se pudo leer data/sonidos_extra.json"); return r.json(); })
+      .then(function (j) { extraCfg = j || {}; return extraCfg; })
+      .catch(function (e) { state.lastError = "sonidos_extra: " + String(e); extraCfg = {}; return extraCfg; });
+    return extraCfgPromise;
+  }
+  function extraOn(section) {
+    if (!extraCfg) { loadExtraConfig(); return false; }
+    var c = extraCfg[section];
+    return !(c && c.enabled === false);
+  }
+  function numOr(v, d, lo, hi) { return (typeof v === "number" && isFinite(v)) ? clampVal(v, lo, hi) : d; }
+
+  // Salto (despega en JUMP/AIR_ATTACK), aterrizaje (vuelve al suelo desde esos estados, o de pie tras un golpe en el aire:
+  // HITSTUN) y levantarse (entra en WAKEUP). La caída de un lanzado ya suena con "down"/"tech" del simulador y la del
+  // K.O. con el suyo. El primer paso de cada luchador solo memoriza.
+  function watchMoves(match) {
+    if (MW.match !== match) { MW.match = match; MW.sides = [null, null]; }
+    var on = extraOn("movimiento");   // la memoria se actualiza siempre: al activarse no suena un salto ya empezado
+    for (var s = 0; s < 2; s++) {
+      var f = match.fighters[s]; if (!f) continue;
+      var m = MW.sides[s];
+      if (!m || m.ref !== f) { MW.sides[s] = { ref: f, grounded: !!f.grounded, state: f.state }; continue; }
+      var g = !!f.grounded, st = f.state;
+      if (on) {
+        if (m.grounded && !g && (st === "JUMP" || st === "AIR_ATTACK")) sfxQuiet("jump");
+        else if (!m.grounded && g && (m.state === "JUMP" || m.state === "AIR_ATTACK" || m.state === "HITSTUN")) sfxQuiet("land");
+        if (st === "WAKEUP" && m.state !== "WAKEUP") sfxQuiet("getup");
+      }
+      m.grounded = g; m.state = st;
+    }
+  }
+
+  // PGAudio.ambience(idEscenario | null): bucle de ambiente del escenario (data/sonidos_extra.json -> ambiente.escenarios)
+  // por el bus de música (lo regula el volumen de música). El mismo ambiente que ya suena no se reinicia (revancha).
+  function ambience(stageId) {
+    amb.want = stageId || null;
+    if (!ensure()) return;
+    if (!extraCfg) { var w = amb.want; loadExtraConfig().then(function () { if (amb.want === w) applyAmbience(); }); return; }
+    applyAmbience();
+  }
+  function ambCfg() { return (extraCfg && extraCfg.ambiente) || {}; }
+  function applyAmbience() {
+    var c = ambCfg();
+    var rel = (c.enabled !== false && c.escenarios && amb.want && typeof c.escenarios[amb.want] === "string") ? c.escenarios[amb.want] : null;
+    var url = rel ? "assets/audio/" + rel : null;
+    if (url && url === amb.url && (amb.src || amb.loading)) return;
+    stopAmbience();
+    if (!url) return;
+    amb.url = url; amb.loading = true;
+    loadAudioFile("amb:" + rel, [url]).then(function (buf) {
+      if (amb.url !== url || !amb.loading) return;            // se pidió otro ambiente (o silencio) mientras cargaba
+      amb.loading = false;
+      if (!buf) { amb.failed++; amb.url = null; return; }
+      var t = now(), gv = numOr(c.gain, 1, 0, 2), fin = numOr(c.fadeIn, 1.5, 0, 10);
+      var src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gv, t + Math.max(0.01, fin));
+      src.connect(g); g.connect(musicBus); src.start(t);
+      amb.src = src; amb.gain = g; amb.starts++;
+    });
+  }
+  function stopAmbience() {
+    if (amb.src) {
+      var src = amb.src, g = amb.gain, t = now(), fo = numOr(ambCfg().fadeOut, 0.6, 0, 10);
+      try {
+        if (g && ctx.state === "running" && fo > 0) { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + fo); src.stop(t + fo + 0.02); }
+        else src.stop();
+      } catch (e) { state.lastError = "ambience: " + String(e); }
+      amb.stops++;
+    }
+    amb.src = null; amb.gain = null; amb.url = null; amb.loading = false;
+  }
+
   var PGAudio = {
     init: function (config) { audioConfig = config || audioConfig; if (ctx) configureSfxVoices(); return ensure(); },
     resume: function () { if (ensure() && ctx.state === "suspended") return ctx.resume(); },
@@ -1857,6 +1969,11 @@
     },
     music: startMusic,
     stopMusic: stopMusic,
+    ambience: ambience,
+    getExtraStats: function () {
+      return { configLoaded: !!extraCfg, played: extraStats.played, byKey: JSON.parse(JSON.stringify(extraStats.byKey)), missed: extraStats.missed,
+               ambiente: { want: amb.want, url: amb.url, sounding: !!amb.src, loading: amb.loading, starts: amb.starts, stops: amb.stops, failed: amb.failed } };
+    },
     loadAudioFile: loadAudioFile,
     getBuffer: function (key) { return bufferCache[key]; },
     getVoicePoolStats: function () { return { configured: Number(audioConfig && audioConfig.sfxVoiceCount) || 0, channels: sfxVoices.length, active: sfxVoices.filter(function (v) { return v.busy; }).length }; },

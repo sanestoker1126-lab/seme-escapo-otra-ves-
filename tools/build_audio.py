@@ -13,6 +13,9 @@ inicial y final -> fundido corto de entrada/salida -> normalización (voces por 
 por pico) -> WAV 16 bit mono 44.1 kHz (golpes, anunciador y efectos sfx_v2, sin retardo de códec) o MP3 96 kbps mono
 (voces). Los bancos con "frases" (paquete Audio v2) usan el perfil "frase": mismo proceso, fundido de entrada de 5 ms
 para no comerse la primera consonante; sus opciones "frases" y "espaciado" pasan tal cual a data/voices.json.
+Efectos generales del paquete (receta "efectos_v2"): perfil sfx, más una ganancia "db" medida por archivo; el ambiente
+se arma como bucle sin hueco ("bucle": tramo + fundido de igual potencia). Un .wav de la raíz de assets/audio/ que la
+receta ya no produce solo se avisa (ahí también viven la narración y otros archivos que no salen de la receta).
 Escribe data/voices.json (bancos y anunciador; conserva "characters", "default" y las claves "_..." que ya existan) y
 al final regenera assets/audio/audio-index.json y data/offline_assets.json con tools/build_audio_index.py.
 Requiere: ffmpeg (con libmp3lame) y numpy.  --check: no escribe; sale con 1 si algo generado no coincide."""
@@ -91,6 +94,18 @@ def process(x, p):
     return y * g
 
 
+def bucle(x, b):
+    y = x[int(b["desde"] * SR): int(b["hasta"] * SR)].copy()
+    y -= y.mean()
+    c = int(b["cruce"] * SR); n = len(y) - c
+    if c <= 0 or n <= c: raise ValueError("bucle: tramo demasiado corto para el cruce")
+    t = np.linspace(0, np.pi / 2, c, endpoint=False)
+    z = y[:n].copy()
+    # el final del tramo (y[n:]) se desvanece sobre el principio: al repetir, z[n-1] = y[n-1] va seguido de z[0] = y[n]
+    z[:c] = y[:c] * np.sin(t) + y[n:n + c] * np.cos(t)
+    return z * (10 ** (-3.0 / 20) / np.abs(z).max())
+
+
 def to_wav_bytes(y):
     pcm = np.clip(np.round(y * 32767), -32768, 32767).astype("<i2").tobytes()
     bio = io.BytesIO()
@@ -156,6 +171,16 @@ def main():
     for key, s in rec.get("sfx_v2", {}).items():
         if key.startswith("_"): continue
         out["assets/audio/golpes_v2/%s.wav" % key] = ("wav", to_wav_bytes(clip({"src": s}, "sfx")))
+    # 1c) efectos generales del paquete v2: assets/audio/<salida> (ui.wav, confirm.wav, jump.wav, ambiente/...). "db" es una
+    # corrección de volumen medida (ver la receta); "bucle" arma un bucle sin hueco: el tramo [desde, hasta] s, con su
+    # último "cruce" s fundido (igual potencia) sobre el principio, normalizado a pico -3 dBFS.
+    for rel, c in rec.get("efectos_v2", {}).items():
+        if rel.startswith("_"): continue
+        if c.get("bucle"):
+            y = bucle(src(c["src"], "sfx"), c["bucle"])
+        else:
+            y = clip({"src": c["src"]}, "sfx")
+        out["assets/audio/" + rel] = ("wav", to_wav_bytes(y * 10 ** (c.get("db", 0) / 20)))
     # 2) anunciador: assets/audio/anunciador/<clave>.wav
     ann = {}
     for key, c in rec["announcer"].items():
@@ -208,12 +233,18 @@ def main():
     vtxt = (json.dumps(voices, ensure_ascii=False, indent=1) + "\n").encode("utf-8")
 
     stale = []
-    for sub in ("anunciador", "voces", "golpes_v2"):
+    for sub in ("anunciador", "voces", "golpes_v2", "ambiente"):
         d = os.path.join(AUD, sub)
         for r, _, fs in os.walk(d):
             for f in fs:
                 rel = os.path.relpath(os.path.join(r, f), ROOT).replace(os.sep, "/")
                 if rel not in out: stale.append(rel)
+    # En la raíz de assets/audio/ conviven archivos generados (golpes, efectos_v2) con otros que no salen de la receta
+    # (narración, música): un .wav de la raíz que la receta ya no produce solo se AVISA; no se borra ni hace fallar --check.
+    manual = {"intro_narration_es_mx.wav"}
+    for f in sorted(os.listdir(AUD)):
+        if f.endswith(".wav") and f not in manual and "assets/audio/" + f not in out:
+            print("AVISO: assets/audio/%s no sale de la receta (¿obsoleto?); no se toca" % f)
     diff = [rel for rel, (_, data) in out.items()
             if not os.path.exists(os.path.join(ROOT, rel)) or open(os.path.join(ROOT, rel), "rb").read() != data]
     if not os.path.exists(VOICES) or open(VOICES, "rb").read() != vtxt: diff.append("data/voices.json")

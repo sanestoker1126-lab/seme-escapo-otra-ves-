@@ -1,0 +1,6 @@
+$ node aterrizajes.mjs <raíz> <peleas>   (estado en que vuelve al suelo quien despegó con un salto; sin audio)
+tobi vs calavera: {"aterriza desde JUMP":2,"aterriza desde HITSTUN (camino JUMP>AIR_ATTACK>HITSTUN)":3,"aterriza desde KO (camino JUMP>AIR_ATTACK>JUMP>HITSTUN>KO)":1,"aterriza desde HITSTUN (camino JUMP>AIR_ATTACK>JUMP>HITSTUN)":1}
+chimuelo vs gasu_harlequin: {"aterriza desde HITSTUN (camino JUMP>AIR_ATTACK>HITSTUN)":6,"aterriza desde JUMP":18,"aterriza desde HITSTUN (camino JUMP>AIR_ATTACK>JUMP>HITSTUN)":3,"aterriza desde LAUNCHED (camino JUMP>AIR_ATTACK>JUMP>HITSTUN>LAUNCHED)":2,"aterriza desde AIR_ATTACK":1,"aterriza desde HITSTUN (camino JUMP>HITSTUN)":1}
+el_patron vs el_prisionero: {"aterriza desde JUMP":16,"aterriza desde HITSTUN (camino JUMP>AIR_ATTACK>HITSTUN)":1,"aterriza desde LAUNCHED (camino JUMP>AIR_ATTACK>JUMP>HITSTUN>LAUNCHED)":1}
+mateo vs sofi: {"aterriza desde JUMP":4,"aterriza desde HITSTUN (camino JUMP>HITSTUN)":1}
+total: {"aterriza desde JUMP":40,"aterriza desde HITSTUN":16,"aterriza desde KO":1,"aterriza desde LAUNCHED":3,"aterriza desde AIR_ATTACK":1}

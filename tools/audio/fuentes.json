@@ -2234,6 +2234,126 @@
    "licencia": "del usuario (TODO: VERIFICAR origen y términos del sintetizador)",
    "licencia_url": null,
    "nota": "efecto sintetizado por procedimiento, sin muestras (catalogo_sonidos.json del paquete)"
+  },
+  {
+   "path": "usuario/v2/sfx/menu_mover.wav",
+   "sha256": "6b2530ec8ced843258c7a0d0ecf56e49b2a72163204e30ab31814860c7ac1c9a",
+   "bytes": 6218,
+   "titulo": "SFX menu_mover",
+   "autor": "el usuario (dueño del proyecto)",
+   "pagina": null,
+   "archivo": "subido por el usuario en Audio_v2_parte_1_1.zip (sfx/menu_mover.wav)",
+   "licencia": "del usuario (TODO: VERIFICAR origen y términos del sintetizador)",
+   "licencia_url": null,
+   "nota": "efecto sintetizado por procedimiento, sin muestras (catalogo_sonidos.json del paquete)"
+  },
+  {
+   "path": "usuario/v2/sfx/menu_confirmar.wav",
+   "sha256": "d201dda64c174f5876dbdaa4a14974106ce31a952fc0e284d436c76e100b93fc",
+   "bytes": 48554,
+   "titulo": "SFX menu_confirmar",
+   "autor": "el usuario (dueño del proyecto)",
+   "pagina": null,
+   "archivo": "subido por el usuario en Audio_v2_parte_1_1.zip (sfx/menu_confirmar.wav)",
+   "licencia": "del usuario (TODO: VERIFICAR origen y términos del sintetizador)",
+   "licencia_url": null,
+   "nota": "efecto sintetizado por procedimiento, sin muestras (catalogo_sonidos.json del paquete)"
+  },
+  {
+   "path": "usuario/v2/sfx/seleccion_personaje.wav",
+   "sha256": "b38ea83ce613f3e77b491ab8bbfb9ae25d897db817f51aac1d13b7c0f6f4a214",
+   "bytes": 22976,
+   "titulo": "SFX seleccion_personaje",
+   "autor": "el usuario (dueño del proyecto)",
+   "pagina": null,
+   "archivo": "subido por el usuario en Audio_v2_parte_1_1.zip (sfx/seleccion_personaje.wav)",
+   "licencia": "del usuario (TODO: VERIFICAR origen y términos del sintetizador)",
+   "licencia_url": null,
+   "nota": "efecto sintetizado por procedimiento, sin muestras (catalogo_sonidos.json del paquete)"
+  },
+  {
+   "path": "usuario/v2/sfx/campana_round.wav",
+   "sha256": "27b6a2200f76b3b68131e86cc2f2ad1c0e4e3149e2aa2af712d31629e842b6a7",
+   "bytes": 105884,
+   "titulo": "SFX campana_round",
+   "autor": "el usuario (dueño del proyecto)",
+   "pagina": null,
+   "archivo": "subido por el usuario en Audio_v2_parte_1_1.zip (sfx/campana_round.wav)",
+   "licencia": "del usuario (TODO: VERIFICAR origen y términos del sintetizador)",
+   "licencia_url": null,
+   "nota": "efecto sintetizado por procedimiento, sin muestras (catalogo_sonidos.json del paquete)"
+  },
+  {
+   "path": "usuario/v2/sfx/round_start.wav",
+   "sha256": "6a5b368aa80971a509c2a98e0f78553dd4caeac2d3e3ef9f986809b2c3d7dc27",
+   "bytes": 104120,
+   "titulo": "SFX round_start",
+   "autor": "el usuario (dueño del proyecto)",
+   "pagina": null,
+   "archivo": "subido por el usuario en Audio_v2_parte_1_1.zip (sfx/round_start.wav)",
+   "licencia": "del usuario (TODO: VERIFICAR origen y términos del sintetizador)",
+   "licencia_url": null,
+   "nota": "efecto sintetizado por procedimiento, sin muestras (catalogo_sonidos.json del paquete)"
+  },
+  {
+   "path": "usuario/v2/sfx/hueso_crujido.wav",
+   "sha256": "e0845efc76410aa5b60f82dc9c95eb6a93c8d38bc85f43b69ad38887e75ab83b",
+   "bytes": 39734,
+   "titulo": "SFX hueso_crujido",
+   "autor": "el usuario (dueño del proyecto)",
+   "pagina": null,
+   "archivo": "subido por el usuario en Audio_v2_parte_1_1.zip (sfx/hueso_crujido.wav)",
+   "licencia": "del usuario (TODO: VERIFICAR origen y términos del sintetizador)",
+   "licencia_url": null,
+   "nota": "efecto sintetizado por procedimiento, sin muestras (catalogo_sonidos.json del paquete)"
+  },
+  {
+   "path": "usuario/v2/sfx/salto.wav",
+   "sha256": "bcdfcd9d3517200eb143849f89993aff672c34325994bfcca1aec528f8e91e15",
+   "bytes": 19448,
+   "titulo": "SFX salto",
+   "autor": "el usuario (dueño del proyecto)",
+   "pagina": null,
+   "archivo": "subido por el usuario en Audio_v2_parte_1_1.zip (sfx/salto.wav)",
+   "licencia": "del usuario (TODO: VERIFICAR origen y términos del sintetizador)",
+   "licencia_url": null,
+   "nota": "efecto sintetizado por procedimiento, sin muestras (catalogo_sonidos.json del paquete)"
+  },
+  {
+   "path": "usuario/v2/sfx/aterrizaje.wav",
+   "sha256": "8d42405dc0b36e2f7a3ffb721bda5e892df9bf5ccc092ea02ce14d568ba45df4",
+   "bytes": 36206,
+   "titulo": "SFX aterrizaje",
+   "autor": "el usuario (dueño del proyecto)",
+   "pagina": null,
+   "archivo": "subido por el usuario en Audio_v2_parte_1_1.zip (sfx/aterrizaje.wav)",
+   "licencia": "del usuario (TODO: VERIFICAR origen y términos del sintetizador)",
+   "licencia_url": null,
+   "nota": "efecto sintetizado por procedimiento, sin muestras (catalogo_sonidos.json del paquete)"
+  },
+  {
+   "path": "usuario/v2/sfx/levantarse.wav",
+   "sha256": "c5e96cae7f35ce175ad45fd3897f62635861c91ff6d2cd8dfa6d66a006810e31",
+   "bytes": 26504,
+   "titulo": "SFX levantarse",
+   "autor": "el usuario (dueño del proyecto)",
+   "pagina": null,
+   "archivo": "subido por el usuario en Audio_v2_parte_1_1.zip (sfx/levantarse.wav)",
+   "licencia": "del usuario (TODO: VERIFICAR origen y términos del sintetizador)",
+   "licencia_url": null,
+   "nota": "efecto sintetizado por procedimiento, sin muestras (catalogo_sonidos.json del paquete)"
+  },
+  {
+   "path": "usuario/v2/sfx/ambiente_patio_noche.wav",
+   "sha256": "3ae7efdaeb2075906f95c5495f04f8534bb3a6338bdadc0b2bfd651985317afc",
+   "bytes": 705644,
+   "titulo": "SFX ambiente_patio_noche",
+   "autor": "el usuario (dueño del proyecto)",
+   "pagina": null,
+   "archivo": "subido por el usuario en Audio_v2_parte_1_1.zip (sfx/ambiente_patio_noche.wav)",
+   "licencia": "del usuario (TODO: VERIFICAR origen y términos del sintetizador)",
+   "licencia_url": null,
+   "nota": "efecto sintetizado por procedimiento, sin muestras (catalogo_sonidos.json del paquete)"
   }
  ]
 }

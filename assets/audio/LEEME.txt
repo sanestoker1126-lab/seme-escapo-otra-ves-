@@ -22,10 +22,10 @@ El motor cuenta con una capa de reserva (fallback) automática y transparente:
    automáticamente y de inmediato al sintetizador procedural WebAudio en tiempo real.
    El juego NUNCA se queda mudo ni se congela por falta de archivos.
 
-ESTADO DE LOS ASSETS INCLUIDOS (2026-12-20):
+ESTADO DE LOS ASSETS INCLUIDOS (2026-12-21):
 ---------------------------------------------
 Todo lo nuevo es CC0 (dominio público) salvo lo que subió el usuario: 3 golpes y las 3 músicas
-(sudio.zip) y el paquete Audio v2 (voces TTS de 8 personajes y 17 efectos sintetizados);
+(sudio.zip) y el paquete Audio v2 (voces TTS de 8 personajes y sus 27 efectos sintetizados);
 créditos y licencias en docs/LICENCIAS_AUDIO.md. NO hay audio de KOF, MUGEN ni de otro juego comercial.
 Se GENERA con tools/build_audio.py y tools/build_musica.py (no editar estos archivos a mano; ver
 "Cómo regenerar").
@@ -58,6 +58,38 @@ Se GENERA con tools/build_audio.py y tools/build_musica.py (no editar estos arch
     Con estos efectos el sintetizador NO suena debajo (capaSintetizador 0) y el volumen va al 60 %
     (gain 0.6: medidos, eran 3-5 dB más fuertes que los golpes genéricos). Si un archivo no carga,
     suena el golpe genérico de siempre.
+
+  Efectos generales del paquete Audio v2 (WAV 16 bit mono 44.1 kHz; receta efectos_v2 de
+  tools/audio/receta.json). Valen para TODO el reparto y ninguno vibra salvo los que ya vibraban:
+    ui.wav          menu_mover: moverse por menús y botones (antes, bip sintetizado)
+    confirm.wav     menu_confirmar: confirmar (antes, dos tonos sintetizados)
+    pick.wav        seleccion_personaje: elegir una carta de luchador (selección, Arcade por equipos,
+                    Equipos, Torneo y Reto Bluetooth); quitar una carta del equipo sigue con "ui"
+    round.wav       campana_round (una campanada): la pantalla VS, los créditos, el campeón del Torneo
+                    y el inicio de la pelea cuando falta el "Fight!" del anunciador (antes, campanita
+                    sintetizada)
+    roundstart.wav  round_start (doble campanada): junto con cada "Fight!" del anunciador
+    counter.wav     hueso_crujido: cada golpe "COUNTER" (antes, chasquido + tono sintetizados)
+    jump.wav        salto: al despegar un salto
+    land.wav        aterrizaje: al caer de un salto o de pie tras un golpe en el aire (la caída de
+                    un lanzado ya suena con down.wav / la rodada, y la del K.O. con lo suyo)
+    getup.wav       levantarse: al levantarse del suelo
+    ambiente/patio_noche.wav   ambiente_patio_noche, armado como bucle de 6.000 s: el tramo
+                    0.5-7.5 s del original (8 s, con fundidos de entrada y salida que no se pueden
+                    repetir) con su último segundo fundido a igual potencia sobre el principio. Suena
+                    en bucle, por el bus de música (lo regula el volumen de música), en los escenarios
+                    de data/sonidos_extra.json -> ambiente.escenarios: patio_verde ("Patio del penal")
+                    y penal_puente_grande, los dos patios de noche. Entra en 1.5 s y sale en 0.6 s.
+    Volumen: cada uno se fijó MIDIENDO en Chromium la salida del motor (ventana máxima de 10 ms) para
+    igualar al sonido que reemplaza: ui, confirm, round y counter = su sintetizado de antes; pick =
+    confirm; jump y getup = light.wav -10 dB; land = down.wav -8 dB; roundstart = 6 dB bajo el
+    "Fight!"; el ambiente, RMS unos 15 dB bajo la música de pelea (ambiente.gain 0.16). Medidas en
+    qa/runs/2026-12-21/niveles_efectos.txt. OJO: confirm, round y counter duran más que lo sintetizado
+    (más energía con el mismo pico) y pueden sentirse más fuertes. TODO: VERIFICAR de oído.
+    Para cambiar el volumen de uno: su "db" en la receta y tools/build_audio.py (necesita las fuentes
+    CC0, ver "Cómo regenerar"); el del ambiente, ambiente.gain en data/sonidos_extra.json (sin
+    regenerar nada). Apagar el movimiento o la doble campanada: "enabled": false en ese mismo JSON.
+    Sin su archivo, jump/land/getup/roundstart callan y pick suena como ui.
 
   anunciador/ (WAV): round1, round2, round3, fight, ko, dblko, timeover
     "Fight Voiceover" de dynajinn (Freesound), un paquete CC0 hecho para MUGEN.
@@ -99,8 +131,12 @@ Se GENERA con tools/build_audio.py y tools/build_musica.py (no editar estos arch
 
   Siguen con el sintetizador procedural (para los 8 personajes del paquete algunos de estos eventos
   usan golpes_v2, ver arriba): energy, super (activación e IMPACTO: no hay super.wav),
-  boss, ko (golpe), round (campana, solo si no está el "Fight!"), time (solo si no está "Time over"),
-  perfect, dizzy, counter, tech, angelic, special_angelic, rekka, ui, confirm y cancel.
+  boss, ko (golpe), time (solo si no está "Time over"), perfect, dizzy, tech, angelic,
+  special_angelic, rekka y cancel.
+
+  Arreglado el 2026-12-21: el saturador del bus de impactos (siempre conectado) dejaba una componente
+  continua de -41.5 dB en la salida aunque no sonara nada (curva de 256 puntos sin el 0 en el centro);
+  ahora la curva es impar y el silencio sale en 0 exacto (lo comprueba tools/navegador_humo.mjs, 2d).
 
 CÓMO REGENERAR:
 ---------------
@@ -141,6 +177,11 @@ tech.wav                   Recuperación en el suelo / rodada de escape.
 ui.wav                     Navegación por menús y botones (bip sutil).
 confirm.wav                Confirmación de selección en menús.
 cancel.wav                 Cancelar / retroceder en menús.
+pick.wav                   Elegir una carta de luchador (sin archivo: suena como ui).
+roundstart.wav             Doble campanada con el "Fight!" (sin archivo: calla).
+jump.wav / land.wav        Despegar / aterrizar de un salto (sin archivo: callan).
+getup.wav                  Levantarse del suelo (sin archivo: calla).
+ambiente/*.wav             Bucles de ambiente por escenario (data/sonidos_extra.json).
 
 LISTA DE ARCHIVOS DE MÚSICA (incluidos como .mp3; el motor acepta .wav, .ogg o .mp3):
 -------------------------------------------------------------------------------------
@@ -152,7 +193,7 @@ Puntos de bucle: data/music.json (loopStart/loopEnd en segundos; null = el archi
 ARCHIVOS DE NARRACIÓN INCLUIDOS:
 --------------------------------
 intro_narration_es_mx.wav  Narración cinematográfica inicial en español neutro / mexicano.
-(Las voces de personaje y el anunciador están arriba, en voces/ y anunciador/; los 17 efectos del
-paquete Audio v2, en golpes_v2/.)
+(Las voces de personaje y el anunciador están arriba, en voces/ y anunciador/; los 27 efectos del
+paquete Audio v2: 17 en golpes_v2/ y 10 en la raíz y en ambiente/.)
 
 ===============================================================================

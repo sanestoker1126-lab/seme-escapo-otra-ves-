@@ -1,0 +1,11 @@
+$ node comparar_efectos.mjs <entrega anterior: checkout de 1216a98> <esta entrega> <peleas>
+tobi vs calavera: antes 217 sonidos, ahora 258 ({"roundstart":2,"jump":7,"counter":18,"land":6,"getup":8} nuevos); quitando los nuevos: IDÉNTICOS
+valentina_niebla vs garravas: antes 223 sonidos, ahora 249 ({"roundstart":2,"jump":4,"land":6,"counter":6,"getup":8} nuevos); quitando los nuevos: IDÉNTICOS
+mateo vs sofi: antes 181 sonidos, ahora 211 ({"roundstart":2,"jump":5,"land":9,"counter":6,"getup":8} nuevos); quitando los nuevos: IDÉNTICOS
+el_patron vs tobi: antes 302 sonidos, ahora 342 ({"roundstart":2,"jump":10,"land":10,"counter":9,"getup":9} nuevos); quitando los nuevos: IDÉNTICOS
+chimuelo vs gasu_harlequin: antes 390 sonidos, ahora 475 ({"roundstart":2,"jump":31,"counter":21,"land":31} nuevos); quitando los nuevos: IDÉNTICOS
+EXIT=0
+
+Nota: los dos lados corren con SUS datos y SU audio (la entrega anterior completa contra esta). Quitando de la lista
+nueva los 5 archivos nuevos que se tocan en combate (jump, land, getup, roundstart y counter: antes el counter era
+sintetizado y no aparecía), las dos listas son iguales sonido por sonido, paso y desfase incluidos.

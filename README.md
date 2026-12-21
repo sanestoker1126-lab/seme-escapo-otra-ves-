@@ -31,6 +31,7 @@ Proyecto web **Node.js sin dependencias externas** (Node ≥ 20):
 | `npm run test:musica` | Música desde archivo: puntos de bucle de `data/music.json`, no se reinicia al repetir la pista, fundido al cambiar, una sola pista en memoria, carrera de cargas y sintetizador si falta el archivo |
 | `npm run test:chispa` | Chispa + sonido por golpe en peleas IA vs IA de los 41 jugables: cada golpe que quita vida trae chispa dibujable y su muestra real en el mismo paso |
 | `npm run test:voces2` | Voces propias (paquete Audio v2) de 8 personajes y sonidos de sus ataques: cada uno con su banco, derrota y victoria en orden, burla en MAX, espaciado, frases largas sin cortar, reglas de muestra por golpe, selección y VS |
+| `npm run test:efectos2` | Los 10 efectos generales del paquete Audio v2: salto, aterrizaje y levantarse en el paso exacto, doble campanada con el «Fight!», crujido del counter, sin vibración, interruptores de `data/sonidos_extra.json`, sin archivo = silencio, ambiente en bucle solo en los dos patios |
 | `npm run musica` / `musica:check` | Regenera / comprueba la música (`tools/build_musica.py`: `sources/audio_usuario/music_*.ogg` → `assets/audio/music_*.mp3` + `data/music.json`) |
 | `npm run audio` / `audio:check` | Regenera / comprueba `assets/audio/audio-index.json` y `data/offline_assets.json` (el audio completo: `tools/build_audio.py`, ver `docs/LICENCIAS_AUDIO.md`) |
 | `npm run test:todo` | Todas las suites de `tools/` en Node, con resumen (`--navegador` añade Chromium real) |
@@ -64,6 +65,10 @@ Abrir `/` o `/game.html`. **No** abrir los HTML con `file://`. Con `?diag=1` se 
   Desde la 4.ª entrega, 8 personajes hablan con su propia voz del paquete Audio v2 del usuario (voz TTS: selección,
   presentación, ataques, daño, derrota, victoria, burla) y sus golpes suenan con los efectos del paquete
   (`data/sonidos_ataque.json`); el resto del reparto suena igual.
+  Desde la 5.ª entrega (2026-12-21) se usan también los otros 10 efectos del paquete, para todo el reparto: menús,
+  elegir luchador, campana de la VS, doble campanada con el «Fight!», crujido del counter, salto, aterrizaje, levantarse
+  y un ambiente nocturno en bucle en los dos patios del penal (`data/sonidos_extra.json`; volúmenes medidos, **TODO:
+  VERIFICAR de oído**).
 - HUD renovado: barras segmentadas, marco obsidiana/carmesí/oro, indicador MAX.
 - Clip de mareo animado (`dizzy`) en los 39 luchadores, hecho solo con cuadros existentes de cada atlas.
 - La IA de la CPU usa las secuencias de 3 etapas.
@@ -76,7 +81,7 @@ Abrir `/` o `/game.html`. **No** abrir los HTML con `file://`. Con `?diag=1` se 
 
 `tools/audit.mjs` comprueba:
 1. Sintaxis de todos los scripts del motor.
-2. Que todos los JSON sean válidos (168 al 2026-12-20).
+2. Que todos los JSON sean válidos (169 al 2026-12-21).
 3. Que toda ruta de recurso citada en código, CSS, HTML y datos exista (los FX `runtime:false` y los inventarios
    heredados `runtime_manifest.json` / `offline_assets.json` no los carga el motor y se omiten).
 4. Integridad de cada luchador: atlas, cuadros dentro de la hoja, clips de cada movimiento, `cancelInto`, entradas,

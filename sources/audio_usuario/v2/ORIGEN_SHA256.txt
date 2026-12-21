@@ -6,8 +6,11 @@
 # Los 80 MP3 de voz archivados traen además metadatos XMP: DigitalSourceType "trainedAlgorithmicMedia",
 # AISystemUsed "Muse" (versión 1), publisher "Meta", CreateDate 2026-12-20. Los WAV de efectos no traen metadatos.
 # Aquí se archivan SOLO los originales que usa el juego (SHA-256 de cada uno en tools/audio/fuentes.json):
-#   voces/<personaje>/*.mp3 de 8 personajes (80 archivos) y sfx/*.wav de 17 efectos, más catalogo_sonidos.json (textos).
+#   voces/<personaje>/*.mp3 de 8 personajes (80 archivos) y sfx/*.wav de los 27 efectos, más catalogo_sonidos.json (textos).
+#   Los 10 efectos generales (interfaz, selección, campanas, crujido, salto/aterrizaje/levantarse y ambiente) se
+#   archivaron el 2026-12-21, copiados sin cambios de sfx/ de Audio_v2_parte_1_1.zip.
 # NO se archivaron: las voces de la_jefa, la_halcona y el_sicario (sin personaje del roster asignado; pendiente de
-# decidir con el usuario), los otros 10 efectos (interfaz, salto/aterrizaje, campana, ambiente), las copias mp3/ogg de
-# los efectos, la carpeta muestra/, el README.md y la demo HTML del paquete (README con nombre de un tercero).
-# Uso: tools/build_audio.py (receta tools/audio/receta.json) -> assets/audio/voces/v2_*/ y assets/audio/golpes_v2/.
+# decidir con el usuario), las copias mp3/ogg de los efectos, la carpeta muestra/, el README.md y la demo HTML del
+# paquete (README con nombre de un tercero).
+# Uso: tools/build_audio.py (receta tools/audio/receta.json) -> assets/audio/voces/v2_*/, assets/audio/golpes_v2/,
+# y (receta efectos_v2) assets/audio/{ui,confirm,pick,round,roundstart,counter,jump,land,getup}.wav y ambiente/.

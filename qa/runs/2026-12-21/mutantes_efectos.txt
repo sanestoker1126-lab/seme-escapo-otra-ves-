@@ -1,0 +1,20 @@
+$ python3 mutar_efectos.py <raíz>   (cada mutante rompe un gancho de engine/pg_audio.js; tools/efectos_v2_test.mjs debe fallar)
+sin watchMoves                             DETECTADO rc=1, 10 fallas: tobi vs calavera: jump.wav suena 0 veces, en los mismos pasos que pide el MatchState
+sin sonido de salto                        DETECTADO rc=1, 5 fallas: tobi vs calavera: jump.wav suena 0 veces, en los mismos pasos que pide el MatchState
+aterrizaje mira el estado actual           DETECTADO rc=1, 3 fallas: tobi vs calavera: land.wav suena 0 veces, en los mismos pasos que pide el MatchState
+aterrizaje sin caer de pie golpeado        DETECTADO rc=1, 3 fallas: tobi vs calavera: land.wav suena 1 veces, en los mismos pasos que pide el MatchState
+aterrizaje también de lanzado              DETECTADO rc=1, 3 fallas: tobi vs calavera: land.wav suena 19 veces, en los mismos pasos que pide el MatchStat
+levantarse en cada cuadro                  DETECTADO rc=1, 2 fallas: tobi vs calavera: getup.wav suena 394 veces, en los mismos pasos que pide el MatchSt
+movimiento con vibración                   DETECTADO rc=1, 3 fallas: tobi vs calavera: los sonidos nuevos no vibran -> jump | jump | jump
+sin campanada de inicio                    DETECTADO rc=1, 4 fallas: tobi vs calavera: la doble campanada suena junto a cada "Fight!" (0 rondas)
+campanada ignora el interruptor            DETECTADO rc=1, 1 fallas: movimiento e inicioRonda en false: callan los 4 (0/0/0/2) y el "Fight!" sigue
+movimiento ignora el interruptor           DETECTADO rc=1, 1 fallas: movimiento e inicioRonda en false: callan los 4 (3/4/15/0) y el "Fight!" sigue
+sin tabla de respaldo                      DETECTADO rc=1, 2 fallas: sin archivo, sfx(jump/land/getup/roundstart) no suena nada (ni ruido sintetizado)
+sin el JSON, movimiento calla              DETECTADO rc=1, 1 fallas: sin data/sonidos_extra.json (404): siguen salto (3) y campanada; no hay ambiente
+ambiente se reinicia                       DETECTADO rc=1, 4 fallas: pedir el mismo escenario (revancha) no lo reinicia
+ambiente sin fundido de salida             DETECTADO rc=1, 1 fallas: otro escenario sin ambiente (pemex_guadalajara): se apaga con fundido de 0.6 s y no 
+bucle huérfano al cambiar mientras carga   DETECTADO rc=1, 6 fallas: patio_verde y enseguida null (mientras carga): no queda bucle huérfano
+ambiente sin bucle                         DETECTADO rc=1, 1 fallas: patio_verde: ambiente/patio_noche.wav en bucle, fundido de entrada de 1.5 s hasta ga
+ambiente sin fundido de entrada            DETECTADO rc=1, 1 fallas: patio_verde: ambiente/patio_noche.wav en bucle, fundido de entrada de 1.5 s hasta ga
+ambiente en todos los escenarios           DETECTADO rc=1, 5 fallas: sin data/sonidos_extra.json (404): siguen salto (3) y campanada; no hay ambiente
+detectados 18 de 18

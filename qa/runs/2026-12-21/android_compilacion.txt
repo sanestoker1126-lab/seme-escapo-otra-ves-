@@ -1,0 +1,22 @@
+COMPILACIÓN ANDROID REAL · 2026-12-21 (5.ª entrega: los 10 efectos generales de Audio v2) · contenedor Linux, Java 21.0.13.1, Android SDK platform 35; aapt y apksigner de build-tools 36.0.0
+Sin teléfono físico ni ADB: el APK NO se instaló ni se jugó aquí.
+
+Copia limpia del proyecto (sin .gradle/ ni build/), chmod +x gradlew (en git ya va como ejecutable):
+  ANDROID_HOME=<sdk> ./gradlew --no-daemon --offline assembleDebug
+  BUILD SUCCESSFUL in 14s
+  rc=0
+
+  app/build/outputs/apk/debug/app-debug.apk  115610820 bytes  sha256 907eedf17707b60ef2d7b87721de011d54612aa5158e726264883c6c22546ebb
+    package: name='mx.legendofpresos.juego' versionCode='4' versionName='2026.12.15b' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+    firma: Signer #1 certificate SHA-256 digest: 584ad3135452b8a4564e35abb7be3a9899ba0533b1b37e8c333504bb19ea5ee0 (la misma de siempre; apksigner verify: válida)
+    assets/: 722 entradas (4.ª entrega: 711; +9 WAV en assets/audio/, +ambiente/patio_noche.wav, +data/sonidos_extra.json) · de tools/ qa/ docs/ sources/: 0
+    las 722 entradas de assets/ son byte a byte iguales a su archivo del proyecto (SHA-256), p. ej.:
+    assets/audio/pick.wav                        0cc791e883b8f4f0
+    assets/audio/jump.wav                        7e1cf0b19be84764
+    assets/audio/ambiente/patio_noche.wav        4d1516bc49910319
+    data/sonidos_extra.json                      44844f8c852051a0
+    engine/pg_audio.js                           0687239e3b4a7066
+    engine/pg_game.js                            45d59ebab414603e
+    engine/pg_frontend.js                        3da3c5a3ed15f5fc
+
+Los APK no se suben al repositorio (*.apk en .gitignore).

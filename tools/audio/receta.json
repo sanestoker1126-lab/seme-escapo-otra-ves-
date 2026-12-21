@@ -1919,5 +1919,53 @@
   "explosion_especial": "usuario/v2/sfx/explosion_especial.wav",
   "ko": "usuario/v2/sfx/ko.wav",
   "caida_suelo": "usuario/v2/sfx/caida_suelo.wav"
+ },
+ "efectos_v2": {
+  "_doc": "Efectos generales del paquete Audio v2 (sintetizados por procedimiento). Salen a assets/audio/<salida>; los toca engine/pg_audio.js por nombre (ui, confirm, pick, round, roundstart, counter, jump, land, getup) y data/sonidos_extra.json (ambiente). \"db\": ganancia aplicada tras normalizar a pico -3 dBFS, medida para igualar el volumen del sonido que reemplaza (TODO: VERIFICAR de oído en el teléfono). \"bucle\": tramo [desde, hasta] s del original con \"cruce\" s de fundido de igual potencia, para repetirlo sin hueco. Medido en Chromium a la salida del motor (ventana máx. de 10 ms): ui/confirm/round/counter igualan al sintetizado que reemplazan (-38.1/-25.9/-21.0/-26.9 dB); pick = confirm; jump y getup = light.wav -10 dB; land = down.wav -8 dB; roundstart = 6 dB bajo el \"Fight!\" del anunciador. El ambiente se regula con data/sonidos_extra.json (ambiente.gain).",
+  "ui.wav": {
+   "src": "usuario/v2/sfx/menu_mover.wav",
+   "db": -14.0
+  },
+  "confirm.wav": {
+   "src": "usuario/v2/sfx/menu_confirmar.wav",
+   "db": -11.9
+  },
+  "pick.wav": {
+   "src": "usuario/v2/sfx/seleccion_personaje.wav",
+   "db": -14.9
+  },
+  "round.wav": {
+   "src": "usuario/v2/sfx/campana_round.wav",
+   "db": -5.7
+  },
+  "roundstart.wav": {
+   "src": "usuario/v2/sfx/round_start.wav",
+   "db": -3.6
+  },
+  "counter.wav": {
+   "src": "usuario/v2/sfx/hueso_crujido.wav",
+   "db": -12.0
+  },
+  "jump.wav": {
+   "src": "usuario/v2/sfx/salto.wav",
+   "db": -13.4
+  },
+  "land.wav": {
+   "src": "usuario/v2/sfx/aterrizaje.wav",
+   "db": -12.4
+  },
+  "getup.wav": {
+   "src": "usuario/v2/sfx/levantarse.wav",
+   "db": -13.3
+  },
+  "ambiente/patio_noche.wav": {
+   "src": "usuario/v2/sfx/ambiente_patio_noche.wav",
+   "db": 0,
+   "bucle": {
+    "desde": 0.5,
+    "hasta": 7.5,
+    "cruce": 1.0
+   }
+  }
  }
 }

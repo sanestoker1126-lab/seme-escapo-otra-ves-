@@ -388,7 +388,9 @@
     if (G.train) PGTraining.reset(G.train, G.match);
     G.render.training = G.train; G._trainIdle = 0;
     G.app.ticker.start();
-    if (global.PGAudio) PGAudio.music(G.track || "fight");
+    if (global.PGAudio){ PGAudio.music(G.track || "fight");
+      // ambiente en bucle del escenario (data/sonidos_extra.json; solo presentación): el patio de noche, p. ej.
+      if (PGAudio.ambience) PGAudio.ambience(pre.stageDef && pre.stageDef.id || null); }
     resetStats();
 
     // controles (desengancha los anteriores para no acumular listeners)
@@ -592,6 +594,7 @@
     if (G.p2ctl && G.p2ctl.detach) G.p2ctl.detach();
     G.p1ctl=null; G.p2ctl=null;
     G.match=null;
+    if (global.PGAudio && PGAudio.ambience) PGAudio.ambience(null);
     if (G.app) G.app.ticker.stop();
     document.getElementById("topbar").classList.add("hidden");
     showPad(false);

@@ -1436,7 +1436,7 @@
     if (!L.pick[me]) L.pick[me] = (playable.find(function(c){ return c.id === self.store.get("lastP1"); }) || playable[0]).id;
     enableRosterRail(cells, null);
     playable.forEach(function(c){ var b = el("button", "pg-cell", ""); b.dataset.id = c.id; makeFighterCard(b, c);
-      b.addEventListener("click", function(){ if (L.ready[me]) return; self._sfx("ui"); L.pick[me] = c.id; centerRosterCard(cells, c.id, true); PGNet.send({ t: "pick", id: c.id }); paint(); }); cells.appendChild(b); });
+      b.addEventListener("click", function(){ if (L.ready[me]) return; self._sfx("pick"); L.pick[me] = c.id; centerRosterCard(cells, c.id, true); PGNet.send({ t: "pick", id: c.id }); paint(); }); cells.appendChild(b); });
     var shown = [undefined, undefined];
     function paint(){
       [0, 1].forEach(function(s){ var id = L.pick[s]; if (shown[s] !== id){ shown[s] = id; var ch = id ? self._char(id) : null; prev[s].set(ch); self._fillDossier(files[s].querySelector(".pg-dossier"), ch); }
@@ -1504,7 +1504,7 @@
       var b = el("button", "pg-cell", "");
       b.dataset.id = c.id; b.title = c.name; b.setAttribute("aria-label", c.name); makeFighterCard(b, c);
       if (c.trajes && c.trajes.length){ b.insertAdjacentHTML("beforeend", '<span class="pg-card-trajes" title="Tiene traje alterno">+' + c.trajes.length + ' TRAJE</span>'); b.title = c.name + " (tiene traje alterno)"; }
-      b.addEventListener("click", function(){ self._sfx("ui"); pick(c.id); });
+      b.addEventListener("click", function(){ self._sfx("pick"); pick(c.id); });
       cells.appendChild(b);
     });
     if (mode !== "versus" && !arcade){
@@ -1631,7 +1631,7 @@
     var cells = main.querySelector(".pg-cells"); enableRosterRail(cells, function(id){ show(S.slot, id); });
     playable.forEach(function(c){
       var b = el("button", "pg-cell", ""); b.dataset.id = c.id; b.title = c.name; b.setAttribute("aria-label", c.name); makeFighterCard(b, c);
-      b.addEventListener("click", function(){ self._sfx("ui"); pick(c.id); });
+      b.addEventListener("click", function(){ self._sfx(S.team1.indexOf(c.id) >= 0 ? "ui" : "pick"); pick(c.id); });   // quitar del equipo = "ui"
       cells.appendChild(b);
     });
     function pick(id){
@@ -1746,7 +1746,7 @@
     function pick(id){ var T = S.slot === 0 ? S.team1 : S.team2; swapFrom = null;
       if (T.indexOf(id) >= 0){ self._sfx("cancel"); return; }          // un luchador no se repite dentro del mismo equipo
       if (T.length >= N){ self._sfx("cancel"); return; }
-      T.push(id); hoverId = null; self._sfx("ui"); advance(); centerRosterCard(cells, id, true); refresh(); }
+      T.push(id); hoverId = null; self._sfx("pick"); advance(); centerRosterCard(cells, id, true); refresh(); }
     files.forEach(function(f){ f.addEventListener("click", function(){ S.slot = +f.dataset.slot; refresh(); }); });
     this._seg(main.querySelector("#t-vs"), ["CPU", "Jugador 2"], S.teamVs ? 1 : 0, function(i){ S.teamVs = i === 1; refresh(); });
     this._seg(main.querySelector("#t-diff"), DIFF, S.difficulty - 1, function(i){ S.difficulty = i + 1; self.store.set("difficulty", i + 1); });
@@ -2153,7 +2153,7 @@
     var cells = main.querySelector(".pg-cells"); enableRosterRail(cells, function(id){ show(id); });
     playable.forEach(function(c){ var b = el("button", "pg-cell", "");
       b.dataset.id = c.id; b.title = c.name; makeFighterCard(b, c);
-      b.addEventListener("click", function(){ self._sfx("ui"); pick(c.id); }); cells.appendChild(b); });
+      b.addEventListener("click", function(){ self._sfx("pick"); pick(c.id); }); cells.appendChild(b); });
 
     var slotsCont = main.querySelector(".pg-tour-slots");
     for (var k = 0; k < 3; k++){

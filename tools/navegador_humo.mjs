@@ -8,6 +8,12 @@
       (clics) un personaje del pack dice su frase y uno sin pack no; "Pelear" lleva a la VS, que dice la presentación y
       arranca el combate; y en un combate pack-vs-pack de la CPU suenan las muestras propias, solo de atacantes del pack.
       Se comprueba que el sonido se PROGRAMA en el WebAudio del navegador; nadie lo escucha aquí (TODO: VERIFICAR de oído).
+   2d) Efectos generales v2: Chromium decodifica los 10 (interfaz, campanas, crujido, salto, aterrizaje, levantarse y el
+      ambiente); un clic en una carta suena "pick" (no "ui"); el combate en patio_verde enciende el ambiente en bucle y
+      al salir del combate o cambiar a otro escenario se apaga; con el "Fight!" suena la doble campanada y en esa pelea
+      suena algún salto, aterrizaje o levantada real. Con OfflineAudioContext (la misma
+      cadena de buses del motor): el silencio sale en 0 exacto (sin componente continua) y cada efecto queda a ±1 dB del
+      nivel que se le fijó, medido contra el sonido que reemplaza en la misma corrida.
    3) Barrido de combates: cada luchador jugable entra a un combate (como 1P o CPU) y cada escenario se usa al menos una
       vez; la simulación avanza, la vida es numérica y los luchadores cargados son los pedidos. En el primero se espera a
       que la CPU conecte un golpe real (vida que baja). Es una prueba de CARGA y arranque: las peleas completas de los 41
@@ -243,6 +249,102 @@ try {
     const bancoPack = v4.lastVoice ? /^voces\/v2_/.test(v4.lastVoice.path || '') : false;
     check(bancoPack, `las voces de combate salen del banco v2: última ${v4.lastVoice ? JSON.stringify(v4.lastVoice) : '(ninguna)'}`);
     check(w.errors.length === b3, 'combate pack-vs-pack sin errores de consola ni 404' + (w.errors.length > b3 ? ': ' + w.errors.slice(b3).join(' | ') : ''));
+  }
+
+  // ---------------------------------------------------------------- 2d) efectos generales del paquete v2
+  console.log('\n=== 2d) EFECTOS GENERALES V2: INTERFAZ, CAMPANAS, MOVIMIENTO Y AMBIENTE ===');
+  {
+    const EXTRA = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sonidos_extra.json'), 'utf8'));
+    const STG = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/stages.json'), 'utf8')).stages.map((x) => x.id);
+    const b4 = w.errors.length;
+    const dec = await page.evaluate(async () => {
+      const A = window.PGAudio, keys = ['ui', 'confirm', 'pick', 'round', 'roundstart', 'counter', 'jump', 'land', 'getup'];
+      for (let i = 0; i < 50 && keys.some((k) => A.getBuffer(k) === undefined); i++) await new Promise((r) => setTimeout(r, 100));
+      const out = keys.map((k) => { const b = A.getBuffer(k); return k + ':' + (b ? b.duration.toFixed(3) : String(b)); });
+      const ab = await (await fetch('assets/audio/ambiente/patio_noche.wav', { cache: 'no-store' })).arrayBuffer();
+      const amb = await new OfflineAudioContext(1, 44100, 44100).decodeAudioData(ab);
+      return { out, ok: keys.every((k) => A.getBuffer(k) && A.getBuffer(k).duration > 0.05), amb: amb.duration };
+    });
+    check(dec.ok && Math.abs(dec.amb - 6) < 0.01, `Chromium decodifica los 10 efectos (s): ${dec.out.join(' ')} · ambiente ${dec.amb.toFixed(3)}`);
+
+    // clic real en una carta de la pantalla de selección: suena "pick"
+    await page.evaluate(() => { const A = window.PGAudio; window.__sfxLog = []; if (!A.__envuelto) { const o = A.sfx; A.sfx = function (t) { window.__sfxLog.push(t); return o.apply(this, arguments); }; A.__envuelto = true; } });
+    await page.evaluate(() => { const fe = window.__PGGAME.fe; Object.assign(fe.sel, { mode: 'versus', p1: null, p2: null, slot: 0, trajes: [null, null], tag: null, track: null, mods: null }); fe.select(); });
+    const card = info.playable[0];
+    await page.waitForSelector(`.pg-cell[data-id="${card}"]`, { timeout: 30000 });
+    await page.evaluate(() => { window.__sfxLog.length = 0; });
+    await page.click(`.pg-cell[data-id="${card}"]`);
+    const log = await page.evaluate(() => window.__sfxLog.slice());
+    check(log.includes('pick') && !log.includes('ui'), `clic en la carta de ${card}: sfx ${JSON.stringify(log)}`);
+
+    // ambiente: combate en patio_verde -> suena en bucle; combate en un escenario sin ambiente -> se apaga
+    const iPatio = STG.indexOf('patio_verde'), iOtro = STG.findIndex((id) => !(id in EXTRA.ambiente.escenarios));
+    const e0 = await page.evaluate(() => window.PGAudio.getExtraStats());
+    const P = ['chimuelo', 'gasu_harlequin'].every((id) => info.playable.includes(id)) ? ['chimuelo', 'gasu_harlequin'] : info.playable;
+    await fight(page, P[0], P[1], iPatio, 24);
+    try { await page.waitForFunction(() => window.PGAudio.getExtraStats().ambiente.sounding, null, { timeout: 20000, polling: 100 }); } catch (e) { /* abajo */ }
+    const e1 = await page.evaluate(() => window.PGAudio.getExtraStats());
+    check(e1.ambiente.sounding && e1.ambiente.url === 'assets/audio/' + EXTRA.ambiente.escenarios.patio_verde && e1.ambiente.starts === e0.ambiente.starts + 1,
+      `combate en patio_verde: ambiente ${e1.ambiente.url} sonando (arranques ${e0.ambiente.starts}→${e1.ambiente.starts})`);
+    try { await page.waitForFunction((n) => (window.PGAudio.getExtraStats().byKey.roundstart || 0) > n, e0.byKey.roundstart || 0, { timeout: 30000, polling: 200 }); } catch (e) { /* abajo */ }
+    const e2 = await page.evaluate(() => window.PGAudio.getExtraStats());
+    check((e2.byKey.roundstart || 0) > (e0.byKey.roundstart || 0), `"Fight!" con doble campanada (roundstart ${e0.byKey.roundstart || 0}→${e2.byKey.roundstart || 0})`);
+    // en Arcade el 1P no recibe órdenes y la CPU lo golpea: se espera a que suene un salto, aterrizaje o levantada real
+    const mov = (b) => (b.jump || 0) + (b.land || 0) + (b.getup || 0), t2 = Date.now();
+    try { await page.waitForFunction((n) => { const b = window.PGAudio.getExtraStats().byKey; return (b.jump || 0) + (b.land || 0) + (b.getup || 0) > n; }, mov(e2.byKey), { timeout: 90000, polling: 200 }); } catch (e) { /* abajo */ }
+    const e2m = await page.evaluate(() => window.PGAudio.getExtraStats());
+    check(mov(e2m.byKey) > mov(e2.byKey) && e2m.ambiente.sounding, `en esa pelea suena el movimiento a los ${((Date.now() - t2) / 1000).toFixed(1)} s (acumulado en la página ${JSON.stringify(e2m.byKey)}) y el ambiente sigue`);
+    // salir del combate (Pausa › Selección / Título: emit("stop") -> stopMatch) apaga el ambiente
+    await page.evaluate(() => window.__PGGAME.fe.emit('stop'));
+    const e2b = await page.evaluate(() => window.PGAudio.getExtraStats());
+    check(!e2b.ambiente.sounding && e2b.ambiente.stops === e1.ambiente.stops + 1, `salir del combate (stop): el ambiente se apaga (paradas ${e1.ambiente.stops}→${e2b.ambiente.stops})`);
+    await fight(page, P[0], P[1], iPatio, 24);
+    try { await page.waitForFunction(() => window.PGAudio.getExtraStats().ambiente.sounding, null, { timeout: 20000, polling: 100 }); } catch (e) { /* abajo */ }
+    await fight(page, P[0], P[1], iOtro, 24);
+    const e3 = await page.evaluate(() => window.PGAudio.getExtraStats());
+    check(!e3.ambiente.sounding && e3.ambiente.starts === e1.ambiente.starts + 1 && e3.ambiente.stops === e2b.ambiente.stops + 1,
+      `otra vez en el patio y luego en ${STG[iOtro]} (sin ambiente): se apaga (arranques ${e1.ambiente.starts}→${e3.ambiente.starts}, paradas ${e2b.ambiente.stops}→${e3.ambiente.stops})`);
+    check(w.errors.length === b4, 'efectos v2 sin errores de consola ni 404' + (w.errors.length > b4 ? ': ' + w.errors.slice(b4).join(' | ') : ''));
+
+    // niveles con OfflineAudioContext: misma cadena del motor (buses, compresor maestro, reverb); una página por medida
+    const HTML = `<!doctype html><meta charset="utf-8"><script>window.__DUR = 3; const RealOAC = window.OfflineAudioContext;
+      window.AudioContext = function(){ const c = new RealOAC(2, Math.round(44100 * window.__DUR), 44100); c.resume = () => Promise.resolve(); window.__ctx = c; return c; };
+      </script><script src="engine/pg_audio.js"></script>`;
+    const medir = async (c) => {
+      const pg = await browser.newPage();
+      try {
+        await pg.route('**/__niveles.html', (r) => r.fulfill({ contentType: 'text/html', body: HTML }));
+        await pg.goto(BASE + '/__niveles.html');
+        return await pg.evaluate(async (c) => {
+          window.__DUR = c.dur || 3; const A = window.PGAudio; A.setMuted(false); A.watch({ fighters: [] });
+          if (c.tipo === 'archivo') { const b = await A.loadAudioFile(c.clave, [c.url]); if (!b) return { error: 'no cargó ' + c.url }; A.sfx(c.clave); }
+          else if (c.tipo === 'sfx') A.sfx(c.clave);   // al instante: el archivo aún no cargó -> suena el sintetizado
+          else if (c.tipo === 'ambiente') { A.ambience(c.clave); for (let i = 0; i < 100 && !A.getExtraStats().ambiente.sounding; i++) await new Promise((r) => setTimeout(r, 100)); }
+          else if (c.tipo === 'musica') { A.music(c.clave); for (let i = 0; i < 150 && A.getMusicStats().source !== 'archivo'; i++) await new Promise((r) => setTimeout(r, 100)); }
+          const buf = await window.__ctx.startRendering(), L = buf.getChannelData(0), R = buf.getChannelData(1), a = Math.round((c.desde || 0) * buf.sampleRate);
+          let pk = 0; const wn = Math.round(buf.sampleRate * 0.01), wins = [];
+          for (let i = a; i < L.length; i++) pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i]));
+          for (let i = a; i + wn <= L.length; i += wn) { let s = 0; for (let j = i; j < i + wn; j++) s += (L[j] * L[j] + R[j] * R[j]) / 2; wins.push(Math.sqrt(s / wn)); }
+          const mx = Math.max(...wins), act = wins.filter((x) => x > mx * 0.0316), db = (v) => 20 * Math.log10(Math.max(v, 1e-9));
+          return { pk, max10: db(mx), rms: db(Math.sqrt(act.reduce((s, x) => s + x * x, 0) / Math.max(1, act.length))) };
+        }, c);
+      } finally { await pg.close(); }
+    };
+    const sil = await medir({ tipo: 'nada', dur: 1 });
+    check(sil.pk === 0, `silencio a la salida del motor: pico ${sil.pk} (0 exacto: el saturador de impactos ya no deja componente continua)`);
+    const f = (k) => ({ tipo: 'archivo', clave: k, url: 'assets/audio/' + k + '.wav', dur: 3 });
+    const M = {};
+    for (const [k, c] of Object.entries({ s_ui: { tipo: 'sfx', clave: 'ui', dur: 1 }, s_confirm: { tipo: 'sfx', clave: 'confirm', dur: 2 }, s_round: { tipo: 'sfx', clave: 'round' },
+      s_counter: { tipo: 'sfx', clave: 'counter', dur: 2 }, light: f('light'), down: f('down'), fight: { tipo: 'archivo', clave: 'annf', url: 'assets/audio/anunciador/fight.wav' },
+      ui: f('ui'), confirm: f('confirm'), pick: f('pick'), round: f('round'), roundstart: f('roundstart'), counter: f('counter'), jump: f('jump'), land: f('land'), getup: f('getup'),
+      amb: { tipo: 'ambiente', clave: 'patio_verde', dur: 9, desde: 2.5 }, mus: { tipo: 'musica', clave: 'fight', dur: 40, desde: 24 } })) M[k] = await medir(c);
+    const err = Object.entries(M).filter(([, r]) => r.error).map(([k, r]) => k + ': ' + r.error);
+    const OBJ = [['ui', 's_ui', 0], ['confirm', 's_confirm', 0], ['pick', 's_confirm', 0], ['round', 's_round', 0], ['counter', 's_counter', 0],
+      ['jump', 'light', -10], ['getup', 'light', -10], ['land', 'down', -8], ['roundstart', 'fight', -6]];
+    const filas = OBJ.map(([k, ref, d]) => { const o = M[ref].max10 + d, v = M[k].max10; return { k, v, o, ok: Math.abs(v - o) <= 1.0 }; });
+    const ambO = M.mus.rms - 15, ambOk = Math.abs(M.amb.rms - ambO) <= 1.0;
+    check(!err.length && filas.every((x) => x.ok) && ambOk, 'niveles (ventana máx. 10 ms, dB): ' + filas.map((x) => `${x.k} ${x.v.toFixed(1)}/${x.o.toFixed(1)}`).join(' · ') +
+      ` · ambiente RMS ${M.amb.rms.toFixed(1)}/${ambO.toFixed(1)} (música ${M.mus.rms.toFixed(1)} − 15)` + (err.length ? ' · ' + err.join(' | ') : ''));
   }
 
   // ---------------------------------------------------------------- 3) barrido de combates

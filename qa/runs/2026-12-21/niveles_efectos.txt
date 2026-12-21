@@ -1,0 +1,20 @@
+$ node medir_niveles.mjs <raíz> <casos>   (Chromium + OfflineAudioContext, misma cadena de buses del motor; dB a la salida)
+sintetizado ui               pico -31.5 dB · RMS activo -43.3 dB · RMS total -57.3 dB · ventana máx 10 ms -38.1 dB
+ui.wav                       pico -27.7 dB · RMS activo -41.0 dB · RMS total -52.5 dB · ventana máx 10 ms -38.1 dB
+sintetizado confirm          pico -20.3 dB · RMS activo -40.4 dB · RMS total -43.8 dB · ventana máx 10 ms -25.9 dB
+confirm.wav                  pico -17.7 dB · RMS activo -30.6 dB · RMS total -36.2 dB · ventana máx 10 ms -25.9 dB
+pick.wav (= confirm)         pico -20.3 dB · RMS activo -32.9 dB · RMS total -41.8 dB · ventana máx 10 ms -25.9 dB
+sintetizado round            pico -14.8 dB · RMS activo -34.6 dB · RMS total -39.6 dB · ventana máx 10 ms -21.0 dB
+round.wav                    pico -13.2 dB · RMS activo -27.8 dB · RMS total -32.2 dB · ventana máx 10 ms -20.8 dB
+anunciador fight.wav         pico -3.1 dB · RMS activo -19.8 dB · RMS total -26.7 dB · ventana máx 10 ms -10.8 dB
+roundstart.wav (fight -6)    pico -8.8 dB · RMS activo -23.8 dB · RMS total -27.9 dB · ventana máx 10 ms -16.7 dB
+sintetizado counter          pico -17.0 dB · RMS activo -42.6 dB · RMS total -46.9 dB · ventana máx 10 ms -26.9 dB
+counter.wav                  pico -16.9 dB · RMS activo -33.2 dB · RMS total -41.2 dB · ventana máx 10 ms -26.9 dB
+light.wav                    pico -11.4 dB · RMS activo -23.7 dB · RMS total -33.3 dB · ventana máx 10 ms -17.5 dB
+jump.wav (light -10)         pico -16.6 dB · RMS activo -32.0 dB · RMS total -42.0 dB · ventana máx 10 ms -27.5 dB
+getup.wav (light -10)        pico -16.8 dB · RMS activo -30.8 dB · RMS total -39.7 dB · ventana máx 10 ms -27.5 dB
+down.wav                     pico -10.0 dB · RMS activo -21.3 dB · RMS total -29.1 dB · ventana máx 10 ms -13.3 dB
+land.wav (down -8)           pico -16.6 dB · RMS activo -27.2 dB · RMS total -35.3 dB · ventana máx 10 ms -21.3 dB
+música fight (24-40 s)       pico -7.1 dB · RMS activo -22.4 dB · RMS total -22.4 dB · ventana máx 10 ms -12.7 dB · archivo
+ambiente patio (música -15)  pico -23.6 dB · RMS activo -37.2 dB · RMS total -37.2 dB · ventana máx 10 ms -32.7 dB
+silencio                     pico -180.0 dB · RMS activo -180.0 dB · RMS total -180.0 dB · ventana máx 10 ms -180.0 dB

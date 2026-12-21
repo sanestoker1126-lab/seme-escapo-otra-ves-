@@ -2,6 +2,92 @@
 
 Formato: lo más reciente arriba. Solo se anota lo comprobado con archivos o pruebas; lo no verificado lleva `TODO: VERIFICAR`.
 
+## 2026-12-21 (5.ª entrega) · Los 10 efectos que faltaban del paquete Audio v2
+
+Pedido: «Integra también los 10 efectos que quedaron sin usar». Son los efectos generales del paquete (no de golpe):
+`menu_mover`, `menu_confirmar`, `seleccion_personaje`, `campana_round`, `round_start`, `hueso_crujido`, `salto`,
+`aterrizaje`, `levantarse` y `ambiente_patio_noche` (WAV mono 44.1 kHz, pico −0.4 dBFS, sin recorte; sintetizados por
+procedimiento según el catálogo del paquete). Con ellos se usan los 27 efectos. **Valen para todo el reparto** (a
+diferencia de los 17 de golpe, que son solo de los 8 del paquete). **La simulación no cambia** (huella igual con y sin
+audio). Nada se ha **escuchado**: volúmenes medidos (**TODO: VERIFICAR** de oído).
+
+**Dónde suena cada uno**
+
+| Original del paquete | Archivo del juego | Cuándo | Antes |
+|---|---|---|---|
+| `menu_mover` | `assets/audio/ui.wav` | moverse por menús y botones | bip sintetizado |
+| `menu_confirmar` | `confirm.wav` | confirmar | dos tonos sintetizados |
+| `seleccion_personaje` | `pick.wav` (nuevo) | elegir una carta de luchador (Versus/Arcade, Arcade por equipos, Equipos, Torneo, Reto Bluetooth); quitarla del equipo sigue con `ui` | `ui` |
+| `campana_round` | `round.wav` | pantalla VS, créditos, campeón del Torneo y, si falta el «Fight!», el inicio de la pelea | campanita sintetizada |
+| `round_start` | `roundstart.wav` (nuevo) | junto con cada «Fight!» del anunciador | nada |
+| `hueso_crujido` | `counter.wav` | cada golpe COUNTER | chasquido + tono sintetizados |
+| `salto` | `jump.wav` (nuevo) | al despegar un salto | nada |
+| `aterrizaje` | `land.wav` (nuevo) | al caer de un salto o de pie tras un golpe en el aire | nada |
+| `levantarse` | `getup.wav` (nuevo) | al levantarse del suelo | nada |
+| `ambiente_patio_noche` | `ambiente/patio_noche.wav` (nuevo) | en bucle en `patio_verde` y `penal_puente_grande` (los dos patios de noche) | nada |
+
+**Añadido**
+- `tools/build_audio.py` → sección `efectos_v2` de `tools/audio/receta.json`: perfil `sfx` y una ganancia `db` medida por
+  archivo; el ambiente se arma como **bucle de 6.000 s**: el tramo 0.5-7.5 s del original (que entra y sale con
+  fundido y no se puede repetir tal cual) con su último segundo fundido a igual potencia sobre el principio (unión
+  continua: salto en la costura 714 contra un paso máximo de la señal de 10 716, en enteros de 16 bit). Un `.wav` de la raíz de `assets/audio/`
+  que la receta ya no produce se avisa y no se borra. `ambiente/` entra en la limpieza de obsoletos.
+- Los 10 originales, archivados sin cambios en `sources/audio_usuario/v2/sfx/` con su SHA-256 en `tools/audio/fuentes.json`.
+- `data/sonidos_extra.json` (nuevo, a mano): `movimiento.enabled`, `inicioRonda.enabled` y `ambiente` (`escenarios`,
+  `gain` 0.16, `fadeIn` 1.5 s, `fadeOut` 0.6 s). Sin ese archivo siguen movimiento y campanada y no hay ambiente.
+- `engine/pg_audio.js`:
+  - claves `pick`, `jump`, `land`, `getup`, `roundstart`; sin archivo, `pick` suena como `ui` y las otras **callan**
+    (antes, una clave desconocida caía en un ruido genérico);
+  - salto/aterrizaje/levantarse leídos del MatchState en `watch()` (solo lee), sin vibración;
+  - `PGAudio.ambience(idEscenario | null)` por el bus de música (lo regula el volumen de música): el mismo ambiente no se
+    reinicia (revancha), otro escenario o `null` lo apagan con fundido, un cambio mientras carga no deja bucle suelto;
+    `PGAudio.getExtraStats()` para las pruebas.
+- `engine/pg_game.js`: enciende el ambiente del escenario al empezar el combate y lo apaga en `stopMatch()` (resultados,
+  salir al menú, reto Bluetooth cortado).
+- `engine/pg_frontend.js`: `pick` en las 5 pantallas donde se elige luchador.
+- `tools/efectos_v2_test.mjs` (`npm run test:efectos2`, 18.ª suite, 45 comprobaciones): datos y archivos; 3 peleas IA
+  contra IA donde cada salto, aterrizaje, levantada y counter suena **en el mismo paso** que pide el MatchState, doble
+  campanada con cada «Fight!», nada vibra, huella igual con y sin audio; interruptores en `false`; JSON ausente;
+  archivos ausentes; el ambiente y sus 6 casos.
+- `tools/navegador_humo.mjs` (paso 2d, Chromium real): decodifica los 10; clic en una carta → `pick`; pelea en el patio
+  → ambiente en bucle, doble campanada y un salto/aterrizaje/levantada real; salir o cambiar de escenario lo apaga; con
+  OfflineAudioContext (la misma cadena de buses), silencio = 0 exacto y los 10 a ±1 dB de su volumen (medidos: ±0.2).
+
+**Arreglado**
+- `engine/pg_audio.js` → `buildDistCurve`: la curva del saturador de impactos (siempre conectado) tenía 256 puntos y
+  ninguno en 0, así que el silencio salía como −0.006 y dejaba **una componente continua de −41.5 dB** en la salida aunque
+  no sonara nada (medido con OfflineAudioContext: −0.0084 constante). Ahora tiene 257 puntos, simétrica: silencio = 0.
+  Venía de antes; podía oírse como un «clic» al silenciar o cambiar el volumen. **Este arreglo sí toca a todo el audio**:
+  los golpes que pasan por ese saturador pierden ese desvío de −0.006 (inaudible por sí solo).
+
+**Volumen (medido en Chromium a la salida del motor, ventana máxima de 10 ms; `qa/runs/2026-12-21/niveles_efectos.txt`)**
+- `ui`, `confirm`, `round`, `counter` = su sintetizado de antes (−38.1 / −25.9 / −21.0 / −26.9 dB); `pick` = `confirm`;
+  `jump` y `getup` = `light.wav` −10 dB; `land` = `down.wav` −8 dB; `roundstart` = 6 dB bajo el «Fight!»; ambiente:
+  RMS unos 15 dB bajo la música de pelea (−37.2 contra −22.4 dB). Dos pasadas (el compresor maestro no es lineal);
+  todos quedaron a ±0.2 dB.
+- **Ojo:** igualar el pico no iguala la sensación. `confirm`, `round` y `counter` duran más que los sintetizados (RMS 7-10
+  dB mayor con el mismo pico): pueden sentirse más fuertes. **TODO: VERIFICAR** de oído.
+
+**Comprobado**
+- La entrega anterior completa (motor, datos y audio de `1216a98`) contra esta, paso a paso, en 5 peleas: quitando de la
+  lista nueva los 5 archivos nuevos que se tocan en combate, **las dos listas son idénticas** (qué suena, en qué paso, con
+  qué tono y desfase). Por pelea suenan de 26 a 85 sonidos más (`comparacion_efectos.txt`).
+- 18 motores rotos a propósito (sin salto, aterrizaje mal leído, sin caer de pie, aterrizaje también de lanzado,
+  levantarse en cada cuadro, movimiento con vibración, sin campanada, interruptores ignorados, sin tabla de respaldo,
+  JSON ausente que calla todo, y 6 del ambiente): **los 18 fallan** la prueba (`mutantes_efectos.txt`). Quitar el apagado
+  del ambiente en `pg_game.js` lo detecta el paso 2d de Chromium (comprobado a mano).
+- Hallazgo que cambió el diseño: de 61 vueltas al suelo tras un salto, 16 eran de pie tras un golpe en el aire (estado
+  HITSTUN) y quedaban mudas mientras un salto limpio sonaba (`aterrizajes.txt`); ahora también suenan. La caída de un
+  lanzado (ya suena `down`/rodada) y la del K.O. no.
+- `build_audio.py --check` y `build_audio_index.py --check`: «al día». Las 18 suites de Node y la de Chromium: OK
+  (`qa/runs/2026-12-21/RESUMEN.txt`).
+- APK debug desde una copia limpia: 115 610 820 bytes, misma firma y `applicationId`; las 722 entradas de `assets/`
+  iguales byte a byte al proyecto (`android_compilacion.txt`). **No se instaló en un teléfono.**
+
+**Cambiado**
+- `docs/LICENCIAS_AUDIO.md` (la fila de efectos del paquete: 27), `assets/audio/LEEME.txt`, `README.md`,
+  `CONTINUAR_AQUI.md` (18 suites; `test:efectos2`; la auditoría revisa 169 JSON), `docs/PROJECT_STATUS.md` (riesgos 19-21).
+
 ## 2026-12-20 (4.ª entrega) · Voces propias para 8 personajes (paquete Audio v2) y sonidos de sus ataques
 
 Pedido: «Integra las voces a los principales personajes y los sonidos a sus ataques», con `Audio_v2_parte_1_1.zip` y
