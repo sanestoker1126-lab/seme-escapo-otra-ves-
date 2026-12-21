@@ -1,0 +1,54 @@
+V103.0.0 · ZONA CERO SINCRONIZADO A LA V49 STANDALONE («Sincroniza Zona Cero
+dentro de Se me escapó a la V49», Viridiana)
+====================================================================================
+Ronda pedida por Viridiana el 2026-12-20, en cola tras la V102 (3e17c65).
+Sin APK hasta el final (regla suya), sin publicar, sin push (Sofevi-toxic en
+V98 verificada; V99-V103 locales hasta que ella diga subir), sin FLUX (saldo 0).
+Kit de publicación y APK siguen en V82, rezagados por su regla; se reconstruyen
+juntos al final.
+
+QUÉ ENTRÓ (standalone V42 -> V49 completa en el nivel integrado)
+------------------------------------------------------------------------------------
+- V43 suelo con identidad por nivel y V44 esquinas con identidad por nivel.
+- V45 sombras según la hora de cada nivel (Sofía/infectados/jefe/autos,
+  banda de edificios, estructura central; Juárez brillo neón en vez de sol).
+- V46 suelo visible en gameplay real (el detalle plano ya no se salta con el
+  atlas de calle activo; regresión cubierta por suite).
+- V47 infectados del barrio: gorra/banda y emblema de su zona (jefe sin
+  distintivo).
+- V48 pickups del barrio: anillo y emblema flotante de su zona, color por
+  tipo y economía intactos.
+- V49 frames propios de los 7 jefes: 112 frames (16 por jefe: reposo 2,
+  caminar 6, aviso 2, golpe 2, daño 1, caída 3), transparentes 336x300,
+  pivote pies x=168 y=285, prop consistente por jefe (campana, mandil +
+  cuchillo de birria, gorra/chaleco + llave, bastón/corona neón, lanza +
+  escudo, cántaro, bastón con cruz + corona de barro). Fallback al arte
+  anterior si el atlas no carga. Matices nombrados en la standalone:
+  Maquinista frame 2 más bajo, Rey del Neón frame 1 bastón invertido,
+  Guardiana/Señor escala ~2%, caminar sutil, una dirección con volteo.
+
+FUSIÓN
+------------------------------------------------------------------------------------
+Mismo delta que V94 sobre la V49 standalone (Sofia_Zona_Cero_V49_JefesPropios_
+JUGABLE.html, 3.931.631 B): shader atlas2 POT 16 filas, fachadas tapatías V78
+selectivas colonial/casa con placeholder procedural + atlas real, banner
+pequeño que no tapa y puente postMessage V77. zona_cero.html 3.935.123 B
+(delta de fusión +3.492 B). Descripción del selector actualizada en ui.js.
+Versión 103.0.0 en config/package/lock/HTML/sw (caché y ?v=) y suites.
+
+CONSERVADO INTACTO
+------------------------------------------------------------------------------------
+Candado tras La Calzada («PASA LA CALZADA · ATRÁPAME», desbloqueos viejos
+aceptados), progreso x/7, +50 ◆ por zona una sola vez, guardados separados
+(sofia-zona-cero-* vs camion-*), botón volver 44 px, aviso de desbloqueo una
+vez, ningún banner tapando gameplay ni controles, tarjeta bloqueada legible,
+canon e historia (Estoker/Viridiana), geometría/enemigos/economía/pars.
+
+PRUEBAS
+------------------------------------------------------------------------------------
+Baseline V102: test:node verde (213 ✓), test:cross verde.
+V103: test:node verde (220 ✓, +7 de v103_zona_cero_v49), test:cross verde.
+QA Chromium (tests/qa_v103_cdp.js) 6/6, 0 errores JS: versión, tarjeta
+bloqueada, entrada al iframe con atlas de jefes cargado (112 frames), jefe
+Centro y Tonalá dibujados con frames propios en su arena, teléfono vertical
+y horizontal. Capturas en files/capturas_v103/. Falta su Android real.

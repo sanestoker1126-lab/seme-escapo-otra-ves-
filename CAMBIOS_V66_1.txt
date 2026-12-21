@@ -1,0 +1,21 @@
+V66.1.0 · LA CALZADA CON LA CÁMARA CERCA (15-12-2026)
+Pedido de Viridiana: «Acércame la cámara de La Calzada manteniendo la escala».
+
+CÁMARA (js/app/chase_render.js, objeto CAMERA)
+- Zoom de cámara central: multiplica k igual para Sofía, coches, tráiler, objetos y distancias.
+  Las proporciones en metros de la V66 (moto 2,2 m, sedán 4,5 m, tráiler 11 m) no cambian;
+  hitboxes y física intactas.
+- A crucero (560 u/s): zoom 1,72 en horizontal (1,52 en vertical). La moto pasa de ~79 px a
+  136 px de largo a 1280 de ancho: Sofía protagonista.
+- Con la velocidad se abre para dar tiempo de reacción: a 800 u/s zoom 1,52; con nitro pleno
+  (1120 u/s) zoom 1,32 y el ancla se corre de 0,20 a 0,155 del ancho (lookahead: más camino
+  visible por delante). En el aire se abre un 8 %; en cámara lenta/takedown se acerca un 6 %
+  (tope 1,85) sin tapar el banner.
+- Suavizado asimétrico: abrir rápido (2,8/s), cerrar despacio (1,6/s), sin barrido al arrancar.
+- La calzada ocupa más alto (far 0,32 / near 0,78 en horizontal): carriles más separados, como
+  cámara baja y cerca; fondo arriba, banqueta abajo, botones táctiles libres.
+- «Reducir movimiento», TEMBLOR en NO o calidad baja: zoom fijo intermedio (1,55 / 1,35), sin vaivén.
+- La opción ZOOM del juego ahora también manda en La Calzada: cerca ×1,12, normal ×1, lejos ×0,82
+  (js/app/main.js pasa zoomMul a ChaseRender).
+- Retirado el zoom de velocidad +4 % de la V66: hacía lo contrario de abrirse con el nitro.
+  Quedan líneas de velocidad y viñeta.

@@ -1,0 +1,40 @@
+QA V102 · CAMBIOS REALES Y VISIBLES EN CADA NIVEL
+====================================================================================
+- Baseline V101 (92832f3, muse/premium-v66, árbol limpio verificado):
+  test:node + test:cross en verde antes de tocar (411 menciones ok/✓ en el
+  log de test:node con grep -o; QA_V101 contaba 374 con otro método).
+- Auditoría antes: 37 capturas de gameplay real (atlas/renderer de
+  producción, 1280x720): Escuela x3, Guadalajara x14, Submarino x3, Espacio,
+  Parafalls x3, Huentitán, Metro L3, Calzada x5 actos, Cross x3 pistas,
+  Puente Grande en su página real y Colonias en teléfono 390x844 + giro a
+  844x390. Después al mismo encuadre, misma parada y mismos pasos.
+- Verificación visual parada por parada (no solo luminancia): cada prop se
+  VE en su captura después. Diferencia de píxeles antes/después (320x180,
+  umbral RGB>60): todas las paradas entre 1,18 % (Calzada acto 3, grúa) y
+  25,47 % (Cross Freestyle); plataforma típica 3-7 %. Tres hojas de contacto
+  antes|después en files/capturas_v102/.
+- Fallos reales cazados por las capturas y corregidos en la ronda:
+  (1) prop antes de plataformas = tapado por la lámina pintada (Escuela y
+  Guadalajara idénticas antes/después) -> va sobre el cuerpo y tras
+  enemigos/Sofía; (2) excluir superficies hidden dejaba sin prop a Escuela,
+  Submarino, Espacio y Parafalls (en mundos pintados todas van hidden);
+  (3) Plaza: plataformas de 131 u bajo el umbral de 150 y banda superior
+  fuera de cuadro -> umbral 120 y superficie más cercana a los pies de
+  Sofía primero; jacaranda fundida con el dosel -> kiosco con músicos;
+  (4) Calzada: prop cada 1500 u quedaba fuera de cuadro y la grúa se salía
+  por arriba -> cada 700 u y escala 0,62 en la banqueta lejana.
+- test:node completo en verde: 416 menciones ok/✓ (+5 sobre baseline 411),
+  suite nueva tests/v102_vida_visible.test.js 5/5 (prop declarado para cada
+  escena del host incluidos especiales, pintor por prop, orden de dibujo en
+  producción con regresión V46, Calzada x5/Cross x3/Puente, geometría y
+  versión 102.0.0 consistente HTML<->sw).
+- test:cross en verde.
+- QA Chromium tests/qa_v102_cdp.js: 666 comprobaciones, 37 paradas,
+  escritorio + teléfono vertical/horizontal con giro sin reinicio en
+  Colonias, 0 errores JS, nada tapa HUD ni controles en ninguna parada.
+- test:contracts no corre en la VM (sin tsc), igual en baseline.
+- Sin APK (regla de Viridiana), sin kit, sin publicar, sin push
+  (Sofevi-toxic sigue en V98 verificada), sin FLUX (saldo 0).
+- Riesgos honestos: sin prueba en Android real; props procedurales de
+  silueta grande, no frames generados; el prop se repite por banda de ruta;
+  Zona Cero integrada sigue en V42 frente a la standalone V49.

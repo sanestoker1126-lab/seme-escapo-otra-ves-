@@ -1,0 +1,57 @@
+V113.0.0 · ZONA CERO SINCRONIZADO A LA V52 STANDALONE + ENTRADA LEGIBLE (20-12-2026)
+
+Viridiana: «Continua» (21:11 CST), en cola tras la ronda de cinematica y
+ultimo nivel, que aterrizo como V112 (fe027cc). Sincronizacion interna
+(patron ya aceptado; sin publicar, sin push, sin APK): la copia integrada
+de Zona Cero pasa de la V51 a la V52 standalone vigente. Fusion 3-vias
+(base V51 standalone / integrada V51+fachadas+puente+V105/V107 / V52
+standalone) con un solo conflicto resuelto a mano: la linea web3dGame
+queda en su version V52 (con arena52) y el puente integrado sigue detras.
+
+CAMBIOS QUE ENTRAN:
+- V52 arena y entrada del jefe de cada barrio: ovalo y medallon en el
+  suelo con el color/acento de la zona, arco de entrada al sur hacia
+  Sofia con emblema y motivo del jefe (campana en Centro, banderines en
+  Mercado, senal del tren en Calzada, neon en Juarez, flor de glorieta
+  en Minerva, papel picado en Tlaquepaque, cantaro en Tonala), postes
+  laterales y anillo de zona bajo el jefe que lo sigue en la pelea.
+  Crece en 0.9 s al nacer el jefe y se encoge al morir (nada aparece de
+  golpe en la vista), mismas entradas en toda calidad, solo visual sin
+  colision, pegada al suelo (techo <= .06 m, piso continuo V51).
+- js/app/ui.js: descripcion del selector actualizada (arena de entrada
+  de cada jefe con el color y el motivo de su barrio).
+
+ENTRADA LEGIBLE (siguiente peor medido de la auditoria V111: entrada de
+Zona Cero integrada lum 39,3, oscuro 71,9%):
+- Antes: el boton volver «← SE ME ESCAPÓ» del host tapaba el titulo y la
+  cabecera del iframe. Solape medido en Chromium: 902 px2 sobre el
+  titulo en escritorio (768 sobre la cabecera), 2121 px2 en telefono
+  vertical y 2409 px2 en horizontal.
+- Ahora, solo en la integrada (clase integrada-v113 que pone el puente;
+  suelta se juega igual): franja superior reservada de 56 px para el
+  boton, fondo con resplandor morado de Zona Cero sin lavar la noche,
+  panel de entrada con borde vivo verde y texto mas claro. En
+  horizontal de poca altura la cabecera queda solo con herramientas a
+  la derecha del boton (el titulo ya vive en el panel) y el viewport
+  recupera su altura en vez de quedar en una tira.
+- Medido mismo encuadre de entrada: lum 39,3->41,2, sat 13,8->17,3,
+  oscuro 75,7%->74,5%, solape titulo/cabecera 902/768->0 en escritorio
+  y 0 en vertical/horizontal/giro. Telefono horizontal en juego:
+  lum 50,0->54,5, oscuro 59,5%->50,3% (viewport recuperado).
+
+CONSERVADO INTACTO:
+- Candado tras La Calzada/atrapame, progreso x/7, +50 ◆ por zona una
+  sola vez, guardados separados (sofia-zona-cero-* vs camion-*) y su
+  migracion, boton de regreso 44 px, puente postMessage con origen
+  verificado, fachadas tapatias V78 selectivas colonial/casa con atlas
+  POT de 16 filas, solo capas verdaderas (V100) y la regla V105/V107:
+  ningun aviso/pill/banner tapando el gameplay en la integrada.
+- zona_cero.html 3.945.013 B (V52 sola 3.940.037; delta de fusion
+  +4.976: puente, fachadas, regla V107 y entrada legible).
+
+Geometria, enemigos, jefes, economia, par, guardado, canon y escala
+real intactos. Sin APK hasta el final (regla de Viridiana), sin push
+(Sofevi-toxic sigue en V98 verificada; V99-V113 locales), sin publicar,
+FLUX 0. Siguiente candidato medido: en telefono horizontal los botones
+AGACHADA/SENALAR se montan sobre los badges MARCA/TIEMPO del HUD de
+Zona Cero (ya venia de antes; visible en capturas_v113).

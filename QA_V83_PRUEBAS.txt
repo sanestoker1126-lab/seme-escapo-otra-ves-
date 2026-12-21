@@ -1,0 +1,38 @@
+QA V83.0.0 · Nada tapa el juego (parte compartida)
+- Auditoría previa (antes): banner 340×120 vertical (y176–296) y 321×129 horizontal
+  (y126–255) sobre desafío/combo/moto; toast horizontal hasta 686 px (y259–292)
+  sobre joystick y RAMPA/NITRO y encimado con el banner al volver a vertical;
+  selector 390×844 con JUGAR y780–834 sobre la descripción Zona Cero y804–927,
+  #tramoInfo en y1035 y scrollHeight 1254; tarjeta Puente Grande casi negra;
+  desbloqueo Zona Cero más alto que la pantalla en horizontal con botones fuera;
+  giro sin reinicio pero canvas con tamaño de la orientación anterior (680×1471 en
+  horizontal) si resize no llegaba. Capturas en files/capturas_v83/antes/.
+- Geometría después, medida en Chromium (390×844, 844×390, 740×360):
+  banner Cross 340×76 vertical (y176–252) y 380×76 horizontal (y126–202),
+  plataformas 343×76 (y120–196, HUD hasta y82); toast vertical 359×45 bajo el
+  banner (y256–301) y horizontal 473×45 (x186–658, entre joystick y rejilla),
+  plataformas 359×45 (y200–245); controles Cross vertical nominales trucos 52×44,
+  filas 56/76, joystick 104 (medidos 47×40, 51/69 y 94 con el tope --ctl-scale de
+  390px, franja desde y662) y horizontal trucos 48×40, filas 50/68, joystick 96
+  (desde y202); selector JUGAR y790–844 con descripción y261–413 y
+  #tramoInfo y521–552 visibles sobre la barra; desbloqueo horizontal con botones
+  y289–337 dentro de 390; pausa 740×360 en 640×233 (y64–297). Sin solapes
+  banner/toast/HUD/pausa/controles en las comprobaciones del QA.
+- Giro: resize + orientationchange (0/120/350 ms) + visualViewport, auto-sanación
+  en el loop y chequeo cada 250 ms sin tocar el estado de la partida (x/t siguen:
+  2080/3,33 → 2101/3,37 → 2121/3,40); canvas con la orientación actual en las 3 pistas en ambas
+  orientaciones y al girar, y toast recolocado tras girar sin encimarse con el banner.
+- node --check: js/app/ui.js, js/app/main.js, js/core/config.js y sw.js, sin errores.
+- Suites Node (npm run test:node): 339/339 en 28 suites (las 26 de V82 con 276
+  checks y aserciones de versión a 83.0.0, más v83_cross_no_tapa 8/8 y
+  v83_frames_salto_calzada_cross 55/55); test:cross (smoke) OK. Bot Cross
+  gas+nitro+trucos 8,70/10,97/14,32 s contra pares 11/14/16, igual que V82.
+- QA Chromium final (tests/qa_v83_cdp.js, capturas en files/capturas_v83/antes y
+  despues): 393 comprobaciones ✓, 0 errores JS, QA V83 OK. Incluye selector,
+  desbloqueo horizontal, 3 pistas en vertical y horizontal, peor caso de avisos
+  (combo + callouts + toast largo) en vertical/horizontal/escritorio, giro a
+  mitad de partida sin reinicio, caída, meta/resultados (panel y61-329 en 390 de
+  alto) y pausa en 740×360. La auditoría «antes» dio 20 fallos medidos.
+- Sin prueba en teléfono real: no se afirma. Sin APK ni zip web de itch en V83 por
+  instrucción de Viridiana («No generes el apk asta el final»); se generan al final,
+  cuando ella diga que el juego está terminado. Nada pusheado ni publicado.

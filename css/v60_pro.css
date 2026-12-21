@@ -143,10 +143,10 @@
 #menu .mission .mRank.rS{background:linear-gradient(145deg,#ffe58f,#e5a128);color:#231400;border-color:#fff3c4}
 #menu .mission .mRank.rA{background:linear-gradient(145deg,#8ff2ff,#29a8cc);color:#05212b;border-color:#d4fbff}
 #menu .mission .mRank.rB{background:linear-gradient(145deg,#a9f8b9,#38a862);color:#062312;border-color:#d8ffe0}
-#menu[data-selection=huentitan]{--accent:#5ef29b;--worldArt:url('../assets/scenes/generated/barranca_verde.webp')}
-#menu[data-selection=metro_l3]{--accent:#4be6ff;--worldArt:url('../assets/scenes/generated/metro_linea3.webp')}
-#menu #missions .mission[data-m=huentitan]{--cardArt:url('../assets/scenes/generated/barranca_verde.webp');--cardAccent:#5ef29b;background-position:center 52%}
-#menu #missions .mission[data-m=metro_l3]{--cardArt:url('../assets/scenes/generated/metro_linea3.webp');--cardAccent:#4be6ff;background-position:center 55%}
+#menu[data-selection=huentitan]{--accent:#5ef29b;--worldArt:url('../assets/scenes/generated/barranca_bosque_lago_v116.webp')}
+#menu[data-selection=metro_l3]{--accent:#4be6ff;--worldArt:url('../assets/scenes/generated/metro_subterraneo_v116.webp')}
+#menu #missions .mission[data-m=huentitan]{--cardArt:url('../assets/scenes/generated/barranca_bosque_lago_v116.webp');--cardAccent:#5ef29b;background-position:center 52%}
+#menu #missions .mission[data-m=metro_l3]{--cardArt:url('../assets/scenes/generated/metro_subterraneo_v116.webp');--cardAccent:#4be6ff;background-position:center 55%}
 #menu #missions .mission[data-m=huentitan] .mNum{background:#123824e8;color:#7ef5a8}
 #menu #missions .mission[data-m=metro_l3] .mNum{background:#0b263ce8;color:#72eeff}
 

@@ -1,0 +1,54 @@
+V104.0.0 · MULTIFAMILIARES A ESCALA REAL («Solucionalo», Viridiana)
+====================================================================================
+La V101 dejó un límite honesto: el multifamiliar de 5 pisos se comprimía dentro
+del cuerpo de la plataforma. Esta ronda lo soluciona, no lo repite. Sobre V103
+(Zona Cero V49 sincronizada en otro chat; esta ronda es la siguiente, V104).
+Sin APK hasta el final, sin publicar, sin push, sin FLUX. Geometría/enemigos/
+economía/guardado/canon intactos.
+
+LA ESCALA (medida, no declarada)
+------------------------------------------------------------------------------------
+- Escala del juego: 38 u = 1 m (La Calzada V66). Sofía mide 62 u = 1,63 m.
+- Piso real: 2,9 m = 110,2 u. Edificio: 5 pisos = 14,5 m = 551 u de alto.
+- Portal de planta baja: 1,6 × 2,15 m = 61 × 81,7 u (más alto que Sofía).
+- Ventana 1,2 × 1,4 m, cubo de escalera ~2,4 m, tinaco 1,1 m, frente mínimo 5 m.
+- QA: portal medido 81,7 u contra Sofía 62 u, pies en la base del edificio
+  (Arcadas, frente 613 u, escalera exterior). En la ruta densa el portal suele
+  quedar tras cuerpos de delante; la escala se lee en cada piso contra Sofía.
+
+SOLUCIÓN (js/app/guadalajara_scene.js)
+------------------------------------------------------------------------------------
+- El edificio ya no se comprime: es la capa verdadera de fondo a altura completa
+  detrás del plano de juego. La plataforma es su azotea y baja 551 u hasta su
+  planta baja. Plataformas/cuerpos de abajo se dibujan delante (orden de arriba
+  abajo): ruta, enemigos y aterrizajes legibles, nada tapa HUD ni controles.
+- Cache de cuerpo a altura completa (551+34 u) y culling que mantiene el
+  edificio en pantalla aunque su azotea salga por arriba (sin pop-in).
+- Cinta/tablón ancho en zona residencial = ruta frente al edificio.
+- Repisas angostas (< 5 m de frente): apoyo simple sin ventanas genéricas
+  prendidas (V100, solo capas verdaderas; nada genérico debajo).
+- Luz por hora: fachada de noche oscurecida (apagón sigue apagón, ~30 % de
+  ventanas prendidas en Colonias), anochecer en Arcadas/Tlaquepaque, y el tramo
+  del edificio que cruza al tramo siguiente toma la luz de ese tramo.
+- 7 tramos V101: Guadalajara, Colonias, Azoteas, Zapopan, Arcadas,
+  Tlaquepaque, Plaza. Escalera central o exterior, colores de colonia.
+
+MEDICIÓN ANTES→DESPUÉS (misma parada, Rec.709, oscuro lum<40, centro jugable)
+------------------------------------------------------------------------------------
+Colonias entrada 71,5→69,4 centro 102,6→96,4 (sigue apagón, sin lavar)
+Colonias mitad 79,1→79,0 · teléfono vertical 83,0→79,1 · horizontal 66,5→67,5
+Plaza entrada 69,6→72,8 centro 99,1→102,5 (sigue noche) · mitad 81,1→84,2
+Zapopan 71,5→72,6 · Tlaquepaque 81,4→82,0 · Guadalajara 109,4→111,1
+Arcadas 91,1→103,7 y Azoteas 92,6→100,2: fachadas de día/anochecer a altura
+completa ocupan más pantalla; centro legible en ambos.
+Controles exactos: Mercado 77,6→77,6 y Barranca 73,0→73,0.
+
+PRUEBAS
+------------------------------------------------------------------------------------
+Baseline V103 test:node verde. Después: test:node completo verde con suite
+nueva v104_escala_real 5/5, test:cross verde. QA Chromium
+tests/qa_v104_cdp.js: 259 comprobaciones, 0 errores JS, escritorio en 9
+tramos + mitad Colonias/Plaza + Sofía junto al portal + teléfono
+vertical/horizontal con giro, nada tapa HUD ni controles.
+test:contracts no corre en la VM (sin tsc), igual en baseline.
+Sin prueba en Android real; kit/APK al final.

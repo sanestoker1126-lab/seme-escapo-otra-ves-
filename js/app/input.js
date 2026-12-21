@@ -32,36 +32,57 @@
     const CROSS_KEYS = { Space: 'gas', ArrowUp: 'gas', KeyW: 'gas', ArrowDown: 'reverse', KeyS: 'reverse' };
     const keyFor = (code) => (isCross() && CROSS_KEYS[code]) || KEYMAP[code];
     const downKeys = new Map();   // código → acción, para soltarla aunque el modo cambie a mitad de pulsación
+    /* V67 · Fuentes por acción: soltar UNA entrada equivalente (← con A también pulsada, o un botón
+       táctil con la tecla) ya no cancela la acción mientras otra fuente la siga sosteniendo. */
+    const sources = {}; for (const k in held) sources[k] = new Set();
+    const pressSource = (id, k) => {
+      if (!sources[k]) return false;
+      const was = held[k]; sources[k].add(id); held[k] = sources[k].size > 0;
+      return !was && held[k];
+    };
+    const releaseSource = (id, k) => { if (sources[k]) { sources[k].delete(id); held[k] = sources[k].size > 0; } };
+    const edgeFor = (k) => { if (k === 'jump') edge.jump = true; if (k === 'dash') edge.dash = true; if (k === 'kick') edge.kick = true; if (k === 'down') edge.down = true; if (k === 'cats') edge.cats = true; };
+    // V66 · Flancos rancios: pulsar SALTAR/DASH con un panel abierto o en cinemática dejaba el flanco
+    // guardado y se ejecutaba al volver al juego. Con panel o cinemática las teclas de juego no registran
+    // nada (igual que el mando, que en panel navega y en cinemática avanza), y poll() limpia los flancos
+    // al abrir/cerrar el panel y al entrar/salir de la cinemática. La pausa no se limpia: ESC/P sigue mandando.
+    const panelOpen = () => !!(typeof document !== 'undefined' && document.body && document.body.dataset && document.body.dataset.panel);
+    const cineOn = () => !!(NS.ToxiPlayer && NS.ToxiPlayer.active);
+    const blocked = () => panelOpen() || cineOn();
+    const clearEdges = () => { edge.jump = edge.dash = edge.kick = edge.down = edge.cats = false; };
     on(window, 'keydown', (e) => {
       if (e.code === 'F2') { e.preventDefault(); if (opts.onDebug) opts.onDebug(); return; }
-      if (e.code === 'KeyP' || e.code === 'Escape') { e.preventDefault(); if (!e.repeat) edge.pause = true; return; }
+      if (e.code === 'KeyP' || e.code === 'Escape') { e.preventDefault(); if (!e.repeat && !cineOn()) edge.pause = true; return; }   // V67: en cinemática ESC/P es de la cinemática, no deja pausa rancia
       const k = keyFor(e.code);
       if (!k) return;
       e.preventDefault();
-      if (!held[k] && !e.repeat) { if (k === 'jump') edge.jump = true; if (k === 'dash') edge.dash = true; if (k === 'kick') edge.kick = true; if (k === 'down') edge.down = true; if (k === 'cats') edge.cats = true; }
-      held[k] = true;
+      if (blocked()) return;   // V66: en panel/cinemática no se guarda ni sostenido ni flanco
+      if (!e.repeat && pressSource('key:' + e.code, k)) edgeFor(k);
+      if (!e.repeat && isCross() && (e.code === 'ArrowDown' || e.code === 'KeyS') && !blocked()) edge.down = true;   // V69 en el aire ↓ = LÁTIGO (en suelo sigue frenando)
+      else pressSource('key:' + e.code, k);
       downKeys.set(e.code, k);
       if (opts.onActivity) opts.onActivity();
     });
-    on(window, 'keyup', (e) => { const k = downKeys.get(e.code) || KEYMAP[e.code]; downKeys.delete(e.code); if (k) held[k] = false; });
+    on(window, 'keyup', (e) => { const k = downKeys.get(e.code) || KEYMAP[e.code]; downKeys.delete(e.code); if (k) releaseSource('key:' + e.code, k); });
 
     // Botones táctiles: captura de puntero y multitáctil.
     const buttons = Array.from(document.querySelectorAll('[data-key]'));
-    for (const b of buttons) {
+    buttons.forEach((b, bi) => {
       const k = b.dataset.key;
       const press = (e) => {
         e.preventDefault();
         try { b.setPointerCapture(e.pointerId); } catch (_) { /* sin captura en algunos visores */ }
-        if (!held[k]) { if (k === 'jump') edge.jump = true; if (k === 'dash') edge.dash = true; if (k === 'kick') edge.kick = true; if (k === 'down') edge.down = true; if (k === 'cats') edge.cats = true; }
-        held[k] = true;
+        if (blocked()) return;   // V66: igual que el teclado, sin flancos rancios bajo un panel
+        if (pressSource('btn:' + bi + ':' + e.pointerId, k)) edgeFor(k);
         b.classList.add('pressed'); b.setAttribute('aria-pressed', 'true');
         if (opts.onActivity) opts.onActivity();
       };
-      const release = (e) => { if (e) e.preventDefault(); held[k] = false; b.classList.remove('pressed'); b.setAttribute('aria-pressed', 'false'); };
+      const release = (e) => { if (e) e.preventDefault(); releaseSource('btn:' + bi + ':' + (e && e.pointerId), k);
+        if (!held[k]) { b.classList.remove('pressed'); b.setAttribute('aria-pressed', 'false'); } };
       on(b, 'pointerdown', press);
       for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) on(b, t, release);
       on(b, 'contextmenu', (e) => e.preventDefault());
-    }
+    });
 
     // Joystick: izquierda/derecha para mover, abajo para BAJAR (flanco), arriba no salta (evita saltos accidentales).
     const base = $('stickBase'), knob = $('stickKnob');
@@ -86,11 +107,11 @@
       // Empujar el stick hacia ARRIBA salta (flanco): permite mover y saltar con el mismo pulgar.
       // V63.2: en Cross ARRIBA es gas y basta con subirlo un poco menos (42 % del recorrido).
       const up = ny < -max * (cross ? xc.gasUp : 0.6);
-      if (up && !stick.up && !isCross()) edge.jump = true;   // V62.1: en Cross, arriba es GAS (el salto va en su botón)
+      if (up && !stick.up && !isCross() && !blocked()) edge.jump = true;   // V62.1: en Cross, arriba es GAS (el salto va en su botón)
       stick.up = up;
       // BAJAR en el stick: solo empuje recto y deliberado, para no caer por las plataformas al correr.
       const down = ny > max * 0.74 && Math.abs(nx) < max * 0.4;
-      if (down && !stick.down && !isCross()) edge.down = true;   // V62.1: en Cross, abajo es REVERSA
+      if (down && !stick.down && !blocked()) edge.down = true;   // V69: en Cross abajo frena en suelo y en el aire hace LÁTIGO
       stick.down = down;
       // V52 · Nadar: arriba/abajo sostenidos en cualquier ángulo (bucear en diagonal es natural).
       stick.upSoft = ny < -max * 0.45;
@@ -103,7 +124,8 @@
     }
 
     function releaseAll() {
-      for (const k in held) held[k] = false;
+      for (const k in held) { held[k] = false; if (sources[k]) sources[k].clear(); }
+      downKeys.clear();
       pad.left = pad.right = pad.up = pad.down = pad.jump = false; pad.mag = 1; pad.lean = 0; pad.gas = pad.rev = false; pad.gasAmt = 0;
       for (const k in edge) edge[k] = false;
       releaseStick();
@@ -111,18 +133,23 @@
     }
     on(window, 'blur', releaseAll);
 
+    // V66 · Objeto reutilizado: snapshot() se llama en cada paso de simulación y el núcleo lo lee al
+    // momento (nadie lo guarda), así que no hace falta asignar uno nuevo por paso. Todos los campos se
+    // reescriben siempre, incluidos leanAxis/gasAmt fuera de Cross, para que no quede un valor rancio.
+    const snap = { left: false, right: false, jumpPressed: false, jumpHeld: false, dashPressed: false, kickPressed: false,
+      downPressed: false, catsPressed: false, gasHeld: false, reverseHeld: false, upHeld: false, downHeld: false,
+      moveMag: 1, leanAxis: 0, gasAmt: 0 };
     /** Estado para un paso de simulación; consume los flancos. */
     function snapshot() {
-      const cross = isCross();
-      const s = {
-        left: held.left || stick.left || pad.left, right: held.right || stick.right || pad.right,
-        jumpPressed: edge.jump, jumpHeld: held.jump || stick.up || pad.jump, dashPressed: edge.dash, kickPressed: edge.kick, downPressed: edge.down, catsPressed: edge.cats,
-        gasHeld: held.gas || stick.up || (cross ? (pad.up || pad.gas) : (held.jump || pad.jump)),
-        reverseHeld: held.reverse || (cross && (stick.downSoft || pad.down || pad.rev)),
-        upHeld: held.up || stick.upSoft || pad.up, downHeld: held.down || stick.downSoft || pad.down,   // V52: nadar
-        // V63 · Inclinación de la palanca: el teclado y la cruceta siempre van a fondo (1).
-        moveMag: (held.left || held.right || pad.digital) ? 1 : (stick.left || stick.right) ? stick.mag : (pad.left || pad.right) ? pad.mag : 1
-      };
+      const cross = isCross(), s = snap;
+      s.left = held.left || stick.left || pad.left; s.right = held.right || stick.right || pad.right;
+      s.jumpPressed = edge.jump; s.jumpHeld = held.jump || stick.up || pad.jump;
+      s.dashPressed = edge.dash; s.kickPressed = edge.kick; s.downPressed = edge.down; s.catsPressed = edge.cats;
+      s.gasHeld = held.gas || stick.up || (cross ? (pad.up || pad.gas) : (held.jump || pad.jump));
+      s.reverseHeld = held.reverse || (cross && (stick.downSoft || pad.down || pad.rev));
+      s.upHeld = held.up || stick.upSoft || pad.up; s.downHeld = held.down || stick.downSoft || pad.down;   // V52: nadar
+      // V63 · Inclinación de la palanca: el teclado y la cruceta siempre van a fondo (1).
+      s.moveMag = (held.left || held.right || pad.digital) ? 1 : (stick.left || stick.right) ? stick.mag : (pad.left || pad.right) ? pad.mag : 1;
       if (s.left && s.right) { s.left = false; s.right = false; }
       if (cross) {
         // V63.2 · Cross: inclinación analógica (−1…1, la curva la aplica el núcleo). Teclado y cruceta van a fondo.
@@ -131,8 +158,8 @@
         // Gas analógico solo cuando el único que acelera es el gatillo RT; botón, tecla, ARRIBA o ADELANTE van a fondo.
         const fullGas = held.gas || stick.up || pad.up || s.right;
         s.gasAmt = fullGas ? 1 : pad.gas ? pad.gasAmt : 0;
-      }
-      edge.jump = edge.dash = edge.kick = edge.down = edge.cats = false;
+      } else { s.leanAxis = 0; s.gasAmt = 0; }
+      clearEdges();
       return s;
     }
     /* V63.2 · En la pista de Cross: palanca o cruceta ARRIBA o el gatillo RT (analógico) aceleran, ABAJO o LT frenan y dan
@@ -144,7 +171,8 @@
        de carril sin querer). Con un panel abierto, la cruceta y la palanca mueven el foco (opts.onPadNav), A acepta y
        B regresa; START reanuda desde la pausa. Durante la cinemática de la Toxifamilia, A avanza y B o START la cierran. */
     const PAD = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, SELECT: 8, START: 9, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
-    let padPrev = [], padStickDown = false, navDir = null, navNext = 0;
+    const padPrev = new Array(32).fill(false); let padStickDown = false, navDir = null, navNext = 0;   // V67: reutilizado, sin asignar por fotograma
+    let lastPanel = '', lastCine = false;   // V66: para limpiar flancos al abrir/cerrar panel o cinemática
     function readPad() {
       const list = typeof navigator !== 'undefined' && navigator.getGamepads ? navigator.getGamepads() : null;
       if (!list) return null;
@@ -152,8 +180,15 @@
       return null;
     }
     function poll(now = (typeof performance !== 'undefined' ? performance.now() : Date.now())) {
+      // V66 · Abrir/cerrar un panel o entrar/salir de la cinemática descarta los flancos pendientes,
+      // vengan del teclado, de los botones táctiles o del mando. Se mira antes de leer el mando para
+      // que también valga jugando solo con teclado (main.js llama a poll() cada fotograma).
+      const panelNow = (typeof document !== 'undefined' && document.body && document.body.dataset) ? document.body.dataset.panel || '' : '';
+      const cineNow = cineOn();
+      if (cineNow) edge.pause = false;   // V67: ninguna pausa sobrevive a la cinemática
+      if (panelNow !== lastPanel || cineNow !== lastCine) { clearEdges(); if (cineNow) edge.pause = false; lastPanel = panelNow; lastCine = cineNow; }
       const gp = readPad();
-      if (!gp) { padPrev = []; pad.left = pad.right = pad.up = pad.down = pad.jump = false; pad.mag = 1; pad.digital = false; pad.lean = 0; pad.gas = pad.rev = false; pad.gasAmt = 0; return; }
+      if (!gp) { padPrev.fill(false); pad.left = pad.right = pad.up = pad.down = pad.jump = false; pad.mag = 1; pad.digital = false; pad.lean = 0; pad.gas = pad.rev = false; pad.gasAmt = 0; return; }
       const btn = (i) => { const x = gp.buttons[i]; return !!x && (x.pressed || x.value > 0.5); };
       const tap = (i) => btn(i) && !padPrev[i];
       const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
@@ -210,7 +245,7 @@
         padStickDown = stickDown;
         if (tap(PAD.START) || tap(PAD.SELECT)) edge.pause = true;
       }
-      padPrev = gp.buttons.map((x) => !!x && (x.pressed || x.value > 0.5));
+      for (let i = 0; i < padPrev.length; i++) { const x = gp.buttons[i]; padPrev[i] = !!x && (x.pressed || x.value > 0.5); }
     }
     // Un toque en la pantalla devuelve los controles táctiles (el mando los esconde para no tapar el juego).
     on(window, 'pointerdown', (e) => {

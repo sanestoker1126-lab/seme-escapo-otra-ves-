@@ -3,7 +3,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06111d;color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #wrap{position:fixed;inset:0;isolation:isolate;background:#101725;overflow:hidden}
-#wrap:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at 50% 45%,transparent 55%,#02071340 85%,#020713a0 125%)}
+/* V100: fuera la viñeta CSS vieja sobre todo el juego; queda solo el grado cinematográfico verdadero de cada misión. */
 canvas{display:block;width:100%;height:100%}
 button{font-family:inherit;cursor:pointer}
 [hidden]{display:none!important}

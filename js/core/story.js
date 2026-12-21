@@ -38,15 +38,15 @@
     { title: 'CENTRO HISTÓRICO', line: 'Las torres de la Catedral aparecen entre las azoteas. El centro es un laberinto: usa la música, los puestos y los huacales para abrirte paso.', driver: 'El camión avanza por la avenida. ¡No pierdas el paso!' },
     { title: 'LOS PORTALES', line: 'Los portales siguen iluminados y el kiosco brilla. Alguien conocido la está esperando…', driver: 'El camión rodea la plaza. ¡Por los portales es más corto!' },
     { title: 'ZAPOPAN · PLAZA DE LAS AMÉRICAS', line: 'La ruta corta por Zapopan. La Basílica está iluminada y las gatitas conocen el camino.', driver: 'El motor espera al otro lado de la plaza.' },
-    { title: 'LAS ARCADAS DE CANTERA', line: 'La terminal está abajo. El chofer ya encendió el motor.', driver: '¡Último aviso para la ruta 6!' },
+    { title: 'LAS ARCADAS DE CANTERA', line: 'Cae la noche sobre las arcadas y la terminal está abajo. El chofer ya encendió el motor.', driver: '¡Último aviso para la ruta 6!' },
     // V64.2: la estación en hora pico (cuatro vías con trenes que no se detienen y la cochera del jefe).
     { title: 'LÍNEA 3 · HORA PICO', line: 'Es hora pico y los trenes cruzan cuatro vías sin detenerse. Lee los semáforos, escóndete en los fosos verdes y surfea el techo de los trenes locales para volver a la calle.', driver: 'Arriba retumba la avenida: el camión todavía no arranca.' },
     // V58.8.30: sin horas que choquen con la historia (todo pasa esa noche, antes de la medianoche).
-    { title: 'MERCADO TAPATÍO', line: 'Los últimos puestos bajan sus toldos. Corta camino entre los carritos antes de que cierren.', driver: '¡La ruta 6 salió de la terminal!' },
+    { title: 'MERCADO TAPATÍO', line: 'Ya de noche, los últimos puestos bajan sus toldos. Corta camino entre los carritos antes de que cierren.', driver: '¡La ruta 6 salió de la terminal!' },
     { title: 'PARQUE METROPOLITANO', line: 'Cruza el parque junto al lago: el camión sigue su ruta por la avenida.', driver: '¡Última vuelta antes de la Plaza de las Jacarandas!' },
     { title: 'TLAQUEPAQUE', line: 'Sombrillas de colores cuelgan sobre el callejón. ¡Rebota en ellas para cruzar!', driver: 'El chofer se detuvo por un café de olla. ¡Aprovecha!' },
-    { title: 'ANDÉN DEL TREN LIGERO', line: 'El tren se va; Sofía usa el andén como atajo hacia la ruta 6.', driver: '¡La terminal está muy cerca!' },
-    { title: 'BARRANCA VERDE', line: 'El atajo baja a una barranca entre raíces, repisas y el cauce. Sigue las lianas y vuelve al camino que lleva a la Plaza.', driver: '¡La Ruta 6 ya entra a la plaza! Sigue bajando.' },
+    { title: 'ANDÉN DEL TREN LIGERO', line: 'La estación es solo vías y los trenes vienen de frente. Lee el semáforo: verde, vía libre; ámbar y bocina, al foso verde o al andén.', driver: '¡La terminal está muy cerca!' },
+    { title: 'BARRANCA VERDE', line: 'Noche cerrada: el atajo baja a la barranca entre raíces, repisas y el cauce que brilla. Sigue las lianas y vuelve al camino que lleva a la Plaza.', driver: '¡La Ruta 6 ya entra a la plaza! Sigue bajando.' },
     { title: 'PLAZA DE LAS JACARANDAS', line: 'Todas las señales apuntan a la plaza. El último guardián protege el desvío: derrótalo y devuelve la Ruta 6 a su recorrido.', driver: '¡Corre, el camión está por arrancar!' },
     // V53 · Misiones adicionales (17 submarino, 18 espacial).
     { title: 'LA ISLA', line: 'La ruta hacia el fondo marino empieza arriba, en la isla. Baja por sus cascadas y escaleras hasta la roca grande y salta al mar.', driver: 'Burbujas y un claxon lejano bajo el agua…' },
@@ -93,7 +93,7 @@
       'MERCADO: ¡CUIDADO CON LOS PUESTOS Y LOS CARRITOS!',
       'PARQUE: SIGUE EL SENDERO HASTA LA SALIDA.',
       'TLAQUEPAQUE: LAS SOMBRILLAS AGUANTAN (CASI) TODO. ¡REBOTA!',
-      'ANDÉN: CRUZA LOS NIVELES PARA ALCANZAR LA SALIDA.',
+      'ANDÉN DEL TREN LIGERO: SEMÁFORO VERDE = VÍA LIBRE · ÁMBAR = ¡VIENE DE FRENTE!',
       'BARRANCA: USA LAS REPISAS Y LAS LIANAS; LAS RAMAS SECAS NO AGUANTAN.',
       'PLAZA FINAL: VENCE AL GUARDIÁN Y SIGUE AL CAMIÓN.',
       'FONDO MARINO: USA ↓ PARA BUCEAR. LAS PIRAÑAS ATACAN SOLO EN AGUA Y AVISAN ANTES.',
@@ -101,6 +101,24 @@
       'CASCADAS DEL CIELO', 'CASCADAS DEL CIELO', 'CASCADAS DEL CIELO',
       'CIUDAD HUNDIDA: BUCEA POR LAS BRECHAS DE LOS PUENTES.', 'EL ABISMO: ESQUIVA EL TRIDENTE Y CONTRAATACA.'
     ],
+    /* V72 · Letrero de mitad de tramo POR LUGAR (antes storyIndex % 6: el Mercado anunciaba peces
+       trampolín y Zapopan vehículos sin vehículos). 14 únicos: lugar + pieza + siguiente destino. */
+    midById: {
+      guadalajara: 'CENTRO · LOS ARCOS: SIGUE LAS PARADAS AZULES HACIA LAS COLONIAS.',
+      gdl_noche: 'COLONIAS DE NOCHE · CABLE CON CORRIENTE: ESPERA A QUE DEJE DE PARPADEAR Y SIGUE A LAS AZOTEAS.',
+      azoteas: 'AZOTEAS · TENDEDERO QUE REBOTA Y TEJAS FLOJAS: EL VIENTO AVISA CON HOJAS · SIGUE AL CENTRO.',
+      centro_historico: 'CENTRO HISTÓRICO · LAS TORRES DE LA CATEDRAL MARCAN EL CAMINO A LOS PORTALES.',
+      portales: 'LOS PORTALES · CRUZA LA ARCADA HACIA ZAPOPAN.',
+      zapopan: 'ZAPOPAN · LA BASÍLICA ILUMINADA: SIGUE A LA TERMINAL DE LAS ARCADAS.',
+      arcadas: 'TERMINAL · LAS ARCADAS: ABAJO ESTÁ LA LÍNEA 3 DEL METRO.',
+      metro: 'LÍNEA 3 · SEMÁFORO VERDE = VÍA LIBRE · SI VIENE EL TREN, AL FOSO VERDE.',
+      mercado_tapatio: 'MERCADO TAPATÍO · TOLDOS QUE REBOTAN ENTRE PUESTOS · SIGUE AL PARQUE.',
+      parque_metropolitano: 'PARQUE METROPOLITANO · EL LAGO, LOS PERROS Y EL SENDERO A TLAQUEPAQUE.',
+      tlaquepaque: 'TLAQUEPAQUE · SOMBRILLAS DEL CALLEJÓN QUE REBOTAN · SIGUE A LA ESTACIÓN.',
+      anden_tren_ligero: 'ESTACIÓN · TRENES DE FRENTE: FOSO VERDE O ANDÉN SEGURO · SIGUE A LA BARRANCA.',
+      barranca_verde: 'BARRANCA VERDE · HOJAS QUE REBOTAN Y LA CORRIENTE DEL RÍO · SIGUE A LA PLAZA.',
+      plaza_jacarandas: 'PLAZA DE LAS JACARANDAS · LA ROTONDA Y EL DEGOLLADO: ALCANZA LA RUTA 6.'
+    },
     // V58 · Letreros de la parada intermedia (inicio de la mitad nueva de cada nivel).
     mid: [
       'PARADA INTERMEDIA. SI TE CAES, VUELVES AQUÍ. ¡SIGUE BAJANDO!',
@@ -117,8 +135,9 @@
     gateLocked: 'REJA CERRADA · LA LLAVE ESTÁ EN LA ZONA ESCONDIDA',
     gateOpen: '¡REJA ABIERTA!',
     checkpoint: 'PARADA ALCANZADA · AQUÍ REAPARECES',
-    roomEnter: { sotano: 'SÓTANO DE LA ESCUELA', alcantarilla: 'ALCANTARILLA DEL CENTRO' },
-    roomExit: 'SALIDA AL CALLEJÓN',
+    /* V76: el nombre del cuarto sale de ROOM_IDENTITIES (levels.js); esto es solo respaldo. */
+    roomEnter: { sotano: 'SÓTANO DE LA ESCUELA', alcantarilla: 'ZONA ESCONDIDA', gruta: 'GRUTA ESCONDIDA' },
+    roomExit: 'DE VUELTA A LA RUTA',
     secretHint: '¿UN BRILLO EN LA ROCA? PÁRATE AHÍ Y PULSA BAJAR',   // V58.7: junto a la grieta de una zona secreta
     dropDenied: 'LA PIEDRA NO SE ATRAVIESA · BUSCA UN BORDE O UN PELDAÑO',
     hardLanding: '¡CAÍDA DURA!',

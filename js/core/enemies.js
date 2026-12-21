@@ -18,13 +18,13 @@
     guardian: { walker: true, w: 38, h: 50, hp: 2, speed: 38, chargeMul: 2.55, sight: 205,
       windup: .68, charge: .62, recover: 1.05, stomp: true, dash: 'dizzy', minPlatform: 160,
       hitKW: 1.06, hitKH: 1.06, contactRequiresCharge: true },
-    rat:    { walker: true, w: 30, h: 20, hp: 1, speed: 56, alertMul: 1.6, alertRange: 150, stomp: true, dash: true, minPlatform: 90, hitKW: 1.5, hitKH: 1.9 },
-    dog:    { walker: true, w: 40, h: 26, hp: 1, speed: 44, chargeMul: 3.6, sight: 230, windup: 0.5, charge: 0.8, recover: 0.75, stomp: true, dash: true, minPlatform: 120, hitKW: 1.8, hitKH: 2.05 },
-    bravo:  { walker: true, w: 52, h: 34, hp: 2, speed: 40, chargeMul: 3.8, sight: 280, windup: 0.6, charge: 0.9, recover: 1.1, stomp: true, dash: 'dizzy', minPlatform: 160, hitKW: 1.65, hitKH: 1.95 },
+    rat:    { walker: true, w: 30, h: 20, hp: 1, speed: 56, alertMul: 1.6, alertRange: 150, stomp: true, dash: true, minPlatform: 90, hitKW: 1.27, hitKH: 1.25 },   // V73 visual ~38 u de largo
+    dog:    { walker: true, w: 40, h: 26, hp: 1, speed: 44, chargeMul: 3.6, sight: 230, windup: 0.5, charge: 0.8, recover: 0.75, stomp: true, dash: true, minPlatform: 120, hitKW: 1.55, hitKH: 1.95 },   // V73 visual ~62×51
+    bravo:  { walker: true, w: 52, h: 34, hp: 2, speed: 40, chargeMul: 3.8, sight: 280, windup: 0.6, charge: 0.9, recover: 1.1, stomp: true, dash: 'dizzy', minPlatform: 160, hitKW: 1.42, hitKH: 1.78 },   // V73 visual ~74×60
     chile:  { walker: true, stationary: true, w: 22, h: 32, hp: 1, cooldown: 2.6, windup: 0.6, shotSpeed: 200, range: 430, stomp: true, dash: true, minPlatform: 110, hitKW: 1.5, hitKH: 1.35 },
-    bat:    { flyer: true, w: 28, h: 20, hp: 1, wake: 175, speed: 155, chase: 2.4, alert: 0.4, stomp: true, dash: true, hitK: 1.4 },
-    pigeon: { flyer: true, w: 30, h: 20, hp: 1, speed: 72, dropCD: 2.3, telegraph: 0.32, stomp: true, dash: true, hitK: 1.4 },
-    kid:    { walker: true, w: 38, h: 48, hp: 1, speed: 43, chargeMul: 3.2, sight: 250, windup: 0.65, charge: 0.72, recover: 1.0, stomp: true, dash: 'dizzy', minPlatform: 120, hitKW: 1.7, hitKH: 1.5,
+    bat:    { flyer: true, w: 28, h: 20, hp: 1, wake: 175, speed: 155, chase: 2.4, alert: 0.4, stomp: true, dash: true, hitK: 1.65 },   // V73 jefe dibujado ×1,55
+    pigeon: { flyer: true, w: 30, h: 20, hp: 1, speed: 72, dropCD: 2.3, telegraph: 0.32, stomp: true, dash: true, hitK: 1.6 },   // V73 jefe dibujado ×1,5
+    kid:    { walker: true, w: 38, h: 48, hp: 1, speed: 43, chargeMul: 3.2, sight: 250, windup: 0.65, charge: 0.72, recover: 1.0, stomp: true, dash: 'dizzy', minPlatform: 120, hitKW: 1.18, hitKH: 1.18,   // V73 visual ~44×56, más bajo que Sofía
               throwNear: 150, throwRange: 380, throwWindup: 0.5, throwCD: 2.0, stoneSpeed: 245 },
     // V57: enemigos propios de submarino/espacio; no reutilizar palomas bajo el agua.
     piranha:{ flyer: true, w: 30, h: 20, hp: 1, speed: 82, sight: 110, contactRequiresCharge: true, windup: 0.46, charge: 0.42, recover: 0.7, chargeMul: 2.15, stomp: true, dash: true, hitK: 1.22 },
@@ -185,6 +185,17 @@
       setState(f, resume);
     }
 
+    // V70 · Segundo proyectil de fase II (chile/niño): sale tras su separación, si no lo interrumpió un golpe.
+    if (f.pendingShot) {
+      f.pendingShot.t -= dt;
+      if (f.pendingShot.t <= 0) {
+        const shot = f.pendingShot.shot; f.pendingShot = null;
+        shot.x = f.x + (shot.vx >= 0 ? 1 : -1) * 14; shot.y = f.kind === 'chile' ? f.y - f.h * 0.55 : f.y - f.h * 0.95;
+        W.shots.push(shot);
+        ev.push({ type: 'shoot', foe: f });
+      }
+    }
+
       switch (f.kind) {
       case 'crab':
       case 'rat': {
@@ -193,10 +204,15 @@
         const alert = samePlatform(f, P) && adx < T.alertRange && !P.dead;
         if (alert && f.state !== 'alert') {
           setState(f, 'alert'); f.dir = Math.sign(dx) || f.dir;
+          // V70 fase II (rata jefe): pausa de alerta visible de 0,3 s antes de salir corriendo más rápido.
+          if (f.isBoss && f.enraged && f.kind === 'rat') f.alertPause = 0.3;
           if (f.isBoss) ev.push({ type: 'foeAlert', foe: f });
         }
         else if (!alert && f.state === 'alert' && f.stateT > 0.6) setState(f, 'patrol');
-        if (walk(f, W, f.spd * (f.state === 'alert' ? T.alertMul : 1), dt)) f.dir *= -1;
+        f.alertPause = Math.max(0, (f.alertPause || 0) - dt);
+        if (f.alertPause > 0) f.flash = 0.08;   // se ve venir: tiembla encendida en el sitio
+        const alertMul = f.isBoss && f.enraged && f.kind === 'rat' ? 1.9 : T.alertMul;
+        if (f.alertPause <= 0 && walk(f, W, f.spd * (f.state === 'alert' ? alertMul : 1), dt)) f.dir *= -1;
         break;
       }
       case 'dog':
@@ -223,9 +239,12 @@
           if (f.stateT >= (T.throwWindup || 0.5) * f.reaction) {
             const sp = (T.stoneSpeed || 240) * f.shotMul;
             const dyAim = P.y - f.y;
-            W.shots.push({ kind: T.shot || 'stone', x: f.x + f.dir * 14, y: f.y - f.h * 0.95,
+            const stone = { kind: T.shot || 'stone', x: f.x + f.dir * 14, y: f.y - f.h * 0.95,
               vx: f.dir * sp, vy: -150 + Math.max(-60, Math.min(60, dyAim * 0.18)),
-              g: 580, r: 8, life: 3.4, from: f.id, spin: 0 });
+              g: 580, r: 8, life: 3.4, from: f.id, spin: 0 };
+            W.shots.push(stone);
+            // V70 fase II (niño jefe): segunda piedra 0,35 s después, mismo aviso (throwWindup intacto).
+            if (f.isBoss && f.enraged && f.kind === 'kid') f.pendingShot = { t: 0.35, shot: Object.assign({}, stone) };
             ev.push({ type: 'shoot', foe: f });
             f.cool = (T.throwCD || 2.0) * f.reaction;
             setState(f, 'patrol');
@@ -234,10 +253,19 @@
           if (f.stateT >= T.windup * f.reaction) { setState(f, 'charge'); ev.push({ type: 'foeCharge', foe: f }); }
         } else if (f.state === 'charge') {
           const hitEdge = walk(f, W, f.spd * T.chargeMul, dt);
-          if (hitEdge || f.stateT >= T.charge) { setState(f, 'dizzy'); f.cool = 1.4 * f.reaction; }
+          if (hitEdge || f.stateT >= T.charge) {
+            // V70 fase II (perro/bravo jefe): tras el primer mareo embiste otra vez en dirección contraria,
+            // con el mismo windup; el castigo es el mareo final.
+            if (f.isBoss && f.enraged && (f.kind === 'dog' || f.kind === 'bravo') && !f.charge2) f.charge2 = true;
+            setState(f, 'dizzy'); f.cool = 1.4 * f.reaction;
+          }
         } else if (f.state === 'dizzy') {
-          if (f.stateT >= T.recover) { setState(f, 'patrol'); f.dir *= -1; }
+          if (f.stateT >= T.recover) {
+            if (f.charge2) { f.charge2 = false; f.dir *= -1; setState(f, 'windup'); ev.push({ type: 'foeAlert', foe: f }); }
+            else { setState(f, 'patrol'); f.dir *= -1; }
+          }
         } else if (f.state === 'recoil') {
+          f.charge2 = false;
           recoil(f, P, dt, ev, 'windup');
         }
         break;
@@ -259,9 +287,13 @@
           f.flash = 0.1;
           if (f.stateT >= T.windup * f.reaction) {
             const sp = T.shotSpeed * f.shotMul;
-            W.shots.push({ kind: 'seed', x: f.x + f.dir * 12, y: f.y - f.h * 0.55, vx: f.dir * sp, vy: Math.max(-60, Math.min(60, (P.y - f.y) * 0.25)), g: 0, r: 6, life: 3.2, from: f.id });
+            const seed = { kind: 'seed', x: f.x + f.dir * 12, y: f.y - f.h * 0.55, vx: f.dir * sp, vy: Math.max(-60, Math.min(60, (P.y - f.y) * 0.25)), g: 0, r: 6, life: 3.2, from: f.id };
+            W.shots.push(seed);
+            // V70 fase II (chile jefe): ráfaga de 2 semillas separadas 0,4 s tras el mismo aviso de 0,6 s;
+            // enfriamiento 2,6→2,3 s enojado (−12 %, dentro del −15 % máximo).
+            if (f.isBoss && f.enraged) f.pendingShot = { t: 0.4, shot: Object.assign({}, seed) };
             ev.push({ type: 'shoot', foe: f });
-            f.cool = T.cooldown * f.reaction;
+            f.cool = (f.isBoss && f.enraged ? 2.3 : T.cooldown) * f.reaction;
             setState(f, 'idle');
           }
         }
@@ -271,10 +303,12 @@
         const dRoost = Math.hypot(P.x - f.roostX, P.y - f.roostY);
         if (f.state === 'sleep') {
           f.x = f.roostX; f.y = f.roostY;
-          if (dRoost < T.wake && f.cool <= 0 && !P.dead) { setState(f, 'alert'); ev.push({ type: 'foeAlert', foe: f }); }
+          // V70 momento: los murciélagos dormidos de evento (momentoDormido) no despiertan por cercanía.
+          if (!f.momentoDormido && dRoost < T.wake && f.cool <= 0 && !P.dead) { setState(f, 'alert'); ev.push({ type: 'foeAlert', foe: f }); }
         } else if (f.state === 'alert') {
-          f.x = f.roostX + Math.sin(f.t * 40) * 2;
-          if (f.stateT >= T.alert * f.reaction) { setState(f, 'swoop'); f.tx = P.x; f.ty = P.y; }
+          // Alerta en el sitio (segunda picada / despertar de evento): no se teletransporta a la percha.
+          f.x = (f.alertX ?? f.roostX) + Math.sin(f.t * 40) * 2;
+          if (f.stateT >= T.alert * f.reaction) { f.alertX = null; setState(f, 'swoop'); f.tx = P.x; f.ty = P.y; }
         } else if (f.state === 'swoop') {
           // Persigue con giro limitado: se puede esquivar cambiando de dirección.
           f.tx += (P.x - f.tx) * Math.min(1, dt * 1.6);
@@ -284,14 +318,19 @@
           f.x += (vx / d) * sp * dt;
           f.y += (vy / d) * sp * dt + Math.sin(f.t * 9) * 0.6;
           f.dir = Math.sign(vx) || f.dir;
-          if (f.stateT >= T.chase || dRoost > 520) setState(f, 'return');
+          if (f.stateT >= T.chase * (f.swoopShort ? 0.55 : 1) || dRoost > 520) {
+            f.swoopShort = false;
+            // V70 fase II (murciélago jefe): segunda picada corta tras un segundo aviso de 0,4 s en el regreso.
+            if (f.isBoss && f.enraged && !f.swoop2) { f.swoop2 = true; f.swoopShort = true; f.alertX = f.x; setState(f, 'alert'); ev.push({ type: 'foeAlert', foe: f }); }
+            else setState(f, 'return');
+          }
         } else if (f.state === 'dizzy') {
           // Golpeado: retrocede aturdido y vuelve a su percha (antes quedaba congelado en el aire).
           f.y -= 34 * dt; f.x += Math.sin(f.t * 22) * 0.7;
           if (f.stateT >= 0.7) setState(f, 'return');
         } else if (f.state === 'return') {
           const vx = f.roostX - f.x, vy = f.roostY - f.y, d = Math.hypot(vx, vy);
-          if (d < 6) { setState(f, 'sleep'); f.cool = 1.6; }
+          if (d < 6) { f.swoop2 = false; setState(f, 'sleep'); f.cool = 1.6; }
           else { f.x += (vx / d) * f.spd * 0.75 * dt; f.y += (vy / d) * f.spd * 0.75 * dt; f.dir = Math.sign(vx) || f.dir; }
         }
         break;
@@ -312,8 +351,10 @@
           if (f.stateT >= 0.7) { setState(f, 'fly'); f.cool = Math.max(f.cool, 0.4); }
         } else if (f.state === 'telegraph') {
           f.y = f.baseY + Math.sin(f.t * 30) * 2;
-          if (f.stateT >= T.telegraph * f.reaction) {
-            W.shots.push({ kind: 'poop', x: f.x, y: f.y + 8, vx: 0, vy: 40, g: 900, r: 5, life: 2.4, from: f.id });
+          // V70 fase II (paloma jefa): aviso más largo (0,32→0,45 s) y doble regalito a ±40 u.
+          if (f.stateT >= (f.isBoss && f.enraged ? 0.45 : T.telegraph) * f.reaction) {
+            const offs = f.isBoss && f.enraged ? [-40, 40] : [0];
+            for (const o of offs) W.shots.push({ kind: 'poop', x: f.x + o, y: f.y + 8, vx: 0, vy: 40, g: 900, r: 5, life: 2.4, from: f.id });
             ev.push({ type: 'shoot', foe: f });
             f.cool = T.dropCD * f.reaction;
             setState(f, 'fly');
@@ -413,9 +454,13 @@
         } else if (f.state === 'aim') {
           if (f.stateT >= T.windup * 1.1 * f.reaction) {
             const vx = f.targetX - f.x, vy = f.targetY - f.y, dist = Math.hypot(vx, vy) || 1, sp = T.shotSpeed * f.shotMul;
-            W.shots.push({ kind: 'tide', x: f.x + f.dir * 24, y: f.y - 6, vx: vx / dist * sp, vy: vy / dist * sp, g: 0, r: 14, life: 2.8, from: f.id });
+            // V70 fase II: ola en abanico de 2 (±0,18 rad, mismo aim y recover 1,65); enfriamiento 2,2→1,9 s.
+            for (const turn of f.enraged ? [-0.18, 0.18] : [0]) {
+              const c = Math.cos(turn), sn = Math.sin(turn), ux = vx / dist, uy = vy / dist;
+              W.shots.push({ kind: 'tide', x: f.x + f.dir * 24, y: f.y - 6, vx: (ux * c - uy * sn) * sp, vy: (ux * sn + uy * c) * sp, g: 0, r: 14, life: 2.8, from: f.id });
+            }
             ev.push({ type: 'shoot', foe: f });
-            f.cool = T.cooldown * f.reaction; setState(f, 'dizzy');
+            f.cool = (f.enraged ? 1.9 : T.cooldown) * f.reaction; setState(f, 'dizzy');
           }
         } else if (f.state === 'dizzy') {
           f.y = Math.max(minY,Math.min(maxY,f.y + Math.sin(f.t * 9) * 0.4));
@@ -726,21 +771,22 @@
   function hit(f, how, ev, srcX, dmg = 1) {
     if (f.hitCD > 0 || f.dead) return false;
     f.hp -= dmg;
-    // V56 · Segunda fase moderada del jefe. No añade ataques invisibles ni
-    // altera la ventana de aviso: solo acelera un 10 % el desplazamiento.
-    // Se anuncia una sola vez al pasar la mitad de vida.
+    // V56/V70 · Segunda fase del jefe al pasar la mitad de vida (umbral floor(maxHp/2), el que marca la barra).
+    // V70: cada kind cambia de patrón (ráfagas, dobles, abanicos) con el mismo aviso/windup y recover;
+    // el enfriamiento baja como máximo un 15 %. Se anuncia una sola vez (bossPhase).
     if (f.isBoss && f.hp > 0 && !f.enraged && f.hp <= Math.floor(f.maxHp / 2)) {
       f.enraged = true;
       f.spd *= 1.10;
       ev.push({ type: 'bossPhase', foe: f });
     }
+    f.pendingShot = null;   // V70: un golpe interrumpe la ráfaga/piedra doble de fase II
     f.hitCD = NS.CONFIG.combat.enemyHitCooldown;
     f.flash = 0.2;
     if (f.hp <= 0) { f.dead = true; f.deadT = 0; ev.push({ type: 'foeKilled', foe: f, how }); }
     else {
       ev.push({ type: 'foeHit', foe: f, how });
       const T = TYPES[f.kind];
-      if (f.isBoss && T.walker && !T.stationary) {
+      if (f.isBoss && f.skin === 'emperador_marciano') { f.recoilDir = srcX !== undefined ? (Math.sign(f.x - srcX) || -f.dir) : -f.dir; f.x += f.recoilDir * 46; f.y -= 18; if (f.minX != null) f.x=Math.max(f.minX,Math.min(f.maxX,f.x)); setState(f,'dizzy'); f.hitCD=0.9; } else if (f.isBoss && T.walker && !T.stationary) {
         // V50: el jefe ya no se puede "encadenar" a patadas: retrocede, avisa y vuelve a embestir.
         f.recoilDir = srcX !== undefined ? (Math.sign(f.x - srcX) || -f.dir) : -f.dir;
         setState(f, 'recoil');

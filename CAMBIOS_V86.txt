@@ -1,0 +1,57 @@
+V86.0.0 · Flashback de Papito Stoker en Cross
+- Papito Stoker es el papá de Sofía y NO es corredor de Cross: de joven
+  trabajaba en la pista como banderero y ayudaba con las motos. Él cuenta
+  la historia; los que corren son los rivales (El Rojo, El Amarillo y
+  La Morada, nombres propuestos).
+- 12 frames nuevos generados con GPT (referencias: Sofía y moto Cross):
+  presente_cuenta, presente_escucha, joven_trabajo, rivales_salida,
+  salida, salto_rival, curva, recta_final, ganador, joven_emocionado,
+  presente_consejo, sofia_decidida. Fondo transparente, sin texto;
+  frames del recuerdo (2-9) en sepia.
+- Hoja assets/motocross/cross_flashback_sheet.webp, celda 448x256,
+  ancla 256,246, misma base que la hoja intro V85.
+- Diálogos cortos de Papito en panel bajo sobre los controles, legible
+  en teléfono, sin tapar la acción.
+- Integración: primera vez que entra a Cross, antes de la cinemática
+  V85 de llegada/subirse; cada fase se salta por separado con tecla,
+  botón, mando o tap; segunda entrada directo a gameplay. Respeta
+  opción de cinemáticas y modo calma; si la hoja no carga en 1,5 s
+  pasa a la siguiente fase. Precarga + precache SW. Sin tocar guardado
+  ni balance. Versión 86.0.0 consistente.
+- Pruebas: test:node completo en verde (incl. v86_cross_flashback
+  32/32 y v85 28/28), test:cross en verde, QA Chromium
+  escritorio+teléfono 11/11, 0 errores JS.
+- Sin APK ni zip de itch (regla de Viridiana: hasta el final), sin
+  push, sin publicar, sin FLUX.
+- Corrección de Viridiana ("Usa frames de Estoker"): las 8 celdas donde
+  sale Papito (0,1,2,3,4,9,10,11) se rehícieron con la identidad real
+  de Estoker de sus frames del juego (estoker_original/platica/explica:
+  pelo corto oscuro con fade, barba recortada, playera roja, jeans,
+  tenis negros, mangas de tatuajes; sin gorra ni canas). Las celdas de
+  carrera sin Papito (5-8) quedaron idénticas pixel a pixel visible.
+  Misma ruta de hoja, celda 448x256 y ancla 256,246; sin bump porque
+  la V86 sigue sin publicar. Paquete corregido:
+  files/v86_cross_flashback_estoker_corregido.zip (sustituye al anterior).
+- Corrección sin banner en la cinemática (sobre V87.0.0 sin publicar, sin
+  bump de versión): el banner de tramo «TRAMO 1/3 · ¡NIVEL NUEVO!» y el
+  aviso «¡A RAMPEAR!» ya no tapan el flashback ni la llegada; esperan en
+  cola y salen al entrar a gameplay, como en una entrada normal. Saltar
+  el flashback a la llegada no los suelta. Segunda entrada, cinemáticas
+  desactivadas y modo calma quedan como antes. Borde verdoso de la celda
+  presente_cuenta limpio (solo esa celda; las demás idénticas en píxeles
+  visibles). CACHE del SW con sufijo -sin-banner y main.js ?v=87.0.0.1
+  para que el cambio llegue a instalaciones V87. Capturas nuevas en
+  files/capturas_v86_cross_sin_banner/ (teléfono no negra ni duplicada).
+
+V88 · HISTORIA NUEVA DEL FLASHBACK (reemplaza la anterior)
+- Canon de Viridiana: Papito Estoker solo pasó por la pista un día
+  andando en su moto de calle y ahí conoció a Viridiana, el amor de
+  su vida, conduciendo su moto de Cross. Ya no es banderero ni hay
+  carrera de rivales.
+- Viridiana, mamá de Sofía: pelo castaño largo, traje Cross rojo/
+  blanco en el recuerdo y blusa roja en presente con la familia.
+- Frames nuevos 2-9 (estoker_pasa, estoker_se_detiene,
+  viridiana_curva, viridiana_salto, viridiana_saluda, se_conocen,
+  enamorados, presente_familia) con Estoker real de referencia;
+  presente 0,1,10,11 reusados. Misma hoja/celda 448x256 ancla 256,246.
+- Clave de vista nueva para que la historia nueva se vea una vez.

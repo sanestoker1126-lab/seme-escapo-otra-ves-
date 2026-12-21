@@ -1,0 +1,57 @@
+V72.0.0 · ESTACIÓN DE FRENTE Y GUADALAJARA CON SENTIDO
+=====================================================
+Queja de Viridiana: «Lo que sigue sin gustarme es el nivel de Guadalajara la verdad ese es
+el peor no le encuentro sentido al del nivel dela estación de tren solo mete trenes que
+pacen por las vías que van de frente solo como parafalls también i se veass peligroso».
+
+ESTACIÓN DEL TREN LIGERO (tramo 11, rehecho)
+- Antes no tenía sentido: mapa espejado con andamios, dos tarimas con aspecto de tren sin
+  rieles ni peligro, un tren decorativo de fondo que pasaba cada 17 s sin tocar a nadie,
+  fondo en perspectiva contra el juego lateral y viento como peligro.
+- Ahora es solo vías, como Parafalls: vestíbulo elevado seguro que enseña el ciclo
+  (verde → bocina y ámbar → tren de frente), 4 vías que se recorren alternando sentido
+  siempre con el tren viniendo DE FRENTE, andenes-refugio entre vía y vía, huecos de
+  bajada en extremos alternos y 2 fosos verdes por vía. Fuera espejo, serpentina,
+  tirolesa, banda, sombrilla, andamios, tren decorativo y viento (contrato sin mod).
+- Tren peligroso a escala: 104 u de alto (1,68 × Sofía; antes el del Metro mide 86 u),
+  vagón de 190 u con librea «TREN LIGERO», local de 3 vagones a ≈394 u/s y exprés de 2
+  a ≈640 u/s. Aviso 2,4 s (local) / 2,0 s (exprés); en difícil 1,92/1,60 s. Verde
+  3,2–4,2 / 2,8–3,6 s. La peor distancia a un refugio es 269 u = 0,74 s corriendo:
+  nadie recibe un golpe inevitable si lee el semáforo.
+- Interbloqueo nuevo: una vía no entra en aviso si su vecina está en aviso o pasando
+  (el verde se estira). Bocina de dos tonos, franja amarilla parpadeante del andén,
+  estela/viento, sacudida mayor y mensaje «¡VIENE EL TREN DE FRENTE! FOSO VERDE O ANDÉN».
+- Arena final sobre la Vía 4: la Paloma del Andén (HP 6) vuela sobre el exprés
+  periódico (el tren no la mata solo), con fosos y dos andenes altos de refugio y sin
+  reja. Contrato conservado: jefe + rápido 80 s + reto cadena 8. Bot que lee semáforos:
+  arena en 18–22 s según dificultad y Paloma vencida en 26,8 s en fácil, sin golpe de tren.
+- Fondo de elevación lateral nocturna (sin vías en perspectiva que compitan); la
+  declaración de background V71 se mantiene. Registro de trenes generalizado por escena
+  (W.rail) con alias W.metro = Línea 3: el Metro y la especial metro_l3 no cambian.
+
+GUADALAJARA COHERENTE (14 tramos)
+- Cuerpos por lugar con alfa 0,45, tope ~90 u y filo claro pisable de 3 px: parque =
+  talud de pasto sin ventanas, mercado = puesto bajo con huacales, barranca = roca,
+  azoteas = pretil + tinaco, noche = fachada oscura con ventanas encendidas, centro/
+  portales/Zapopan/plaza con estilos distintos. Adiós bloques beige flotantes.
+- Hito siempre en cuadro: el sprite del lugar (Catedral, lago, mercado, Rotonda/
+  Degollado, elevación de la estación) se superpone velado tras la ruta también con
+  imagen propia; la Ruta 6 preside la arena de la plaza.
+- Letreros de mitad de tramo por lugar (14 únicos): nombran el sitio, la pieza que se
+  usa y el siguiente destino. El Mercado ya no anuncia peces ni Zapopan vehículos.
+- Rebote con identidad por zona, misma física: hoja en la barranca, nenúfar en el
+  parque, toldo en mercado/centro, tendedero en azoteas, fuente en la plaza y la
+  sombrilla arcoíris solo en Tlaquepaque.
+- Hora monótona: dorada 0–4, anochecer 5–10, noche 11–13 (las colonias de noche y
+  Zapopan conservan su identidad), con línea puente en los capítulos.
+- Peligro frontal telegrafiado sin daño nuevo: barranca con hojas y corriente que se
+  aclaran junto a Sofía, pétalos/hojas ya en el aviso de viento, cable de noche con
+  letrero «⚡ ALTA TENSIÓN».
+- Kit tapatío disfrazado por lugar (mismos ids y recompensas): café de andén, mirador
+  en la barranca con luciérnagas en vez de guirnalda, luces sobre los andenes nunca
+  sobre las vías. HUD con la meta del tramo actual («AHORA: …») y banner de acto solo
+  en su tramo: en el parque ya no sale el acto del metro.
+
+SIN CAMBIOS: orden de tramos/storyIndex, tipos/n/t de contratos y retos, presupuestos
+salvo la estación (prebuilt: 12+4 enemigos + jefe = 17, como antes), guardado, economía,
+escala/cámara de La Calzada y cobertura de backgrounds V71.

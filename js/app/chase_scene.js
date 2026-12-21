@@ -43,6 +43,13 @@
   const css = (c, a) => 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + (a == null ? 1 : Math.round(clamp(a, 0, 1) * 1000) / 1000) + ')';
   // La resolución adaptativa mueve el dpr a cada rato: las texturas se hacen por escalones para no rehacerlas.
   const dprStep = (d) => (d <= 1.2 ? 1 : d <= 1.7 ? 1.5 : 2);
+  const gradCache=new Map();
+  function cachedGrad(ctx,x0,y0,x1,y1,stops){
+    const q=v=>Math.round(v/4)*4, key=[q(x0),q(y0),q(x1),q(y1),stops.map(a=>a[0]+':'+a[1]).join(',')].join('|');
+    let g=gradCache.get(key); if(g)return g;
+    g=ctx.createLinearGradient(x0,y0,x1,y1); for(const [o,c] of stops)g.addColorStop(o,c);
+    if(gradCache.size>96)gradCache.clear(); gradCache.set(key,g); return g;
+  }
 
   /* ---------- Luz según el avance ----------
      sky*: tono del cielo del panorama (modo «color»: conserva sus nubes y su luz) · mul: multiplicación de toda la escena
@@ -67,10 +74,10 @@
       sunX: 0.13, sunY: 0.36, sunR: 0.07, sun: '#ff9d55', sunAmt: 1, rays: 0.9, flare: 0.9,
       shDx: 1.9, shLen: 0.62, shA: 0.32, night: 0.3, wet: 0, rain: 0, storm: 0, petals: 0,
       fog: '#ffa486', fogAmt: 0.3, vig: 0.44, sheen: 0.6 }),
-    night: PRESET({ skyTop: '#070b1d', skyBot: '#262d56', skyAmt: 0.8, mul: '#6a78a8', scr: '#10183a', scrAmt: 0,
+    night: PRESET({ skyTop: '#101838', skyBot: '#46538c', skyAmt: 0.8, mul: '#8b9cc9',   // V106: noche levantada, sin lavar scr: '#10183a', scrAmt: 0,
       sunX: 0.5, sunY: -1, sunR: 0.045, sun: '#ffffff', sunAmt: 0, rays: 0, flare: 0,
       shDx: 0, shLen: 0.16, shA: 0.2, night: 1, wet: 1, rain: 0.85, storm: 1, petals: 0,
-      fog: '#2a3964', fogAmt: 0.34, vig: 0.46, sheen: 0 })
+      fog: '#465a92', fogAmt: 0.24, vig: 0.33, sheen: 0 })
   };
   /* Dónde cambia la luz (x de la ruta, la de la barra de progreso; en los duelos la ruta se detiene y la luz también).
      Tramos: 0 arranque · 9000 patrullas · 24000 rampas · 38500 zopilotes · 53000 tráiler (aparece en 55500). */
@@ -320,9 +327,7 @@
       const fancy = q >= 0.8;
       ctx.globalCompositeOperation = fancy ? 'color' : 'source-over';
       const amt = fancy ? Lt.skyAmt : Lt.skyAmt * 0.45;
-      const g = ctx.createLinearGradient(0, 0, 0, far);
-      g.addColorStop(0, css(Lt.skyTop, amt)); g.addColorStop(0.3, css(Lt.skyBot, amt * 0.9));
-      g.addColorStop(0.55, css(Lt.skyBot, amt * 0.45)); g.addColorStop(0.85, css(Lt.skyBot, amt * 0.1)); g.addColorStop(1, css(Lt.skyBot, 0));
+const g = cachedGrad(ctx,0,0,0,far,[[0,css(Lt.skyTop,amt)],[0.3,css(Lt.skyBot,amt*0.9)],[0.55,css(Lt.skyBot,amt*0.45)],[0.85,css(Lt.skyBot,amt*0.1)],[1,css(Lt.skyBot,0)]]);
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, far);
       ctx.fillStyle = css(Lt.skyTop, amt); ctx.fillRect(0, -L.H, W, L.H);
       ctx.restore();
@@ -339,6 +344,12 @@
         ctx.restore();
       }
       if (Lt.bolt && Lt.flash > 0.2) bolt(ctx, L, Lt.bolt, Lt.flash);
+    }
+    if (Lt.night > 0.05) {   // V106: resplandor de Guadalajara tras la barranca, sin lavar la noche
+      const gg = ctx.createLinearGradient(0, far * 0.45, 0, far);
+      gg.addColorStop(0, 'rgba(255,170,90,0)');
+      gg.addColorStop(1, 'rgba(255,170,90,' + (0.20 * Lt.night).toFixed(3) + ')');
+      ctx.fillStyle = gg; ctx.fillRect(0, far * 0.45, W, far * 0.55);
     }
     if (Lt.sunAmt > 0.02 && Lt.sunY > -0.5) {
       const x = W * Lt.sunX, y = far * Lt.sunY, r = W * Lt.sunR, a = Lt.sunAmt;
@@ -376,18 +387,18 @@
   function haze(ctx, L) {
     const Lt = cur;
     if (Lt.fogAmt < 0.02) return;
-    const y0 = L.far * 0.3, g = ctx.createLinearGradient(0, y0, 0, L.far + 2);
-    g.addColorStop(0, css(Lt.fog, 0)); g.addColorStop(0.65, css(Lt.fog, Lt.fogAmt * 0.5)); g.addColorStop(1, css(Lt.fog, Lt.fogAmt));
+const y0 = L.far * 0.3, g = cachedGrad(ctx,0,y0,0,L.far+2,[[0,css(Lt.fog,0)],[0.65,css(Lt.fog,Lt.fogAmt*0.5)],[1,css(Lt.fog,Lt.fogAmt)]]);
     ctx.fillStyle = g; ctx.fillRect(0, y0, L.W, L.far - y0 + 2);
   }
-  /** Luz de los faroles de la banqueta lejana (desde el atardecer). (X, Y): pie del farol; k: escala del farol. */
-  function farLamp(X, Y, k) {
+  /** Luz de los faroles de la banqueta lejana (desde el atardecer). (X, Y): pie del farol; k: escala; m: alto en u
+      (V66: el farol creció a 190 u ≈ 5 m y la luz sigue a su cabeza, en proporción). */
+  function farLamp(X, Y, k, m) {
     const on = cur.night;
     if (on < 0.05) return;
-    const lx = X + 19 * k, ly = Y - 125 * k;
-    addLamp(lx, ly, Y + 26 * k, 30 * k, [255, 200, 120], 0.8 * on);
-    addGlow(lx, ly, 8 * k, 10 * k, [255, 236, 190], 0.9 * on);
-    addGlow(lx + 6 * k, Y + 20 * k, 150 * k, 24 * k, [255, 186, 110], 0.28 * on);
+    const r = (m || 190) / 150, lx = X + 19 * r * k, ly = Y - 125 * r * k;
+    addLamp(lx, ly, Y + 26 * k, 30 * r * k, [255, 200, 120], 0.8 * on);
+    addGlow(lx, ly, 8 * r * k, 10 * r * k, [255, 236, 190], 0.9 * on);
+    addGlow(lx + 6 * k, Y + 20 * k, 150 * r * k, 24 * k, [255, 186, 110], 0.28 * on);
   }
 
   /* ---------- Asfalto ---------- */
@@ -513,22 +524,62 @@
     decals(ctx, S, L, T, blurA);
     // Bruma sobre la orilla lejana y oclusión junto a las dos guarniciones.
     if (Lt.fogAmt > 0.02) {
-      const g = ctx.createLinearGradient(0, L.far, 0, L.far + roadH * 0.3);
-      g.addColorStop(0, css(Lt.fog, Lt.fogAmt * 0.7)); g.addColorStop(1, css(Lt.fog, 0));
+const g = cachedGrad(ctx,0,L.far,0,L.far+roadH*0.3,[[0,css(Lt.fog,Lt.fogAmt*0.7)],[1,css(Lt.fog,0)]]);
       ctx.fillStyle = g; ctx.fillRect(0, L.far, L.W, roadH * 0.3);
     }
-    const ao = ctx.createLinearGradient(0, L.near - roadH * 0.09, 0, L.near);
-    ao.addColorStop(0, 'rgba(0,0,0,0)'); ao.addColorStop(1, 'rgba(0,0,0,0.22)');
+const ao = cachedGrad(ctx,0,L.near-roadH*0.09,0,L.near,[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,0.22)']]);
     ctx.fillStyle = ao; ctx.fillRect(0, L.near - roadH * 0.09, L.W, roadH * 0.09);
-    const aoF = ctx.createLinearGradient(0, L.far, 0, L.far + roadH * 0.05);
-    aoF.addColorStop(0, 'rgba(0,0,0,0.25)'); aoF.addColorStop(1, 'rgba(0,0,0,0)');
+const aoF = cachedGrad(ctx,0,L.far,0,L.far+roadH*0.05,[[0,'rgba(0,0,0,0.25)'],[1,'rgba(0,0,0,0)']]);
     ctx.fillStyle = aoF; ctx.fillRect(0, L.far, L.W, roadH * 0.05);
     // Piso mojado: más oscuro, con brillo frío del cielo.
     if (Lt.wet > 0.02) {
-      ctx.fillStyle = 'rgba(6,10,24,' + 0.24 * Lt.wet + ')'; ctx.fillRect(0, L.far, L.W, roadH);
+      ctx.fillStyle = 'rgba(6,10,24,' + 0.13 * Lt.wet + ')'; ctx.fillRect(0, L.far, L.W, roadH);
       const g = ctx.createLinearGradient(0, L.far, 0, L.near);
-      g.addColorStop(0, 'rgba(120,150,215,' + 0.12 * Lt.wet + ')'); g.addColorStop(0.5, 'rgba(120,150,215,0)');
+      g.addColorStop(0, 'rgba(130,165,230,' + 0.20 * Lt.wet + ')'); g.addColorStop(0.5, 'rgba(120,150,215,0)');
       ctx.fillStyle = g; ctx.fillRect(0, L.far, L.W, roadH);
+    }
+    // V106 · Noche viva: el asfalto mojado devuelve la ciudad. Estelas verticales bajo cada farol
+    // (ancladas al mundo, pasan con la velocidad), charcos que reflejan el cielo y reflectores
+    // de guarnición. Solo con piso mojado; de día no se dibuja nada de esto.
+    if (Lt.wet > 0.05 && q >= 0.62) {
+      const w = Lt.wet, SP = 620;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (let i = Math.floor((L.x1 - SP) / SP); i <= Math.floor((L.x2 + SP) / SP); i++) {
+        const X = L.sx(i * SP + 310);
+        if (X < -160 || X > L.W + 160) continue;
+        const neon = hs(i, 71);
+        const col = neon > 0.86 ? '255,90,200' : neon > 0.74 ? '90,220,255' : '255,196,110';
+        const sw2 = (26 + hs(i, 73) * 22) * k, len = roadH * (0.34 + hs(i, 75) * 0.3);
+        const g2 = ctx.createLinearGradient(0, L.far, 0, L.far + len);
+        g2.addColorStop(0, 'rgba(' + col + ',' + (0.52 * w).toFixed(3) + ')');
+        g2.addColorStop(1, 'rgba(' + col + ',0)');
+        ctx.fillStyle = g2;
+        for (let j = 0; j < 3; j++) {   // estela rota por la lluvia, no un rectángulo perfecto
+          const jx = X - sw2 / 2 + hs(i * 7 + j, 77) * sw2 * 0.5;
+          ctx.fillRect(jx, L.far + roadH * 0.02 + j * len * 0.3, sw2 * (0.34 - j * 0.07), len * 0.24);
+        }
+        // Charco grande con reflejo del cielo y brillo del farol.
+        const px = X + (hs(i, 79) - 0.5) * 300 * k, py = L.far + roadH * (0.3 + hs(i, 81) * 0.55);
+        const prx = (70 + hs(i, 83) * 80) * k, pry = prx * 0.16;
+        const pg = ctx.createRadialGradient(px, py, 2, px, py, prx);
+        pg.addColorStop(0, 'rgba(165,195,255,' + (0.44 * w).toFixed(3) + ')');
+        pg.addColorStop(0.7, 'rgba(90,120,200,' + (0.13 * w).toFixed(3) + ')');
+        pg.addColorStop(1, 'rgba(90,120,200,0)');
+        ctx.fillStyle = pg; ctx.beginPath(); ctx.ellipse(px, py, prx, pry, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = 'rgba(' + col + ',' + (0.22 * w).toFixed(3) + ')';
+        ctx.beginPath(); ctx.ellipse(px, py, prx * 0.4, pry * 0.5, 0, 0, 7); ctx.fill();
+      }
+      ctx.restore();
+      // Reflectores de guarnición lejana: rojo/blanco alternos, se leen a velocidad.
+      const RP = 310;
+      for (let i = Math.floor(L.x1 / RP); i <= Math.floor(L.x2 / RP); i++) {
+        const X = L.sx(i * RP + 155), Y = L.far + roadH * 0.045;
+        if (X < -20 || X > L.W + 20) continue;
+        const red = (i & 1) === 0;
+        ctx.fillStyle = red ? '#ff5040' : '#fff6da';
+        ctx.fillRect(X - 3.4 * k, Y - 3 * k, 6.8 * k, 4.6 * k);
+        addGlow(X, Y - k, 13 * k, 6 * k, red ? [255, 80, 64] : [255, 240, 200], 0.55 * w);
+      }
     }
     // Reflejo del sol bajo sobre el asfalto.
     const sh = Lt.sheen * Lt.sunAmt;
@@ -628,7 +679,8 @@
     ctx.lineCap = 'butt';
     // Líneas de orilla (continuas) y de carril (discontinuas, gastadas) con reflectantes.
     const edgeTop = L.far + roadH * 0.045, edgeBot = L.near - roadH * 0.04;
-    ctx.fillStyle = paint + '0.6)'; ctx.fillRect(0, edgeTop - 1.2 * k, L.W, 2.4 * k); ctx.fillRect(0, edgeBot - 1.3 * k, L.W, 2.6 * k);
+    ctx.fillStyle = 'rgba(242,194,48,' + (0.62 + Lt.night * 0.3).toFixed(3) + ')'; ctx.fillRect(0, edgeTop - 1.4 * k, L.W, 2.8 * k);   // V106 línea amarilla de orilla
+    ctx.fillStyle = paint + (0.6 + Lt.night * 0.32).toFixed(3) + ')'; ctx.fillRect(0, edgeBot - 1.3 * k, L.W, 2.6 * k);
     const dash = 90, per = 160, tail = blurA * 34, night = Lt.night;
     for (const b of [0.35, 0.65]) {
       const y = L.far + roadH * b, th = 3.2 * k * (0.9 + 0.12 * b);
@@ -653,7 +705,9 @@
   /* ---------- Primer plano: guarnición, banqueta y objetos por tramo ---------- */
   // Profundidad de la banqueta: d = 0 en la guarnición, 1 en el borde de abajo de la pantalla. f = cuánto más grande
   // y más rápido se ve que la calle (la calle del carril de abajo es f = 1).
-  const depthF = (d) => 1.05 + 0.75 * d;
+  // V66: f baja de 1,05+0,75·d a 1,02+0,4·d — con la escala real (38 u/m) la fila de atrás (d=0,74, f=1,32) ya no
+  // compite con el carril cercano y la de enfrente (d=1,05, f=1,44) pasa un 44 % más rápido, no casi el doble.
+  const depthF = (d) => 1.02 + 0.4 * d;
   const THEMES = [
     { back: ['planter', 'bench', 'bollards', 'hydrant', 'bin', 'planter'], front: ['planter', 'bollards', 'hydrant'] },   // arranque
     { back: ['busstop', 'kiosk', 'bench', 'bin', 'bollards', 'planter'], front: ['bollards', 'hydrant', 'bin'] },         // patrullas
@@ -661,12 +715,21 @@
     { back: ['chain', 'cabinet', 'tires', 'oildrums', 'chain', 'tires'], front: ['tires', 'oildrums', 'cabinet'] },       // industrial
     { back: ['bench', 'bollards', 'bin', 'hydrant', 'puddle', 'puddle'], front: ['bollards', 'puddle', 'hydrant'] }     // noche
   ];
+  /* V66 · Objetos a escala real (38 u/m): w/h = caja del dibujo en PAINT; m = alto real en metros; ph = alto pintado
+     en esas mismas unidades. u = m·38/ph lleva el dibujo a su tamaño del mundo (antes el tambor medía 72 u y la
+     barrera 64 u, y con el depthF viejo salían conos gigantes junto a Sofía). Alturas: jardinera 0,8 · banca 0,85 ·
+     bolardos 0,9 · hidrante 0,75 · bote 1,0 · parada 2,6 · quiosco 2,4 · barrera de obra 1,0 · malla 1,8 · tambor
+     vial 0,9 · varilla 0,6 · cerca 2,2 · gabinete 1,6 · llantas (diámetro 0,65) · tambos 0,9. */
   const PROPS = {
-    planter: { w: 132, h: 84 }, bench: { w: 128, h: 66 }, bollards: { w: 124, h: 52 }, hydrant: { w: 44, h: 52 }, bin: { w: 48, h: 74 },
-    busstop: { w: 184, h: 118 }, kiosk: { w: 140, h: 106 }, barrierW: { w: 154, h: 64 }, fence: { w: 216, h: 100 }, drum: { w: 56, h: 72 },
-    rebar: { w: 178, h: 48 }, chain: { w: 242, h: 114 }, cabinet: { w: 70, h: 96 }, tires: { w: 70, h: 66 }, oildrums: { w: 104, h: 72 },
-    puddle: { w: 160, h: 14, flat: true }
+    planter: { w: 132, h: 84, m: 0.8, ph: 71 }, bench: { w: 128, h: 66, m: 0.85, ph: 64 }, bollards: { w: 124, h: 52, m: 0.9, ph: 46 },
+    hydrant: { w: 44, h: 52, m: 0.75, ph: 50 }, bin: { w: 48, h: 74, m: 1.0, ph: 70 },
+    busstop: { w: 184, h: 118, m: 2.6, ph: 115 }, kiosk: { w: 140, h: 106, m: 2.4, ph: 96 },
+    barrierW: { w: 154, h: 64, m: 1.0, ph: 58 }, fence: { w: 216, h: 100, m: 1.8, ph: 97 }, drum: { w: 56, h: 72, m: 0.9, ph: 66 },
+    rebar: { w: 178, h: 48, m: 0.6, ph: 40 }, chain: { w: 242, h: 114, m: 2.2, ph: 111 }, cabinet: { w: 70, h: 96, m: 1.6, ph: 90 },
+    tires: { w: 70, h: 66, m: 0.58, ph: 52 }, oildrums: { w: 104, h: 72, m: 0.9, ph: 65 },
+    puddle: { w: 160, h: 14, flat: true, u: 0.7 }
   };
+  for (const key in PROPS) { const P = PROPS[key]; if (P.m) P.u = P.m * 38 / P.ph; }   // una vez, al cargar
   const propCache = new Map();
   function propSprite(type, variant, px, dark, blurPx) {
     const key = type + '|' + variant + '|' + Math.round(px * 40) + '|' + dark + '|' + blurPx;
@@ -1128,7 +1191,9 @@
     propRow(ctx, S, L, { d: 0.74, step: 290, odds: 0.72, dark: 0.08, blur: 0, salt: 81, list: 'back', top: yC + 6 * k, holes });
     ctx.restore();
   }
-  /** Fila de enfrente: muy cerca, desenfocada y oscura; pasa casi al doble de rápido (después de los vehículos). */
+  /** Fila de enfrente: muy cerca, desenfocada y oscura (después de los vehículos). V66: con objetos a escala real
+      y el depthF nuevo, d baja de 1,32 a 1,05 — si no, la base quedaba tan abajo que un tambor de 0,9 m ni asomaba;
+      ahora asoma recortado por el borde inferior, como primer plano de verdad. */
   function nearRow(ctx, S, L, T) {
     if (q < 0.6) return;
     const holes = holesOf(S, L);
@@ -1136,7 +1201,7 @@
     clipHoles(ctx, holes, L.near - 2, L.H + 600, L.W);
     // De noche esta fila se oscurece más (va después de la gradación del escenario): queda en silueta.
     const dark = Math.round((0.5 + 0.2 * cur.night) * 10) / 10;
-    propRow(ctx, S, L, { d: 1.32, step: 900, odds: 0.5, dark, blur: q >= 0.8 ? 2.2 : 0, salt: 91, list: 'front', top: L.near + 30 * L.k, holes });
+    propRow(ctx, S, L, { d: 1.05, step: 900, odds: 0.5, dark, blur: q >= 0.8 ? 2.2 : 0, salt: 91, list: 'front', top: L.near + 30 * L.k, holes });
     ctx.restore();
   }
   /** Qué objeto va en la casilla i: el de su tema, y si quedó igual al de la casilla anterior, el siguiente de la lista. */
@@ -1160,7 +1225,7 @@
       if (X < -400 || X > W + 400) continue;
       const type = propType(R, i);
       const P = PROPS[type];
-      let sc = f;
+      let sc = f * (P.u || 1);   // V66: tamaño real del objeto × profundidad de su fila
       if (!P.flat) sc = Math.min(sc, Math.max(0.35, (base - R.top) / (P.h * k)));
       const spr = propSprite(type, i & 3, sc * k * ds, R.dark, R.blur);
       if (!spr) continue;
@@ -1271,6 +1336,8 @@
     lightPass, uiPass, resetQueues, addGlow, addBeam, addLamp, addUI, vehicleLights,
     castShadow, spriteShadow, silhouette, contactShadow, drawGlow,
     lightAt, KEYS, LIGHT,
+    v106: { noche: 'mul #8b9cc9, vig 0.33, fog 0.24', reflejos: 'estelas de farol/neon + charcos + reflectores con wet>0.05', orilla: 'linea amarilla' },
+    v110: { noche: 'mul #8b9cc9 vig 0.33 fog 0.24, estelas 0.52 charcos 0.44' },
     _force(x) { FORCE = x == null ? null : +x; }
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

@@ -51,14 +51,19 @@
      de la figura; en los autos, largo). Los autos vienen mirando a la izquierda: se voltean para ir en nuestro sentido.
      v = velocidad propia en el mundo (u/s, hacia la derecha): con la moto a 560 u/s, los autos de fondo (220 u/s) se ven
      a 0,61 de la calle y los peatones caminan sin patinar. Árboles y faroles quedan fijos en la banqueta (factor 1). */
+  /* V66 · Escala real (SCALE.uPerM = 38 u/m): m ya en metros del mundo. Autos de fondo: camioneta 4,9 m, sedán 4,5 m,
+     vocho 4,0 m y el cuarto es el autobús: 11 m serían 418 u y, aun con la bruma y el factor de fondo (0,68), mediría
+     ~290 px a 1280 de ancho — un monstruo junto al sedán del carril (168 px) — así que queda recortado a 252 u (6,6 m,
+     un microbús): se lee «camión» sin comerse la calle. Peatones ~1,65 m (63 u; la familia y la señora, algo menos),
+     jacaranda ~5,3 m y farol ~5 m. */
   const STREET = Object.freeze({
     cars: { src: 'assets/calzada/parallax/traffic_cars.webp', flip: true, v: 220, step: 520, odds: 0.55,
-      cells: [[8, 53, 240, 131, 120, 112], [264, 74, 240, 110, 117, 124], [520, 85, 240, 99, 117, 124], [776, 76, 240, 108, 107, 270]] },
+      cells: [[8, 53, 240, 131, 120, 186], [264, 74, 240, 110, 117, 171], [520, 85, 240, 99, 117, 152], [776, 76, 240, 108, 107, 252]] },
     people: { src: 'assets/calzada/parallax/sidewalk_people.webp', step: 300, odds: 0.5,
       // familia, muchacho, ciclista, señora, el de la fruta (alto en el mundo y velocidad al caminar)
-      cells: [[8, 90, 240, 222, 120, 46, 38], [313, 8, 141, 304, 72, 62, 52], [520, 18, 240, 294, 117, 60, 150], [828, 8, 136, 304, 68, 60, 44], [1032, 24, 240, 288, 115, 58, 30]] },
-    tree: { src: 'assets/calzada/parallax/jacarandas.webp', cell: [17, 8, 478, 624, 248], m: 175, step: 760, odds: 0.6 },
-    lamp: { src: 'assets/calzada/parallax/faroles.webp', cell: [49, 8, 157, 624, 17], m: 150, step: 980, odds: 0.75 }
+      cells: [[8, 90, 240, 222, 120, 58, 38], [313, 8, 141, 304, 72, 63, 52], [520, 18, 240, 294, 117, 63, 150], [828, 8, 136, 304, 68, 60, 44], [1032, 24, 240, 288, 115, 62, 30]] },
+    tree: { src: 'assets/calzada/parallax/jacarandas.webp', cell: [17, 8, 478, 624, 248], m: 200, step: 760, odds: 0.6 },
+    lamp: { src: 'assets/calzada/parallax/faroles.webp', cell: [49, 8, 157, 624, 17], m: 190, step: 980, odds: 0.75 }
   });
   /* V63.3 · Tráfico y patrullas con arte aportado (assets/calzada/vehiculos): perfiles recortados del fondo blanco.
      El arte mira a la izquierda y se voltea (el tráfico avanza a la derecha). w = ancho del dibujo / largo del vehículo;
@@ -67,7 +72,13 @@
     patrol: { src: 'assets/calzada/vehiculos/patrulla_persecucion.webp', w: 1.02, foot: 0.037, bar: [-0.1, 0.92] },
     sedan: { src: 'assets/calzada/vehiculos/trafico_sedan.webp', w: 1.04, foot: 0 },
     taxi: { src: 'assets/calzada/vehiculos/trafico_taxi.webp', w: 1.0, foot: 0 },
-    vocho: { src: 'assets/calzada/vehiculos/trafico_vocho.webp', w: 1.04, foot: 0 }
+    vocho: { src: 'assets/calzada/vehiculos/trafico_vocho.webp', w: 1.04, foot: 0 },
+    // V83 · Arte nuevo: SUV de Los Zopilotes (antes procedural), pickup y microbús civiles, tráiler jefe.
+    // El tráiler ya viene con la cabina a la derecha y el texto legible: no se voltea (flip: false).
+    suv: { src: 'assets/calzada/vehiculos/suv_zopilotes.webp', w: 1.02, foot: 0.02 },
+    pickup: { src: 'assets/calzada/vehiculos/trafico_pickup.webp', w: 1.02, foot: 0 },
+    microbus: { src: 'assets/calzada/vehiculos/trafico_microbus.webp', w: 1.02, foot: 0 },
+    truck: { src: 'assets/calzada/vehiculos/trailer_zopilotes.webp', w: 1.0, foot: 0, flip: false }
   });
   const NITRO_FLAME = Object.freeze({ src: 'assets/calzada/fx/nitro_llama.webp', aspect: 212 / 512, tip: [0.97, 0.52] });
   const urls = () => [NITRO_FLAME.src, SOFIA_MOTO.src, LUNA, MORITA, SOFIA, ...FONDOS, ...RIDER_URLS, MJEFE.src, SENORA.src,
@@ -201,7 +212,7 @@
     VFX.burst = Math.max(0, VFX.burst - dt);
     VFX.prev = { x: P.x, ly: P.ly, air: P.air, boost: P.boostT > 0, v: P.v };
   }
-  const roadY = (L, ly) => L.laneY(ly) + 26 * L.k * L.laneS(ly);
+  const roadY = (L, ly) => L.laneY(ly) + 26 * L.k * L.laneScale(ly);
   /** Lo que va sobre el asfalto (bajo los vehículos): derrapes, aros de aterrizaje y polvo. */
   function vfxGround(L) {
     ctx.lineCap = 'round';
@@ -235,14 +246,14 @@
     const t = CARD.t, a = t < 0.22 ? t / 0.22 : t > 1.75 ? Math.max(0, 1 - (t - 1.75) / 0.45) : 1;
     if (a <= 0) return;
     const ease = 1 - Math.pow(1 - Math.min(1, t / 0.35), 3), slide = (1 - ease) * L.W * 0.35;
-    const y = L.H * 0.4, h = Math.min(110, L.H * 0.15), sk = 16, W = L.W;
+    const y = Math.max(132, L.H * 0.24), h = Math.min(76, L.H * 0.11), sk = 10, W = L.W;   // V67: banner sobre la acción, no sobre Sofía
     ctx.save(); ctx.globalAlpha = a;
-    ctx.fillStyle = 'rgba(12,6,22,0.82)';
+    ctx.fillStyle = 'rgba(12,6,22,0.78)';
     ctx.beginPath(); ctx.moveTo(-20, y - h / 2 + sk); ctx.lineTo(W + 20, y - h / 2 - sk); ctx.lineTo(W + 20, y + h / 2 - sk); ctx.lineTo(-20, y + h / 2 + sk); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = '#ff3b4b'; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.moveTo(-20, y - h / 2 + sk); ctx.lineTo(W + 20, y - h / 2 - sk); ctx.moveTo(-20, y + h / 2 + sk); ctx.lineTo(W + 20, y + h / 2 - sk); ctx.stroke();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const big = Math.round(Math.min(46, W / (CARD.name.length * 0.62 + 2))), small = Math.round(Math.max(10, big * 0.36));
+    const big = Math.round(Math.min(34, W / (CARD.name.length * 0.62 + 2))), small = Math.round(Math.max(10, big * 0.36));
     ctx.font = '900 ' + small + 'px system-ui,sans-serif'; ctx.fillStyle = '#ffd36a';
     ctx.fillText(CARD.sub.split('').join(' '), W / 2 + slide * 0.6, y - big * 0.62);
     ctx.font = '900 ' + big + 'px system-ui,sans-serif'; ctx.lineJoin = 'round';
@@ -282,7 +293,8 @@
 
   // V58.8.30: `fxQ` = calidad de efectos (la misma escala 0,55–1 de la resolución adaptativa): por debajo de 0,8 se
   // recortan el polvo, la estela fantasma y la estela de giro de las llantas.
-  let canvas = null, ctx = null, shakeMul = 1, camY = 0, lastT = 0, fxQ = 1;
+  let canvas = null, ctx = null, shakeMul = 1, camY = 0, lastT = 0, fxQ = 1, zoomMul = 1, calmOpt=false, contrastOpt=false;
+  const gradCache=new Map(); function cachedGrad(x0,y0,x1,y1,stops){const q=v=>Math.round(v/4)*4,key=[q(x0),q(y0),q(x1),q(y1),stops.map(a=>a[0]+':'+a[1]).join(',')].join('|');let g=gradCache.get(key);if(g)return g;g=ctx.createLinearGradient(x0,y0,x1,y1);for(const[o,c]of stops)g.addColorStop(o,c);if(gradCache.size>96)gradCache.clear();gradCache.set(key,g);return g;}
   const R = () => NS.Render;
   const img = (src) => R().image(src);
   const ok = (im) => R().ready(im);
@@ -290,45 +302,240 @@
   const CIVIL_COLORS = ['#c23b3b', '#3a6fc4', '#e4e4e4', '#7b4fb3', '#2f8f6a', '#d98a2b', '#6b6f78'];
 
   function init(el) { canvas = el; ctx = canvas.getContext('2d'); }
-  function setOptions(o) { if (o && o.shake != null) shakeMul = o.shake; if (o && Number.isFinite(o.fx)) fxQ = Math.max(0.5, Math.min(1, o.fx)); }
+  function setOptions(o) { if(o&&o.calm!=null)calmOpt=!!o.calm; if(o&&o.contrast!=null)contrastOpt=!!o.contrast; if (o && o.shake != null) shakeMul = calmOpt?0:o.shake; if (o && Number.isFinite(o.fx)) fxQ = Math.max(0.5, Math.min(1, o.fx)); if (o && Number.isFinite(o.zoomMul)) zoomMul = Math.max(0.7, Math.min(1.25, o.zoomMul)); }
+
+  /* ---------- Cámara V66.1: cerca de Sofía, escala intacta ---------- */
+  /* El zoom es solo de cámara: multiplica k (px por unidad del mundo) igual para Sofía, coches, tráiler,
+     objetos y distancias, así las proporciones en metros de V66 no cambian y las hitboxes ni se tocan.
+     Cerca y baja a velocidad normal (Sofía protagonista); se abre con la velocidad/nitro y en el aire para
+     conservar tiempo de reacción, y se acerca un poco en cámara lenta/takedown. El ancla se corre a la
+     izquierda con la velocidad (lookahead): se ve más camino por delante justo cuando más falta hace.
+     Con «reducir movimiento» o calidad baja la cámara queda fija en un zoom intermedio, sin vaivén. */
+  const CAMERA = Object.freeze({
+    base: Object.freeze({ landscape: 1.72, portrait: 1.52 }),   // zoom a crucero (560 u/s)
+    open: Object.freeze({ landscape: 1.32, portrait: 1.18 }),   // zoom a nitro pleno (1120 u/s)
+    fixed: Object.freeze({ landscape: 1.55, portrait: 1.35 }),  // reducir movimiento / calidad baja
+    max: 1.85,
+    /** Objetivo puro de cámara: { zoom, anchor } (anchor = fracción del ancho donde va Sofía). */
+    target(o) {
+      const portrait = !!(o && o.portrait);
+      const mul = (o && o.mul) || 1;
+      if (o && o.fixed) return { zoom: Math.min(CAMERA.max, (portrait ? CAMERA.fixed.portrait : CAMERA.fixed.landscape) * mul), anchor: portrait ? 0.19 : 0.18 };
+      const v = Math.max(0, (o && o.v) || 0);
+      let t = Math.max(0, Math.min(1, (v - 560) / 560));        // 0 a crucero, 1 a nitro pleno
+      if (o && o.boost) t = Math.max(t, 0.85);
+      t = Math.pow(t, 0.8);
+      const base = portrait ? CAMERA.base.portrait : CAMERA.base.landscape;
+      const open = portrait ? CAMERA.open.portrait : CAMERA.open.landscape;
+      let zoom = base + (open - base) * t;
+      if (o && o.air) zoom *= 0.92;                              // en el aire se abre para ver dónde cae
+      if (o && o.slowmo) zoom *= 1.06;                           // takedown: un poco más cerca, sin tapar el banner
+      zoom = Math.max(0.85, Math.min(CAMERA.max, zoom * mul));   // opción ZOOM: cerca ×1,12 · lejos ×0,82
+      const anchor = (portrait ? 0.2 : 0.2) - (portrait ? 0.04 : 0.045) * t;
+      return { zoom, anchor };
+    },
+  });
+  const camState = { S: null, zoom: 0, anchor: 0.2 };
+  function cameraFor(S, portrait, dtR) {
+    const P = S.P;
+    const fixed = reducedMotion() || fxQ < 0.6;
+    const want = CAMERA.target({ portrait, fixed, mul: zoomMul, v: P.v, boost: P.boostT > 0, air: !!P.air,
+      slowmo: (S.timeScale || 1) < 0.85 || !!S.banner });
+    if (camState.S !== S || !camState.zoom || !(dtR > 0) || dtR > 0.25) {
+      camState.S = S; camState.zoom = want.zoom; camState.anchor = want.anchor;   // arranque sin barrido
+    } else {
+      // Abrir rápido (reacción ante el tráfico), cerrar despacio (sin mareo al bajar la velocidad).
+      const rate = want.zoom < camState.zoom ? 2.8 : 1.6;
+      const a = Math.min(1, dtR * rate);
+      camState.zoom += (want.zoom - camState.zoom) * a;
+      camState.anchor += (want.anchor - camState.anchor) * Math.min(1, dtR * 2.2);
+    }
+    return camState;
+  }
 
   /* ---------- Geometría de pantalla ---------- */
-  function layout(S) {
+  function layout(S, dtR) {
     const W = canvas.clientWidth || root.innerWidth, H = canvas.clientHeight || root.innerHeight;
     const dpr = canvas.width / Math.max(1, W);
     const portrait = W < H * 0.9;
-    // En horizontal la calzada va alta para que los botones táctiles (abajo a la derecha) no tapen lo que viene.
-    const k = W / (portrait ? 640 : 1250);
-    const far = H * (portrait ? 0.36 : 0.34), near = H * (portrait ? 0.64 : 0.70);
+    const cam = cameraFor(S, portrait, dtR || 0);
+    // V66.1: k lleva el zoom de cámara; la vista pasa de 1250 u a ~727 u a crucero (moto ≈136 px a 1280).
+    const k = W / (portrait ? 640 : 1250) * cam.zoom;
+    // La calzada ocupa más alto (carriles más separados, como una cámara baja y cerca); el fondo queda arriba
+    // y la banqueta de enfrente abajo sin comerse los botones táctiles.
+    const far = H * (portrait ? 0.40 : 0.32), near = H * (portrait ? 0.76 : 0.78);   // V66.2: en vertical la calzada baja y se ensancha (antes media pantalla era banqueta vacía)
     const laneY = (ly) => far + (near - far) * (0.2 + 0.3 * ly);
-    const laneS = (ly) => 0.84 + 0.08 * ly;
-    const anchor = W * (portrait ? 0.24 : 0.22);
+    /* V66 · Escala por carril en un solo lugar: carril 0 = 0,84 · 1 = 0,92 · 2 = 1,00. Todo lo que va en un carril
+       (Sofía, vehículos, objetos, proyectiles, partículas y la escena) multiplica su tamaño en u por k·laneScale(ly)
+       y apoya las llantas en laneY(ly) + 26·k·laneScale(ly): así la proporción moto < coche < tráiler se conserva
+       igual en los tres carriles. `laneS` queda como alias para chase_scene.js. */
+    const laneScale = (ly) => 0.84 + 0.08 * ly;
+    const anchor = W * cam.anchor;
     const sx = (x) => anchor + (x - (S.cam.x + 150)) * k;
-    return { W, H, dpr, portrait, k, far, near, laneY, laneS, sx, x1: S.cam.x + 150 - anchor / k - 300, x2: S.cam.x + 150 + (W - anchor) / k + 300 };
+    const uPerM = (NS.Chase && NS.Chase.SCALE && NS.Chase.SCALE.uPerM) || 38;
+    return { W, H, dpr, portrait, k, far, near, laneY, laneS: laneScale, laneScale, uPerM, sx, zoom: cam.zoom, anchorFrac: cam.anchor, x1: S.cam.x + 150 - anchor / k - 300, x2: S.cam.x + 150 + (W - anchor) / k + 300 };
   }
 
-  /* ---------- Fondo: panoramas de la Calzada ---------- */
-  function backdrop(S, L) {
-    const sky = ctx.createLinearGradient(0, -L.H, 0, L.far);
-    sky.addColorStop(0, '#2f7fe0'); sky.addColorStop(1, '#8cc8ff');
-    ctx.fillStyle = sky; ctx.fillRect(0, -L.H, L.W, L.far + L.H + 30);
+  /* ---------- Fondo: un panorama por tramo (V71) ----------
+     Antes 4 panoramas en ciclo por distancia, desalineados de los 5 tramos (Agua Azul reaparecía
+     en patrullas). Ahora cada tramo declara su fondo (SECTIONS[].background): el panorama arranca
+     alineado al inicio del tramo, se funde con el siguiente cerca de la frontera y el tramo del
+     tráiler usa un 5º fondo procedural de barranca con puente, derivado del estilo existente. */
+  let barrancaPano = null;
+  function barrancaPanorama() {
+    if (barrancaPano) return barrancaPano;
+    if (typeof document === 'undefined') return null;
+    const c = document.createElement('canvas'); c.width = 1916; c.height = 821;
+    const x = c.getContext('2d');
+    let seed = 97; const rnd = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+    const sky = x.createLinearGradient(0, 0, 0, 624);
+    sky.addColorStop(0, '#3a4a8a'); sky.addColorStop(0.45, '#c96a72'); sky.addColorStop(0.78, '#f29a6a'); sky.addColorStop(1, '#ffc98a');
+    x.fillStyle = sky; x.fillRect(0, 0, 1916, 821);
+    const sun = x.createRadialGradient(1420, 300, 10, 1420, 300, 320);
+    sun.addColorStop(0, 'rgba(255,240,200,0.95)'); sun.addColorStop(0.25, 'rgba(255,200,130,0.55)'); sun.addColorStop(1, 'rgba(255,200,130,0)');
+    x.fillStyle = sun; x.fillRect(1050, 0, 760, 624);
+    x.fillStyle = '#fff3d0'; x.beginPath(); x.arc(1420, 300, 62, 0, Math.PI * 2); x.fill();
+    for (let i = 0; i < 26; i++) { x.globalAlpha = 0.16 + rnd() * 0.22; x.fillStyle = '#ffe0d0';
+      x.beginPath(); x.ellipse(rnd() * 1916, 60 + rnd() * 260, 90 + rnd() * 170, 17 + rnd() * 20, 0, 0, Math.PI * 2); x.fill(); }
+    x.globalAlpha = 1;
+    // Capas de la barranca (verde oscuro hacia el frente) con el río al fondo.
+    const layers = [['#7a9a72', 330], ['#5d8458', 420], ['#44684a', 510], ['#2f5038', 624]];
+    layers.forEach(([col, base], li) => {
+      x.fillStyle = col; x.beginPath(); x.moveTo(0, 821); x.lineTo(0, base);
+      for (let px = 0; px <= 1916; px += 96) x.lineTo(px, base - 60 - Math.abs(Math.sin(px * 0.0016 + li * 2.2)) * 130 - rnd() * 36);
+      x.lineTo(1916, 821); x.closePath(); x.fill();
+      for (let i = 0; i < 60; i++) { const tx = rnd() * 1916, ty = base - rnd() * 90;
+        x.globalAlpha = 0.75; x.fillStyle = li % 2 ? '#3d6e44' : '#527f4e';
+        x.beginPath(); x.ellipse(tx, ty, 26 + rnd() * 34, 15 + rnd() * 14, 0, 0, Math.PI * 2); x.fill(); }
+      x.globalAlpha = 1;
+    });
+    x.strokeStyle = 'rgba(190,232,238,0.85)'; x.lineWidth = 26; x.lineCap = 'round'; x.beginPath();
+    x.moveTo(180, 700); x.quadraticCurveTo(700, 560, 1080, 610); x.quadraticCurveTo(1450, 656, 1800, 560); x.stroke();
+    // Puente roto sobre la barranca (el salto final) con torres y cables.
+    x.strokeStyle = '#3a3444'; x.lineWidth = 16;
+    x.beginPath(); x.moveTo(240, 470); x.lineTo(880, 452); x.stroke();
+    x.beginPath(); x.moveTo(1180, 448); x.lineTo(1740, 466); x.stroke();
+    for (const tx of [420, 1560]) { x.lineWidth = 22; x.beginPath(); x.moveTo(tx, 620); x.lineTo(tx, 250); x.stroke();
+      x.lineWidth = 7; x.beginPath();
+      for (let i = 0; i < 6; i++) { x.moveTo(tx, 262 + i * 8); x.lineTo(tx + (i % 2 ? -1 : 1) * (120 + i * 56), 458); }
+      x.stroke(); }
+    x.strokeStyle = 'rgba(58,52,68,0.8)'; x.lineWidth = 5; x.beginPath();
+    x.moveTo(240, 470); x.quadraticCurveTo(990, 560, 1740, 466); x.stroke();
+    // Guarnición alineada como en los panoramas pintados (fila 624).
+    x.fillStyle = '#8a7a62'; x.fillRect(0, 600, 1916, 24);
+    x.fillStyle = '#d9b84a'; x.fillRect(0, 600, 1916, 7);
+    x.fillStyle = '#4a4238'; x.fillRect(0, 624, 1916, 197);
+    barrancaPano = c;
+    return c;
+  }
+  /* Tarjetas de capítulo generadas proceduralmente (patrullas / zopilotes) en el estilo de las
+     panorámicas existentes: cielo, calle, motivo grande y guarnición. Devuelve dataURL cacheada. */
+  const cardCache = {};
+  function cardArt(id) {
+    if (cardCache[id]) return cardCache[id];
+    if (typeof document === 'undefined') return null;
+    const c = document.createElement('canvas'); c.width = 960; c.height = 420;
+    const x = c.getContext('2d');
+    const sky = x.createLinearGradient(0, 0, 0, 420);
+    if (id === 'patrullas') { sky.addColorStop(0, '#2e5c94'); sky.addColorStop(0.6, '#8ab8dc'); sky.addColorStop(1, '#f2c48d'); }
+    else { sky.addColorStop(0, '#4a3a6e'); sky.addColorStop(0.6, '#c96a72'); sky.addColorStop(1, '#ffb877'); }
+    x.fillStyle = sky; x.fillRect(0, 0, 960, 420);
+    x.fillStyle = '#fff3d0'; x.beginPath(); x.arc(id === 'patrullas' ? 810 : 150, 84, 40, 0, Math.PI * 2); x.fill();
+    // Fachadas tapatías al fondo.
+    const cols = ['#e8bc94', '#dca284', '#eed2a4', '#d29a8e', '#b8c8a8'];
+    for (let i = 0; i < 7; i++) { const bx = i * 142 - 20, bh = 130 + ((i * 53) % 70);
+      x.fillStyle = cols[i % cols.length]; x.fillRect(bx, 300 - bh, 132, bh);
+      x.fillStyle = '#a85f4a'; x.beginPath(); x.moveTo(bx - 6, 300 - bh); x.lineTo(bx + 138, 300 - bh); x.lineTo(bx + 66, 300 - bh - 34); x.closePath(); x.fill();
+      x.fillStyle = 'rgba(90,60,70,0.75)';
+      for (let wy = 300 - bh + 22; wy < 282; wy += 40) for (let wx = bx + 16; wx < bx + 112; wx += 36) x.fillRect(wx, wy, 18, 26); }
+    for (let i = 0; i < 6; i++) { const tx = 70 + i * 168;   // jacarandas
+      x.fillStyle = '#6a4a3a'; x.fillRect(tx - 5, 236, 10, 66);
+      x.fillStyle = '#b58fd0'; x.beginPath(); x.ellipse(tx, 208, 52, 34, 0, 0, Math.PI * 2); x.fill();
+      x.fillStyle = '#c9a8e0'; x.beginPath(); x.ellipse(tx - 26, 228, 34, 22, 0, 0, Math.PI * 2); x.fill(); }
+    x.fillStyle = '#3a3f4a'; x.fillRect(0, 300, 960, 120);   // calle
+    x.fillStyle = '#d9b84a'; x.fillRect(0, 300, 960, 8);
+    x.fillStyle = '#e8e4da'; for (let i = 0; i < 6; i++) x.fillRect(30 + i * 168, 356, 84, 8);
+    if (id === 'patrullas') {
+      // Patrulla grande con torreta encendida.
+      const px = 250, py = 268;
+      x.fillStyle = 'rgba(0,0,0,0.35)'; x.beginPath(); x.ellipse(px + 230, py + 96, 250, 18, 0, 0, Math.PI * 2); x.fill();
+      x.fillStyle = '#f2f4f6'; x.beginPath();
+      x.moveTo(px, py + 70); x.quadraticCurveTo(px + 6, py + 26, px + 90, py + 20);
+      x.lineTo(px + 150, py - 34); x.quadraticCurveTo(px + 160, py - 48, px + 196, py - 48);
+      x.lineTo(px + 330, py - 48); x.quadraticCurveTo(px + 366, py - 48, px + 392, py + 16);
+      x.lineTo(px + 452, py + 28); x.quadraticCurveTo(px + 470, py + 34, px + 466, py + 70);
+      x.lineTo(px + 460, py + 88); x.lineTo(px + 8, py + 88); x.closePath(); x.fill();
+      x.fillStyle = '#2456a8'; x.fillRect(px + 4, py + 44, 458, 30);
+      x.fillStyle = '#9fd4e8'; x.fillRect(px + 168, py - 40, 66, 52); x.fillRect(px + 246, py - 40, 92, 52);
+      x.fillStyle = '#16324e'; x.font = '900 27px system-ui,sans-serif'; x.textAlign = 'center';
+      x.fillText('PATRULLA · GUADALAJARA', px + 233, py + 66);
+      for (const [lx, col] of [[px + 196, '#ff3b4b'], [px + 252, '#3b7bff']]) {
+        const lg = x.createRadialGradient(lx, py - 62, 4, lx, py - 62, 86);
+        lg.addColorStop(0, col); lg.addColorStop(1, 'rgba(255,255,255,0)');
+        x.globalAlpha = 0.55; x.fillStyle = lg; x.fillRect(lx - 86, py - 148, 172, 172); x.globalAlpha = 1;
+        x.fillStyle = col; x.beginPath(); x.ellipse(lx, py - 60, 30, 14, 0, Math.PI, 0); x.fill(); }
+      for (const wx of [px + 96, px + 372]) { x.fillStyle = '#181a20'; x.beginPath(); x.arc(wx, py + 88, 34, 0, Math.PI * 2); x.fill();
+        x.fillStyle = '#c9d2da'; x.beginPath(); x.arc(wx, py + 88, 16, 0, Math.PI * 2); x.fill(); }
+      x.fillStyle = '#ffe9a8'; x.fillRect(px + 442, py + 40, 24, 16);
+    } else {
+      // Zopilotes sobre la avenida y barriles de la banda.
+      for (let i = 0; i < 5; i++) {
+        const bx = 150 + i * 168, by = 92 + (i % 2) * 52, s = 1 - i * 0.09;
+        x.fillStyle = '#241c26'; x.beginPath();
+        x.moveTo(bx - 74 * s, by); x.quadraticCurveTo(bx - 30 * s, by - 34 * s, bx, by - 8 * s);
+        x.quadraticCurveTo(bx + 30 * s, by - 34 * s, bx + 74 * s, by);
+        x.quadraticCurveTo(bx + 34 * s, by + 12 * s, bx + 10 * s, by + 8 * s);
+        x.lineTo(bx + 22 * s, by + 30 * s); x.lineTo(bx, by + 20 * s); x.lineTo(bx - 22 * s, by + 30 * s);
+        x.lineTo(bx - 10 * s, by + 8 * s); x.quadraticCurveTo(bx - 34 * s, by + 12 * s, bx - 74 * s, by);
+        x.closePath(); x.fill();
+        x.fillStyle = '#c9554a'; x.beginPath(); x.arc(bx + 14 * s, by - 12 * s, 8 * s, 0, Math.PI * 2); x.fill();
+      }
+      for (let i = 0; i < 4; i++) { const bx = 120 + i * 220, by = 330;
+        x.fillStyle = i % 2 ? '#7a4a26' : '#8a5a30'; x.fillRect(bx, by - 52, 52, 66);
+        x.fillStyle = '#5d3a1e'; x.fillRect(bx, by - 40, 52, 7); x.fillRect(bx, by - 8, 52, 7);
+        x.fillStyle = '#e8b84e'; x.font = '900 20px system-ui,sans-serif'; x.textAlign = 'center'; x.fillText('!', bx + 26, by - 18); }
+    }
+    cardCache[id] = c.toDataURL ? c.toDataURL('image/png') : null;
+    return cardCache[id];
+  }
+  function drawPano(im, L, pos, alpha) {
+    if (!im) return;
     const sc = L.far / PANO.curb, tw = PANO.w * sc, step = tw * (1 - PANO.overlap), ov = tw * PANO.overlap;
-    const pos = (S.cam.x + 150) * L.k * PANO.parallax;
     const first = Math.floor(pos / step) - 1;
+    const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
     for (let n = first; n * step - pos < L.W + tw; n++) {
-      const im = img(FONDOS[((n % 4) + 4) % 4]);
-      if (!ok(im)) continue;
       const x = n * step - pos;
       if (x + tw < 0) continue;
-      // Unión suave: el borde izquierdo de cada panorama entra en franjas con opacidad creciente.
-      const slices = 8, sw = ov / slices, srcW = im.naturalWidth * (sw / tw), srcH = PANO.curb * (im.naturalHeight / 821);
+      const slices = 8, sw = ov / slices, srcW = iw * (sw / tw), srcH = PANO.curb * (ih / 821);
       for (let i = 0; i < slices; i++) {
-        ctx.globalAlpha = (i + 1) / (slices + 1);
+        ctx.globalAlpha = alpha * (i + 1) / (slices + 1);
         ctx.drawImage(im, i * srcW, 0, srcW, srcH, x + i * sw, 0, sw + 0.5, L.far);
       }
-      ctx.globalAlpha = 1;
-      const sx = im.naturalWidth * (ov / tw);
-      ctx.drawImage(im, sx, 0, im.naturalWidth - sx, srcH, x + ov, 0, tw - ov + 0.5, L.far);
+      ctx.globalAlpha = alpha;
+      const sx = iw * (ov / tw);
+      ctx.drawImage(im, sx, 0, iw - sx, srcH, x + ov, 0, tw - ov + 0.5, L.far);
+    }
+    ctx.globalAlpha = 1;
+  }
+  function backdrop(S, L) {
+    const sky = cachedGrad(0, -L.H, 0, L.far, [[0, '#2f7fe0'], [1, '#8cc8ff']]);
+    ctx.fillStyle = sky; ctx.fillRect(0, -L.H, L.W, L.far + L.H + 30);
+    const SEC = (NS.Chase && NS.Chase.SECTIONS) || [];
+    const secIdx = Math.max(0, Math.min(SEC.length - 1, S.section | 0));
+    const panoFor = (i) => {
+      const bg = SEC[i] && SEC[i].background;
+      if (bg && bg.kind === 'panorama-procedural') return barrancaPanorama();
+      const src = bg && bg.src ? bg.src : FONDOS[i % FONDOS.length];
+      const im = img(src);
+      return ok(im) ? im : barrancaPanorama();   // respaldo completo, nunca cielo plano
+    };
+    const posFor = (i) => Math.max(0, (S.cam.x + 150 - (SEC[i] ? SEC[i].x : 0))) * L.k * PANO.parallax;
+    drawPano(panoFor(secIdx), L, posFor(secIdx), 1);
+    // Fundido al panorama del tramo siguiente cerca de la frontera (sin corte ni repetición).
+    const next = SEC[secIdx + 1];
+    if (next) {
+      const dist = next.x - (S.cam.x + 150);
+      if (dist < 1600) drawPano(panoFor(secIdx + 1), L, Math.max(0, -dist) * L.k * PANO.parallax, Math.max(0, Math.min(1, 1 - dist / 1600)));
     }
   }
 
@@ -357,19 +564,21 @@
   /** Lo que está sobre la banqueta del panorama (se mueve con él cuando la cámara sube o baja). */
   function sidewalk(S, L) {
     const k = L.k * DEPTH_FAR, tree = img(STREET.tree.src), lamp = img(STREET.lamp.src), ppl = img(STREET.people.src);
-    if (ok(tree)) streetRow(S, L, 'tree', null, (c, X) => sprite(tree, c, X, L.far - 9 * k, STREET.tree.m * k));
-    if (ok(ppl) && fxQ >= 0.75) streetRow(S, L, 'people', (c) => c[6], (c, X) => sprite(ppl, c, X, L.far - 4 * k, c[5] * k));
+    const SC0 = NS.ChaseScene;
+    if (ok(tree)) streetRow(S, L, 'tree', null, (c, X) => { if (SC0) SC0.contactShadow(ctx, X, L.far - 8 * k, 26 * k, 4.2 * k, 0.55); sprite(tree, c, X, L.far - 9 * k, STREET.tree.m * k); });
+    if (ok(ppl) && fxQ >= 0.75) streetRow(S, L, 'people', (c) => c[6], (c, X) => { if (SC0) SC0.contactShadow(ctx, X, L.far - 3 * k, 13 * k, 2.2 * k, 0.55); sprite(ppl, c, X, L.far - 4 * k, c[5] * k); });
     const SC = NS.ChaseScene;
-    if (ok(lamp)) streetRow(S, L, 'lamp', null, (c, X) => { sprite(lamp, c, X, L.far - 1 * k, STREET.lamp.m * k); if (SC) SC.farLamp(X, L.far - 1 * k, k); });
+    if (ok(lamp)) streetRow(S, L, 'lamp', null, (c, X) => { sprite(lamp, c, X, L.far - 1 * k, STREET.lamp.m * k); if (SC) SC.farLamp(X, L.far - 1 * k, k, STREET.lamp.m); });
   }
   /** Autos de fondo pegados a la guarnición, más chicos y con bruma: se distinguen del tráfico que estorba. */
   function farTraffic(S, L) {
     const im = img(STREET.cars.src);
     if (!ok(im) || fxQ < 0.75) return;
-    const k = L.k * DEPTH_FAR * 0.85, art = hazed(im);
-    const SC = NS.ChaseScene, Y = L.far + 10 * k;
+    const k = L.k * DEPTH_FAR * 0.72, art = hazed(im);
+    const SC = NS.ChaseScene, Y = L.far + (L.near - L.far) * 0.09;   // V67: apoyan en el asfalto tras el carril 0, no en la banqueta
     ctx.save(); ctx.globalAlpha = 0.9;
     streetRow(S, L, 'cars', () => STREET.cars.v, (c, X) => {
+      if (SC) SC.contactShadow(ctx, X, Y, c[5] * k * 0.52, 6 * k, 0.8); else shadow(X, Y, c[5] * k * 0.52, 6 * k);
       sprite(art, c, X, Y, c[5] * k, true, true);
       if (SC) { const s = c[5] * k / c[2], w = c[2] * s, hh = c[3] * s, front = X + c[4] * s; SC.vehicleLights(front - w * 0.04, Y - hh * 0.42, front - w * 0.96, Y - hh * 0.5, Y, 7 * k, { beam: 5 }); }
     });
@@ -418,16 +627,14 @@
   function oldRoad(S, L, T) {
     const { W, H, far, near, k } = L;
     // La banqueta lejana y su guarnición vienen en el panorama; aquí empieza el asfalto.
-    const asphalt = ctx.createLinearGradient(0, far, 0, near);
-    asphalt.addColorStop(0, '#44434f'); asphalt.addColorStop(1, '#55545f');
+const asphalt = cachedGrad(0,far,0,near,[[0,'#44434f'],[1,'#55545f']]);
     ctx.fillStyle = asphalt; ctx.fillRect(0, far, W, near - far);
     // Banqueta cercana y lo que queda de pantalla abajo.
     ctx.fillStyle = '#5b5b66'; ctx.fillRect(0, near, W, 14 * k);
     ctx.fillStyle = '#7c7c88'; ctx.fillRect(0, near, W, 3 * k);
     // Primer plano: terreno y barrera de contención con postes que pasan más rápido que el camino (profundidad).
     // Nada del primer plano sube sobre los carriles: no tapa el juego.
-    const fg = ctx.createLinearGradient(0, near + 14 * k, 0, H);
-    fg.addColorStop(0, '#1b1c25'); fg.addColorStop(1, '#0c0d12');
+const fg = cachedGrad(0,near+14*k,0,H,[[0,'#1b1c25'],[1,'#0c0d12']]);
     ctx.fillStyle = fg; ctx.fillRect(0, near + 14 * k, W, H * 2);
     const rail = near + 34 * k;
     ctx.fillStyle = '#8b95a3'; ctx.fillRect(0, rail, W, 7 * k);
@@ -499,19 +706,20 @@
   /* ---------- Objetos del camino ---------- */
   function drawStatic(s, L, T) {
     if (s.kind === 'sign') {
+      // V66: poste de ~2,8 m y tablero de ~3,3 × 1,4 m (antes 150 u de ancho: casi un coche).
       const x = L.sx(s.x), y = L.far - 16 * L.k, k = L.k;
-      ctx.fillStyle = '#2c2c36'; ctx.fillRect(x - 3 * k, y - 120 * k, 6 * k, 120 * k);
+      ctx.fillStyle = '#2c2c36'; ctx.fillRect(x - 3 * k, y - 105 * k, 6 * k, 105 * k);
       ctx.fillStyle = '#f2c230'; ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 3 * k;
-      rr(x - 70 * k, y - 150 * k, 140 * k, 62 * k, 6 * k); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#1a1a1a'; ctx.font = '900 ' + Math.round(13 * k) + 'px system-ui,sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('OBRA · RAMPA', x, y - 130 * k);
-      ctx.font = '900 ' + Math.round(16 * k) + 'px system-ui,sans-serif';
-      ctx.fillText(s.ramps.map((l) => ['↑ ARRIBA', '→ CENTRO', '↓ ABAJO'][l]).join('  '), x, y - 106 * k);
+      rr(x - 62 * k, y - 132 * k, 124 * k, 54 * k, 6 * k); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#1a1a1a'; ctx.font = '900 ' + Math.round(12 * k) + 'px system-ui,sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('OBRA · RAMPA', x, y - 114 * k);
+      ctx.font = '900 ' + Math.round(15 * k) + 'px system-ui,sans-serif';
+      ctx.fillText(s.ramps.map((l) => ['↑ ARRIBA', '→ CENTRO', '↓ ABAJO'][l]).join('  '), x, y - 92 * k);
       ctx.textAlign = 'left';
       return;
     }
     if (s.got) return;
-    const sc = L.laneS(s.lane), k = L.k * sc, x = L.sx(s.x), y = L.laneY(s.lane) + 26 * L.k * sc - (s.z || 0) * L.k * 0.55;
+    const sc = L.laneScale(s.lane), k = L.k * sc, x = L.sx(s.x), y = L.laneY(s.lane) + 26 * L.k * sc - (s.z || 0) * L.k * 0.55;
     const SC = NS.ChaseScene;
     switch (s.kind) {
       case 'ramp': {
@@ -564,7 +772,7 @@
       }
       case 'cone': {
         // Cono de hule: base, cuerpo con volumen y dos franjas reflejantes que siguen la curva.
-        const h = 30 * k, rb = 10 * k, rt = 2.2 * k, yb = y - 3 * k;
+        const h = 28 * k, rb = 9.5 * k, rt = 2.2 * k, yb = y - 3 * k;   // V66: cono de 0,74 m (28 u)
         if (SC) {
           SC.contactShadow(ctx, x, y - 1 * k, 16 * k, 4 * k, 0.75);
           SC.castShadow(ctx, x, y, () => { ctx.fillStyle = '#000'; ctx.beginPath(); ctx.moveTo(-rb, 0); ctx.lineTo(0, -h); ctx.lineTo(rb, 0); ctx.closePath(); ctx.fill(); }, 0.9);
@@ -588,35 +796,35 @@
       }
       case 'barrier': {
         // Valla de obra: tablas con franjas, patas de fierro y la lámpara que destella (con su luz de verdad).
-        const on = Math.floor(T * 3) % 2 === 1, w = 34 * k;
+        const on = Math.floor(T * 3) % 2 === 1, bk = k * 0.74, w = 34 * bk;   // V66: valla de ~1,0 m con lámpara (antes ~1,4 m)
         if (SC) {
-          SC.contactShadow(ctx, x, y - 1 * k, 40 * k, 4.5 * k, 0.6);
-          SC.castShadow(ctx, x, y, () => { ctx.fillStyle = '#000'; ctx.fillRect(-w, -36 * k, w * 2, 22 * k); ctx.fillRect(-30 * k, -14 * k, 4 * k, 14 * k); ctx.fillRect(26 * k, -14 * k, 4 * k, 14 * k); }, 0.85);
+          SC.contactShadow(ctx, x, y - 1 * bk, 40 * bk, 4.5 * bk, 0.6);
+          SC.castShadow(ctx, x, y, () => { ctx.fillStyle = '#000'; ctx.fillRect(-w, -36 * bk, w * 2, 22 * bk); ctx.fillRect(-30 * bk, -14 * bk, 4 * bk, 14 * bk); ctx.fillRect(26 * bk, -14 * bk, 4 * bk, 14 * bk); }, 0.85);
         }
         for (const lx of [-29, 27]) {
-          const lg = ctx.createLinearGradient(x + (lx - 2) * k, 0, x + (lx + 3) * k, 0);
+          const lg = ctx.createLinearGradient(x + (lx - 2) * bk, 0, x + (lx + 3) * bk, 0);
           lg.addColorStop(0, '#55595f'); lg.addColorStop(1, '#1c1e22');
-          ctx.fillStyle = lg; ctx.fillRect(x + (lx - 2) * k, y - 40 * k, 5 * k, 40 * k);
-          ctx.fillStyle = '#1b1c20'; ctx.fillRect(x + (lx - 6) * k, y - 3 * k, 13 * k, 3 * k);
+          ctx.fillStyle = lg; ctx.fillRect(x + (lx - 2) * bk, y - 40 * bk, 5 * bk, 40 * bk);
+          ctx.fillStyle = '#1b1c20'; ctx.fillRect(x + (lx - 6) * bk, y - 3 * bk, 13 * bk, 3 * bk);
         }
         for (const [top, hgt] of [[-36, 12], [-20, 9]]) {
-          const by = y + top * k, bh = hgt * k;
+          const by = y + top * bk, bh = hgt * bk;
           ctx.save(); ctx.beginPath(); ctx.rect(x - w, by, w * 2, bh); ctx.clip();
           ctx.fillStyle = '#f4f2ea'; ctx.fillRect(x - w, by, w * 2, bh);
           ctx.fillStyle = '#ee5a17';
-          for (let sx = -w - bh; sx < w + bh; sx += 13 * k) { ctx.beginPath(); ctx.moveTo(x + sx, by + bh); ctx.lineTo(x + sx + 6.5 * k, by + bh); ctx.lineTo(x + sx + 6.5 * k + bh, by); ctx.lineTo(x + sx + bh, by); ctx.closePath(); ctx.fill(); }
+          for (let sx = -w - bh; sx < w + bh; sx += 13 * bk) { ctx.beginPath(); ctx.moveTo(x + sx, by + bh); ctx.lineTo(x + sx + 6.5 * bk, by + bh); ctx.lineTo(x + sx + 6.5 * bk + bh, by); ctx.lineTo(x + sx + bh, by); ctx.closePath(); ctx.fill(); }
           const sh = ctx.createLinearGradient(0, by, 0, by + bh);
           sh.addColorStop(0, 'rgba(255,255,255,0.3)'); sh.addColorStop(0.25, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(0,0,0,0.3)');
           ctx.fillStyle = sh; ctx.fillRect(x - w, by, w * 2, bh);
           ctx.restore();
-          ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(x - w, by + bh, w * 2, Math.max(1, 1.2 * k));
+          ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(x - w, by + bh, w * 2, Math.max(1, 1.2 * bk));
         }
-        ctx.fillStyle = '#222428'; ctx.fillRect(x - 4 * k, y - 44 * k, 8 * k, 7 * k);
-        const lens = ctx.createRadialGradient(x - 1.5 * k, y - 48 * k, 0.5, x, y - 47 * k, 6 * k);
+        ctx.fillStyle = '#222428'; ctx.fillRect(x - 4 * bk, y - 44 * bk, 8 * bk, 7 * bk);
+        const lens = ctx.createRadialGradient(x - 1.5 * bk, y - 48 * bk, 0.5, x, y - 47 * bk, 6 * bk);
         lens.addColorStop(0, on ? '#fff6c8' : '#b8862c'); lens.addColorStop(1, on ? '#ffa21c' : '#5c3a0e');
-        ctx.fillStyle = lens; ctx.beginPath(); ctx.arc(x, y - 47 * k, 5.5 * k, Math.PI, 0); ctx.lineTo(x + 5.5 * k, y - 44 * k); ctx.lineTo(x - 5.5 * k, y - 44 * k); ctx.closePath(); ctx.fill();
-        if (SC && on) { const nt = SC.light().night; SC.addGlow(x, y - 47 * k, 26 * k, 26 * k, [255, 178, 50], 0.35 + 0.4 * nt); SC.addGlow(x, y - 1 * k, 40 * k, 6 * k, [255, 178, 50], 0.35 * nt); }
-        else if (!SC && on) glow(x, y - 47 * k, 22 * k, 'rgba(255,180,60,0.55)');
+        ctx.fillStyle = lens; ctx.beginPath(); ctx.arc(x, y - 47 * bk, 5.5 * bk, Math.PI, 0); ctx.lineTo(x + 5.5 * bk, y - 44 * bk); ctx.lineTo(x - 5.5 * bk, y - 44 * bk); ctx.closePath(); ctx.fill();
+        if (SC && on) { const nt = SC.light().night; SC.addGlow(x, y - 47 * bk, 26 * bk, 26 * bk, [255, 178, 50], 0.35 + 0.4 * nt); SC.addGlow(x, y - 1 * bk, 40 * bk, 6 * bk, [255, 178, 50], 0.35 * nt); }
+        else if (!SC && on) glow(x, y - 47 * bk, 22 * bk, 'rgba(255,180,60,0.55)');
         break;
       }
       case 'oil': {
@@ -643,7 +851,7 @@
       }
       case 'nitro': {
         // Tanque de nitro: cilindro de metal azul, válvula de cromo, etiqueta con rayo, destellos alrededor.
-        const bob = Math.sin(T * 5 + s.x) * 4 * k, cy = y - 34 * k + bob, w = 10.5 * k, h = 30 * k;
+        const bob = Math.sin(T * 5 + s.x) * 2 * k, cy = y - 21 * k + bob, w = 10.5 * k, h = 30 * k;   // V67: botella apoyada en el carril
         if (SC) { SC.contactShadow(ctx, x, y - 1 * k, 15 * k * (1 + bob / (16 * k)), 4 * k, 0.55); SC.addGlow(x, cy, 38 * k, 38 * k, [90, 220, 255], 0.55); }
         else glow(x, cy, 30 * k, 'rgba(90,220,255,0.55)');
         glow(x, cy, 26 * k, 'rgba(90,220,255,0.3)');
@@ -717,7 +925,7 @@
     ctx.lineTo(x, y + r); ctx.lineTo(x - r * 0.22, y + r * 0.22); ctx.lineTo(x - r, y); ctx.lineTo(x - r * 0.22, y - r * 0.22); ctx.closePath(); ctx.fill();
   }
   function chevron(x, y, s) { ctx.beginPath(); ctx.moveTo(x - s, y - s); ctx.lineTo(x + s * 0.4, y); ctx.lineTo(x - s, y + s); ctx.lineTo(x - s * 0.4, y); ctx.closePath(); ctx.fill(); }
-  function glow(x, y, r, c) { const g = ctx.createRadialGradient(x, y, 1, x, y, r); g.addColorStop(0, c); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); }
+  function glow(x, y, r, c) { const q=v=>Math.round(v/8)*8,key='glow|'+q(x)+'|'+q(y)+'|'+q(r)+'|'+c;let g=gradCache.get(key);if(!g){g=ctx.createRadialGradient(x,y,1,x,y,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');if(gradCache.size>160)gradCache.clear();gradCache.set(key,g);}ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r);}
   function rr(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
 
   /* ---------- Vehículos ----------
@@ -738,7 +946,7 @@
     ctx.fillStyle = '#2a2d34'; ctx.beginPath(); ctx.arc(x, y, r * 0.16, 0, 7); ctx.fill();
   }
   function car(f, L, T, S) {
-    const K = NS.Chase.KIND[f.kind], sc = L.laneS(f.ly), k = L.k * sc;
+    const K = NS.Chase.KIND[f.kind], sc = L.laneScale(f.ly), k = L.k * sc;
     const len = K.len * k, h = K.h * k;
     const x = L.sx(f.x), ground = L.laneY(f.ly) + 26 * L.k * sc;
     const SC = NS.ChaseScene, zpx = (f.z || 0) * L.k * 0.55, lift = Math.min(1, zpx / (140 * k));
@@ -753,20 +961,42 @@
       if (!f.civil) telegraph(f, L, T, x, top, k);
     };
     if (f.kind === 'moto') {
-      if (SC) SC.castShadow(ctx, x, ground, () => { ctx.fillStyle = '#000'; rr(-44 * k, -76 * k, 88 * k, 76 * k, 18 * k); ctx.fill(); });
-      ctx.save(); ctx.translate(x, ground); spinDead(); moto(f, k, T); ctx.restore();
-      after(ground - 88 * k, () => SC.vehicleLights(x + 45 * k, ground - 47 * k, x - 41 * k, ground - 41 * k, ground, 7 * k));
+      if (SC) SC.castShadow(ctx, x, ground, () => { ctx.fillStyle = '#000'; rr(-len / 2, -h * 0.95, len, h * 0.95, 14 * k); ctx.fill(); });
+      ctx.save(); ctx.translate(x, ground); spinDead(); moto(f, k, T, len); ctx.restore();
+      after(ground - len * 0.92, () => SC.vehicleLights(x + len * 0.46, ground - len * 0.45, x - len * 0.46, ground - len * 0.43, ground, 7 * k));
       return;
     }
     if (RIDERS[f.kind]) {
       const fr = riderInfo(f, k, T, S);
       if (SC && fr.im) SC.spriteShadow(ctx, fr.im, x, ground, 0, 0, fr.iw, fr.ih, -fr.ax * fr.s, -fr.gy * fr.s, fr.R.box.w * fr.s, fr.R.box.h * fr.s);
       ctx.save(); ctx.translate(x, ground); spinDead(); rider(f, k, T, S, fr); ctx.restore();
-      after(ground - K.h * k - 6 * k, () => SC.vehicleLights(x + len * 0.5, ground - h * 0.46, x - len * 0.48, ground - h * 0.4, ground, 8 * k));
+      after(ground - K.h * k - 6 * k, () => SC.vehicleLights(x + fr.R.box.w * fr.s * 0.42, ground - h * 0.46, x - fr.R.box.w * fr.s * 0.42, ground - h * 0.4, ground, 8 * k));
+      return;
+    }
+    if (f.kind === 'truck' && ok(img(VEH_ART.truck.src))) {
+      const vim = img(VEH_ART.truck.src);
+      let w = len, ih = w * (vim.naturalHeight || vim.height) / (vim.naturalWidth || vim.width);
+      const bob = f.dead ? 0 : Math.sin(T * 13 + f.x * 0.01) * 0.5 * k;
+      if (SC) SC.spriteShadow(ctx, vim, x, ground, 0, 0, vim.naturalWidth || vim.width, vim.naturalHeight || vim.height, -w / 2, -ih, w, ih, true);
+      ctx.save(); ctx.translate(x, ground); spinDead();
+      ctx.drawImage(vim, -w / 2, -ih + bob, w, ih);
+      // Puertas traseras (izquierda): resplandor de carga cuando se abren, como en el procedural.
+      const open = f.doors || 0;
+      if (open > 0.05 && !f.dead) {
+        const pulse = 0.5 + 0.5 * Math.sin(T * 12);
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        glow(-w / 2 + 6 * k, -ih * 0.52, 60 * k * open, 'rgba(255,214,120,' + (0.3 + 0.3 * pulse) + ')');
+        ctx.fillStyle = 'rgba(255,230,160,' + (0.5 * open) + ')';
+        ctx.fillRect(-w / 2, -ih * 0.94, 10 * k * open, ih * 0.82);
+        ctx.restore();
+      }
+      if (f.dead) smoke(0, -h, k, T, f.x);
+      ctx.restore();
+      after(ground - h - 22 * k, () => truckLights(f, x, ground, len, h, k, T));
       return;
     }
     if (f.kind === 'truck') {
-      if (SC) SC.castShadow(ctx, x, ground, () => { ctx.fillStyle = '#000'; ctx.fillRect(-len / 2, -h * 1.04, len - 92 * k, h * 1.04); rr(len / 2 - 92 * k, -h * 0.98, 96 * k, h * 0.98, 10 * k); ctx.fill(); });
+      if (SC) SC.castShadow(ctx, x, ground, () => { ctx.fillStyle = '#000'; ctx.fillRect(-len / 2, -h * 1.04, len * 0.77, h * 1.04); rr(len * 0.27, -h * 0.98, len * 0.24, h * 0.98, 10 * k); ctx.fill(); });
       ctx.save(); ctx.translate(x, ground); spinDead(); truck(f, k, len, h, T, S); ctx.restore();
       after(ground - h - 22 * k, () => truckLights(f, x, ground, len, h, k, T));
       return;
@@ -780,12 +1010,17 @@
     }
     const VA = VEH_ART[f.kind], vim = VA ? img(VA.src) : null;
     if (VA && ok(vim)) {
-      const w = len * VA.w, ih = w * (vim.naturalHeight || vim.height) / (vim.naturalWidth || vim.width);
+      /* V66: el arte manda en el largo (KIND.len), pero su alto es de caricatura (el vocho mide 0,54 de alto por
+         ancho: a 152 u serían 85 u de techo, más que Sofía). Se topa el alto a 1,3 × KIND.h encogiendo parejo
+         (sin aplastar): el vocho y el taxi quedan algo más cortos y con el techo donde va. */
+      let w = len * VA.w, ih = w * (vim.naturalHeight || vim.height) / (vim.naturalWidth || vim.width);
+      const maxH = (K.h || 0) * k * 1.3;
+      if (maxH > 0 && ih > maxH) { const fH = maxH / ih; w *= fH; ih *= fH; }
       const bob = f.dead ? 0 : Math.sin(T * 17 + f.x * 0.013) * 0.6 * k;   // la carrocería vibra un poco sobre el piso
       const top = -ih * (1 - VA.foot);
       if (SC) SC.spriteShadow(ctx, vim, x, ground, 0, 0, vim.naturalWidth || vim.width, vim.naturalHeight || vim.height, -w / 2, top, w, ih, true);
       ctx.save(); ctx.translate(x, ground); spinDead();
-      ctx.save(); ctx.scale(-1, 1); ctx.drawImage(vim, -w / 2, top + bob, w, ih); ctx.restore();
+      ctx.save(); if (VA.flip !== false) ctx.scale(-1, 1); ctx.drawImage(vim, -w / 2, top + bob, w, ih); ctx.restore();
       const bx = VA.bar ? VA.bar[0] * w : 0, by = VA.bar ? -ih * VA.bar[1] + bob : 0, on = Math.floor(T * 8) % 2;
       if (f.kind === 'patrol' && !f.dead) {
         // Torreta: el arte la trae encendida fija; encima alterna rojo y azul.
@@ -850,11 +1085,11 @@
       ctx.fillStyle = on ? '#2b6bff' : '#ff2b3b'; ctx.fillRect(2 * k, -h - 6 * k, 12 * k, 6 * k);
     }
     if (f.kind === 'taxi') { ctx.fillStyle = '#111'; ctx.fillRect(-8 * k, -h - 6 * k, 16 * k, 6 * k); }
-    wheel(-len * 0.3, -wr * 0.95, wr, T, f.v); wheel(len * 0.3, -wr * 0.95, wr, T, f.v);
+    wheel(-len * 0.3, -wr, wr, T, f.v); wheel(len * 0.3, -wr, wr, T, f.v);   // V66: llanta apoyada en la línea de suelo
   }
   /** Camioneta de Los Zopilotes: negra, con vidrios polarizados, rines oscuros, defensa de tubo y luz verde abajo. */
   function suv(f, k, len, h, T) {
-    const L2 = len / 2, wr = 15 * k, wy = -wr * 0.98, xr = -len * 0.31, xf = len * 0.3;
+    const L2 = len / 2, wr = 15 * k, wy = -wr, xr = -len * 0.31, xf = len * 0.3;
     if (!f.dead) {
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       const g = ctx.createRadialGradient(0, -3 * k, 0, 0, -3 * k, len * 0.55);
@@ -905,7 +1140,9 @@
   /** Niño de las piedras o Maestro Enojón en su moto: el cuadro sale del estado (aviso, ataque, persecución). */
   function riderInfo(f, k, T, S) {
     const R = RIDERS[f.kind], len = NS.Chase.KIND[f.kind].len * k;
-    const s = len / (R.moto[1] - R.moto[0]), cx = (R.moto[0] + R.moto[1]) / 2;
+    // V66: el arte es alto de caricatura (a KIND.len el niño mediría 83 u de alto, más que Sofía con 71): recorte
+    // del 8 % para que el piloto quede a la altura de Sofía y la moto siga midiendo ~su KIND.len de largo.
+    const s = len / (R.moto[1] - R.moto[0]) * (f.kind === 'kid' ? 0.82 : 0.92), cx = (R.moto[0] + R.moto[1]) / 2;   // V67: el niño, niño (sin tocar escala ni cámara)
     let row = 1, col = 1 + (Math.floor(T * 8 + (f.x % 7)) % 3);
     const dx = S ? f.x - S.P.x : 0;
     if (f.state === 'tele') { row = 2; col = 1 + Math.min(2, Math.floor(3 * (1 - Math.max(0, f.tele) / (f.teleMax || 0.85)))); }
@@ -934,7 +1171,7 @@
   /** Jefes de duelo (el Maestro y la Señora de la Cuchara): el cuadro sale del estado; en el salto se eleva (z) y su
       sombra queda en el piso. Las dos hojas tienen el mismo orden de cuadros. */
   function duelInfo(f, k, T, L) {
-    const D = DUEL_ART[f.kind], A = D.art, im = img(A.src), s = NS.Chase.KIND[f.kind].len * k / A.ride;
+    const D = DUEL_ART[f.kind], A = D.art, im = img(A.src), s = NS.Chase.KIND[f.kind].len * k / A.ride * 0.88;   // V66: recorte del 12 % (el jefe medía 108 u = 2,8 m; queda imponente con ~95 u, sin llegar al tráiler)
     const pick = (list, p) => list[Math.max(0, Math.min(list.length - 1, Math.floor(p * list.length)))];
     const loop = (list, fps) => list[Math.floor(T * fps + (f.x % 5)) % list.length];
     let i;
@@ -957,9 +1194,10 @@
   }
   function duelBoss(f, k, T, L, info) {
     const { s, fr, z, W, ax, gy } = info;
+    const len = NS.Chase.KIND[f.kind].len * k;   // V66: todo a la medida del KIND nuevo (antes fijo para 172 u)
     if (f.state === 'dash') for (let n = 1; n <= 3; n++) {
       ctx.strokeStyle = 'rgba(255,255,255,' + (0.45 - n * 0.12) + ')'; ctx.lineWidth = 3 * k;
-      ctx.beginPath(); ctx.moveTo(-90 * k - n * 22 * k, -60 * k + n * 18 * k); ctx.lineTo(-150 * k - n * 30 * k, -60 * k + n * 18 * k); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-len * 0.55 - n * len * 0.13, -len * 0.55 + n * len * 0.16); ctx.lineTo(-len * 0.9 - n * len * 0.18, -len * 0.55 + n * len * 0.16); ctx.stroke();
     }
     if (info.im) {
       ctx.drawImage(info.im, fr[0], fr[1], fr[2], fr[3], -ax * s, -gy * s - z, fr[2] * s, fr[3] * s);
@@ -967,14 +1205,17 @@
         const st = spinOf(f.id, (f.v || 0) * k, W, s);
         for (let n = 0; n < 2; n++) if (W[n][3] !== 0) spinTread((W[n][0] - ax) * s, (W[n][1] - gy) * s - z, W[n][2] * s, st.a[n], st.blur[n], 18 * RAD, 162 * RAD);
       }
-    } else { ctx.fillStyle = f.kind === 'cuchara' ? '#e8679a' : '#c8202a'; rr(-86 * k, -110 * k - z, 172 * k, 90 * k, 8 * k); ctx.fill(); }
-    if (f.dead) smoke(0, -120 * k, k, T, f.x);
+    } else { ctx.fillStyle = f.kind === 'cuchara' ? '#e8679a' : '#c8202a'; rr(-len / 2, -len * 1.05 - z, len, len * 0.85, 8 * k); ctx.fill(); }
+    if (f.dead) smoke(0, -fr[3] * s * 0.85, k, T, f.x);
   }
 
   /** Motociclista de Los Zopilotes: moto deportiva negra con verde, chamarra con la Z y casco de visor verde. */
-  function moto(f, k, T) {
-    const u = k * 1.3, v = f.v || 600, rw = 13 * u, wy = -rw, xr = -27 * u, xf = 28 * u;
-    ctx.save();
+  function moto(f, k, T, len) {
+    // V66: el dibujo mide ~81 u de largo y ~85 de alto (casco); u lo lleva al KIND.len real (80 u) con un
+    // aplastamiento vertical leve, porque un piloto sentado mide ~1,55 m y no lo mismo que la moto de largo
+    // (antes u = 1,3·k: 105 u, más larga que un coche de los de antes). Queda moto < coche < tráiler.
+    const u = (len || 80 * k) / 88, v = f.v || 600, rw = 13 * u, wy = -rw, xr = -27 * u, xf = 28 * u;
+    ctx.save(); ctx.scale(1, 0.92);
     if (!f.dead) ctx.rotate(Math.sin(T * 9 + f.x * 0.01) * 0.018);
     // Escape cromado, basculante y horquilla.
     const chrome = ctx.createLinearGradient(0, -26 * u, 0, -19 * u);
@@ -1027,12 +1268,14 @@
       que se abren (el momento de embestirlo) y tractocamión con cofre largo, chimeneas cromadas, rejas en el parabrisas
       y defensa de embestir. */
   function truck(b, k, len, h, T, S) {
-    const L2 = len / 2, cabW = 92 * k, gap = 7 * k, boxW = len - cabW - gap;
-    const boxX = -L2, cabX = L2 - cabW, top = -h * 1.02, bot = -26 * k, wr = 16 * k;
+    const L2 = len / 2, cabW = len * 0.23, gap = 7 * k, boxW = len - cabW - gap;   // V66: cabina ~2,5 m de los 11 m
+    const boxX = -L2, cabX = L2 - cabW, top = -h * 1.02, bot = -26 * k, wr = 18 * k;   // llanta de 0,95 m
     // Caja: lámina verde olivo muy oscura con brillo arriba.
     const plate = ctx.createLinearGradient(0, top, 0, bot);
-    plate.addColorStop(0, '#5a6b58'); plate.addColorStop(0.08, '#34432f'); plate.addColorStop(0.6, '#222c20'); plate.addColorStop(1, '#141a13');
+    plate.addColorStop(0, '#7d8f76'); plate.addColorStop(0.08, '#4d5f49'); plate.addColorStop(0.6, '#35452f'); plate.addColorStop(1, '#232e20');   // V67: placa legible de noche
     ctx.fillStyle = plate; rr(boxX, top, boxW, bot - top, 4 * k); ctx.fill();
+    ctx.strokeStyle = 'rgba(220,240,205,0.55)'; ctx.lineWidth = Math.max(1, 1.6 * k); rr(boxX, top, boxW, bot - top, 4 * k); ctx.stroke();   // V67: contorno claro
+    ctx.fillStyle = 'rgba(255,214,120,0.85)'; ctx.fillRect(boxX + 3 * k, bot - 13 * k, boxW - 6 * k, 3 * k);   // banda reflectante
     ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = Math.max(1, 1.4 * k);
     ctx.beginPath();
     for (let i = 1; i < 7; i++) { const sx = boxX + boxW * i / 7; ctx.moveTo(sx, top + 3 * k); ctx.lineTo(sx, bot - 2 * k); }
@@ -1112,12 +1355,12 @@
     for (const ex of [cabX - 3 * k, cabX + 4 * k]) {
       const pipe = ctx.createLinearGradient(ex - 3 * k, 0, ex + 3 * k, 0);
       pipe.addColorStop(0, '#5f646d'); pipe.addColorStop(0.5, '#f4f6f8'); pipe.addColorStop(1, '#6c717a');
-      ctx.fillStyle = pipe; ctx.fillRect(ex - 2.6 * k, -h * 1.16, 5.2 * k, h * 0.82);
+      ctx.fillStyle = pipe; ctx.fillRect(ex - 2.6 * k, -h * 1.07, 5.2 * k, h * 0.73);   // V66: chimenea apenas sobre la cabina
     }
     if (!b.dead) for (let i = 0; i < 3; i++) {
       const p = (T * 1.6 + i / 3) % 1;
       ctx.fillStyle = 'rgba(30,30,34,' + 0.45 * (1 - p) + ')';
-      ctx.beginPath(); ctx.arc(cabX - p * 40 * k, -h * 1.18 - p * 26 * k, (4 + p * 12) * k, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(cabX - p * 40 * k, -h * 1.09 - p * 26 * k, (4 + p * 12) * k, 0, 7); ctx.fill();
     }
     // Tanque de combustible cromado, escalón y defensa de embestir.
     const tank = ctx.createLinearGradient(0, -32 * k, 0, -18 * k);
@@ -1139,7 +1382,7 @@
   }
   /** Luces del tráiler: faros con haz largo, gálibo ámbar, calaveras y la carga iluminada cuando abre las puertas. */
   function truckLights(b, x, ground, len, h, k, T) {
-    const SC = NS.ChaseScene, night = SC.light().night, L2 = len / 2, cabW = 92 * k, boxW = len - cabW - 7 * k;
+    const SC = NS.ChaseScene, night = SC.light().night, L2 = len / 2, cabW = len * 0.23, boxW = len - cabW - 7 * k;
     SC.vehicleLights(x + L2 + 2 * k, ground - h * 0.44, x - L2, ground - 33 * k, ground, 11 * k, { beam: 9 });
     if (night > 0.05) for (let i = 0; i < 5; i++) SC.addGlow(x - L2 + boxW * (0.1 + i * 0.2), ground - h * 1.02 - 1.5 * k, 7 * k, 5 * k, [255, 176, 46], 0.7 * night);
     if ((b.doors || 0) > 0.05) {
@@ -1214,16 +1457,17 @@
     return r > 0.82 ? loop(SM.fast, 12) : loop(SM.ride, 7);
   }
   function bus(S, L, T) {   // Sofía en la moto de su mamá
-    const P = S.P, sc = L.laneS(P.ly), k = L.k * sc, SM = SOFIA_MOTO;
+    const P = S.P, sc = L.laneScale(P.ly), k = L.k * sc, SM = SOFIA_MOTO;
     const pose = sofiaPose(S, P, T), [fx, fy] = SM.frames[pose], [CW, CH] = SM.cell, [AX, AY] = SM.anchor;
     const len = NS.Chase.TUNE.busLen * k, s = len / SM.ref, im = img(SM.src);
     const h = (AY - 20) * s;   // alto de Sofía sobre el suelo (para la estela, el viento y el destello de daño)
     const x = L.sx(P.x), ground = L.laneY(P.ly) + 26 * L.k * sc;
     const y = ground - P.z * L.k * 0.55, SC = NS.ChaseScene;
     if (SC) {
+      // V66: en el aire la sombra se queda en el piso y se achica/aclara con la altura (se lee cuánto falta para caer).
       const lift = Math.min(1, Math.max(0, P.z) / 320);
-      SC.contactShadow(ctx, x, ground, len * 0.5 * (1 - 0.5 * lift), 9 * k * (1 - 0.5 * lift), 1 - 0.7 * lift);
-      if (ok(im) && S.state !== 'lost') SC.spriteShadow(ctx, im, x, ground, fx, fy, CW, CH, -AX * s, -AY * s - (ground - y), CW * s, CH * s, false, 1 - 0.6 * lift);
+      SC.contactShadow(ctx, x, ground, len * 0.5 * (1 - 0.55 * lift), 9 * k * (1 - 0.55 * lift), 1 - 0.75 * lift);
+      if (ok(im) && S.state !== 'lost') SC.spriteShadow(ctx, im, x, ground, fx, fy, CW, CH, -AX * s, -AY * s - (ground - y), CW * s, CH * s, false, 1 - 0.65 * lift);
     } else shadow(x, ground, len * (0.45 - Math.min(0.22, P.z / 1600)), 8 * k * (1 - Math.min(0.6, P.z / 800)));
     // Nitro: llamarada por el escape trasero y estela. V63.3: llama pintada (aditiva, la punta caliente en el escape).
     const flame = P.boostT > 0 ? img(NITRO_FLAME.src) : null;
@@ -1282,7 +1526,7 @@
     } else { ctx.fillStyle = '#2140c8'; rr(-len / 2, -h * 0.5, len, h * 0.4, 8 * k); ctx.fill(); }
     // Luna y Morita viajan en el portabultos, sobre la llanta trasera (encima del sprite para que se vean). V58.8.42: en
     // la cola de la moto nueva (punto de apoyo medido en la celda); en el choque y de frente no van.
-    const lu = img(LUNA), mo = img(MORITA), cs = 28 * k, seat = pose !== SM.crash && pose !== SM.turnDown;
+    const lu = img(LUNA), mo = img(MORITA), cs = Math.max(11 * k, len * 0.17), seat = pose !== SM.crash && pose !== SM.turnDown;   // V66: gatas ~0,38 m sobre la moto nueva
     const [[mx, my], [lx, ly]] = SM.rack;
     if (seat && S.helpers && S.helpers.morita && ok(mo)) ctx.drawImage(mo, (mx - AX) * s - cs / 2, (my - AY) * s - cs * 0.9 + bob, cs, cs);
     if (seat && S.helpers && S.helpers.luna && ok(lu) && !(S.cats.t > 0)) ctx.drawImage(lu, (lx - AX) * s - cs / 2, (ly - AY) * s - cs * 0.9 + bob, cs, cs);
@@ -1407,17 +1651,116 @@
     }
     ctx.globalAlpha = 1;
   }
-  function speedLines(S, L, T) {
-    const P = S.P, v = P.v;
-    if (v < 700 && P.boostT <= 0 && S.state !== 'finale') return;
-    const n = P.boostT > 0 ? 26 : 12;
-    ctx.strokeStyle = P.boostT > 0 ? 'rgba(160,235,255,0.55)' : 'rgba(255,255,255,0.28)';
-    ctx.lineWidth = 2;
-    for (let i = 0; i < n; i++) {
-      const sd = hash('sl' + i), y = (sd % 1000) / 1000 * L.H;
-      const len = 60 + (sd >>> 10) % 120, x = L.W - ((T * v * 1.4 + (sd % 977)) % (L.W + 200));
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + len, y); ctx.stroke();
+  /* V66 · Sensación de velocidad: zoom/FOV sutil + líneas en los bordes + viñeta, todo gateado por fxQ y por
+     «reducir movimiento»/TEMBLOR. Semillas y sprite de viñeta se hacen una vez: por cuadro no se asigna nada. */
+  const REDUCED = root.matchMedia ? root.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  const reducedMotion = () => calmOpt || !!(REDUCED && REDUCED.matches) || shakeMul <= 0;
+  const SL = (() => { const a = new Float32Array(72); let x = 1234567; for (let i = 0; i < a.length; i++) { x = (Math.imul(x, 1103515245) + 12345) | 0; a[i] = (x >>> 0) / 4294967296; } return a; })();
+  let vigSprite = null;
+  function speedVignette(L, amt) {
+    if (vigSprite === null) {
+      vigSprite = false;
+      if (typeof document !== 'undefined') {
+        const c = document.createElement('canvas'); c.width = c.height = 256;
+        const g = c.getContext && c.getContext('2d');
+        if (g) { const gr = g.createRadialGradient(128, 128, 70, 128, 128, 182); gr.addColorStop(0, 'rgba(4,6,14,0)'); gr.addColorStop(0.72, 'rgba(4,6,14,0.18)'); gr.addColorStop(1, 'rgba(4,6,14,0.85)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); vigSprite = c; }
+      }
     }
+    if (!vigSprite) return;
+    const ga = ctx.globalAlpha; ctx.globalAlpha = amt;
+    ctx.drawImage(vigSprite, 0, 0, L.W, L.H);
+    ctx.globalAlpha = ga;
+  }
+  /** 0..1: cuánto «empuja» la velocidad (nitro = 1; sin nitro, desde 900 u/s). */
+  function speedAmt(S) {
+    const P = S.P;
+    if (P.boostT > 0) return 1;
+    if (S.state === 'finale') return 0.7;
+    return Math.max(0, Math.min(1, (P.v - 900) / 220));
+  }
+  function speedLines(S, L, T) {
+    if (fxQ < 0.6 || reducedMotion()) return;
+    const amt = speedAmt(S);
+    if (amt <= 0.02) return;
+    if (fxQ >= 0.7) speedVignette(L, 0.42 * amt);
+    const P = S.P, n = fxQ >= 0.8 ? 24 : 12;
+    ctx.strokeStyle = P.boostT > 0 ? 'rgba(160,235,255,' + 0.5 * amt + ')' : 'rgba(255,255,255,' + 0.34 * amt + ')';
+    ctx.lineWidth = 2; ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const a = SL[i * 3], b = SL[i * 3 + 1], c = SL[i * 3 + 2];
+      // Solo en los bordes (arriba/abajo): el centro, donde se juega, queda limpio.
+      const y = (i % 2 ? 0.8 + a * 0.19 : 0.01 + a * 0.19) * L.H;
+      const len = (50 + b * 130) * (0.5 + amt * 0.8), x = L.W - ((T * Math.max(P.v, 700) * 1.5 + c * 1600) % (L.W + 260)) + 60;
+      ctx.moveTo(x, y); ctx.lineTo(x + len, y);
+    }
+    ctx.stroke();
+    ctx.lineCap = 'butt';
+  }
+  /* V66.1: el antiguo zoom de velocidad (+4 % con nitro) se retiró: la cámara nueva se abre con el nitro
+     para dar tiempo de reacción (ver CAMERA arriba). Quedan las líneas de velocidad y la viñeta. */
+
+  /* V66 · Cadena y banner (Burnout): S.chain = { n, mult, t, best } y S.banner = { text, sub, t } vienen de la
+     lógica; si aún no existen, todo esto simplemente no se dibuja. El destello lateral sale de detectar que
+     chain.n subió entre cuadros (no se inventa ningún evento de near miss). */
+  const CHAIN_FX = { S: null, n: 0, flashT: -9, banner: null, bannerT0: 0, bannerDir: 0, bannerLastT: null };
+  function chainStep(S, T) {
+    const n = S.chain && Number.isFinite(S.chain.n) ? S.chain.n : 0;
+    if (CHAIN_FX.S !== S) { CHAIN_FX.S = S; CHAIN_FX.n = n; CHAIN_FX.banner = null; CHAIN_FX.bannerDir = 0; }
+    else if (n > CHAIN_FX.n && n >= 2) CHAIN_FX.flashT = T;
+    CHAIN_FX.n = n;
+    const b = S.banner || null;
+    if (b !== CHAIN_FX.banner) { CHAIN_FX.banner = b; CHAIN_FX.bannerT0 = T; CHAIN_FX.bannerDir = 0; CHAIN_FX.bannerLastT = b && Number.isFinite(b.t) ? b.t : null; }
+    else if (b && Number.isFinite(b.t) && CHAIN_FX.bannerLastT != null && b.t !== CHAIN_FX.bannerLastT) {
+      CHAIN_FX.bannerDir = b.t < CHAIN_FX.bannerLastT ? -1 : 1;   // t restante (<0) o transcurrido (>0), según la lógica
+      CHAIN_FX.bannerLastT = b.t;
+    }
+  }
+  /** Destello lateral breve cuando la cadena sube (sin asignaciones: franjas escalonadas en los bordes). */
+  function chainFlash(S, L, T) {
+    const age = T - CHAIN_FX.flashT;
+    if (age < 0 || age > 0.38 || fxQ < 0.6 || reducedMotion()) return;
+    const a = (1 - age / 0.38) * 0.5, w = L.W * 0.055;
+    for (let i = 0; i < 3; i++) {
+      ctx.fillStyle = 'rgba(255,176,64,' + (a * (1 - i * 0.32)) + ')';
+      ctx.fillRect(i * w / 3, 0, w / 3 + 1, L.H);
+      ctx.fillRect(L.W - (i + 1) * w / 3 - 1, 0, w / 3 + 1, L.H);
+    }
+  }
+  /** Banner grande centrado (¡TAKEDOWN!) con entrada elástica y salida; no tapa el HUD superior. */
+  function takedownBanner(S, L, T) {
+    const b = S.banner;
+    if (!b) return;
+    const age = Math.max(0, T - CHAIN_FX.bannerT0);
+    // Salida: si banner.t es restante, se desvanece en sus últimos 0,35 s; si es transcurrido, se asume que la
+    // lógica lo retira a los ~1,8 s y se desvanece desde 1,45 s (confirmar con el frente de lógica).
+    let out = 1;
+    if (CHAIN_FX.bannerDir < 0 && Number.isFinite(b.t)) out = Math.max(0, Math.min(1, b.t / 0.35));
+    else if (age > 1.45) out = Math.max(0, 1 - (age - 1.45) / 0.35);
+    if (out <= 0) return;
+    const text = b.text || '¡TAKEDOWN!', sub = b.sub || '';
+    const et = Math.min(1, age / 0.38), ec = 1.70158;
+    const ease = reducedMotion() ? 1 : 1 + (ec + 1) * Math.pow(et - 1, 3) + ec * Math.pow(et - 1, 2);   // easeOutBack
+    const alpha = Math.min(1, age / 0.12) * out;
+    const cy = L.H * (L.portrait ? 0.3 : 0.32);
+    const big = Math.round(Math.max(26, Math.min(58, L.W / (text.length * 0.6 + 2), L.H * 0.085)));
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(L.W / 2, cy); ctx.scale(Math.max(0.2, ease), Math.max(0.2, ease));
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    ctx.font = '900 ' + big + 'px system-ui,sans-serif';
+    ctx.strokeStyle = 'rgba(26,8,4,0.92)'; ctx.lineWidth = Math.max(4, big * 0.18);
+    ctx.strokeText(text, 0, sub ? -big * 0.32 : 0);
+    ctx.fillStyle = '#ffd23c'; ctx.fillText(text, 0, sub ? -big * 0.32 : 0);
+    if (sub) {
+      const small = Math.round(Math.max(12, big * 0.36));
+      ctx.font = '900 ' + small + 'px system-ui,sans-serif';
+      ctx.strokeStyle = 'rgba(10,14,26,0.9)'; ctx.lineWidth = Math.max(3, small * 0.22);
+      ctx.strokeText(sub, 0, big * 0.42);
+      ctx.fillStyle = '#ffffff'; ctx.fillText(sub, 0, big * 0.42);
+    }
+    ctx.restore();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   }
 
   /* ---------- HUD de la misión ---------- */
@@ -1426,8 +1769,9 @@
     const P = S.P, k = Math.max(0.88, Math.min(1.25, L.W / 900));
     const pad = 12 * k, top = 10 * k;
     ctx.save();
-    // Panel izquierdo: carrocería, nitro y gatas.
-    const pw = 188 * k, ph = 88 * k;
+    // Panel izquierdo: carrocería, nitro, cadena y gatas. V66: crece solo cuando hay cadena (×2 o más).
+    const chain = S.chain && S.chain.n >= 2 ? S.chain : null;
+    const pw = 188 * k, ph = (chain ? 118 : 88) * k;
     ctx.fillStyle = 'rgba(12,20,34,0.82)'; rr(pad, top, pw, ph, 10 * k); ctx.fill();
     ctx.strokeStyle = 'rgba(170,200,230,0.3)'; ctx.lineWidth = 1; ctx.stroke();
     const so = img(SOFIA);
@@ -1440,16 +1784,39 @@
     }
     ctx.fillStyle = '#9fe8ff'; ctx.fillText('NITRO', pad + 54 * k, top + 46 * k);
     ctx.fillStyle = 'rgba(255,255,255,0.15)'; rr(pad + 54 * k, top + 51 * k, 124 * k, 9 * k, 4 * k); ctx.fill();
-    const nf = P.nitro / NS.Chase.TUNE.nitroMax;
-    ctx.fillStyle = P.boostT > 0 ? '#ffffff' : nf >= NS.Chase.TUNE.boostCost / 100 ? '#45d4ff' : '#2a7fa6'; rr(pad + 54 * k, top + 51 * k, 124 * k * nf, 9 * k, 4 * k); ctx.fill();
+    const TU = NS.Chase.TUNE, nf = Math.max(0, Math.min(1, P.nitro / (TU.nitroMax || 100)));
+    const costF = (TU.boostCost || 35) / (TU.nitroMax || 100);
+    ctx.fillStyle = P.boostT > 0 ? '#ffffff' : nf >= costF ? '#45d4ff' : '#2a7fa6'; rr(pad + 54 * k, top + 51 * k, 124 * k * nf, 9 * k, 4 * k); ctx.fill();
+    // V66: barra segmentada por el costo (35): marcas en cada costo y la primera, destacada con su muesca.
+    ctx.fillStyle = 'rgba(8,16,28,0.85)';
+    for (let seg = costF; seg < 0.99; seg += costF) ctx.fillRect(pad + (54 + 124 * seg) * k - 1, top + 51 * k, 2, 9 * k);
+    ctx.fillStyle = nf >= costF ? '#ffffff' : 'rgba(255,255,255,0.55)';
+    const costX = pad + (54 + 124 * costF) * k;
+    ctx.fillRect(costX - 1, top + 48.5 * k, 2, 14 * k);
+    ctx.beginPath(); ctx.moveTo(costX - 3.5 * k, top + 44 * k); ctx.lineTo(costX + 3.5 * k, top + 44 * k); ctx.lineTo(costX, top + 48.5 * k); ctx.closePath(); ctx.fill();
+    let rowY = 64;
+    if (chain) {
+      const mult = Number.isFinite(chain.mult) ? chain.mult : chain.n;
+      const flashAge = T - CHAIN_FX.flashT;
+      ctx.fillStyle = flashAge >= 0 && flashAge < 0.3 ? '#ffffff' : '#ffb040';
+      ctx.font = '900 ' + Math.round(11 * k) + 'px system-ui,sans-serif';
+      ctx.fillText('CADENA ×' + mult + ' · ' + chain.n, pad + 8 * k, top + 72 * k);
+      const best = Math.max(chain.best || 0, (S.stats && S.stats.chainBest) || 0);
+      if (best > mult) { ctx.fillStyle = '#9aa6b5'; ctx.textAlign = 'right'; ctx.fillText('MEJOR ×' + best, pad + pw - 8 * k, top + 72 * k); ctx.textAlign = 'left'; }
+      ctx.fillStyle = 'rgba(255,255,255,0.15)'; rr(pad + 8 * k, top + 76 * k, pw - 16 * k, 6 * k, 3 * k); ctx.fill();
+      const cf = Math.max(0, Math.min(1, (chain.t || 0) / (TU.chainTime || 4.5)));
+      ctx.fillStyle = cf < 0.25 && Math.floor(T * 8) % 2 ? '#ff5a5a' : '#ffb040';
+      if (cf > 0) { rr(pad + 8 * k, top + 76 * k, (pw - 16 * k) * cf, 6 * k, 3 * k); ctx.fill(); }
+      rowY = 94;
+    }
     ctx.fillStyle = '#ffffff'; ctx.font = '800 ' + Math.round(10 * k) + 'px system-ui,sans-serif';
-    const kmh = Math.round(P.v * 0.16);
-    ctx.fillText(kmh + ' KM/H', pad + 8 * k, top + 64 * k);
+    const kmh = Math.round(NS.Chase.SCALE && NS.Chase.SCALE.kmh ? NS.Chase.SCALE.kmh(P.v) : P.v * 0.095);   // V66: km/h reales (nitro ≈ 106)
+    ctx.fillText(kmh + ' KM/H', pad + 8 * k, top + rowY * k);
     ctx.fillStyle = S.cats.cd > 0 ? '#9aa6b5' : '#b6ff8a';
-    ctx.fillText(S.cats.cd > 0 ? 'GATAS ' + Math.ceil(S.cats.cd) + ' s' : 'GATAS LISTAS 🐾', pad + 8 * k, top + 80 * k);
+    ctx.fillText(S.cats.cd > 0 ? 'GATAS ' + Math.ceil(S.cats.cd) + ' s' : 'GATAS LISTAS 🐾', pad + 8 * k, top + (rowY + 16) * k);
     ctx.fillStyle = '#ffe0a3'; ctx.textAlign = 'right';
-    ctx.fillText('DERRIBOS ' + S.stats.takedowns, pad + pw - 8 * k, top + 80 * k);
-    ctx.fillText(S.stats.score + ' PTS', pad + pw - 8 * k, top + 64 * k);
+    ctx.fillText('DERRIBOS ' + S.stats.takedowns, pad + pw - 8 * k, top + (rowY + 16) * k);
+    ctx.fillText(S.stats.score + ' PTS', pad + pw - 8 * k, top + rowY * k);
     ctx.textAlign = 'left';
     // Progreso de la ruta (centro arriba).
     const SEC = NS.Chase.SECTIONS, endX = NS.Chase.BOSS_X;
@@ -1482,9 +1849,142 @@
   }
 
   /* ---------- Cuadro completo ---------- */
+  /* V102 · Prop protagonista por acto en la banqueta lejana (detrás de la calle y del tráfico):
+     tejuino en el arranque, operativo con torreta, grúa de la obra girando, zopilotes en el poste
+     y mirador de la barranca en el acto del tráiler. Grande, animado y con letrero: se ve jugando. */
+  const VIDA102 = { actos: 5, props: ['tejuino', 'operativo', 'grua', 'zopilotes', 'mirador_barranca'] };
+  function drawVida102(S, L, T) {
+    const act = Math.max(0, Math.min(4, S.section | 0));
+    const kind = VIDA102.props[act];
+    const k = L.k, step = 700;   // vista ~727 u: con 1500 el prop quedaba fuera de cuadro en algunos actos (verificado en captura)
+    const first = Math.floor((L.x1 - 500) / step) * step + 350 + act * 90;
+    for (let wx = first; wx < L.x2 + 700; wx += step) {
+      const x = L.sx(wx), y = L.far + 8 * k;
+      if (x < -260 || x > L.W + 260) continue;
+      const u = (n) => n * k * 0.62;   // la banqueta lejana solo tiene ~200 px sobre la calle: a escala completa la grua se salia por arriba (verificado en captura)
+      ctx.fillStyle = 'rgba(8,10,18,0.34)';
+      ctx.beginPath(); ctx.ellipse(x, y + u(3), u(72), u(8), 0, 0, Math.PI * 2); ctx.fill();
+      const sign = (label, bg, fg, w) => {
+        ctx.fillStyle = bg; ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x - u(w / 2), y - u(112), u(w), u(20), u(5)); else ctx.rect(x - u(w / 2), y - u(112), u(w), u(20));
+        ctx.fill(); ctx.fillStyle = fg; ctx.textAlign = 'center';
+        ctx.font = '900 ' + Math.max(9, u(13)) + 'px system-ui,sans-serif';
+        ctx.fillText(label, x, y - u(97)); ctx.textAlign = 'left';
+      };
+      if (kind === 'tejuino') {
+        ctx.strokeStyle = '#5a4632'; ctx.lineWidth = u(5);
+        for (const dx of [-62, 62]) { ctx.beginPath(); ctx.moveTo(x + u(dx), y); ctx.lineTo(x + u(dx), y - u(88)); ctx.stroke(); }
+        for (let i = 0; i < 8; i++) {
+          ctx.fillStyle = i % 2 ? '#1d7a4a' : '#f6efe0';
+          ctx.beginPath();
+          ctx.moveTo(x + u(-76 + i * 19), y - u(108)); ctx.lineTo(x + u(-57 + i * 19), y - u(108));
+          ctx.lineTo(x + u(-52 + i * 19), y - u(92)); ctx.lineTo(x + u(-71 + i * 19), y - u(92)); ctx.closePath(); ctx.fill();
+        }
+        sign('TEJUINO', '#173a2a', '#ffe9a8', 104);
+        ctx.fillStyle = '#8a5a34'; ctx.fillRect(x - u(66), y - u(46), u(132), u(46));
+        ctx.fillStyle = '#d8c8a8'; ctx.fillRect(x - u(66), y - u(52), u(132), u(8));
+        ctx.fillStyle = 'rgba(220,240,250,0.75)';
+        ctx.beginPath(); ctx.ellipse(x - u(28), y - u(72), u(24), u(22), 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e8a04c';
+        ctx.beginPath(); ctx.ellipse(x - u(28), y - u(64), u(21), u(14), 0, 0, Math.PI); ctx.fill();
+        ctx.strokeStyle = '#7a4a20'; ctx.lineWidth = u(4);
+        ctx.beginPath(); ctx.moveTo(x - u(28), y - u(88));
+        ctx.lineTo(x - u(28) + Math.sin(T * 2.6) * u(16), y - u(112)); ctx.stroke();
+        for (let i = 0; i < 4; i++) {
+          ctx.fillStyle = ['#e84c3d', '#f7d154', '#7ac74f', '#f39c2c'][i];
+          ctx.beginPath(); ctx.arc(x + u(16 + i * 15), y - u(60), u(8), 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (kind === 'operativo') {
+        ctx.fillStyle = '#e8ecf2'; ctx.fillRect(x - u(78), y - u(44), u(156), u(34));
+        ctx.fillStyle = '#274b63'; ctx.fillRect(x - u(78), y - u(30), u(156), u(9));
+        ctx.fillStyle = '#dfe6f0'; ctx.beginPath();
+        ctx.moveTo(x - u(46), y - u(44)); ctx.lineTo(x - u(24), y - u(68)); ctx.lineTo(x + u(34), y - u(68)); ctx.lineTo(x + u(56), y - u(44)); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#274b63'; ctx.fillRect(x - u(20), y - u(64), u(24), u(16)); ctx.fillRect(x + u(10), y - u(64), u(24), u(16));
+        for (const dx of [-48, 48]) {
+          ctx.fillStyle = '#1c1f26'; ctx.beginPath(); ctx.arc(x + u(dx), y - u(9), u(15), 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#9aa4b4'; ctx.beginPath(); ctx.arc(x + u(dx), y - u(9), u(6), 0, Math.PI * 2); ctx.fill();
+        }
+        const on = Math.floor(T * 5) % 2 === 0;
+        ctx.fillStyle = on ? '#ff4050' : '#7a1c26'; ctx.fillRect(x - u(24), y - u(80), u(24), u(12));
+        ctx.fillStyle = on ? '#204a8a' : '#4090ff'; ctx.fillRect(x, y - u(80), u(24), u(12));
+        const g = ctx.createRadialGradient(x, y - u(74), u(4), x, y - u(74), u(96));
+        g.addColorStop(0, on ? 'rgba(255,64,80,0.4)' : 'rgba(64,144,255,0.4)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y - u(74), u(96), 0, Math.PI * 2); ctx.fill();
+        sign('OPERATIVO', '#101c2c', '#ffffff', 112);
+        for (const dx of [-96, 96]) {
+          ctx.fillStyle = '#e8722a'; ctx.beginPath();
+          ctx.moveTo(x + u(dx - 11), y); ctx.lineTo(x + u(dx), y - u(34)); ctx.lineTo(x + u(dx + 11), y); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(x + u(dx - 7), y - u(20), u(14), u(6));
+        }
+      } else if (kind === 'grua') {
+        ctx.strokeStyle = '#e8a02c'; ctx.lineWidth = u(7);
+        ctx.beginPath(); ctx.moveTo(x - u(70), y); ctx.lineTo(x - u(70), y - u(150)); ctx.stroke();
+        ctx.lineWidth = u(3);
+        for (let i = 0; i < 6; i++) {
+          ctx.beginPath(); ctx.moveTo(x - u(80), y - u(i * 25)); ctx.lineTo(x - u(60), y - u(i * 25 + 25)); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x - u(60), y - u(i * 25)); ctx.lineTo(x - u(80), y - u(i * 25 + 25)); ctx.stroke();
+        }
+        const sway = Math.sin(T * 0.9) * u(10);
+        ctx.strokeStyle = '#c97e1c'; ctx.lineWidth = u(6);
+        ctx.beginPath(); ctx.moveTo(x - u(96), y - u(150)); ctx.lineTo(x + u(96), y - u(150)); ctx.stroke();
+        ctx.lineWidth = u(2.4); ctx.strokeStyle = '#5a4632';
+        ctx.beginPath(); ctx.moveTo(x - u(70), y - u(172)); ctx.lineTo(x + u(96), y - u(150)); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x - u(70), y - u(172)); ctx.lineTo(x - u(96), y - u(150)); ctx.stroke();
+        ctx.fillStyle = '#c97e1c'; ctx.fillRect(x - u(84), y - u(176), u(28), u(14));
+        const hx = x + u(58) + sway;
+        ctx.strokeStyle = '#2c2c34'; ctx.lineWidth = u(2.6);
+        ctx.beginPath(); ctx.moveTo(x + u(58), y - u(150)); ctx.lineTo(hx, y - u(84)); ctx.stroke();
+        ctx.fillStyle = '#9aa4b4'; ctx.fillRect(hx - u(34), y - u(84), u(68), u(16));
+        ctx.fillStyle = '#6a7484'; ctx.fillRect(hx - u(34), y - u(72), u(68), u(4));
+        sign('OBRA', '#e8722a', '#ffffff', 76);
+      } else if (kind === 'zopilotes') {
+        ctx.strokeStyle = '#4a3626'; ctx.lineWidth = u(7);
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - u(138)); ctx.stroke();
+        ctx.lineWidth = u(5);
+        ctx.beginPath(); ctx.moveTo(x - u(62), y - u(124)); ctx.lineTo(x + u(62), y - u(124)); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x - u(44), y - u(100)); ctx.lineTo(x + u(44), y - u(100)); ctx.stroke();
+        ctx.strokeStyle = 'rgba(30,30,38,0.7)'; ctx.lineWidth = u(2);
+        ctx.beginPath(); ctx.moveTo(x - u(62), y - u(124)); ctx.quadraticCurveTo(x, y - u(104), x + u(62), y - u(124)); ctx.stroke();
+        for (let i = 0; i < 4; i++) {
+          const bx = x + u(-46 + i * 30), by = y - u(124) + Math.sin(i / 3 * Math.PI) * u(9);
+          const bob = Math.sin(T * 2.2 + i * 1.7) * u(2.4);
+          ctx.fillStyle = '#26262e';
+          ctx.beginPath(); ctx.ellipse(bx, by - u(12) + bob, u(13), u(9), 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#8a5a4a';
+          ctx.beginPath(); ctx.arc(bx + u(12), by - u(20) + bob, u(5.4), 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#26262e'; ctx.lineWidth = u(4);
+          ctx.beginPath(); ctx.moveTo(bx - u(10), by - u(14) + bob); ctx.lineTo(bx - u(24), by - u(4) + bob); ctx.stroke();
+          if (i === 1) {
+            const flap = Math.sin(T * 3.4) * u(12);
+            ctx.lineWidth = u(6);
+            ctx.beginPath(); ctx.moveTo(bx, by - u(16)); ctx.lineTo(bx - u(34), by - u(34) - flap); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(bx, by - u(16)); ctx.lineTo(bx + u(34), by - u(34) + flap); ctx.stroke();
+          }
+        }
+        sign('LOS ZOPILOTES', '#1c1c24', '#f2c14e', 132);
+      } else {
+        ctx.strokeStyle = '#6a5138'; ctx.lineWidth = u(5);
+        for (const dx of [-78, -39, 0, 39, 78]) { ctx.beginPath(); ctx.moveTo(x + u(dx), y); ctx.lineTo(x + u(dx), y - u(44)); ctx.stroke(); }
+        ctx.lineWidth = u(6);
+        ctx.beginPath(); ctx.moveTo(x - u(86), y - u(44)); ctx.lineTo(x + u(86), y - u(44)); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x - u(86), y - u(22)); ctx.lineTo(x + u(86), y - u(22)); ctx.stroke();
+        for (const dx of [-24, 0, 24]) {
+          ctx.strokeStyle = '#4a4638'; ctx.lineWidth = u(4);
+          ctx.beginPath(); ctx.moveTo(x + u(dx), y - u(44)); ctx.lineTo(x + u(dx * 1.7), y); ctx.stroke();
+        }
+        ctx.save(); ctx.translate(x, y - u(56)); ctx.rotate(-0.3 + Math.sin(T * 0.8) * 0.09);
+        ctx.fillStyle = '#c9962e'; ctx.fillRect(u(-8), u(-10), u(72), u(20));
+        ctx.fillStyle = '#8a6420'; ctx.fillRect(u(54), u(-12), u(15), u(24));
+        ctx.fillStyle = '#bfe8ff'; ctx.beginPath(); ctx.arc(u(67), 0, u(7), 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        sign('BARRANCA', '#2e4a2e', '#eaffea', 104);
+      }
+    }
+  }
   function draw(S, T) {
     if (!ctx || !S || !S.P) return;
-    const L = layout(S);
+    const dtR = Math.max(0, Math.min(0.1, T - lastT)); lastT = T;
+    const L = layout(S, dtR);
     // El contexto es compartido con el render de plataformas: se fija el estado de texto en cada cuadro.
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.globalAlpha = 1; ctx.lineCap = 'butt';
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1496,25 +1996,28 @@
     const P = S.P, busY = L.laneY(P.ly) + 26 * L.k * L.laneS(P.ly) - P.z * L.k * 0.55 - 60 * L.k;
     const lo = L.H * 0.26, hi = L.H * 0.6;
     const want = busY < lo ? lo - busY : busY > hi ? hi - busY : 0;
-    const dtR = Math.max(0, Math.min(0.1, T - lastT)); lastT = T;
     frameDt = dtR * (S.timeScale || 1);   // V58.8.30: en cámara lenta las llantas también van lentas
     camY += (want - camY) * Math.min(1, dtR * 10);
     if (Math.abs(camY) < 0.3 && want === 0) camY = 0;
     // V64.4 · Escena nueva (chase_scene.js): luz del tramo, cielo, asfalto, banqueta, clima, gradación y luces.
     const SC = NS.ChaseScene;
     if (SC) { SC.setQuality(fxQ); SC.resetQueues(); SC.frame(S, L, T); }
+    chainStep(S, T);
+    const zoomX = L.sx(P.x), zoomY = L.laneY(P.ly);
     ctx.save(); ctx.translate(0, camY * 0.6);
     backdrop(S, L);
     if (SC) { SC.layer(ctx); SC.sky(ctx, S, L, T); }
     sidewalk(S, L);
+    drawVida102(S, L, T);   // V102: prop protagonista por acto en la banqueta lejana
     if (SC) SC.haze(ctx, L);
     ctx.restore();
     vfxStep(S, frameDt);
     ctx.save(); ctx.translate(0, camY);
-    // V58.8.30: golpe de cámara (zoom breve hacia la moto) al aterrizar, despegar o encender el nitro.
-    if (VFX.punch > 0.002 && shakeMul > 0) {
-      const px = L.sx(P.x), py = L.laneY(P.ly), z = 1 + VFX.punch * Math.min(1, shakeMul);
-      ctx.translate(px, py); ctx.scale(z, z); ctx.translate(-px, -py);
+    // V58.8.30 golpe de cámara (aterrizar, despegar, encender el nitro), centrado en Sofía.
+    const punch = VFX.punch > 0.002 && shakeMul > 0 ? VFX.punch * Math.min(1, shakeMul) : 0;
+    if (punch > 0.0004) {
+      const z = 1 + punch;
+      ctx.translate(zoomX, zoomY); ctx.scale(z, z); ctx.translate(-zoomX, -zoomY);
     }
     if (SC) SC.layer(ctx);
     road(S, L, T);
@@ -1548,6 +2051,7 @@
       SC.post(ctx, S, L, T, camY * 0.6);
     }
     speedLines(S, L, T);
+    chainFlash(S, L, T);
     // Cámara lenta: franjas de cine y un velo frío.
     const slow = Math.max(0, Math.min(1, (1 - S.timeScale) / (1 - NS.Chase.TUNE.slowmo)));
     if (slow > 0.02) {
@@ -1565,6 +2069,7 @@
       ctx.fillStyle = g; ctx.fillRect(0, 0, L.W, L.H);
     }
     if (S.state === 'playing') bossCard(S, L, dtR);
+    takedownBanner(S, L, T);   // V66: bajo el HUD (este se dibuja encima), sobre la acción
     if (S.state !== 'finale' || (S.finale && S.finale.t < 1)) hud(S, L, T);
     // Final: entrada cinematográfica de Sofía, salto y caída a la barranca.
     if (S.state === 'finale' || S.state === 'won') {
@@ -1586,5 +2091,5 @@
     if (S.flashT > 0) { ctx.fillStyle = 'rgba(255,250,235,' + Math.min(0.6, S.flashT * 2.4) + ')'; ctx.fillRect(0, 0, L.W, L.H); }
   }
 
-  NS.ChaseRender = { init, draw, setOptions, urls, sofiaPose, WHEELS: { RIDER_WHEELS, MJEFE_WHEELS, SENORA_WHEELS }, SENORA, SOFIA_MOTO };
+  NS.ChaseRender = { init, draw, vida102: VIDA102, setOptions, urls, sofiaPose, CAMERA, layout, cardArt, cameraState: () => ({ zoom: camState.zoom, anchor: camState.anchor }), WHEELS: { RIDER_WHEELS, MJEFE_WHEELS, SENORA_WHEELS }, SENORA, SOFIA_MOTO };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

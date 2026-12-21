@@ -1,0 +1,18 @@
+QA V66.2.0 · GUADALAJARA LUMINOSO Y PULIDO (15-12-2026)
+
+Sin navegador: physics 45/45, metro_trains 22/22, motocross 9/9, parafalls_boss 10/10,
+motocross smoke 1/1, chase 18/18 (incluye las 2 de cámara de V66.1).
+node --check en guadalajara_scene.js, chase_render.js, render.js, sw.js y tests/qa_cdp.js: OK.
+
+Chromium real (tests/qa_cdp.js): errores JS 0.
+- La Calzada escritorio/nitro/escala/takedown y teléfono horizontal/vertical: igual que V66.1
+  (zoom 1,72 crucero, 1,32 nitro; moto 136 px a 1280), tarjeta de tramo ya bajo la barra de
+  progreso, encuadre vertical con la calzada más baja y ancha.
+- Guadalajara tramos 2, 4, 12 y 14 en escritorio y tramo 2 en teléfono: andén con pilares de
+  cantera sin andamio en X, capas más luminosas, papel picado y jacarandas con más presencia.
+- Regresión Metro L3 y Cross horizontal: sin errores.
+Capturas revisadas a ojo: nada cortado, tapado ni ilegible. Honesto: los tramos no pintados
+siguen siendo atardecer procedural, más luminoso que en V66 pero por debajo de los paneles
+pintados; la izquierda de algunos tramos sigue oscura por el arte de panel.
+
+Sin probar: teléfono real, Playwright (no instalado), APK (sin llave de firma en el repo).

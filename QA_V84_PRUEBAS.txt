@@ -1,0 +1,33 @@
+QA V84.0.0 · Plaza de las Jacarandas + noche legible
+- Baseline V83 (antes de tocar, punta abfa979): npm run test:node 339/339 en
+  28 suites + test:cross (smoke) OK. Re-auditoria: 70 capturas Chromium
+  (inicio/mitad de todos los tramos y modos, escritorio y telefono), 0 errores
+  JS; luminancia de zona jugable y % de pixeles oscuros por captura en
+  CAMBIOS_V84.txt. Peor: Plaza de las Jacarandas (53,9 · 37,4% oscuro).
+- Despues: npm run test:node 345/345 en 29 suites (las 28 de V83 con aserciones
+  de version a 84.0.0, mas tests/v84_plaza_noche.test.js 6/6: identidad plaza,
+  luz de paletas sobre umbral, apoyos que llegan, escala bajo Sofia, grado/filo
+  Escuela, version HTML<->sw) + test:cross OK. node --check de render.js,
+  guadalajara_scene.js, config.js, sw.js y tests nuevos, sin errores.
+- Luminancia despues (mismo metodo y parada): Plaza mitad 53,9 -> 76,7
+  (oscuros 37,4% -> 22,4%), Colonias 57,5 -> 77,7, Zapopan 73,8 -> 91,0,
+  Escuela 1/2/3 mitad 58,3/63,6/64,0 -> 74,1/78,9/75,8.
+- QA Chromium (tests/qa_v84_cdp.js): Plaza entrada/mitad/jugada en escritorio,
+  entrada y mitad en telefono vertical 390x844 y horizontal 844x390, peor caso
+  de aviso largo, giro vertical->horizontal->vertical a mitad de partida sin
+  reinicio (t y tramo continuan, canvas con la orientacion actual), pausa en
+  740x360, Escuela entrada/mitad en vertical y horizontal, Colonias mitad,
+  cuartos de Escuela y Plaza entrando por la puerta real, selector Zona Cero
+  sin JUGAR sobre la descripcion y Puente bloqueado. Comprobaciones y capturas
+  en files/capturas_v84/ (antes/, despues/ y hoja de clasificacion).
+  La primera pasada encontro 1 fallo real: banner rozando el HUD izquierdo al
+  girar a horizontal (18 px); corregido en css/v65_premium.css y re-verificado.
+- Nada tapa: banner/toast/HUD/controles sin solapes en las comprobaciones del
+  QA en ambas orientaciones y al girar; la decoracion nueva (jacarandas,
+  faroles, banca) va detras del juego y no cubre objetivo, desafio, combo,
+  aterrizaje ni controles.
+- Sin prueba en telefono real: no se afirma. tsc/contratos TypeScript no corre
+  en esta VM (sin tsc instalado): no se afirma. El bot no completa un mundo
+  entero; alcanzabilidad por geometria (suites) + QA jugado por tramos.
+- Sin APK ni zip web de itch en V84 por instruccion de Viridiana («No generes
+  el apk asta el final»); se generan al final. Nada pusheado ni publicado.

@@ -1,0 +1,13 @@
+QA V110 Pulido total
+Baseline V109: test:node 266 en verde, test:cross verde.
+Final V110: test:node 275 en verde (v110_pulido_total 9/9 nueva), test:cross verde.
+Chromium QA (tests/qa_v110_cdp.js): 662 comprobaciones, 0 errores JS, escritorio +
+telefono vertical/horizontal con giro sin reinicio, nada tapando HUD/controles.
+Capturas antes/despues mismo encuadre: 78 (39 pares) en files/capturas_v110/.
+Medido despues: Tlaquepaque sat 24->29, Mercado lum 78->87, Parque 88->96,
+Arcadas sat 32->38, Barranca oscuro 24%->18%, Calzada acto final lum 40->47
+oscuro 63%->47%. Colonias/Plaza/Zapopan/Centro sin cambio (ya vivos).
+Limites: la noche de La Calzada sigue siendo lo mas oscuro por diseno (lluvia);
+Puente Grande y Escuela no cambiaron en esta ronda; Android real pendiente
+como todo desde el APK V82. Siguiente peor medido: Colonias de noche (lum 67,
+oscuro 30%, noche por diseno) y Plaza Jacarandas (lum 72).

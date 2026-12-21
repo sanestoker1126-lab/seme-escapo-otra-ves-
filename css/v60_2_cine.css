@@ -43,7 +43,7 @@
 /* ================= LA PELÍCULA: tarjeta de capítulo (negro, franjas de cine) ================= */
 #cineCard.panel{position:fixed;inset:0;left:0;top:0;transform:none;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;
   border:0;box-shadow:none;z-index:9999;overflow:hidden;display:flex;align-items:center;justify-content:center}
-#cineCard.panel{background:#000!important;border-radius:0!important}
+#cineCard.panel{background-color:#000;border-radius:0!important} /* V111: fondo del mundo por capitulo (ui.js), negro solo de respaldo */
 #cineCard::before,#cineCard::after{content:"";position:absolute;left:0;right:0;height:11vh;background:#000;z-index:2;box-shadow:0 0 0 1px #ffffff0d}
 #cineCard::before{top:0}#cineCard::after{bottom:0}
 .cineCardBody{position:relative;z-index:1;text-align:center;padding:0 6vw;max-width:900px}

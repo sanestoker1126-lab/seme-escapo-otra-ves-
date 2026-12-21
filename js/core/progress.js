@@ -15,7 +15,8 @@
 
   /** Orden de la historia: La Calzada va entre Guadalajara y el submarino. */
   const ORDER = ['escuela', 'guadalajara', 'calzada', 'submarino', 'espacial', 'parafalls'];
-  const WORLD = { escuela: 'LA ESCUELA', guadalajara: 'GUADALAJARA', calzada: 'LA CALZADA', submarino: 'EL SUBMARINO', espacial: 'EL ESPACIO', parafalls: 'CASCADAS DEL CIELO' };
+  const EXTRA_ORDER = ['motocross', 'puente_grande', 'huentitan', 'metro_l3'];
+  const WORLD = { escuela: 'LA ESCUELA', guadalajara: 'GUADALAJARA', calzada: 'LA CALZADA', submarino: 'EL SUBMARINO', espacial: 'EL ESPACIO', parafalls: 'CASCADAS DEL CIELO', motocross: 'MOTOCROSS', puente_grande: 'PUENTE GRANDE', huentitan: 'HUENTITÁN', metro_l3: 'METRO LÍNEA 3', zona_cero: 'ZONA CERO · SOFÍA' };
   /** Zonas secretas de la historia (room.secret en world.js) y jefes secretos (foe.kind); una prueba los compara con el mundo. */
   const SECRETS = ['aula_escolar', 'santuario', 'estacion'];
   const SECRET_BOSSES = ['pulpo_abismo', 'marciano'];
@@ -27,6 +28,9 @@
   /** Tramos de un mundo (la Calzada: sus 5 tramos de persecución). */
   function length(id) {
     if (id === 'calzada') return NS.Chase ? NS.Chase.SECTIONS.length : 5;
+    if (id === 'motocross') return NS.Motocross && NS.Motocross.TRACKS ? NS.Motocross.TRACKS.length : 3;
+    if (id === 'zona_cero') return 7;   // V77: las 7 zonas de Guadalajara de Zona Cero
+    if (EXTRA_ORDER.includes(id)) return 1;
     const M = NS.LEVELS && NS.LEVELS.MISSIONS && NS.LEVELS.MISSIONS.find((m) => m.id === id);
     return M ? M.levels.length : 0;
   }
@@ -106,6 +110,8 @@
   }
   /** Primer mundo de la historia que falta terminar (null: la historia está completa). */
   function nextStory(save) { return ORDER.find((id) => !cleared(save, id)) || null; }
+  const allComplete = (save) => !nextStory(save) && EXTRA_ORDER.every((id) => cleared(save, id));
+  const extrasPending = (save) => EXTRA_ORDER.filter((id) => !cleared(save, id));
 
   /* ---------- Logros ---------- */
   const keys = (s) => (NS.STORY ? NS.STORY.ITEMS.filter((it) => s.items && s.items[it.id]).length : 0);
@@ -122,7 +128,9 @@
     story('calzada', '🏍', 'PILOTO DE LA CALZADA', 'Escapa por La Calzada y vuela sobre la barranca.'),
     story('submarino', '🔱', 'REINA DEL ABISMO', 'Vence a Poseidón y abre la escotilla del fondo del mar.'),
     story('espacial', '🚀', 'DE VUELTA A LA TIERRA', 'Vence al Emperador Marciano y toma el módulo de regreso.'),
-    story('parafalls', '🌈', 'HISTORIA COMPLETA', 'Termina las Cascadas del Cielo.'),
+    story('parafalls', '🌈', 'CASCADAS DEL CIELO', 'Termina las Cascadas del Cielo.'),
+    { id: 'zona_cero', cat: 'HISTORIA', icon: '🧟', name: 'GUADALAJARA LIBERADA', text: 'Libera las 7 zonas de Zona Cero · Sofía (se abre al pasar La Calzada).', goal: 7, value: (s) => Math.min(7, (s.cleared && s.cleared.zona_cero) | 0) },
+    { id: 'extras', cat: 'HISTORIA', icon: '🏁', name: 'TODO COMPLETO', text: 'Termina también Motocross, Puente Grande, Huentitán y Metro Línea 3.', goal: EXTRA_ORDER.length, value: (s) => EXTRA_ORDER.filter((id) => cleared(s, id)).length },
     { id: 'llave', cat: 'COLECCIÓN', icon: '🔑', name: 'LA PRIMERA LLAVE', text: 'Recupera un objeto de la mochila con su llave USB.', ok: (s) => keys(s) >= 1 },
     { id: 'llaves', cat: 'COLECCIÓN', icon: '💾', name: 'ARCHIVO 01 COMPLETO', text: 'Recupera las seis llaves USB.', goal: 6, value: keys },
     { id: 'epilogo', cat: 'COLECCIÓN', icon: '🎬', name: 'NOS VEMOS EN PUENTE GRANDE', text: 'Desbloquea la escena post-créditos.', ok: (s) => !!s.epilogue },
@@ -164,6 +172,7 @@
     ensure(save);
     const parts = [
       { id: 'misiones', label: 'MISIONES TERMINADAS', have: ORDER.filter((id) => cleared(save, id)).length, of: ORDER.length },
+      { id: 'extras', label: 'EXTRAS TERMINADOS', have: EXTRA_ORDER.filter((id) => cleared(save, id)).length, of: EXTRA_ORDER.length },
       { id: 'llaves', label: 'LLAVES USB', have: keys(save), of: NS.STORY ? NS.STORY.ITEMS.length : 6 },
       { id: 'secretos', label: 'ZONAS SECRETAS', have: secrets(save), of: SECRETS.length },
       { id: 'logros', label: 'LOGROS', have: ACHIEVEMENTS.filter((a) => save.ach[a.id]).length, of: ACHIEVEMENTS.length }
@@ -172,6 +181,6 @@
     return { pct: of ? Math.floor((100 * have) / of) : 0, parts };
   }
 
-  NS.Progress = { ORDER, WORLD, SECRETS, SECRET_BOSSES, STATS, ACHIEVEMENTS, ensure, add, win, bossBeaten, chaseEvent,
+  NS.Progress = { ORDER, EXTRA_ORDER, WORLD, allComplete, extrasPending, SECRETS, SECRET_BOSSES, STATS, ACHIEVEMENTS, ensure, add, win, bossBeaten, chaseEvent,
     resume, nextStory, length, tramoIds, check, progressOf, completion, migrateCleared, bankedSoFar };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

@@ -1,0 +1,18 @@
+QA V107 · 20-12-2026
+- Baseline V106 (7ba30c3): test:node 241 checks en verde + test:cross OK,
+  antes de tocar nada. Capturas antes con el arnes de la V105 sobre V106:
+  la pill slim salia en escritorio, telefono vertical, horizontal tras
+  giro y Cross (files/capturas_v107/antes/).
+- Final: test:node 249 checks en verde (241 + suite nueva
+  v107_sin_pill_slim 8/8; v105/v83/v88 actualizadas a sin pill/callouts/
+  combo) + test:cross OK.
+- Chromium QA (tests/qa_v107_cdp.js): 58/58, 0 errores JS. Dispara todos
+  los avisos a la vez (banner, objeto, logro, letrero, toast, jefe) en
+  escritorio, telefono vertical y horizontal tras giro a mitad de partida,
+  y Cross horizontal: ninguno se muestra; Cross layout callouts 0,
+  combo invisible, sin ayuda. Capturas despues mismo encuadre en
+  files/capturas_v107/despues/.
+- tsc no corre en esta VM y no se afirma que corrio.
+- Pendiente honesto: prueba en Android real. El primer error de un fallo
+  ya no avisa en juego (queda en consola); si el fallo se repite, el juego
+  pausa y el aviso sale en la pantalla de pausa.

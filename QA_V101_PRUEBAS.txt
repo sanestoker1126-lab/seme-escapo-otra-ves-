@@ -1,0 +1,21 @@
+QA V101 · MULTIFAMILIARES TAPATÍOS DE 5 PISOS
+====================================================================================
+- Baseline V100 (eae044f): test:node + test:cross en verde antes de tocar
+  (369 checks ok/✓ contados en el log).
+- Capturas antes (V100) y después (V101), misma parada/método (1280x720,
+  Rec.709, oscuro lum<40, centro jugable): Guadalajara, Colonias entrada y
+  mitad, Azoteas, Zapopan, Arcadas, Mercado y Barranca (controles),
+  Tlaquepaque, Plaza entrada y mitad. Medición en CAMBIOS_V101.txt.
+- test:node completo en verde: 374 checks ok/✓ (+5), suite nueva
+  tests/v101_multifamiliares.test.js 5/5 (5 pisos, escalera central y
+  exterior y colores por semilla, piezas de fachada, lo genérico fuera en
+  residencial, hitos y sin-ventanas intactos, versión consistente).
+- test:cross en verde.
+- QA Chromium tests/qa_v101_cdp.js: 239 comprobaciones, escritorio 1280x720
+  en 9 tramos + mitad Colonias/Plaza + teléfono 390x844 y 844x390 con giro
+  sin reinicio en Colonias, 0 errores JS, nada tapa HUD ni controles.
+- Frames sueltos exportados del propio pintor del juego (6 variantes:
+  noche/día x escalera central/exterior x colores) en el paquete de entrega.
+- test:contracts no corre en la VM (sin tsc), igual en baseline.
+- Sin APK (regla de Viridiana), sin publicar, sin push, sin FLUX.
+- Pendiente: prueba en Android real; kit/APK al final.

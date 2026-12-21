@@ -15,7 +15,7 @@ import hashlib, os, re, shutil, subprocess, sys, zipfile
 ANDROID = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(ANDROID)
 WWW = os.path.join(ANDROID, 'app', 'src', 'main', 'assets', 'www')
-ARCHIVOS_RAIZ = ['Se_Me_Fue_El_Camion.html', 'index.html', 'puente_grande_sobrevive.html', 'manifest.webmanifest',
+ARCHIVOS_RAIZ = ['Se_Me_Fue_El_Camion.html', 'index.html', 'puente_grande_sobrevive.html', 'zona_cero.html', 'manifest.webmanifest',
                  'icon-192.png', 'icon-512.png', 'icon-512-maskable.png']
 CARPETAS = ['css', 'js', 'assets']
 TEXTO_DATOS = ('.js', '.json', '.csv', '.svg', '.css', '.html')

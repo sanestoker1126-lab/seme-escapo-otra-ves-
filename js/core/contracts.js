@@ -55,8 +55,9 @@
       why: 'Hace viento en el parque y los perros de la banda andan sueltos. Derrota a ocho antes de cruzar.' },
     tlaquepaque: { main: { type: 'contrarreloj', t: 40 }, bonus: { type: 'intacto' }, mod: 'lluvia',
       why: 'Empieza a llover sobre las sombrillas. El chofer se detuvo por un café de olla: tienes cuarenta segundos.' },
-    anden_tren_ligero: { main: { type: 'jefe' }, bonus: { type: 'rapido', t: 80 }, mod: 'viento',
-      why: 'El tren ligero levanta ráfagas en el andén. La Paloma del Andén no deja pasar a nadie.' },
+    // V72: sin viento — el peligro son los trenes de frente; se lee el semáforo y se usa el foso.
+    anden_tren_ligero: { main: { type: 'jefe' }, bonus: { type: 'rapido', t: 80 }, mod: null,
+      why: 'La estación es solo vías: cuatro trenes vienen de frente y la Paloma del Andén anida sobre el exprés. Lee los semáforos, escóndete en los fosos verdes y baja de andén en andén.' },
     barranca_verde: { main: { type: 'jefe' }, bonus: { type: 'cristales', n: 20 }, mod: null,
       why: 'El guardián de la barranca vigila el cauce. Derrótalo y sigue el sendero de regreso a la ruta 6.' },
     plaza_jacarandas: { main: { type: 'jefe' }, bonus: { type: 'intacto' }, mod: 'noche',
@@ -80,6 +81,39 @@
     parafalls_3: { main: { type: 'jefe' }, bonus: { type: 'balizas', n: 2 }, mod: null,
       why: 'El Gran Guardián de la Cascada custodia el portal. Véncelo para que vuelva a ser niño y cruza rumbo a Puente Grande.' }
   };
+
+  /* V70 · RETO ◆: tercer objetivo por tramo, de tipo distinto al opcional ★ (rotación: intacto→rápido,
+     cristales→cadena, gatas→intacto, rápido/secreto→cadena; Parafalls cadena/rápido; mar/espacio cristales/cadena).
+     Tipos: rapido (antes de T s, solo desde el inicio del tramo), cadena (combo máximo N en el tramo),
+     intacto (sin daño), cristales (N recogidos). Recompensa única de 8 cristales la primera vez (game.js);
+     no entra en el rango ni en completion() en V70. */
+  const RETOS = {
+    escuela: { type: 'intacto' },
+    escuela_vecina: { type: 'rapido', t: 150 },
+    escuela_ruinas: { type: 'cadena', n: 8 },
+    guadalajara: { type: 'rapido', t: 90 },
+    gdl_noche: { type: 'cadena', n: 8 },
+    azoteas: { type: 'rapido', t: 170 },
+    centro_historico: { type: 'intacto' },
+    portales: { type: 'cadena', n: 8 },
+    zapopan: { type: 'rapido', t: 170 },
+    arcadas: { type: 'cadena', n: 8 },
+    metro: { type: 'intacto' },
+    mercado_tapatio: { type: 'rapido', t: 170 },
+    parque_metropolitano: { type: 'cadena', n: 8 },
+    tlaquepaque: { type: 'rapido', t: 75 },
+    anden_tren_ligero: { type: 'cadena', n: 8 },
+    barranca_verde: { type: 'cadena', n: 8 },
+    plaza_jacarandas: { type: 'rapido', t: 180 },
+    submarino_isla: { type: 'cristales', n: 18 },
+    submarino_bosque: { type: 'cadena', n: 6 },
+    submarino_fosa: { type: 'cristales', n: 25 },
+    espacial: { type: 'cadena', n: 8 },
+    parafalls_1: { type: 'cadena', n: 6 },
+    parafalls_2: { type: 'rapido', t: 120 },
+    parafalls_3: { type: 'cadena', n: 6 }
+  };
+  const RETO_REWARD = 8;
 
   const DIFF_TIME = { facil: 1.4, normal: 1, dificil: 0.82 };
   const MOD_LABEL = { noche: 'NOCHE · LINTERNA', lluvia: 'LLUVIA · PISO MOJADO', viento: 'VIENTO · RÁFAGAS' };
@@ -118,11 +152,26 @@
       if (bonus.type === 'secreto' && !ctx.hasSecret) { bonus.type = 'intacto'; }
       if (bonus.type === 'rapido') bonus.t = Math.round(bonus.t * (DIFF_TIME[ctx.difficulty] || 1) * Math.max(0.45, 1 - (ctx.startFrac || 0)));
     }
+    // V70 reto: se escala con lo que queda delante (startFrac/recursos) como el opcional; el de tiempo
+    // solo cuenta desde el inicio del tramo (desde una parada intermedia no se ofrece: sería injusto).
+    let reto = RETOS[ctx.levelId] ? Object.assign({}, RETOS[ctx.levelId]) : null;
+    if (reto) {
+      const frac = Math.max(0, Math.min(1, ctx.startFrac || 0));
+      if (reto.type === 'rapido') {
+        if (frac > 0.02) reto = null;
+        else reto.t = Math.round(reto.t * (DIFF_TIME[ctx.difficulty] || 1));
+      } else if (reto.type === 'cadena') {
+        reto.n = Math.max(4, Math.round(reto.n * (1 - frac * 0.5)));
+      } else if (reto.type === 'cristales') {
+        reto.n = Math.max(1, Math.min(reto.n, Math.floor(ctx.gemsAhead * 0.8)));
+      }
+      if (reto && bonus && reto.type === bonus.type) reto = null;   // nunca el mismo tipo que el opcional
+    }
     return {
       levelId: ctx.levelId, scene: ctx.scene, why: plan.why, mod: plan.mod || null, modLabel: MOD_LABEL[plan.mod] || '',
-      bossName: ctx.bossName || '', itemIndex: ctx.itemIndex, main, bonus,
-      kills: 0, gems: 0, cats: 0, hits: 0, t: 0, beacons: 0, rings: 0, bossDown: false, item: false, secret: false,
-      mainDone: !!main.done, bonusDone: false, failed: null, gust: { t: 0, dir: 1, phase: 'calm' }
+      bossName: ctx.bossName || '', itemIndex: ctx.itemIndex, main, bonus, reto,
+      kills: 0, gems: 0, cats: 0, hits: 0, t: 0, beacons: 0, rings: 0, maxCombo: 0, bossDown: false, item: false, secret: false,
+      mainDone: !!main.done, bonusDone: false, retoDone: false, failed: null, gust: { t: 0, dir: 1, phase: 'calm' }
     };
   }
 
@@ -136,6 +185,7 @@
       case 'aro': c.rings++; break;
       case 'item': if (ev.itemIndex === c.itemIndex) c.item = true; break;
       case 'hit': c.hits++; break;
+      case 'combo': c.maxCombo = Math.max(c.maxCombo || 0, ev.n | 0); break;   // V70 reto de cadena
       case 'secret': c.secret = true; break;
       case 'time': c.t += ev.dt; break;
       default: break;
@@ -144,6 +194,7 @@
     if (!c.mainDone && !c.failed && mainMet(c)) { c.mainDone = true; out.push('main'); }
     if (!c.mainDone && !c.failed && c.main.type === 'contrarreloj' && c.t >= c.main.t) { c.failed = 'tiempo'; out.push('fail'); }
     if (c.bonus && !c.bonusDone && bonusMet(c, false)) { c.bonusDone = true; out.push('bonus'); }
+    if (c.reto && !c.retoDone && retoMet(c, false)) { c.retoDone = true; out.push('reto'); }
     return out;
   }
   function mainMet(c) {
@@ -174,12 +225,25 @@
       default: return false;
     }
   }
-  /** Al llegar al final del tramo: el contrarreloj se cumple si queda tiempo; se cierran los opcionales. */
+  /** V70 reto: cadena/cristales se confirman al momento; intacto/rápido solo al terminar el tramo. */
+  function retoMet(c, atExit) {
+    const r = c.reto;
+    if (!r) return false;
+    switch (r.type) {
+      case 'intacto': return atExit && c.hits === 0;
+      case 'rapido': return atExit && c.t <= r.t;
+      case 'cadena': return (c.maxCombo || 0) >= r.n;
+      case 'cristales': return c.gems >= r.n;
+      default: return false;
+    }
+  }
+  /** Al llegar al final del tramo: el contrarreloj se cumple si queda tiempo; se cierran opcionales y reto. */
   function finish(c) {
     if (!c) return { ok: true };
     if (!c.mainDone && !c.failed && c.main.type === 'contrarreloj' && c.t < c.main.t) c.mainDone = true;
     if (c.bonus && !c.bonusDone && bonusMet(c, true)) c.bonusDone = true;
-    return { ok: c.mainDone, bonus: c.bonusDone };
+    if (c.reto && !c.retoDone && retoMet(c, true)) c.retoDone = true;
+    return { ok: c.mainDone, bonus: c.bonusDone, reto: c.retoDone };
   }
 
   /** Texto corto para el HUD y el aviso. */
@@ -210,6 +274,19 @@
       case 'balizas': return mark + 'OPCIONAL: ' + Math.min(b.n, c.beacons) + '/' + b.n + ' BALIZAS BLOX';
       case 'aros': return mark + 'OPCIONAL: ' + Math.min(b.n, c.rings) + '/' + b.n + ' AROS DEL CIELO';
       case 'secreto': return mark + 'OPCIONAL: ENCUENTRA LA ZONA SECRETA';
+      default: return '';
+    }
+  }
+  /** V70 texto del reto ◆ para HUD/aviso. */
+  function retoText(c) {
+    const r = c && c.reto;
+    if (!r) return '';
+    const mark = c.retoDone ? '✓ ' : '';
+    switch (r.type) {
+      case 'intacto': return mark + '◆ RETO: SIN RECIBIR DAÑO';
+      case 'rapido': return mark + '◆ RETO: EN MENOS DE ' + r.t + ' s';
+      case 'cadena': return mark + '◆ RETO: CADENA ×' + r.n + ' (' + Math.min(r.n, c.maxCombo || 0) + '/' + r.n + ')';
+      case 'cristales': return mark + '◆ RETO: ' + Math.min(r.n, c.gems) + '/' + r.n + ' CRISTALES';
       default: return '';
     }
   }
@@ -259,10 +336,13 @@
      ajustan al entrar, según lo que quede delante; por eso aquí no van). { main, bonus, mod } en mayúsculas o ''. */
   const MAIN_SHORT = { jefe: 'VENCE AL JEFE', caceria: 'DERROTA ENEMIGOS', cristales: 'JUNTA CRISTALES', balizas: 'ENCIENDE BALIZAS', aros: 'AROS DEL CIELO', objeto: 'RECUPERA UN OBJETO', contrarreloj: 'LLEGA A TIEMPO' };
   const BONUS_SHORT = { intacto: 'SIN RECIBIR DAÑO', rapido: 'CONTRA RELOJ', gatas: 'DERRIBOS CON GATAS', cristales: 'CRISTALES', balizas: 'BALIZAS BLOX', aros: 'AROS DEL CIELO', secreto: 'ZONA SECRETA' };
+  const RETO_SHORT = { intacto: 'SIN RECIBIR DAÑO', rapido: 'CONTRA RELOJ', cadena: 'CADENA LARGA', cristales: 'CRISTALES' };
   function planText(levelId) {
     const p = PLAN[levelId];
-    if (!p) return { main: '', bonus: '', mod: '' };
-    return { main: MAIN_SHORT[p.main.type] || '', bonus: (p.bonus && BONUS_SHORT[p.bonus.type]) || '', mod: MOD_LABEL[p.mod] || '' };
+    if (!p) return { main: '', bonus: '', mod: '', reto: '' };
+    const r = RETOS[levelId];
+    return { main: MAIN_SHORT[p.main.type] || '', bonus: (p.bonus && BONUS_SHORT[p.bonus.type]) || '', mod: MOD_LABEL[p.mod] || '',
+      reto: (r && RETO_SHORT[r.type]) || '' };
   }
-  NS.Contracts = { PLAN, create, update, finish, goalText, bonusText, briefText, failText, planText, wind, WIND, MOD_LABEL };
+  NS.Contracts = { PLAN, RETOS, RETO_REWARD, create, update, finish, goalText, bonusText, retoText, briefText, failText, planText, wind, WIND, MOD_LABEL };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

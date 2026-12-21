@@ -20,6 +20,7 @@
       x, y: footY - PC.h / 2, w: PC.w, h: PC.h, vx: 0, vy: 0, face: 1,
       ground: null, coyote: 0, jumpBuffer: 0, dashT: 0, dashCD: 0, airDashes: PH.airDashes,
       dropT: 0, stunT: 0, landT: 0, hurtT: 0, invuln: 0, noCut: false,
+      skidCD: 0, landImpact: 0, squashK: 0, stretchT: 0,   // V65: derrape al girar, impacto y deformación al aterrizar/saltar
       kickT: 0, kickCD: 0,
       airTopFoot: footY, prevFoot: footY, state: 'idle', stateT: 0, animT: 0,
       shield: false, magnetT: 0, dead: false, cheer: false, onSlip: false, frozen: false,
@@ -174,6 +175,7 @@
   /* V58: W.platforms viene ordenado por y desde buildWorld; con eso solo se revisa la franja de alturas útil.
      Las tarimas se mueven a lo más ±PLAT_SLACK de su posición de origen, así que la ventana lo incluye. */
   const PLAT_SLACK = 40;
+  const nearScratch = [];   // V67: sus dos llamadores iteran al momento y no anidan la llamada
   function platformsNear(W, yMin, yMax) {
     const L = W.platforms;
     if (!W.platformsSorted) return L;
@@ -183,7 +185,9 @@
     let end = lo;
     const stop = yMax + PLAT_SLACK;
     while (end < L.length && L[end].sortY <= stop) end++;
-    return L.slice(lo, end);
+    nearScratch.length = 0;
+    for (let i = lo; i < end; i++) nearScratch.push(L[i]);
+    return nearScratch;
   }
 
   function findOneWayLanding(P, W, prevFoot) {
@@ -540,6 +544,9 @@
     P.dropT = Math.max(0, P.dropT - dt);
     P.stunT = Math.max(0, P.stunT - dt);
     P.landT = Math.max(0, P.landT - dt);
+    P.skidCD = Math.max(0, (P.skidCD || 0) - dt);
+    P.stretchT = Math.max(0, (P.stretchT || 0) - dt);
+    if (P.landT <= 0) P.squashK = 0;
     P.kickT = Math.max(0, P.kickT - dt);
     P.kickCD = Math.max(0, P.kickCD - dt);
     P.comboKickT = Math.max(0, (P.comboKickT || 0) - dt);
@@ -603,6 +610,11 @@
         if (P.wade) accel *= NS.CONFIG.water.wadeMul;   // V52: el tope de velocidad es blando; frena la aceleración
         if (stunned) accel *= 0.3;
         const turning = Math.sign(P.vx) === -dir && Math.abs(P.vx) > 40;
+        // V65 · Derrape: girar a toda velocidad en suelo seco levanta polvo y se oye el freno (con enfriamiento
+        // para no spamear). No cambia la física: el turnBoost ya frenaba; esto solo lo hace visible y audible.
+        if (turning && onGround && !slip && !P.wade && Math.abs(P.vx) > 250 && P.skidCD <= 0) {
+          P.skidCD = 0.45; ev.push({ type: 'skid', speed: Math.abs(P.vx), dir });
+        }
         // V63: con la palanca poco inclinada no se acelera más allá de su tope (el freno blando de abajo lo asienta).
         const atAnalogCap = mag < 1 && Math.sign(P.vx) === dir && Math.abs(P.vx) >= PH.move * hyperMul * mag;
         if (!atAnalogCap) P.vx += dir * accel * (turning ? PH.turnBoost : 1) * dt;
@@ -663,7 +675,7 @@
       P.jumpBuffer = 0;
       P.coyote = 0;
       P.ground = null;
-      P.landT = 0;
+      P.landT = 0; P.squashK = 0; P.stretchT = 0.14;   // V65: estirón breve al despegar
       P.noCut = false;
       if (P.dashT > 0) { P.dashT = 0; ev.push({ type: 'dashJump' }); }
       ev.push({ type: 'jump' });
@@ -710,6 +722,7 @@
     resolveX(P, W, prevX, ev, popMax);
 
     // 8) Eje Y.
+    const impactVy = P.vy;   // V65: velocidad de caída real al tocar suelo (para squash/polvo/cámara proporcionales)
     P.y += P.vy * dt;
     const jumpedNow = P.ground === null && prevGround !== null && P.vy < 0;
     P.ground = null;
@@ -735,7 +748,8 @@
         P.ground = null;
         P.airTopFoot = foot;
       } else {
-        ev.push({ type: 'land', fall, plat: P.ground, offset: Math.abs(P.x - ((P.ground.x1 + P.ground.x2) / 2)) });
+        P.landImpact = Math.max(0, impactVy);
+        ev.push({ type: 'land', fall, impact: P.landImpact, plat: P.ground, offset: Math.abs(P.x - ((P.ground.x1 + P.ground.x2) / 2)) });
       }
     }
     if (P.ground) P.airTopFoot = foot;

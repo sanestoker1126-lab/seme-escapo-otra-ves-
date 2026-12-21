@@ -1,0 +1,6 @@
+Baseline V108: test:node y test:cross en verde antes de tocar.
+Final: test:node en verde completo (266 checks, v109_centro_vivo 10/10 nueva),
+test:cross en verde. Chromium QA (tests/qa_v109_cdp.js): 662 comprobaciones,
+0 errores JS, escritorio + teléfono vertical/horizontal con giro, nada
+tapando HUD/controles. Capturas antes/después mismo encuadre: 74 en
+files/capturas_v109/ del goal. Android real pendiente como todo desde V82.

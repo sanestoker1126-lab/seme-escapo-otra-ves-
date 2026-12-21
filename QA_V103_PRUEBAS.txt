@@ -1,0 +1,19 @@
+QA V103 · Sincronización Zona Cero V49 (2026-12-20)
+====================================================================================
+Baseline V102 (3e17c65, árbol limpio): npm run test:node verde (213 ✓),
+npm run test:cross verde.
+V103: npm run test:node verde (220 ✓; nueva v103_zona_cero_v49 7/7: atlas de
+jefes embebido y 7 jefes, V43-V48 dentro, V38-V42 conservado, guardado
+separado/migración, fachadas V78 POT, puente/candado/descripción, versión
+103.0.0 consistente), npm run test:cross verde.
+QA Chromium CDP (tests/qa_v103_cdp.js, swiftshader, WebGL real) 6/6,
+0 errores JS:
+- versión 103.0.0
+- tarjeta Zona Cero bloqueada legible sin pasar La Calzada
+- Zona Cero V49 carga dentro del iframe, atlas de jefes cargado (112 frames)
+- jefe Centro (Campanero) dibujado con frames propios en su arena
+- jefe Tonalá (Señor del Cerro) dibujado con frames propios en su arena
+- teléfono vertical y horizontal dentro del nivel, capturas revisadas
+Capturas: files/capturas_v103/ (selector bloqueado/desbloqueado, entrada,
+jefe Centro, jefe Tonalá, teléfono vertical/horizontal).
+Sin APK (regla de Viridiana), sin push, sin publicar. Falta Android real.

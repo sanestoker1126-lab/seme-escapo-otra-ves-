@@ -1,0 +1,19 @@
+V81.0.0 · Zona Cero sincronizado a la V40 (antes V38 dentro del nivel)
+- El nivel ZONA CERO · SOFÍA (tras La Calzada, mismo candado «PASA LA CALZADA ·
+  ATRÁPAME» y progreso x/7) ahora trae la V40 standalone completa: interactivo
+  propio por nivel y los 7 fondos de Viridiana (V39: campana Centro, tanque de
+  gas Mercado, tren ligero Calzada con aviso, neón Juárez, fuente Minerva,
+  cántaros Tlaquepaque, brasas Tonalá; arenas de jefe) y 21 secretos tapatíos,
+  un reto opcional por nivel y medallas bronce/plata/oro (V40).
+- Conservado de V77-V80: jefes y modos extra V38, fachadas tapatías V78 solo
+  donde encajan (colonial/casa, Centro y Tlaquepaque) con atlas2 POT 16 filas,
+  puente postMessage (+50 ◆ por zona, una vez, origen verificado; los modos
+  extra no marcan zonas ni farmean ◆), banner pequeño que no tapa, tarjeta con
+  arte, progreso real x/7, botón volver 44 px, ATRÁS Android, fondos
+  menu/entrada/desbloqueo y precache SW renovado a 81.0.0.
+- Guardado separado sofia-zona-cero-v16-progress: completed[]/bosses[]/modes{}
+  migran intactos; secretos/retos/medallas nacen vacíos.
+- zona_cero.html: 3.374.426 → 3.430.223 bytes (V40 sola: 3.426.736; delta de
+  fusión +3.487, verificado por diff). Sin FLUX ni generaciones.
+- Suites node completas y QA Chromium con WebGL (swiftshader); falta su
+  Android real. Nada pusheado ni publicado.

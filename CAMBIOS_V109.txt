@@ -1,0 +1,17 @@
+V109.0.0 Centro Histórico vivo (Viridiana: «Sigue con el siguiente tramo peor»)
+Auditoría fresca de 37 encuadres tras V107/V108: Centro lo peor de día
+(lum 127, saturación 66, masa verde-agua pálida, campana gigante repetida).
+Causa aislada: el multifamiliar de Azoteas (551 u, V104) invadía el tramo
+siguiente y tapaba el panel verdadero de la Catedral; el panel fuente ya era
+rico (lum 106, sat 114) y el velo era mínimo (0,07).
+- Todo cuerpo de plataforma termina en el fin de SU tramo (solo capas
+  verdaderas también entre tramos, regla V100). Beneficia también a Arcadas
+  (invadida desde Zapopan: lum 103→81, sat 55→83) y al resto de fronteras.
+- Panel del Centro procesado vivo: saturate 1.12 (antes 0.78 de día),
+  foco 0.30 en las torres amarillas, lift dorado/cantera rosa, jacaranda
+  en esquinas, cantera rosa #b07a52 y cuerpo de catedral a alfa 0.56.
+- Espadaña de cantera con campana de bronce y palomas en vez del trapecio
+  amarillo gigante; no se repite a menos de 205 u.
+Medido al mismo encuadre: Centro lum 127→98, sat 66→102.
+Geometría/enemigos/economía/guardado/canon/escala intactos. Sin APK hasta
+el final, sin push (Sofevi-toxic en V98), FLUX 0.

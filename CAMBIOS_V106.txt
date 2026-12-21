@@ -1,0 +1,25 @@
+V106.0.0 · CALZADA NOCHE VIVA (Viridiana: «Continua», 20-12-2026)
+
+AUDITORIA FRESCA (37 encuadres, antes): lo peor medido fue el acto final de
+La Calzada (el trailer blindado, noche con lluvia): luminancia 31, 43% de
+pixeles oscuros, saturacion 21; media pantalla de asfalto casi negro y vacio.
+Siguientes peores: Centro Historico lavado (lum 149, menta palido) y Metro
+gdl7 (lum 71, gris plano). Esta ronda rehace el peor; los otros quedan
+nombrados para la siguiente.
+
+CAMBIOS (js/app/chase_scene.js, solo luz/escena de La Calzada):
+- Noche levantada sin lavar: mul #6a78a8 -> #7d8cba, vineta 0.46 -> 0.38,
+  bruma 0.34 -> 0.27, cielo/horizonte mas vivos. Sigue siendo noche.
+- Asfalto mojado que devuelve la ciudad (solo con piso mojado): estelas
+  verticales rotas por la lluvia bajo cada farol, alguna de neon rosa/cian,
+  ancladas al mundo y pasando con la velocidad.
+- Charcos grandes con reflejo del cielo y brillo del farol.
+- Reflectores de guarnicion lejana rojo/blanco alternos con halo.
+- Linea amarilla de orilla lejana; la pintura vial devuelve mas el faro.
+- Resplandor calido de Guadalajara tras la barranca en el horizonte.
+
+MEDIDO DESPUES (mismo encuadre): lum 31 -> 38, oscuro 43% -> 17%.
+Geometria, economia, guardado, escala real y canon intactos. Nada tapa el
+juego en vertical/horizontal/al rotar (verificado en QA). Sin APK hasta el
+final (regla de Viridiana), sin push (Sofevi-toxic sigue en V98), sin
+publicar, FLUX 0.

@@ -1,0 +1,81 @@
+V73.0.0 · EL TRAMO QUE SE VEÍA PEOR: METRO LATERAL Y BARRANCA DE VERDAD
+======================================================================
+Viridiana eligió «Sigue con el tramo que se vea peor» tras la estación V72.
+Auditoría visual de los 14 tramos (56 capturas) + auditoría de código.
+
+CLASIFICACIÓN COMPLETA (peor → mejor, antes de V73)
+1. Metro (8/14): peor visible. Luminancia 39,5 y 66 % de píxeles <40 en la
+   parada media; el fondo era un túnel EN PERSPECTIVA con tren y vías
+   diagonales que parecían piso, cerchas flotantes, vagón-prop recortado y
+   ratas tan largas como Sofía.
+2. Parque Metropolitano: 11 bravos gigantes (~1,5× Sofía), losas flotantes.
+3. Zapopan: losas frente a la basílica sin apoyo, 11 bravos, niebla.
+4. Tlaquepaque. 5. Plaza Jacarandas (luminancia 46,4). 6. Mercado (sin
+   mercado en la parada media; 0 vehículos y 0 tirolesas por paridad).
+7. Colonias de noche. 8. Portales. 9. Centro. 10. Arcadas. 11. Arcos.
+12. Barranca: peor ESTRUCTURAL — panel angosto, 72 % sector genérico,
+    cuerpos flotando 87/117, prometía río y lianas pero tenía 0 de ambas
+    (trampa de paridad pieceStep: paso 2 con 4 piezas solo da 2).
+13. Azoteas. 14. Estación V72: la mejor, no se toca su geometría ni tiempos.
+Raíz compartida en 12/14: capa jugable pegada sobre postal, cuerpos a
+alfa 0,45 flotantes, hito procedural duplicado con base al 97 % de pantalla
+(piso falso), franja de suelo permanente, velos apilados, escala enemiga
+sistémica (bravo 100×82, perro 77×63, niño 49×63, rata 62 de largo contra
+Sofía de 62; jefes murciélago/paloma/chile sin crecer), kit tapatío idéntico
+y hora no monótona. Por eso V73 rehace Metro, entra Barranca y corrige la raíz.
+
+METRO (tramo 8) REHECHO COMO LA ESTACIÓN V72
+- Fondo de elevación LATERAL del túnel: pared de azulejo, columnas con
+  franja Línea 3, bóveda de arcos, bandejas de cables, carteles L3 y focos
+  de andén. Fuera la imagen en perspectiva (la declaración de background y
+  su src se conservan; el fondo jugable ya no promete piso diagonal).
+- Luminancia de la zona jugable (parada media, mismo método): 44,2 → 85,0;
+  píxeles <40: 59 % → 5 %. Oscuro solo la bóveda y el zócalo al pie.
+- Plataformas como andenes/pasarela/techo de tren con apoyos visibles:
+  pasarela con viga superior y montantes a la bóveda (fuera cerchas
+  flotantes), sectores laterales con panel de azulejo y columnas hasta su
+  apoyo, filo claro pisable también en andén-refugio y pasarela (nunca
+  sobre la vía). Rótulo del vagón sin recorte («VAGÓN 07»).
+- Tren jugable lateral a escala y peligro telegrafiado justo: mismos
+  trenes, avisos (≥1,8 s), fosos y gracia de V72; la especial Metro L3
+  queda intacta en lógica. Ratas a escala (62 → ~38 u de largo).
+
+BARRANCA (tramo 13) ESTRUCTURAL
+- Paridad corregida con paso coprimo (3 sobre 4 piezas): lianas de verdad
+  (0 → 1 tirolesa-liana en la sección generada, más las del trazado),
+  crumble real (1 → 7 losas) y rebote-hoja. El Mercado, con la misma
+  trampa, gana vehículos (0 → 1 carrito) y tirolesas (0 → 2).
+- Cauce somero jugable en el estrato bajo: poza de río a la izquierda de
+  la arena (se vadea, no se nada) con hoja rebotadora encima; la arena del
+  jefe queda seca sobre su repisa. Mismo id/índice/storyIndex/dimensiones,
+  presupuesto, jefe (murciélago HP 4), contrato, reto y background src.
+- Paredes de cañón: los cuerpos llegan a su apoyo con estratos (112/118
+  llegan; antes 87/117 flotaban), luz de anochecer profundo y menos velos.
+- Kit disfrazado de verdad (mismos ids y recompensas): mirador, señal de
+  sendero «PLAZA →», tótem que canta, tronco con fruta y hoja en vez de
+  carrito/parada R6/bocina charra/huacal/toldo urbano. Luciérnagas quedan.
+- Jefe murciélago dibujado ×1,55 (también paloma y chile jefes ×1,5).
+
+RAÍZ EN LOS 14
+- Tabla de escala visual (Sofía 62 u): bravo 100×82 → ~74×60, perro
+  77×63 → ~62×51, niño 49×63 → ~44×56 (más bajo que Sofía), rata 62 → ~38
+  de largo. Hitbox de combate acorde; cajas físicas intactas.
+- Cuerpos con alfa 0,45 → 0,66 y profundidad HASTA el apoyo (ventana
+  300 u): parque 120/123, Zapopan 123/133, mercado 118/128 y barranca
+  112/118 llegan. Thin de parque/mercado con estilo del lugar (talud /
+  puesto), no postes genéricos.
+- Sin piso falso: hito procedural reducido y tenue con imagen propia
+  (alfa 0,30 → 0,14, base al 88 %; grande solo como respaldo), franja de
+  suelo desvanecida y solo al pie (en el Metro no va), velos reducidos
+  (plaza 60,3 → 67,8 de luminancia en parada media).
+- Filo pisable también en cornisas pintadas y andén-refugio.
+- Guirnaldas ancladas a plataformas reales con postes hasta la plataforma
+  (antes cruzaban todo el ancho colgando de la nada).
+- Hora coherente: dorada → anochecer/túnel → noche, con la excepción
+  declarada del tramo 1 (apagón en las colonias).
+
+SIN CAMBIOS: estación V72 (geometría y tiempos), escala/cámara de La
+Calzada, guardado, índices, economía (cristales de ruta en rango; la
+barranca suma 1 cristal de fila por la paridad), fases de jefe, retos,
+contratos, presupuestos y cobertura de backgrounds. Snapshot verificado
+en tests/v73_peor_tramo.test.js.

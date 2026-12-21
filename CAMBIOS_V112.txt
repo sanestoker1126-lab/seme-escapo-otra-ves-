@@ -1,0 +1,33 @@
+V112.0.0 Continuación de la cinemática y pulido del último nivel (Viridiana:
+«Aora continua la sinemstica i pule más el último nivel», en cola tras V111
+pulido de mundos, que aterrizó en 65d9fd0)
+
+1. Cinematica continuada (Puente Grande):
+- La historia terminaba en pg_cierre («vamos por el panel maestro»). Ahora sigue
+  con dos escenas nuevas que se reproducen al ganar, tras pg_cierre:
+  pg_panel «SEIS LLAVES, UNA PUERTA» (la familia frente al panel maestro, la
+  lluvia afloja, Sofía gira la última llave) y pg_amanecer «LA CALLE VUELVE A
+  SER NUESTRA» (las puertas se abren con el primer sol, Luna y Morita presentes).
+- Canon intacto: Estoker es el papá de Sofía, no corredor ni trabajador de la
+  pista; Viridiana es el amor de su vida («Te conocí pasando en moto, Estoker»).
+  Frames reales existentes (Sofía, Estoker, Doña Tóxica, Luna, Morita), sin
+  FLUX, sin arte nuevo. Saltable con SALTAR como toda la cinemática; diálogos
+  cortos en español, oscuros, sin banners ni avisos sobre el gameplay.
+
+2. Puente Grande pulido (último nivel):
+- Antes: muro beige con franjas de mural (sat 25,9, lum 86,8) e indicación
+  grande «¡A RANGO DE PATADA!» tapando el centro del juego.
+- Ahora: mural grande de agave y sol pintado con rayos, grafiti de barrio sin
+  texto legible, alambre de púas y dos garitas con foco cálido sobre el muro,
+  charcos en la calle que reflejan reflectores/farolas y resplandor de amanecer
+  que crece con el progreso de los 15 minutos sin lavar la noche. Todo tras las
+  entidades, solo capas verdaderas, nada sobre HUD/controles/aterrizaje.
+- Fuera la indicación grande sobre el juego (regla V105/V107); los controles
+  ya viven en el título y en los botones.
+- Medido mismo encuadre: gameplay lum 86,8->88,0, oscuro 6,5%->6,4%, sat
+  25,9->25,4 (el mural es identidad visible, no saturación global); título
+  intacto lum 56,6 (su velo protege el texto).
+
+Sin APK/itch/kit hasta el final, sin push (Sofevi-toxic en V98; V99-V112
+locales), sin FLUX. Geometría, enemigos, jefes, economía, par y guardado
+intactos.

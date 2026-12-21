@@ -1,0 +1,71 @@
+V100.0.0 · SOLO CAPAS VERDADERAS («kites las antiguas capas que quedaron por debajo solo deja los verdaderos»)
+====================================================================================
+Ronda pedida por Viridiana tras la V99. Sin APK hasta el final (regla suya),
+sin publicar, sin push (Sofevi-toxic en V98; V99/V100 locales hasta que ella
+diga subir), sin FLUX. Geometría/enemigos/economía/guardado/canon intactos.
+Zona Cero integrada V42 intacta (su archivo no se tocó).
+
+AUDITORÍA
+------------------------------------------------------------------------------------
+Orden de dibujo de todos los niveles/modos (5 misiones, especiales, Calzada,
+Cross x3, Puente Grande, menú, Zona Cero) + 63 capturas antes/después misma
+parada y método (1280x720, Rec.709, oscuro lum<40, centro jugable).
+
+CAPAS ANTIGUAS RETIRADAS (por nivel/modo)
+------------------------------------------------------------------------------------
+- Todo el juego: viñeta CSS #wrap:after sobre el lienzo, duplicada con el
+  grado cinematográfico verdadero de cada misión (css/game.css).
+- Guadalajara/Huentitán/Metro L3 (guadalajara_scene.js): cielo, sol, luna y
+  estrellas pintados DEBAJO de la imagen propia a cobertura total que los
+  tapaba por completo (ahora solo respaldo si la imagen falta; en el túnel
+  tampoco, la pared lateral verdadera cierra); velo interior duplicado sobre
+  la foto (queda un solo velo, bandVeil de render); hito procedural fantasma
+  sobre la imagen verdadera en Colonias 0,54 / Plaza 0,52 / Zapopan 0,30 /
+  resto 0,14 (markAlpha=0; el hito procedural solo vive en el respaldo sin
+  imagen). Quedan: imagen propia, suelo vivo, cuerpos de plataforma, zonas
+  vivas Colonias/Plaza/Zapopan, túnel Metro, papel/jacaranda de esquinas.
+- Plataformas (render.js): atmósfera V56 (velo + motivos flotantes) sobre el
+  fondo verdadero en todos los tramos; queda solo la placa del tramo.
+- Mundos de lámina Escuela/Submarino/Espacio/Parafalls: capa de ambiente en
+  mosaico (polvo/luciérnagas/plancton, alfa 0,55/0,4) sobre la lámina
+  verdadera; quedan depthFx, DepthLayers, grado nocturno y patio vivo.
+- Plaza (calle final): fachada terminal procedural antigua sobre la imagen
+  verdadera; quedan rótulo, banqueta, asfalto y camión Ruta 6.
+- Cross x3 (motocross_render.js): degradado de cielo viejo debajo del
+  panorama (solo respaldo si no carga; panorama ahora opaco) y relieve
+  procedural viejo sobre panorama+motivo (relieves solo en respaldo). El
+  tinte nocturno freestyle sube 0,26->0,45 para no lavar la noche al quitar
+  el cielo de debajo. Quedan panorama, motivo de cada pista, terreno.
+- Código muerto: drawBuildingFacade y drawNeighborhood (fachadas laterales
+  antiguas que ya no se dibujaban), ambientSprite, cloudSprite, midSprite,
+  introElapsed; rellenos planos bajo el suelo texturizado de las láminas.
+- Velos rotos reparados: el fundido del suelo vivo estaba comido por un
+  comentario (banda sólida 0,88 en el resto de zonas) y la opción contraste
+  no reducía bandVeil por la misma causa.
+- Sin capa vieja que retirar: Calzada (panorama por tramo + luz verdadera),
+  menú (panel verdadero; la viñeta CSS era la duplicada), Zona Cero y
+  Puente Grande (archivos propios, no tocados).
+
+MEDICIÓN ANTES -> DESPUÉS (misma parada/método, 63 capturas)
+------------------------------------------------------------------------------------
+Ningún tramo oscureció; todos subieron al quitar velos/viñeta duplicados:
+- Colonias entrada 69,4 -> 71,6 (centro 87,2 -> 87,7), sigue apagón.
+- Barranca entrada 69,6 -> 73,5 (centro 89,8 -> 93,5).
+- Plaza entrada 72,0 -> 74,5 (centro 92,0 -> 92,9), sigue noche.
+- Zapopan entrada 73,6 -> 76,0 (centro 95,2 -> 96,0), sigue anochecer.
+- Escuela ruinas entrada 71,2 -> 74,1; vecina 79,1 -> 82,5.
+- Cross freestyle entrada 75,9 -> 81,6 con tinte nocturno reforzado
+  (captura QA misma parada; sin lavar la noche).
+- Menú 52,6 -> 52,6 y Puente Grande/Zona Cero 56,6 intactos (archivos
+  propios). Siguiente peor gameplay: Colonias entrada 71,6, luego Barranca
+  73,5. Menú sigue siendo lo más oscuro en pantalla (52,6).
+
+PRUEBAS
+------------------------------------------------------------------------------------
+Baseline V99: test:node + test:cross en verde antes de tocar.
+Después: test:node completo en verde (405 checks, suite nueva
+v100_capas_verdaderas 5/5 que falla si una capa retirada vuelve),
+test:cross en verde, QA Chromium tests/qa_v100_cdp.js 90/90 escritorio +
+teléfono vertical/horizontal con giro, 0 errores JS, nada tapa HUD ni
+controles. test:contracts no corre en la VM (sin tsc), igual en baseline.
+Sin prueba en Android real. Kit/APK/itch siguen esperando al final.

@@ -1,0 +1,73 @@
+V99.0.0 · PULIDO TOTAL («Pule más aún todo»)
+====================================================================================
+Ronda completa de pulido pedida por Viridiana tras subir la V98 a Sofevi-toxic.
+Sin APK hasta el final (regla suya), sin publicar, sin push (queda local hasta
+que ella diga), sin FLUX. Todo procedural/CSS: ningún frame nuevo hizo falta.
+Zona Cero integrada V42 intacta. Canon Cross intacto.
+
+AUDITORÍA (63 capturas frescas sobre V98 intacta)
+------------------------------------------------------------------------------------
+Entrada+mitad de las 5 misiones (Escuela, Guadalajara, Submarino, Espacio,
+Parafalls), especiales Huentitán y Metro L3, Calzada, Cross x3 pistas, Puente
+Grande y menú, escritorio 1280x720. Método: captura reducida a 320x180,
+luminancia Rec.709 media, % oscuro lum<40, centro jugable x 10-90 % y 15-85 %.
+Lo más débil por dimensión:
+- Menú/selector: lum 51,6, oscuro 62,7 % (panel y tarjetas muy apagados).
+- Título Puente Grande Sobrevive: lum 56,6 (velo oscuro sobre la calle).
+- Cross freestyle (Volcán) entrada: lum 66,9, oscuro 22,7 %, centro 73,0 —
+  lo peor de gameplay; la masa de tierra nocturna era un bloque oscuro.
+- Colonias entrada: lum 68,6, oscuro 28,4 %, centro 86,3.
+- Barranca entrada: lum 68,9, oscuro 26,8 %, centro 88,8.
+- Mercado entrada: lum 70,9, oscuro 24,9 %, centro 81,2 (centro más bajo de
+  Guadalajara).
+Referencia mejor: Parafalls 119-128, Guadalajara dorada 105.
+
+QUÉ SE PULIÓ (acotado por dimensión, sin lavar ninguna hora)
+-------------------------------------------------------------------
+- Cross freestyle: tierra del parque nocturno iluminada por reflectores —
+  paleta twilight levantada (dirtTop #d48752->#e0955c, dirtMid #854022->
+  #9a4e28, dirtDeep #36190f->#47220f, filo #ffc894), velo nocturno
+  0,34->0,26 y charcos de luz cálida sobre la cara de la tierra solo en
+  freestyle (calidad baja los omite; tras la cresta, sin tapar aterrizaje ni
+  controles). Lomas y Cañón intactas.
+- Colonias: hito 0,48->0,54, fade del suelo calle_noche 0,34->0,30, fachada
+  noche #9d7f92->#a8899c; sigue apagón de noche.
+- Mercado: puesto #b98368->#c48f70 y suelo #54403a->#5f4a40; sigue anochecer.
+- Barranca: pared de cañón #7d6c56->#87755e.
+- Menú: panel levantado (#182a3d->#1e3349...) y velo de tarjetas de mundo
+  más ligero; identidad y textos intactos.
+- Sin tocar geometría, enemigos, jefes, economía, tiempos par ni guardado.
+  Hermanas Plaza/Zapopan y Cross Lomas/Cañón intactas (asertado en test).
+
+MEDICIÓN ANTES -> DESPUÉS (misma parada y método)
+---------------------------------------------------
+Cross freestyle entrada: lum 66,9 -> 76,0; oscuro 22,7 % -> 14,8 %;
+  centro 73,0 -> 85,1. Mitad: 67,3 -> 76,5; centro 73,8 -> 85,9.
+Colonias entrada: 68,6 -> 69,4; centro 86,3 -> 87,2.
+  Mitad: 82,5 -> 84,6; centro 101,3 -> 104,3.
+Mercado entrada: 70,9 -> 71,7; centro 81,2 -> 81,9.
+Barranca entrada: 68,9 -> 69,6; centro 88,8 -> 89,8.
+Menú escritorio: 51,6 -> 52,7; oscuro 62,7 % -> 62,0 %; centro 59,2 -> 60,8.
+En captura sigue noche en Cross/Colonias y anochecer en Mercado: nada lavado.
+
+PRUEBAS
+-------
+Baseline V98: test:node 395 checks ok + test:cross OK.
+Final V99: test:node 400 checks ok (395 + suite nueva v99_pulido_total 5/5)
++ test:cross OK. QA Chromium tests/qa_v99_cdp.js: 90/90, 0 errores JS
+(menú, Cross freestyle y Colonias en escritorio; Cross teléfono vertical,
+giro a horizontal sin reinicio; menú teléfono vertical; nada tapa HUD ni
+controles). tsc no corre en esta VM: no se afirma que corrió.
+
+LÍMITES HONESTOS / SIGUIENTE CANDIDATO
+-------------------------------------
+- El título de Puente Grande (56,6) no se tocó: vive en el HTML integrado
+  grande y su velo protege la legibilidad del texto; queda como candidato.
+- Menú sigue siendo la superficie más oscura por diseño (panel nocturno);
+  se levantó sin cambiar identidad.
+- Siguiente peor de gameplay medido tras V99: Colonias entrada 69,4 y
+  Barranca entrada 69,6; luego Mercado entrada 71,7 y Escuela ruinas
+  entrada 71,2 (centro 85,4).
+- Zona Cero integrada sigue en V42 (standalone va en V48): sincronizar es
+  ronda aparte cuando Viridiana lo pida.
+- Sin APK/itch/kit hasta el final; sin push: V99 queda local.

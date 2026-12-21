@@ -1,0 +1,40 @@
+V111.0.0 Pulido de mundos (Viridiana: «Continua puliendo los mundos», sobre V110 pulido total)
+Auditoría fresca de 40 encuadres (menú, tarjeta de capítulo, Escuela x3, Guadalajara x14,
+Submarino x3, Espacio, Parafalls x3, Huentitán, Metro L3, Calzada x5, Cross x3, Puente
+Grande, Zona Cero integrada, teléfono vertical/horizontal con giro). Medido luminancia
+Rec.709 / saturación / % oscuro (lum<40) / centro jugable. Lo más débil por dimensión:
+- Tarjeta de capítulo de LA PELÍCULA en negro puro: lum 7,9 sat 0,9 oscuro 95,8% (lo peor
+  de todo el juego; el menú/selector de mundos ya era rico, lum 52,6).
+- Barranca/Huentitán sat 25,8/22,4: cuerpos beige planos tipo azulejo con banda soleada
+  diurna sobre un cañón nocturno.
+- Colonias de noche lum 66,9 oscuro 29,7% (siguiente peor de V110) con el puesto de
+  tacos en caja café plana, como el Mercado antes de V110.
+- Arcoíris de Parafalls en círculos completos opacos (alpha 0,75) tapando el juego.
+- Rover de Espacio caja blanca plana; muro de Puente Grande banda beige sat 26,2.
+- Escuela de noche: Ruinas lum 75,3 sat 29,0, lo más gris de su misión.
+Cambios reales y visibles:
+- Tarjeta de capítulo con el arte verdadero de cada mundo (14 capítulos: escuela, Centro
+  Histórico, Plaza, Terminal, Barranca, mar, Luna, Parafalls, arcos, Basílica) con velo
+  oscuro para leer el título y barras de cine intactas. Medido: lum 7,9->45,2,
+  sat 0,9->14,5, oscuro 95,8%->47,5%, centro lum 24,9->66,0.
+- Roca de barranca viva (Barranca + Huentitán, causa compartida): base rica #6e5a44,
+  estratos de color de cañón con filo claro, musgo denso, fuera la banda soleada y las
+  hiladas tipo azulejo. La masa baja de lum a propósito (roca nocturna, no beige):
+  Barranca 78,2->75,2, Huentitán 82,1->79,5, sat igual, identidad de cañón legible.
+- Frente de puesto vivo (tacos/fruta/artesanías/bolero, hermanas medidas): paneles de
+  madera, menú como formas sin texto inventado, papel picado bajo el toldo y bancos de
+  plástico al frente. Colonias lum 66,9->67,2 oscuro 29,7%->29,5% (la noche sigue noche).
+- Arcoíris como arco superior translúcido (alpha 0,55): ya no tapa ruta ni controles.
+- Rover con lámina dorada, paneles con sombra, faro y brazo robótico.
+- Mural de color en el muro de Puente Grande con su mismo parallax, tras las entidades.
+- Noche de escuela un punto más legible sin lavar: mul #aab8e2, velo 0,06, cielo 0,16.
+  Escuela 83,6->87,2 sat 66,5->68,4; Patio 83,2->86,4; Ruinas 75,3->77,5.
+Sin cambio medido (ya vivos): Guadalajara día, Submarino, Calzada, Cross, Zona Cero.
+Reglas suyas intactas: solo capas verdaderas, nada tapando el juego ni avisos emergentes
+en vertical/horizontal/al rotar, escala real, geometría/enemigos/jefes/economía/par
+Cross/guardado/canon/frames reales intactos. Sin APK hasta el final, sin push
+(Sofevi-toxic sigue en V98), nada publicado, FLUX 0.
+Siguiente peor medido: entrada de Zona Cero integrada (lum 39,3 oscuro 71,9% en su
+panel de entrada; la standalone ya va en V52 y la integrada en V51, sincronizar es
+ronda aparte), acto final de La Calzada lum 46,9 oscuro 47,3% (lluvia nocturna por
+diseño), Colonias lum 67,2 y Metro sat 26,7 oscuro 26,7%.

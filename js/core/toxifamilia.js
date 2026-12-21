@@ -56,7 +56,7 @@
        el objetivo y «INSERT COIN / PRESS START»: el recuadro no lo repite ni narra el efecto. */
     { id: 'e3_start', tag: 'ESCUELA · EL SALÓN', title: 'EL FRENTE CONJUNTO',
       text: 'Sofía truena los nudillos.',
-      background: 'assets/backgrounds/secretos/aula_escolar_oculta.webp', layout: 'dialogo', durationMs: 9000, fx: ['noche', 'hud'],
+      background: 'assets/scenes/school_pro/01_aulas_superiores.webp' /* V71: distinto del inicio */, layout: 'dialogo', durationMs: 9000, fx: ['noche', 'hud'],
       cast: [SOFIA({ sprite: 'assets/player/variants/uniforme/idle_01.png', scale: 1.25, x: 50, label: false }), LUNA({ bottom: 0, x: 30, label: false }), MORITA({ bottom: 0, x: 70, label: false })],   // V58.6: en la escuela, uniforme
       }
   ];
@@ -71,11 +71,11 @@
       durationMs: 10000, fx: ['lluvia', 'noche'], cast: [SOFIA({ looks: CALLE('idle_01') }), LUNA({ x: 16, perch: true, entrance: 'enter-fade' }), MORITA({ x: 83, perch: true, entrance: 'enter-fade' })] },
     { id: 'e2_voz', tag: 'SOFÍA · VOZ EN OFF', title: 'NO SABEN LO QUE LLEVO', layout: 'dialogo',
       text: '«Piensan que solo soy una estudiante que perdió el camión. No saben lo que llevo en la mochila.»',
-      background: [GDL + 'mercado_parque/02_arquitectura_anclada.webp', GDL + 'mercado_parque/00_cielo_degradado.webp'],
+      background: 'assets/scenes/generated/mercado_tapatio_amanecer.webp' /* V71: propio */,
       durationMs: 8000, fx: ['lluvia', 'noche'], cast: [SOFIA({ looks: CALLE('land_01'), scale: 1.35, entrance: 'enter-rise' })] },
     { id: 'e2_usb', tag: 'SOFÍA · LA MOCHILA', title: 'SEIS LLAVES ENCRIPTADAS', layout: 'dialogo',
       text: '«Seis memorias USB. Seis llaves encriptadas. Recuperar los objetos que perdí en la huida no es capricho… es la única forma de abrir las puertas de máxima seguridad.»',
-      background: [GDL + 'barrios_inferiores/02_arquitectura_anclada.webp', GDL + 'barrios_inferiores/00_cielo_degradado.webp'],
+      background: 'assets/scenes/generated/terminal_guadalajara_amanecer.webp' /* V71: propio */,
       durationMs: 11000, fx: ['lluvia', 'noche'], cast: [SOFIA({ looks: CALLE('run_02'), x: 46, entrance: 'enter-left' }), LUNA({ bottom: 14, x: 18 }), MORITA({ bottom: 14, x: 78 })] }
   ];
 
@@ -91,7 +91,7 @@
           anim: [{ f: [0], ms: 650 }, { f: [1], ms: 230 }, { f: [2], ms: 300 }, { f: [0], ms: 320 }, { f: [3], ms: 280 }, { f: [4], ms: 520 }, { f: [5], ms: 900 }] })] },
     { id: 'pc_apagon', tag: 'EL PANEL MAESTRO', title: 'SE ABRIERON LAS JAULAS', layout: 'dialogo',
       text: 'Estoker conecta las seis USB en el panel maestro. Un estruendo sordo hace temblar todo. Las luces de emergencia de Puente Grande se apagan a la vez y la fortaleza queda en absoluta oscuridad. Desde adentro, los gritos de victoria de los reclusos.\nDOÑA TÓXICA (sonriendo de medio lado): «Se abrieron las jaulas. Ahora nos toca a nosotros.»',
-      background: [GDL + 'barrios_inferiores/02_arquitectura_anclada.webp', GDL + 'barrios_inferiores/00_cielo_degradado.webp'],
+      background: 'assets/scenes/generated/guadalajara_colonia_noche.webp' /* V71: apagón propio */,
       // V58.8.38: Estoker con su arte real; V58.8.40: Doña Tóxica también, con su sonrisa de medio lado del guion.
       durationMs: 12000, fx: 'apagon', cast: [Object.assign({}, ESTOKER, { entrance: 'enter-rise' }),
         Object.assign({}, TOXICA, { entrance: 'enter-rise', anim: [{ f: [3], ms: 2600 }, { f: [2], ms: 900 }, { f: [3], ms: 2200 }, { f: [0], ms: 900 }] })] },
@@ -139,7 +139,7 @@
         { who: PAPITO, tone: 'estoker', text: 'Un reino escondido… pero el camino no es fácil. Escucha bien.' }
       ] },
     { id: 'm3_tiburones', tag: 'RECUERDO · PAPITO ESTOKER LE PLATICA LOS PELIGROS', title: 'LOS TIBURONES', layout: 'dialogo',
-      background: MAR + 'fondo_costa.webp', fx: 'recuerdo', text: '',
+      background: MAR + 'fondo_playa.webp' /* V71 */, fx: 'recuerdo', text: '',
       cast: [{ name: 'PAPITO Y SOFÍA', frames: seq('estoker_platica', 12), fps: 2.4, x: 50, bottom: 3, scale: 1.6, entrance: 'enter-rise' }],
       lines: [
         { who: PAPITO, tone: 'estoker', text: 'Allá abajo hay tiburones. Cuando uno te embista, esquívalo y espera.' },
@@ -217,7 +217,7 @@
         x: 3, bottom: 3, scale: 2.05, entrance: 'enter-left',
         anim: [{ f: [0], ms: 4800, to: 93 }] }] },
     { id: 'gdl_llegada', tag: 'DESTINO · CENTRO DE GUADALAJARA', title: '¡AL CENTRO!', layout: 'dialogo',
-      background: 'assets/scenes/guadalajara_pro_v2/transit_street.webp', fx: 'noche',
+      background: 'assets/scenes/guadalajara_pro_v2/bg_centro_historico_pro_v2.webp' /* V71: llegada propia */, fx: 'noche',
       // V58.8.30: en el camión se cambia el uniforme por su ropa de calle, la misma con la que se juega Guadalajara.
       text: 'En el camión, Sofía cambió el uniforme por su ropa de calle: en el centro nadie debe reconocerla.', durationMs: 4600,
       cast: [
@@ -239,7 +239,7 @@
        Parafalls. Explica por qué Papito Estoker está con ella y por qué cambia el traje espacial por la ropa rosa con la
        que aparece en el arte del portal. */
     { id: 'pf_regreso', tag: 'MISIÓN PARAFALLS · EL REGRESO', title: 'DE VUELTA EN LA TIERRA', layout: 'dialogo', text: '',
-      background: PF + 'forest_approach.webp', introMs: 300,
+      background: 'assets/scenes/waterfalls/parafalls_v2/scene_01.webp' /* V71 */, introMs: 300,
       cast: [papi({ sprite: ARR + 'estoker_original.webp', x: 30 }),
         hija({ sprite: 'assets/player/astronauta/idle.webp', x: 64, scale: 1.05 })],
       lines: [
@@ -248,7 +248,7 @@
         { who: 'SOFÍA', tone: 'sofia', text: '¡Papito! ¡Le gané al Emperador Marciano!', ms: 3600 }
       ] },
     { id: 'pf_luz', tag: 'PARAFALLS · ADAPTACIÓN DEL ARTE CONCEPTUAL', title: 'UNA LUZ ENTRE LAS CASCADAS',
-      layout: 'dialogo', text: '', background: PF + 'forest_approach.webp', introMs: 350,
+      layout: 'dialogo', text: '', background: 'assets/scenes/waterfalls/parafalls_v2/scene_02.webp' /* V71 */, introMs: 350,
       cast: [papi({ sprite: ARR + 'estoker_original.webp' }), hija({ sprite: ARR + 'sofia_02.webp' })],
       lines: [{ who: 'SOFÍA', tone: 'sofia', text: '¡Papá... mira eso! ¿Qué es esa luz?' }] },
     { id: 'pf_portal', tag: 'PARAFALLS · ADAPTACIÓN DEL ARTE CONCEPTUAL', title: 'EL PORTAL', layout: 'dialogo', text: '',
@@ -260,7 +260,7 @@
       lines: [{ who: 'PAPITO ESTOKER', tone: 'estoker', text: 'Parece un portal... ¡Vamos a ver!' },
         { who: 'NARRADOR', tone: 'narra', text: 'Al acercarse, una fuerza los absorbió de repente.' }] },
     { id: 'pf_guardianes', tag: 'MISIÓN PARAFALLS · LOS GUARDIANES', title: 'DEL OTRO LADO', layout: 'dialogo', text: '',
-      background: PF + 'portal_reveal.webp',
+      background: PF + 'forest_approach.webp' /* V71: distinto del portal */,
       cast: [papi({ frames: transform('estoker', ['original','00','04','08','11']),
         anim: [{ f: [0], ms: 700 }, { f: [1,2,3,4], fps: 2, ms: 2000 }, { f: [4], ms: 60000 }] }),
         hija({ sprite: SOFIA_ROBLOX[11] })],
@@ -268,7 +268,7 @@
         { who: 'SOFÍA', tone: 'sofia', text: 'Voy a cruzar con Luna y Morita. Encontraremos a los niños, papá.' }] },
     // V61: los textos que ve la jugadora dicen «mundo de bloques» / «Blox», sin la marca; arte, ids y archivos igual.
     { id: 'pf_llegada', tag: 'MISIÓN PARAFALLS · MUNDO DE BLOQUES', title: 'LA PRIMERA CASCADA',
-      layout: 'dialogo', text: '', background: PF + 'forest_approach.webp',
+      layout: 'dialogo', text: '', background: 'assets/scenes/waterfalls/parafalls_v2/scene_03.webp' /* V71 */,
       // V58.8.30: Sofía con el diseño oficial (el final de su hoja de transformación), no el del atlas jugable anterior.
       cast: [papi({ sprite: ARR + 'estoker_11.webp', x: 16 }), hija({ sprite: SOFIA_ROBLOX[11], x: 48, scale: 1.12 }),
         { name: 'LUNA', frames: [PF + 'luna_idle_00.png', PF + 'luna_idle_01.png'], x: 72, scale: .55, fps: 3, label: false, entrance: 'enter-fade' },
@@ -336,14 +336,14 @@
   ];
   const CALZADA_FIN = [
     { id: 'czf_vuelo', tag: 'LA CALZADA · EL PUENTE DE LA BARRANCA', title: 'EL VUELO', layout: 'dialogo', text: '',
-      background: MAR + 'fondo_costa.webp', fx: 'niebla',
+      background: 'assets/scenes/generated/barranca_verde.webp' /* V71: vuelo propio, no marino */, fx: 'niebla',
       cast: [{ name: 'SOFÍA EN LA MOTO', frames: [MOTO_RIDE], label: false, x: -20, bottom: 40, scale: 0.95, entrance: 'enter-left', anim: [{ f: [0], ms: 3400, to: 70, toB: 6 }, { f: [0], ms: 60000 }] }],
       lines: [
         { who: 'NARRADOR', tone: 'narra', text: 'La moto de mamá vuela sobre la barranca… y cae al agua de la presa.' },
         { who: 'SOFÍA', tone: 'sofia', text: '¡Luna! ¡Morita! ¡No se suelten!' }
       ] },
     { id: 'czf_corriente', tag: 'LA CALZADA · RÍO ABAJO', title: 'LA CORRIENTE', layout: 'dialogo', text: '',
-      background: MAR + 'fondo_descenso.webp', fx: ['burbujas', 'recuerdo'],
+      background: 'assets/cinematica/llegadas/gruta_cascada.webp' /* V71: poza de la barranca */, fx: ['burbujas', 'recuerdo'],
       cast: [TOXICA_RADIO],
       lines: [
         { who: 'DOÑA TÓXICA', tone: 'toxica', text: '¿Niña tóxica? ¡Sofía! ¿Me escuchas…? ¡Sofíaaa…!' },
@@ -355,7 +355,7 @@
   /* V61.1 · PUENTE GRANDE: el salto desde Parafalls al desafío de supervivencia y su cierre jugable. */
   const PUENTE_GRANDE = [
     { id: 'pg_llegada', tag: 'PUENTE GRANDE · ANTES DE LA HORDA', title: 'LA CALLE QUEDÓ EN SILENCIO', text: '', layout: 'dialogo',
-      background: GDL + 'mercado_parque/02_arquitectura_anclada.webp', fx: ['lluvia', 'noche'], durationMs: 10800,
+      background: 'assets/puente_grande/backgrounds/atlas_parallax_calle.webp' /* V71: calle propia de Puente */, fx: ['lluvia', 'noche'], durationMs: 10800,
       cast: [SOFIA({ looks: CALLE('land_01'), x: 48, bottom: 3, scale: 1.25 }), Object.assign({}, TOXICA, { x: 78, bottom: 3, scale: 1.35 }), Object.assign({}, ESTOKER, { x: 20, bottom: 3, scale: 1.05 })],
       lines: [
         { who: 'NARRADOR', tone: 'narra', text: 'La señal del portal deja a Sofía en una calle vacía, frente a los muros de Puente Grande.' },
@@ -363,8 +363,8 @@
         { who: 'ESTOKER', tone: 'estoker', text: 'Quédate en el centro, Sofi. Cada horda trae más enemigos, pero también deja monedas y armas.' },
         { who: 'SOFÍA', tone: 'sofia', text: 'No vine hasta aquí para retroceder. ¡Luna, Morita: aguantamos juntas!' }
       ] },
-    { id: 'pg_hordas', tag: 'PUENTE GRANDE · NUEVE HORDAS', title: 'CADA MINUTO CUENTA', text: '', layout: 'dialogo',
-      background: GDL + 'barrios_inferiores/02_arquitectura_anclada.webp', fx: ['lluvia', 'noche'], durationMs: 9800,
+    { id: 'pg_hordas', tag: 'PUENTE GRANDE · 15 MINUTOS', title: 'CADA MINUTO CUENTA', text: '', layout: 'dialogo',
+      background: 'assets/scenes/generated/plaza_jacarandas_noche.webp' /* V71 */, fx: ['lluvia', 'noche'], durationMs: 9800,
       cast: [SOFIA({ looks: CALLE('idle_01'), x: 50, bottom: 3, scale: 1.18 }), TOXICA_RADIO],
       lines: [
         { who: 'DOÑA TÓXICA', tone: 'toxica', text: 'La primera horda ya viene. Levanta la pistola, recoge las monedas y compra mejoras entre ataques.' },
@@ -372,13 +372,34 @@
         { who: 'ESTOKER', tone: 'estoker', text: 'Exacto. No luchas sola: cada horda abre una parte de la Toxifamilia.' }
       ] },
     { id: 'pg_cierre', tag: 'PUENTE GRANDE · DESPUÉS DE SOBREVIVIR', title: 'LA PUERTA SE ABRE', text: '', layout: 'dialogo',
-      background: GDL + 'barrios_inferiores/02_arquitectura_anclada.webp', fx: ['lluvia', 'noche'], durationMs: 11200,
+      background: 'assets/scenes/generated/azoteas_colonia.webp' /* V71 */, fx: ['lluvia', 'noche'], durationMs: 11200,
       cast: [SOFIA({ looks: CALLE('cheer_01'), x: 50, bottom: 3, scale: 1.2 }), Object.assign({}, TOXICA, { x: 78, bottom: 3, scale: 1.35 }), Object.assign({}, ESTOKER, { x: 21, bottom: 3, scale: 1.05 })],
       lines: [
         { who: 'NARRADOR', tone: 'narra', text: 'La novena horda cae. Las armas se apagan y el último eco rebota contra los muros.' },
         { who: 'ESTOKER', tone: 'estoker', text: 'Lo lograste, princesa. La calle está libre y las seis llaves llegaron intactas.' },
         { who: 'DOÑA TÓXICA', tone: 'toxica', text: 'Ahora sí, niña tóxica: vamos por el panel maestro de Puente Grande.' },
         { who: 'SOFÍA', tone: 'sofia', text: 'Entonces terminemos la misión. Nadie vuelve a encerrarnos.' }
+      ] },
+    /* V112 · Continuación pedida por Viridiana («continua la cinematica»): tras sobrevivir, la familia
+       llega al panel maestro con las seis llaves y amanece frente al muro. Canon intacto: Estoker es el
+       papá de Sofía, no corredor ni trabajador de la pista; Viridiana es el amor de su vida. */
+    { id: 'pg_panel', tag: 'PUENTE GRANDE · EL PANEL MAESTRO', title: 'SEIS LLAVES, UNA PUERTA', text: '', layout: 'dialogo',
+      background: ['assets/puente_grande/backgrounds/atlas_parallax_calle.webp', 'assets/parallax/guadalajara/barrios_inferiores/00_cielo_degradado.webp'], fx: ['lluvia', 'noche'],
+      cast: [SOFIA({ looks: CALLE('idle_01'), x: 48, bottom: 3, scale: 1.22 }), Object.assign({}, TOXICA, { x: 78, bottom: 3, scale: 1.35 }), Object.assign({}, ESTOKER, { x: 20, bottom: 3, scale: 1.05 })],
+      lines: [
+        { who: 'NARRADOR', tone: 'narra', text: 'Frente al panel maestro, la lluvia por fin afloja. Las seis llaves encajan una por una.' },
+        { who: 'ESTOKER', tone: 'estoker', text: 'La última es tuya, princesa. Tú cruzaste la ciudad entera para traerla.' },
+        { who: 'SOFÍA', tone: 'sofia', text: 'Perdí el camión, papá… pero encontré el camino de regreso a ustedes.' },
+        { who: 'DOÑA TÓXICA', tone: 'toxica', text: 'Gírala, niña tóxica. Que Puente Grande escuche quién manda ahora.' }
+      ] },
+    { id: 'pg_amanecer', tag: 'PUENTE GRANDE · AMANECER', title: 'LA CALLE VUELVE A SER NUESTRA', text: '', layout: 'dialogo',
+      background: 'assets/scenes/generated/mercado_tapatio_amanecer.webp', fx: ['noche'],
+      cast: [SOFIA({ looks: CALLE('cheer_01'), x: 50, bottom: 3, scale: 1.2 }), Object.assign({}, TOXICA, { x: 77, bottom: 3, scale: 1.35 }), Object.assign({}, ESTOKER, { x: 22, bottom: 3, scale: 1.05 }), LUNA({ x: 36, bottom: 3 }), MORITA({ x: 64, bottom: 3 })],
+      lines: [
+        { who: 'NARRADOR', tone: 'narra', text: 'Las puertas se abren con el primer sol. Nadie dispara. La calle respira otra vez.' },
+        { who: 'DOÑA TÓXICA', tone: 'toxica', text: 'Te conocí pasando en moto, Estoker. Y míranos: la familia completa, de pie.' },
+        { who: 'ESTOKER', tone: 'estoker', text: 'El amor de mi vida y mi princesa. No necesito otra ruta.' },
+        { who: 'SOFÍA', tone: 'sofia', text: 'Se me fue el camión… y se me escapó otra vez. Pero ya llegué a casa.' }
       ] }
   ];
 

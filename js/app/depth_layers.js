@@ -200,9 +200,173 @@
   // ---------- Luna ----------
   const MOON_SKY = [420, 620];   // y del mundo: el cielo pintado termina con las montañas (fila ~360 de la lámina 1)
   const skyMask = (y) => 1 - smooth(MOON_SKY[0], MOON_SKY[1], y);
-  function moonBack(c, G, V, T, q) {
+  /* V89 · Superficie viva y legible. La entrada era lo peor del juego (lum central 45,2, 64 % casi negro):
+     cielo pintado casi negro y mitad derecha postal muerta. La luz nueva vive SOLO en la zona de cielo/
+     superficie: nebulosa cacheada en «lighten» (rellena lo oscuro, no lava lo pintado claro) con fundido
+     de alfa entre y 430 y 750 del mundo, Tierra naciente a la derecha y resplandor de horizonte. La cueva
+     (y > 750, ya legible) no recibe nada. MOON_SURFACE_Y: última plataforma trazada de superficie
+     (arte y 748 × 2,1 ≈ 1571); las balizas de pista solo existen hasta ahí. */
+  const MOON_SURFACE_Y = 1650, MOON_SKY_LIFT = [-260, 760];   // [y0, y1] del mundo que cubre la nebulosa
+  function nebulaSprite() {
+    return sprite('moonNebula', 1024, 640, (x, w, h) => {
+      const R = rnd(89, 4, 7);
+      // Base violeta/teal con luminancia ~95–125: en «lighten» levanta el cielo negro sin tocar la estación.
+      const g = x.createLinearGradient(0, 0, w * 0.35, h);
+      g.addColorStop(0, '#36365f'); g.addColorStop(0.42, '#2d4468'); g.addColorStop(0.72, '#392f5e'); g.addColorStop(1, '#243856');
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+      const blob = (cx, cy, r, rgb, a) => {
+        const rg = x.createRadialGradient(cx, cy, 0, cx, cy, r);
+        rg.addColorStop(0, `rgba(${rgb},${a})`); rg.addColorStop(1, `rgba(${rgb},0)`);
+        x.fillStyle = rg; x.beginPath(); x.arc(cx, cy, r, 0, TAU); x.fill();
+      };
+      for (let k = 0; k < 46; k++)   // nubes de nebulosa violeta, teal y rosa suave
+        blob(R() * w, R() * h * 0.92, 60 + R() * 190, ['150,120,230', '80,200,210', '230,140,190', '110,150,240'][k % 4], 0.08 + R() * 0.12);
+      // Vía láctea diagonal: banda clara con polvo de estrellas (identidad en la mitad muerta).
+      x.save(); x.translate(w * 0.52, h * 0.4); x.rotate(-0.42);
+      const mw = x.createLinearGradient(0, -h * 0.34, 0, h * 0.34);
+      mw.addColorStop(0, 'rgba(210,220,255,0)'); mw.addColorStop(0.5, 'rgba(215,225,255,0.22)'); mw.addColorStop(1, 'rgba(210,220,255,0)');
+      x.fillStyle = mw; x.fillRect(-w * 0.75, -h * 0.34, w * 1.5, h * 0.68);
+      for (let k = 0; k < 420; k++) {
+        const bx = (R() - 0.5) * w * 1.4, by = (R() + R() - 1) * h * 0.3;
+        x.globalAlpha = 0.25 + R() * 0.65; x.fillStyle = k % 7 ? '#eef2ff' : '#ffe9c4';
+        x.beginPath(); x.arc(bx, by, 0.7 + R() * 1.7, 0, TAU); x.fill();
+      }
+      x.restore(); x.globalAlpha = 1;
+      for (let k = 0; k < 260; k++) {   // estrellas de campo, algunas con destello
+        const sx = R() * w, sy = R() * h * 0.96, r = 0.7 + R() * 1.9;
+        x.globalAlpha = 0.35 + R() * 0.6; x.fillStyle = k % 9 ? '#f2f5ff' : '#c9f2ff';
+        x.beginPath(); x.arc(sx, sy, r, 0, TAU); x.fill();
+        if (r > 2.35) { x.globalAlpha *= 0.45; x.fillRect(sx - r * 2.6, sy - 0.6, r * 5.2, 1.2); x.fillRect(sx - 0.6, sy - r * 2.6, 1.2, r * 5.2); }
+      }
+      x.globalAlpha = 1;
+      // Fundido inferior: alfa plena hasta el 68 % (y mundo ≈430) y cero al final (y ≈760): la cueva no se lava.
+      x.globalCompositeOperation = 'destination-in';
+      const fade = x.createLinearGradient(0, 0, 0, h);
+      fade.addColorStop(0, 'rgba(0,0,0,1)'); fade.addColorStop(0.68, 'rgba(0,0,0,1)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = fade; x.fillRect(0, 0, w, h);
+      x.globalCompositeOperation = 'source-over';
+    });
+  }
+  function earthSprite() {
+    return sprite('moonEarth', 256, 256, (x, w) => {
+      const cx = w / 2, cy = w / 2, r = w * 0.36, R = rnd(89, 9, 3);
+      const halo = x.createRadialGradient(cx, cy, r * 0.92, cx, cy, r * 1.38);
+      halo.addColorStop(0, 'rgba(110,190,255,0.5)'); halo.addColorStop(1, 'rgba(110,190,255,0)');
+      x.fillStyle = halo; x.beginPath(); x.arc(cx, cy, r * 1.38, 0, TAU); x.fill();
+      x.save(); x.beginPath(); x.arc(cx, cy, r, 0, TAU); x.clip();
+      const sea = x.createRadialGradient(cx - r * 0.45, cy - r * 0.5, r * 0.1, cx, cy, r * 1.15);
+      sea.addColorStop(0, '#7ec8f2'); sea.addColorStop(0.55, '#2e7fc4'); sea.addColorStop(1, '#173f7d');
+      x.fillStyle = sea; x.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+      for (let k = 0; k < 9; k++) {   // continentes verdes/ocre
+        x.fillStyle = k % 3 ? 'rgba(84,168,96,0.92)' : 'rgba(196,168,104,0.92)';
+        const bx = cx + (R() - 0.5) * r * 1.5, by = cy + (R() - 0.5) * r * 1.5;
+        for (let m = 0; m < 5; m++) { x.beginPath(); x.ellipse(bx + (R() - 0.5) * r * 0.5, by + (R() - 0.5) * r * 0.4, r * (0.1 + R() * 0.2), r * (0.07 + R() * 0.14), R() * TAU, 0, TAU); x.fill(); }
+      }
+      x.fillStyle = 'rgba(255,255,255,0.85)';
+      x.beginPath(); x.ellipse(cx, cy - r * 0.88, r * 0.52, r * 0.2, 0, 0, TAU); x.fill();   // casquete
+      for (let k = 0; k < 16; k++) {   // nubes en remolino
+        x.globalAlpha = 0.28 + R() * 0.4;
+        x.beginPath(); x.ellipse(cx + (R() - 0.5) * r * 1.7, cy + (R() - 0.5) * r * 1.7, r * (0.16 + R() * 0.3), r * (0.05 + R() * 0.08), (R() - 0.5) * 0.9, 0, TAU); x.fill();
+      }
+      x.globalAlpha = 1;
+      const night = x.createRadialGradient(cx - r * 0.5, cy - r * 0.5, r * 0.25, cx + r * 0.15, cy + r * 0.15, r * 1.5);
+      night.addColorStop(0, 'rgba(255,255,255,0.12)'); night.addColorStop(0.6, 'rgba(0,0,0,0)'); night.addColorStop(1, 'rgba(4,8,30,0.72)');
+      x.fillStyle = night; x.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+      x.restore();
+      x.lineWidth = Math.max(1.4, r * 0.045); x.strokeStyle = 'rgba(160,220,255,0.75)';
+      x.beginPath(); x.arc(cx, cy, r, Math.PI * 0.8, Math.PI * 1.65); x.stroke();   // limbo de atmósfera
+    });
+  }
+  /* Balizas de pista + filo pisable en las plataformas trazadas de la superficie (solo y ≤ MOON_SURFACE_Y,
+     detrás de personajes: etapa back). Pulso suave en onda que recorre la plataforma; con calma o
+     «reducir movimiento» el pulso se congela (T llega en 0 o calm) y quedan encendidas fijas. */
+  function moonSurface(c, G, V, T, q, calm) {
+    if (V.y1 > MOON_SURFACE_Y + 40) return;
+    const plats = (G.world.platforms || []).filter((p) => p.region === 'main' && p.hidden && p.kind === 'floor'
+      && p.y <= MOON_SURFACE_Y && p.y > V.y1 - 30 && p.y < V.y2 + 30 && p.x2 > V.x1 && p.x1 < V.x2);
+    if (!plats.length) return;
+    const dot = glowDot('moonBeacon', '140,240,255', 32), step = q < 0.78 ? 96 : 64;
+    c.save();
+    for (const p of plats) {
+      const x1 = Math.max(p.x1, V.x1), x2 = Math.min(p.x2, V.x2);
+      c.globalAlpha = 0.85; c.fillStyle = '#d9fbff'; c.fillRect(x1, p.y - 1.2, x2 - x1, 2.6);   // filo pisable
+      c.globalAlpha = 0.4; c.fillStyle = '#5ec8d8'; c.fillRect(x1, p.y + 1.6, x2 - x1, 2);
+      for (let bx = p.x1 + 26; bx < p.x2 - 10; bx += step) {
+        if (bx < V.x1 - 20 || bx > V.x2 + 20) continue;
+        const pulse = calm ? 0.75 : 0.55 + 0.4 * Math.sin(T * 2.2 - bx * 0.018);
+        if (dot && q >= 0.7) { c.globalAlpha = 0.5 * pulse; const s = 26 + 10 * pulse; c.drawImage(dot, bx - s / 2, p.y - 6 - s / 2, s, s); }
+        c.globalAlpha = Math.min(1, pulse + 0.25); c.fillStyle = '#bffbff';
+        c.beginPath(); c.arc(bx, p.y - 6, 3.1, 0, TAU); c.fill();
+        c.globalAlpha = 0.8; c.fillStyle = '#2a3a52'; c.fillRect(bx - 1.6, p.y - 5, 3.2, 5);   // poste corto
+      }
+      // Balizas de esquina (antena/estación): poste más alto con parpadeo rojo en los extremos de la repisa.
+      for (const ex of [p.x1 + 8, p.x2 - 8]) {
+        if (ex < V.x1 - 20 || ex > V.x2 + 20 || p.x2 - p.x1 < 180) continue;
+        const blink = calm ? 0.8 : (Math.sin(T * 2.6 + ex * 0.05) > 0.25 ? 1 : 0.22);
+        c.globalAlpha = 0.85; c.fillStyle = '#39465e'; c.fillRect(ex - 1.4, p.y - 30, 2.8, 30);
+        if (dot && q >= 0.7) { c.globalAlpha = 0.45 * blink; c.drawImage(dot, ex - 17, p.y - 50, 34, 34); }
+        c.globalAlpha = blink; c.fillStyle = '#ff5a4e';
+        c.beginPath(); c.arc(ex, p.y - 33, 3.6, 0, TAU); c.fill();
+      }
+    }
+    // Identidad en la plataforma de aterrizaje (la ancha de superficie): huellas de rover, bandera y cristales.
+    const pad = plats.filter((p) => p.x2 - p.x1 > 800).sort((a, b) => (b.x2 - b.x1) - (a.x2 - a.x1))[0];
+    if (pad && q >= 0.62) {
+      c.strokeStyle = 'rgba(210,220,240,0.5)'; c.lineWidth = 2.4; c.setLineDash([9, 8]);
+      for (const dy of [14, 26]) { c.beginPath(); c.moveTo(pad.x1 + 90, pad.y + dy); c.quadraticCurveTo((pad.x1 + pad.x2) / 2, pad.y + dy + 16, pad.x2 - 120, pad.y + dy - 4); c.stroke(); }
+      c.setLineDash([]);
+      const fx = pad.x1 + (pad.x2 - pad.x1) * 0.34, wave = calm ? 0 : Math.sin(T * 3.1) * 3;
+      c.globalAlpha = 0.95; c.fillStyle = '#c8d2e2'; c.fillRect(fx - 1.6, pad.y - 74, 3.2, 74);
+      c.fillStyle = '#2e9e6b'; c.beginPath();
+      c.moveTo(fx + 1.6, pad.y - 74); c.quadraticCurveTo(fx + 26, pad.y - 70 + wave, fx + 48, pad.y - 62 + wave);
+      c.quadraticCurveTo(fx + 26, pad.y - 54 + wave, fx + 1.6, pad.y - 48); c.closePath(); c.fill();
+      c.fillStyle = '#ffffff'; c.beginPath(); c.arc(fx + 17, pad.y - 61 + wave * 0.5, 6.5, 0, TAU); c.fill();
+      for (let k = 0; k < 5; k++) {   // cristales con brillo en el suelo lunar
+        const cxp = pad.x1 + 60 + hash(k, 89, 5) * (pad.x2 - pad.x1 - 120), chh = 16 + hash(k, 89, 6) * 26;
+        const tw = calm ? 0.7 : 0.55 + 0.35 * Math.sin(T * 1.8 + k * 1.9);
+        c.globalAlpha = 0.85; c.fillStyle = k % 2 ? '#8a6ae0' : '#5ec8d8';
+        c.beginPath(); c.moveTo(cxp - 7, pad.y + 2); c.lineTo(cxp, pad.y - chh); c.lineTo(cxp + 7, pad.y + 2); c.closePath(); c.fill();
+        if (dot && q >= 0.7) { c.globalAlpha = 0.4 * tw; c.drawImage(dot, cxp - 20, pad.y - chh - 14, 40, 40); }
+      }
+    }
+    // Polvo lunar a la deriva sobre la superficie (pool por retícula, sin estado; q baja lo apaga).
+    if (q >= 0.7 && !calm) {
+      const dust = glowDot('moonDust', '215,225,245', 32);
+      if (dust) layer(G, V, 0.86, [300, 240], 89, T * 14, T * 2, 30, (i, j, x0, y0, R) => {
+        if (R() > 0.6) return;
+        const x = x0 + R() * 300, y = y0 + R() * 240;
+        if (y > MOON_SURFACE_Y || y < 240) return;
+        const s = 7 + R() * 13;
+        c.globalAlpha = 0.16 + 0.14 * R(); c.drawImage(dust, x - s / 2, y - s / 2, s, s);
+      });
+    }
+    c.restore(); c.globalAlpha = 1;
+  }
+  function moonBack(c, G, V, T, q, calm) {
     const top = Math.max(V.y1, G.world.bounds.y1 - 400);
-    if (top > MOON_SKY[1]) return;
+    if (top <= MOON_SKY_LIFT[1]) {
+      c.save(); c.beginPath(); c.rect(V.x1, top, V.x2 - V.x1, MOON_SKY_LIFT[1] - top); c.clip();
+      c.globalCompositeOperation = 'lighten';
+      // V89: nebulosa + vía láctea con parallax lejano (f 0,08), mosaico espejo sin costura visible.
+      const neb = nebulaSprite(), v0 = G.view, Cx0 = G.cam.x + v0.w / 2;
+      if (neb) {
+        const nw = Math.max(1500, v0.w * 1.25), nh = MOON_SKY_LIFT[1] - MOON_SKY_LIFT[0];
+        const ox = Cx0 * (1 - 0.08) - nw / 2;
+        const i1 = Math.floor((V.x1 - ox) / nw), i2 = Math.floor((V.x2 - ox) / nw);
+        c.globalAlpha = 0.82;
+        for (let i = i1; i <= i2; i++) {
+          const dx = ox + i * nw;
+          if (i % 2) { c.save(); c.translate(dx + nw, 0); c.scale(-1, 1); c.drawImage(neb, 0, MOON_SKY_LIFT[0], nw, nh); c.restore(); }
+          else c.drawImage(neb, dx, MOON_SKY_LIFT[0], nw, nh);
+        }
+      }
+      // Resplandor de horizonte lunar: halo teal/violeta pegado a la franja donde el cielo se pone.
+      const hg = c.createLinearGradient(0, 300, 0, MOON_SKY_LIFT[1]);
+      hg.addColorStop(0, 'rgba(90,200,215,0)'); hg.addColorStop(0.62, 'rgba(110,190,225,0.22)'); hg.addColorStop(1, 'rgba(150,130,235,0)');
+      c.globalAlpha = 1; c.fillStyle = hg; c.fillRect(V.x1, 300, V.x2 - V.x1, MOON_SKY_LIFT[1] - 300);
+      c.restore();
+    }
+    if (top > MOON_SKY[1]) { moonSurface(c, G, V, T, q, calm); return; }
     c.save(); c.beginPath(); c.rect(V.x1, top, V.x2 - V.x1, MOON_SKY[1] - top); c.clip();
     // «Aclarar»: cada píxel se queda con el más claro. Sobre el cielo oscuro se ven; sobre las montañas, el satélite o
     // la estación (más claros) desaparecen: quedan detrás de lo pintado sin necesitar una máscara del horizonte.
@@ -223,6 +387,12 @@
         const b = MOON_ART.planets[kind], w = kind === 'hielo' ? size * 1.25 : size * 0.9, h = w * b[3] / b[2];
         c.drawImage(sky, b[0], b[1], b[2], b[3], x - w / 2, y - h / 2, w, h);
       } else { const im = planet(kind); if (im) c.drawImage(im, x - size / 2, y - size / 2, size, size); }
+    }
+    // V89: Tierra naciente a la derecha (llena la mitad muerta con identidad; se pone al bajar, como los planetas).
+    {
+      const ex = Cx + 0.38 * v.w - Cx * 0.05, ey = Cy + 0.02 * v.h - (Cy - 300) * 0.05, es = 152;
+      const ea = camFade * (1 - smooth(520, 800, ey)) * 0.95, earth = earthSprite();
+      if (earth && ea > 0.01) { c.globalAlpha = ea; c.drawImage(earth, ex - es / 2, ey - es / 2, es, es); }
     }
     // Cinturón lejano: piedras chicas en una franja diagonal que deriva despacio.
     const drift = T * 7;
@@ -253,6 +423,7 @@
       drawRot(c, asteroid(Math.floor(R() * 6), 'mid', 64), x, y, s, T * (R() - 0.5) * 0.8 + R() * TAU, skyMask(y) * 0.92);
     });
     c.restore(); c.globalAlpha = 1;
+    moonSurface(c, G, V, T, q, calm);
   }
   function moonFront(c, G, V, T, q) {
     if (q < 0.7) return;
@@ -498,11 +669,22 @@
     c.globalAlpha = 1;
   }
   function leavesFront(c, G, V, T, kind, alt) {
+    /* V72 · Barranca frontal como Parafalls: hojas y chorro de corriente pasan por delante y se
+       aclaran junto a Sofía (nunca la tapan); el río se siente sin añadir daño nuevo. */
+    const P = G.P;
     layer(G, V, 1.3, [620, 520], 61, T * 26, T * 34, 60, (i, j, x0, y0, R) => {
       if (R() > 0.55) return;
       const x = x0 + R() * 620 + Math.sin(T * 1.3 + i * 3) * 30, y = y0 + R() * 520, s = 22 + R() * 18;
+      const distP = P ? Math.hypot(x - P.x, y - P.y) : 999;
+      const clear = smooth(80, 230, distP);
       const im = leaf(alt && R() < 0.4 ? alt : kind);
-      drawRot(c, im, x, y, s, T * (R() - 0.5) * 3 + R() * TAU, edgeAlpha(G, x, y) * 0.9);
+      drawRot(c, im, x, y, s, T * (R() - 0.5) * 3 + R() * TAU, edgeAlpha(G, x, y) * 0.9 * (0.15 + 0.85 * clear));
+      if (R() < 0.5) {   // hilo de corriente
+        c.globalAlpha = 0.35 * clear * edgeAlpha(G, x, y);
+        c.strokeStyle = '#bff0e8'; c.lineWidth = 2; c.beginPath();
+        c.moveTo(x - 30, y + 26); c.quadraticCurveTo(x, y + 18 + Math.sin(T * 4 + i) * 4, x + 34, y + 28); c.stroke();
+        c.globalAlpha = 1;
+      }
     });
     c.globalAlpha = 1;
   }
@@ -521,7 +703,7 @@
     c.save();
     c.beginPath(); c.rect(Math.max(V.x1, B.x1), V.y1, Math.min(V.x2, B.x2) - Math.max(V.x1, B.x1), V.y2 - V.y1); c.clip();
     try {
-      if (th === 'espacial') { if (stage === 'back') moonBack(c, G, V, t, q); else moonFront(c, G, V, t, q); }
+      if (th === 'espacial') { if (stage === 'back') moonBack(c, G, V, t, q, !!(o && o.calm) || t !== T); else moonFront(c, G, V, t, q); }
       else if (th === 'submarino') { if (stage === 'back') seaBack(c, G, V, t, q); else seaFront(c, G, V, t, q); }
       else if (th.startsWith('cascadas')) {
         if (stage === 'back') { parafallsCloudsBack(c, G, V, t); birds(c, G, V, t, 0.3, 'rgba(30,45,60,1)', null); }
@@ -547,5 +729,5 @@
       }
     } finally { c.restore(); c.globalAlpha = 1; }
   }
-  NS.DepthLayers = { draw, hash, edgeAlpha, _sprites: sprites, MOON_SKY };
+  NS.DepthLayers = { draw, hash, edgeAlpha, _sprites: sprites, MOON_SKY, MOON_SURFACE_Y, MOON_SKY_LIFT };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

@@ -1,0 +1,15 @@
+V105.0.0 · SIN NOTIFICACIONES QUE TAPEN EL JUEGO — PRUEBAS
+====================================================================================
+Baseline sobre V104 (8cb07da): test:node 220 checks, test:cross OK.
+Final: test:node 231 checks (suite nueva v105_sin_notificaciones 11/11, que
+falla si un aviso grande vuelve a dibujarse sobre el gameplay), test:cross OK.
+QA Chromium tests/qa_v105_cdp.js: 58/58, 0 errores JS. Dispara TODOS los avisos
+a la vez (banner, objeto, logro, letrero, aviso, tarjeta y sello de jefe) en
+escritorio, telefono vertical y horizontal tras giro a mitad de partida, y
+Cross horizontal: ninguno se muestra sobre el juego; la pill slim queda en la
+franja superior segura sin tapar HUD ni controles; Cross sin ayuda y <=1
+callout. Antes (V104): 11 fallos medidos con el mismo arnes (banner visible en
+las 4 vistas, sello de jefe a pantalla completa, ayuda Cross, aviso bajo).
+Capturas antes/despues mismo encuadre en files/capturas_v105/.
+tsc no corre en esta VM y no se afirma que corrio. Prueba en telefono real
+pendiente. Sin APK, sin push, sin FLUX.

@@ -1,0 +1,36 @@
+QA V68.1.0 · 2026-12-15
+Base 769dfb9 V68.0.0, rama muse/premium-v66. Sin push, sin FLUX/créditos.
+
+REPRODUCCIÓN DEL DEFECTO (antes, mismo método que la V68)
+- Chromium por CDP (tests/qa_v68_cdp.js recortado): centro tramo 4/14 a 1280 × 720
+  idéntico a v68-despues-guadalajara-centro.png: panel hasta ~75 % y franja beige.
+- Diagnóstico: centro x0=-515, drawW=1030, borde derecho del panel en 515; cámara
+  x=-103, vista 836 × 470 u -> el panel cubre el 74 % y el resto es sector lateral.
+- Portales: cámara x=430 (sector lateral), el panel solo ocupa ~10 % izquierdo.
+
+DESPUÉS (tests/qa_v68_1_cdp.js, 7 capturas revisadas a ojo, ERRORES_JS 0)
+- Escritorio 1280 × 720: colonias (tramo 2), centro (4), portales (5), Zapopan (6),
+  Barranca (13). La franja pálida desapareció: fachadas coloniales con balcones,
+  toldos y papel picado llenan el sector lateral y empalman con el panel sin costura
+  dura nueva; Zapopan y Barranca a ancho completo también ganan profundidad.
+- Teléfono horizontal 844 × 390 (centro): panel hasta ~82 %, sector lateral rico.
+- Teléfono vertical 390 × 844 (centro): el panel llena el ancho, sin franja.
+
+SUITES (después)
+- physics 45/45, metro_trains 22/22, motocross 9/9, parafalls_boss 10/10,
+  chase 18/18, v67_systems 16/16, v68_systems 8/8, v68_1_systems 3/3 (nueva),
+  motocross smoke 1/1.
+- node --check OK: guadalajara_scene.js, config.js, sw.js, qa_v68_1_cdp.js,
+  v68_1_systems.test.js.
+- Versión 68.1.0 consistente en config/package/lock/sw CACHE/?v= (test lo verifica).
+
+OBSERVACIÓN AJENA A ESTE ARREGLO
+- En QA, start(1,0) y avanzar 230 pasos cruza de tramo y revienta en
+  game.js recordContract (runSave sin inicializar en ese camino QA). game.js no se
+  tocó en esta ronda; se capturó el tramo 2 en su lugar. Queda anotado, no corregido
+  aquí por alcance acotado.
+
+RIESGOS
+- Teléfono real no probado. Sin GPU real en headless: no se afirma mejora de ms;
+  el coste añadido es un mosaico cacheado más por clip.
+- APK sin construir: llave de firma no está en el repo.

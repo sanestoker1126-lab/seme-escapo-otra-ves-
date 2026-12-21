@@ -1,0 +1,71 @@
+V91.0.0 · PLAZA DE LAS JACARANDAS VIVA DE NOCHE (plaza habitada, sin lavar la noche)
+====================================================================================
+Ronda "siguiente tramo peor" tras V90, a petición de Viridiana ("Continúa").
+Sin APK hasta el final (regla suya), sin publicar, sin push, sin FLUX.
+Todo procedural/cacheado: ningún frame nuevo hizo falta.
+
+AUDITORÍA (48 capturas frescas, entrada+mitad de los 24 niveles, misma parada que V90)
+-------------------------------------------------------------------------------------
+Método declarado: captura 1280x720 reducida a 320x180, luminancia Rec.709 media
+y % de píxeles oscuros con lum < 40; centro jugable = x 10–90 %, y 15–85 %.
+Ranking peor→mejor (entrada/mitad): Plaza entrada 56,0/42,4 % (centro 68,9),
+Plaza mitad 59,8/35,5 % (centro 67,7), Zapopan entrada 62,7/35,7 %, Metro mitad
+63,0/28,2 %, Colonias entrada ya en 65,4/29,9 % tras V90, Escuela vecina 66,1,
+Barranca 68,7, Mercado 69,6, Espacio entrada 76,1 (centro 90,6), Guadalajara
+dorada 105,6, Submarino 105–109, Parafalls 120–128 referencia.
+Confirmado: Plaza era lo peor, en entrada y en mitad. Qué quedó débil tras V84:
+la masa oscura de copas de jacaranda tapaba el hito (Rotonda/Degollado a alfa
+0,24, apenas se leía), cielo casi negro, sin faroles visibles en la entrada y
+el tercio bajo de la imagen propia en hueco negro.
+
+QUÉ SE REHIZO (solo plaza_jacarandas / estilo plaza, causa acotada)
+-------------------------------------------------------------------
+- Cielo violeta vivo (sigue siendo noche) y suelo nuevo plaza_noche: adoquín
+  lila, reflejos de farol más fuertes, alfombra de pétalos y pie sin negro.
+- Imagen propia de la plaza procesada aparte (brightness 1.48 solo en este
+  tramo; el resto de la noche conserva 1.14 y el apagón su 1.66) con resplandor
+  horneado índigo/lila/cálido y menos oscurecido/viñeta. Velo cálido que levanta
+  en vez de oscurecer, solo en la plaza. Hito Rotonda/Degollado 0,24->0,38.
+- Capa nueva drawPlazaViva tras la ruta: faroles clásicos de plaza con halo y
+  charco de luz, guirnalda de focos entre faroles, bancas en el horizonte y
+  pétalos de jacaranda cayendo. Cuerpo de cantera lila más cálido y ventanas
+  encendidas legibles (alfa 0,72, como Colonias).
+- Calidad baja degrada (sin guirnalda/pétalos bajo q 0,62); modo calma y
+  reducir movimiento congelan el pulso de faroles, la guirnalda y los pétalos.
+- Sin tocar geometría, enemigos, economía ni guardado.
+
+MEDICIÓN ANTES -> DESPUÉS (misma parada y método)
+-------------------------------------------------
+Entrada Plaza: lum 56,0 -> 66,7; oscuro 42,4 % -> 30,7 %;
+  centro lum 68,9 -> 84,7; centro oscuro 24,2 % -> 9,6 %.
+Mitad Plaza:   lum 59,8 -> 75,2; oscuro 35,5 % -> 19,0 %;
+  centro lum 67,7 -> 89,7 (sin lavarse: sigue noche en captura).
+La entrada ya no es lo peor: queda sobre Zapopan (62,7) y al nivel de
+Colonias tras V90 (65,4), con el centro cerca de Espacio (90,6).
+Siguiente peor candidato medido: Zapopan entrada lum 62,7 / oscuro 35,7 %
+(centro 80,2), luego Metro mitad 63,0.
+
+PRUEBAS
+-------
+- Baseline V90 test:node verde antes de tocar nada.
+- test:node completo verde, incluye suite nueva v91_plaza_jacarandas 5/5
+  (plaza viva acotada, luz solo en el tramo, calma/calidad, geometría/jefe/
+  presupuestos intactos, versión 91.0.0 HTML<->sw).
+- test:cross verde. test:contracts no corre: falta tsc en la VM (igual que
+  en rondas anteriores); no se afirma que pasó.
+- QA Chromium tests/qa_v91_cdp.js 78/78, 0 errores JS: escritorio
+  1280x720 entrada+mitad, teléfono 390x844 y 844x390 con giro sin
+  reinicio, nada tapa HUD ni controles.
+- Versión 91.0.0 consistente en config/build, package, lock, SW cache,
+  cache-busting HTML<->sw y tests.
+
+LÍMITES HONESTOS
+----------------
+- La entrada sigue incluyendo paneles HUD oscuros en la medición completa;
+  el centro jugable quedó en 84,7 sin dejar de ser noche. Subir más lavaría
+  la plaza final. La losa superior de la entrada (cuerpo de la plataforma
+  alta) sigue leyéndose grisácea: es el cuerpo existente, no el fondo.
+- Sin prueba en teléfono real de Viridiana; pétalos y pulso son
+  procedurales y se congelan en calma.
+- Kit de publicación/APK siguen lagando por su regla: se reconstruyen al
+  final. Push a GitHub sigue pendiente por autenticación; no reintentado.

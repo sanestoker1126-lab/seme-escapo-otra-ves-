@@ -5,12 +5,19 @@
   'use strict';
   const NS = root.CAMION = root.CAMION || {};
 
+  // V68 · Una sola definición de calma: reducir movimiento del sistema OR opción shake=no.
+  let calmState=false;
+  NS.Accessibility={
+    isCalm:(shake,reduced)=>shake==='no'||!!reduced,
+    setCalm:(v)=>{calmState=!!v;return calmState;},
+    calm:()=>calmState
+  };
   NS.CONFIG = {
-    version: '64.4.0',
+    version: '116.0.0',
     // V60 · Créditos: nombres y roles de quienes hicieron el juego. Vacíos a propósito (no se inventan nombres): el rodillo
     // de créditos solo muestra los roles que tengan al menos un nombre escrito aquí.
     credits: [{ role: 'CREADO POR', names: [] }, { role: 'HISTORIA', names: [] }, { role: 'PRUEBAS DE JUEGO', names: [] }],
-    build: 'v64-4-0-calzada-nueva-generacion',
+    build: 'v116-0-0-metro-subterraneo-barranca-viva',
 
     sim: {
       fixedDt: 1 / 60,      // paso fijo de simulación (60 Hz), independiente de la tasa de refresco
@@ -57,7 +64,7 @@
       airFriction: 0.12,
       slipFriction: 0.35,   // charco: casi no frena
       slipAccel: 0.38,      // charco: cuesta arrancar y girar
-      jump: -620,           // salto completo ≈ 135 u, toque corto ≈ 55 u
+      jump: -620,           // salto completo ≈ 127 u (medido 126,8), toque corto ≈ 55 u
       coyote: 0.11,
       jumpBuffer: 0.13,
       dashSpeed: 740,

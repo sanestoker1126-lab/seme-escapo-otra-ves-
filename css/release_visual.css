@@ -51,7 +51,7 @@ body[data-world="escuela"] #hud{--hudAccent:#f5d9a0;--hudInk:#27323e}body[data-w
 #menu[data-selection=submarino]{--accent:#75eee7;--worldArt:url('../assets/ui/worlds_v21/submarino.webp')}
 #menu[data-selection=espacial]{--accent:#c6b7ff;--worldArt:url('../assets/ui/worlds_v21/espacial.webp')}
 #menu[data-selection=parafalls]{--accent:#a9f8b9;--worldArt:url('../assets/ui/worlds_v21/parafalls.webp')}
-#menu.menu{width:min(94vw,960px);max-height:94dvh;gap:14px;padding:20px 24px 16px;border-radius:22px;border:1px solid #71889d60;background:linear-gradient(145deg,#182a3d,#101c2e 54%,#101b2a);box-shadow:0 22px 70px #020712bb;scrollbar-width:thin;scrollbar-color:#72869b #122335}
+#menu.menu{width:min(94vw,960px);max-height:94dvh;gap:14px;padding:20px 24px 16px;border-radius:22px;border:1px solid #71889d60;background:linear-gradient(145deg,#1e3349,#152539 54%,#142335);box-shadow:0 22px 70px #020712bb;scrollbar-width:thin;scrollbar-color:#72869b #122335}
 #menu .menuHead{align-items:center;border-bottom:1px solid #8aa5bf30;padding-bottom:12px;gap:10px}
 #menu .menuBrand .eyebrow{font-size:10px;letter-spacing:.16em;color:#9fb8ce}
 #menu .menuBrand h1{font-size:clamp(30px,4.4vw,49px);line-height:.94;margin:6px 0 0;letter-spacing:-.055em;text-shadow:0 3px #0006;color:#f7f8fa}
@@ -62,7 +62,7 @@ body[data-world="escuela"] #hud{--hudAccent:#f5d9a0;--hudInk:#27323e}body[data-w
 #menu .label{display:flex;justify-content:space-between;color:#c3d4e5;font-size:10px;letter-spacing:.13em;line-height:1.2;margin-bottom:8px}
 #menu .worldAvailability{font-size:9px;color:#91a9c0;letter-spacing:.05em}
 #menu .missionGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#menu #missions .mission{--cardAccent:#ffd580;min-height:90px;border-radius:10px;border:1px solid #b2c9df44;box-shadow:none;display:grid;grid-template-rows:auto 1fr auto;align-items:end;gap:3px;padding:8px 10px;background-image:linear-gradient(180deg,#09142212 4%,#09142235 38%,#091422ed 100%),var(--cardArt);background-position:center;background-size:cover;text-shadow:0 1px 3px #000}
+#menu #missions .mission{--cardAccent:#ffd580;min-height:90px;border-radius:10px;border:1px solid #b2c9df44;box-shadow:none;display:grid;grid-template-rows:auto 1fr auto;align-items:end;gap:3px;padding:8px 10px;background-image:linear-gradient(180deg,#09142208 4%,#09142226 38%,#091422e0 100%),var(--cardArt);background-position:center;background-size:cover;text-shadow:0 1px 3px #000}
 #menu #missions .mission::before{display:none}
 #menu #missions .mission[data-m=escuela]{--cardArt:url('../assets/ui/worlds_v21/escuela.webp')}
 #menu #missions .mission[data-m=guadalajara]{--cardArt:url('../assets/ui/worlds_v21/guadalajara.webp');--cardAccent:#ffc18e}
@@ -278,3 +278,30 @@ body.bigText #banner .driver{font-size:11.5px}
 #builderHud{display:block;align-self:flex-start;max-width:min(42vw,170px);padding:6px 8px;border:1px solid #a9f8b980;border-radius:9px;background:#123e42e8;color:#d6ffe5;font-size:8px;font-weight:950;line-height:1.3;letter-spacing:.035em;text-align:center;overflow-wrap:anywhere;box-shadow:0 3px 10px #0004}
 #touch .ctl.down.buildReady{border-color:#d2ffd1;background:#236548e8;box-shadow:0 0 16px #8dffbf75,inset 0 -3px #0003,0 3px 9px #0005}
 #touch .ctl.down.buildReady small{color:#efffee;font-weight:1000}
+/* V105 · Sin notificaciones que tapen el juego (Viridiana): banner de tramo, tarjeta de objeto/logro,
+   letrero, tarjeta y sello de jefe ya no se dibujan sobre el gameplay; su informacion vive en HUD,
+   selector, guia y aviso slim superior. */
+#banner,#card,#bubble,#bossCard,#bossDown{display:none!important}
+#toast{max-width:min(88vw,520px);white-space:normal;line-height:1.25}
+
+/* V107 · Sin pill slim (Viridiana): ningun aviso emergente sobre el gameplay; el toast solo existe en menus/pausa. */
+body.playing #toast{display:none!important}
+
+/* V114 · Teléfono horizontal (captura de Viridiana en Metro Línea 3): el HUD
+   ocupaba 248×83 + 92×68 en 915×412 (27 % × 20 % de la pantalla). En horizontal
+   bajo queda en dos tiras compactas: misión y vitales en una línea cada una,
+   sin perder objetivo, puntos, cristales ni vida. */
+@media(orientation:landscape) and (max-height:500px){
+ #hud{padding:6px 8px;gap:6px}
+ #hud>.pill{width:min(196px,32vw);max-width:32vw;padding:4px 8px;font-size:8.5px;line-height:1.25}
+ #hud .hudWorld{display:inline;font-size:7.5px;margin:0 4px 0 0}
+ #hud #hudTramo{font-size:11px}
+ #hud .objective{display:inline;font-size:8px}
+ #hud .routeTrack{margin-top:3px;height:2px}
+ #rightHud{gap:4px}
+ #rightHud .pill{padding:4px 8px;font-size:8.5px;line-height:1.25}
+ #hud .hudCats{display:none}
+ #hud #life{font-size:12px}
+ #hud #gems{font-size:13px}
+ #pause{min-width:38px;min-height:38px}
+}

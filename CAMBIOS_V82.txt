@@ -1,0 +1,21 @@
+V82.0.0 · Zona Cero sincronizado a la V41 (antes V40 dentro del nivel)
+- El nivel ZONA CERO · SOFÍA (tras La Calzada, mismo candado «PASA LA CALZADA ·
+  ATRÁPAME» y progreso x/7) ahora trae la V41 standalone completa: el barrio
+  vivo por nivel (palomas de la plaza en Centro, vapor de birria y banderines
+  en Mercado, semáforo del tren ligero en Calzada, ondas en charcos y neón
+  que parpadea en Juárez, chorros de la fuente en Minerva, papel picado en
+  Tlaquepaque y humo de hornos en Tonalá) sobre interactivos/fondos V39 y
+  secretos/retos/medallas V40.
+- Conservado de V77-V81: jefes y modos extra V38, fachadas tapatías V78 solo
+  donde encajan (colonial/casa, Centro y Tlaquepaque) con atlas2 POT 16 filas,
+  puente postMessage (+50 ◆ por zona, una vez, origen verificado; los modos
+  extra no marcan zonas ni farmean ◆), banner pequeño que no tapa, tarjeta con
+  arte, progreso real x/7, botón volver 44 px, ATRÁS Android, fondos
+  menu/entrada/desbloqueo y precache SW renovado a 82.0.0.
+- Guardado separado sofia-zona-cero-v16-progress: el guardado V40 migra
+  intacto (completed/bosses/modes/secrets/challenges/medals); el barrio vivo
+  no toca balance ni guardado.
+- zona_cero.html: 3.430.223 → 3.436.202 bytes (V41 sola: 3.432.715; delta de
+  fusión +3.487, verificado por diff). Sin FLUX ni generaciones.
+- Suites node completas y QA Chromium con WebGL (swiftshader); falta su
+  Android real. Nada pusheado ni publicado.

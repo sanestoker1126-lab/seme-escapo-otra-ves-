@@ -1,0 +1,29 @@
+QA V113 · 20-12-2026
+- Cola: lanzada sobre V111 (65d9fd0) con la ronda de cinematica en curso;
+  se espero sin tocar el repo hasta que aterrizo V112 (fe027cc, arbol
+  limpio). Punta heredada V112.0.0, standalone Zona Cero vigente V52
+  verificada en files/ del goal Zona Cero (playable 3.940.037 B).
+- Baseline sobre V112: test:node 294 checks en verde + test:cross OK.
+- Antes medido con tests/qa_v113_cdp.js sobre V112 (QA_EXPECT=112.0.0):
+  4/10, los 6 fallos esperados: sin arena52, marca V51, solape del
+  boton volver sobre el titulo 902 px2 escritorio / 2121 vertical /
+  2409 horizontal; entrada lum 39,3 sat 13,8 oscuro 75,7%. 0 errores JS.
+- Final: test:node 302 checks en verde (294 + suite nueva
+  v113_zona_cero_v52 8/8: marca V52, arena/motivos por zona, arena en
+  render pegada al suelo, entrada legible solo integrada, regla V107,
+  fachadas V78/capas verdaderas, puente/candado/x/7/+50/guardado,
+  version 113.0.0) + test:cross OK.
+- Chromium QA (tests/qa_v113_cdp.js, WebGL swiftshader): 10/10,
+  0 errores JS. Selector bloqueado legible, desbloqueo tras La Calzada,
+  entrada al iframe V52 sin solape (0 px2 escritorio/vertical/
+  horizontal/giro), arena del jefe dibujada en Centro (23 entradas,
+  motivo campana) y Tonala (23, cantaro) con frames propios, sin
+  toast/frase/banner sobre el gameplay, telefono vertical/horizontal
+  y giro de vuelta, boton volver regresa al menu con el guardado del
+  host intacto. Entrada lum 39,3->41,2; horizontal lum 50,0->54,5.
+  Capturas antes/despues en files/capturas_v113/.
+- tsc no corre en esta VM y no se afirma que corrio.
+- Pendiente honesto: prueba en Android real (entrada a Zona Cero,
+  arena de jefe en partida, ATRAS, rendimiento); en horizontal los
+  botones AGACHADA/SENALAR se montan sobre badges MARCA/TIEMPO
+  (preexistente, siguiente candidato).

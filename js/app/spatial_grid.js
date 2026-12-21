@@ -52,6 +52,7 @@
       this.nextId = 1;
       this.queryStamp = 0;
       this.seenStamp = new WeakMap();
+      this.boundsStore = new WeakMap(); // V114: la caja insertada se conserva para la prueba exacta
       this.stats = { inserted: 0, cells: 0, queries: 0, candidates: 0 };
     }
 
@@ -79,7 +80,10 @@
     }
 
     _bounds(item, boundsFn) {
-      const b = boundsFn ? boundsFn(item) : item;
+      // V114: sin boundsFn se usa la caja guardada al insertar. Antes se leía
+      // item.radius (undefined en enemigos = 0) y el centro en los pies: la
+      // bala apuntaba al torso y la colisión medía un punto en el suelo.
+      const b = boundsFn ? boundsFn(item) : (this.boundsStore.get(item) || item);
       const x = finite(Number(b.x), 0);
       const y = finite(Number(b.y), 0);
       const radius = Math.max(0, finite(Number(b.radius), 0));
@@ -91,6 +95,7 @@
     insert(item, boundsFn) {
       if (!item) return 0;
       const b = this._bounds(item, boundsFn);
+      this.boundsStore.set(item, b);
       const minX = this._cellX(b.minX);
       const maxX = this._cellX(b.maxX);
       const minY = this._cellY(b.minY);

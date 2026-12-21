@@ -1,0 +1,29 @@
+V110.0.0 Pulido total (Viridiana: «Pule más aún todo», sobre V109 Centro Histórico vivo)
+Auditoría fresca de 39 encuadres (menú/selector, Escuela x3, Guadalajara x14, Submarino x3,
+Espacio, Parafalls x3, Huentitán, Metro L3, Calzada x5, Cross x3, Puente, teléfono
+vertical/horizontal/giro). Lo más débil por dimensión, medido:
+- Color: Tlaquepaque sat 24 (lo más gris), Huentitán sat 24, Azoteas/Arcadas/Mercado/
+  Parque desaturados por el proceso de día (saturate 0.78, brightness 0.92) que solo
+  el Centro había dejado atrás en V109; noche genérica (barranca/andén) saturate 0.95.
+- Identidad: el puesto del Mercado era caja café plana; la pared del Metro, masa teal.
+- Luz: acto final de La Calzada lum 40, 63% oscuro en este encuadre; estelas sutiles.
+- Textura: la tierra del Cross se leía plana en captura.
+Cambios reales y visibles:
+- Grado vivo para TODOS los tramos de Guadalajara: día/anochecer saturate 1.08
+  brightness 1.00, noche genérica saturate 1.06 brightness 1.22, lift de hora
+  horneado en todos (antes solo apagón/plaza/Zapopan/Centro) y menos oscurecimiento
+  al pie. Medido mismo encuadre: Tlaquepaque lum 79->84 sat 24->29 oscuro 21%->16%;
+  Mercado 78->87 sat 38->45; Parque 88->96 sat 36->43; Arcadas 81->88 sat 32->38;
+  Azoteas 81->88; Barranca 73->78 oscuro 24%->18%; Huentitán 76->82 oscuro 27%->19%.
+  La noche sigue noche: Colonias/Plaza/Zapopan sin cambio (ya tenían su grado vivo).
+- Puesto de mercado vivo: interior cálido con foco, repisas con mercancía de colores,
+  huacales y faldón de toldo a rayas festoneado.
+- Pared de Metro viva: junta vertical de azulejo, anuncios de estación con color
+  (formas, sin texto inventado), tubo fluorescente y halo.
+- Noche de La Calzada más legible sin lavar: mul #8b9cc9, viñeta 0.33, niebla 0.24,
+  velo mojado menor, estelas 0.52 y charcos 0.44. Acto final lum 40->47, oscuro 63%->47%.
+- Tierra del Cross legible: estratos con filo claro, surcos de llanta, matas de pasto
+  seco y piedras con más contraste en las 3 pistas.
+Reglas suyas intactas: solo capas verdaderas, nada tapando el juego ni avisos
+emergentes en vertical/horizontal/al rotar, escala real, guardado y canon intactos.
+Sin APK hasta el final, sin push (Sofevi-toxic sigue en V98), nada publicado, FLUX 0.

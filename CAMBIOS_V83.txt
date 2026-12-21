@@ -1,0 +1,76 @@
+V83.0.0 · Nada tapa el juego (parte compartida; Cross HUD/cámara va en su propio cambio)
+- Regla de Viridiana aplicada en todo el juego: ningún banner, mensaje, HUD o control
+  tapa el juego ni los controles, al empezar ni durante, en vertical ni en horizontal,
+  con safe areas respetadas. Sin arte nuevo y sin gasto de FLUX.
+- Banner de entrada slim: chip superior bajo el HUD (antes 340×120 en vertical y
+  321×129 en horizontal, sobre desafío/combo/moto), alto acotado a 76 px en teléfono,
+  título a 1 línea y línea a 2 líneas con truncado, driver oculto en pantallas
+  bajas/angostas, pointer-events none. Dura menos: Cross 2,6 s, plataformas 3,0 s,
+  La Calzada 3,2 s (antes 3,6 s).
+- Toast en zona segura: ancho máx. min(92vw, 520px) y en horizontal corto
+  min(56vw, 100vw − 352px) centrado entre clusters (antes hasta 686 px, sobre
+  joystick y RAMPA/NITRO), máx. 2 líneas. placeToast() lo pone bajo el borde real
+  del banner o de la tarjeta de objeto/logro, se recalcula al mostrarse, al girar
+  (resize/orientationchange/visualViewport) y la cola/prioridades se conserva: el
+  urgente (prioridad ≥4) sale ya, pero en su zona segura, sin encimarse.
+- #bubble sobre la franja de controles en vertical y centrado angosto entre clusters
+  en horizontal corto (antes bottom:18px tapaba controles/moto); #card slim bajo el
+  HUD en el hueco del banner, con el toast recolocándose bajo su borde.
+- Controles táctiles Cross más bajos sin bajar de 40 px por objetivo: horizontal
+  corto trucos 48×40, rejilla 50/68 y joystick 96; vertical trucos 52×44, rejilla
+  56/76 y joystick 104. #touch respeta safe areas laterales. Ids/clases intactos.
+- Giro/resize robusto en main.js: resize + orientationchange con reintentos
+  0/120/350 ms + visualViewport, y auto-sanación en el loop y chequeo cada 250 ms (si innerWidth/
+  innerHeight difieren del tamaño aplicado, resize() sin tocar el estado de la
+  partida: girar a mitad de juego no reinicia). Recoloca el toast, marca
+  body.portrait/landscape y avisa a Cross/Calzada con setView(w,h) solo si existe.
+- Selector vertical: la columna de juego (hero, descripción completa, paradas y
+  detalle) va primero y los mundos debajo, con scroll propio del menú y reserva
+  inferior; JUGAR fijo abajo ya no cae sobre la descripción de Zona Cero ni sobre
+  #tramoInfo (antes descripción y804–927 bajo JUGAR y780–834, detalle en y1035).
+- Tarjetas bloqueadas legibles: Puente Grande ya no es casi negra (arte distinguible,
+  texto claro, candado amarillo visible); sigue disabled. Tarjeta de desbloqueo de
+  Zona Cero acotada a calc(100dvh − 32px) con scroll propio e imagen máx. 34dvh
+  (28dvh en horizontal corto): botones siempre alcanzables.
+- Pausa y resultados: max-height 96dvh con overflow auto y compactos en horizontal
+  corta (740×360).
+- Versión 83.0.0 consistente: js/core/config.js, package.json, package-lock.json,
+  CACHE de sw.js y ?v=83.0.0 en HTML/sw para css/v65_premium.css, config, progress,
+  game, ui y main (patrón V82). Android derivaría versionName 83.0.0 / versionCode
+  830000 de config.js, sin tocar Gradle.
+- SIN APK Y SIN ZIP DE ITCH EN ESTA VERSIÓN, por instrucción de Viridiana («No
+  generes el apk asta el final»): el APK (y el paquete web de publicación) se genera
+  una sola vez al final, cuando ella diga que el juego está terminado. Esta ronda
+  entrega cambios y capturas, nada publicado ni pusheado.
+
+FRAMES INTERMEDIOS (pedido de Viridiana, misma V83 en curso, sin FLUX):
+- Sofía salto/caída: 6 frames nuevos por ropa (original, uniforme, rosa): jump_00 anticipación,
+  jump_02 subida estirada, air_02 ápice, fall_02 caída rápida, land_00 pre-aterrizaje, land_02
+  recuperación. Lienzo 192×224, pivote pies y=218, selección por vy/stateT en render.js.
+- La Calzada: arte para SUV de Los Zopilotes y tráiler jefe (antes procedurales; el tráiler sin
+  voltear para que LOS ZOPILOTES se lea, resplandor de puertas al abrir y respaldo procedural si
+  no carga), más pickup (5,3 m) y microbús (7,0 m) civiles nuevos en el tráfico con diálogos.
+- Cross: hoja nueva de 8 frames (manejo, acelerando, caballito, despegue, ápice, aterrizaje,
+  caída, recuperación) cableada por estado; respaldo a la moto azul si no carga.
+- Sin APK ni push, como manda la ronda V83.
+
+CROSS (mejora del nivel, misma V83):
+- Causa raíz: el render Cross usaba devicePixelRatio crudo mientras el renderer
+  principal capa el DPR efectivo; en teléfono dibujaba en un sistema lógico mucho
+  menor (HUD gigante, título desbordado, vista estrecha). Ahora dibuja en píxeles
+  CSS reales con el DPR efectivo y una sola geometría layout() compartida por
+  dibujo y QA: vista 940-949 u en vertical 390×844 y 1020-1029 u en horizontal
+  844×390, moto anclada al 34 %/36 % del ancho con anticipación por velocidad,
+  pista y moto sobre la franja de controles.
+- HUD compacto: vertical una franja de 52 px + desafío slim de 24 px (antes dos
+  paneles apilados de ~190 px); combo en pill de 22 px; callouts máx. 3 fuera de
+  la zona de aterrizaje y de los controles; ayuda solo al principio y arriba.
+- Jugabilidad: aviso único «⚠ ZANJA» al acercarse a cada zanja, trayectoria
+  punteada y anillo de aterrizaje previsto por calidad, labio de rampa/mesa
+  resaltado, chevrones en bordes de zanja, carteles MESA/WHOOPS/LOMA además de
+  RAMPA/MEGA, ticks de checkpoint/zanja/meta/próximo obstáculo en la barra de
+  progreso, chip del próximo obstáculo fuera de pantalla, polvo de derrape/lodo
+  y de aterrizaje por impacto. Identidad por pista reforzada con decor procedural
+  (Lomas cerca, Cañón rocas con estratos, Freestyle banderines), sin arte nuevo.
+- Física y pares intactos (11/14/16 s; bot gas+nitro+trucos 8,70/10,97/14,32 s,
+  igual que V82). Girar re-ancla la cámara sin tocar partida (setView).

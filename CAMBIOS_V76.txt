@@ -1,0 +1,91 @@
+V76.0.0 · CUARTOS ESCONDIDOS CON IDENTIDAD POR MUNDO
+====================================================
+
+QUÉ HABÍA
+- 23 cuartos escondidos (760×400, 4 plataformas, 5 cristales cada uno) y 3 zonas
+  secretas panorámicas. Guadalajara tenía 14 «ALCANTARILLA» casi idénticas con
+  tuberías hasta en el mercado y Tlaquepaque; el Submarino era una alcantarilla
+  seca bajo el mar; el Espacio, una alcantarilla con tablones en la Luna; y las
+  3 grutas de Parafalls llevaban el sprite de alcantarilla al 50% fantasma sobre
+  la cascada. Las plataformas flotaban, la entrada era tapa de alcantarilla en
+  todo menos la Escuela y el HUD decía «ALCANTARILLA» en los 14 de Guadalajara.
+- Bug real verificado: salir del cuarto de submarino_bosque con contratos
+  activos terminaba en gameover. Era el único cuarto sin plataforma de atajo
+  válida bajo la entrada: la salida caía al tramo siguiente (la fosa), saltaba
+  el tramo entero y el contrato cerraba como incompleto.
+
+QUÉ CAMBIA
+1. Declaración ROOM_IDENTITIES (js/core/levels.js): una identidad por cuarto,
+   26 en total (23 escondidos + 3 secretas), cada una con label/kind/layers/
+   prop/floor/support/door únicos. La fosa final sigue sin cuarto y queda
+   declarado en ROOM_SIN_CUARTO (sin decisión nueva no se añade).
+   Especiales coherentes: Huentitán hereda la cueva de la barranca y el
+   Metro L3 el cuarto de servicio L3.
+2. Render procedural cacheado por identidad (js/app/render.js): fondo
+   1024×640 en LRU de 8, marco+piso+apoyos cacheados por cuarto en LRU de 6.
+   Piso sólido dibujado bajo los pies (antes se caminaba sobre el fondo),
+   apoyos lógicos (pilar, estantería, poste, tronco/raíz, roca/coral, truss)
+   que no se leen como plataforma pisable extra, plataformas con material del
+   lugar y filo claro pisable, letrero del lugar en el cuarto.
+3. Puertas con sentido: trampilla de madera/metal/jardín, puerta de
+   bodega/caseta/taller/cantera/cripta, cortina metálica, boca de gruta,
+   grieta marina con burbujas, escotilla de nave con ojo de buey. La salida
+   lleva luz y letrero «↓ SALIDA» desplazado para no quedar tras los botones;
+   la entrada cercana anuncia el nombre del cuarto.
+4. Nombre propio en HUD, aviso de entrada y objetivo («LA LLAVE DE LA REJA
+   ESTÁ AQUÍ · SALIDA AL FONDO» cuando la llave sigue dentro). Fuera el
+   «ALCANTARILLA» genérico y el aviso equivocado «ALCANTARILLA DEL CENTRO»
+   que salía también en el Submarino.
+5. Secretas legibles al entrar, sin tocar su geometría: el santuario de
+   Poseidón ya no tiene la mitad superior casi negra (techo de cueva, haces
+   de luz, resplandor de entrada), la estación orbital gana velo de nebulosa
+   y repisas con filo claro y ménsulas, y la grieta del aula secreta es
+   escolar (luz cálida, estrella de gis, hojas sueltas), ya no escotilla
+   espacial morada.
+6. Corrección mínima del destino de salida: si un cuarto no tiene atajo
+   válido dentro de su tramo, la salida regresa junto a la puerta de entrada
+   en vez de saltar al tramo siguiente. Solo afecta a submarino_bosque.
+
+INVENTARIO (23 escondidos + 3 secretas)
+- Escuela (3, arte propio conservado, solo legibilidad de salida):
+  ARCHIVO ESCOLAR · LABORATORIO · ALMACÉN.
+- Guadalajara (14): CANTERA DE LOS ARCOS (arcos de cantera) · SÓTANO DE LA
+  COLONIA (tinacos/cables) · CUARTO DE AZOTEA (tinaco/tendedero/ventana con
+  luna) · CRIPTA DE CANTERA (vitral) · BODEGA DE LOS PORTALES (arcos bajos/
+  cajas) · CRIPTA DE LA BASÍLICA (velas) · BODEGA DE LA TERMINAL (cortina/
+  maletas) · CUARTO DE SERVICIO L3 (azulejo/franja de línea) · BODEGA DEL
+  MERCADO (toldo de puesto/cajas) · GRUTA DEL PARQUE (raíces/poza) · TALLER
+  DE TLAQUEPAQUE (cerámica/papel picado) · CUARTO TÉCNICO DEL ANDÉN
+  (cables/señal) · CUEVA DE LA BARRANCA (roca/cauce) · SÓTANO DE LAS
+  JACARANDAS (raíces/pétalos).
+- Submarino (2): GRUTA MARINA DE LA ISLA y CÁMARA MARINA DEL BOSQUE, ahora
+  sumergidas de verdad: coral ramificado, algas, haces de luz, burbujas,
+  arena y grieta de roca. La fosa final sigue sin cuarto (declarado).
+- Espacio (1): CÁMARA DE LA NAVE, paneles con remaches, ventana redonda con
+  estrellas y la Tierra, cristales y escotilla.
+- Parafalls (3): GRUTA DEL DESCENSO · GRUTA DE LAS CASCADAS · GRUTA DEL
+  PORTAL. Fuera el fantasma de alcantarilla: roca, poza y niebla sobre la
+  cascada con foco distinto por gruta.
+- Secretas (3): AULA SECRETA DEL ARCHIVO · SANTUARIO PERDIDO DE POSEIDÓN ·
+  ESTACIÓN ORBITAL ABANDONADA.
+- Calzada/Cross/Puente: 0 cuartos, correcto, sin cambios.
+
+LUMINANCIA MEDIDA (lienzo 1280×720, mismo método antes/después, QA V76)
+- Guadalajara: 52,3–55,1 → 60,0–76,7; píxeles oscuros 33–37% → 4,5–13,2%.
+- Submarino: 53,8/52,1 → 72,5/65,0. Espacio: 48,8 → 59,6 (la ventana al
+  espacio sigue oscura a propósito, 34% oscuro).
+- Parafalls: 70,6–70,8 lavadas → 96,1–102,0 con roca y poza legibles.
+- Santuario al entrar: 70,2 (46,1% oscuro) → 87,2 (2,9%).
+- Estación orbital al entrar: 48,1 (59,3% oscuro) → 62,8 (37,3%; el espacio
+  exterior sigue negro, las repisas ya se leen).
+- Escuela: 77,0–89,7 → 81,4–94,3; oscuro 24–24,7% → 4,3–4,9%.
+
+SIN CAMBIOS
+- Geometría de colisión, plataformas, economía, ids, RNG, recompensas,
+  guardado e índices intactos: 150 cristales (115 escondidos + 35 secretas),
+  6 objetos USB, 13 llaves de reja (13/14 tramos de Guadalajara; el texto de
+  la auditoría decía 11, su propio inventario lista 13 y el juego da 13),
+  3 corazones. Única excepción: el destino de salida de submarino_bosque.
+- Sin FLUX ni GPT: todo procedural con arte del repo (0 generaciones).
+- Versión 76.0.0 consistente en config/package/lock/sw CACHE/?v=/Android
+  derivado (760000, sin construir APK).

@@ -1,0 +1,57 @@
+V66.0.0 · LA CALZADA BURNOUT, ESCALA REAL Y GUADALAJARA A LA HORA DORADA
+Pedido de Viridiana (15-12-2026): mejorar y pulir todo el sistema de juego, La Calzada como Burnout,
+coches y moto de Sofía a escala correcta, y Guadalajara cambiado por completo al nivel de los otros mundos.
+
+1. ESCALA CORRECTA (js/core/chase.js, chase_render.js, chase_scene.js)
+- Escala de mundo explícita y documentada: 38 unidades = 1 metro (NS.Chase.SCALE). Carril 3,5 m;
+  Sofía sentada 1,55 m; su moto 2,2 m; sedán/taxi 4,5×1,45 m; vocho 4,0×1,53 m; patrulla 4,7×1,62 m;
+  SUV 4,9×1,8 m; moto rival 2,1 m; tráiler/camión 11×4,0 m; cono 0,75 m; barrera 1,0 m.
+  Antes la moto se dibujaba más larga que un coche y el tráiler más bajo que Sofía.
+- Una sola función de perspectiva por carril para vehículos, Sofía, objetos y suelo; ruedas apoyadas en su
+  línea de carril y sombra de contacto bajo cada vehículo (la de Sofía se achica al volar).
+- Primer plano a escala real (tambor 0,9 m, barrera 1,0 m, parada 2,6 m…): ya no hay conos gigantes que
+  tapen el juego. El velocímetro marca km/h reales: crucero ≈53, nitro ≈106.
+
+2. LA CALZADA COMO BURNOUT (conducción arcade, sin copiar assets ni marcas)
+- Rozones (near miss): rebasar pegada al tráfico a velocidad da puntos y nitro; apretado vale más.
+- Cadena: encadenar rozones, derribos, aterrizajes y vallas rotas sin chocar sube el multiplicador
+  ×2/×3/×5 (barra de tiempo en el HUD; al llegar a ×3, ¡NITRO TOTAL! llena el tanque).
+  Chocar o dejar pasar 4,5 s rompe la cadena.
+- Takedowns con estilo: DERRIBO LATERAL (patada), EMbestida NITRO (por detrás con nitro), EMbestida,
+  derribo de las gatas; anuncio grande ¡TAKEDOWN!, cámara lenta breve, puntos y nitro según la cadena.
+- Tráfico vivo: cada coche civil lleva su velocidad, frena si lleva a alguien delante, toca el claxon y
+  se aparta o acelera cuando Sofía se le pega (sin meterse en zanjas ni durante duelos).
+- Choque grave contra un civil a toda velocidad sin nitro = wreck breve con recuperación justa
+  (cámara lenta, invulnerable un momento), no castigo frustrante.
+- Sensación de velocidad: zoom con nitro, líneas en los bordes, destello al subir la cadena, viento
+  del motor que crece con la velocidad, sonidos de rozón/cadena/derribo/claxon y vibración por evento.
+- Objetivos y guía actualizados a este sistema; progreso, guardado e índices de misión intactos.
+  Nota: con la cadena, los puntos suben más que antes; los récords viejos quedan incomparables.
+  El conteo de derribos (estrella de ≥6) no cambió.
+
+3. GUADALAJARA REDISEÑADO (js/app/guadalajara_scene.js nuevo, render.js, levels.js, guadalajara_tapatio.js)
+- Identidad nueva a la hora dorada en los 14 tramos: cielo cálido con sol bajo, nubes, silueta de la
+  ciudad, hito tapatío por tramo (Arcos y Minerva, Catedral y Hospicio Cabañas, Portales de cantera
+  rosa, Basílica de Zapopan, Mercado San Juan de Dios, lago del Parque Metropolitano, Tlaquepaque con
+  papel picado, tren ligero elevado cruzando detrás, Barranca, Rotonda y Teatro Degollado en la plaza
+  final), capa cercana de azoteas/arcos y papel picado/jacaranda solo en las esquinas.
+- Las plataformas ya no flotan: cada una tiene cuerpo debajo (fachada de cantera, balcón, azotea,
+  toldo de mercado, poste de andén…) con sombra de contacto, siempre bajo la línea pisable.
+- Se acabó el velo azul oscuro: luz cálida y luminosa en toda la misión (el metro conserva su arte).
+  Solo dentro de la misión Guadalajara: las especiales que reusan metro/barranca no cambian.
+- Los cinco actos de la ruta ahora sí ocurren (antes el Acto V pedía una escena 16 que no existe y la
+  ruta nunca se completaba): I salida, II portales, III metro, IV Tlaquepaque, V plaza final, con su
+  objetivo en el marcador. IDs, orden, geometría, checkpoints, jefes y guardado intactos.
+
+4. PULIDO DE SISTEMA (main.js, input.js, ui.js, audio.js, css/v65_premium.css)
+- Calidad automática: ya se recupera sola cuando el teléfono vuelve a ir fluido (antes se quedaba baja).
+- Cross: la tarjeta de tramo ya no tapa la caja de desafío (horizontal y vertical).
+- Teclado: sin saltos fantasma al cerrar paneles o salir de cinemáticas.
+- Logros: ninguno se descarta en silencio; si se juntan varios, se fusionan en un solo aviso.
+- Si algo fallara cada cuadro, el aviso no se repite en bucle: pausa y sugiere recargar.
+- Audio: claxon, rozón, cadena, cadena rota, derribo y viento del motor, todo procedural sin assets.
+- sw.js: fuera el precache de spatial_grid.js (archivo que no existe); entra guadalajara_scene.js.
+
+Versión 66.0.0 en config, package, package-lock, CACHE de sw.js y ?v= de los archivos tocados
+(HTML y sw.js coinciden). Android deriva versionName 66.0.0 / versionCode 660000 de config.js.
+Sin push: rama local muse/premium-v66, a decisión de Viridiana.

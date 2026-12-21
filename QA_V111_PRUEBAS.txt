@@ -1,0 +1,22 @@
+QA V111 Pulido de mundos
+Baseline V110 (bde9ef8, árbol limpio): test:node 275 en verde, test:cross verde.
+Final V111: test:node 285 en verde (v111_pulido_mundos 10/10 nueva; expectativas de
+v84/v96 grado nocturno y v99 base de barranca actualizadas al cambio documentado),
+test:cross verde. tsc no corre en esta VM: no se afirma que corrió.
+Chromium QA (tests/qa_v111_cdp.js, base V110 + Zona Cero integrada): 663
+comprobaciones, 0 errores JS, escritorio + teléfono vertical/horizontal con giro
+sin reinicio, nada tapando HUD/controles. Auditoría «antes» 40 encuadres (la primera
+corrida cortó por timeout a los 600 s tras 37; Zona Cero y teléfono se completaron
+con QA_SOLO=1 en la misma versión sin tocar).
+Capturas antes/después mismo encuadre: 80 (40 pares) en files/capturas_v111/.
+Medido después: tarjeta de capítulo lum 7,9->45,2 sat 0,9->14,5 oscuro 95,8%->47,5%;
+Escuela 83,6->87,2, Patio 83,2->86,4, Ruinas 75,3->77,5; Colonias 66,9->67,2;
+Barranca 78,2->75,2 y Huentitán 82,1->79,5 (roca nocturna más oscura a propósito,
+sat igual); Puente sat 26,2 igual con mural visible; Parafalls/Espacio cambio de
+prop visible sin mover la medición global. Resto sin cambio (ya vivo).
+Límites: los cuerpos de barranca siguen siendo masas procedurales (mejor color y
+estrato, no arte nuevo); el mural de Puente y el frente de puesto son detalle
+procedural; Zona Cero integrada sigue en V51 (standalone V52, sincronizar aparte);
+Android real pendiente como todo desde el APK V82. Siguiente peor medido: entrada
+de Zona Cero lum 39,3 oscuro 71,9%, Calzada acto final lum 46,9 (noche por diseño),
+Colonias lum 67,2, Metro sat 26,7 oscuro 26,7%.
