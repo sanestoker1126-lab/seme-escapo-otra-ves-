@@ -835,7 +835,10 @@ button{font-family:inherit}
 .pg-netres.win{background:linear-gradient(135deg,#ffcf73,#f0a83a);color:#1a1004} .pg-netres.lose{background:#3a1218;color:#ffd5cd}
 .pg-netres small{font:600 13px var(--f-ui);margin-left:8px;opacity:.85}
 .pg-netwait{font-size:12px;color:#5ab0ff;font-weight:700;margin-right:6px}
-@media (max-height:440px){ .pg-netgrid section{padding:10px} .pg-netbox p{font-size:12.5px;margin-bottom:6px} .pg-netres{font-size:16px;padding:3px 12px} }
+/* aviso en la SALA (versión distinta / rival sin «Velocidad del combate»): no debe aplastar las fichas en un teléfono acostado */
+.pg-sel .pg-main > .pg-netnotice{flex:none;margin:0;font-size:13px;line-height:1.35}
+@media (max-height:440px){ .pg-netgrid section{padding:10px} .pg-netbox p{font-size:12.5px;margin-bottom:6px} .pg-netres{font-size:16px;padding:3px 12px}
+  .pg-sel .pg-main > .pg-netnotice{font-size:11px;line-height:1.25;padding:3px 8px} }
 @media (max-width:640px){ .pg-netgrid{grid-template-columns:1fr} }
 
 /* =====================================================================

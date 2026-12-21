@@ -1,0 +1,29 @@
+$ node tools/toker_combo_test.mjs 
+OK    Toker neutral de menos a más: ligero +4.5 < fuerte +8.0 < especial +9.5 < súper +13.0
+OK    Toker neutral más lento que global en todos los niveles (4.5/8.0/9.5/13.0 vs 3.0/6.0/8.4/12.0)
+OK    Neutral Puño: +4f (5->9) y ventaja intacta (7/7)
+OK    Neutral Puño bloqueado: +4f (5->9) y ventaja intacta (1/1)
+OK    Neutral Patada: +5f (7->12) y ventaja intacta (5/5)
+OK    Neutral Patada bloqueado: +5f (7->12) y ventaja intacta (-1/-1)
+OK    todos los golpes de Toker (12/12) frenan en 1-3 y aceleran a partir del 4º golpe (tras conectar 3)
+OK    Identidad velocidad en ráfaga (6º golpe heavy_punch): Toker 2f < Tobi 3f
+OK    Normal -> Normal (2 golpes sin acelerar): punch(+4) -> kick(+2) | hits=2, dmg=30, drop=false
+OK    Normal -> Fuerte (2 golpes sin acelerar): punch(+4) -> heavy_punch(+3) | hits=2, dmg=43, drop=false
+OK    Normal -> Tiro Libre (2 golpes sin acelerar): punch(+4) -> tiro_libre(+3) | hits=4, dmg=40, drop=false
+OK    Normal -> Patada Deslizada (2 golpes sin acelerar): punch(+4) -> tackle(+3) | hits=4, dmg=36, drop=false
+OK    Normal -> Súper Tiempo Extra (2 golpes sin acelerar): punch(+4) -> tiempo_extra(+3) | hits=6, dmg=104, drop=false
+OK    Cadena 3 golpes (todos sin acelerar): punch(+4) -> kick(+2) -> heavy_punch(+1) | hits=3, dmg=62, drop=false
+OK    4 golpes: 1-3 pausados, 4º (tiro_libre) acelera: punch(+4) -> kick(+2) -> heavy_punch(+1) -> tiro_libre(-1) | hits=6, dmg=90, drop=false
+OK    5 golpes: 1-3 pausados, 4º y 5º aceleran en aumento: punch(+4) -> kick(+2) -> heavy_punch(+1) -> heavy_kick(-2) -> tackle(-5) | hits=7, dmg=119, drop=false
+OK    Rekka 6 pasos (seq_1->seq_2->seq_3): acelera tras golpe 3: punch(+4) -> kick(+2) -> heavy_punch(+1) -> seq_1(-2) -> seq_2(-3) -> seq_3(-4) | hits=9, dmg=127, drop=false
+OK    MAX Cancel 7 pasos (seq_3 -> Tiempo Extra): conecta y acelera: punch(+4) -> kick(+2) -> heavy_punch(+1) -> seq_1(-2) -> seq_2(-3) -> seq_3(-4) -> tiempo_extra(-3) | hits=11, dmg=191, drop=false
+OK    MAX Oculto 7 pasos (seq_3 -> Estadio Celestial, barra llena otra vez antes del remate): conecta y acelera: punch(+4) -> kick(+2) -> heavy_punch(+1) -> seq_1(-2) -> seq_2(-3) -> seq_3(-4) -> tiempo_extra_ex(-3) | hits=13, dmg=205, drop=false
+OK    Ruta Tiro Libre -> seq_2 -> seq_3: punch(+4) -> heavy_punch(+3) -> tiro_libre(+1) -> seq_2(-1) -> seq_3(-3) | hits=8, dmg=104, drop=false
+OK    Ruta Patada Deslizada -> seq_2 -> seq_3 (media distancia): punch(+4) -> kick(+2) -> tackle(+1) -> seq_2(-1) -> seq_3(-3) | hits=8, dmg=90, drop=false
+OK    Ruta Uppercut -> seq_2 -> seq_3 (corta distancia con Chilena): punch(+4) -> heavy_kick(+3) -> uppercut(+1) -> seq_2(-1) -> seq_3(-3) | hits=8, dmg=108, drop=false
+OK    sin barra llena el oculto no entra tras el especial (punch -> kick -> heavy_punch -> seq_1 -> seq_2 -> seq_3)
+OK    Cancelación en bloqueo sin acelerar: punch(+4) -> heavy_punch(+3)
+OK    Determinismo combo MAX 7 pasos (SHA-1 177ff347777e)
+TODO OK
+
+EXIT=0 · 0.2 s

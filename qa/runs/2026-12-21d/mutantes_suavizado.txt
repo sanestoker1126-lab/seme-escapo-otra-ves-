@@ -1,0 +1,68 @@
+$ python3 -I qa/runs/2026-12-21d/mutar_suavizado.py <copia del juego>
+no restaura tras dibujar                 DETECTADO (suavizado_test: dibujo con a = tiempo acumulado ÷ paso, y restauración en finally (aunque el render ) 
+suavizado también a 100 %                DETECTADO (suavizado_test: suavizado solo con velocidad < 100 % (a 100 % el dibujo es el de siempre) y apagable) Chromium DETECTA: 100 %: suavizado apagado (true) y timeK=1: el dibujo es el de siempre
+suavizado nunca                          DETECTADO (suavizado_test: suavizado solo con velocidad < 100 % (a 100 % el dibujo es el de siempre) y apagable) Chromium DETECTA: 80 %: G.speed=0.8, suavizado=false, reloj del dibujo timeK=0.8
+prepara en el búfer activo               DETECTADO (suavizado_test: orden: guardar «anterior» → paso → (solo si el paso ocurrió) intercambiar y guardar ) Chromium DETECTA: velocidad dibujada pareja (avance ÷ tiempo del cuadro): variación 52 % / 52 % → 47 %
+a invertida (1 - a)                      DETECTADO (suavizado_test: dibujo con a = tiempo acumulado ÷ paso, y restauración en finally (aunque el render ) Chromium DETECTA: con suavizado casi ningún cuadro se queda quieto: 9.5 % / 13.3 %
+a sin recorte                            DETECTADO (suavizado_test: a > 1 se recorta a 1 (nunca adelanta a la simulación)) 
+sin límite de salto                      DETECTADO (suavizado_test: un salto de 65 px en un paso (teletransporte/acomodo) no se mezcla) 
+mezcla aunque lo movieran fuera          DETECTADO (suavizado_test: un valor cambiado fuera del paso no se mezcla (se dibuja donde está)) 
+restaurar no hace nada                   DETECTADO (suavizado_test: lerpRestore devuelve TODO exacto (mismos bits; sin redondeos de la mezcla)) 
+sin chequeo de ronda                     DETECTADO (suavizado_test: si el paso cambió de ronda, no se mezcla (posiciones de arranque)) 
+no suaviza la cámara                     DETECTADO (suavizado_test: a = 0.5 dibuja a la mitad: J1 105, J2 598.45, cámara 482/1.04, proyectil 204 (3 valo) 
+no suaviza proyectiles                   DETECTADO (suavizado_test: a = 0.5 dibuja a la mitad: J1 105, J2 598.45, cámara 481/1.02, proyectil 208 (5 valo) 
+renderizador sin timeK                   DETECTADO (suavizado_test: el renderizador recibe timeK = velocidad del combate) Chromium DETECTA: 80 %: G.speed=0.8, suavizado=true, reloj del dibujo timeK=1
+dt del dibujo sin escalar                DETECTADO (suavizado_test: a 80 % partículas/director/cámara/pantalla reciben dt = 1.000 / 1.000 / 1.000 / 1.00) 
+timeK sin recorte                        DETECTADO (suavizado_test: timeK inválido (0, -1, "x") = 1; se recorta a [0.5, 1] (0.2 → 0.5, 3 → 1): 1, 1, 1, ) 
+config smooth=false                      DETECTADO (suavizado_test: data/config.json gameSpeed.smooth = true (suavizado encendido de fábrica)) Chromium DETECTA: 80 %: G.speed=0.8, suavizado=false, reloj del dibujo timeK=0.8
+anfitrión ignora la versión del invitado DETECTADO (suavizado_test: el anfitrión manda 100 % si el invitado no tiene la opción) Chromium DETECTA: el anfitrión (con 80 % guardado) manda 100 % y los dos juegan a 100 %
+cree que todos tienen la opción          DETECTADO (suavizado_test: el del otro teléfono se lee de cada pick/ready/hi (una versión vieja no lo manda)) Chromium DETECTA: la sala del anfitrión lo avisa: «»
+no anuncia sp en ready                   DETECTADO (suavizado_test: este teléfono anuncia sp:1 en todos sus pick, ready y hi) Chromium DETECTA: los dos juegan a 90 % (la del anfitrión; el invitado tenía 100 % guardado)
+aviso siempre oculto                     NO DETECTADO por Node Chromium DETECTA: la sala del anfitrión lo avisa: «»
+aviso no se limpia al reconectar         NO DETECTADO por Node Chromium DETECTA: al conectar de nuevo con la misma versión, el aviso desaparece
+protocolo sigue en 2                     DETECTADO (suavizado_test: protocolo 3 (la barra de 3 cargas cambió la simulación y el protocolo seguía en 2)) Chromium DETECTA: aviso visible: «»
+
+RESUMEN
+no restaura tras dibujar                 DETECTADO (suavizado_test: dibujo con a = tiempo acumulado ÷ paso, y restauración en finally (aunque el render )
+suavizado también a 100 %                DETECTADO (suavizado_test: suavizado solo con velocidad < 100 % (a 100 % el dibujo es el de siempre) y apagable)
+                                         Chromium DETECTA: 100 %: suavizado apagado (true) y timeK=1: el dibujo es el de siempre
+suavizado nunca                          DETECTADO (suavizado_test: suavizado solo con velocidad < 100 % (a 100 % el dibujo es el de siempre) y apagable)
+                                         Chromium DETECTA: 80 %: G.speed=0.8, suavizado=false, reloj del dibujo timeK=0.8
+prepara en el búfer activo               DETECTADO (suavizado_test: orden: guardar «anterior» → paso → (solo si el paso ocurrió) intercambiar y guardar )
+                                         Chromium DETECTA: velocidad dibujada pareja (avance ÷ tiempo del cuadro): variación 52 % / 52 % → 47 %
+a invertida (1 - a)                      DETECTADO (suavizado_test: dibujo con a = tiempo acumulado ÷ paso, y restauración en finally (aunque el render )
+                                         Chromium DETECTA: con suavizado casi ningún cuadro se queda quieto: 9.5 % / 13.3 %
+a sin recorte                            DETECTADO (suavizado_test: a > 1 se recorta a 1 (nunca adelanta a la simulación))
+sin límite de salto                      DETECTADO (suavizado_test: un salto de 65 px en un paso (teletransporte/acomodo) no se mezcla)
+mezcla aunque lo movieran fuera          DETECTADO (suavizado_test: un valor cambiado fuera del paso no se mezcla (se dibuja donde está))
+restaurar no hace nada                   DETECTADO (suavizado_test: lerpRestore devuelve TODO exacto (mismos bits; sin redondeos de la mezcla))
+sin chequeo de ronda                     DETECTADO (suavizado_test: si el paso cambió de ronda, no se mezcla (posiciones de arranque))
+no suaviza la cámara                     DETECTADO (suavizado_test: a = 0.5 dibuja a la mitad: J1 105, J2 598.45, cámara 482/1.04, proyectil 204 (3 valo)
+no suaviza proyectiles                   DETECTADO (suavizado_test: a = 0.5 dibuja a la mitad: J1 105, J2 598.45, cámara 481/1.02, proyectil 208 (5 valo)
+renderizador sin timeK                   DETECTADO (suavizado_test: el renderizador recibe timeK = velocidad del combate)
+                                         Chromium DETECTA: 80 %: G.speed=0.8, suavizado=true, reloj del dibujo timeK=1
+dt del dibujo sin escalar                DETECTADO (suavizado_test: a 80 % partículas/director/cámara/pantalla reciben dt = 1.000 / 1.000 / 1.000 / 1.00)
+timeK sin recorte                        DETECTADO (suavizado_test: timeK inválido (0, -1, "x") = 1; se recorta a [0.5, 1] (0.2 → 0.5, 3 → 1): 1, 1, 1, )
+config smooth=false                      DETECTADO (suavizado_test: data/config.json gameSpeed.smooth = true (suavizado encendido de fábrica))
+                                         Chromium DETECTA: 80 %: G.speed=0.8, suavizado=false, reloj del dibujo timeK=0.8
+anfitrión ignora la versión del invitado DETECTADO (suavizado_test: el anfitrión manda 100 % si el invitado no tiene la opción)
+                                         Chromium DETECTA: el anfitrión (con 80 % guardado) manda 100 % y los dos juegan a 100 %
+cree que todos tienen la opción          DETECTADO (suavizado_test: el del otro teléfono se lee de cada pick/ready/hi (una versión vieja no lo manda))
+                                         Chromium DETECTA: la sala del anfitrión lo avisa: «»
+no anuncia sp en ready                   DETECTADO (suavizado_test: este teléfono anuncia sp:1 en todos sus pick, ready y hi)
+                                         Chromium DETECTA: los dos juegan a 90 % (la del anfitrión; el invitado tenía 100 % guardado)
+aviso siempre oculto                     NO DETECTADO por Node
+                                         Chromium DETECTA: la sala del anfitrión lo avisa: «»
+aviso no se limpia al reconectar         NO DETECTADO por Node
+                                         Chromium DETECTA: al conectar de nuevo con la misma versión, el aviso desaparece
+protocolo sigue en 2                     DETECTADO (suavizado_test: protocolo 3 (la barra de 3 cargas cambió la simulación y el protocolo seguía en 2))
+                                         Chromium DETECTA: aviso visible: «»
+detectados por las suites de Node: 20 de 22
+con prueba de Chromium: 12 detectados de 12
+
+NOTA (corrida aparte, después): el mutante «no restaura tras dibujar» también se probó con la versión final de
+suavizado_navegador.mjs (que agregó la comprobación «la simulación nunca ve una posición mezclada»): Chromium DETECTA,
+6 fallas; la x que lee la simulación avanzó a pasos irregulares (0.40–2.24 px en vez de 2.24 fijos) y la caminata
+dibujada bajó de 107.5 a 54.8 px/s. Esa corrida usó una copia con el archivo mutado; el proyecto no se tocó.
+Los 2 que Node no detecta (aviso siempre oculto, aviso que no se limpia) son de la interfaz de la sala: los cubre
+tools/reto_bt_navegador.mjs, que corre con «correr_todo --navegador».

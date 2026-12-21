@@ -17,7 +17,7 @@ No abras los HTML con `file://`.
 
 ## Probar
 ```bash
-npm run test:todo              # las 21 suites en Node (≈60 s)
+npm run test:todo              # las 22 suites en Node (≈60 s); con --navegador, + 2 en Chromium (≈5 min)
 node tools/correr_todo.mjs --navegador --guardar qa/runs/AAAA-MM-DD   # + Chromium real, guarda la evidencia
 npm run test:navegador         # solo la de Chromium (necesita Playwright; PG_CHROMIUM=/ruta si hace falta)
 npm run manifest:check         # integridad contra MANIFEST_SHA256.txt
@@ -51,6 +51,13 @@ prueba: `npm run test:resplandor`; capturas antes/después: `qa/runs/2026-12-21b
 Velocidad del combate (7.ª entrega): `data/config.json` → `gameSpeed` (niveles y el de fábrica) y `G.stepMs` en
 `engine/pg_game.js`; la simulación no la lee. Medición real en Chromium: `qa/runs/2026-12-21c/velocidad_navegador.mjs`.
 El número de golpes sobre el rival se apaga/enciende en `render.hitCount.enabled`.
+Suavizado y reloj del dibujo (8.ª entrega): con velocidad < 100 % `engine/pg_game.js` dibuja entre el paso anterior y el
+actual (`lerpBegin/lerpCommit/lerpApply/lerpRestore`; solo posiciones de luchadores, proyectiles y cámara; se restauran
+exactas antes de seguir) y `engine/pg_render.js` multiplica su `dt` por `timeK` (= velocidad). Se apaga con
+`gameSpeed.smooth: false`. Pruebas: `npm run test:suavizado`; tirón medido en Chromium:
+`qa/runs/2026-12-21d/suavizado_navegador.mjs`. Reto Bluetooth: protocolo `VERSION = 3` en `engine/pg_net.js`; la sala
+anuncia `sp: 1` (aplica la velocidad del anfitrión) y avisa de versiones distintas; prueba con dos pestañas:
+`npm run test:retobt`. Si vuelves a cambiar la simulación, sube `VERSION`.
 
 ## Compilar el APK
 ```bash

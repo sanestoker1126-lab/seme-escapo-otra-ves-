@@ -30,6 +30,8 @@
     "test:barra": "node tools/barra_cargas_test.mjs",
     "test:resplandor": "node tools/resplandor_test.mjs",
     "test:velocidad": "node tools/velocidad_test.mjs",
+    "test:suavizado": "node tools/suavizado_test.mjs",
+    "test:retobt": "node tools/reto_bt_navegador.mjs",
     "audio": "python3 tools/build_audio_index.py",
     "audio:check": "python3 tools/build_audio_index.py --check",
     "musica": "python3 tools/build_musica.py",

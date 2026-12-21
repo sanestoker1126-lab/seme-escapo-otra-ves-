@@ -1,7 +1,7 @@
 /* correr_todo.mjs — corre todas las suites de tools/ una tras otra y resume el resultado real de cada una.
    Uso:  node tools/correr_todo.mjs [--completo] [--navegador] [--guardar DIR]
      --completo   estilos_test sin --rapido (~2 min más)
-     --navegador  incluye la prueba en Chromium real (tools/navegador_humo.mjs; necesita Playwright)
+     --navegador  incluye las pruebas en Chromium real (tools/navegador_humo.mjs y tools/reto_bt_navegador.mjs; Playwright)
      --guardar    escribe la salida completa de cada suite y el resumen en DIR (p. ej. qa/runs/2026-12-20);
                   con --navegador, también las capturas en DIR/capturas
    Código de salida: 0 si todas pasan (una suite "no ejecutada" por falta de herramienta no cuenta como fallo, pero se
@@ -19,9 +19,9 @@ const suites = [
   ['estilos_test', args.includes('--completo') ? [] : ['--rapido']],
   ['tobi_combo_test', []], ['toker_combo_test', []], ['special_flurry_test', []], ['sequence_audio_test', []],
   ['max_aura_taunts_test', []], ['cache_uncaught_test', []], ['impact_vfx_test', []], ['voces_test', []],
-  ['musica_test', []], ['chispa_sonido_test', []], ['voces_v2_test', []], ['efectos_v2_test', []], ['barra_cargas_test', []], ['resplandor_test', []], ['velocidad_test', []]
+  ['musica_test', []], ['chispa_sonido_test', []], ['voces_v2_test', []], ['efectos_v2_test', []], ['barra_cargas_test', []], ['resplandor_test', []], ['velocidad_test', []], ['suavizado_test', []]
 ];
-if (args.includes('--navegador')) suites.push(['navegador_humo', OUT ? ['--capturas', path.relative(ROOT, path.join(OUT, 'capturas'))] : []]);
+if (args.includes('--navegador')) suites.push(['navegador_humo', OUT ? ['--capturas', path.relative(ROOT, path.join(OUT, 'capturas'))] : []], ['reto_bt_navegador', []]);
 if (OUT) fs.mkdirSync(OUT, { recursive: true });
 
 const rows = []; let fails = 0;
@@ -30,7 +30,7 @@ for (const [name, extra] of suites) {
   const r = spawnSync(process.execPath, [path.join('tools', name + '.mjs'), ...extra], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 });
   const secs = ((Date.now() - t0) / 1000).toFixed(1), out = (r.stdout || '') + (r.stderr || '');
   const rc = r.status == null ? 'señal ' + r.signal : r.status;
-  const state = rc === 0 ? 'OK' : (name === 'navegador_humo' && rc === 2) ? 'NO EJECUTADA' : 'FALLO';
+  const state = rc === 0 ? 'OK' : (/_navegador$|^navegador_/.test(name) && rc === 2) ? 'NO EJECUTADA' : 'FALLO';
   if (state === 'FALLO') fails++;
   // la línea de veredicto de cada suite (TODO OK, PROBLEMAS: n, FALLO...); si no hay, la última línea
   const lines = out.trim().split('\n').filter(Boolean);

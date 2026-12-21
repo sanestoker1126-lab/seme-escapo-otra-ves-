@@ -1367,6 +1367,7 @@
   P._netListen = function(){
     var self = this; if (this._netOff) return; var offs = [];
     offs.push(PGNet.on("state", function(d){
+      if (d.state === "connected") self._netVer = null;   // conexión nueva: el aviso de versión lo decide su "hello"
       if (d.state === "connected" && (self._scene === "netmenu")) { self._sfx("confirm"); return self.netLobby(); }
       // desde la SALA se vuelve a la pantalla de conexión con el aviso; en la pantalla de conexión solo cambia el estado
       if ((d.state === "closed" || d.state === "error") && self._scene === "netlobby")
@@ -1376,7 +1377,8 @@
     offs.push(PGNet.on("device", function(d){ if (self._scene === "netmenu" && self._netDev) self._netDev(d); }));
     offs.push(PGNet.on("scanDone", function(){ if (self._scene === "netmenu" && self._netPaint) self._netPaint({ state: "scanDone" }); }));
     offs.push(PGNet.on("permission", function(d){ if (self._scene === "netmenu" && self._netPaint) self._netPaint({ state: "error", message: d.message || "Hace falta el permiso de Bluetooth." }); }));
-    offs.push(PGNet.on("version", function(d){ global.alert && console.warn("Versiones distintas del juego: " + d.mine + " / " + d.theirs); }));
+    // versiones distintas: antes solo iba a la consola (nadie la ve en el teléfono); ahora se avisa en la sala
+    offs.push(PGNet.on("version", function(d){ self._netVer = d; console.warn("Versiones distintas del juego: " + d.mine + " / " + d.theirs); if (self._netNote) self._netNote(); }));
     offs.push(PGNet.on("msg", function(m){ if (self._netMsg) self._netMsg(m); }));
     this._netOff = function(){ offs.forEach(function(f){ f(); }); };
   };
@@ -1418,13 +1420,16 @@
     this._netListen();
     var me = PGNet.session.host ? 0 : 1, them = 1 - me, L = this._netL = this._netL || { pick: [null, null], ready: [false, false], stage: this.sel.stage || 0 };
     L.ready = [false, false];
+    // VELOCIDAD entre versiones: sp:1 en pick/ready/hi = "este teléfono aplica la velocidad que mande el anfitrión".
+    // Una versión que no lo manda corre a 100 %; el anfitrión manda entonces "100" (si no, el invitado quedaría a tirones).
+    if (!L.sp) L.sp = [null, null]; L.sp[me] = true;
     var scr = this._mount("netlobby", { title: "Sala Bluetooth", ctx: "Contra " + esc(PGNet.session.peerName || "tu rival"), cls: "pg-sel" });
     var main = el("div", "pg-main");
     var res = opts.result, banner = "";
     if (res){ var won = res.winner === res.you, draw = res.winner < 0;
       banner = '<div class="pg-netres ' + (draw ? "" : won ? "win" : "lose") + '">' + (draw ? "Empate" : won ? "¡Ganaste!" : "Perdiste") + ' <small>' + res.wins.join(" – ") +
         (res.desync >= 0 ? " · se perdió la sincronía" : "") + '</small></div>'; }
-    main.innerHTML = banner + '<div class="pg-duel">' + this._fileHTML(0, me === 0 ? "1P · TÚ" : "1P") + '<div class="pg-vsmark">VS</div>' + this._fileHTML(1, me === 1 ? "2P · TÚ" : "2P") + '</div>' +
+    main.innerHTML = banner + '<p class="pg-netnotice" hidden aria-live="polite"></p><div class="pg-duel">' + this._fileHTML(0, me === 0 ? "1P · TÚ" : "1P") + '<div class="pg-vsmark">VS</div>' + this._fileHTML(1, me === 1 ? "2P · TÚ" : "2P") + '</div>' +
       '<div class="pg-roster-head"><b>ELIGE TU LUCHADOR</b><small>DESLIZA · TOCA PARA ELEGIR</small></div><div class="pg-cells"></div>' +
       '<div class="pg-bar"><div class="pg-field pg-stagecyc">Escenario <div class="pg-cyc" id="s-stage">' + (me === 0 ? '<button class="pgb ghost pg-cyc-b" data-d="-1" aria-label="Escenario anterior">‹</button>' : '') +
       '<span class="pg-cyc-v"></span>' + (me === 0 ? '<button class="pgb ghost pg-cyc-b" data-d="1" aria-label="Escenario siguiente">›</button>' : '') + '</div></div>' +
@@ -1432,11 +1437,16 @@
     scr.appendChild(main);
     var files = main.querySelectorAll(".pg-file"), prev = [new Preview(files[0].querySelector("canvas"), { showcase: true }), new Preview(files[1].querySelector("canvas"), { flip: true, showcase: true })];
     Loop.add(function(t){ prev[0].draw(t); prev[1].draw(t); });
-    var playable = this._playable(), cells = main.querySelector(".pg-cells"), wait = main.querySelector(".pg-netwait"), go = main.querySelector("#s-go");
+    var playable = this._playable(), cells = main.querySelector(".pg-cells"), wait = main.querySelector(".pg-netwait"), go = main.querySelector("#s-go"), note = main.querySelector(".pg-netnotice");
+    // aviso visible: versiones distintas (la pelea se puede desincronizar) o rival sin "Velocidad del combate" (se juega a 100 %)
+    this._netNote = function(){ if (self._scene !== "netlobby") return; var v = self._netVer, t = "";
+      if (v) t = "Tu rival tiene otra versión del juego (" + v.theirs + "; la tuya: " + v.mine + "). Instalen la misma APK en los dos teléfonos o la pelea se puede desincronizar.";
+      if (me === 0 && L.sp[them] === false) t += (t ? " " : "") + "Su versión no tiene «Velocidad del combate»: este reto va a 100 %.";
+      note.textContent = t; note.hidden = !t; };
     if (!L.pick[me]) L.pick[me] = (playable.find(function(c){ return c.id === self.store.get("lastP1"); }) || playable[0]).id;
     enableRosterRail(cells, null);
     playable.forEach(function(c){ var b = el("button", "pg-cell", ""); b.dataset.id = c.id; makeFighterCard(b, c);
-      b.addEventListener("click", function(){ if (L.ready[me]) return; self._sfx("pick"); L.pick[me] = c.id; centerRosterCard(cells, c.id, true); PGNet.send({ t: "pick", id: c.id }); paint(); }); cells.appendChild(b); });
+      b.addEventListener("click", function(){ if (L.ready[me]) return; self._sfx("pick"); L.pick[me] = c.id; centerRosterCard(cells, c.id, true); PGNet.send({ t: "pick", id: c.id, sp: 1 }); paint(); }); cells.appendChild(b); });
     var shown = [undefined, undefined];
     function paint(){
       [0, 1].forEach(function(s){ var id = L.pick[s]; if (shown[s] !== id){ shown[s] = id; var ch = id ? self._char(id) : null; prev[s].set(ch); self._fillDossier(files[s].querySelector(".pg-dossier"), ch); }
@@ -1445,14 +1455,15 @@
       var st = STAGES[L.stage] || STAGES[0]; main.querySelector("#s-stage .pg-cyc-v").innerHTML = '<i class="pg-swatch" style="background:' + st.c + '"></i>' + esc(st.n);
       go.textContent = L.ready[me] ? "Cancelar" : "¡Listo!"; go.classList.toggle("prim", !L.ready[me]);
       wait.textContent = !L.pick[them] ? "Tu rival está eligiendo…" : L.ready[them] ? "Tu rival está listo" : L.ready[me] ? "Esperando a tu rival…" : "";
+      self._netNote();
     }
     main.querySelectorAll("#s-stage .pg-cyc-b").forEach(function(b){ b.addEventListener("click", function(){ L.stage = (L.stage + (+b.dataset.d) + STAGES.length) % STAGES.length; PGNet.send({ t: "stage", i: L.stage }); self._sfx("ui"); paint(); }); });
     this._click(main, "#n-leave", function(){ self._sfx("cancel"); PGNet.close(); self._netL = null; self.title(); });
-    go.addEventListener("click", function(){ self._sfx("confirm"); L.ready[me] = !L.ready[me]; PGNet.send({ t: "ready", on: L.ready[me], id: L.pick[me] }); paint(); maybeStart(); });
+    go.addEventListener("click", function(){ self._sfx("confirm"); L.ready[me] = !L.ready[me]; PGNet.send({ t: "ready", on: L.ready[me], id: L.pick[me], sp: 1 }); paint(); maybeStart(); });
     function maybeStart(){
       if (me !== 0 || !L.ready[0] || !L.ready[1] || !L.pick[0] || !L.pick[1]) return;
       var start = { t: "start", seed: (Math.random() * 4294967296) >>> 0, p1: L.pick[0], p2: L.pick[1], stage: L.stage,
-        cfg: { roundsToWin: self.store.get("roundsToWin") || 2, roundTime: self.store.get("roundTime") || 99, gameSpeed: self.store.get("gameSpeed") || "80" } };
+        cfg: { roundsToWin: self.store.get("roundsToWin") || 2, roundTime: self.store.get("roundTime") || 99, gameSpeed: L.sp[1] ? (self.store.get("gameSpeed") || "80") : "100" } };
       PGNet.send(start); launch(start);
     }
     function launch(m){
@@ -1461,13 +1472,14 @@
       self._netMsg = null; self.vs();
     }
     this._netMsg = function(m){
+      if (m.t === "pick" || m.t === "ready" || m.t === "hi") L.sp[them] = m.sp === 1;
       if (m.t === "pick"){ L.pick[them] = m.id; paint(); }
       else if (m.t === "ready"){ L.ready[them] = !!m.on; if (m.id) L.pick[them] = m.id; paint(); maybeStart(); }
       else if (m.t === "stage" && me === 1){ L.stage = m.i; paint(); }
       else if (m.t === "start" && me === 1) launch(m);
-      else if (m.t === "hi"){ PGNet.send({ t: "pick", id: L.pick[me] }); if (me === 0) PGNet.send({ t: "stage", i: L.stage }); }
+      else if (m.t === "hi"){ PGNet.send({ t: "pick", id: L.pick[me], sp: 1 }); if (me === 0) PGNet.send({ t: "stage", i: L.stage }); paint(); }
     };
-    PGNet.send({ t: "pick", id: L.pick[me] }); if (me === 0) PGNet.send({ t: "stage", i: L.stage }); PGNet.send({ t: "hi" });
+    PGNet.send({ t: "pick", id: L.pick[me], sp: 1 }); if (me === 0) PGNet.send({ t: "stage", i: L.stage }); PGNet.send({ t: "hi", sp: 1 });
     paint(); centerRosterCard(cells, L.pick[me], false);
     this._armFocus("#s-go");
   };
@@ -1978,7 +1990,7 @@
       opt("Dificultad de la CPU", "Arcade y entrenamiento", seg(DIFF, S.get("difficulty") - 1, function(i){ S.set("difficulty", i + 1); self.sel.difficulty = i + 1; }));
       opt("Rondas para ganar", null, seg(["1", "2", "3"], S.get("roundsToWin") - 1, function(i){ S.set("roundsToWin", i + 1); }));
       var gs = S.get("gameSpeed"); if (gs !== "100" && gs !== "90") gs = "80";
-      opt("Velocidad del combate", "Más lenta = se aprecian los golpes. Todo va igual de pausado (no cambia el combate)", seg(["100 %", "90 %", "80 %"], gs === "100" ? 0 : gs === "90" ? 1 : 2, function(i){ S.set("gameSpeed", ["100", "90", "80"][i]); }));
+      opt("Velocidad del combate", "Más lenta = se aprecian los golpes. Golpes, saltos, chispas y cámara van igual de pausados; música y voces no (no cambia el combate)", seg(["100 %", "90 %", "80 %"], gs === "100" ? 0 : gs === "90" ? 1 : 2, function(i){ S.set("gameSpeed", ["100", "90", "80"][i]); }));
       var rt = S.get("roundTime"); opt("Tiempo por ronda", null, seg(["60 s", "99 s", "Sin límite"], rt === 60 ? 0 : rt === 99 ? 1 : 2, function(i){ S.set("roundTime", [60, 99, 5940][i]); }));
     } else if (tab === "controls"){
       // vista previa EN VIVO de los controles táctiles (los mismos de combate, montados sobre un controlador de prueba)

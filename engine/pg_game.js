@@ -380,9 +380,12 @@
     // VELOCIDAD DEL COMBATE: misma simulación, menos pasos por segundo. Reto Bluetooth: la del anfitrión (o 100 % si no la manda)
     G.speed = speedFactor(cfg, sel.mode === "net" ? ((G.netCfg && G.netCfg.gameSpeed) || "100") : PGStore.get("gameSpeed"));
     G.stepMs = STEP_MS / G.speed;
+    // SUAVIZADO del dibujo (solo con velocidad < 100 %; config gameSpeed.smooth=false lo apaga): ver lerpApply
+    G.smooth = G.speed < 1 && !(cfg.gameSpeed && cfg.gameSpeed.smooth === false);
+    G.lerpA = lerpNew(); G.lerpB = lerpNew();
     // FX de sprite: solo las páginas que usan estos dos luchadores + hitsparks genéricos (memoria acotada en Android)
     G.render = new PGRender(G.app, [p0, p1], { targetFrameH: (cfg.render&&cfg.render.targetFrameH)||180, stageDef: pre.stageDef, stageTex: pre.stageTex, fx: pre.fx,
-      names: G.names, cpu: G.mode==="arcade" || G.mode==="training" || (G.mode==="team" && !G.teamVs), touch: padWanted(), fxK: shakeFactor(), glowK: glowFactor(cfg),
+      names: G.names, cpu: G.mode==="arcade" || G.mode==="training" || (G.mode==="team" && !G.teamVs), touch: padWanted(), fxK: shakeFactor(), glowK: glowFactor(cfg), timeK: G.speed,
       fxQuality: PGStore.get("fxQuality") || "full", blood: PGStore.get("blood") || "full", teams: G.teams, encounter: encounterCards([pre.c1, pre.c2], cfg),
       activationTaunts: G.activationTaunts });
     G.render.debug = !!PGStore.get("showBoxes");
@@ -477,16 +480,54 @@
         var steps = 0;
         var stepMs = G.stepMs || STEP_MS;
         while (G.acc >= stepMs && steps < MAX_STEPS){
+          if (G.smooth) lerpBegin(G.lerpB, G.match);
           if (simStep() === false){ G.acc = Math.min(G.acc, stepMs * 2); break; }   // RETO BLUETOOTH: falta la entrada del rival
+          if (G.smooth){ var lt = G.lerpA; G.lerpA = G.lerpB; G.lerpB = lt; lerpCommit(G.lerpA, G.match); }
           G.acc -= stepMs; steps++; }
         if (steps === MAX_STEPS) G.acc = 0;
       } else { G.last = now; }
       G.last = now;
-      if (G.render) G.render.render(G.match);
+      if (G.render){
+        var lu = G.smooth ? lerpApply(G.lerpA, G.match, G.acc / (G.stepMs || STEP_MS)) : 0;
+        try { G.render.render(G.match); } finally { if (lu) lerpRestore(G.lerpA); }   // la simulación recupera sus valores EXACTOS
+      }
       checkOver();
     };
     G.rafId = requestAnimationFrame(loop);
   }
+
+  // SUAVIZADO DEL DIBUJO (velocidad < 100 %). A 80 % hay 48 pasos/s y la pantalla pinta 60 cuadros/s: 1 de cada 5 cuadros
+  // repetía la posición (tirón al caminar o saltar). Aquí se dibuja ENTRE el paso anterior y el actual según el tiempo
+  // acumulado (a = acc/paso). Solo posiciones: luchadores x/y, proyectiles x/y y la cámara de la simulación (x/y/zoom).
+  // Los valores se cambian justo antes de dibujar y se devuelven EXACTOS justo después: simulación, IA, red y huella no cambian.
+  // Costo: lo dibujado va hasta 1 paso atrás de la simulación (≤ 21 ms a 80 %). TODO: VERIFICAR jugando en Android.
+  var LERP_MAX = 64;   // px en un paso: más que eso es un salto real (teletransporte, acomodo) y se dibuja tal cual
+  function lerpNew(){ return { m: null, n: 0, tn: 0, round: 0, o: [], k: [], p: [], c: [], s: [] }; }
+  function lerpPut(L, n, o, k){ if (o && typeof o[k] === "number"){ L.o[n] = o; L.k[n] = k; L.p[n] = o[k]; return n + 1; } return n; }
+  function lerpBegin(L, m){   // antes de un paso: valores "anteriores" (en el búfer de reserva; el activo queda intacto)
+    var n = 0, F = (m && m.fighters) || [], cam = m && m.camera, P = (m && m.projectiles) || [], i;
+    for (i = 0; i < F.length; i++){ n = lerpPut(L, n, F[i], "x"); n = lerpPut(L, n, F[i], "y"); }
+    if (cam){ n = lerpPut(L, n, cam, "x"); n = lerpPut(L, n, cam, "y"); n = lerpPut(L, n, cam, "zoom");
+      if (cam.f){ n = lerpPut(L, n, cam.f, "x"); n = lerpPut(L, n, cam.f, "y"); n = lerpPut(L, n, cam.f, "zoom"); } }
+    for (i = 0; i < P.length; i++){ n = lerpPut(L, n, P[i], "x"); n = lerpPut(L, n, P[i], "y"); }
+    L.tn = n; L.round = m ? m.round : 0;
+  }
+  function lerpCommit(L, m){  // después de un paso que SÍ ocurrió: valores "actuales". Cambio de ronda = sin mezcla
+    L.m = m; if (!m || m.round !== L.round){ L.n = 0; return; }
+    for (var i = 0; i < L.tn; i++){ L.c[i] = L.o[i][L.k[i]]; L.s[i] = 0; }
+    L.n = L.tn;
+  }
+  function lerpApply(L, m, a){   // pone la posición intermedia; devuelve cuántos valores cambió (0 = nada que restaurar)
+    if (!L || L.m !== m || !L.n) return 0;
+    a = !(a > 0) ? 0 : a > 1 ? 1 : a;
+    var used = 0;
+    for (var i = 0; i < L.n; i++){ var o = L.o[i], k = L.k[i], c = L.c[i], d = c - L.p[i];
+      // solo si nadie lo movió fuera del paso (p. ej. reinicio de Entrenamiento en pausa) y no es un salto real
+      if (o[k] !== c || d === 0 || !(d <= LERP_MAX && d >= -LERP_MAX)){ L.s[i] = 0; continue; }
+      o[k] = L.p[i] + d * a; L.s[i] = 1; used++; }
+    return used;
+  }
+  function lerpRestore(L){ for (var i = 0; i < L.n; i++) if (L.s[i]){ L.o[i][L.k[i]] = L.c[i]; L.s[i] = 0; } }
 
   function simStep(){
     var m = G.match; if (!m) return;

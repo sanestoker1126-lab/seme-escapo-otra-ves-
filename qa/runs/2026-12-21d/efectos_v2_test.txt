@@ -1,0 +1,50 @@
+$ node tools/efectos_v2_test.mjs 
+OK    receta efectos_v2: los 10 efectos que faltaban (ui.wav, confirm.wav, pick.wav, round.wav, roundstart.wav, counter.wav, jump.wav, land.wav, getup.wav, ambiente/patio_noche.wav)
+OK    cada original está archivado en sources/audio_usuario/v2/sfx/ con el SHA-256 de tools/audio/fuentes.json
+OK    ya se usan los 27 efectos del paquete (sfx_v2 + efectos_v2)
+OK    las 10 salidas existen, están en el índice y son WAV mono 44.1 kHz 16 bit sin recorte
+OK    data/sonidos_extra.json: ambiente en patio_verde y penal_puente_grande (escenarios de data/stages.json, archivo en disco y en el índice)
+OK    bucle de ambiente: 6.000 s, salto en la unión 714 <= paso máximo de la señal 10716, componente continua 7.0e-6
+OK    tobi vs calavera: termina, no toca el match y la huella es la misma con y sin audio (237938e4d970)
+OK    tobi vs calavera: jump.wav suena 9 veces, en los mismos pasos que pide el MatchState (9)
+OK    tobi vs calavera: land.wav suena 8 veces, en los mismos pasos que pide el MatchState (8)
+OK    tobi vs calavera: getup.wav suena 1 veces, en los mismos pasos que pide el MatchState (1)
+OK    tobi vs calavera: counter.wav suena 29 veces, en los mismos pasos que pide el MatchState (29)
+OK    tobi vs calavera: la doble campanada suena junto a cada "Fight!" (3 rondas)
+OK    tobi vs calavera: los sonidos nuevos no vibran
+OK    el_patron vs el_prisionero: termina, no toca el match y la huella es la misma con y sin audio (d416cf522562)
+OK    el_patron vs el_prisionero: jump.wav suena 15 veces, en los mismos pasos que pide el MatchState (15)
+OK    el_patron vs el_prisionero: land.wav suena 15 veces, en los mismos pasos que pide el MatchState (15)
+OK    el_patron vs el_prisionero: getup.wav suena 1 veces, en los mismos pasos que pide el MatchState (1)
+OK    el_patron vs el_prisionero: counter.wav suena 21 veces, en los mismos pasos que pide el MatchState (21)
+OK    el_patron vs el_prisionero: la doble campanada suena junto a cada "Fight!" (2 rondas)
+OK    el_patron vs el_prisionero: los sonidos nuevos no vibran
+OK    chimuelo vs gasu_harlequin: termina, no toca el match y la huella es la misma con y sin audio (c6a63f8b8cab)
+OK    chimuelo vs gasu_harlequin: jump.wav suena 32 veces, en los mismos pasos que pide el MatchState (32)
+OK    chimuelo vs gasu_harlequin: land.wav suena 36 veces, en los mismos pasos que pide el MatchState (36)
+OK    chimuelo vs gasu_harlequin: getup.wav suena 1 veces, en los mismos pasos que pide el MatchState (1)
+OK    chimuelo vs gasu_harlequin: counter.wav suena 20 veces, en los mismos pasos que pide el MatchState (20)
+OK    chimuelo vs gasu_harlequin: la doble campanada suena junto a cada "Fight!" (3 rondas)
+OK    chimuelo vs gasu_harlequin: los sonidos nuevos no vibran
+OK    en las 3 peleas hubo saltos (56), aterrizajes (59) y levantadas (3); counters: 70
+OK    peleas: cero peticiones a archivos inexistentes y consola limpia
+OK    movimiento e inicioRonda en false: callan los 4 (0/0/0/0) y el "Fight!" sigue
+OK    con esos dos en false el ambiente sigue funcionando
+OK    sin data/sonidos_extra.json (404): siguen salto (9) y campanada; no hay ambiente
+OK      ese 404 es la única petición fallida y la consola sigue limpia
+OK    sin archivo, sfx(jump/land/getup/roundstart) no suena nada (ni ruido sintetizado)
+OK    sin pick.wav, "pick" suena el sintetizado de "ui" (1 oscilador, 1 ruido, 0 archivos)
+OK    en pelea tampoco: ni suenan ni se piden archivos que no están en el índice
+OK    con su archivo, sfx("pick") toca pick.wav
+OK    patio_verde y enseguida null (mientras carga): no queda bucle huérfano
+OK    patio_verde: ambiente/patio_noche.wav en bucle, fundido de entrada de 1.5 s hasta gain 0.16
+OK    pedir el mismo escenario (revancha) no lo reinicia
+OK    otro escenario sin ambiente (pemex_guadalajara): se apaga con fundido de 0.6 s y no suena otro
+OK    penal_puente_grande también lo tiene; ambience(null) (fin del combate) lo apaga
+OK    los otros 9 escenarios no tienen ambiente
+OK    estadísticas del ambiente: 2 arranques, 2 paradas, 0 fallos
+OK    ambiente: cero peticiones a archivos inexistentes y consola limpia
+
+TODO OK
+
+EXIT=0 · 10.4 s

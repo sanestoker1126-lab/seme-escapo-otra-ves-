@@ -36,6 +36,9 @@
       // Opciones › Pantalla › "Resplandores": 1 normales · 0.6 bajos (de fábrica) · 0.3 mínimos. Solo dibujo:
       // auras, estelas, halos de proyectil, destello blanco, pilares/plumas de Oculto y manchas de luz de impacto.
       this.glowK = (opts.glowK != null) ? Math.max(0, Math.min(1, +opts.glowK || 0)) : 1;
+      // Opciones › Partida › "Velocidad del combate": el reloj del DIBUJO (partículas, resorte de cámara, efectos de pantalla)
+      // corre al ritmo de la simulación (0.8 a 80 %). Así las chispas y la cámara van tan pausadas como los golpes. 1 = como antes.
+      this.timeK = (opts.timeK != null && +opts.timeK > 0) ? Math.max(0.5, Math.min(1, +opts.timeK)) : 1;
       this.fxLib = opts.fx || null;          // PGLoader.loadFxLibrary(): anims de sprite (null => solo procedural)
       this.root = new PIXI.Container();
       this.world = new PIXI.Container();
@@ -236,7 +239,7 @@
     render(match){
       const {W,H,GROUND}=A();
       const vw=this.app.renderer.width, vh=this.app.renderer.height;
-      const nowMs=performance.now(), dt=Math.max(0.5, Math.min(2.0, (nowMs - (this._lastNow||nowMs)) / 16.6667));
+      const nowMs=performance.now(), dt=Math.max(0.5, Math.min(2.0, (nowMs - (this._lastNow||nowMs)) / 16.6667)) * (this.timeK||1);
       this._lastNow = nowMs;
       // DIRECTOR DE PARTÍCULAS + CÁMARA DINÁMICA (solo presentación; nunca altera MatchState)
       const cam=match.camera||{x:W/2,y:H/2,zoom:1,dim:0,flash:0};

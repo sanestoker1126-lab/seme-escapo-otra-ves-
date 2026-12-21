@@ -1,0 +1,23 @@
+$ node tools/reto_bt_navegador.mjs   # CONTROL: la misma prueba sobre la 7.ª entrega (beab261), sin los cambios de esta
+=== 1) MISMA VERSIÓN: manda la velocidad del anfitrión ===
+OK    sala sin avisos (misma versión, los dos con la opción)
+  anfitrión: velocidad 0.9 (cfg "90"), 218 pasos en 4 s · invitado: 0.9 (cfg "90"), 215 pasos
+OK    los dos juegan a 90 % (la del anfitrión; el invitado tenía 100 % guardado)
+FALLA los dos con suavizado (velocidad < 100 %)
+OK    la pelea avanza en los dos al mismo ritmo (218 / 215 pasos en 4 s; 90 % ≈ 216)
+OK    sin desincronización (huellas iguales)
+
+=== 2) INVITADO DE UNA VERSIÓN SIN LA OPCIÓN ===
+FALLA la sala del anfitrión lo avisa: «»
+  anfitrión: velocidad 0.8 (cfg "80"), 194 pasos · invitado: 0.8, 193 pasos
+FALLA el anfitrión (con 80 % guardado) manda 100 % y los dos juegan a 100 %
+FALLA a 100 % sin suavizado: dibujo como siempre
+FALLA sin desincronización y a ritmo completo (100 % ≈ 240; 80 % daría ≈ 192) (194 / 193 pasos en 4 s)
+
+=== 3) PROTOCOLO DISTINTO (APK anterior a la barra de 3 cargas) ===
+FALLA aviso visible: «»
+OK    al conectar de nuevo con la misma versión, el aviso desaparece
+OK    consola sin errores (0)
+
+FALLÓ (6 fallos)
+EXIT=1

@@ -50,7 +50,7 @@ console.log("\n=== C) BUCLE, OPCIÓN Y RETO BLUETOOTH ===");
   ok(/sel\.mode === "net" \? \(\(G\.netCfg && G\.netCfg\.gameSpeed\) \|\| "100"\) : PGStore\.get\("gameSpeed"\)/.test(game),
     "Reto Bluetooth: usa la velocidad que manda el anfitrión (100 % si su versión no la manda); fuera de red, la opción guardada");
   const fe = read("engine/pg_frontend.js");
-  ok(/gameSpeed: self\.store\.get\("gameSpeed"\) \|\| "80"/.test(fe), "el anfitrión manda su gameSpeed en el mensaje de inicio");
+  ok(/gameSpeed: L\.sp\[1\] \? \(self\.store\.get\("gameSpeed"\) \|\| "80"\) : "100"/.test(fe), "el anfitrión manda su gameSpeed en el mensaje de inicio (100 % si el invitado no tiene la opción)");
   ok(/opt\("Velocidad del combate"/.test(fe) && /\["100 %", "90 %", "80 %"\]/.test(fe) && /S\.set\("gameSpeed", \["100", "90", "80"\]\[i\]\)/.test(fe),
     "Opciones › Partida › Velocidad del combate: 100 % / 90 % / 80 % guarda \"100\" / \"90\" / \"80\" en ese orden");
 }

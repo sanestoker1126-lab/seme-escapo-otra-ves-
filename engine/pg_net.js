@@ -11,7 +11,9 @@
    Mensajes (una línea JSON cada uno): hello · pick · ready · start · i (entrada) · h (huella) · bye. */
 (function (global) {
   "use strict";
-  var VERSION = 2;   // 2 = Edición Consolidada (secuencias de 3 etapas, Arcanos Ocultos, cancelaciones nuevas): no simula igual que la 1
+  var VERSION = 3;   // 2 = Edición Consolidada (secuencias de 3 etapas, Arcanos Ocultos, cancelaciones nuevas): no simula igual que la 1
+                     // 3 = barra MAX de 3 cargas (2026-12-21b cambió costos: no simula igual que la 2). Las APK de 2026-12-21b/c
+                     //     ya simulaban como la 3 pero decían 2: contra ellas sale el aviso aunque sí coincidan.
   var DELAY = 3, HASH_EVERY = 60;
   var listeners = {};
   function emit(ev, d){ (listeners[ev] || []).forEach(function(fn){ try { fn(d); } catch (e) { console.error("PGNet " + ev + ": " + e.message); } }); }

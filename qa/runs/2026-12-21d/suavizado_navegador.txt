@@ -1,0 +1,18 @@
+OK    80 %: G.speed=0.8, suavizado=true, reloj del dibujo timeK=0.8
+  sin suavizado (como 7.ª entrega): 87 cuadros · quietos 14 (16.3 %) · avance medio 2.01 px · variación del avance 51.2 % · velocidad 107.8 px/s (variación 46.8 %) · avance min 0.00 máx 4.48 · cuadro 16.5–33.4 ms
+  con suavizado (8.ª entrega):      88 cuadros · quietos 0 (0.0 %) · avance medio 2.00 px · variación del avance 28.6 % · velocidad 107.5 px/s (variación 0.0 %) · avance min 1.78 máx 3.59 · cuadro 16.6–33.4 ms
+  repetición sin:  73 cuadros · quietos 12 (16.7 %) · avance medio 2.36 px · variación del avance 58.8 % · velocidad 105.5 px/s (variación 48.5 %) · avance min 0.00 máx 4.48 · cuadro 16.5–33.5 ms
+  repetición con:  87 cuadros · quietos 0 (0.0 %) · avance medio 2.02 px · variación del avance 29.6 % · velocidad 107.5 px/s (variación 0.0 %) · avance min 1.78 máx 3.59 · cuadro 16.6–33.4 ms
+OK    sin suavizado se reproduce el tirón: 16.3 % / 16.7 % de cuadros sin avanzar (esperado ~20 %)
+OK    la simulación nunca ve una posición mezclada: en 77 pasos avanza siempre 2.240000000 px (igual que sin suavizado)
+OK    con suavizado casi ningún cuadro se queda quieto: 0.0 % / 0.0 %
+OK    velocidad dibujada pareja (avance ÷ tiempo del cuadro): variación 47 % / 48 % → 0 % / 0 %
+OK    misma velocidad de caminar dibujada sin/con suavizado (107.8 / 107.5 px/s; 2.24 px por paso × 48 pasos/s = 107.5): no adelanta ni frena
+  salto sin suavizado: 23 de 111 cuadros en el aire sin moverse (20.7 %)
+  salto con suavizado: 0 de 95 cuadros en el aire sin moverse (0.0 %)
+OK    salto: cuadros congelados en el aire 20.7 % → 0.0 %
+OK    100 %: suavizado apagado (false) y timeK=1: el dibujo es el de siempre
+  100 % (referencia, sin suavizado): 76 cuadros · quietos 0 (0.0 %) · avance medio 2.84 px · variación del avance 34.9 % · velocidad 134.4 px/s (variación 0.3 %) · avance min 2.24 máx 4.48 · cuadro 16.6–33.4 ms
+OK    velocidad dibujada 80 % ÷ 100 % = 0.800 (esperado 0.800): el suavizado no cambia el ritmo
+OK    consola limpia (0 errores)
+TODO OK — suavizado a 80 % medido en Chromium

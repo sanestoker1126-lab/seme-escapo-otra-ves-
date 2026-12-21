@@ -1,4 +1,4 @@
-# Estado del proyecto · 2026-12-21 (7.ª entrega)
+# Estado del proyecto · 2026-12-21 (8.ª entrega)
 
 Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Android `versionName 2026.12.15b`
 (`versionCode 4`). Entrada del juego: `game.html` (`index.html` es una copia idéntica para AI Studio).
@@ -41,8 +41,14 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
 - **Velocidad del combate (7.ª entrega, a petición):** Opciones › Partida, de fábrica **80 %** (100 / 90 / 80). Misma
   simulación, menos pasos por segundo real (48 en vez de 60): todo va 20 % más pausado. Reto Bluetooth: la del anfitrión.
 - **Sin número de golpes encima del rival (7.ª entrega):** `render.hitCount.enabled: false`; queda el contador del HUD.
+- **Sin tirón a 80 % y dibujo al mismo ritmo (8.ª entrega, solo dibujo):** con velocidad < 100 % se dibuja entre el paso
+  anterior y el actual (luchadores, proyectiles y cámara; la simulación recupera sus valores exactos antes de seguir), y
+  partículas, resorte de cámara y efectos de pantalla corren a la velocidad del combate (`timeK`). A 100 %, todo igual.
+- **Reto Bluetooth entre versiones (8.ª entrega):** protocolo `VERSION = 3` (la barra de 3 cargas cambió la simulación y
+  seguía en 2); aviso de versión distinta **visible en la sala** (antes solo en consola); el anfitrión manda 100 % si el
+  otro teléfono no tiene «Velocidad del combate».
 
-## Pruebas (salida real en `qa/runs/2026-12-21c/`; 6.ª entrega en `qa/runs/2026-12-21b/`; anteriores en `qa/runs/2026-12-21/`, `…20d/`, `…20c/`, `…20b/` y `qa/runs/2026-12-20/`)
+## Pruebas (salida real en `qa/runs/2026-12-21d/`; 7.ª entrega en `qa/runs/2026-12-21c/`; 6.ª en `qa/runs/2026-12-21b/`; anteriores en `qa/runs/2026-12-21/`, `…20d/`, `…20c/`, `…20b/` y `qa/runs/2026-12-20/`)
 | Suite | Resultado |
 |---|---|
 | `audit` (41 combates CPU vs CPU ×2, determinismo) | OK · 0 problemas · 3 avisos `[REF]` heredados (solo texto `source`) |
@@ -61,6 +67,11 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
 | Compilación Android (raíz, debug) con los 10 efectos | OK · 115 610 820 bytes, misma firma `584ad313…`, mismo `applicationId` y versión; 722 entradas en `assets/` (+10 WAV, +`data/sonidos_extra.json`), **las 722 iguales byte a byte al proyecto** (`qa/runs/2026-12-21/android_compilacion.txt`); **sin instalar en teléfono** |
 | Regenerar el audio (`build_audio.py --check` con las fuentes de esta sesión, incluido Audio v2 desde `sources/audio_usuario/v2/`; `build_audio_index.py --check`) | OK · «al día» (`regenerar_audio.txt`). Antes de escribir, solo cambiaron los 10 archivos nuevos y los índices. La prueba con una descarga desde cero es de la 3.ª entrega (las fuentes externas no cambiaron) |
 | Volumen de los 10 efectos a la salida del motor (Chromium, OfflineAudioContext; `niveles_efectos.txt`) | a ±0.2 dB de lo fijado (ventana máx. de 10 ms) contra el sonido que reemplaza, medido en la misma corrida |
+| `correr_todo --navegador` (22 suites + 2 en Chromium, 8.ª entrega) | OK · las 24 pasan (`qa/runs/2026-12-21d/RESUMEN.txt`; `navegador_humo` 197 s, `reto_bt_navegador` 32 s) |
+| `suavizado_test` (nueva, 8.ª entrega: funciones de suavizado reales, pelea completa suavizada = normal, bucle, reloj del dibujo en el renderizador real, protocolo) | OK · 22 mutantes: 20 los detecta Node; los 2 de la interfaz de la sala, solo Chromium (`qa/runs/2026-12-21d/mutantes_suavizado.txt`) |
+| `reto_bt_navegador` (nueva: dos pestañas `?net=test`, mismo código de sala y lockstep que en Android) | OK · misma versión a 90 % del anfitrión sin desincronizar; invitado sin la opción → aviso y 100 % los dos; protocolo 2 → aviso visible. La 7.ª entrega falla 6 de esas comprobaciones (`reto_bt_control_beab261.txt`) |
+| Tirón medido en Chromium a 80 % (`qa/runs/2026-12-21d/suavizado_navegador.txt`) | caminar: cuadros de pantalla sin avance 16.3 % / 16.7 % → 0 % (en otras corridas 12-21 %; la cuenta da 20 %); variación de la velocidad dibujada 47-48 % → 0 %; salto: cuadros congelados en el aire 20.7 % → 0 %; 107.5 px/s con y sin suavizado; 80 % ÷ 100 % = 0.800; la simulación ve siempre pasos de 2.24 px. Chromium sin pantalla no pinta a 60 Hz parejos (cuadros de 16.5 a 33.4 ms): por eso se mide la velocidad, no el avance por cuadro |
+| APK (raíz, debug), 8.ª entrega (`qa/runs/2026-12-21d/apk.txt`) | OK · 115 620 856 bytes, misma firma `584ad313…`, mismo `applicationId` y versión; las 722 entradas de `assets/` iguales byte a byte al proyecto. **No probado en un teléfono** |
 | `correr_todo --navegador` (21 suites + Chromium, 7.ª entrega) | OK · todas pasan (`qa/runs/2026-12-21c/`) |
 | `velocidad_test` (nueva, 7.ª entrega: velocidad del combate y número sobre el rival) | OK · detecta 12 de 12 mutantes (`qa/runs/2026-12-21c/mutantes_velocidad.txt`) |
 | Velocidad real en Chromium (`qa/runs/2026-12-21c/velocidad_navegador.txt`) | 48.1 / 54.1 / 60.2 pasos por segundo con 80 / 90 / 100 %; 0 números sobre el rival (la entrega anterior: hasta 2 con el mismo guion); consola limpia |
@@ -122,14 +133,20 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
    del rival (bajó, no desapareció). Si molesta: «Mínimos». `TODO: VERIFICAR` en el teléfono.
 
 20. **Velocidad al 80 % sin jugar (7.ª entrega).** Elegida por el usuario (20 %), medida en Chromium pero no sentida en un
-   teléfono. Además, 48 pasos por segundo en una pantalla de 60 Hz no reparten parejo: 1 de cada 5 cuadros de pantalla
-   repite el anterior (el juego no interpola). Puede notarse un leve tirón al caminar o saltar. `TODO: VERIFICAR` en el
-   teléfono; si molesta, 100 % lo quita.
+   teléfono. El tirón de 48 pasos por segundo en 60 Hz (1 de cada 5 cuadros repetía) **se arregló en la 8.ª entrega**
+   con el suavizado. Lo que cuesta: lo dibujado va hasta 1 paso atrás de la simulación (≤ 21 ms a 80 %; en promedio la
+   mitad). Solo se mezcla la POSICIÓN: la pose (cuadro de animación) cambia en el paso, como antes. En pantallas de 90 o
+   120 Hz no se midió. A 100 % no hay suavizado (también hay repeticiones en 90/120 Hz, como siempre). `TODO: VERIFICAR`
+   en el teléfono; si se siente pegajoso, `gameSpeed.smooth: false`.
 21. **Rondas más largas en tiempo real:** al 80 %, los 99 del reloj duran 124 s.
-22. **Reto Bluetooth con versiones distintas:** si el anfitrión es la versión anterior, no manda velocidad y el invitado
-   nuevo juega al 100 %: van parejos. Si el anfitrión es esta versión (80 %) y el invitado la anterior, el invitado corre
-   al 100 % y se queda esperando los botones del anfitrión: en su pantalla la pelea se entrecorta. Instalar la misma
-   versión en los dos (no probado con dos teléfonos).
+22. **Reto Bluetooth con versiones distintas (actualizado en la 8.ª entrega):** el anfitrión nuevo ya manda 100 % si el
+   invitado no anuncia la opción, y un anfitrión viejo no manda velocidad (el invitado nuevo usa 100 %): el ritmo queda
+   parejo en todas las combinaciones de versiones. Pero **la simulación de las APK anteriores a la 6.ª entrega es otra** (barra de 3
+   cargas): con ellas la pelea se desincroniza; ahora la sala lo avisa (protocolo 3 contra 2). Falso aviso: las APK de la
+   6.ª y 7.ª entrega simulan igual que esta pero dicen protocolo 2, así que contra ellas también sale el aviso (y si
+   el anfitrión es el nuevo, se juega a 100 %). Probado con dos pestañas del navegador, **no con dos teléfonos**: instalar la misma APK en los dos.
+23. **Lo que no se alarga a 80 %:** la música, las voces y el destello negativo del impacto (2-3 cuadros de pantalla).
+   Que la voz y el golpe vayan a ritmos distintos puede notarse en súpers largos. `TODO: VERIFICAR` jugando.
 
 ## Correcciones a la auditoría de AI Studio (`docs/AUDIT_INITIAL_AI_STUDIO.md`)
 - Dice 12 provisionales: en `data/roster.json` son 13 (`don_garras`, `warriza_wasa`, `wasita`, `el_aedillo`,

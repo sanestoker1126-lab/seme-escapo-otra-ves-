@@ -27,6 +27,9 @@ RETO BLUETOOTH (dos teléfonos):
    - El otro toca "Buscar rival" y elige el teléfono de su amigo.
    - En la sala cada quien elige su luchador y toca "¡Listo!".
    - Pónganse cerca (mismo cuarto). Si se corta, vuelvan a conectarse.
+   - Instalen la MISMA versión del APK en los dos. Si no, la sala
+     avisa arriba: con versiones distintas la pelea se puede
+     desincronizar.
 
 --------------------------------------------------
 WINDOWS
@@ -84,8 +87,10 @@ Sofi: con 2 cargas, abajo, abajo-adelante, adelante (dos veces)
 (Normales / Bajos / Mínimos). De fábrica: Bajos.
 
 ¿Golpes muy rápidos? Opciones > Partida > Velocidad del combate
-(100 % / 90 % / 80 %). De fábrica: 80 % (todo va 20 % más pausado;
-el combate es el mismo). En el Reto Bluetooth manda la del anfitrión.
+(100 % / 90 % / 80 %). De fábrica: 80 % (golpes, saltos, chispas y
+cámara van 20 % más pausados; la música y las voces no; el combate es
+el mismo). En el Reto Bluetooth manda la del anfitrión; si el otro
+teléfono tiene una versión sin esta opción, se juega a 100 %.
 
 --------------------------------------------------
 ¿Prefieres no instalar nada?

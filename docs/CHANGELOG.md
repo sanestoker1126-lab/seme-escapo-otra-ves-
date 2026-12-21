@@ -2,6 +2,50 @@
 
 Formato: lo más reciente arriba. Solo se anota lo comprobado con archivos o pruebas; lo no verificado lleva `TODO: VERIFICAR`.
 
+## 2026-12-21 (8.ª entrega) · Sin tirón a 80 %, dibujo al ritmo del combate y Reto Bluetooth entre versiones
+
+Pedido: «Mejóralo». Lo tomé como arreglar los puntos débiles reportados al cerrar la 7.ª entrega: el tirón al caminar o
+saltar con 80 % y el Reto Bluetooth entre versiones distintas. No se tocó lo que el usuario decidió (80 % de fábrica,
+destellos blancos, aura/estelas y luces del Oculto). Todo es solo dibujo y sala, salvo la versión del protocolo.
+
+**Suavizado** (`engine/pg_game.js`: `lerpBegin/lerpCommit/lerpApply/lerpRestore`; `data/config.json` →
+`gameSpeed.smooth`): a 80 % hay 48 pasos por segundo y la pantalla pinta 60, así que 1 de cada 5 cuadros repetía la
+posición. Con velocidad < 100 % ahora se dibuja entre el paso anterior y el actual según el tiempo acumulado. Solo
+posiciones: luchadores, proyectiles y la cámara de la simulación. Se ponen justo antes de dibujar y se devuelven exactas
+justo después, así que simulación, IA, red y huella no cambian. No se mezcla un salto de más de 64 px en un paso, un
+cambio de ronda ni un valor que se movió fuera del paso. Costo: lo dibujado va hasta 1 paso atrás (≤ 21 ms a 80 %).
+A 100 % no hay suavizado.
+
+**Reloj del dibujo** (`engine/pg_render.js` → `timeK`): partículas, resorte de la cámara dinámica, director de partículas
+y efectos de pantalla reciben `dt × velocidad`. **Corrección de la 7.ª entrega:** ahí escribí «todo va igual de pausado»
+(ayuda de la opción y `_doc`), y no era exacto: esas cuatro cosas iban a ritmo real. Ahora sí van pausadas. Siguen sin
+alargarse la música, las voces y el destello negativo del impacto (2-3 cuadros de pantalla).
+
+**Reto Bluetooth** (`engine/pg_net.js`, `engine/pg_frontend.js`): el protocolo seguía en `VERSION = 2` aunque la 6.ª
+entrega cambió la simulación (barra de 3 cargas); ahora es 3. El aviso de versión distinta solo iba a la consola, que
+en el teléfono no se ve (el README decía «reciben aviso»): ahora sale en la sala. Cada teléfono anuncia `sp: 1` en
+`pick`/`ready`/`hi` («aplico la velocidad del anfitrión»); si el invitado no lo anuncia, el anfitrión manda 100 %.
+Falso aviso conocido: las APK de la 6.ª y 7.ª entrega simulan igual pero dicen 2.
+
+**Comprobado**
+- `tools/suavizado_test.mjs` (nueva, `npm run test:suavizado`): funciones reales (mitad exacta, restauración bit a bit,
+  recortes, saltos, rondas, valores movidos fuera del paso, doble búfer para el paso fallido en red); **una pelea completa
+  de 3209 pasos suavizada en cada paso termina idéntica a la normal** (107 cortes de estado completos; un control sin
+  restaurar sí cambia); el bucle; el renderizador real recibe dt 0.8 / 0.9 / 1.0. 22 mutantes: Node detecta 20, y los 2
+  de la interfaz de la sala los detecta Chromium (`qa/runs/2026-12-21d/mutantes_suavizado.txt`).
+- `tools/reto_bt_navegador.mjs` (nueva, `npm run test:retobt`): dos pestañas con el transporte de prueba `?net=test`.
+  Misma versión: los dos a 90 % del anfitrión, al mismo ritmo, sin desincronizar. Invitado sin la opción: aviso y 100 %
+  los dos. Protocolo 2: aviso visible, y desaparece al reconectar. La misma prueba sobre la 7.ª entrega falla 6
+  comprobaciones (`reto_bt_control_beab261.txt`).
+- Chromium a 80 % (`suavizado_navegador.txt`): cuadros sin avanzar al caminar 16.3 % / 16.7 % → 0 %; variación de la
+  velocidad dibujada 47-48 % → 0 %; salto 20.7 % → 0 % de cuadros congelados en el aire; 107.5 px/s con y sin
+  suavizado (no adelanta ni frena); 80 % ÷ 100 % = 0.800; la simulación ve siempre pasos de 2.24 px. Consola limpia.
+- `correr_todo --navegador --guardar qa/runs/2026-12-21d`: las 22 suites de Node y las 2 de Chromium pasan.
+- Capturas para revisar a ojo (`sala_aviso_*.jpg`, `opcion_velocidad_ayuda*.jpg`): a 780×360 (teléfono acostado) el
+  aviso de 3 líneas aplastaba las fichas de la sala; quedó en 2 líneas con letra compacta en pantallas bajas.
+
+**No comprobado:** en un teléfono (feel, 90/120 Hz, latencia), ni el Reto con dos teléfonos por Bluetooth real.
+
 ## 2026-12-21 (7.ª entrega) · Combate 20 % más pausado y sin número de golpes encima del rival
 
 Pedido: «Los ataques siguen siendo muy rápidos, hazlos un poco más lentos para que se alcancen a apreciar; también quita
