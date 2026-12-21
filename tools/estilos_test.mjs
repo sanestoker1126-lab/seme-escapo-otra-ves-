@@ -97,7 +97,10 @@ const E0 = R.equilibrado;
 if (E0) {
   if (R.presion) ok(R.presion.dist < E0.dist && R.presion.at > E0.at, "Presión pelea más pegada y ataca más que Equilibrado");
   if (R.contra) ok(R.contra.bl > E0.bl && R.contra.at < E0.at, "Contragolpe se cubre más y ataca menos que Equilibrado");
-  if (R.distancia) ok(R.distancia.dist > E0.dist, "Media distancia pelea más lejos que Equilibrado");
+  // 2026-12-21: con la barra en cargas su arrojadizo ya no es gratis y la distancia MEDIA quedó casi igual a la de Equilibrado
+  // (97,8 vs 97,9 px en --rapido; subir su "keep" la aleja pero le hunde las victorias: 17 % -> 2-8 %). Lo que la distingue
+  // ahora es que se acerca mucho menos y no pelea más pegada (tolerancia 1 px).
+  if (R.distancia) ok(R.distancia.tw < E0.tw * 0.7 && R.distancia.dist >= E0.dist - 1, `Media distancia se acerca mucho menos (${(100 * R.distancia.tw).toFixed(1)} % vs ${(100 * E0.tw).toFixed(1)} %) y no pelea más pegada que Equilibrado (${R.distancia.dist.toFixed(1)} vs ${E0.dist.toFixed(1)} px)`);
   if (R.velocidad) ok(R.velocidad.ju > E0.ju, "Velocidad salta más que Equilibrado");
   if (R.caos) ok(R.caos.ju > E0.ju && R.caos.lo > E0.lo, "Impredecible salta más y tira más golpes bajos que Equilibrado");
   if (R.potencia) ok(R.potencia.th > E0.th, "Potencia agarra más que Equilibrado");

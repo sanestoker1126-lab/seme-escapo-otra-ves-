@@ -75,12 +75,13 @@ async function fight(p1, p2, seed, { withAudio = true, timeOver = false, maxStep
   const c = structuredClone(cfg);
   const D = [def(p1), def(p2)];
   const m = PGSim.createMatch(seed, c);
-  let mutated = 0;
+  let mutated = 0; const kinds = new Set();
   for (let t = 0; t < maxSteps && !m.over; t++) {
     if (timeOver && m.phase === "fight" && m.timer > 90) m.timer = 90;   // ronda corta para provocar "Time over"
     const i0 = PGAI.decide(m, m.fighters[0], m.fighters[1], 3, D[0]);
     const i1 = PGAI.decide(m, m.fighters[1], m.fighters[0], 3, D[1]);
     PGSim.step(m, D, [i0, i1]);
+    for (const e of m.events) kinds.add(e.t);
     if (withAudio) {
       const before = hash(m);
       if (m.events.length) PGAudio.events(m.events, m, D);
@@ -91,7 +92,7 @@ async function fight(p1, p2, seed, { withAudio = true, timeOver = false, maxStep
     m.events.length = 0;
     rec.now += 1 / 60;
   }
-  return { m, mutated, final: hash(m) };
+  return { m, mutated, final: hash(m), kinds };
 }
 
 const voiceOf = id => (voices.characters[id] || voices.default).bank;
@@ -122,7 +123,12 @@ for (const [p1, p2, seed] of pairs) {
   ok(foreign.length === 0, `${p1} vs ${p2}: ninguna voz de un banco ajeno (${foreign.slice(0, 3).join(", ")})`);
   const hits = rec.started.map(s => s.path || "").filter(p => /assets\/audio\/(light|heavy|head|block|crush|down)(_\d+)?\.wav$/.test(p));
   const distinct = new Set(hits).size;
-  ok(hits.length > 0 && distinct >= 3, `${p1} vs ${p2}: golpes con muestra real (${hits.length} golpes, ${distinct} archivos distintos)`);
+  // 2026-12-21: antes pedía >= 3 archivos distintos, pero eso dependía de qué golpes trae la pelea (con la barra en cargas
+  // estas peleas ya no tienen derribos ni golpes "light": solo cabeza y guardia). Ahora: CADA tipo de golpe que hubo en la
+  // pelea sonó con su archivo real, y hubo al menos 2 tipos.
+  const HK = ["light", "heavy", "head", "block", "crush", "down"].filter(k => a.kinds.has(k));
+  const miss = HK.filter(k => !hits.some(p => new RegExp("/" + k + "(_\\d+)?\\.wav$").test(p)));
+  ok(hits.length > 0 && HK.length >= 2 && miss.length === 0, `${p1} vs ${p2}: golpes con muestra real (${hits.length} golpes; tipos ${HK.join("/")}${miss.length ? "; SIN ARCHIVO: " + miss.join(",") : ", todos con su archivo"}; ${distinct} archivos distintos)`);
 }
 
 // Ronda por tiempo: "Time over"

@@ -19,7 +19,7 @@ const suites = [
   ['estilos_test', args.includes('--completo') ? [] : ['--rapido']],
   ['tobi_combo_test', []], ['toker_combo_test', []], ['special_flurry_test', []], ['sequence_audio_test', []],
   ['max_aura_taunts_test', []], ['cache_uncaught_test', []], ['impact_vfx_test', []], ['voces_test', []],
-  ['musica_test', []], ['chispa_sonido_test', []], ['voces_v2_test', []], ['efectos_v2_test', []]
+  ['musica_test', []], ['chispa_sonido_test', []], ['voces_v2_test', []], ['efectos_v2_test', []], ['barra_cargas_test', []], ['resplandor_test', []]
 ];
 if (args.includes('--navegador')) suites.push(['navegador_humo', OUT ? ['--capturas', path.relative(ROOT, path.join(OUT, 'capturas'))] : []]);
 if (OUT) fs.mkdirSync(OUT, { recursive: true });

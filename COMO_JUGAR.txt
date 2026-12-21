@@ -65,8 +65,23 @@ Agacharse: S o flecha abajo    Golpe: J     Patada: K
 Especial: L     Súper: U       Guardia: Shift     Pausa: Esc
 (Puedes cambiar las teclas en Opciones > Teclas.)
 
-Sofi: con la barra llena, abajo, abajo-adelante, adelante (dos veces)
+BARRA DE PODER (3 cargas)
+Se llena SOLO al conectar golpes o agarres (bloquear o fallar no la
+llena) y pasa de un round al siguiente.
+  Especial ..................................... 1 carga
+  Súper ........................................ 2 cargas
+    (el botón Súper solo lanza el primer súper que alcance)
+  Modo MAX (Golpe + Especial) .................. 1 carga
+  Cancelar guardia (Golpe + Patada bloqueando) . 1 carga
+Con las 3 cargas llenas, Especial o Súper sueltan el Arcano Oculto
+(gasta las 3). En una secuencia de 3 golpes, Especial sigue la
+secuencia y solo Súper suelta el Oculto.
+
+Sofi: con 2 cargas, abajo, abajo-adelante, adelante (dos veces)
 + Patada = Modo Vestía (una vez por ronda).
+
+¿Mucho brillo en los especiales? Opciones > Pantalla > Resplandores
+(Normales / Bajos / Mínimos). De fábrica: Bajos.
 
 --------------------------------------------------
 ¿Prefieres no instalar nada?

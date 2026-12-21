@@ -188,7 +188,9 @@ const nPack = p => p.slice(0, 2).filter(id => PACK.has(id)).length;
 const list = RAPIDO ? [...pairs.slice(0, 4), pairs.find(p => nPack(p) === 1), pairs.find(p => nPack(p) === 2)].filter(Boolean) : pairs;
 const t0 = Date.now();
 let ended = 0;
-for (const [a, b, seed] of list) { const m = await fight(a, b, seed, 60 * 60 * 5); if (m.over) ended++; }
+// tope = la pelea más larga posible por reglas (4 rondas a tiempo agotado ≈ 411 s; antes 5 min, que no alcanzaba si todas las
+// rondas llegan al tiempo: pasó con la barra en cargas de 2026-12-21, menos especiales = más rondas a tiempo)
+for (const [a, b, seed] of list) { const m = await fight(a, b, seed, 60 * 60 * 7); if (m.over) ended++; else console.log(`  sin terminar: ${a} vs ${b} (ronda ${m.round}, fase ${m.phase})`); }
 ok(ended === list.length, `${list.length} peleas IA vs IA terminadas (${new Set(list.flatMap(p => p.slice(0, 2))).size} luchadores, ${T.steps} pasos, ${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 
 const fmt = (arr) => arr.filter(Boolean).join(" | ") + (arr.includes(null) ? ` | … (${arr.length} en total)` : "");

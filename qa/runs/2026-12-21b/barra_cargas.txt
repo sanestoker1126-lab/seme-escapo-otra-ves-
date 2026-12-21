@@ -1,0 +1,23 @@
+# Barra en 3 cargas: medición CPU vs CPU (mismo arnés que tools/audit.mjs). Uso: node qa/runs/2026-12-21b/medir_barra.mjs <raíz> 176
+# Mismas 176 peleas (semillas fijas) en las dos versiones. 'nivel' = CPU: 1 Fácil, 2 Normal, 3 Difícil (los del menú).
+# El nivel 4 NO existe en el menú: pg_ai usa los parámetros de Normal (no hay levels[4] en config) con las reglas de 'nivel >= 3';
+# se deja porque así lo mide tools/audit.mjs, pero no representa a ningún jugador real.
+
+== ANTES (commit 7a97a12: especiales gratis, barra de 1 carga)
+rondas que NO terminan en K.O. (tiempo/empate): 32 de 398 · peleas sin terminar en 297 s: 3 · duración media 114.4 s
+combates: 176 · rondas: 398 · por LUCHADOR y RONDA: especiales 3.97 · súpers 0.03 · ocultos 0.05 · MAX 0.08 · barra ganada 75.51 · barra máx. vista 100
+  nivel 1: rondas 99 · especiales 0.98 · súpers 0.00 · ocultos 0.00 · barra ganada 65.71 · tiempo con ≥1 carga 0.6% · ≥2 0.0% · llena 0.0%
+  nivel 2: rondas 100 · especiales 4.72 · súpers 0.01 · ocultos 0.00 · barra ganada 72.67 · tiempo con ≥1 carga 3.3% · ≥2 0.0% · llena 0.0%
+  nivel 3: rondas 100 · especiales 5.83 · súpers 0.04 · ocultos 0.18 · barra ganada 85.44 · tiempo con ≥1 carga 0.2% · ≥2 0.0% · llena 0.0%
+  nivel 4: rondas 99 · especiales 4.32 · súpers 0.06 · ocultos 0.00 · barra ganada 78.14 · tiempo con ≥1 carga 1.7% · ≥2 0.0% · llena 0.0%
+
+== DESPUÉS (Esp 1 carga · Súper 2 · Oculto 3; la barra solo se llena al conectar golpes; gainHitMul 0.8)
+rondas que NO terminan en K.O. (tiempo/empate): 41 de 389 · peleas sin terminar en 297 s: 4 · duración media 113.1 s
+combates: 176 · rondas: 389 · por LUCHADOR y RONDA: especiales 0.77 · súpers 0.03 · ocultos 0.04 · MAX 0.03 · barra ganada 163.36 · barra máx. vista 300
+  nivel 1: rondas 93 · especiales 0.40 · súpers 0.00 · ocultos 0.07 · barra ganada 139.31 · tiempo con ≥1 carga 47.9% · ≥2 14.2% · llena 3.8%
+  nivel 2: rondas 96 · especiales 1.35 · súpers 0.01 · ocultos 0.00 · barra ganada 169.75 · tiempo con ≥1 carga 14.3% · ≥2 0.1% · llena 0.0%
+  nivel 3: rondas 99 · especiales 0.65 · súpers 0.04 · ocultos 0.07 · barra ganada 175.80 · tiempo con ≥1 carga 33.5% · ≥2 13.0% · llena 0.5%
+  nivel 4: rondas 101 · especiales 0.67 · súpers 0.06 · ocultos 0.03 · barra ganada 167.24 · tiempo con ≥1 carga 37.9% · ≥2 11.0% · llena 0.6%
+
+# Lectura: especiales por luchador y ronda 3.97 -> 0.77 (-81 %). Rondas sin K.O. 8.0 % -> 10.5 % (sube el tiempo agotado).
+# Duración media casi igual (114.4 -> 113.1 s). gainHitMul 0.8 es de DISEÑO: TODO: VERIFICAR jugando.

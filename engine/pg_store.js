@@ -27,6 +27,7 @@
     showBoxes: false,    // modo debug de cajas al iniciar un combate
     shake: null,         // "full" | "soft" | "off"; null = según el sistema ("reducir movimiento" -> suave)
     blood: "full",       // sangre en los golpes: "full" | "low" | "off" (solo dibujo)
+    glow: "low",         // resplandores (auras, halos, destellos de impacto): "full" | "low" | "min" (solo dibujo)
     keysP1: null,        // reasignación de teclas {accion:[tecla]} (null = por defecto)
     keysP2: null,
     unlocked: []         // personajes ocultos desbloqueados (ids del roster); "Restablecer opciones" NO los borra

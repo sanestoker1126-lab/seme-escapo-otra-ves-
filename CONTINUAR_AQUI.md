@@ -17,7 +17,7 @@ No abras los HTML con `file://`.
 
 ## Probar
 ```bash
-npm run test:todo              # las 18 suites en Node (≈50 s)
+npm run test:todo              # las 20 suites en Node (≈60 s)
 node tools/correr_todo.mjs --navegador --guardar qa/runs/AAAA-MM-DD   # + Chromium real, guarda la evidencia
 npm run test:navegador         # solo la de Chromium (necesita Playwright; PG_CHROMIUM=/ruta si hace falta)
 npm run manifest:check         # integridad contra MANIFEST_SHA256.txt
@@ -41,6 +41,13 @@ salto/aterrizaje/levantarse y ambiente) valen para todos: sus interruptores, el 
 lleva, en `data/sonidos_extra.json` (a mano); el volumen de los demás, `db` en `efectos_v2` + `build_audio.py`.
 Pruebas propias: `npm run test:voces2` y `npm run test:efectos2`.
 Créditos y licencias: `docs/LICENCIAS_AUDIO.md`. Nunca metas audio de KOF/MUGEN u otro juego comercial: el repo es público.
+
+## Barra de poder y resplandores (6.ª entrega)
+Costos, ganancia y reglas de la barra: `data/config.json` → `meter` (su `_doc` explica cada clave). El costo sale de la
+lista de `inputs` del personaje donde está el golpe (`specials` / `supers` / `hidden`), no de `meterCost`. Cambiar
+`gainHitMul` cambia el combate: vuelve a medir con `node qa/runs/2026-12-21b/medir_barra.mjs . 176` y corre
+`npm run test:barra`. Los niveles de «Resplandores» están en `data/config.json` → `render.glow` (solo dibujo);
+prueba: `npm run test:resplandor`; capturas antes/después: `qa/runs/2026-12-21b/medir_resplandor.mjs`.
 
 ## Compilar el APK
 ```bash

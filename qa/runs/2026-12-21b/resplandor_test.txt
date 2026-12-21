@@ -1,0 +1,30 @@
+$ node tools/resplandor_test.mjs 
+=== A) FACTOR glowMul ===
+OK    glowMul(1) y sin valor = sin cambio; valores > 1 se recortan a 1
+OK    Bajos: opacidad ×0.6 tamaño ×0.88 · Mínimos: opacidad ×0.3 tamaño ×0.79
+
+=== B) PARTÍCULAS: solo las manchas de luz aditivas bajan ===
+OK    Bajos: glow/burst/ring/star opacidad ×0.6 y tamaño ×0.88 (glow 0.95→0.570, 100→88.0 px)
+OK    Mínimos: opacidad ×0.3 y tamaño ×0.79
+OK    chispas, rayos, capas normales, bruma de sangre y humo NO cambian
+OK    alfa dibujado tras 1 cuadro = 0.540 (0.6 × 0.9 de desvanecido)
+
+=== C) PANTALLA: negativo solo en K.O., borde/velocidad/halo bajan ===
+OK    Normales: negativo en remate de súper, de oculto y en K.O. (como antes)
+OK    Bajos/Mínimos: sin negativo de pantalla completa en súper ni oculto
+OK    Bajos/Mínimos: el K.O. conserva su negativo
+OK    K.O. con Bajos: negativo de 2 cuadros y se limpia (cuadro2=true, cuadro3=false)
+OK    borde de color: 0.5 → 0.30 (Bajos)
+OK    Oculto: líneas de velocidad 0.28→0.168, halo celestial 0.34→0.204
+
+=== D) CABLEADO: opción → PGStore → partida ===
+OK    data/config.json render.glow: de fábrica 'low', niveles full 1 · low 0.6 · min 0.3, con TODO: VERIFICAR
+OK    PGStore.DEFAULTS.glow = "low" (quien ya tenía opciones guardadas también recibe Bajos)
+OK    Opciones › Pantalla › Resplandores: Normales/Bajos/Mínimos guarda full/low/min en ese orden
+OK    pg_game.js pasa glowK: glowFactor(cfg) a PGRender
+OK    glowFactor: sin guardar/full/low/min/basura = 0.6, 1, 0.6, 0.3, 0.6; sin config = 0.6
+OK    PGRender reparte glowK a partículas, pantalla, halo de proyectil y destello blanco
+
+TODO OK — resplandores reducibles sin tocar la simulación
+
+EXIT=0 · 0.0 s

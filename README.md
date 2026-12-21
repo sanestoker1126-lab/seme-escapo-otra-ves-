@@ -32,6 +32,8 @@ Proyecto web **Node.js sin dependencias externas** (Node ≥ 20):
 | `npm run test:chispa` | Chispa + sonido por golpe en peleas IA vs IA de los 41 jugables: cada golpe que quita vida trae chispa dibujable y su muestra real en el mismo paso |
 | `npm run test:voces2` | Voces propias (paquete Audio v2) de 8 personajes y sonidos de sus ataques: cada uno con su banco, derrota y victoria en orden, burla en MAX, espaciado, frases largas sin cortar, reglas de muestra por golpe, selección y VS |
 | `npm run test:efectos2` | Los 10 efectos generales del paquete Audio v2: salto, aterrizaje y levantarse en el paso exacto, doble campanada con el «Fight!», crujido del counter, sin vibración, interruptores de `data/sonidos_extra.json`, sin archivo = silencio, ambiente en bucle solo en los dos patios |
+| `npm run test:barra` | Barra de 3 cargas: Especial 1 · Súper 2 · Oculto 3, solo se llena al conectar golpes, Oculto con la barra llena (Especial o Súper), secuencias, llaves, paso de round y 88 peleas CPU sin movimientos sin pagar |
+| `npm run test:resplandor` | Opción «Resplandores» (solo dibujo): manchas de luz de impacto, negativo solo en K.O., borde, líneas de velocidad, halo del Oculto y cableado opción → partida |
 | `npm run musica` / `musica:check` | Regenera / comprueba la música (`tools/build_musica.py`: `sources/audio_usuario/music_*.ogg` → `assets/audio/music_*.mp3` + `data/music.json`) |
 | `npm run audio` / `audio:check` | Regenera / comprueba `assets/audio/audio-index.json` y `data/offline_assets.json` (el audio completo: `tools/build_audio.py`, ver `docs/LICENCIAS_AUDIO.md`) |
 | `npm run test:todo` | Todas las suites de `tools/` en Node, con resumen (`--navegador` añade Chromium real) |

@@ -128,7 +128,7 @@ function simVfx(charId, moveName, { block = false, dist = 46, seed = 23, max = f
 
   const f = m.fighters[0], o = m.fighters[1];
   f.x = 360; o.x = 360 + dist;
-  f.meter = 200;
+  f.meter = (mv && mv.hidden && cfg.meter && cfg.meter.cost) ? f.maxMeter : 200;   // 2026-12-21: el oculto cuesta las 3 cargas
   o.hp = 900; o.maxHp = 900;
   if (max || mv.hidden) { f.maxMode = true; f.maxT = 600; }
   if (mv.hidden && mv.lowHpPct) f.hp = Math.max(1, Math.floor(f.maxHp * mv.lowHpPct) - 2);

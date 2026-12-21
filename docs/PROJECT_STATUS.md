@@ -1,4 +1,4 @@
-# Estado del proyecto · 2026-12-21
+# Estado del proyecto · 2026-12-21 (6.ª entrega)
 
 Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Android `versionName 2026.12.15b`
 (`versionCode 4`). Entrada del juego: `game.html` (`index.html` es una copia idéntica para AI Studio).
@@ -31,8 +31,15 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
   nocturno en bucle en `patio_verde` y `penal_puente_grande`. Interruptores, escenarios y volumen del ambiente en
   `data/sonidos_extra.json`. Con esto se usan los 27 efectos del paquete. Arreglado de paso: el saturador de impactos
   dejaba −41.5 dB de componente continua en la salida aunque no sonara nada (ahora 0 exacto).
+- **Barra de 3 cargas (6.ª entrega del 2026-12-21, cambia el combate a petición del usuario):** la barra solo se llena
+  al conectar golpes y agarres (tope 3 cargas); Especial cuesta 1 carga, Súper 2, Oculto 3 (por la lista de `inputs`
+  en la que está cada golpe); con las 3 llenas, Especial o Súper sueltan el Oculto. MAX y cancelar la guardia, 1 carga.
+  La barra pasa al round siguiente. El botón Súper solo lanza el primer súper que alcance. La CPU usa las mismas reglas
+  y en Difícil ahorra para el Oculto. Detalle: `docs/CHANGELOG.md` y `data/config.json` → `meter._doc`.
+- **Resplandores (6.ª entrega, solo dibujo):** Opciones › Pantalla › Resplandores, de fábrica «Bajos»: menos opacidad y
+  tamaño en las manchas de luz de impacto, auras, estelas y halos; el negativo de pantalla completa solo en el K.O.
 
-## Pruebas (salida real en `qa/runs/2026-12-21/`; entregas anteriores en `qa/runs/2026-12-20d/`, `…c/`, `…b/` y `qa/runs/2026-12-20/`)
+## Pruebas (salida real en `qa/runs/2026-12-21b/`; entregas anteriores en `qa/runs/2026-12-21/`, `…20d/`, `…20c/`, `…20b/` y `qa/runs/2026-12-20/`)
 | Suite | Resultado |
 |---|---|
 | `audit` (41 combates CPU vs CPU ×2, determinismo) | OK · 0 problemas · 3 avisos `[REF]` heredados (solo texto `source`) |
@@ -46,9 +53,16 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
 | Entrega anterior completa (motor + datos + audio de `1216a98`) contra esta, paso a paso, en 5 peleas (`comparacion_efectos.txt`) | quitando los 5 archivos nuevos de combate (salto, aterrizaje, levantarse, doble campanada, crujido), **idénticas** |
 | Motor de audio anterior contra el nuevo, paso a paso, en 5 peleas sin personajes del paquete (4.ª entrega, `qa/runs/2026-12-20d/comparacion_motor.txt`) | **idénticas** (qué suena, cuándo y con qué tono) |
 | `navegador_humo` (Chromium real) | OK · 41/41 jugables y 11/11 escenarios cargan, golpe real, táctil emulado; decodifica golpes/anunciador/voces y suenan en combate; el menú y la pelea suenan desde archivo con su bucle; cada pista decodificada mide lo esperado a la muestra, 0 muestras saturadas, costura −31.5 / −38.9 dB; **v2:** decodifica los 113 archivos, clic real en la carta de El Patrón → su frase, uno sin paquete calla, VS → presentación y arranca el combate, pelea CPU pack contra pack → suenan `golpes_v2` solo de atacantes del paquete; **efectos generales (2d):** decodifica los 10, clic en una carta → `pick`, el ambiente suena en el patio y se apaga al salir o cambiar de escenario, doble campanada con el «Fight!», un salto/aterrizaje/levantada real; con OfflineAudioContext, silencio = 0 exacto y los 10 a ±0.2 dB del volumen fijado |
+| Compilación Android (raíz, debug), 6.ª entrega (`qa/runs/2026-12-21b/apk.txt`) | OK · 115 616 948 bytes, misma firma `584ad313…`, mismo `applicationId` y versión; 722 entradas en `assets/`, **las 722 iguales byte a byte al proyecto** |
 | Compilación Android (raíz, debug) con los 10 efectos | OK · 115 610 820 bytes, misma firma `584ad313…`, mismo `applicationId` y versión; 722 entradas en `assets/` (+10 WAV, +`data/sonidos_extra.json`), **las 722 iguales byte a byte al proyecto** (`qa/runs/2026-12-21/android_compilacion.txt`); **sin instalar en teléfono** |
 | Regenerar el audio (`build_audio.py --check` con las fuentes de esta sesión, incluido Audio v2 desde `sources/audio_usuario/v2/`; `build_audio_index.py --check`) | OK · «al día» (`regenerar_audio.txt`). Antes de escribir, solo cambiaron los 10 archivos nuevos y los índices. La prueba con una descarga desde cero es de la 3.ª entrega (las fuentes externas no cambiaron) |
 | Volumen de los 10 efectos a la salida del motor (Chromium, OfflineAudioContext; `niveles_efectos.txt`) | a ±0.2 dB de lo fijado (ventana máx. de 10 ms) contra el sonido que reemplaza, medido en la misma corrida |
+| `barra_cargas_test` (nueva, 6.ª entrega: costos por papel, Oculto con la barra llena, secuencias, llaves, botón Súper solo, paso de round, 88 peleas CPU sin movimientos sin pagar) | OK · detecta 21 de 23 mutantes (`mutantes_barra.txt`; los 2 restantes explicados ahí) |
+| `resplandor_test` (nueva) + `max_aura_taunts_test` §4 (aura, ecos, FX procedurales) | OK · detecta 23 de 23 mutantes (`mutantes_resplandor.txt`; 2 solo por revisión de texto del código) |
+| Opción «Resplandores» en Chromium real (`opcion_resplandores.txt` / `.jpg`) | OK · se ve en Opciones › Pantalla (al pie: el panel tiene scroll), marca «Bajos» de fábrica, guarda full/low/min y la partida siguiente usa 1 / 0.6 / 0.3; consola limpia |
+| `correr_todo --navegador` (20 suites + Chromium, 6.ª entrega) | OK · todas pasan (`qa/runs/2026-12-21b/`) |
+| Medición de la barra, 176 peleas CPU, antes y ahora (`barra_cargas.txt`) | especiales por luchador y round 3.97 → 0.77; rounds sin K.O. 8.0 % → 10.5 % |
+| Medición de resplandores en Chromium, 15 capturas antes y ahora (`resplandor.txt`, `resplandor_antes_despues.jpg`) | remate del súper: 82.9 % de pantalla aclarada → 3.0 %; resto: media 4.6 % → 3.5 % |
 | **Escuchar** golpes, voces, anunciador, los bucles de la música y los 10 efectos nuevos | **NO EJECUTADO** (aquí no se puede oír; se eligió midiendo) |
 | Android físico, Reto Bluetooth, rendimiento real | **NO EJECUTADO** (no hay teléfono ni ADB) |
 | `estilos_test` completo (sin `--rapido`) | no ejecutado en esta entrega |
@@ -86,6 +100,19 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
 13. **Memoria y carga de la música:** cada pista decodificada ocupa 20-28 MiB (estéreo, float; según la frecuencia del
    teléfono). Solo se tiene una a la vez, así que cada cambio de pista la vuelve a bajar y decodificar: medido en Chromium
    en este contenedor (4 núcleos), 120-180 ms por pista; en teléfono **no medido**. Mientras carga no suena música.
+
+14. **Barra de 3 cargas sin jugar (6.ª entrega).** `gainHitMul` 0.8 se eligió midiendo peleas CPU contra CPU, no jugando:
+   puede llenarse muy lento o muy rápido en manos de una persona. `TODO: VERIFICAR` jugando.
+15. **Más rounds por tiempo:** con los especiales pagados, los rounds que no terminan en K.O. subieron de 8.0 % a 10.5 %
+   (CPU contra CPU).
+16. **Estilo «Media distancia» de la CPU** ahora pelea a la misma distancia que «Equilibrado» (97.8 contra 97.9 px). Al
+   subirle la distancia ganaba solo 2-8 % de las peleas, contra 17 % ahora (antes de la barra: 27 %). Queda así.
+17. **El ahorro de la CPU difícil** (guarda barra en la mitad de los rounds para llegar al Oculto) es una regla de diseño
+   mía, no del usuario; sin ella la CPU no juntaba nunca 2 cargas.
+18. **Modo Vestía** de Sofi está en su lista de súpers: pide 2 cargas (antes, la barra llena de 100). Coherente con la
+   regla «Súper 2», pero el usuario no lo decidió explícitamente.
+19. **«Bajos» de resplandores elegido midiendo capturas**: en el remate del Oculto el destello blanco todavía tapa parte
+   del rival (bajó, no desapareció). Si molesta: «Mínimos». `TODO: VERIFICAR` en el teléfono.
 
 ## Correcciones a la auditoría de AI Studio (`docs/AUDIT_INITIAL_AI_STUDIO.md`)
 - Dice 12 provisionales: en `data/roster.json` son 13 (`don_garras`, `warriza_wasa`, `wasita`, `el_aedillo`,

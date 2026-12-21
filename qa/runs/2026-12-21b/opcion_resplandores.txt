@@ -1,0 +1,8 @@
+OK    PGStore de fábrica: glow = "low"
+OK    la fila "Resplandores" aparece en Opciones › Pantalla
+OK    botones Normales / Bajos / Mínimos; marcado: Bajos
+OK    Mínimos: guarda "min" y la partida usa glowK 0.3 (partículas 0.3, pantalla 0.3)
+OK    Normales: guarda "full" y la partida usa glowK 1 (partículas 1, pantalla 1)
+OK    Bajos: guarda "low" y la partida usa glowK 0.6 (partículas 0.6, pantalla 0.6)
+OK    sin errores de consola ni excepciones
+TODO OK

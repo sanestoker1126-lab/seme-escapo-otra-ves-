@@ -3,6 +3,8 @@
 // 2) Ya transformada: el mismo comando NO repite la Vestía (una vez por ronda).
 // 3) En MAX sin transformar: el comando da la Vestía (no el Arcano); en MAX ya transformada: da el Arcano (dm_oculto).
 // 4) Determinismo: dos corridas iguales dan el mismo MatchState.
+// 5) Barra en 3 cargas (2026-12-21): el Arcano cuesta las 3 también en MAX; con la barra llena, Especial lo suelta solo si
+//    ya está transformada (requiresTransformed); sin transformar, Súper da su súper normal.
 import fs from "node:fs"; import vm from "node:vm"; import crypto from "node:crypto";
 const root = new URL("..", import.meta.url).pathname;
 const J = p => JSON.parse(fs.readFileSync(root + p, "utf8"));
@@ -32,8 +34,15 @@ ok(r.log.ev.includes("vestia") && r.log.notice.includes("vestia") && r.log.fx.le
 // 3
 r = run((m, cmd) => { const f = m.fighters[0]; f.meter = f.maxMeter; f.maxMode = true; f.maxT = 9999; cmd(); });
 ok(r.log.moves[0] === "modo_vestia" && !r.log.moves.includes("dm_oculto"), `MAX sin transformar -> Vestía (moves: ${r.log.moves.join(",")})`);
-r = run((m, cmd) => { const f = m.fighters[0]; f.transformed = true; f.maxMode = true; f.maxT = 9999; cmd(); });
-ok(r.log.moves[0] === "dm_oculto", `MAX ya transformada -> Arcano Oculto (moves: ${r.log.moves.join(",")})`);
+r = run((m, cmd) => { const f = m.fighters[0]; f.transformed = true; f.maxMode = true; f.maxT = 9999; f.meter = f.maxMeter; cmd(); });
+ok(r.log.moves[0] === "dm_oculto", `MAX ya transformada y barra llena -> Arcano Oculto (moves: ${r.log.moves.join(",")})`);
+// 5
+r = run((m, cmd) => { const f = m.fighters[0]; f.transformed = true; f.maxMode = true; f.maxT = 9999; f.meter = 200; cmd(); });
+ok(!r.log.moves.includes("dm_oculto"), `MAX transformada con 2 cargas: sin Arcano (cuesta 3) (moves: ${r.log.moves.join(",")})`);
+r = run((m, cmd, step) => { const f = m.fighters[0]; f.transformed = true; f.meter = f.maxMeter; step({ specialPress: true }); for (let i = 0; i < 30; i++) step(); });
+ok(r.log.moves[0] === "dm_oculto" && r.m.fighters[0].meter < 300, `barra llena + Especial, transformada -> Arcano (moves: ${r.log.moves.join(",")})`);
+r = run((m, cmd, step) => { const f = m.fighters[0]; f.meter = f.maxMeter; step({ superPress: true }); for (let i = 0; i < 30; i++) step(); });
+ok(r.log.moves[0] === "super_festiva" && !r.log.moves.includes("dm_oculto"), `barra llena + Súper SIN transformar -> su súper (no el Arcano) (moves: ${r.log.moves.join(",")})`);
 // 4
 const a = run((m, cmd) => { m.fighters[0].meter = m.fighters[0].maxMeter; cmd(); }), b = run((m, cmd) => { m.fighters[0].meter = m.fighters[0].maxMeter; cmd(); });
 ok(a.hash === b.hash, "determinismo (misma entrada = mismo MatchState)");

@@ -1,0 +1,33 @@
+# Resplandores: antes (dibujo de 7a97a12, ya con la barra de 3 cargas) vs después (glowK 0.6 = 'Bajos', de fábrica)
+# Capturas: node qa/runs/2026-12-21b/medir_resplandor.mjs <raíz> <salida> [puerto] (Chromium, modo versus, Tobi vs La Tapia)
+# Métrica: python3 -I qa/runs/2026-12-21b/analizar_resplandor.py <antes> <después>; zona y 70:490 (sin HUD)
+#   brillo = luminancia media; quemado = % píxeles > 0.85 menos la referencia sin efectos; pico = % píxeles que aclaran > 0.25 vs referencia
+
+captura         ANTES brillo/quemado/pico   DESPUÉS brillo/quemado/pico
+especial_k10       21.7     1.11     4.39       21.0     0.41     3.60
+especial_k18       22.3     1.45     4.96       21.4     1.03     4.07
+especial_k4        20.1     0.08     1.63       20.0     0.08     1.63
+max_k14            19.7    -0.32     0.19       19.6    -0.32     0.13
+max_k2             19.9    -0.36     0.94       19.5    -0.37     0.84
+max_k8             20.0    -0.26     0.40       19.7    -0.27     0.14
+oculto_k12         38.0     1.81    16.18       24.6     3.91    11.46
+oculto_k2          14.3     1.44     6.48       10.4     1.47     2.94
+oculto_k26         21.0     0.14     3.68       21.3     0.45     4.42
+oculto_k40         21.9     0.93     4.88       21.1     0.53     4.05
+oculto_k60         26.8     4.13    10.27       23.6     2.07     6.72
+super_k12          20.5     0.42     3.28       20.0     0.40     3.00
+super_k2           10.1     0.23     2.51        9.5     0.23     2.38
+super_k26          21.6     0.62     4.55       21.0     0.43     3.76
+super_k40          71.1    22.56    82.91       20.4     0.11     3.03
+MEDIA              24.6     2.26     9.82       19.5     0.68     3.48
+cambio: quemado -70 % · pico -65 %
+
+# Lectura honesta:
+# - super_k40 ANTES era el negativo de pantalla completa (pico 82.9 %); con Bajos ya no ocurre en súper/oculto (solo en K.O.).
+#   Sin esa captura, el pico medio baja de 4.6 a 3.5 (-24 %): reducción moderada, como se pidió ('un poco').
+# - oculto_k12 DESPUÉS sube en 'quemado' (1.81 -> 3.91) porque la captura cayó cuando ya estaba el letrero blanco
+#   'LUZ DEL ESCAPE' (el tiempo real de la captura no es idéntico entre corridas); su 'pico' sí baja (16.2 -> 11.5).
+#   Por lo mismo oculto_k26 sube un poco (pico 3.68 -> 4.42): las capturas no son del mismo cuadro exacto.
+# - max_k8: ANTES había un eco (pose vieja) de Tobi agachado junto a él estando quieto en MAX; DESPUÉS no aparece.
+# - El destello blanco del remate del Oculto (oculto_k60) sigue tapando parte de La Tapia: bajó, no desapareció.
+# Hoja visual: resplandor_antes_despues.jpg (izquierda antes, derecha después; filas oculto_k12, super_k40, max_k8, oculto_k60).

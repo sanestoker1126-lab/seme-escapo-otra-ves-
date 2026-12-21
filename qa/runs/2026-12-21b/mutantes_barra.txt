@@ -1,0 +1,32 @@
+especiales gratis (costo 0)                  DETECTADO rc=1, 11 fallas: especial por comando con 1 carga: sale y cobra (barra 100 -> 100)
+súper cuesta 1 carga                         DETECTADO rc=1, 5 fallas: súper por comando con 2 cargas: sale y cobra 2 (super, barra 100)
+oculto cuesta 2 cargas                       DETECTADO rc=1, 3 fallas: barra llena + Especial = oculto y gasta las 3 (dm_oculto, barra 100)
+las etapas de la secuencia cobran            DETECTADO rc=1, 2 fallas: secuencia: la 1.ª etapa cobra 1 carga y la 2.ª y 3.ª nada (seq_1, barra al final 12)
+sin oculto con barra llena                   DETECTADO rc=1, 3 fallas: barra llena + Especial = oculto y gasta las 3 (fireball, barra 200)
+oculto con 2 cargas                          NO DETECTADO
+solo Especial suelta el oculto               DETECTADO rc=1, 2 fallas: barra llena + Súper = oculto (super, barra 100)
+sin cancelación al oculto                    DETECTADO rc=1, 3 fallas: barra llena: golpe que conecta + Súper = cancelación al oculto (punch)
+Especial en secuencia suelta el oculto       DETECTADO rc=1, 2 fallas: MAX + barra llena en secuencia: Especial sigue la secuencia (seq_1,dm_oculto)
+la llave cobra aunque no agarre              DETECTADO rc=1, 2 fallas: llave de comando FUERA de alcance: no agarra ni cobra (heavy_kick, barra 0)
+la llave no cobra                            DETECTADO rc=1, 2 fallas: llave de comando que AGARRA: cobra 1 carga (THROW, barra 100)
+botón Súper solo no hace nada                DETECTADO rc=1, 2 fallas: botón Súper solo (sin comando) con 2 cargas: su súper (, barra 200)
+las cargas no pasan de ronda                 DETECTADO rc=1, 2 fallas: carryRounds true: barra en la ronda 2 = 0 (esperado 260)
+carryRounds ignora el interruptor            DETECTADO rc=1, 2 fallas: carryRounds false: barra en la ronda 2 = 260 (esperado 0)
+bloqueo da 1 en ráfagas                      DETECTADO rc=1, 2 fallas: golpe BLOQUEADO: la barra no sube (1, vida rival 300)
+golpe no da barra                            DETECTADO rc=1, 5 fallas: golpe conectado: barra 0 -> 0 (= daño 12 × 0.8)
+sin tope de barra                            DETECTADO rc=1, 3 fallas: tope: 295 + golpe = 305 (nunca más de 300)
+bloquear da barra (gainBlock 3)              DETECTADO rc=1, 3 fallas: bloquear no da barra · oculto con barra llena · MAX y rodada de guardia = 1 carga
+barra de 1 carga (max 100)                   DETECTADO rc=1, 8 fallas: 3 cargas: meter.max 100 = 3 × stock 100
+MAX a media carga                            DETECTADO rc=1, 4 fallas: bloquear no da barra · oculto con barra llena · MAX y rodada de guardia = 1 carga
+rodada de guardia a media carga              DETECTADO rc=1, 3 fallas: bloquear no da barra · oculto con barra llena · MAX y rodada de guardia = 1 carga
+la CPU nunca usa el oculto                   DETECTADO rc=1, 2 fallas: la CPU también suelta ocultos con la barra llena (0 en 198 rondas)
+la CPU ignora el costo (pulsa sin barra)     NO DETECTADO
+detectados 21 de 23
+
+Notas sobre los 2 NO DETECTADOS (revisados a mano, no son huecos de la regla del simulador):
+- "oculto con 2 cargas" (fullBar con 200): mutante EQUIVALENTE en el simulador. Aunque fullBar diga "llena" con 200-299,
+  el oculto sigue costando meter.cost.hidden (300) y affordable() lo bloquea: sale el especial/súper normal, igual que sin
+  el mutante. Solo cambiaría la IA (creería tener la barra llena y gastaría su turno), que la prueba no mide.
+- "la CPU ignora el costo": el simulador cobra y bloquea por su cuenta (tryStartMove), así que una CPU que ignore el costo
+  no puede sacar nada sin pagar (la comprobación "ningún especial sin pagar" sigue en 0): solo desperdicia sus comandos
+  en golpes normales. No hay forma de hacer trampa con la barra desde la IA.

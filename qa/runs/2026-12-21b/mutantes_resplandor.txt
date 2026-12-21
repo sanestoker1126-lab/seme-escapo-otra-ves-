@@ -1,0 +1,24 @@
+partículas: no baja la opacidad            DETECTADO 3 fallas: Bajos: glow/burst/ring/star opacidad ×0.6 y tamaño ×0.88 (glow 0.95→0.950, 100→88.0 px)
+partículas: no baja el tamaño              DETECTADO 2 fallas: Bajos: glow/burst/ring/star opacidad ×0.6 y tamaño ×0.88 (glow 0.95→0.570, 100→100.0 px)
+partículas: también bajan las chispas      DETECTADO 1 fallas: chispas, rayos, capas normales, bruma de sangre y humo NO cambian
+partículas: también la capa normal         DETECTADO 1 fallas: chispas, rayos, capas normales, bruma de sangre y humo NO cambian
+negativo en súper con Bajos                DETECTADO 2 fallas: Bajos/Mínimos: sin negativo de pantalla completa en súper ni oculto
+K.O. sin negativo con Bajos                DETECTADO 2 fallas: Bajos/Mínimos: el K.O. conserva su negativo
+borde sin factor                           DETECTADO 1 fallas: borde de color: 0.5 → 0.50 (Bajos)
+halo del Oculto sin factor                 DETECTADO 1 fallas: Oculto: líneas de velocidad 0.28→0.168, halo celestial 0.34→0.340
+líneas de velocidad sin factor             DETECTADO 1 fallas: Oculto: líneas de velocidad 0.28→0.280, halo celestial 0.34→0.204
+aura sin factor                            DETECTADO 1 fallas: aura MAX quieto: Bajos ×1.000 (esperado 0.45), Mínimos ×1.000 (esperado 0.225)
+aura MAX quieto sin el 0.75 extra          DETECTADO 1 fallas: aura MAX quieto: Bajos ×0.600 (esperado 0.45), Mínimos ×0.300 (esperado 0.225)
+aura baja también con Normales             DETECTADO 2 fallas: sin opción = Normales (glowK=1): aura 0.175 igual que antes, 5 ecos de estela en MAX quie
+ecos encima del cuerpo con Bajos           DETECTADO 1 fallas: MAX quieto con resplandores reducidos: 0 ecos encima del cuerpo (Bajos=5, Mínimos=5; Norm
+sin estela al moverse                      DETECTADO 1 fallas: MAX en movimiento (8 px/cuadro) con Bajos: la estela de velocidad sigue (0 ecos)
+FX procedurales sin factor                 DETECTADO 1 fallas: FX procedurales: destello Rekka alfa 1/1 (Bajos/Mínimos); arco de guardia sin cambio (1)
+guardia también baja                       DETECTADO 1 fallas: FX procedurales: destello Rekka alfa 0.6/0.3 (Bajos/Mínimos); arco de guardia sin cambio 
+partículas sin glowK                       DETECTADO 1 fallas: PGRender reparte glowK a partículas, pantalla, halo de proyectil y destello blanco
+glowK por defecto 0.6 (cambia Normales)    DETECTADO 1 fallas: sin opción = Normales (glowK=1): aura 0.105 igual que antes, 5 ecos de estela en MAX quie
+la partida ignora la opción                DETECTADO 1 fallas: pg_game.js pasa glowK: glowFactor(cfg) a PGRender
+glowFactor de fábrica Normales             DETECTADO 1 fallas: glowFactor: sin guardar/full/low/min/basura = 1, 1, 0.6, 0.3, 1; sin config = 1
+PGStore de fábrica Normales                DETECTADO 1 fallas: PGStore.DEFAULTS.glow = "low" (quien ya tenía opciones guardadas también recibe Bajos)
+opción con orden cambiado                  DETECTADO 1 fallas: Opciones › Pantalla › Resplandores: Normales/Bajos/Mínimos guarda full/low/min en ese ord
+config: Bajos = 0.8                        DETECTADO 2 fallas: data/config.json render.glow: de fábrica 'low', niveles full 1 · low 0.6 · min 0.3, con T
+detectados 23 de 23

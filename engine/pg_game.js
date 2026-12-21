@@ -379,7 +379,7 @@
     if (sel.mode === "net"){ G.netSide = sel.side; PGNet.begin(sel.side); }
     // FX de sprite: solo las páginas que usan estos dos luchadores + hitsparks genéricos (memoria acotada en Android)
     G.render = new PGRender(G.app, [p0, p1], { targetFrameH: (cfg.render&&cfg.render.targetFrameH)||180, stageDef: pre.stageDef, stageTex: pre.stageTex, fx: pre.fx,
-      names: G.names, cpu: G.mode==="arcade" || G.mode==="training" || (G.mode==="team" && !G.teamVs), touch: padWanted(), fxK: shakeFactor(),
+      names: G.names, cpu: G.mode==="arcade" || G.mode==="training" || (G.mode==="team" && !G.teamVs), touch: padWanted(), fxK: shakeFactor(), glowK: glowFactor(cfg),
       fxQuality: PGStore.get("fxQuality") || "full", blood: PGStore.get("blood") || "full", teams: G.teams, encounter: encounterCards([pre.c1, pre.c2], cfg),
       activationTaunts: G.activationTaunts });
     G.render.debug = !!PGStore.get("showBoxes");
@@ -411,6 +411,12 @@
     var v = PGStore.get("shake");
     if (v == null) v = (global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches) ? "soft" : "full";
     return v === "off" ? 0 : v === "soft" ? 0.45 : 1;
+  }
+  // "Resplandores" (Opciones › Pantalla): factor de dibujo de auras/halos/destellos; niveles en data/config.json render.glow
+  function glowFactor(cfg){
+    var g = cfg && cfg.render && cfg.render.glow, L = (g && g.levels) || { full: 1, low: 0.6, min: 0.3 };
+    var v = PGStore.get("glow"); if (L[v] == null) v = (g && g.default) || "low";
+    var k = +L[v]; return isFinite(k) ? Math.max(0, Math.min(1, k)) : 1;
   }
   // controles táctiles: Automático (solo pantallas táctiles) / Siempre / Ocultos
   // ¿se muestran los controles táctiles? (preferencia "auto" = solo con puntero grueso, p.ej. teléfonos)

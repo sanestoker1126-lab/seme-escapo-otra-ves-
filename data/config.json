@@ -54,12 +54,17 @@
     "perfectFrames": 34
   },
   "meter": {
-    "max": 100,
-    "gainHitMul": 0.3,
-    "gainBlock": 3,
-    "gainWhiff": 0.5,
+    "_doc": "BARRA DE PODER EN 3 CARGAS (2026-12-21, decisión del usuario): guarda hasta 3 cargas de 'stock' puntos (max = 3 × stock) y SOLO se llena al conectar golpes y agarres (gainBlock 0; los proyectiles nunca dieron barra). cost: lo que cuesta cada movimiento según su lista en los datos del personaje: especial (inputs.specials, también llaves de comando) 1 carga, súper (inputs.supers) 2, oculto (inputs.hidden) 3; las etapas 2.ª y 3.ª de un especial secuencial no cuestan. hiddenOnFull: con la barra llena el botón Especial o Súper suelta el oculto (gasta las 3) en lugar del especial / súper normal. maxCost: el MAX (Puño+Especial) cuesta 1 carga. carryRounds: en 1 contra 1 las cargas pasan a la ronda siguiente (KOF; en Equipos lo decide team.carryMeter). gainHitMul: barra por golpe conectado = daño base × gainHitMul; valor de DISEÑO ajustado midiendo combates CPU contra CPU (qa/runs/2026-12-21b/barra_cargas.txt), TODO: VERIFICAR jugando. gainWhiff y maxModeDrain no los usa el motor.",
+    "max": 300,
+    "stock": 100,
+    "gainHitMul": 0.8,
+    "gainBlock": 0,
+    "gainWhiff": 0,
     "maxModeDrain": 0.4,
-    "maxCost": 50
+    "maxCost": 100,
+    "cost": { "special": 100, "super": 200, "hidden": 300 },
+    "hiddenOnFull": true,
+    "carryRounds": true
   },
   "combo": {
     "decay": 0.03,
@@ -127,6 +132,7 @@
   },
   "render": {
     "targetFrameH": 180,
+    "glow": { "_doc": "2026-12-21 'Resplandores' (Opciones › Pantalla; solo dibujo, la simulación no cambia). Factor para auras MAX/Súper/Oculto, estelas, halo de proyectiles, destello blanco de pantalla, borde de color, líneas de velocidad, halo del Oculto, pilar/plumas angelicales y las manchas de luz aditivas de impacto (glow/burst/ring/star: opacidad ×k y tamaño ×(0.7+0.3k), engine/pg_fx.js glowMul). Con k<0.9 el negativo de pantalla completa queda solo para el K.O. y no se dibujan ecos de estela encima del cuerpo. Chispas, rayos, cortes, humo, sangre y sprites de la librería de FX no cambian. default = nivel de fábrica (el usuario pidió bajar 'un poco'). Medición antes/después: qa/runs/2026-12-21b/resplandor.txt. TODO: VERIFICAR jugando en Android.", "default": "low", "levels": { "full": 1, "low": 0.6, "min": 0.3 } },
     "blood": { "_doc": "2026-12-15 sangre (solo dibujo): gotas con gravedad que dejan manchas en el piso por stainSec segundos. enabled:false la quita; amount escala la cantidad (0.5 = poca, 1.5 = mucha).", "enabled": true, "amount": 1, "stainSec": 7, "maxStains": 70 },
     "mobile": {
       "enabled": true,
@@ -568,9 +574,9 @@
     }
   },
   "guardCancel": {
-    "_doc": "Rodada de cancelación de guardia (KOF): Puño+Patada durante el aturdimiento de guardia, en el suelo, cuesta 'cost' de barra (la súper cuesta 100, el MAX 50). Rodada invulnerable normal. Valor de DISEÑO.",
+    "_doc": "Rodada de cancelación de guardia (KOF): Puño+Patada durante el aturdimiento de guardia, en el suelo, cuesta 'cost' de barra. Desde 2026-12-21 la barra va en 3 cargas de 100 y la rodada cuesta 1 carga (100), igual que un especial o el MAX. Rodada invulnerable normal. Valor de DISEÑO.",
     "enabled": true,
-    "cost": 50
+    "cost": 100
   },
   "stun": {
     "enabled": true,

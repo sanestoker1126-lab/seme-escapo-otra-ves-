@@ -79,7 +79,7 @@ const INPUT_SEQ = {
   super: [{ down: true }, { x: 1 }, { down: true }, { x: 1, punchPress: true }]
 };
 
-function runRoute(route, { max = false, meter = 200, block = false, seed = 7 } = {}) {
+function runRoute(route, { max = false, meter = (cfg.meter && cfg.meter.cost) ? cfg.meter.max : 200, block = false, seed = 7 } = {}) {   // 2026-12-21: barra de 3 cargas; especial (1) + súper (2) = barra llena
   const c = structuredClone(cfg);
   if (c.encounter) c.encounter.enabled = false;
   const D = [def("tobi"), def("mateo")];

@@ -2017,6 +2017,8 @@
       var sk = S.get("shake"), reduced = !!(global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches);
       if (sk == null) sk = reduced ? "soft" : "full";
       opt("Sacudida y destellos", "Suaves o apagados si los movimientos bruscos de la cámara te molestan", seg(["Normales", "Suaves", "Apagados"], sk === "off" ? 2 : sk === "soft" ? 1 : 0, function(i){ S.set("shake", ["full", "soft", "off"][i]); }));
+      var gw = S.get("glow"); if (gw !== "full" && gw !== "min") gw = "low";
+      opt("Resplandores", "Auras, halos y destellos de los especiales. Bajos = se ven los peleadores (solo dibujo)", seg(["Normales", "Bajos", "Mínimos"], gw === "full" ? 0 : gw === "min" ? 2 : 1, function(i){ S.set("glow", ["full", "low", "min"][i]); }));
       opt("Cajas de golpe al iniciar", "En combate se alternan con F", sw("showBoxes"));
     } else {
       var grid = el("div", "pg-keys"); grid.innerHTML = '<span class="h">Acción</span><span class="h">Jugador 1</span><span class="h">Jugador 2</span>';
@@ -2064,13 +2066,19 @@
     var main = el("div", "pg-main");
     var km = this._keymap(1);
     // costo de la cancelación de guardia leído de la config real (no escrito a mano)
-    var GG = global.__PGGAME, CF = GG && GG.cfgBase, gcTxt = (CF && CF.guardCancel && CF.guardCancel.enabled) ? ("<span>Cancelar guardia: P+K bloqueando (" + Math.round(CF.guardCancel.cost / CF.meter.max * 100) + "% de barra)</span>") : "";
+    var GG = global.__PGGAME, CF = GG && GG.cfgBase;
+    // barra en CARGAS (config meter.stock + meter.cost, 2026-12-21): los costos se leen de la config, no se escriben a mano
+    var MC = (CF && CF.meter && CF.meter.stock && CF.meter.cost) ? CF.meter : null;
+    function cg(v){ var n = Math.round(v / MC.stock); return n + (n === 1 ? " carga" : " cargas"); }
+    var gcTxt = (CF && CF.guardCancel && CF.guardCancel.enabled) ? ("<span>Cancelar guardia: P+K bloqueando (" + (MC ? cg(CF.guardCancel.cost) : Math.round(CF.guardCancel.cost / CF.meter.max * 100) + "% de barra") + ")</span>") : "";
+    var barTxt = MC ? ("<span>Barra: se llena al conectar golpes · " + cg(MC.max) + "</span>") : "";
+    var maxTxt = "<span>Modo MAX: P+SP" + (MC ? " (" + cg(MC.maxCost) + ")" : "") + "</span>";
     main.innerHTML = '<div class="pg-cmd-who"><button class="pgb" id="c-prev" aria-label="Luchador anterior">◄</button><span class="pg-mug"></span>' +
       '<div><h2 class="pg-name" style="font-size:var(--t-xl)">' + esc(ch.name) + '</h2><div class="pg-alias" style="color:var(--sodio)">' + esc((ch.perfil && ch.perfil.alias) || "") + '</div></div>' +
       '<button class="pgb" id="c-next" aria-label="Luchador siguiente">►</button></div>' +
       '<div class="pg-sys">' + [["Mover", keyName(km.left[0]) + keyName(km.right[0])], ["Saltar", keyName(km.up[0])], ["Agacharse", keyName(km.down[0])], ["Puño", keyName(km.punch[0])],
         ["Patada", keyName(km.kick[0])], ["Especial", keyName(km.special[0])], ["Súper", keyName(km.super[0])], ["Guardia", keyName(km.block[0])]].map(function(x){ return "<span>" + key(x[1]) + " " + x[0] + "</span>"; }).join("") +
-      '<span>Dash: adelante ×2</span><span>Retroceso: atrás ×2</span><span>Súper salto: abajo → arriba</span><span>Salto corto: toca arriba</span><span>Rodada: P+K</span><span>Recuperación al caer: P+K</span><span>Agarre / escape: Guardia+P</span>' + gcTxt + '<span>Modo MAX: P+SP</span><span>Mareado: machaca botones</span></div>' +
+      '<span>Dash: adelante ×2</span><span>Retroceso: atrás ×2</span><span>Súper salto: abajo → arriba</span><span>Salto corto: toca arriba</span><span>Rodada: P+K</span><span>Recuperación al caer: P+K</span><span>Agarre / escape: Guardia+P</span>' + gcTxt + barTxt + maxTxt + '<span>Mareado: machaca botones</span></div>' +
       '<div class="pg-cmd-table" id="c-list"><p class="pg-empty">Cargando movimientos…</p></div><div class="pg-row"><button class="pgb" id="c-back">Volver</button></div>';
     scr.appendChild(main); this._hints(scr, ["nav", "ok", "back"]);
     setMug(main.querySelector(".pg-mug"), ch);
@@ -2109,14 +2117,14 @@
       if (fw.punch) nline(null, '<span>→</span> +' + key(BTN.punch), fw.punch);
       if (fw.kick) nline(null, '<span>→</span> +' + key(BTN.kick), fw.kick);
       nline("Puño en el aire", '<span>↑</span> ' + key(BTN.punch), "j_punch"); nline("Patada en el aire", '<span>↑</span> ' + key(BTN.kick), "j_kick");
-      grp("Especiales"); (def.inputs.specials || []).forEach(line);
+      grp(MC ? "Especiales (" + cg(MC.cost.special) + ")" : "Especiales"); (def.inputs.specials || []).forEach(line);
       if (def.moves.seq_2 || def.moves.seq_3){
         grp("Secuencia Encadenada (durante el especial inicial)");
         if (def.moves.seq_2) rows.push('<div class="pg-cmd-row"><span class="pg-cmd-nm">' + esc(moveLabel("seq_2", def.moves.seq_2)) + '<i class="pg-cmd-tag">2ª etapa</i>' + fd(def.moves.seq_2) + '</span><span class="pg-cmd-in">En impacto: ' + key("P") + ' o ' + key("K") + '</span><span class="pg-cmd-dm">' + dmg(def.moves.seq_2) + '</span></div>');
         if (def.moves.seq_3) rows.push('<div class="pg-cmd-row"><span class="pg-cmd-nm">' + esc(moveLabel("seq_3", def.moves.seq_3)) + '<i class="pg-cmd-tag">3ª etapa · remate</i>' + fd(def.moves.seq_3) + '</span><span class="pg-cmd-in">En 2ª etapa: ' + key("P") + ' o ' + key("K") + '</span><span class="pg-cmd-dm">' + dmg(def.moves.seq_3) + '</span></div>');
       }
-      if ((def.inputs.supers || []).length){ grp("Súpers (barra llena)"); def.inputs.supers.forEach(line); }
-      if ((def.inputs.hidden || []).length){ grp("Arcanos Ocultos (Modo MAX · Luz y Coro Angelical)"); def.inputs.hidden.forEach(line); }
+      if ((def.inputs.supers || []).length){ grp(MC ? "Súpers (" + cg(MC.cost.super) + ")" : "Súpers (barra llena)"); def.inputs.supers.forEach(line); }
+      if ((def.inputs.hidden || []).length){ grp(MC && MC.hiddenOnFull ? "Arcanos Ocultos (" + cg(MC.cost.hidden) + ": con la barra llena, Especial o Súper · Luz y Coro Angelical)" : "Arcanos Ocultos (Modo MAX · Luz y Coro Angelical)"); def.inputs.hidden.forEach(line); }
       grp("Agarres"); if (def.moves.throw) rows.push('<div class="pg-cmd-row"><span class="pg-cmd-nm">Agarre</span><span class="pg-cmd-in">' + key("Guardia") + "+" + key("P") + '</span><span class="pg-cmd-dm">' + def.moves.throw.damage + '</span></div>');
       var host = main.querySelector("#c-list"); if (host) host.innerHTML = rows.join("");
     }).catch(function(e){ var h = main.querySelector("#c-list"); if (h) h.innerHTML = '<p class="pg-empty">' + esc(e.message) + '</p>'; });

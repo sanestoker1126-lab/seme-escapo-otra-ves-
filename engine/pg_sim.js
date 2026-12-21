@@ -363,22 +363,58 @@
     for(let i=0;i<specs.length;i++){ const sp=specs[i];
       if(sp.button!==button) continue;
       const rk = MOTION_RANK[sp.motion]!=null ? MOTION_RANK[sp.motion] : 3;
-      if(rk>=bestRank || !matchMotion(f,sp.motion) || !affordable(f,defs.moves[sp.move])) continue;
+      if(rk>=bestRank || !matchMotion(f,sp.motion) || !affordable(f,defs,sp.move)) continue;
       best=sp.move; bestRank=rk; }
     return best;
   }
   function pickSuper(f, defs){
-    const sup=(defs.inputs.supers||[]).find(s=>affordable(f,defs.moves[s.move]) && (!s.motion||matchMotion(f,s.motion)));
+    const L=defs.inputs.supers||[];
+    let sup=L.find(s=>defs.moves[s.move] && affordable(f,defs,s.move) && (!s.motion||matchMotion(f,s.motion)));
+    // botón Súper SOLO, sin comando (2026-12-21, con la barra por cargas): como el botón Especial, sale el primer súper que
+    // se pueda pagar. Antes todos los súpers pedían su comando (↓↘→↓↘→) también con el botón Súper y el botón solo no hacía nada.
+    if(!sup && CFG.meter && CFG.meter.cost) sup=L.find(s=>{ const m=defs.moves[s.move]; return m && affordable(f,defs,s.move) && !(m.transformsInto && f.transformed); });
     return sup?sup.move:null;
   }
-  function affordable(f, mv){ return !mv.meterCost || f.meter>=mv.meterCost; }
+  // ---------- COSTO DE BARRA POR CARGAS (2026-12-21, decisión del usuario) ----------
+  // La barra de poder guarda hasta 3 CARGAS (meter.max = 3 × meter.stock) y solo se llena al CONECTAR golpes y agarres
+  // (meter.gainBlock = 0). Con meter.cost el costo sale del PAPEL del movimiento en los datos del personaje: especial
+  // (inputs.specials, también llaves de comando) = 1 carga · súper (inputs.supers) = 2 · oculto (inputs.hidden) = 3.
+  // Las etapas 2.ª y 3.ª de un especial secuencial (seqNext) no están en esas listas: no cuestan (se paga al empezar).
+  // Sin meter.cost en la config se usa el meterCost de cada move (comportamiento anterior).
+  const ROLE_CACHE = new WeakMap();
+  function rolesOf(defs){
+    let R = ROLE_CACHE.get(defs);
+    if(!R){ R=Object.create(null); const In=(defs&&defs.inputs)||{};
+      (In.specials||[]).forEach(function(s){ R[s.move]='special'; });
+      (In.supers||[]).forEach(function(s){ R[s.move]='super'; });
+      (In.hidden||[]).forEach(function(s){ R[s.move]='hidden'; });
+      ROLE_CACHE.set(defs,R); }
+    return R;
+  }
+  function costOf(defs, name){
+    const mv=defs && defs.moves && defs.moves[name]; if(!mv) return 0;
+    const C=CFG.meter && CFG.meter.cost;
+    if(!C) return mv.meterCost||0;
+    const r=rolesOf(defs)[name];
+    return r ? (C[r]||0) : 0;
+  }
+  function affordable(f, defs, name){ return f.meter >= costOf(defs, name); }
+  // barra LLENA (las 3 cargas): Especial o Súper sueltan el oculto en vez del especial/súper normal (meter.hiddenOnFull)
+  function fullBar(f){ const M=CFG.meter; return !!(M && M.cost && M.hiddenOnFull) && f.meter >= Math.max(1, M.cost.hidden||f.maxMeter); }
+  function pickHiddenFull(f, defs){
+    const list=(defs.inputs&&defs.inputs.hidden)||[];
+    for(let i=0;i<list.length;i++){ const hm=defs.moves[list[i].move];
+      if(!hm || (hm.requiresTransformed && !f.transformed) || !affordable(f,defs,list[i].move)) continue;
+      return list[i].move; }
+    return null;
+  }
   // Estilo de pelea por personaje: override de física por `defs.style` (si no, config global)
   function PH(defs, key){ return (defs && defs.style && defs.style[key]!=null) ? defs.style[key] : CFG.physics[key]; }
   function pickSuperByButton(f, defs, inp){
     var list=(defs.inputs&&defs.inputs.supers)||[];
     for(var i=0;i<list.length;i++){ var s=list[i];
       var pressed = s.button==='punch'?inp.punchPress : s.button==='kick'?inp.kickPress : s.button==='special'?inp.specialPress : false;
-      if(pressed && (!s.motion||matchMotion(f,s.motion)) && affordable(f,defs.moves[s.move])) return s.move;
+      if(pressed && (!s.motion||matchMotion(f,s.motion)) && defs.moves[s.move] && affordable(f,defs,s.move)) return s.move;
     }
     return null;
   }
@@ -389,11 +425,17 @@
   function superCancelOf(f, defs, mv, nb, inp){
     if(!mv.cancelInto || mv.super) return null;
     if(mv.special){ const m=(CFG.hit&&CFG.hit.superCancel)||"max"; if(m==="never" || (m==="max" && !f.maxMode)) return null; }
-    const groups = f.maxMode ? [defs.inputs.hidden, defs.inputs.supers] : [defs.inputs.supers];
+    // barra llena: también los ocultos, y con el botón Súper o Especial (sin comando) sale el oculto. Dentro de un especial
+    // SECUENCIAL (seqNext) el botón Especial sigue la secuencia (etapa siguiente) y solo Súper suelta el oculto.
+    const full = fullBar(f);
+    const groups = (f.maxMode || full) ? [defs.inputs.hidden, defs.inputs.supers] : [defs.inputs.supers];
     const btnSup = inp.superPress || f.bufU>0;
+    const btnFull = full && (btnSup || (!mv.seqNext && (inp.specialPress || f.bufS>0)));
     for(let g=0; g<groups.length; g++){ const list=groups[g]||[];
-      for(let i=0;i<list.length;i++){ const s=list[i];
-        if(mv.cancelInto.indexOf(s.move)<0 || !defs.moves[s.move] || !affordable(f,defs.moves[s.move])) continue;
+      for(let i=0;i<list.length;i++){ const s=list[i], hm=defs.moves[s.move];
+        if(mv.cancelInto.indexOf(s.move)<0 || !hm || !affordable(f,defs,s.move)) continue;
+        if(g===0 && groups.length>1 && hm.requiresTransformed && !f.transformed) continue;
+        if(g===0 && groups.length>1 && btnFull) return s.move;
         const pressed = (nb && s.button===nb) || (btnSup && g===groups.length-1);
         if(pressed && (!s.motion || matchMotion(f,s.motion))) return s.move;
       } }
@@ -476,9 +518,13 @@
     for(const k in fw) if(fw[k]===name) return true;
     return false;
   }
-  function tryStartMove(f, name, defs, match){
+  // free: sin costo de barra (la auto-transformación por datos, defs.autoTransform)
+  function tryStartMove(f, name, defs, match, free){
     const mv=defs.moves[name]; if(!mv) return false;
-    if(mv.type==='throw'||mv.type==='command_grab'){ return tryGrab(f, match.fighters[1-f.side], match, mv); }
+    const cost = free ? 0 : costOf(defs, name);
+    if(cost && f.meter<cost) return false;
+    // llave de comando: es un ESPECIAL (cuesta 1 carga) y solo se cobra si agarra (sin agarre el move no arranca)
+    if(mv.type==='throw'||mv.type==='command_grab'){ const ok=tryGrab(f, match.fighters[1-f.side], match, mv); if(ok && cost) f.meter-=cost; return ok; }
     const air = !f.grounded;
     if(air){ if(!mv.air) return false; if(f.airAtkUsed) return false; }
     const canAct = actionable(f) || (air && f.state===S.JUMP);
@@ -488,7 +534,7 @@
       if(!(cur && cur.cancelInto && cur.cancelInto.indexOf(name)>=0 && inCancelWindow(f,defs))) return false;
     }
     if(mv.transformsInto && f.transformed) return false;   // Modo Vestía: una vez por ronda (ya transformada, no se repite)
-    if(mv.meterCost){ if(f.meter<mv.meterCost) return false; f.meter-=mv.meterCost; }
+    if(cost) f.meter-=cost;
     // TEMPO (2026-12-15): desde neutral, la PREPARACIÓN del golpe dura más (se alcanza a ver venir) y crece con la fuerza
     // del golpe: ligero < fuerte < especial < súper. Activo y recuperación NO cambian (misma ventaja al pegar/bloquear) y
     // un golpe que CANCELA a otro conserva su arranque original (los combos siguen entrando).
@@ -609,7 +655,7 @@
       }
       const rawPb = mv.pushBlock||D.pushBlock;
       const pb = flMid ? Math.max(1, Math.round(rawPb * flHit.midPushMul)) : rawPb;
-      const blkMeter = (flHit && flHit.hits>1) ? Math.max(1, Math.round(CFG.meter.gainBlock / flHit.hits)) : CFG.meter.gainBlock;
+      const blkMeter = !CFG.meter.gainBlock ? 0 : (flHit && flHit.hits>1) ? Math.max(1, Math.round(CFG.meter.gainBlock / flHit.hits)) : CFG.meter.gainBlock;   // gainBlock 0: bloquear no da barra (2026-12-21)
       if(def.guard<=0){   // GUARDIA ROTA: queda vulnerable crushStun frames y la barra se rellena
         def.guard=def.maxGuard; setState(def,S.GUARD_CRUSH); def.crushT=G.crushStun; def.vx=fdir*pb;
         if(cornerPress) att.vx = -fdir*pb*cornerPushMul;
@@ -802,6 +848,8 @@
         if(TM.carryMeter) nf[s].meter=old[s].meter;
       }
     }
+    // 1 contra 1: la barra (las cargas) pasa a la ronda siguiente si meter.carryRounds (KOF; 2026-12-21). Equipos: team.carryMeter.
+    if(!TS && CFG.meter && CFG.meter.carryRounds) for(let s=0;s<2;s++) nf[s].meter=Math.min(nf[s].maxMeter, old[s].meter);
     match.fighters=nf;
     match.projectiles=[]; match.timer=CFG.timing.roundTime*60; match.round++;
     match.phase="intro"; match.phaseT=CFG.timing.roundIntro; match.roundWinner=null;
@@ -1047,7 +1095,7 @@
       // AUTO-TRANSFORMACIÓN: Sofi ejecuta su Modo Vestía sola al llegar a media vida (data autoTransform). Solo en el
       // suelo y cuando puede actuar; si estaba en hitstun/aire espera a recuperarse. Una sola vez por combate.
       if(defs.autoTransform && f.ragePending && f.grounded){
-        if(tryStartMove(f, defs.autoTransform.move, defs, match)){ f.ragePending=false; f.ragedUsed=true; match.events.push({t:"super"}); continue; }
+        if(tryStartMove(f, defs.autoTransform.move, defs, match, true)){ f.ragePending=false; f.ragedUsed=true; match.events.push({t:"super"}); continue; }
       }
       applyBuffer(f, inp);
       // AGARRE normal: Guardia+Puño en corto. Solo si el personaje trae su move de agarre en datos (moves.throw): sin arte
@@ -1124,14 +1172,17 @@
   }
 
   function tryAttacks(f,opp,defs,match,inp){
-    // especiales OCULTOS: solo en MAX, por comando (no aparecen en la lista de movimientos)
+    // OCULTO CON LA BARRA LLENA (2026-12-21, decisión del usuario): con las 3 cargas, el botón Especial o Súper suelta
+    // el oculto del personaje (gasta las 3) en lugar del especial / súper normal. Con menos cargas sale lo de siempre.
+    if((inp.specialPress || inp.superPress) && fullBar(f)){ const h=pickHiddenFull(f,defs); if(h && tryStartMove(f,h,defs,match)) return true; }
+    // especiales OCULTOS: en MAX, por comando (no aparecen en la lista de movimientos); cuestan lo mismo (meter.cost.hidden)
     if(f.maxMode){ const h=pickHidden(f,defs,inp); if(h && tryStartMove(f,h,defs,match)) return true; }
     // súper por COMANDO (botón+motion, p.ej. qcf2+Puño) — se revisa antes que los especiales simples
     { const sc=pickSuperByButton(f,defs,inp); if(sc && tryStartMove(f,sc,defs,match)) return true; }
     // súper por botón dedicado
     if(inp.superPress){ const s=pickSuper(f,defs); if(s && tryStartMove(f,s,defs,match)) return true; }
     // especial por botón dedicado (fallback móvil) o por comando
-    if(inp.specialPress){ const sp=(defs.inputs.specials||[]).find(x=>affordable(f,defs.moves[x.move])); if(sp && tryStartMove(f,sp.move,defs,match)) return true; }
+    if(inp.specialPress){ const sp=(defs.inputs.specials||[]).find(x=>defs.moves[x.move] && affordable(f,defs,x.move)); if(sp && tryStartMove(f,sp.move,defs,match)) return true; }
     const b=attackButton(inp); if(!b) return false;
     const name=resolveButton(f,defs,b,inp,match);
     return name? tryStartMove(f,name,defs,match) : false;
@@ -1266,14 +1317,15 @@
     return false;
   }
 
-  // respaldo SOLO si no llega data/config.json (fuente de verdad: el archivo de datos). GENERADO por tools/sync_defaults.py
+  // respaldo SOLO si no llega data/config.json (fuente de verdad: el archivo de datos). Decía "GENERADO por tools/sync_defaults.py",
+  // pero esa herramienta no está en el árbol: se mantiene a mano (2026-12-21: meter y guardCancel puestos al día con config.json)
   const DEFAULTS = {
     "arena":{"W":960,"H":540,"ground":480,"wall":40},
     "corner":{"enabled":true,"pushMul":1.0,"threshold":16},
     "audio":{"sfxVoiceCount":8},
     "physics":{"gravity":0.9,"friction":0.8,"airFriction":0.985,"walk":2.6,"run":4.6,"airMove":1.9,"jumpShort":-11.5,"jumpNormal":-15,"jumpHigh":-18.5,"backdashVX":-7.5,"backdashVY":-6,"rollSpeed":7.2},
     "timing":{"roundTime":99,"roundsToWin":2,"roundIntro":75,"koFreeze":150,"comboReset":90,"rollDur":26,"rollInvulnStart":2,"rollInvulnEnd":16,"dashDur":18,"backdashDur":22,"backdashInvuln":6,"inputBufferFrames":8,"motionWindow":14,"doubleTapWindow":12,"maxDur":360,"simulWindow":3,"prejump":4,"winPoseDelay":40,"extraRounds":1,"perfectFrames":34},
-    "meter":{"max":100,"gainHitMul":0.3,"gainBlock":3,"gainWhiff":0.5,"maxModeDrain":0.4,"maxCost":50},
+    "meter":{"max":300,"stock":100,"gainHitMul":0.8,"gainBlock":0,"gainWhiff":0,"maxModeDrain":0.4,"maxCost":100,"cost":{"special":100,"super":200,"hidden":300},"hiddenOnFull":true,"carryRounds":true},
     "combo":{"decay":0.03,"juggleDecay":0.06,"minScale":0.15},
     "hurtbox":{"w":46,"h":140,"crouchH":96,"airH":112},
     "fighters":{"startX":[320,640],"hp":300,"minHp":0},
@@ -1289,7 +1341,7 @@
     "counter":{"damageMul":1.2,"hitstunAdd":4,"hitstopAdd":3},
     "training":{"roundTime":999,"minHp":1,"refillIdle":45},
     "ai":{"levels":{"1":{"react":0.22,"aggro":0.03,"special":0.01,"jump":0.004,"spaceBack":0.02,"minGap":52,"mash":0.08},"2":{"react":0.48,"aggro":0.06,"special":0.025,"jump":0.01,"spaceBack":0.05,"minGap":58,"mash":0.15},"3":{"react":0.8,"aggro":0.1,"special":0.05,"jump":0.02,"spaceBack":0.1,"minGap":62,"mash":0.25}},"range":{"inRange":92,"close":130,"airKick":120,"airApproach":40,"projectileReact":170,"projectileJump":110,"antiAir":96,"zoning":220,"downApproach":110,"ukemiHeight":40},"cool":{"zoning":40,"special":22,"punch":10,"kick":12,"crushPunish":6}},
-    "guardCancel":{"enabled":true,"cost":50},
+    "guardCancel":{"enabled":true,"cost":100},
     "stun":{"enabled":true,"max":100,"mul":0.7,"superMul":0.25,"counterMul":1.5,"throwMul":0.7,"recoverDelay":70,"recoverPerFrame":0.6,"dizzyFrames":150,"mash":6,"mashGap":3,"lockFrames":240},
     "team":{"size":3,"recoverMax":0.25,"carryMeter":true}
   };
@@ -1298,6 +1350,9 @@
     tempoAddOf:function(n,mv,air,cfg,defs){ const c=CFG; if(cfg) CFG=cfg; try{ return tempoAddOf(n,mv,air,defs); } finally { CFG=c; } },
     comboSpeedAdd:function(n,mv,air,count,cfg,defs){ const c=CFG; if(cfg) CFG=cfg; try{ return comboSpeedAdd(n,mv,air,count,defs); } finally { CFG=c; } },
     flurryOf:function(mv,cfg,defs){ const c=CFG; if(cfg) CFG=cfg; try{ return flurryOf(mv,defs); } finally { CFG=c; } },
+    // costo en barra de un move según su papel (especial / súper / oculto) y si la barra está llena (la IA y el HUD lo leen)
+    moveCost:function(defs,name,cfg){ const c=CFG; if(cfg) CFG=cfg; try{ return costOf(defs,name); } finally { CFG=c; } },
+    isFullBar:function(f,cfg){ const c=CFG; if(cfg) CFG=cfg; try{ return fullBar(f); } finally { CFG=c; } },
     clipFrameIndex:clipIndex, hurtboxOf, hitboxOf,
     get ARENA(){ const c=CFG||DEFAULTS; return {W:c.arena.W,H:c.arena.H,GROUND:c.arena.ground,WALL:c.arena.wall}; },
     hitboxActive:(f,defs)=>{ if([S.ATTACK,S.AIR_ATTACK,S.SPECIAL,S.SUPER].indexOf(f.state)<0) return null;

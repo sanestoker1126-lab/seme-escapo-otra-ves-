@@ -1,7 +1,8 @@
 /* PGFx — SISTEMA AVANZADO DE PARTÍCULAS · CÁMARA DINÁMICA · EFECTOS ESPECIALES (Edición Consolidada).
    100% SOLO PRESENTACIÓN: lee el MatchState y nunca lo modifica. La simulación determinista a 60 Hz, la IA,
    el Reto Bluetooth y las auditorías permanecen intactos. Respeta Opciones › Pantalla: "Efectos de golpe"
-   (full / simple) y "Sacudida y destellos" (fxK: 1 normal · 0.45 suave · 0 apagado).
+   (full / simple), "Sacudida y destellos" (fxK: 1 normal · 0.45 suave · 0 apagado) y "Resplandores"
+   (glowK: 1 normales · 0.6 bajos [de fábrica] · 0.3 mínimos; manchas de luz aditivas, bordes y negativo de impacto).
 
    - Particles: pool de sprites con reciclaje (cero basura por cuadro), 4 capas (fondo/frente × normal/aditivo),
      texturas procedurales generadas una sola vez (glow, spark, ring, slash, smoke, star, shard, feather), física
@@ -120,6 +121,10 @@
 
   // ------------------------------------------------------------------ PARTÍCULAS
   const TEXW = { glow: 64, spark: 12, ring: 104, slash: 116, smoke: 64, star: 64, shard: 16, feather: 64, drop: 32, splat: 64, bolt: 24, burst: 128 };
+  // Texturas aditivas que forman las manchas de luz grandes (las que tapan el combate)
+  const COVER = { glow: 1, burst: 1, ring: 1, star: 1 };
+  // Factor de "Resplandores" -> multiplicadores de opacidad (a) y tamaño (s). 1 = sin cambio.
+  function glowMul(G){ G = Math.max(0, Math.min(1, G == null ? 1 : G)); return { a: G, s: 0.7 + 0.3 * G }; }
   class Particles {
     constructor(quality){
       textures();
@@ -128,6 +133,7 @@
       this.layers = { decal: new PIXI.Container(), back: new PIXI.Container(), backAdd: new PIXI.Container(), front: new PIXI.Container(), frontAdd: new PIXI.Container() };
       this.pool = []; this.live = []; this._ambAcc = 0;
       this.decals = []; this.decalPool = []; this.blood = { enabled: true, amount: 1, stainSec: 7, maxStains: 70 };
+      this.glowK = 1;   // Opciones › Pantalla › "Resplandores" (1 normal · 0.6 bajos · 0.3 mínimos); lo fija PGRender
     }
     spawn(o){
       if (this.live.length >= this.cap) return null;
@@ -141,6 +147,9 @@
       p.tex = o.tex || "glow"; p.x = o.x; p.y = o.y; p.vx = o.vx || 0; p.vy = o.vy || 0; p.ax = o.ax || 0; p.ay = o.ay || 0;
       p.drag = o.drag != null ? o.drag : 0.96; p.life = p.life0 = o.life || 20; p.s0 = o.s0 != null ? o.s0 : 10; p.s1 = o.s1 != null ? o.s1 : p.s0;
       p.a0 = o.a != null ? o.a : 1; p.c0 = o.c0 != null ? o.c0 : 0xffffff; p.c1 = o.c1 != null ? o.c1 : p.c0;
+      // RESPLANDORES: solo las manchas de luz aditivas que tapan a los peleadores (glow/burst/ring/star) bajan de
+      // opacidad y de tamaño; chispas, rayos, cortes, humo y sangre quedan igual (son detalle, no cubren).
+      if (this.glowK < 1 && sp.blendMode === "add" && COVER[p.tex]){ const m = glowMul(this.glowK); p.a0 *= m.a; p.s0 *= m.s; p.s1 *= m.s; }
       p.rot = o.rot != null ? o.rot : rnd() * TAU; p.vr = o.vr || 0; p.stretch = o.stretch || 0; p.align = !!o.align;
       p.floor = o.floor != null ? o.floor : null; p.bounce = o.bounce || 0.3; p.fadeIn = o.fadeIn || 0; p.fadePow = o.fadePow || 1;
       p.sx = o.sx || 1; p.sy = o.sy || 1; p.home = o.home || null; p.splat = o.splat || 0;
@@ -768,7 +777,7 @@
       this.barT = new PIXI.Sprite(PIXI.Texture.WHITE); this.barB = new PIXI.Sprite(PIXI.Texture.WHITE); this.barT.tint = this.barB.tint = 0x000000;
       overlay.addChildAt(this.vig, 0); overlay.addChild(this.holy, this.speed, this.edge, this.barT, this.barB);
       this.bar = 0; this.impN = 0; this.edgeA = 0; this.edgeC = 0xff2a3c; this.koBurst = 0; this.koPt = { x: 0, y: 0 };
-      this.cmf = null; this.pt = new PIXI.Point(); this.t = 0;
+      this.cmf = null; this.pt = new PIXI.Point(); this.t = 0; this.glowK = 1;   // "Resplandores" (lo fija PGRender)
       try { if (PIXI.ColorMatrixFilter){ this.cmf = new PIXI.ColorMatrixFilter(); this.cmf.negative(false); } } catch (e){ this.cmf = null; }
     }
     update(match, world, vw, vh, dt, K, ev){
@@ -784,7 +793,7 @@
       // destello de borde en contragolpes / remates ×3 / rotura de guardia / K.O.
       if (ev && ev.edgeAmp > 0 && K > 0){ this.edgeA = Math.max(this.edgeA, ev.edgeAmp * Math.max(0.5, K)); this.edgeC = ev.edgeCol; }
       if (this.edgeA > 0.01){
-        const E = this.edge; E.visible = true; E.width = vw; E.height = vh; E.x = 0; E.y = 0; E.tint = this.edgeC; E.alpha = Math.min(0.85, this.edgeA);
+        const E = this.edge; E.visible = true; E.width = vw; E.height = vh; E.x = 0; E.y = 0; E.tint = this.edgeC; E.alpha = Math.min(0.85, this.edgeA) * this.glowK;
         this.edgeA *= Math.pow(0.86, dt);
       } else { this.edge.visible = false; this.edgeA = 0; }
       // franjas de cine (entran y salen con la cinemática de súper/oculto/agarre)
@@ -802,19 +811,23 @@
       S.visible = son && K > 0;
       if (S.visible){ const d = Math.hypot(vw, vh) * 1.25; S.width = S.height = d; S.x = sx; S.y = sy;
         if ((this.t | 0) % 2 === 0) S.rotation = rnd() * TAU;
-        if (c){ S.tint = c.kind === "hidden" ? 0xfff1b0 : (c.actor === 0 ? 0xff5a66 : 0xffc44d); S.alpha = 0.28 * Math.max(0.5, K); }
-        else { S.tint = 0xff3b4e; S.alpha = 0.34 * this.koBurst * Math.max(0.5, K); }
+        if (c){ S.tint = c.kind === "hidden" ? 0xfff1b0 : (c.actor === 0 ? 0xff5a66 : 0xffc44d); S.alpha = 0.28 * Math.max(0.5, K) * this.glowK; }
+        else { S.tint = 0xff3b4e; S.alpha = 0.34 * this.koBurst * Math.max(0.5, K) * this.glowK; }
       }
       // halo celestial del Arcano Oculto
       const Hh = this.holy, hon = !!(c && c.kind === "hidden");
-      Hh.visible = hon; if (hon){ const d = Math.max(vw, vh) * (0.92 + 0.08 * Math.sin(this.t * 0.2)); Hh.width = Hh.height = d; Hh.x = sx; Hh.y = sy; Hh.tint = 0xfff1b0; Hh.alpha = 0.34; }
-      // impact frames: negativo de 2-3 cuadros en súpers y K.O. (solo con destellos normales y efectos completos)
-      if (ev && ev.impact && K >= 0.9 && this.q !== "simple" && this.cmf){ this.impN = ev.impact >= 2 ? 3 : 2; }
+      Hh.visible = hon; if (hon){ const d = Math.max(vw, vh) * (0.92 + 0.08 * Math.sin(this.t * 0.2)); Hh.width = Hh.height = d; Hh.x = sx; Hh.y = sy; Hh.tint = 0xfff1b0; Hh.alpha = 0.34 * this.glowK; }
+      // impact frames: negativo de 2-3 cuadros en súpers y K.O. (solo con destellos normales y efectos completos).
+      // Con "Resplandores" bajos o mínimos el negativo de pantalla completa queda SOLO para el K.O. (2 cuadros):
+      // en súpers y ocultos tapaba la pelea entera (medido: 83 % de la pantalla aclarada en el remate del súper).
+      if (ev && ev.impact && K >= 0.9 && this.q !== "simple" && this.cmf){
+        if (this.glowK >= 0.9) this.impN = ev.impact >= 2 ? 3 : 2;
+        else if (ev.ko) this.impN = 2; }
       if (this.impN > 0){ world.filters = [this.cmf]; this.impN--; }
       else if (world.filters && world.filters.length) world.filters = null;
     }
     destroy(world){ if (world && world.filters) world.filters = null; }
   }
 
-  global.PGFx = { Particles, Director, Camera, Screen, textures, resolveImpactProfile };
+  global.PGFx = { Particles, Director, Camera, Screen, textures, resolveImpactProfile, glowMul };
 })(window);

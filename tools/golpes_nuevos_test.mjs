@@ -73,11 +73,18 @@ P = partida("joven_kof", "tobi", 200); P.step({ x: -1 }); P.step(); P.step({ x: 
 ok(P.f.clip === "backdash" && P.f.clipTime > 0, `paso atrás con su arte y animado (${P.f.clip}, t ${P.f.clipTime})`);
 
 // 5) secuencia de 3 etapas con arte propio
-P = partida("personaje_maestro", "tobi", 60);
+// (2026-12-21: el especial cuesta 1 carga de barra; las etapas 2.ª y 3.ª no cuestan)
+P = partida("personaje_maestro", "tobi", 60); P.f.meter = cfg.meter.cost ? cfg.meter.cost.special : 0;
 for (const s of [{ down: true }, { down: true, x: -1 }, { x: -1, punchPress: true }]) { P.step(s); }
+const mSeq1 = P.f.meter;
 for (let k = 0; k < 90; k++) P.step(k % 6 === 0 ? { punchPress: true } : {});
 const seq = P.log.moves.filter(x => /^seq_/.test(x));
-ok(seq.join(",") === "seq_1,seq_2,seq_3", `Personaje nuevo: ↓↙← + P, P, P = ${seq.join(" → ")}`);
+ok(seq.join(",") === "seq_1,seq_2,seq_3", `Personaje nuevo (1 carga): ↓↙← + P, P, P = ${seq.join(" → ")}`);
+ok(!cfg.meter.cost || mSeq1 === 0, `la 1.ª etapa cobra 1 carga y las demás nada (barra tras seq_1: ${mSeq1}, al final: ${P.f.meter})`);
+P = partida("personaje_maestro", "tobi", 60);
+for (const s of [{ down: true }, { down: true, x: -1 }, { x: -1, punchPress: true }]) { P.step(s); }
+hold(P, 10);
+ok(!cfg.meter.cost || !P.log.moves.includes("seq_1"), `sin barra el comando no saca la secuencia (moves ${P.log.moves.join(",")})`);
 const DM = def("personaje_maestro");
 ok(["seq_1", "seq_2", "seq_3"].every(k => /^atk_seq/.test(DM.moves[k].clip)), "sus 3 etapas usan su propio arte (atk_seq1..3)");
 

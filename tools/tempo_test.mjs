@@ -50,6 +50,7 @@ function combo(id, rampOn, seed = 5) {
   const d0 = def(id), D = [d0, def(id)], m = PGSim.createMatch(seed, c); const st = a => PGSim.step(m, D, [Object.assign(N(), a || {}), N()]);
   let g = 0; while (m.phase !== "fight" && g++ < 900) st(); m.fighters[0].x = 400; m.fighters[1].x = 455; st(); st();
   const f = m.fighters[0], o = m.fighters[1]; let spec = null, add = null, q = 0, dmg2 = 0, hs2 = 0, n2 = 0;
+  f.meter = (c.meter && c.meter.cost) ? c.meter.cost.special : f.meter;   // 2026-12-21: el especial cuesta 1 carga (la prueba es del tempo, no de la barra)
   for (let t = 0; t < 90; t++) { let inp = null;
     if (f.contact && spec === null) spec = "pend";
     if (spec === "pend") { q++; inp = q === 1 ? { down: true } : q === 2 ? { down: true, x: 1 } : q === 3 ? { x: 1, punchPress: true } : null; }

@@ -2,6 +2,86 @@
 
 Formato: lo más reciente arriba. Solo se anota lo comprobado con archivos o pruebas; lo no verificado lleva `TODO: VERIFICAR`.
 
+## 2026-12-21 (6.ª entrega) · Barra de 3 cargas (los especiales cuestan) y menos resplandores
+
+Pedido: «Baja un poco los efectos especiales, ya que demasiados resplandores tapan el juego; y también los especiales son
+muy constantes: que dependan de cargar el MAX, y el MAX debe llenarse al conectar golpes y solo acumularse 3 veces, y si
+se activan cuando las 3 estén acumuladas, soltar el especial oculto» (transcrito del mensaje del usuario). Decisiones del
+usuario a las preguntas: **Especial 1 carga · Súper 2 · Oculto 3**, y **con las 3 llenas, Especial o Súper sueltan el
+Oculto**.
+
+**Esto SÍ cambia el combate (a petición):** la huella determinista de las peleas es otra que en `7a97a12`. Lo de los
+resplandores es solo dibujo (la medición de la barra da exactamente lo mismo antes y después de tocar el dibujo).
+
+**Barra de poder** (`engine/pg_sim.js`, `data/config.json` → `meter`)
+- Tope 300 = 3 cargas de 100. **Solo se llena al conectar golpes** (`gainHitMul` 0.8) **y agarres** (`grab.meterGain`
+  16). Bloquear, fallar y los proyectiles no dan barra (`gainBlock` 0; antes las ráfagas bloqueadas daban al menos 1:
+  arreglado).
+- El costo sale del **papel** del movimiento en `inputs` del personaje (no del `meterCost` de cada golpe): `specials`
+  1 carga (las llaves de comando cobran solo si agarran), `supers` 2, `hidden` 3. Las etapas 2 y 3 de una secuencia no
+  cobran. Sin barra suficiente el movimiento no sale.
+- **Con la barra llena, Especial o Súper sueltan el Oculto** y gastan las 3 cargas; con menos sale el especial o súper
+  normal. Dentro de una secuencia (Rekka) Especial sigue la secuencia y **solo Súper** suelta el Oculto (si no, la
+  secuencia se cortaba sola al llenar la barra). Se puede cancelar un golpe al Oculto con la barra llena.
+- **El botón Súper solo** (sin movimiento de palanca) lanza el primer súper que alcance. Antes no hacía nada: los 46
+  súpers piden ↓↘→↓↘→ + P/K.
+- Modo MAX (P+Especial) cuesta 1 carga; cancelar la guardia, 1 carga. La barra **pasa de un round al siguiente** en
+  peleas por rounds (`carryRounds`; en equipos manda `team.carryMeter`, como antes).
+- Modo Vestía de Sofi está en su lista de súpers: ahora pide **2 cargas** (antes, la barra llena de 100).
+
+**CPU** (`engine/pg_ai.js`): los costos los pregunta al motor (`PGSim.moveCost`); con la barra llena pulsa Súper para
+el Oculto; en Difícil «ahorra» en la mitad de los rounds (sorteo con su propia semilla) para poder llegar a 3 cargas.
+Sin eso la CPU nunca juntaba 2 cargas y no había Ocultos.
+
+**HUD y pantalla de comandos**: la barra se dibuja en 3 segmentos con su texto («★ ESPECIAL / MAX», «★★ SÚPER LISTO»,
+«★★★ OCULTO: ESP o SÚP», «⚡ MAX · OCULTO LISTO»). La pantalla de comandos muestra cuántas cargas cuesta cada grupo.
+
+**Resplandores (solo dibujo)**: Opciones › Pantalla › **Resplandores**: Normales / **Bajos (de fábrica)** / Mínimos
+(1 · 0.6 · 0.3, en `data/config.json` → `render.glow`). Con Bajos:
+- las manchas de luz aditivas de impacto (`glow`, `burst`, `ring`, `star`) bajan a 0.6 de opacidad y 0.88 de tamaño;
+  chispas, rayos, cortes, humo, sangre y los sprites de la librería de FX **no cambian**;
+- el **negativo de pantalla completa** queda solo para el K.O. (2 cuadros); en súpers y ocultos ya no;
+- aura de MAX/Súper/Oculto, estelas, halo de proyectiles, destello blanco, borde de color, líneas de velocidad, halo
+  del Oculto y pilar/plumas angelicales bajan con el mismo factor (aura de MAX estando quieto, ×0.75 más);
+- ya no se dibujan ecos de estela encima del cuerpo (< 6 px): en MAX, estando quieto, salía un segundo Tobi con una
+  pose vieja.
+
+**Medido** (`qa/runs/2026-12-21b/barra_cargas.txt`, `resplandor.txt`, `resplandor_antes_despues.jpg`)
+| | Antes (`7a97a12`) | Ahora |
+|---|---|---|
+| Especiales por luchador y round (176 peleas CPU) | 3.97 | 0.77 |
+| Súpers / Ocultos por luchador y round | 0.03 / 0.05 | 0.03 / 0.04 |
+| Rounds que no terminan en K.O. | 8.0 % | 10.5 % |
+| Duración media de la pelea | 114.4 s | 113.1 s |
+| Pantalla aclarada en el remate del súper (Chromium) | 82.9 % (negativo) | 3.0 % |
+| Pantalla aclarada, media de las otras 14 capturas | 4.6 % | 3.5 % |
+
+**Comprobado**
+- `tools/barra_cargas_test.mjs` (nueva, `npm run test:barra`): costos por papel, barra llena → Oculto con Especial y
+  con Súper, secuencias, llaves, botón Súper solo, paso de round, CPU en 88 peleas (ningún movimiento sin pagar, barra
+  nunca fuera de 0-300). Detecta 21 de 23 mutantes (`mutantes_barra.txt`; los 2 que no: uno equivalente y «la CPU
+  ignora el costo», que el motor igual no deja pasar).
+- `tools/resplandor_test.mjs` (nueva, `npm run test:resplandor`) y `max_aura_taunts_test` §4: detectan 23 de 23
+  mutantes (`mutantes_resplandor.txt`). Dos de ellos («la partida ignora la opción», «partículas sin glowK») solo los
+  caza una revisión de texto del código, no una ejecución.
+- `tools/correr_todo.mjs --navegador`: las 20 suites y la prueba en Chromium pasan (`qa/runs/2026-12-21b/`).
+- La opción en Chromium real (`opcion_resplandores.mjs`): aparece, marca «Bajos» de fábrica, guarda los 3 valores y la
+  partida siguiente los usa; consola limpia. A 960×540 queda al pie del panel (hay que desplazarlo, como ya pasaba con
+  «Cajas de golpe al iniciar»).
+
+- APK debug compilado (`apk.txt`): misma firma, paquete y versión; sus 722 archivos de `assets/` iguales al proyecto.
+  **No probado en un teléfono.**
+
+**Cambiado (pruebas, por las reglas nuevas; ninguna comprobación quitada)**: las suites que lanzaban especiales,
+súpers u ocultos sin barra ahora cargan la que piden las reglas (`vestia`, `golpes_nuevos`, `tempo`, `tobi_combo`,
+`toker_combo`, `special_flurry`, `sequence_audio`, `impact_vfx`, `max_aura_taunts`), y suman comprobaciones nuevas (sin
+barra no sale; con la barra llena sale el Oculto). `chispa_sonido_test`: tope por pelea de 5 a 7 min (una pelea pasó de
+5). `voces_test`: la variedad de golpes se comprueba por tipo de golpe presente. `estilos_test`: «Media distancia»
+ahora iguala la distancia de «Equilibrado» (97.8 contra 97.9 px), la prueba lo acepta y queda como riesgo.
+
+**TODO: VERIFICAR jugando**: `gainHitMul` 0.8 (cuánto tarda en llenarse), el ahorro de la CPU y el nivel «Bajos» de
+resplandores.
+
 ## 2026-12-21 (5.ª entrega) · Los 10 efectos que faltaban del paquete Audio v2
 
 Pedido: «Integra también los 10 efectos que quedaron sin usar». Son los efectos generales del paquete (no de golpe):

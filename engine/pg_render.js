@@ -16,6 +16,8 @@
   const BANNER_END = { ko:0, time:1, double:2, draw:3 }, BANNER_CAUSE = ["K.O.", "Tiempo", "Doble K.O.", "Tiempo"];
 
   const ATTACKING = Object.freeze({ ATTACK:1, AIR_ATTACK:1, SPECIAL:1, SUPER:1, THROW:1, MAXACT:1 });
+  // FX procedurales que son manchas de luz grandes: su opacidad sigue a "Resplandores" (guardia y choque quedan igual)
+  const GLOW_PROC = Object.freeze({ angelic_burst:1, angelic_feathers:1, seq_flash:1, hidden_particle:1, max:1 });
   class PGRender {
     constructor(app, loadedChars, opts){
       opts = opts || {};
@@ -31,6 +33,9 @@
       this.stage = new PGStage(opts.stageDef || null, opts.stageTex || null);
       // Opciones › Pantalla › "Sacudida y destellos": 1 normal · 0.45 suave · 0 apagado (solo dibujo; la simulación no cambia)
       this.fxK = (opts.fxK != null) ? opts.fxK : 1; this.stage.flashK = this.fxK;
+      // Opciones › Pantalla › "Resplandores": 1 normales · 0.6 bajos (de fábrica) · 0.3 mínimos. Solo dibujo:
+      // auras, estelas, halos de proyectil, destello blanco, pilares/plumas de Oculto y manchas de luz de impacto.
+      this.glowK = (opts.glowK != null) ? Math.max(0, Math.min(1, +opts.glowK || 0)) : 1;
       this.fxLib = opts.fx || null;          // PGLoader.loadFxLibrary(): anims de sprite (null => solo procedural)
       this.root = new PIXI.Container();
       this.world = new PIXI.Container();
@@ -44,6 +49,7 @@
       this.fxQuality = opts.fxQuality || (this.fxLib ? "full" : "simple");
       this.fxPart = global.PGFx ? new PGFx.Particles(this.fxQuality) : null;
       if (this.fxPart) this.fxPart.bloodPref = opts.blood || "full";   // Opciones › Sangre: full | low | off
+      if (this.fxPart) this.fxPart.glowK = this.glowK;
       this.fxDir = this.fxPart ? new PGFx.Director(this.fxPart) : null;
       this.fxCam = global.PGFx ? new PGFx.Camera() : null;
       this._lastNow = performance.now();
@@ -74,6 +80,7 @@
       this.ovFlash = new PIXI.Sprite(PIXI.Texture.WHITE);
       this.ovDim.visible = this.ovFlash.visible = false; this.overlay.addChild(this.ovDim, this.ovFlash);
       this.fxScreen = global.PGFx ? new PGFx.Screen(this.overlay, this.fxQuality) : null;
+      if (this.fxScreen) this.fxScreen.glowK = this.glowK;
       this.hud = new PIXI.Container();
       this.names = opts.names || ["P1","P2"]; this.cpu = !!opts.cpu;
       // letreros de resultado: en un espejo (mismo luchador) "Gana Tobi" no dice quién ganó -> se marca el lado
@@ -319,7 +326,9 @@
           const colEdge = isHid ? 0xb8f4ff : isSup ? 0xffc048 : isSeq ? 0xffe484 : 0xfff2a8;
           const rimPx = (isHid ? 3.1 : isSup ? 2.7 : 2.2) + 0.55*pulse;
           const rise = 1.4 + 1.1*pulse;
-          const baseA = ((isHid ? 0.34 : isSup ? 0.28 : 0.23) + 0.08*pulse) * Math.max(0.35, this.fxK);
+          // MAX quieto (sin súper/oculto/secuencia) baja más: el contorno dorado doble leía como un segundo peleador
+          const maxOnly = !(isHid || isSup || isSeq), gk = this.glowK * (maxOnly && this.glowK < 1 ? 0.75 : 1);
+          const baseA = ((isHid ? 0.34 : isSup ? 0.28 : 0.23) + 0.08*pulse) * Math.max(0.35, this.fxK) * gk;
           const setSh = (sh, dx, dy, sc, col, al) => {
             sh.visible = true; sh.texture = sp.texture; sh.anchor.set(sp.anchor.x, sp.anchor.y);
             sh.x = sp.x + dx; sh.y = sp.y + dy; sh.scale.set(sp.scale.x * sc, sp.scale.y * sc);
@@ -340,16 +349,20 @@
           if (H.length > 11) H.length = 11;
         }
         const addTrail = isHid || isSup || (mv && mv.seqStage >= 3);
+        // Con "Resplandores" reducidos un eco que cae encima del cuerpo (< 6 px del cuadro actual) no se dibuja:
+        // no es estela de movimiento, solo un doble brillo sobre el peleador (pasaba con MAX estando quieto).
+        const cur = H[0], minD = this.glowK < 1 ? 6 : -1;
         for (let k = 0; k < 5; k++){
           const tr = T[k], hIdx = (k + 1) * 2;
           if (!showTrail || !H[hIdx]){ tr.visible = false; continue; }
           const snap = H[hIdx];
+          if (minD > 0 && cur && Math.abs(snap.x - cur.x) + Math.abs(snap.y - cur.y) < minD){ tr.visible = false; continue; }
           tr.visible = true; tr.texture = snap.tex;
           tr.anchor.set(snap.ax, snap.ay);
           tr.x = snap.x; tr.y = snap.y;
           tr.scale.set(snap.sx, snap.sy);
           tr.blendMode = addTrail ? "add" : "normal";
-          tr.alpha = (0.46 - k * 0.08) * Math.max(0.35, this.fxK);
+          tr.alpha = (0.46 - k * 0.08) * Math.max(0.35, this.fxK) * (0.5 + 0.5 * this.glowK);
           tr.tint = isHid ? (k % 2 === 0 ? 0xfff4b8 : 0x88f0ff)
                   : isSup ? (k % 2 === 0 ? 0xff3855 : 0xffb840)
                   : isSeq ? (k % 2 === 0 ? 0xffc44d : 0xff2a3c)
@@ -366,6 +379,7 @@
           const back=!!fx.back;
           const g=this._poolGraphics(back?'fxb':'fx', back?ngb++:ng++, back?this.fxBack:this.fxLayer);
           this._drawProcFx(g, fx, match);
+          g.alpha = GLOW_PROC[fx.kind] ? this.glowK : 1;   // pilar/plumas de Oculto, destello Rekka, partículas, MAX
         }
       }
       this._hideFrom('fx', ns); this._hideFrom('fxb', nb); this._hideFrom('g_fx', ng); this._hideFrom('g_fxb', ngb);
@@ -380,7 +394,7 @@
           const sz=Math.max(p.w||36, p.h||36)*2.4;
           gl.width=sz; gl.height=sz;
           gl.tint=p.kind==="heavy"?0xffa030:p.kind==="energy"?0x66ddff:0xffe49c;
-          gl.alpha=0.52;
+          gl.alpha=0.52*this.glowK;
         }
         const A=p.anim && this.fxLib && this.fxLib.anims[p.anim];
         if(A){ const spr=this._poolSprite('proj', np++, this.fxLayer);
@@ -408,7 +422,7 @@
         for(const p of (match.projectiles||[])) this.dbg.rect(p.x-p.w/2,p.y-p.h/2,p.w,p.h).stroke({color:0xffee33,width:2});
       }
       // LUCES / cinemática / efectos especiales de pantalla (bajo el HUD)
-      const dim=Math.max(cam.dim||0, this._roundFade(match)), fl=(cam.flash||0)*this.fxK, oD=this.ovDim, oF=this.ovFlash;
+      const dim=Math.max(cam.dim||0, this._roundFade(match)), fl=(cam.flash||0)*this.fxK*this.glowK, oD=this.ovDim, oF=this.ovFlash;
       oD.visible = dim>0; if(oD.visible){ oD.width=vw; oD.height=vh; oD.alpha=dim; }
       oF.visible = fl>0;  if(oF.visible){ oF.width=vw; oF.height=vh; oF.alpha=Math.min(1,fl); }
       if(this.fxScreen) this.fxScreen.update(match, this.world, vw, vh, dt, this.fxK, fxEv);
@@ -760,9 +774,18 @@
         mf.tint = f.maxMode ? 0xffe484 : (mk>=1 ? (i===0?0xff3344:0xffc44d) : (i===0?0xc91828:0xd99b26));
         const mm=this.mMax[i]; const maxK = f.maxMode ? Math.max(0,f.maxT/(match.cfg.timing.maxDur||360)) : 0;
         mm.visible=!!f.maxMode; mm.width=L.mw*maxK; mm.x = i===0 ? m0 : m0+L.mw-L.mw*maxK;
-        const mt = f.maxMode ? "⚡ MODO MAX · ARCANO LISTO" : (mk>=1 ? "★ SÚPER / MAX LISTO" : (mk>=0.5 ? "★ MAX LISTO (P+ESP)" : "PODER"));
+        // BARRA EN CARGAS (2026-12-21, config meter.stock): divisiones por carga y letrero con lo que alcanza
+        // (1 especial / MAX · 2 súper · 3 = oculto con Especial o Súper). Sin meter.stock: el letrero de antes.
+        const MS=(match.cfg.meter&&match.cfg.meter.stock)||0, nSt=MS?Math.floor(f.meter/MS+1e-6):0, full=mk>=1;
+        if(MS && !this._mDiv){ const nTot=Math.max(1,Math.round(f.maxMeter/MS)), g=new PIXI.Graphics();
+          for(let s2=0;s2<2;s2++){ const x0=s2===0?L.mx0:L.mx1; for(let q=1;q<nTot;q++) g.rect(x0+L.mw*q/nTot-1,L.my,2,L.mh).fill({color:0x06080d,alpha:0.9}); }
+          this.hud.addChild(g); this._mDiv=g; }
+        const mt = MS ? (f.maxMode ? (full ? "⚡ MAX · OCULTO LISTO" : "⚡ MODO MAX") :
+                         full ? "★★★ OCULTO: ESP o SÚP" : nSt>=2 ? "★★ SÚPER LISTO" : nSt>=1 ? "★ ESPECIAL / MAX" : "PODER")
+                     : (f.maxMode ? "⚡ MODO MAX · ARCANO LISTO" : (mk>=1 ? "★ SÚPER / MAX LISTO" : (mk>=0.5 ? "★ MAX LISTO (P+ESP)" : "PODER")));
         const tt=i===0?T.m0:T.m1; if(tt.text!==mt) tt.text=mt;
-        this._fill(tt, f.maxMode ? 0xfff099 : (mk>=1 ? 0xffc44d : (mk>=0.5 ? 0xe5a93b : 0x8c99a8)));
+        this._fill(tt, f.maxMode ? 0xfff099 : MS ? (full ? 0xffc44d : nSt>=2 ? 0xf0b440 : nSt>=1 ? 0xe5a93b : 0x8c99a8)
+                                             : (mk>=1 ? 0xffc44d : (mk>=0.5 ? 0xe5a93b : 0x8c99a8)));
         // combos
         const cc=f.comboCount, ct=i===0?T.c0:T.c1, cd=i===0?T.cd0:T.cd1;
         if(cc>1){ this._comboShow[i]=55; this._lastCombo[i]=cc; this._lastComboDmg[i]=f.comboDamage; }

@@ -185,7 +185,7 @@ function runSequence(charId, moveName, { block = false, dist = 46, seed = 17, ma
 
   const f = m.fighters[0], o = m.fighters[1];
   f.x = 340; o.x = 340 + dist;
-  f.meter = 200;
+  f.meter = (mv.hidden && cfg.meter && cfg.meter.cost) ? f.maxMeter : 200;   // 2026-12-21: el oculto cuesta las 3 cargas (barra llena)
   o.hp = 900; o.maxHp = 900;
   if (max || mv.hidden) { f.maxMode = true; f.maxT = 600; }
   if (mv.hidden && mv.lowHpPct) f.hp = Math.max(1, Math.floor(f.maxHp * mv.lowHpPct) - 2);

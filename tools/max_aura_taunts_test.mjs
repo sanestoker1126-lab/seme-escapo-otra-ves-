@@ -112,7 +112,7 @@ console.log("\n=== 2) RESOLUCIÓN EN SIMULACIÓN 60 HZ (ESPECIAL, SÚPER, OCULTO
       const m = PGSim.createMatch(13, c), D = [d, dMateo];
       const st = (a) => PGSim.step(m, D, [Object.assign(N(), a || {}), N()]);
       let g = 0; while (m.phase !== "fight" && g++ < 900) st();
-      const f = m.fighters[0]; f.x = 380; m.fighters[1].x = 460; f.meter = 200;
+      const f = m.fighters[0]; f.x = 380; m.fighters[1].x = 460; f.meter = (kind === "hidden" && cfg.meter && cfg.meter.cost) ? f.maxMeter : 200;   // 2026-12-21: el oculto cuesta las 3 cargas
       if (kind === "hidden") {
         f.maxMode = true; f.maxT = 500;
         if (d.moves[moveName].lowHpPct) f.hp = 10;
@@ -185,6 +185,46 @@ console.log("\n=== 3) BRILLO MAX CEÑIDO AL CUERPO (SIN BOLA / ÓVALO ENVOLVENTE
   const hasCircle = gTest.ops.some(op => op[0] === "circle" || op[0] === "star");
   const hasRibbons = gTest.ops.filter(op => op[0] === "lineTo").length === 5;
   ok(!hasCircle && hasRibbons, `estallido MAX sin esfera/estrella circular (circle/star=${hasCircle}, haces verticales ceñidos=${gTest.ops.filter(op => op[0] === "lineTo").length})`);
+}
+
+console.log("\n=== 4) RESPLANDORES (Opciones › Pantalla, 2026-12-21): aura, ecos de estela y FX de luz bajan con glowK ===");
+{
+  const dT = defOf(playable.find(c => c.id === "tobi"));
+  const mkL = (d) => {
+    const clips = {};
+    for (const [k, v] of Object.entries(d.clips)) clips[k] = v.frames.map((fi) => ({ id: `${d.id}:${k}:${fi}`, pgAnchor: { x: 0.5, y: 1.0 } }));
+    return { def: d, clips, anchor: { x: 0.5, y: 1.0 }, frameSize: { w: 120, h: 180 }, portrait: null };
+  };
+  // glowK: undefined = sin opción (1, como antes); mover: el peleador avanza 8 px por cuadro
+  const run = (glowK, mover) => {
+    const app = { renderer: { width: 960, height: 540 }, stage: new MockNode() };
+    const opts = { activationTaunts: taunts, names: ["Tobi", "Tobi"] }; if (glowK !== undefined) opts.glowK = glowK;
+    const ren = new PGRender(app, [mkL(dT), mkL(dT)], opts);
+    const c = structuredClone(cfg); if (c.encounter) c.encounter.enabled = false;
+    const m = PGSim.createMatch(5, c); m.phase = "fight"; m.phaseT = 0;
+    m.fighters[0].maxMode = true;
+    for (let k = 0; k < 14; k++){ m.tick = m.frame = 30 + k; if (mover) m.fighters[0].x += 8; ren.render(m); }
+    const auraA = ren._pool.aura[0][0].alpha, trailsOn = ren.trails[0].filter(t => t.visible).length;
+    // FX procedurales: destello Rekka (luz) y arco de guardia (no es resplandor)
+    m.fx = [{ kind: "seq_flash", x: 300, y: 300, life: 10, life0: 12, owner: -1, stage: 2, facing: 1 },
+            { kind: "block", x: 340, y: 300, life: 10, life0: 12, owner: -1, facing: 1 }];
+    m.tick = m.frame = 44; if (mover) m.fighters[0].x += 8; ren.render(m);
+    const G = ren._sp && ren._sp.g_fx || [];
+    return { auraA: ren._pool.aura[0][0].alpha, auraA14: auraA, trailsOn, seqA: G[0] && G[0].alpha, blkA: G[1] && G[1].alpha, glowK: ren.glowK };
+  };
+  const r1 = run(undefined), rN = run(1), rB = run(0.6), rM = run(0.3), rBm = run(0.6, true);
+  const oldA = 0.23 + 0.08 * (0.5 + 0.5 * Math.sin(44 * 0.24));   // fórmula de antes (tk=44, fxK=1, solo MAX)
+  ok(r1.glowK === 1 && Math.abs(r1.auraA - oldA) < 1e-9 && r1.auraA === rN.auraA && r1.trailsOn === 5 && r1.seqA === 1,
+    `sin opción = Normales (glowK=1): aura ${r1.auraA.toFixed(3)} igual que antes, 5 ecos de estela en MAX quieto, destello Rekka alfa 1`);
+  const ratioB = rB.auraA / rN.auraA, ratioM = rM.auraA / rN.auraA;
+  ok(Math.abs(ratioB - 0.6 * 0.75) < 0.005 && Math.abs(ratioM - 0.3 * 0.75) < 0.005,
+    `aura MAX quieto: Bajos ×${ratioB.toFixed(3)} (esperado 0.45), Mínimos ×${ratioM.toFixed(3)} (esperado 0.225)`);
+  ok(rB.trailsOn === 0 && rM.trailsOn === 0,
+    `MAX quieto con resplandores reducidos: 0 ecos encima del cuerpo (Bajos=${rB.trailsOn}, Mínimos=${rM.trailsOn}; Normales=${rN.trailsOn})`);
+  ok(rBm.trailsOn >= 3,
+    `MAX en movimiento (8 px/cuadro) con Bajos: la estela de velocidad sigue (${rBm.trailsOn} ecos)`);
+  ok(Math.abs(rB.seqA - 0.6) < 1e-9 && Math.abs(rM.seqA - 0.3) < 1e-9 && rB.blkA === 1 && rM.blkA === 1,
+    `FX procedurales: destello Rekka alfa ${rB.seqA}/${rM.seqA} (Bajos/Mínimos); arco de guardia sin cambio (${rB.blkA})`);
 }
 
 console.log("\n" + (fails ? `FALLÓ (${fails} fallos)` : "TODO OK — brillo MAX ceñido al cuerpo y burlas de activación verificadas"));

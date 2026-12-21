@@ -112,7 +112,7 @@ const INPUT_SEQ = {
   tiempo_extra_ex: [{ down: true }, { x: 1 }, { down: true }, { x: 1, kickPress: true }]
 };
 
-function runRoute(route, { max = false, meter = 200, block = false, seed = 7, x1 = 450 } = {}) {
+function runRoute(route, { max = false, meter = (cfg.meter && cfg.meter.cost) ? cfg.meter.max : 200, block = false, seed = 7, x1 = 450, refillLast = false } = {}) {   // 2026-12-21: barra de 3 cargas; especial (1) + súper (2) = barra llena
   const c = structuredClone(cfg);
   if (c.encounter) c.encounter.enabled = false;
   const D = [def("diego_cancha"), def("mateo")];
@@ -137,6 +137,7 @@ function runRoute(route, { max = false, meter = 200, block = false, seed = 7, x1
       waitContact = true;
     } else if (waitContact && idx < route.length - 1 && f.move === route[idx] && f.contact) {
       idx++;
+      if (refillLast && idx === route.length - 1) f.meter = f.maxMeter;   // la barra se volvió a llenar justo antes del remate (ver ruta MAX Oculto)
       q = INPUT_SEQ[route[idx]].slice();
       inp = q.shift();
       waitContact = true;
@@ -177,7 +178,8 @@ const rutas = [
     check: r => r.steps.length === 6 && r.steps.slice(0, 3).every(s => s.add > 0) && r.steps.slice(3).every(s => s.add < 0) },
   { name: "MAX Cancel 7 pasos (seq_3 -> Tiempo Extra): conecta y acelera", seq: ["punch", "kick", "heavy_punch", "seq_1", "seq_2", "seq_3", "tiempo_extra"], max: true, expectMinHits: 7,
     check: r => r.steps.length === 7 && r.steps.slice(0, 3).every(s => s.add > 0) && r.steps.slice(3).every(s => s.add < 0) },
-  { name: "MAX Oculto 7 pasos (seq_3 -> Estadio Celestial): conecta y acelera", seq: ["punch", "kick", "heavy_punch", "seq_1", "seq_2", "seq_3", "tiempo_extra_ex"], max: true, expectMinHits: 7,
+  // 2026-12-21: especial (1 carga) + oculto (3) = 4 > 3 cargas: el oculto solo entra si los golpes volvieron a llenar la barra
+  { name: "MAX Oculto 7 pasos (seq_3 -> Estadio Celestial, barra llena otra vez antes del remate): conecta y acelera", seq: ["punch", "kick", "heavy_punch", "seq_1", "seq_2", "seq_3", "tiempo_extra_ex"], max: true, refillLast: true, expectMinHits: 7,
     check: r => r.steps.length === 7 && r.steps.slice(0, 3).every(s => s.add > 0) && r.steps.slice(3).every(s => s.add < 0) },
   { name: "Ruta Tiro Libre -> seq_2 -> seq_3", seq: ["punch", "heavy_punch", "tiro_libre", "seq_2", "seq_3"], expectMinHits: 5,
     check: r => r.steps.length === 5 && r.steps.slice(0, 3).every(s => s.add > 0) && r.steps.slice(3).every(s => s.add < 0) },
@@ -188,12 +190,18 @@ const rutas = [
 ];
 
 for (const tc of rutas) {
-  const r = runRoute(tc.seq, { max: !!tc.max, x1: tc.x1 || 450 });
+  const r = runRoute(tc.seq, { max: !!tc.max, x1: tc.x1 || 450, refillLast: !!tc.refillLast });
   const seqOk = r.executed.join(",") === tc.seq.join(",");
   const hitOk = !r.dropped && r.maxCombo >= tc.expectMinHits;
   const curveOk = tc.check(r);
   const trace = r.steps.map(s => `${s.move}(${s.add >= 0 ? "+" : ""}${s.add})`).join(" -> ");
   ok(seqOk && hitOk && curveOk, `${tc.name}: ${trace} | hits=${r.maxCombo}, dmg=${r.dmg}, drop=${r.dropped}`);
+}
+
+// 4b) costo (2026-12-21): sin volver a llenar la barra, el oculto NO sale tras el especial (cuesta 3 cargas y quedan 2 + lo ganado)
+if (cfg.meter && cfg.meter.cost) {
+  const r = runRoute(["punch", "kick", "heavy_punch", "seq_1", "seq_2", "seq_3", "tiempo_extra_ex"], { max: true });
+  ok(!r.executed.includes("tiempo_extra_ex"), `sin barra llena el oculto no entra tras el especial (${r.executed.join(" -> ")})`);
 }
 
 // 5) Cancelación en bloqueo nunca acelera
