@@ -19,7 +19,7 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 22-12-2026 (versión 116.1.1)
 - Las notas de la línea 116 que se llamaban igual que las de esta rama quedaron con «_sofevi»:
   CAMBIOS_V68_sofevi.txt, CAMBIOS_V68_1_sofevi.txt, QA_V68_PRUEBAS_sofevi.txt y QA_V68_1_PRUEBAS_sofevi.txt.
   Son de la línea 116, no de esta.
-- No se tocó ninguna otra rama: Sofevi-toxic, la principal y las demás quedan como estaban.
+- Sofevi-toxic y las demás ramas quedan como estaban. La principal sí avanzó (ver más abajo).
 - REGLA DE VIRIDIANA (18-12-2026): «No generes el apk asta el final». En las rondas
   de mejora NO se genera APK ni zip web de itch ni se actualiza el kit de publicación;
   eso se hace una sola vez al final, cuando ella diga que el juego está terminado.
@@ -30,9 +30,9 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 22-12-2026 (versión 116.1.1)
   · 6d39baf: merge de La Calzada V64.4.0 (rama claude/hopeful-babbage-f417xz, commit d5d74b7);
   · el commit de la V68.0.0 (1f418f4): las mejoras de la V67 del sitio, las correcciones, las notas y las pruebas;
   · el commit de la V68.1.0: Guadalajara reconocible (CAMBIOS_V68_1.txt).
-- La principal, feature/guadalajara-ruta6-typescript-contracts, sigue en la V64.5.0 hasta que se decida avanzarla.
-  Va detrás y no tiene cambios propios, así que avanza sin merge (si nadie le sube algo antes).
-  Un chat nuevo debe partir de claude/fervent-meitner-hi18hw, o de la principal si ya se avanzó.
+- La principal, feature/guadalajara-ruta6-typescript-contracts, avanzó el 22-12-2026 de la V64.5.0 (ff4f6ae) a la
+  V116.1.1, sin merge: quedó en el mismo commit que claude/fervent-meitner-hi18hw. Un chat nuevo puede partir de la
+  principal.
 - La V67.0.0 está publicada en seme-escapo-otra-ves.ai.studio y no está en git. Lo que se tomó de ella, lo que no y
   por qué está en CAMBIOS_V68.txt. Desde aquí no se puede publicar en ese sitio: el sitio sigue en la 67.0.0 hasta que
   alguien suba ahí la 68.1.0.
@@ -529,7 +529,6 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 22-12-2026 (versión 116.1.1)
   rutas fijas «assets/…» del código quedan dentro.
 
 4. PREGUNTAS QUE SIGUEN SIN RESPUESTA
-- ¿Avanzar la rama principal (feature/guadalajara-ruta6-typescript-contracts) a la V116.1.1?
 - ¿Subir la 116.1.1 a seme-escapo-otra-ves.ai.studio, que estaba en la 67.0.0?
 - ¿Subir la línea 116 a Sofevi-toxic? Llegó en zips; desde aquí solo se subió esta unión.
 - APK: por la regla de Viridiana, solo al final. Hacen falta la llave y el SDK.
