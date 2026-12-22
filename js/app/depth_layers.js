@@ -471,7 +471,7 @@
         if (R() > 0.7) return;
         const x = x0 + R() * 340, y = y0 - 138, sway = Math.sin(T * 0.3 + i * 1.7) * 18;
         if (y > V.y2 || y + 1536 < V.y1 || x + sway > V.x2 || x + sway + 640 < V.x1) return;
-        const a = 0.5 * smooth(surf + 1200, surf + 2600, y + 768);
+        const a = 0.27 * smooth(surf + 1200, surf + 2600, y + 768);   // V116.3: a la mitad; eran cintas moradas que tapaban la pintura
         if (a <= 0.01) return;
         c.globalAlpha = a; c.drawImage(cur, x + sway, y, 640, 1536);
       });
@@ -627,6 +627,22 @@
     });
     c.globalAlpha = 1;
   }
+  /* V116.3 · Nubes que se asoman por las orillas. Las de antes cruzaban toda la pantalla y tapaban los pisos: en las
+     Cascadas las plataformas están pintadas en la lámina, así que ni una nube «de atrás» puede quedar detrás de ellas.
+     Ahora entran solo por los lados (el centro queda limpio) y son más chicas y tenues. */
+  function parafallsOrillas(c, G, V, T) {
+    const im = art(PARAFALLS_CLOUDS.front), v = G.view, fin = G.world.portal ? G.world.scenes[G.world.scenes.length - 1].endY : 0;
+    const aire = fin ? 1 - smooth(fin - 460, fin - 160, V.y2) : 1;   // en el portal y su poza no flotan nubes: ensuciaban el agua
+    if (im && aire > 0.02) layer(G, V, 1.24, [620, 400], 54, T * 14, 0, 240, (i, j, x0, y0, R) => {
+      if (R() > 0.6) return;
+      const w = 250 + R() * 170, h = w * (im.naturalHeight / Math.max(1, im.naturalWidth));
+      const x = x0 + R() * 360, y = y0 + R() * 240, a = aire * smooth(0.4, 0.56, Math.abs((x - G.cam.x) / v.w - 0.5)) * (0.4 + R() * 0.2);
+      if (a <= 0.02) return;
+      c.globalAlpha = a; c.drawImage(im, x - w / 2, y - h / 2, w, h);
+    });
+    c.globalAlpha = 1;
+    mistFront(c, G, V, T);
+  }
   function parafallsCloudsFront(c, G, V, T) {
     const im = art(PARAFALLS_CLOUDS.front);
     if (!im) { mistFront(c, G, V, T); return; }
@@ -703,14 +719,17 @@
     const th = sc.theme || '', B = G.world.bounds;
     const sid = sc.id || (sc.def && sc.def.id) || '';
     const sbg = sc.bg || (sc.def && sc.def.bg) || '';
+    const limpio = !!(o && o.adornos === false);   // V116.3: sin adornos dibujados, nada borroso ni plano encima de lo pintado
+    // V116.3: en las Cascadas la lámina sigue en espejo a los lados; recortar aquí al ancho del mundo dejaba un rectángulo de nubes.
+    const l = th.startsWith('cascadas') ? V.x1 : Math.max(V.x1, B.x1), r = th.startsWith('cascadas') ? V.x2 : Math.min(V.x2, B.x2);
     c.save();
-    c.beginPath(); c.rect(Math.max(V.x1, B.x1), V.y1, Math.min(V.x2, B.x2) - Math.max(V.x1, B.x1), V.y2 - V.y1); c.clip();
+    c.beginPath(); c.rect(l, V.y1, r - l, V.y2 - V.y1); c.clip();
     try {
-      if (th === 'espacial') { if (stage === 'back') moonBack(c, G, V, t, q, !!(o && o.calm) || t !== T, !(o && o.adornos === false)); else moonFront(c, G, V, t, q); }
+      if (th === 'espacial') { if (stage === 'back') moonBack(c, G, V, t, q, !!(o && o.calm) || t !== T, !limpio); else if (!limpio) moonFront(c, G, V, t, q); }   // V116.3: las rocas desenfocadas de adelante se leían como manchas negras
       else if (th === 'submarino') { if (stage === 'back') seaBack(c, G, V, t, q); else seaFront(c, G, V, t, q); }
       else if (th.startsWith('cascadas')) {
-        if (stage === 'back') { parafallsCloudsBack(c, G, V, t); birds(c, G, V, t, 0.3, 'rgba(30,45,60,1)', null); }
-        else if (q >= 0.7) parafallsCloudsFront(c, G, V, t);
+        if (stage === 'back') { if (!limpio) parafallsCloudsBack(c, G, V, t); birds(c, G, V, t, 0.3, 'rgba(30,45,60,1)', null); }
+        else if (q >= 0.7) (limpio ? parafallsOrillas : parafallsCloudsFront)(c, G, V, t);
       } else if (sid === 'barranca_verde' || sbg === 'barranca') {
         if (stage === 'back') { mistBack(c, G, V, t); birds(c, G, V, t, 0.3, 'rgba(28,52,36,1)', null); }
         else if (q >= 0.7) leavesFront(c, G, V, t, 'hoja', 'seca', true);

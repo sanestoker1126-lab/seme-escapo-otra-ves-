@@ -65,38 +65,106 @@
     });
     on(window, 'keyup', (e) => { const k = downKeys.get(e.code) || KEYMAP[e.code]; downKeys.delete(e.code); if (k) releaseSource('key:' + e.code, k); });
 
-    // Botones táctiles: captura de puntero y multitáctil.
+    /* Botones táctiles: captura de puntero y multitáctil.
+       V116.3 · Con el dedo (no con el ratón) perdonan más:
+       · un toque que cae en el hueco entre dos botones, o apenas afuera de uno, cuenta para el más cercano;
+       · deslizar el pulgar de un botón a otro aprieta el segundo sin levantar el dedo. BAJAR y GATAS solo se
+         aprietan de forma directa: rozarlos al pasar tiraría a Sofía de la plataforma o gastaría la orden;
+       · en Cross, pasar de ACELERAR a NITRO o RAMPA no suelta el acelerador. */
     const buttons = Array.from(document.querySelectorAll('[data-key]'));
-    buttons.forEach((b, bi) => {
+    const CERCA = 26, DESLIZA = new Set(['jump', 'kick', 'dash', 'gas', 'reverse']), CON_GAS = new Set(['jump', 'dash', 'kick']);
+    const dedos = new Map();   // pointerId → { b: botón apretado ahora, gas: ACELERAR que sigue sostenido por el mismo dedo }
+    const esDedo = (e) => e.pointerType !== 'mouse';
+    const idDe = (b, p) => 'btn:' + buttons.indexOf(b) + ':' + p;
+    function apretar(b, p) {
       const k = b.dataset.key;
-      const press = (e) => {
+      if (pressSource(idDe(b, p), k)) edgeFor(k);
+      b.classList.add('pressed'); b.setAttribute('aria-pressed', 'true');
+      if (opts.onActivity) opts.onActivity();
+    }
+    function soltar(b, p) {
+      const k = b.dataset.key; releaseSource(idDe(b, p), k);
+      if (!held[k]) { b.classList.remove('pressed'); b.setAttribute('aria-pressed', 'false'); }
+    }
+    function soltarDedo(p) { const d = dedos.get(p); if (!d) return; dedos.delete(p); soltar(d.b, p); if (d.gas) soltar(d.gas, p); }
+    /** Botón visible cuyo borde queda más cerca del punto, si está a menos de `margen` px (negativo: hay que estar adentro). */
+    function botonEn(x, y, margen) {
+      let mejor = null, d0 = Infinity;
+      for (const b of buttons) {
+        if (!b.offsetParent) continue;
+        const r = b.getBoundingClientRect(), rx = r.width / 2, ry = r.height / 2;
+        if (!rx) continue;
+        // Los botones de Cross son rectángulos redondeados y los demás círculos: la medida vale para los dos.
+        const m = Math.min(rx, ry), dx = Math.max(0, Math.abs(x - r.left - rx) - (rx - m)), dy = Math.max(0, Math.abs(y - r.top - ry) - (ry - m)), d = Math.hypot(dx, dy) - m;
+        if (d < d0) { d0 = d; mejor = b; }
+      }
+      return d0 <= margen ? mejor : null;
+    }
+    buttons.forEach((b) => {
+      on(b, 'pointerdown', (e) => {
         e.preventDefault();
         try { b.setPointerCapture(e.pointerId); } catch (_) { /* sin captura en algunos visores */ }
         if (blocked()) return;   // V66: igual que el teclado, sin flancos rancios bajo un panel
-        if (pressSource('btn:' + bi + ':' + e.pointerId, k)) edgeFor(k);
-        b.classList.add('pressed'); b.setAttribute('aria-pressed', 'true');
-        if (opts.onActivity) opts.onActivity();
-      };
-      const release = (e) => { if (e) e.preventDefault(); releaseSource('btn:' + bi + ':' + (e && e.pointerId), k);
-        if (!held[k]) { b.classList.remove('pressed'); b.setAttribute('aria-pressed', 'false'); } };
-      on(b, 'pointerdown', press);
-      for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) on(b, t, release);
+        soltarDedo(e.pointerId); dedos.set(e.pointerId, { b, gas: null }); apretar(b, e.pointerId);
+      });
+      for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) on(b, t, (e) => { e.preventDefault(); soltarDedo(e.pointerId); });
       on(b, 'contextmenu', (e) => e.preventDefault());
     });
+    function deslizar(e) {
+      const d = dedos.get(e.pointerId);
+      if (!d || !esDedo(e)) return;
+      const n = botonEn(e.clientX, e.clientY, -5);
+      if (!n || n === d.b || !DESLIZA.has(n.dataset.key)) return;
+      if (n === d.gas) { soltar(d.b, e.pointerId); d.b = n; d.gas = null; return; }   // de regreso al acelerador
+      if (d.b.dataset.key === 'gas' && CON_GAS.has(n.dataset.key)) d.gas = d.b;
+      else { soltar(d.b, e.pointerId); if (d.gas && !CON_GAS.has(n.dataset.key)) { soltar(d.gas, e.pointerId); d.gas = null; } }
+      d.b = n; apretar(n, e.pointerId);
+    }
 
-    // Joystick: izquierda/derecha para mover, abajo para BAJAR (flanco), arriba no salta (evita saltos accidentales).
+    /* Joystick: izquierda/derecha para mover, abajo para BAJAR (flanco), arriba no salta (evita saltos accidentales).
+       V116.3 · Palanca flotante. Antes solo respondía si el pulgar caía dentro del círculo. Ahora, en su mitad de la
+       pantalla, el círculo va a donde cae el dedo; si el dedo se pasa del borde lo sigue, y así dar la vuelta cuesta
+       siempre el mismo recorrido. Al soltar vuelve a su lugar. Tocar el círculo donde está funciona como siempre. */
     const base = $('stickBase'), knob = $('stickKnob');
-    let pointer = null;
+    let pointer = null, cx = 0, cy = 0, rad = 48, casaX = 0, casaY = 0, esc = 1;
+    const tope = (v, a, b) => Math.max(a, Math.min(Math.max(a, b), v));
+    const zurdo = () => document.body.classList.contains('lefty');
+    function medirStick() {
+      base.style.left = base.style.top = '';
+      const r = base.getBoundingClientRect(); rad = r.width / 2 || 48; esc = base.offsetWidth ? r.width / base.offsetWidth : 1;
+      cx = casaX = r.left + rad; cy = casaY = r.top + r.height / 2;
+    }
+    function llevarStick(x, y) {
+      const W = root.innerWidth, H = root.innerHeight, m = rad * 0.8;
+      cx = zurdo() ? tope(x, W * 0.54, W - m) : tope(x, m, W * 0.46); cy = tope(y, H * 0.34, H - m);
+      base.style.left = ((cx - casaX) / esc).toFixed(1) + 'px'; base.style.top = ((cy - casaY) / esc).toFixed(1) + 'px';
+    }
+    /** ¿El toque cae en la mitad de la palanca, abajo de los marcadores? */
+    function enZona(x, y) {
+      const W = root.innerWidth, H = root.innerHeight, lado = zurdo() ? W - x : x;
+      return lado <= W * (W > H ? 0.42 : 0.5) && y >= H * (W > H ? 0.36 : 0.55);
+    }
     function releaseStick() {
       pointer = null; stick.left = stick.right = stick.up = stick.down = stick.upSoft = stick.downSoft = false; stick.mag = 1; stick.lean = 0;
       if (knob) { knob.style.left = '50%'; knob.style.top = '50%'; }
-      if (base) base.classList.remove('pressed');
+      if (base) { base.classList.remove('pressed'); base.style.left = base.style.top = ''; }
+    }
+    function tomarStick(e) {
+      pointer = e.pointerId; medirStick();
+      // Cerca del círculo cuenta como tocarlo (la dirección sale de su centro); lejos, el centro es el dedo.
+      if (Math.hypot(e.clientX - casaX, e.clientY - casaY) > rad * 1.5) llevarStick(e.clientX, e.clientY);
+      base.classList.add('pressed'); moveStick(e); if (opts.onActivity) opts.onActivity();
     }
     function moveStick(e) {
-      const r = base.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      const max = r.width * 0.31, dx = e.clientX - cx, dy = e.clientY - cy, len = Math.hypot(dx, dy), k = len > max ? max / len : 1;
+      let dx = e.clientX - cx, dy = e.clientY - cy, len = Math.hypot(dx, dy);
+      const sigue = rad * 1.15;
+      if (len > sigue && esDedo(e)) {
+        const q = (len - sigue) / len; llevarStick(cx + dx * q, cy + dy * q);
+        dx = e.clientX - cx; dy = e.clientY - cy; len = Math.hypot(dx, dy);
+      }
+      const max = rad * 0.62, k = len > max ? max / len : 1;
       const nx = dx * k, ny = dy * k, th = max * 0.20;         // zona muerta más chica: responde antes
-      knob.style.left = `calc(50% + ${nx}px)`; knob.style.top = `calc(50% + ${ny}px)`;
+      knob.style.left = `calc(50% + ${nx / esc}px)`; knob.style.top = `calc(50% + ${ny / esc}px)`;
       const cross = isCross(), xc = XC();
       // V63.2 · En Cross la inclinación pide más recorrido (zona muerta propia) y es analógica: poco = gira despacio.
       const lth = cross ? max * xc.touchLeanDz : th;
@@ -118,17 +186,26 @@
       stick.downSoft = ny > max * 0.45;
     }
     if (base) {
-      on(base, 'pointerdown', (e) => { e.preventDefault(); pointer = e.pointerId; try { base.setPointerCapture(e.pointerId); } catch (_) {} base.classList.add('pressed'); moveStick(e); if (opts.onActivity) opts.onActivity(); });
-      on(base, 'pointermove', (e) => { if (e.pointerId === pointer) { e.preventDefault(); moveStick(e); } });
-      for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) on(base, t, (e) => { if (e.pointerId === pointer) releaseStick(); });
+      on(base, 'pointerdown', (e) => { e.preventDefault(); if (pointer !== null && pointer !== e.pointerId) return; try { base.setPointerCapture(e.pointerId); } catch (_) {} tomarStick(e); });
+      on(base, 'lostpointercapture', (e) => { if (e.pointerId === pointer) releaseStick(); });
     }
+    // V116.3 · Toques que caen fuera de los controles, y el seguimiento del dedo dondequiera que haya empezado.
+    const ajeno = (t) => !!(t && t.closest && t.closest('button,a,input,select,textarea,summary,[data-key],#stickBase,.panel,[role="dialog"],iframe'));
+    on(window, 'pointerdown', (e) => {
+      if (!esDedo(e) || !document.body.classList.contains('playing') || blocked() || ajeno(e.target)) return;
+      if (base && pointer === null && base.offsetParent && enZona(e.clientX, e.clientY)) { e.preventDefault(); tomarStick(e); return; }
+      const b = botonEn(e.clientX, e.clientY, CERCA);
+      if (b) { e.preventDefault(); soltarDedo(e.pointerId); dedos.set(e.pointerId, { b, gas: null }); apretar(b, e.pointerId); }
+    });
+    on(window, 'pointermove', (e) => { if (e.pointerId === pointer) { e.preventDefault(); moveStick(e); } else if (dedos.size) deslizar(e); });
+    for (const t of ['pointerup', 'pointercancel']) on(window, t, (e) => { if (e.pointerId === pointer) releaseStick(); else soltarDedo(e.pointerId); });
 
     function releaseAll() {
       for (const k in held) { held[k] = false; if (sources[k]) sources[k].clear(); }
       downKeys.clear();
       pad.left = pad.right = pad.up = pad.down = pad.jump = false; pad.mag = 1; pad.lean = 0; pad.gas = pad.rev = false; pad.gasAmt = 0;
       for (const k in edge) edge[k] = false;
-      releaseStick();
+      dedos.clear(); releaseStick();
       for (const b of buttons) { b.classList.remove('pressed'); b.setAttribute('aria-pressed', 'false'); }
     }
     on(window, 'blur', releaseAll);

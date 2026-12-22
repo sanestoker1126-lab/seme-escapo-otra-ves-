@@ -129,6 +129,7 @@ p{font-size:14px;line-height:1.5;color:#c6d9dc}
 #touch{position:absolute;inset:auto 0 max(12px,env(safe-area-inset-bottom)) 0;display:flex;justify-content:space-between;align-items:end;padding:0 clamp(12px,3vw,32px);pointer-events:none;z-index:7;transition:opacity .2s}
 body:not(.playing) #touch{opacity:0;visibility:hidden}
 body.playing #touch{opacity:1;visibility:visible}
+body.playing #game{touch-action:none}   /* V116.3: la palanca flotante nace sobre el lienzo; el navegador no debe tomar ese arrastre como desplazamiento */
 .cluster{display:flex;gap:10px;align-items:end;pointer-events:none}
 #stickBase{pointer-events:auto;position:relative;width:138px;height:138px;border-radius:50%;border:1px solid #c8faff70;background:radial-gradient(circle at 35% 25%,#8debf12a,#061624bf 68%);box-shadow:inset 0 0 0 8px #c8faff0a,0 8px 25px #0005;touch-action:none}
 #stickBase:before{content:' ';position:absolute;left:50%;top:50%;width:70%;height:70%;transform:translate(-50%,-50%);border:1px dashed #b8edf32c;border-radius:50%}

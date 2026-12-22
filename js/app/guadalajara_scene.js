@@ -1214,7 +1214,7 @@
         const coverH = vh * 1.22, coverW = Math.max(vw * 1.16, coverH * iw / ih);
         const drawH = coverW * ih / iw;
         const slackX = Math.max(0, (coverW - vw) / 2), slackY = Math.max(0, drawH - vh);
-        const focusY = clamp((zone.focus || 0.42) * drawH - vh * 0.42, 0, slackY);
+        const focusY = clamp((o.focus == null ? zone.focus || 0.42 : o.focus) * drawH - vh * 0.42, 0, slackY);   // V116.3: `focus` 0 = la parte alta, sin el pie oscuro de la pintura
         const dy = top - focusY + (prog - 0.5) * slackY * 0.30;
         const dx = o.camCx - coverW / 2 + clamp(-o.camCx * 0.03, -slackX * 0.6, slackX * 0.6);
         ctx.globalAlpha = alpha;

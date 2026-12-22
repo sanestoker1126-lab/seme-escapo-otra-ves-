@@ -38,6 +38,27 @@
     marciano: '#b6ff5a', guardian_rey: '#7fe6ff'
   };
 
+  // V116.3 · Haz de luz: se pinta una vez (64 × 96) con la orilla en campana y se estira. `a` es su intensidad máxima.
+  const hazCv = new Map();
+  function hazSprite(arriba, bruma) {
+    const key = arriba + '|' + bruma;
+    if (hazCv.has(key)) return hazCv.get(key);
+    if (typeof document === 'undefined') return null;
+    const num = (c) => (c.match(/[\d.]+/g) || []).map(Number), A = num(arriba), B = num(bruma), W = 64, H = 96, a = Math.max(A[3], B[3]);
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const x = cv.getContext('2d'), im = x.createImageData(W, H);
+    for (let j = 0; j < H; j++) {
+      const v = (j + 0.5) / H, q = Math.min(1, v / 0.6), z = v < 0.6 ? 1 : (1 - v) / 0.4, medio = (0.36 + 0.64 * v) * W / 2;
+      for (let i = 0; i < W; i++) {
+        const u = Math.abs(i + 0.5 - W / 2) / medio, e = u >= 1 ? 0 : Math.pow(1 - u * u, 2), k = (j * W + i) * 4;
+        for (let c = 0; c < 3; c++) im.data[k + c] = A[c] + (B[c] - A[c]) * q;
+        im.data[k + 3] = 255 * (A[3] + (B[3] - A[3]) * q) / a * e * z;
+      }
+    }
+    x.putImageData(im, 0, 0);
+    const r = { cv, a }; hazCv.set(key, r);
+    return r;
+  }
   const glowSprites = new Map();
   function glowStamp(color) {
     if (glowSprites.has(color)) return glowSprites.get(color);
@@ -367,12 +388,11 @@
     if (ripples.length > 14) ripples.splice(0, ripples.length - 14);
   }
 
-  const _fxGrads = { ctx: null, caustics: new Map(), rays: new Map(), dangerKey: '', danger: null, chaseCone: [null, null], chaseRayKey: '', chaseRay: null, crossRayKey: '', crossRay: null, crossNitroKey: '', crossNitro: null };
+  const _fxGrads = { ctx: null, caustics: new Map(), dangerKey: '', danger: null, chaseCone: [null, null], chaseRayKey: '', chaseRay: null, crossRayKey: '', crossRay: null, crossNitroKey: '', crossNitro: null };
   function syncFxGradCtx(ctx) {
     if (_fxGrads.ctx !== ctx) {
       _fxGrads.ctx = ctx;
       _fxGrads.caustics.clear();
-      _fxGrads.rays.clear();
       _fxGrads.dangerKey = ''; _fxGrads.danger = null;
       _fxGrads.chaseCone[0] = null; _fxGrads.chaseCone[1] = null;
       _fxGrads.chaseRayKey = ''; _fxGrads.chaseRay = null;
@@ -747,39 +767,23 @@
       const rayCount = qScale >= 0.9 ? 4 : 2;
       const swayBase = calm ? 0 : Math.sin(T * 0.24) * cw * 0.035;
       const camX = G.cam ? G.cam.x : 0, camY = G.cam ? G.cam.y : 0;
-      const skew = ch * activeBio.angle;
+      const skew = ch * activeBio.angle, alto = ch * 0.92;
+      /* V116.3 · Los haces eran paralelogramos de orilla dura y se leían como bandas sobre un vidrio; además, al dar la
+         vuelta la fase, saltaban de una orilla a la otra. Ahora son un haz de orilla suave que se apaga antes de cruzar. */
       for (let i = 0; i < rayCount; i++) {
-        const phase = ((i * 0.27 + 0.08) + (camX * 0.00018)) % 1;
-        const x0 = cw * phase + swayBase * (i % 2 ? 1 : -0.7);
-        const topW = cw * (0.04 + (i % 2) * 0.028);
-        const botW = topW * 2.8;
-        const colTop = i % 2 ? activeBio.ray2 : activeBio.ray;
-        const rKey = ch + '|' + skew.toFixed(1) + '|' + colTop + '|' + activeBio.mist;
-        let gr = _fxGrads.rays.get(rKey);
-        if (!gr) {
-          gr = ctx.createLinearGradient(0, 0, skew, ch * 0.88);
-          gr.addColorStop(0, colTop);
-          gr.addColorStop(0.6, activeBio.mist);
-          gr.addColorStop(1, 'rgba(0,0,0,0)');
-          if (_fxGrads.rays.size > 18) _fxGrads.rays.clear();
-          _fxGrads.rays.set(rKey, gr);
-        }
-        ctx.fillStyle = gr;
-        ctx.save();
-        ctx.translate(x0, 0);
-        ctx.beginPath();
-        ctx.moveTo(-topW * 0.5, -20);
-        ctx.lineTo(topW * 0.5, -20);
-        ctx.lineTo(skew + botW * 0.5, ch * 0.92);
-        ctx.lineTo(skew - botW * 0.5, ch * 0.92);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
+        const phase = ((i * 0.27 + 0.08 + camX * 0.00018) % 1 + 1) % 1, fin = Math.min(1, Math.min(phase, 1 - phase) / 0.14);
+        const haz = hazSprite(i % 2 ? activeBio.ray2 : activeBio.ray, activeBio.mist);
+        if (!haz || fin <= 0.01) continue;
+        const x0 = cw * (phase * 1.24 - 0.12) + swayBase * (i % 2 ? 1 : -0.7), ancho = cw * (0.04 + (i % 2) * 0.028) * 3.4;
+        ctx.globalAlpha = haz.a * fin;
+        ctx.setTransform(1, 0, skew / alto, 1, x0, 0);
+        ctx.drawImage(haz.cv, -ancho / 2, -20, ancho, alto + 20);
       }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
 
       // Motas de polvo / polen / estrellas / chispas según bioma (parallax suave)
       if (!calm && qScale >= 0.78) {
-        const motes = qScale >= 0.98 ? 22 : 12;
+        const motes = qScale >= 0.98 ? 12 : 8;   // V116.3: 22 puntos claros a la vez ensuciaban el cuadro
         const isSpace = scTheme === 'espacial';
         const isMetro = scTheme === 'metro_l3';
         ctx.fillStyle = activeBio.mote;
@@ -788,11 +792,7 @@
           const sy = (((i * 113.7 + T * (isSpace ? 4 : 8 + (i % 3) * 4) - camY * (isSpace ? 0.14 : 0.26) + Math.sin(T * 1.4 + i) * (isSpace ? 6 : 18)) % ch) + ch) % ch;
           const pulse = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(T * (isSpace ? 3.6 : isMetro ? 4.4 : 2.2) + i * 1.7));
           ctx.globalAlpha = pulse * (isSpace ? 0.68 : 0.55);
-          if (isSpace && i % 4 === 0) {
-            const rad = (2.2 + (i % 2)) * Math.min(2.0, dpr * 0.75);
-            ctx.fillRect(sx - rad, sy - 0.7, rad * 2, 1.4);
-            ctx.fillRect(sx - 0.7, sy - rad, 1.4, rad * 2);
-          } else {
+          {   // V116.3: sin las crucecitas de la misión Espacial, que caían sobre las rocas
             const rad = (1.1 + (i % 3) * 0.65) * Math.min(2.2, dpr * 0.75);
             ctx.beginPath();
             ctx.arc(sx, sy, rad, 0, TAU);

@@ -170,10 +170,21 @@ test('sin respaldos de color plano silenciosos en el dibujo de fondos', () => {
   const gdl = fs.readFileSync(path.join(ROOT, 'js/app/guadalajara_scene.js'), 'utf8');
   assert(gdl.includes('processedImage'), 'GDL usa imagen propia procesada como capa principal');
   assert(gdl.includes('sin espejo'), 'GDL declara dibujo sin espejo (texto al derecho)');
-  // V116.2: entre tramos de la ciudad hay fundido (antes, un corte recto), pero sin espejo: solo lo usan los cuatro con fondo desenfocado, donde no hay letreros.
-  assert(render.includes('recto = !!prev.gdl && (ropt.adornos || !FONDO_CALMO[prev.sc.id])')
+  // V116.2: entre tramos de la ciudad hay fundido (antes, un corte recto), pero sin espejo: solo lo usan los que tienen el fondo desenfocado, donde no hay letreros.
+  // V116.3: la regla vive en sinEspejo(); los tramos cuya pintura sigue completa hacia abajo (ARENA) tampoco lo llevan.
+  assert(render.includes('const sinEspejo = (prev) => !!prev.gdl && (ropt.adornos || !FONDO_CALMO[prev.sc.id] || conArena(prev.sc))')
+    && render.includes('recto = sinEspejo(prev)')
     && render.includes('if (!recto) fc.transform(1, 0, 0, -1, 0, 2 * a)'), 'sin fundido espejo entre tramos GDL pintados');
   assert(/const FONDO_CALMO = \{ guadalajara: 1, centro_historico: 1, portales: 1, anden_tren_ligero: 1 \}/.test(render), 'fondo calmado solo en los cuatro tramos con pintura al centro');
+  // V116.3: cada pintura que nombra render.js para los costados y los finales existe y va en la descarga sin conexión.
+  const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  for (const f of ['finales/espacial_piso.webp', 'finales/espacial_nave.webp', 'finales/ciudad_calle.webp', 'guadalajara_pro_v2/nubes_guadalajara.webp']) {
+    const base = path.basename(f);
+    assert(exists('assets/scenes/' + f), 'falta la pintura ' + f);
+    assert(render.includes(base), 'render no usa ' + base);
+    assert(sw.includes(base), 'sw.js no guarda ' + base);
+  }
+  for (const m of render.matchAll(/GEN \+ '([\w.]+)'/g)) assert(exists('assets/scenes/generated/' + m[1]), 'falta la pintura ' + m[1]);
   const puente = fs.readFileSync(path.join(ROOT, 'puente_grande_sobrevive.html'), 'utf8');
   assert(puente.includes('pgDrawGate') && puente.includes('pgDrawBackdrop'), 'Puente dibuja muro y puerta (V75)');
 });

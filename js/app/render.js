@@ -221,9 +221,10 @@
     const main = G.missionId === 'parafalls' ? PARAFALLS_ROBLOX_URLS :
       G.missionId === 'espacial' ? ['assets/production/sofia_astronauta/atlas.png','assets/production/luna_space/atlas.png','assets/production/morita_space/atlas.png'] :
       [ninaSrc('idle_01', look), ninaSrc('air_01', look), ninaSrc('land_01', look), ninaSrc('jump_01', look), ninaSrc('fall_01', look), ninaSrc('jump_00', look), ninaSrc('jump_02', look), ninaSrc('air_02', look), ninaSrc('fall_02', look), ninaSrc('land_00', look), ninaSrc('land_02', look), COMPANIONS.luna.idle[0], COMPANIONS.morita.idle[0]];
-    const clouds = G.missionId === 'parafalls' ? [WATERFALL_DIR + 'depth/clouds_back.webp', WATERFALL_DIR + 'depth/clouds_front.webp'] : [];
-    const next=[]; for(const j of [G.tramo+1,G.tramo+2]){const nsc=G.world.scenes[j]; if(!nsc)continue; const na=nsc.map&&nsc.map.worldArt; next.push(na?na.dir+na.pages[0]:nsc.file); if(nsc.def&&nsc.def.overlay)next.push(nsc.def.overlay); if(nsc.skin&&!nsc.artPainted)next.push(SKIN_DIR+nsc.skin+'.png');}
-    return [...new Set([first, skin, ...main, ...clouds, ...next].filter(Boolean))];
+    const clouds = G.missionId === 'parafalls' ? [WATERFALL_DIR + 'depth/clouds_back.webp', WATERFALL_DIR + 'depth/clouds_front.webp'] : G.missionId === 'guadalajara' && sc.index === 0 ? [NUBES_SRC] : [];
+    const next=[]; for(const j of [G.tramo+1,G.tramo+2]){const nsc=G.world.scenes[j]; if(!nsc)continue; const na=nsc.map&&nsc.map.worldArt; next.push(na?na.dir+na.pages[0]:nsc.file); if(G.missionId==='guadalajara'&&ARENA[nsc.id])next.push(ARENA[nsc.id].src); if(nsc.def&&nsc.def.overlay)next.push(nsc.def.overlay); if(nsc.skin&&!nsc.artPainted)next.push(SKIN_DIR+nsc.skin+'.png');}
+    const fin = G.tramo >= G.world.scenes.length - 2 ? finalUrls(G.world) : [];   // V116.3: el piso pintado de la meta, un tramo antes
+    return [...new Set([first, G.missionId === 'guadalajara' && ARENA[sc.id] ? ARENA[sc.id].src : null, skin, ...main, ...clouds, ...next, ...fin].filter(Boolean))];
   }
   let warmKey='',warmScheduled=false;
   function warmNextArt(G){
@@ -350,7 +351,8 @@
     cascadas_01: waterfallDepth(1), cascadas_02: waterfallDepth(2), cascadas_03: waterfallDepth(3),
     // Escuela Benito Juárez (misión 1): tres láminas apiladas, sin capas de ambiente (sus capas de árboles
     // translúcidos se encimaban sobre la fachada y no aportaban).
-    escuela: { dir: '', fx: [], above: '#2181c7', below: '#353c42', ambient: 'escuela' }   // V71: ambiente procedural cacheado (polvo/luciérnagas de noche)
+    // V116.3: `clouds`, el mismo banco de nubes de las Cascadas entre un patio y el cielo del siguiente (era un corte recto).
+    escuela: { dir: '', fx: [], above: '#2181c7', below: '#353c42', ambient: 'escuela', clouds: true }   // V71: ambiente procedural cacheado (polvo/luciérnagas de noche)
   };
   // Sprites recortados de las capas V5 (px de la capa): OVNI de 04_naves_satelites.
   const UFO = { src: PXD + 'espacial/depth_v5/layers/04_naves_satelites.png', box: [590, 72, 289, 106], rim: 0.42 };
@@ -666,7 +668,8 @@
       ctx.fillStyle = sky; ctx.fillRect(V.x1, V.y1, V.x2 - V.x1, capTop - V.y1 + 1);
       if(W.schoolMission){const A=first.map.worldArt,im=image(A.dir+A.pages[0]),k=first.scale*A.px,dx=first.x0-(A.x0||0)*k;if(ready(im))ctx.drawImage(im,0,0,im.naturalWidth,Math.max(1,im.naturalHeight/A.pageH),dx,V.y1,A.width*k,first.startY-V.y1+1);}
     }
-    if (c1 && V.y2 > last.endY) { drawDepthGround(last.theme, G, V.x1, last.endY - 1, V.x2, V.y2); }   // V71: suelo texturizado, no banda plana
+    bajoListo = !!c1 && !W.schoolMission && !!bajoDe(last) && ropt.depthPages !== false && ready(image(last.map.worldArt.dir + last.map.worldArt.pages[last.map.worldArt.pages.length - 1]));
+    if (c1 && V.y2 > last.endY && !bajoListo) { drawDepthGround(last.theme, G, V.x1, last.endY - 1, V.x2, V.y2); }   // V71: suelo texturizado, no banda plana
     for (const sc of list) {
       if (sc.endY < V.y1 - 2 || sc.startY > V.y2 + 2) continue;
       const cfg = depthCfg(sc), A = sc.map.worldArt, k = sc.scale * A.px;
@@ -693,9 +696,14 @@
         if (sh > 0) ctx.drawImage(im, (x1 - dx) / k * sourceScaleX, sy * sourceScaleY,
           (x2 - x1) / k * sourceScaleX, sh * sourceScaleY, x1, y1, x2 - x1, sh * k);
         if (sh > 0) mirrorSides(G, im, A, dx, k, y1, sh, sy, V);   // V60.1: solo si la vista es más ancha que la lámina
+        // V116.3: la última fila sigue 2 u bajo la lámina siguiente (que se pinta encima): al ras, el suavizado de los dos
+        // bordes dejaba ver el fondo oscuro como una rayita negra de lado a lado (se notaba en el Submarino).
+        if (y2 >= dy + dh - 0.5 && (i + 1 < A.pages.length || sc !== last))
+          ctx.drawImage(im, (x1 - dx) / k * sourceScaleX, im.naturalHeight - 1, (x2 - x1) / k * sourceScaleX, 1, x1, dy + dh - 0.6, x2 - x1, 2.6);
       }
+      if (sc === last && bajoListo) bajoLamina(G, sc, V);   // V116.3: la pintura sigue hacia abajo, sin corte
       // Fundido del pie de la última lámina hacia su color de borde (sin corte recto sobre la salida).
-      if (sc === last && !W.schoolMission && V.y2 > sc.endY - 90) {
+      if (sc === last && !W.schoolMission && !bajoListo && V.y2 > sc.endY - 90) {
         const g = cachedDepthGrad('foot|' + sc.endY + '|' + cfg.below, () => {
           const gr = ctx.createLinearGradient(0, sc.endY - 90, 0, sc.endY);
           gr.addColorStop(0, hexA(cfg.below, 0)); gr.addColorStop(1, hexA(cfg.below, 1));
@@ -963,9 +971,45 @@
     for (let y = c.y1; y < c.y2; y += 320) for (let x = c.x1; x < c.x2; x += 512) ctx.drawImage(spr, x, y);
     ctx.restore();
   }
-  /* V116.2 · Tramos que llevan su dibujo pintado al centro (y el andén): a los lados y en la arena va el fondo calmado de
-     la V67. La V116 ponía detrás la misma pintura ampliada, con repisas y balcones del tamaño de las de verdad. */
+  /* V116.2 · Tramos que llevan su dibujo pintado al centro (y el andén): a los lados y en la arena iba el fondo calmado de
+     la V67. La V116 ponía detrás la misma pintura ampliada, con repisas y balcones del tamaño de las de verdad.
+     V116.3 · Aquel fondo calmado era un cielo morado liso y el dibujo flotaba en la nada. Ahora la pintura sigue a los
+     lados en espejo, como la otra cuadra de la misma calle (el arte ya venía espejado al centro), con una penumbra que la
+     manda atrás de las plataformas; y abajo, en la arena, va otra pintura nítida del juego a pantalla completa:
+     el tramo siguiente en Los Portales, la Terminal al atardecer en el primero y Tlaquepaque en Centro Histórico. */
   const FONDO_CALMO = { guadalajara: 1, centro_historico: 1, portales: 1, anden_tren_ligero: 1 };
+  const GEN = 'assets/scenes/generated/', ARENA = {
+    guadalajara: { src: GEN + 'terminal_guadalajara_amanecer.webp', zona: 'arcadas' },
+    centro_historico: { src: GEN + 'tlaquepaque_callejon.webp', zona: 'tlaquepaque' },
+    portales: { src: GEN + 'zapopan_basilica_noche.webp', zona: 'zapopan' }
+  };
+  const conArena = (sc) => !ropt.adornos && !!ARENA[sc.id];
+  /** ¿La franja de este tramo es una imagen a pantalla completa, anclada a la cámara? Entonces sigue hacia abajo tal cual: en la unión no hace falta espejo ni sombra. */
+  const sinEspejo = (prev) => !!prev.gdl && (ropt.adornos || !FONDO_CALMO[prev.sc.id] || conArena(prev.sc));
+  /** Penumbra de los lados (se pinta una vez): crece hacia afuera y entra poco a poco por arriba, para no cortar el cielo. */
+  let penumbraCv = null;
+  function penumbra() {
+    if (penumbraCv) return penumbraCv;
+    const W = 96, H = 48, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const x = cv.getContext('2d'), im = x.createImageData(W, H), s = (v) => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const k = (j * W + i) * 4; im.data[k] = 24; im.data[k + 1] = 18; im.data[k + 2] = 52;
+      im.data[k + 3] = 255 * 0.44 * s(i / W / 0.42) * s(j / H / 0.2);
+    }
+    x.putImageData(im, 0, 0);
+    return (penumbraCv = cv);
+  }
+  /** La pintura del tramo sigue a los lados en espejo, a la misma escala y sin corte, con la penumbra encima. */
+  function drawPanelSides(sc, own, cs) {
+    const r = sc.map.art[0], dw = r.w * sc.scale, dh = r.h * sc.scale, y = sc.startY + r.y * sc.scale, l = sc.x0, d = sc.x0 + sc.drawW, ancho = 1000;
+    for (const c of cs) {
+      for (let j = Math.floor((c.x1 - l) / dw); l + j * dw < c.x2; j++) blitCrop(own, l + j * dw, y, dw, dh, ((j % 2) + 2) % 2 === 1, c);
+      ctx.save(); ctx.beginPath(); ctx.rect(c.x1, c.y1, c.x2 - c.x1, c.y2 - c.y1); ctx.clip();
+      if (c.x2 <= l + 3) { ctx.translate(l, y); ctx.scale(-1, 1); } else ctx.translate(d, y);
+      ctx.drawImage(penumbra(), 0, 0, ancho, dh);
+      ctx.restore();
+    }
+  }
   function bandArt(sc, band, layers, camCx, camCy, gdl) {
     // V116.1: `art.byScene` queda en true si la escena de Guadalajara (GdlScene) dibujó la franja; entonces no hay
     // capas del paquete debajo y el horizonte de la V68.1 (medido sobre esas capas) no se dibuja.
@@ -975,7 +1019,8 @@
          especiales) la escena procedural sustituye la imagen única oscura. El panel pintado y su overlay
          de los 3 PRO se siguen dibujando encima en drawSceneBands; el metro devuelve false y conserva su
          arte. `ctx` se lee al invocar: en el fundido de unión es el lienzo del reflejo, como antes. */
-      if (gdl && !(FONDO_CALMO[sc.id] && !ropt.adornos) && NS.GdlScene && NS.GdlScene.drawBand(ctx, { sc, band, clips: cs, camCx, camCy, view: gdl.view, t: gdl.t, q: qScale, alpha: k, calm: !!ropt.calm, adornos: !!ropt.adornos, zoneId: gdl.zoneId, image: sc.file && ready(image(sc.file)) ? image(sc.file) : null, imageSrc: sc.file })) { art.byScene = true; return; }   // V90 calma congela el pulso de faroles de Colonias
+      const calmo = gdl && !!FONDO_CALMO[sc.id] && !ropt.adornos, ar = calmo ? ARENA[sc.id] : null, src = calmo ? ar && ar.src : sc.file, im = src ? image(src) : null;
+      if (gdl && (!calmo || ready(im)) && NS.GdlScene && NS.GdlScene.drawBand(ctx, { sc: ar ? { id: ar.zona, startY: band.y1, drawH: band.y2 - band.y1 } : sc, band, clips: cs, camCx, camCy, view: gdl.view, t: gdl.t, q: qScale, alpha: k, calm: !!ropt.calm, adornos: !!ropt.adornos, zoneId: gdl.zoneId, focus: ar ? 0 : null, image: ready(im) ? im : null, imageSrc: src })) { art.byScene = true; return; }   // V90 calm
       let drawn = false;
       if (layers) {
         // Modo ligero: si el bucle ya bajó la resolución (equipo lento), todo el fondo es un solo plano fundido.
@@ -1011,7 +1056,7 @@
     if (y2 - y1 < 1 || x2 - x1 < 1 || typeof document === 'undefined') return;
     const m = ctx.getTransform();
     const dx1 = Math.floor(m.a * x1 + m.e), dx2 = Math.ceil(m.a * x2 + m.e), dy1 = Math.floor(m.d * y1 + m.f), dy2 = Math.ceil(m.d * y2 + m.f);
-    const w = dx2 - dx1, h = dy2 - dy1, R = 0.5, w2 = Math.ceil(w * R), h2 = Math.ceil(h * R), recto = !!prev.gdl && (ropt.adornos || !FONDO_CALMO[prev.sc.id]);
+    const w = dx2 - dx1, h = dy2 - dy1, R = 0.5, w2 = Math.ceil(w * R), h2 = Math.ceil(h * R), recto = sinEspejo(prev);
     if (w < 2 || h < 2) return;
     if (!fadeCv) { fadeCv = document.createElement('canvas'); fadeCx = fadeCv.getContext('2d'); }
     if (fadeCv.width < w2 || fadeCv.height < h2) { fadeCv.width = Math.max(fadeCv.width, w2); fadeCv.height = Math.max(fadeCv.height, h2); }
@@ -1192,6 +1237,7 @@
       const own = sceneSource(sc);
       sc.missingArt = !own;
       let featherBand = null;   // V58.8.39: la franja de la mitad pintada, para fundir después los bordes del panel
+      let pie = null;           // V116.3: la pintura de la arena, para fundir el borde de abajo del dibujo
       let topJoin = null;       // V60: la unión con el tramo de arriba, para fundir también el borde alto del dibujo
       const hzs = GDL_HORIZON[sc.id];
       for (const [bi, [a, b, layers]] of bands.entries()) {
@@ -1200,22 +1246,25 @@
         const painted = traced && !!own && a < split;
         const art = bandArt(sc, band, layers, camCx, camCy, gdl);
         const prev = above; above = { art, sc, y2: b, painted, gdl };
+        const lados = painted && conArena(sc);
+        if (traced && bi > 0 && conArena(sc)) pie = (cs) => { art(cs); bandVeil(sc, cs, 1, gdl); };
         if (i > 0 && a === y1) topJoin = { prev, a, fade: Math.min(110, (b - a) * 0.2), gdl };
         if (b < V.y1 || a > V.y2) continue;
-        const clip = { x1: Math.max(V.x1, band.x1), y1: Math.max(V.y1, a), x2: Math.min(V.x2, band.x2), y2: Math.min(V.y2, b) };
+        // V116.3: cada franja sigue 2 u bajo la siguiente (que se pinta encima); al ras, el suavizado de los dos bordes dejaba una rayita de lado a lado.
+        const clip = { x1: Math.max(V.x1, band.x1), y1: Math.max(V.y1, a), x2: Math.min(V.x2, band.x2), y2: Math.min(V.y2, b + (bi < bands.length - 1 || G.world.scenes[i + 1] ? 2 : 0)) };
         if (clip.x2 <= clip.x1 || clip.y2 <= clip.y1) continue;
         const clips = painted
-          ? [{ x1: clip.x1, y1: clip.y1, x2: Math.min(clip.x2, sc.x0), y2: clip.y2 }, { x1: Math.max(clip.x1, sc.x0 + sc.drawW), y1: clip.y1, x2: clip.x2, y2: clip.y2 }].filter((c) => c.x2 > c.x1)
+          ? [{ x1: clip.x1, y1: clip.y1, x2: Math.min(clip.x2, sc.x0 + 2), y2: clip.y2 }, { x1: Math.max(clip.x1, sc.x0 + sc.drawW - 2), y1: clip.y1, x2: clip.x2, y2: clip.y2 }].filter((c) => c.x2 > c.x1)   // V116.3: 2 u bajo la lámina; al ras quedaba una rayita vertical
           : [clip];
         // V68.1: el horizonte tapatío va entre el arte y el velo (también en las orillas fundidas del panel).
         // V116.1: solo si la franja salió de las capas del paquete. Con la escena de Guadalajara de la línea 116 (cada
         // tramo con su imagen y sus hitos) los monumentos caían encima de fachadas y de la catedral pintada.
         const hz = hzs && hzs[bi];
-        const paint = hz ? (cs) => { art(cs); if (!art.byScene) drawGdlHorizon(sc, hz, band, cs, camCx, camCy, T); bandVeil(sc, cs, 1, gdl); } : (cs) => { art(cs); bandVeil(sc, cs, 1, gdl); };
+        const paint = lados ? (cs) => drawPanelSides(sc, own, cs) : hz ? (cs) => { art(cs); if (!art.byScene) drawGdlHorizon(sc, hz, band, cs, camCx, camCy, T); bandVeil(sc, cs, 1, gdl); } : (cs) => { art(cs); bandVeil(sc, cs, 1, gdl); };
         paint(clips);
-        if (painted) featherBand = { paint, y1: clip.y1, y2: clip.y2 };
+        if (painted && !lados) featherBand = { paint, y1: clip.y1, y2: clip.y2 };   // V116.3: con la pintura seguida a los lados no hay borde que fundir
         // Unión con la franja de arriba (cambio de arte entre tramos o entre mitades).
-        if (a > y1 || i > 0) {
+        if (!conArena(sc) && (a > y1 || i > 0)) {   // V116.3: con arena pintada, la unión de arriba la hace joinOverPanel de lado a lado y la de abajo, `pie`
           const fade = gdl ? Math.min(240, (b - a) * 0.35) : Math.min(110, (b - a) * 0.2);
           if (a + fade > V.y1 && a < V.y2) {
             // V59.1.0: fundido con la de arriba, salvo bajo el dibujo trazado (su borde lo suaviza la sombra).
@@ -1223,6 +1272,7 @@
             // V116.2: ahí va sin espejo, más largo y también con la calidad baja del teléfono.
             const blend = !!(prev && !prev.painted && Math.abs(prev.y2 - a) < 0.5 && (gdl || qScale >= 0.85));
             if (blend) bandCrossfade(prev, a, fade, clip);
+            if (blend && sinEspejo(prev)) continue;   // V116.3: el fundido solo ya es continuo; la sombra dejaba una raya de lado a lado
             const g = ctx.createLinearGradient(0, a, 0, a + fade);
             // V66: en Guadalajara la sombra de unión es cálida y ligera (la hora dorada no se apaga al cambiar de tramo).
             if (gdl && sc.id !== 'metro') { g.addColorStop(0, blend ? 'rgba(74,36,32,0.16)' : 'rgba(74,36,32,0.3)'); g.addColorStop(1, 'rgba(74,36,32,0)'); }
@@ -1269,9 +1319,12 @@
           if (xl > V.x1 - F && xl < V.x2) featherStrip(xl, Math.min(xl + F, V.x2), fy1, fy2, true, featherBand.paint);
           if (xr < V.x2 + F && xr > V.x1) featherStrip(Math.max(xr - F, V.x1), xr, fy1, fy2, false, featherBand.paint);
         }
+        // V116.3: el borde de abajo (terminaba en un corte recto), de lado a lado. Los pisos de verdad se dibujan después, enteros.
+        if (pie && split - PIE_FEATHER < V.y2 && split > V.y1) featherStrip(Math.max(B.x1 - 80, V.x1), Math.min(B.x2 + 80, V.x2), Math.max(split - PIE_FEATHER, V.y1), split + 2, true, pie, PIE_FEATHER);
         // V60: el borde de arriba del primer tramo de Guadalajara también se funde con el cielo (antes, una línea recta
         // entre el atardecer morado de drawBackdrop y el cielo azul del dibujo, a la vista al empezar el mundo).
-        if (i === 0 && sc.theme === 'guadalajara') topHaze(sc.startY + sc.map.art[0].y * sc.scale, V, gdl);
+        if (i === 0 && conArena(sc)) bancoDeNubes(sc.startY, V, T);   // V116.3: cielo de día y nubes pintadas en lugar de la bruma morada
+        else if (i === 0 && sc.theme === 'guadalajara') topHaze(sc.startY + sc.map.art[0].y * sc.scale, V, gdl);
         // V60: en los demás tramos de Guadalajara con dibujo trazado (Centro Histórico, Los Portales), el dibujo se pinta
         // después de las franjas y tapaba el fundido con el tramo de arriba: quedaba un corte recto a lo ancho del
         // panel. Se repite aquí el mismo fundido (y la misma sombra de unión) sobre el ancho del panel.
@@ -1285,14 +1338,46 @@
     // Más corto que a los lados (64 u contra hasta 110): el dibujo es el arte principal y Sofía empieza ahí arriba.
     const { prev, a } = J, fade = Math.min(J.fade, 64), top = sc.startY + sc.map.art[0].y * sc.scale;
     if (Math.abs(top - a) > 1 || a + fade <= V.y1 || a >= V.y2) return;
-    const x1 = Math.max(V.x1, sc.x0), x2 = Math.min(V.x2, sc.x0 + sc.drawW);
+    const todo = conArena(sc), x1 = todo ? V.x1 : Math.max(V.x1, sc.x0), x2 = todo ? V.x2 : Math.min(V.x2, sc.x0 + sc.drawW);   // V116.3: la pintura sigue a los lados; el mismo fundido para todo el ancho
     if (x2 <= x1) return;
     const blend = !!(prev && !prev.painted && Math.abs(prev.y2 - a) < 0.5);   // V116.2: en la ciudad, fundido sin espejo
     if (blend) bandCrossfade(prev, a, fade, { x1, x2, y1: Math.max(V.y1, a), y2: Math.min(V.y2, a + fade) });
+    if (blend && sinEspejo(prev)) return;   // V116.3
     const g = ctx.createLinearGradient(0, a, 0, a + fade);
     if (J.gdl) { g.addColorStop(0, blend ? 'rgba(74,36,32,0.16)' : 'rgba(74,36,32,0.3)'); g.addColorStop(1, 'rgba(74,36,32,0)'); }
     else { g.addColorStop(0, 'rgba(6,10,18,0.3)'); g.addColorStop(1, 'rgba(6,10,18,0)'); }
     ctx.fillStyle = g; ctx.fillRect(x1, a, x2 - x1, fade);
+  }
+
+  /* V116.3 · Cielo de día arriba del primer tramo de Guadalajara. La pintura abre con cielo azul y nubes blancas, pero arriba
+     se veía el atardecer morado de drawBackdrop con una bruma tapando el salto. Ahora el azul de la pintura sigue hacia
+     arriba con nubes pintadas del propio juego (las de las Cascadas, separadas una por una y con el tono de esta pintura),
+     y un banco de nubes cubre la línea donde empieza el dibujo. */
+  const NUBES_SRC = 'assets/scenes/guadalajara_pro_v2/nubes_guadalajara.webp';
+  const NUBES = [[0, 604, 657, 224], [0, 331, 458, 269], [464, 331, 435, 226]], BANCO = [0, 0, 970, 327];   // [x, y, ancho, alto] en su hoja
+  function cieloDeDia(y0, V, T) {
+    const g = ctx.createLinearGradient(0, y0 - 300, 0, y0);
+    g.addColorStop(0, '#2f86d8'); g.addColorStop(0.6, '#55b0f0'); g.addColorStop(1, '#7fd0ff');
+    ctx.fillStyle = g; ctx.fillRect(V.x1, V.y1, V.x2 - V.x1, y0 + 3 - V.y1);
+    const im = image(NUBES_SRC);
+    if (!ready(im)) return;
+    const cx = (V.x1 + V.x2) / 2, paso = 460, o = cx * 0.35 + (ropt.calm ? 0 : T * 5);   // más lejanas que el dibujo: siguen en parte a la cámara
+    for (let k = Math.floor((V.x1 - o - 330) / paso); k * paso + o < V.x2 + 330; k++) {
+      const n = NUBES[((k % 3) + 3) % 3], w = 180 + rnd(k, 5) * 130, h = w * n[3] / n[2];
+      ctx.globalAlpha = 0.8 + rnd(k, 11) * 0.15;
+      ctx.drawImage(im, n[0], n[1], n[2], n[3], k * paso + o + rnd(k, 7) * 140 - w / 2, y0 - 232 + rnd(k, 9) * 70 - h / 2, w, h);
+    }
+    ctx.globalAlpha = 1;
+  }
+  function bancoDeNubes(y0, V, T) {
+    if (V.y1 > y0 + 40) return;
+    const g = ctx.createLinearGradient(0, y0, 0, y0 + 14);   // la primera línea del dibujo entra desde el cielo, sin corte
+    g.addColorStop(0, '#7fd0ff'); g.addColorStop(1, 'rgba(127,208,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(V.x1, y0 - 1, V.x2 - V.x1, 15);
+    const im = image(NUBES_SRC);
+    if (!ready(im)) return;
+    const [bx, by, bw, bh] = BANCO, w = 540, h = w * bh / bw, paso = w * (1 - 118 / bw), o = ropt.calm ? 0 : Math.sin(T * 0.05) * 30;   // los lados de la hoja vienen fundidos en 118 px: ahí se enciman
+    for (let k = Math.floor((V.x1 - o - w) / paso); k * paso + o < V.x2; k++) ctx.drawImage(im, bx, by, bw, bh, k * paso + o, y0 - h + 30, w, h);
   }
 
   /* V60 · Bruma en el borde de arriba del dibujo del primer tramo de Guadalajara. Arriba queda el atardecer de
@@ -1317,9 +1402,10 @@
      aparte sobre los PANEL_FEATHER u de borde del panel y se recorta con un degradado (opaco en el borde, transparente
      hacia adentro); luego se compone encima. No repite el arte del panel a los lados (eso dejaría cornisas pintadas que
      parecen pisos), solo suaviza la línea. */
-  const PANEL_FEATHER = 64;
+  const PANEL_FEATHER = 64, PIE_FEATHER = 46;
   let featherCv = null, featherCx = null;
-  function featherStrip(x1, x2, y1, y2, fromLeft, paint) {
+  /** `pie` > 0: el borde fundido es el de abajo (y2) y mide `pie` unidades; si no, el de un lado. */
+  function featherStrip(x1, x2, y1, y2, fromLeft, paint, pie) {
     if (x2 - x1 < 1 || y2 - y1 < 1 || typeof document === 'undefined') return;
     const m = ctx.getTransform();
     const dx1 = Math.floor(m.a * x1 + m.e), dx2 = Math.ceil(m.a * x2 + m.e), dy1 = Math.floor(m.d * y1 + m.f), dy2 = Math.ceil(m.d * y2 + m.f);
@@ -1335,7 +1421,7 @@
     try { paint([{ x1, y1, x2, y2 }]); } finally { ctx = main; }
     // El borde del panel queda en x1 (izquierda) o x2 (derecha): ahí la franja es opaca y se desvanece hacia adentro.
     const edge = fromLeft ? x1 : x2, inner = fromLeft ? x1 + PANEL_FEATHER : x2 - PANEL_FEATHER;
-    const g = fc.createLinearGradient(edge, 0, inner, 0);
+    const g = pie ? fc.createLinearGradient(0, y2, 0, y2 - pie) : fc.createLinearGradient(edge, 0, inner, 0);
     g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.4, 'rgba(0,0,0,0.6)'); g.addColorStop(1, 'rgba(0,0,0,0)');
     fc.globalCompositeOperation = 'destination-in'; fc.fillStyle = g; fc.fillRect(x1, y1, x2 - x1, y2 - y1);
     fc.globalCompositeOperation = 'source-over';
@@ -1593,7 +1679,8 @@
 
   function drawBackdrop(G, V) {
     const top = G.world.scenes[0];
-    if (top.theme === 'guadalajara' && V.y1 < top.startY) {
+    if (conArena(top) && G.missionId === 'guadalajara') { if (V.y1 < top.startY) cieloDeDia(top.startY, V, G.world.t || 0); }
+    else if (top.theme === 'guadalajara' && V.y1 < top.startY) {
       const sky = image('assets/parallax/guadalajara_v584/00_cielo_atardecer.webp');
       const h = top.startY - V.y1;
       if (ready(sky)) ctx.drawImage(sky, V.x1, V.y1, V.x2 - V.x1, h);
@@ -2436,6 +2523,7 @@
     // hueco suave alrededor de ellos (la pieza sigue completa en lo demás, no se vuelve un fantasma entero).
     const keep = [[P.x, P.y - 6, 98]];   // V67: hueco mayor, el follaje no tapa a Sofía ni su plataforma
     for (const f of W.foes) if (!f.dead && inView(V, f.x - 60, f.y - 60, f.x + 60, f.y + 60)) keep.push([f.x, f.y, Math.max(46, (Math.max(f.w || 40, f.h || 40)) * 0.75)]);
+    if (!ropt.adornos) return;   // V116.3: ramas, columnas y barandales borrosos dibujados con código cruzaban el patio pintado como manchas
     const narrow = v.w < 520, q0 = ctx.imageSmoothingQuality;
     ctx.imageSmoothingQuality = 'low';   // piezas desenfocadas: el bicúbico no aporta y cuesta el triple
     for (const it of nearProps(W)) {
@@ -2517,6 +2605,88 @@
       const x1=Math.max(p.x1,V.x1),x2=Math.min(p.x2,V.x2);if(x2>x1){const g=ctx.createLinearGradient(0,p.y,0,p.y+12);g.addColorStop(0,'rgba(45,28,25,.26)');g.addColorStop(1,'rgba(45,28,25,0)');ctx.fillStyle=g;ctx.fillRect(x1,p.y+1,x2-x1,12);}
     }
   }
+  /* V116.3 · Finales pintados (assets/scenes/finales/). La última pantalla de cada misión eran franjas lisas dibujadas con
+     código: banqueta gris y asfalto negro en la ciudad, y en la Luna una barra gris con tres rectángulos que decían
+     «MÓDULO DE REGRESO». Ahora son pinturas recortadas del propio juego: la calle mojada de transit_street, las losas
+     lunares de espacial_oculto y la nave de la primera lámina, posada en su plataforma. Solo es imagen: la meta, la
+     física y los límites de cámara son los de siempre. Mientras un dibujo carga se ve lo de antes. */
+  const FIN = 'assets/scenes/finales/';
+  const FINALES = {   // u de mundo: w × h del dibujo, `up` arriba de la línea que se pisa, x0 borde izquierdo
+    calle: { src: FIN + 'ciudad_calle.webp', w: 720, h: 294.3, up: 8.8, x0: -394, bajo: '#0c0916' },
+    luna: { src: FIN + 'espacial_piso.webp', w: 1342.9, h: 340, up: 126, x0: -671.4, bajo: '#120f2a' }
+  };
+  const NAVE = { src: FIN + 'espacial_nave.webp', w: 540, h: 209.7, cx: 186, pie: 168, half: 367 };   // hoja: arriba la nave, abajo la plataforma
+  const finalUrls = (W) => W.scenes.length === 1 && W.scenes[0].theme === 'espacial' ? [FINALES.luna.src, NAVE.src]
+    : W.portal || W.poseidonArena || W.schoolMission || W.scenes[0].theme === 'submarino' ? [] : [FINALES.calle.src];
+  /* Piso a todo el ancho de la vista: el dibujo y, a sus lados, su espejo (la columna del borde queda junto a sí misma). */
+  function pisoFinal(f, y, V) {
+    const im = image(f.src);
+    if (!ready(im)) return false;
+    const y0 = y - f.up, y1 = Math.max(V.y1, y0), y2 = Math.min(V.y2, y0 + f.h), sx = im.naturalWidth / f.w, sy = im.naturalHeight / f.h;
+    if (y2 > y1) for (let i = Math.floor((V.x1 - f.x0) / f.w); f.x0 + i * f.w < V.x2; i++) {
+      const a = f.x0 + i * f.w, x1 = Math.max(V.x1, a), x2 = Math.min(V.x2, a + f.w), w = x2 - x1;
+      if (w < 0.5) continue;
+      if (!(i & 1)) { ctx.drawImage(im, (x1 - a) * sx, (y1 - y0) * sy, w * sx, (y2 - y1) * sy, x1, y1, w + 0.4, y2 - y1); continue; }
+      ctx.save(); ctx.translate(2 * a + f.w, 0); ctx.scale(-1, 1);
+      ctx.drawImage(im, (a + f.w - x2) * sx, (y1 - y0) * sy, w * sx, (y2 - y1) * sy, 2 * a + f.w - x2 - 0.2, y1, w + 0.4, y2 - y1);
+      ctx.restore();
+    }
+    if (V.y2 > y0 + f.h - 1) fillRect(V.x1, y0 + f.h - 1, V.x2 - V.x1, V.y2 - y0 - f.h + 1, f.bajo);
+    return true;
+  }
+  /* Brillo aplastado contra el piso (balizas, puerta del camión, motores). */
+  function brilloPiso(x, y, rx, ry, rgb, a) {
+    if (a <= 0.01) return;
+    ctx.save(); ctx.globalAlpha = Math.min(1, a); ctx.drawImage(haloSprite(rgb), x - rx, y - ry, rx * 2, ry * 2); ctx.restore();
+  }
+  /* La Luna: losas, plataforma y nave. Con el jefe en pie las balizas laten en ámbar y la nave espera apagada; al
+     vencerlo la plataforma se enciende en verde agua y los motores zumban; al subir, despega. */
+  function finalLuna(G, gx, y, V, T) {
+    const im = image(NAVE.src), W = G.world;
+    if (!ready(im) || !pisoFinal(FINALES.luna, y, V)) return false;
+    const x0 = gx - NAVE.cx, y0 = y - NAVE.pie, cerrado = W.foes.some((f) => f.isBoss && !f.secret && !f.dead);
+    const sale = W.bus.state === 'boarding' ? Math.max(0, G.timers.victory - 0.9) : 0, sube = sale * sale * 170, pulso = 0.5 + 0.5 * Math.sin(T * 2.6);
+    ctx.drawImage(im, 0, NAVE.half, im.naturalWidth, NAVE.half, x0, y0, NAVE.w, NAVE.h);
+    brilloPiso(gx + 58, y - 21, 172, 40, cerrado ? '255,166,70' : '120,255,226', cerrado ? 0.10 + 0.08 * pulso : 0.26 + 0.16 * pulso);
+    if (sale) brilloPiso(gx - 24, y - 22, 120, 30, '150,210,255', Math.max(0, 0.75 - sube / 260));
+    const nx = x0 + sale * sale * 46, ny = y0 - sube + (sale ? Math.sin(T * 40) * 0.6 : 0);
+    if (!cerrado) {   // motores: toberas en (−93, −66) y (−70, −68) respecto a la meta
+      const f = sale ? 1 : 0.45 + 0.2 * pulso, r = sale ? 26 + 6 * Math.sin(T * 31) : 13;
+      drawHalo(nx + 90, ny + 98, r, '120,205,255', f); drawHalo(nx + 112, ny + 101, r, '120,205,255', f);
+      if (sale) for (const [px, w] of [[92, 12], [114, 12], [150, 9], [196, 9]]) {
+        const h = 46 + 14 * Math.sin(T * 37 + px); ctx.save(); ctx.globalAlpha = 0.7; ctx.drawImage(haloSprite('150,220,255'), nx + px - w, ny + 104, w * 2, h * 2); ctx.restore();
+      }
+    }
+    ctx.drawImage(im, 0, 0, im.naturalWidth, NAVE.half, nx, ny, NAVE.w, NAVE.h);
+    return true;
+  }
+  /* Debajo de la última lámina (Luna, mar y cascadas) la pintura sigue en espejo, como un reflejo, y se va a oscuro. V71 ponía
+     ahí un mosaico con su propio cielo: se veía un corte recto y, en las cascadas, óvalos grises. `pie`: filas finales
+     de la lámina que ya vienen desvanecidas a negro (el santuario); el espejo arranca antes y las tapa. */
+  const BAJO = { espacial: { alto: 120, col: '#15122f', a: 0.12 }, submarino: { alto: 300, col: '#04122a', a: 0.3, pie: 30 }, cascadas: { alto: 230, col: '#062a44', a: 0.08 } };
+  const bajoDe = (sc) => BAJO[String(sc.theme).startsWith('cascadas') ? 'cascadas' : sc.theme] || null;
+  function bajoLamina(G, sc, V) {
+    const B = bajoDe(sc), A = sc.map.worldArt, n = A.pages.length - 1, im = B && image(A.dir + A.pages[n]);
+    if (!B || ropt.depthPages === false || !ready(im)) return false;
+    const k = sc.scale * A.px, y0 = sc.endY - (B.pie || 0) * k, dy = sc.startY + n * A.pageH * k, dx = sc.x0 - (A.x0 || 0) * k, h = Math.min(B.alto, y0 - dy);
+    if (V.y2 <= y0 - 30) return true;
+    const x1 = Math.max(V.x1, dx), x2 = Math.min(V.x2, dx + A.width * k), sy = (y0 - h - dy) / k, sh = h / k;
+    const sX = im.naturalWidth / A.width, sY = im.naturalHeight / A.pageH;
+    ctx.save(); ctx.beginPath(); ctx.rect(V.x1, y0 - 0.6, V.x2 - V.x1, V.y2 - y0 + 0.6); ctx.clip();
+    ctx.translate(0, 2 * y0); ctx.scale(1, -1);
+    if (x2 > x1) ctx.drawImage(im, (x1 - dx) / k * sX, sy * sY, (x2 - x1) / k * sX, sh * sY, x1, y0 - h, x2 - x1, h);
+    mirrorSides(G, im, A, dx, k, y0 - h, sh, sy, V);
+    ctx.restore();
+    ctx.fillStyle = cachedDepthGrad('bajo|' + y0 + '|' + B.col, () => {
+      const g = ctx.createLinearGradient(0, y0 - 30, 0, y0 + h);
+      g.addColorStop(0, hexA(B.col, 0)); g.addColorStop(30 / (h + 30), hexA(B.col, B.a)); g.addColorStop(0.62, hexA(B.col, 0.72)); g.addColorStop(1, hexA(B.col, 1));
+      return g;
+    });
+    ctx.fillRect(V.x1, y0 - 30, V.x2 - V.x1, V.y2 - y0 + 30);
+    return true;
+  }
+  let bajoListo = false;   // la lámina de este cuadro ya cubrió lo de abajo: drawStreet no pone su franja lisa
+
   function drawStreet(G, V, T) {
     const W = G.world, s = W.street, y = s.y1;
     if (W.portal) {
@@ -2553,7 +2723,7 @@
           text(lbl, gate.x, gate.y - 124, 9.5, supercharged ? '#ffe56e' : '#8ef7ff', 'center', 900);
         }
       }
-      if (V.y2 >= y - 28) {
+      if (V.y2 >= y - 28 && !bajoListo) {
         fillRect(V.x1, y, V.x2 - V.x1, 200, '#186c7a');
         line(V.x1, y, V.x2, y, '#8effef', .85, 3);
       }
@@ -2567,7 +2737,7 @@
         ring(gx,gy-70,42,42,c,pulse,3);if(locked){line(gx-28,gy-70,gx+28,gy-70,c,.85,4);line(gx,gy-98,gx,gy-42,c,.85,4);}
         text(locked?'ESCOTILLA SELLADA':'ESCOTILLA ABIERTA',gx,gy-146,12,c,'center',900);
       }
-      if(V.y2>=y)fillRect(V.x1,y,V.x2-V.x1,Math.max(200,V.y2-y),'#0a1a2b');
+      if(V.y2>=y&&!bajoListo)fillRect(V.x1,y,V.x2-V.x1,Math.max(200,V.y2-y),'#0a1a2b');
       return;
     }
     if(W.schoolMission){drawSchoolStreet(G,V,T);return;}
@@ -2576,6 +2746,7 @@
     if (special === 'submarino' || special === 'espacial') {
       const marine = special === 'submarino', gate = W.bus;
       const gx = (gate.doorX1 + gate.doorX2) * 0.5;
+      if (!marine && finalLuna(G, gx, y, V, T)) return;
       fillRect(V.x1, y, V.x2 - V.x1, 18, marine ? '#41737a' : '#7f899d');
       fillRect(V.x1, y + 18, V.x2 - V.x1, 220, marine ? '#153644' : '#171a37');
       if(marine && drawAbyssObject(2,gx,y,144,true)){text('ESCOTILLA DE RESCATE',gx,y-132,11,'#e1f5ff');return;}
@@ -2587,10 +2758,14 @@
       return;
     }
     /* V100: fuera la fachada terminal procedural antigua sobre la imagen verdadera de la Plaza; quedan banqueta, asfalto y camión. */
-    text('PLAZA DE LAS JACARANDAS', W.bus.x1 + 170, y - 222, 14, '#d9ff65');
-    fillRect(V.x1, y, V.x2 - V.x1, 16, '#9aa5a8');
-    fillRect(V.x1, y + 16, V.x2 - V.x1, 220, '#262b30');
-    for (let lx = Math.floor(V.x1 / 90) * 90; lx < V.x2; lx += 90) fillRect(lx, y + 80, 46, 5, '#e8d36a', 0.7);
+    // V116.3: el rótulo solo donde de verdad es la plaza (salía también en la Barranca y en la Línea 3) y bajo la
+    // plataforma de arriba, que lo tapaba.
+    if (G.missionId === 'guadalajara') text('PLAZA DE LAS JACARANDAS', W.bus.x1 + 176, y - 158, 13, '#f3e6ff');
+    if (!pisoFinal(FINALES.calle, y, V)) {
+      fillRect(V.x1, y, V.x2 - V.x1, 16, '#9aa5a8');
+      fillRect(V.x1, y + 16, V.x2 - V.x1, 220, '#262b30');
+      for (let lx = Math.floor(V.x1 / 90) * 90; lx < V.x2; lx += 90) fillRect(lx, y + 80, 46, 5, '#e8d36a', 0.7);
+    }
     drawBus(G, W.bus, T);
   }
 
@@ -2604,15 +2779,20 @@
     const open = bus.state === 'boarding' || Math.abs(G.P.x - (bus.doorX1 + bus.doorX2) / 2) < 140;
     if (ready(busFrame)) {
       const idle = bus.state === 'waiting' ? Math.sin(T * 38) * 0.6 : 0;
+      // V116.3: el dibujo trae 20 u vacías abajo y además se ponía 14 u arriba: el camión flotaba. Ahora sus llantas
+      // pisan la calle, un paso detrás de Sofía, con su sombra; el humo del escape es suave, no círculos.
+      const piso = bus.y2 - 7, cx = (x1 + x2) / 2 + 4;
+      brilloPiso(cx, piso + 1, (x2 - x1) * 0.56, 13, '4,3,10', 0.95);
+      brilloPiso(cx, piso, (x2 - x1) * 0.47, 7, '4,3,10', 0.95);
       for (let i = 0; i < 3; i++) {
         const t = (T * 0.9 + i / 3) % 1;
-        circle(x1 - 6 - t * 34, y2 - 10 - t * 22, 5 + t * 9, '#c8d0d4', 0.32 * (1 - t));
+        drawHalo(x1 + 2 - t * 40, piso - 16 - t * 20, 9 + t * 16, '214,206,224', 0.42 * (1 - t));
       }
-      ctx.save();
-      ctx.globalAlpha = 0.98;
-      ctx.drawImage(busFrame, x1, y2 - 142 + idle, x2 - x1, 142);
-      ctx.restore();
-      if (open && bus.state === 'waiting') ring((bus.doorX1 + bus.doorX2) / 2, bus.y2 - 4, 40, 8, '#d9ff65', 0.6 + 0.3 * Math.sin(T * 6), 2);
+      ctx.drawImage(busFrame, x1, piso - 121.6 + idle, x2 - x1, 142);
+      if (open && bus.state === 'waiting') {
+        const a = 0.5 + 0.18 * Math.sin(T * 5), dx = (bus.doorX1 + bus.doorX2) / 2;
+        brilloPiso(dx, bus.y2 + 3, 62, 13, '255,226,140', a); drawHalo(dx, piso - 52, 44, '255,226,140', a * 0.55);
+      }
       if (bus.state === 'boarding') {
         fillRect(bus.doorX1 + off, y1 + 34, bus.doorX2 - bus.doorX1, y2 - y1 - 38, '#ffe9a8', 0.16);
       }
@@ -3562,18 +3742,38 @@
   }
 
   /* V116.2 · Brillo de apoyo: tramo del borde que se pisa, centrado en Sofía. Mide 300 u a cada lado y se apaga con la
-     distancia vertical (0 a 260 u). El segmentado verde sigue marcando el tablón que se atraviesa con BAJAR. */
+     distancia vertical (0 a 260 u). El segmentado verde sigue marcando el tablón que se atraviesa con BAJAR.
+     V116.3 · En piso firme es un resplandor suave (sin orilla) en vez de una raya de 2 px, que cruzaba las jardineras
+     pintadas como un hilo. Un solo drawImage por piso. */
   const WALK_R = 300, WALK_DY = 260;
+  let walkCv = null;
+  function walkSprite() {
+    if (walkCv || typeof document === 'undefined') return walkCv;
+    const c = document.createElement('canvas'); c.width = 128; c.height = 16;
+    const x = c.getContext('2d'), im = x.createImageData(128, 16);
+    for (let j = 0; j < 16; j++) for (let i = 0; i < 128; i++) {
+      const u = 1 - Math.abs((i + 0.5) / 64 - 1), w = (j + 0.5 - 7) / 3.4, k = (j * 128 + i) * 4;
+      im.data[k] = 255; im.data[k + 1] = 233; im.data[k + 2] = 196; im.data[k + 3] = Math.round(255 * Math.pow(u, 1.3) * Math.exp(-w * w));
+    }
+    x.putImageData(im, 0, 0);
+    return (walkCv = c);
+  }
   function walkGlow(p, P) {
     if (!P) return;
     const dy = Math.abs(p.y - (P.y + (P.h || 54) / 2));
     if (dy > WALK_DY || P.x < p.x1 - WALK_R || P.x > p.x2 + WALK_R) return;
     const a = 0.62 * (1 - dy / WALK_DY), x1 = Math.max(p.x1, P.x - WALK_R), x2 = Math.min(p.x2, P.x + WALK_R);
     if (x2 - x1 < 2) return;
-    const paso = p.drop ? 26 : 20, ancho = p.drop ? 16 : 20, col = p.drop ? '#bfe8d8' : '#ffe9c4';
-    for (let x = p.x1 + Math.floor((x1 - p.x1) / paso) * paso; x < x2; x += paso) {
-      const e = 1 - Math.abs(x + ancho / 2 - P.x) / WALK_R;
-      if (e > 0.02) fillRect(x, p.y - 1, Math.min(ancho, p.x2 - x), 2, col, a * e);
+    if (!p.drop) {
+      const im = walkSprite(), k = 128 / (WALK_R * 2);
+      if (!im) return;
+      const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * a * 0.62;
+      ctx.drawImage(im, (x1 - P.x + WALK_R) * k, 0, (x2 - x1) * k, 16, x1, p.y - 5, x2 - x1, 11);
+      ctx.globalAlpha = a0; return;
+    }
+    for (let x = p.x1 + Math.floor((x1 - p.x1) / 26) * 26; x < x2; x += 26) {
+      const e = 1 - Math.abs(x + 8 - P.x) / WALK_R;
+      if (e > 0.02) fillRect(x, p.y - 1, Math.min(16, p.x2 - x), 2, '#bfe8d8', a * e * 0.8);
     }
   }
 
@@ -3828,7 +4028,7 @@
     const bannerOn = typeof document !== 'undefined' && ((document.body && document.body.classList && document.body.classList.contains('bannerOn')) || !!(bannerEl && !bannerEl.hidden));
 
     ctx.save();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    placa(bx, bw, by);
     if (!bannerOn) {
       // Panel principal Obby + barra de energía Hyper Blox (cede el espacio superior mientras el letrero de tramo está visible).
       fillRR(bx, by, bw, bh, 11, hyper ? 'rgba(42,26,8,0.88)' : 'rgba(11,22,38,0.84)');
@@ -3860,7 +4060,7 @@
       // Aviso flotante de acción Obby (aro, baliza, caja, Hyper Blox).
       if (RX.callout && RX.calloutT > 0) {
         const a = Math.min(1, RX.calloutT / 0.45);
-        const cy = by + bh + 22;
+        const cy = by + bh + (bajito() ? 13 : 22);
         ctx.globalAlpha = a;
         ctx.font = '900 ' + (compact ? 12 : 14) + 'px system-ui,-apple-system,Segoe UI,sans-serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -4111,7 +4311,7 @@
     const bannerOn = typeof document !== 'undefined' && ((document.body && document.body.classList && document.body.classList.contains('bannerOn')) || !!(bannerEl && !bannerEl.hidden));
 
     ctx.save();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    placa(bx, bw, by);
     if (!bannerOn) {
       fillRR(bx, by, bw, bh, 11, superOn ? 'rgba(42,18,52,0.9)' : 'rgba(10,16,36,0.86)');
       ctx.strokeStyle = superOn ? '#ffd84d' : 'rgba(92,232,255,0.58)';
@@ -4159,7 +4359,7 @@
       // Aviso flotante orbital
       if (E.bannerMsg && E.bannerT > 0) {
         const a = Math.min(1, E.bannerT / 0.45);
-        const cy = by + bh + 22;
+        const cy = by + bh + (bajito() ? 13 : 22);
         ctx.globalAlpha = a;
         ctx.font = '900 ' + (compact ? 11.5 : 13.5) + 'px system-ui,-apple-system,Segoe UI,sans-serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -4488,7 +4688,7 @@
     const bannerOn = typeof document !== 'undefined' && ((document.body && document.body.classList && document.body.classList.contains('bannerOn')) || !!(bannerEl && !bannerEl.hidden));
 
     ctx.save();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    placa(bx, bw, by);
     if (!bannerOn) {
       fillRR(bx, by, bw, bh, 11, recOn ? 'rgba(54,22,42,0.9)' : 'rgba(15,24,42,0.86)');
       ctx.strokeStyle = recOn ? '#ffd84d' : 'rgba(255,148,194,0.6)';
@@ -4516,7 +4716,7 @@
 
       if (S.callout && S.calloutT > 0) {
         const a = Math.min(1, S.calloutT / 0.45);
-        const cy = by + bh + 22;
+        const cy = by + bh + (bajito() ? 13 : 22);
         ctx.globalAlpha = a;
         ctx.font = '900 ' + (compact ? 11.5 : 13.5) + 'px system-ui,-apple-system,Segoe UI,sans-serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -4795,6 +4995,7 @@
       const r = el.getBoundingClientRect();
       if (!(r.width > 0 && r.height > 0)) continue;
       hudBotY = Math.max(hudBotY, r.bottom);
+      if (el.id === 'builderHud' && r.top > 40) continue;   // V116.3: acostado va debajo de la vida, no quita ancho
       if (el.parentNode && el.parentNode.id === 'rightHud') hudDe = hudDe ? Math.min(hudDe, r.left) : r.left;
       else hudIz = Math.max(hudIz, r.right);
     }
@@ -4837,6 +5038,39 @@
     return !!(HM && HM.active && !G.room && G.state !== 'menu' && (HM.barranca.scenes.includes(G.tramo) || HM.metro.scenes.includes(G.tramo)));
   }
 
+  /* V116.3 · Placas de arriba al centro en teléfono acostado: al 82 % y colgadas del borde (ocupaban 62 de 412 px, y 92 en
+     los tramos con dos). Con un jefe a la vista ceden su lugar a la barra de vida, que antes quedaba encima de su cara;
+     en la Luna queda el combustible en una tirita, porque ahí sí hace falta para pelear. */
+  const bajito = () => cw > ch && ch / dpr < 500, PLACA_K = 0.82;
+  const jefeArriba = () => { const l = typeof document !== 'undefined' && document.body && document.body.classList; return !!l && (l.contains('bossBarOn') || l.contains('poseidonFight')); };
+  function placa(bx, bw, by, y0) {
+    if (!bajito()) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return; }
+    if (y0 == null) y0 = by > 14 ? by : 7;
+    ctx.setTransform(dpr * PLACA_K, 0, 0, dpr * PLACA_K, dpr * (bx + bw / 2) * (1 - PLACA_K), dpr * (y0 - by * PLACA_K));
+  }
+  function combustibleMini(G) {
+    const E = G.run && G.run.espacialOrbital;
+    if (G.missionId !== 'espacial' || !E || G.state !== 'playing' || G.room) return;
+    const w = 132, x = (cw / dpr - w) / 2 + 8, y = 43, f = Math.max(0, Math.min(1, E.fuel / (E.fuelMax || 100))), sup = E.supernovaT > 0;
+    ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fillRR(x - 20, y - 4, w + 25, 13, 6.5, 'rgba(8,12,26,0.72)');
+    text('🚀', x - 9, y + 2.8, 8.5, '#ffffff', 'center', 900);
+    fillRR(x, y, w, 5, 2.5, 'rgba(255,255,255,0.18)');
+    if (f > 0.01) fillRR(x, y, Math.max(5, w * f), 5, 2.5, sup ? '#ffd84d' : E.jetpackOn ? '#6ef7ff' : '#32c8ff');
+    ctx.restore();
+  }
+  /** Las seis placas de misión. Esperan a que se retiren las barras de cine del arranque (las tapaban a la mitad). */
+  function drawPlacas(G, T) {
+    if (ropt.cine !== false && G.run && G.state === 'playing' && G.run.t < 1.5) return;
+    if (bajito() && jefeArriba()) { combustibleMini(G); return; }
+    drawParafallsHud(G, T);
+    drawEspacialHud(G, T);
+    drawEscuelaHud(G, T);
+    drawGuadalajaraHud(G, T);
+    drawSubmarinoHud(G, T);
+    drawHuentitanMetroHud(G, T);
+  }
+
   function drawGuadalajaraHud(G, T) {
     const D = G.run && G.run.guadalajaraTapatio;
     if (G.missionId !== 'guadalajara' || !D || G.state !== 'playing' || G.room) return;
@@ -4851,7 +5085,7 @@
     const bannerOn = bannerShown();
 
     ctx.save();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    placa(bx, bw, by);
     if (!bannerOn) {
       fillRR(bx, by, bw, bh, 11, fiestaOn ? 'rgba(54,20,72,0.9)' : 'rgba(18,16,38,0.86)');
       ctx.strokeStyle = fiestaOn ? '#ffd84d' : 'rgba(192,132,252,0.62)';
@@ -4878,7 +5112,7 @@
 
       if (D.callout && D.calloutT > 0) {
         const a = Math.min(1, D.calloutT / 0.45);
-        const cy = by + bh + 22 + (hmHudOn(G) && !bannerShown() ? (compact ? 32 : 52) : 0);   // V64.2: debajo del recuadro de Huentitán/Metro
+        const cy = by + bh + (bajito() ? 13 : 22) + (hmHudOn(G) && !bannerShown() ? (bajito() ? 31 : compact ? 32 : 52) : 0);   // V64.2: debajo del recuadro de Huentitán/Metro
         ctx.globalAlpha = a;
         ctx.font = '900 ' + (compact ? 11.5 : 13.5) + 'px system-ui,-apple-system,Segoe UI,sans-serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -5058,7 +5292,7 @@
     const bannerOn = typeof document !== 'undefined' && ((document.body && document.body.classList && document.body.classList.contains('bannerOn')) || !!(bannerEl && !bannerEl.hidden));
 
     ctx.save();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    placa(bx, bw, by);
     if (!bannerOn) {
       fillRR(bx, by, bw, bh, 11, mareaOn ? 'rgba(8,46,66,0.92)' : 'rgba(8,22,42,0.86)');
       ctx.strokeStyle = mareaOn ? '#ffd84d' : 'rgba(56,189,248,0.62)';
@@ -5085,7 +5319,7 @@
 
       if (M.callout && M.calloutT > 0) {
         const a = Math.min(1, M.calloutT / 0.45);
-        const cy = by + bh + 22;
+        const cy = by + bh + (bajito() ? 13 : 22);
         ctx.globalAlpha = a;
         ctx.font = '900 ' + (compact ? 11.5 : 13.5) + 'px system-ui,-apple-system,Segoe UI,sans-serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -5284,7 +5518,7 @@
     const bw = compact ? Math.min(W - 28, 196) : 228, bh = mini ? 24 : compact ? 42 : 46; // V114
     const bx = Math.round((W - bw) / 2), by = gdl ? gdl.by + gdl.bh + 6 : compact && Hcss > W ? topBoxY(true) : 12;   // V116.2: acostado cabe arriba, entre los dos recuadros; abajo tapaba a Sofía
     ctx.save();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    placa(bx, bw, by, gdl && bajito() ? 7 + gdl.bh * PLACA_K + 4 : null);
     if (isB) {
       const B = HM.barranca, on = B.spiritT > 0;
       fillRR(bx, by, bw, bh, 11, 'rgba(10,28,18,0.82)');
@@ -7759,32 +7993,42 @@ const glowAt = (x, y, r, rgb, a) => drawHalo(x,y,r,rgb,a*alpha);
   const SWIM_STATE = { swimFloat: 'float', swim: 'surf', swimUnder: 'under', swimDown: 'down', swimUp: 'up', swimUpDiag: 'upDiag',
     swimDash: 'dash', swimKick: 'dash', swimHurt: 'hurt', waterLeap: 'leap', wadeIdle: 'wade', wade: 'wade', wadeRun: 'wadeRun', diveIn: 'diveIn' };
   const waterGrad = new WeakMap();
-  /* V58.1 · Brecha en el puente pintado del fondo del mar (desagüe): se "rompe" el tramo de puente con un hueco de
-     agua honda, bordes de piedra quebrada y escombros que caen. */
-  function drawBreach(d, T) {
-    const x1 = d.x1, x2 = d.x2, w = x2 - x1, top = d.y1 - 22, bot = d.y2 + 20;
-    const yk = (k) => top + (k / 6) * (bot - top), wob = (k) => (k % 2 ? 6 : 0) + Math.sin(k * 2.3) * 3;
-    ctx.save();
-    ctx.beginPath();
-    for (let k = 0; k <= 6; k++) { if (k) ctx.lineTo(x1 + wob(k), yk(k)); else ctx.moveTo(x1 + wob(k), yk(k)); }
-    for (let k = 6; k >= 0; k--) ctx.lineTo(x2 - wob(k + 1), yk(k));
-    ctx.closePath();
-    const g = ctx.createLinearGradient(0, top, 0, bot);
-    g.addColorStop(0, 'rgba(22,110,150,0.82)'); g.addColorStop(1, 'rgba(8,44,92,0.9)');
-    ctx.fillStyle = g; ctx.fill();
-    ctx.strokeStyle = 'rgba(52,72,70,0.9)'; ctx.lineWidth = 2.5; ctx.stroke();
-    ctx.restore();
-    // Bordes quebrados: trozos de piedra con musgo encima, a cada lado de la brecha.
-    for (const [ex, dir] of [[x1, 1], [x2, -1]]) {
-      for (let i = 0; i < 3; i++) {
-        const yy = top + 8 + i * 17, ww = 8 + ((i * 5) % 7), hh = 9 + (i % 2) * 4;
-        ctx.fillStyle = '#7d8f87'; ctx.beginPath(); ctx.moveTo(ex - dir * 3, yy); ctx.lineTo(ex + dir * ww, yy + 2); ctx.lineTo(ex + dir * (ww - 3), yy + hh); ctx.lineTo(ex - dir * 3, yy + hh - 1); ctx.closePath(); ctx.fill();
-        fillRect(Math.min(ex - dir * 3, ex + dir * ww), yy - 1, ww + 3, 2.5, '#86b84c', 0.9);
+  /* V58.1 · Brecha en el puente pintado del fondo del mar (desagüe): por ahí se baja buceando.
+     V116.3: era una caja plana con contorno, triángulos y cuadritos grises. Ahora es una abertura de agua honda con el
+     borde irregular y suave (se calcula una vez por tamaño y se reutiliza) y hebras de corriente que bajan por ella. */
+  const brechas = new Map();
+  function brechaSprite(w, h) {
+    const key = Math.round(w) + 'x' + Math.round(h);
+    if (brechas.has(key) || typeof document === 'undefined') return brechas.get(key) || null;
+    const R = 1.5, M = 16, cv = document.createElement('canvas'), W = cv.width = Math.ceil((w + M * 2) * R), H = cv.height = Math.ceil(h * R);
+    const x = cv.getContext('2d'), im = x.createImageData(W, H), D = im.data, sm = (a, b, v) => { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
+    const wob = (y, s) => Math.sin(y * 0.075 + s) * 4.2 + Math.sin(y * 0.17 + s * 2.3) * 2.1 + Math.sin(y * 0.34 + s * 4.1) * 0.8;
+    for (let j = 0; j < H; j++) {
+      const y = (j + 0.5) / R, l = M + 5 + wob(y, 1.3), r = M + w - 5 - wob(y, 4.7), fade = sm(0, 12, y) * sm(0, 16, h - y), t = y / h;
+      for (let i = 0; i < W; i++) {
+        const px = (i + 0.5) / R, e = Math.min(px - l, r - px), k = (j * W + i) * 4;
+        const dentro = sm(-2.5, 2.5, e), luz = Math.pow(Math.max(0, Math.sin(Math.PI * Math.max(0, Math.min(1, (px - l) / Math.max(1, r - l))))), 0.8) * (1 - 0.35 * t);
+        const canto = 1 - 0.52 * (1 - sm(1, 9, e)), g = (1 - 0.22 * t) * canto;   // canto de roca en sombra
+        D[k] = (12 + 16 * luz) * g; D[k + 1] = (78 + 62 * luz) * g; D[k + 2] = (132 + 58 * luz) * g;
+        D[k + 3] = 255 * 0.93 * dentro * fade;
       }
     }
+    x.putImageData(im, 0, 0);
+    if (brechas.size > 24) brechas.delete(brechas.keys().next().value);
+    brechas.set(key, cv);
+    return cv;
+  }
+  function drawBreach(d, T) {
+    const w = d.x2 - d.x1, top = d.y1 - 24, h = d.y2 + 24 - top, im = brechaSprite(w, h);
+    if (!im) return;
+    ctx.drawImage(im, d.x1 - 16, top, w + 32, h);
+    for (let i = 0; i < 4; i++) {   // corriente que baja: hebras claras, no flechas
+      const t = (T * 0.55 + i * 0.27) % 1, px = d.x1 + w * (0.24 + 0.17 * i) + Math.sin(T * 1.7 + i * 2) * 3, a = Math.sin(Math.PI * t);
+      ctx.save(); ctx.globalAlpha = 0.34 * a; ctx.drawImage(haloSprite('176,238,255'), px - 2.6, top + 6 + t * (h - 34), 5.2, 30); ctx.restore();
+    }
     for (let i = 0; i < 3; i++) {
-      const k = ((T * 0.8 + i * 0.37) % 1), px = x1 + w * (0.25 + i * 0.25) + Math.sin(T * 3 + i) * 3;
-      fillRR(px - 3, d.y2 + k * 70, 6, 5, 1.5, '#7d8c84', 0.8 * (1 - k));
+      const t = (T * 0.31 + i * 0.37) % 1, px = d.x1 + w * (0.3 + 0.2 * i) + Math.sin(T * 2.2 + i * 3) * 5;
+      ring(px, d.y2 + 6 - t * (h - 16), 1.8 + i * 0.5, 1.8 + i * 0.5, '#d6f6ff', 0.6 * Math.sin(Math.PI * t), 0.9);
     }
   }
 
@@ -9176,12 +9420,7 @@ drawHalo(p.x,p.y,rad,hexRgb(a[2]),.55+pulse*.18);
     drawContractFx(G, T, WM);
     { const c=G.run&&G.run.contract, MM=G.world&&(G.world.rail?G.world.rail.byScene[G.tramo]:G.world.metro); if(MM&&MM.scene===G.tramo&&!G.room&&G.state!=='menu'&&!(c&&c.mod==='noche'&&c.scene===G.tramo)){ const k=Math.hypot(WM.a,WM.b), at=(x,y)=>[WM.a*x+WM.c*y+WM.e,WM.b*x+WM.d*y+WM.f]; ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='lighter';drawMetroLights(G,T,at,k,ropt.contrast?0.5:0.38,MM);ctx.restore(); } }
     drawTrenAlerts(G, T, WM);   // V64.2: trenes que vienen desde fuera de cuadro
-    drawParafallsHud(G, T);
-    drawEspacialHud(G, T);
-    drawEscuelaHud(G, T);
-    drawGuadalajaraHud(G, T);
-    drawSubmarinoHud(G, T);
-    drawHuentitanMetroHud(G, T);
+    drawPlacas(G, T);
     if (debug) drawDebug(G);
     if (G.transition) {
       const tr = G.transition, a = 1 - Math.abs(tr.t / tr.dur - 0.45) / 0.45;

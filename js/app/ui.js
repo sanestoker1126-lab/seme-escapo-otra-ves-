@@ -439,7 +439,7 @@
       let f = null, best = Infinity;
       for (const q of W.foes) {
         if (!q.isBoss) continue;
-        q.hudBar = false;
+        q.hudBar = !!poseidonOn && q.kind === 'poseidon';   // V116.3: con su medidor arriba, sin otra barrita en la cabeza
         if (poseidonOn || G.state !== 'playing' || G.room || q.dead || q.region !== G.region || q.bossIntroStart == null) continue;
         const dx = Math.abs(q.x - P.x), dy = Math.abs(q.y - P.y);
         if (dx > G.view.w * 0.9 || dy > G.view.h * 0.8) continue;
@@ -546,6 +546,7 @@
           : P.jetpack ? 'PROPULSOR'
           : (G.missionId === 'parafalls' && !P.ground && P.vy > 40 ? 'PARACAÍDAS'
             : (G.missionId === 'espacial' && !P.ground && P.vy > 40 ? 'JETPACK' : 'SALTAR'));
+        jumpBtn.classList.toggle('largo', jumpLabel.textContent.length > 8);   // V116.3: PARACAÍDAS y PROPULSOR se salían del botón
       }
       const goalLabel = G.world.portal ? 'META: CRUZA EL PORTAL' : worldTheme === 'submarino' ? 'META: LLEGA A LA ESCOTILLA' : worldTheme === 'espacial' ? 'META: LLEGA AL MÓDULO' : 'META: LLEGA AL CAMIÓN';
       if (G.room && G.room.secret) set('objective', secretBoss ? 'JEFE SECRETO: ' + secretBoss.bossName : 'SALIDA: AL OTRO EXTREMO DE LA ZONA');
@@ -590,6 +591,7 @@
       const urgent = !!(cc && !cc.mainDone && cc.main.type === 'contrarreloj' && cc.main.t - cc.t < 10);
       if ($('objective').classList) $('objective').classList.toggle('urgent', urgent);
       const bump = (id) => { const el = $(id); if (el && el.classList) { el.classList.remove('hudBump'); void el.offsetWidth; el.classList.add('hudBump'); } };
+      { const tr = elOf('hudTramo'), largo = tr.textContent.length > 18; if (tr.classList && hudCache._tramoLargo !== largo) { hudCache._tramoLargo = largo; tr.classList.toggle('largo', largo); } }
       set('hudTime', fmtTime(r.t));
       if (hudCache._prevScore != null && r.score > hudCache._prevScore) bump('score');
       hudCache._prevScore = r.score;
