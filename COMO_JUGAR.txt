@@ -80,8 +80,10 @@ Con las 3 cargas llenas, Especial o Súper sueltan el Arcano Oculto
 (gasta las 3). En una secuencia de 3 golpes, Especial sigue la
 secuencia y solo Súper suelta el Oculto.
 
-Sofi: con 2 cargas, abajo, abajo-adelante, adelante (dos veces)
-+ Patada = Modo Vestía (una vez por ronda).
+Sofi: al quedarle la mitad de la vida entra SOLA y gratis al Modo
+Vestía (una vez por ronda). ¿Antes? Con 2 cargas: abajo,
+abajo-adelante, adelante (dos veces) + Patada. En Modo Vestía
+también pega en el aire (salta y Golpe o Patada).
 
 ¿Mucho brillo en los especiales? Opciones > Pantalla > Resplandores
 (Normales / Bajos / Mínimos). De fábrica: Bajos.
@@ -92,12 +94,20 @@ cámara van 20 % más pausados; la música y las voces no; el combate es
 el mismo). En el Reto Bluetooth manda la del anfitrión; si el otro
 teléfono tiene una versión sin esta opción, se juega a 100 %.
 
+¿Los golpes tardan en salir? De fábrica tus golpes salen al apretar;
+los de la CPU se preparan para que los veas venir. Opciones >
+Partida > Respuesta de tus golpes (Rápida / Con preparación). Si aun
+así se sienten tarde: Opciones > Pantalla > Medidor de respuesta.
+Juega una pelea y mira abajo «golpe __ ms» y «cuadros/s»: con menos
+de 55 cuadros/s, pon Calidad gráfica en Ahorro.
+
 ¿Se ve borroso, o el teléfono se calienta o va lento? Opciones >
-Pantalla > Calidad gráfica (Alta / Media / Ahorro). De fábrica: Alta
-(imagen nítida, luz del escenario en los peleadores y sombra). Si el
-teléfono no aguanta, baja sola y lo recuerda; tocar otra vez un nivel
-lo vuelve a probar. Ahorro gasta menos batería. Solo cambia el dibujo,
-no el combate.
+Pantalla > Calidad gráfica (Automática / Alta / Media / Ahorro). De
+fábrica: Automática (lo más nítido que tu teléfono aguante sin
+atrasar los golpes; lo prueba en la presentación de la pelea y lo
+recuerda). Alta = siempre nítida. Tocar otra vez un nivel lo vuelve a
+probar. Ahorro gasta menos batería. Solo cambia el dibujo, no el
+combate.
 
 --------------------------------------------------
 ¿Prefieres no instalar nada?

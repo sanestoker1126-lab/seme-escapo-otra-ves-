@@ -1,0 +1,12 @@
+# Sofi en Modo Vestía: 8 de los 103 cuadros válidos del paquete que el usuario entregó el 2026-11-08 (el archivo dice "POCHECHE" por
+# error; el usuario aclaró entonces que es Sofi en Modo Vestía). Paquete completo: repositorio King, carpeta
+# legend-of-presos/sources/entregas_2026-11-08/. Aquí van intactos solo los que usa tools/sofi_vestia_extra.py.
+128671ee7daa8a3dc5899fef528e6f027a24153bb5c9f5d7ef10f60c2f9246ba  POCHECHE_ATLAS_MASTER_GAME_READY.zip (origen)
+03d9df559b19063b79abf386ca00b4043cda6b6a374f8900c94f0e570502ba74  guard_00.png
+a19aebdb7bd1fab5665c64bb39cf3e7c57dd22d7f804c00f7c08db6b36bbcaec  guard_01.png
+b5f3698e2560b836a81e396e3e24c007d1f264caec65f34f66e8cadfd24345b9  guard_02.png
+8d86068113f0ccbb1f2797e41be5669c801661d0bfbc9163f1049a2c25059430  hurt_02.png
+e33f1e0d74cf35fc552e91d668093e8fedc814233f4becb284627a8a1d22c77f  hurt_03.png
+a7d392566d9950d7a7bbf1e5a35ecc4c354143dbc613af255b74f0488bf10885  claw_special_13.png
+06f329c76c32d0ccdb25ab957ae8c3890c7affcb13d0267fa5abc2c14b0b0598  claw_special_14.png
+75d1b9083682f90e2ec20d9f550b77c943a0324700b875b26f8401b6ec115bcd  claw_special_15.png

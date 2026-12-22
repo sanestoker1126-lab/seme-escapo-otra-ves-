@@ -1,0 +1,54 @@
+ERRORES METIDOS A PROPÓSITO en el código nuevo y qué prueba los detecta. Cómo: python3 -I mutar_respuesta.py CARPETA TEMPORAL
+
+sin mutar: las tres pruebas pasan
+la persona conserva la preparación larga                   detectado      41 luchadores, 164 golpes normales de la persona (162 conectan a esa distancia): pegan en el paso exacto de sus da
+también acelera a la CPU                                   detectado      el lado que no es persona conserva su preparación en los 164 golpes — MAL: personaje_08 puño; personaje_08 patada;
+toca los golpes acelerados del combo                       detectado      los golpes acelerados del combo (cuadros negativos) no se tocan
+sin opts.human aparece el campo (rompe la huella)          detectado      huella f2a83183cbcd3316… = la de la 8.ª entrega (12 combates): la calidad gráfica no toca la simulación
+especiales sin preparación                                 detectado      tempo.human: en especiales y súpers queda un cuarto (la pose se alcanza a ver)
+fuertes con media preparación                              detectado      tempo.human: ligeros, fuertes y aéreos de la persona sin preparación extra
+en 1 contra CPU las dos partes son persona                 detectado      Arcade: 1P persona, 2P CPU: [true,true]
+la opción «Con preparación» no hace nada                   detectado      Opciones › Respuesta = Con preparación: como antes: [true,false]
+Reto: acelera aunque el anfitrión no lo mande              detectado      Reto contra versión vieja (no manda quick): como antes en los dos: [true,true]
+Reto: Sofi nueva contra un teléfono viejo                  detectado      Sofi a media vida: solo se apaga en el Reto contra un teléfono que no la conoce
+dibuja ANTES de simular (un cuadro tarde)                  detectado      cuadro con paso: calidad → dibujo → paso → mezcla → escena → restaura → dibujo → medidor → fin
+la calidad cambia después de dibujar                       detectado      cuadro con paso: paso → mezcla → escena → restaura → dibujo → medidor → fin
+Automática prueba en el Reto Bluetooth                     detectado      en el Reto Bluetooth no prueba en la presentación (el otro teléfono esperaría)
+Automática prueba mientras se pelea                        detectado      en el Reto Bluetooth no prueba en la presentación (el otro teléfono esperaría)
+la red mide en pausa                                       detectado      en pausa no mide
+no guarda lo aprendido                                     detectado      guarda solo al comprobar un escalón (0 veces, no cada cuadro)
+guarda en el teléfono cada cuadro                          detectado      guarda solo al comprobar un escalón (314 veces, no cada cuadro)
+sube sin margen                                            detectado      parámetros de Automática iguales en config y código
+sube aunque no conserve los cuadros                        detectado      teléfono que se queda corto por poco (≈56 de 60): tampoco sube
+una pantalla de 120 cuenta como fallo                      detectado      lo mismo cuando ya se sabía que peleando iba a 120
+con tope de 30 también intenta subir                       detectado      tope de 30 (ahorro de batería): no intenta subir
+reintenta siempre (sin techo)                              detectado      teléfono débil: se queda en ×1 y tras 2 intentos fallidos ya no prueba (no alcanza 2 (20) → no alcanza 2 (20) → no
+saltar la presentación cuenta como fallo                   detectado      si saltan la presentación a media prueba se cancela ahí mismo (quedaban 600 ms), no al empezar a pelear, y sin cas
+saltar la presentación deja la prueba puesta               detectado      si saltan la presentación a media prueba se cancela ahí mismo (quedaban 0 ms), no al empezar a pelear, y sin casti
+al bajar no fija el techo                                  detectado      lo que tuvo que bajar queda como techo (no lo vuelve a probar hasta que caduque)
+si nada ayuda, regresa a lo nítido                         detectado      si nada ayuda (el cuello no es la gráfica) se queda en lo más barato: manda la respuesta
+medidor cuenta toques estando ocupado                      detectado      toque mientras ya pegaba (esperó a que acabara el otro golpe): no cuenta
+medidor cuenta el mismo toque dos veces                    detectado      toque mientras ya pegaba (esperó a que acabara el otro golpe): no cuenta
+precalienta sin orden de urgencia                          detectado      orden de urgencia y sin repetir (los dos lados usan el mismo luchador): victoria > especial > vestia > fuego > chi
+precalienta sin tope de memoria                            detectado      con tope de 3.02 Mpx sube lo urgente que cabe (base, golpes, chispas, especial, vestia, fuego, victoria) y deja 0 
+lo subido no queda fijo                                    detectado      lo subido queda fijo durante la pelea; lo que no cupo sigue como antes
+el relevo suelta también lo que se usa                     detectado      relevo de equipo: se suelta solo lo que ya nadie usa
+caminar cuenta como golpe en el medidor                    detectado      caminar no cuenta como toque de ataque
+«Alta» vieja no pasa a Automática                          detectado      de la 9.ª entrega con «alta» (era la de fábrica): pasa a Automática y conserva lo demás
+Media elegida a mano también se pierde                     detectado      Media y Ahorro, elegidas a mano, se respetan
+Alta elegida ahora vuelve a perderse                       detectado      «Alta» elegida en esta versión se respeta
+la CPU se compensa también sin persona                     detectado      Normal contra respuesta rápida ataca más seguido (45.6 → 43.0 por minuto)
+la CPU se cubre siempre (sin tope)                         detectado      multiplica reacción y agresividad (tope 0.95) sin tocar los datos originales
+Sofi: no se transforma sola                                detectado      a la mitad exacta (150/300) arranca sola en el primer paso libre, invencible 0 pasos
+Sofi: a un tercio de vida                                  detectado      a la mitad exacta (150/300) arranca sola en el primer paso libre, invencible 0 pasos
+Sofi: se transforma en el aire                             detectado      si cae a la mitad en el aire, espera a pisar el suelo
+Sofi: se repite tras el comando                            detectado      si ya se transformó con el comando, a media vida no se repite
+Sofi: cobra barra                                          detectado      a la mitad exacta (150/300) arranca sola en el primer paso libre, invencible 0 pasos
+Sofi: cambia solo al terminar (se pierde si la golpean)    detectado      cambia en el cuadro 10 del dibujo: 160 pasos tras la pausa (esperado 50 ± 2)
+Sofi: las garras ganan 20 % de daño                        detectado      las garras de la transformación hacen el mismo daño que antes (51 y 41)
+Sofi: coro y pilar del Arcano al transformarse             detectado      presentación propia: súper + rugido, sin coro del Arcano (angelic,vestia)
+Sofi: golpes aéreos en su forma normal                     detectado      en su forma normal sigue sin golpes aéreos (no hay cuadros)
+Sofi: reglas nuevas contra un teléfono viejo               detectado      vestiaAuto:false -> no se transforma sola
+revancha de Equipos sin precalentar                        detectado      revancha: vuelve calavera con sus 0 de 8 hojas arriba y las del relevo se sueltan (5 fijas)
+
+49 de 49 detectados

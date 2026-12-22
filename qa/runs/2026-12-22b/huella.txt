@@ -1,0 +1,11 @@
+¿LAS REGLAS DE ANTES SIGUEN INTACTAS? (para el Reto Bluetooth contra un teléfono con la 9.ª y para quien elija «Con preparación»)
+Cómo: node huella_sofi.mjs CARPETA_9a CARPETA_10a 60 · … 20 si · node huella.mjs CARPETA_9a CARPETA_10a A 14
+
+Sofi, 60 peleas con vestiaAuto:false (CPU + botonazos al azar), huella del Reto cada 10 pasos:
+  60 peleas, 362599 pasos · con Sofi transformada 19854 pasos (saltando 124) · peleas con huella distinta: 0
+Sofi, 20 peleas con las reglas nuevas (deben ser distintas: comprueba que la prueba sí ve el cambio):
+  20 peleas, 34830 pasos · con Sofi transformada 1787 pasos (saltando 5) · peleas con huella distinta: 20
+Los demás luchadores, estado completo cada 20 pasos, sin persona declarada:
+  DISTINTA sofi el_paisa_sistem
+  A) sin human: 13/14 peleas idénticas bit a bit (93824 pasos)
+  (la distinta es la de Sofi con las reglas nuevas, como se espera)

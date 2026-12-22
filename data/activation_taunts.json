@@ -821,8 +821,8 @@
       "hidden": {
         "clip": "modo_vestia",
         "frames": [
-          0,
-          8,
+          10,
+          12,
           16,
           23,
           31

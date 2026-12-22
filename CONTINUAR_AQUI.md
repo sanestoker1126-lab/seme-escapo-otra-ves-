@@ -1,6 +1,6 @@
 # CONTINUAR AQUÍ · Legend of Presos — El Escape de Puente Grande
 
-Estado al 2026-12-22 (9.ª entrega). Rama de GitHub: `puente-grande-leyendas-de-presos-26` (solo este juego; no comparte historia con
+Estado al 2026-12-22b (10.ª entrega). Rama de GitHub: `puente-grande-leyendas-de-presos-26` (solo este juego; no comparte historia con
 las otras ramas del repositorio, que son otro juego).
 
 ## Lee primero (en este orden, y no más)
@@ -17,7 +17,7 @@ No abras los HTML con `file://`.
 
 ## Probar
 ```bash
-npm run test:todo              # las 23 suites en Node (≈70 s); con --navegador, + 3 en Chromium (≈5 min)
+npm run test:todo              # las 24 suites en Node, hasta 4 a la vez (≈25 s); con --navegador, + 4 en Chromium de una en una (≈6 min)
 node tools/correr_todo.mjs --navegador --guardar qa/runs/AAAA-MM-DD   # + Chromium real, guarda la evidencia
 npm run test:navegador         # solo la de Chromium (necesita Playwright; PG_CHROMIUM=/ruta si hace falta)
 npm run manifest:check         # integridad contra MANIFEST_SHA256.txt
@@ -59,13 +59,33 @@ exactas antes de seguir) y `engine/pg_render.js` multiplica su `dt` por `timeK` 
 anuncia `sp: 1` (aplica la velocidad del anfitrión) y avisa de versiones distintas; prueba con dos pestañas:
 `npm run test:retobt`. Si vuelves a cambiar la simulación, sube `VERSION`.
 
-## Calidad gráfica (9.ª entrega)
-Opciones › Pantalla › Calidad gráfica (Alta de fábrica / Media / Ahorro). Todo es solo dibujo; los números están en
+## Respuesta de los golpes (10.ª entrega)
+- Quien juega no arrastra la preparación alargada de `tempo`: `data/config.json` → `tempo.human` (0 = sin cuadros extra, 1 = todos) por
+  fuerza del golpe; `engine/pg_sim.js` `quickAdd`. Quién es persona lo decide `humans()` en `engine/pg_game.js`. Sin `match.human` la
+  partida es bit a bit la de antes.
+- La CPU se compensa en `ai.vsHuman` (react = cubrirse, aggro = atacar). Si cambias `tempo.human`, vuelve a medir con
+  `qa/runs/2026-12-22b/equilibrio.mjs`.
+- Orden de un cuadro (`startLoop`): calidad → pasos → escena → dibujo. No vuelvas a encender el reloj de Pixi (`app.ticker`): dibujaba un
+  cuadro tarde. Cambiar la resolución vacía el lienzo; por eso va antes de dibujar (`gfxFeed`).
+- Precarga de imágenes: `PGLoader.matchSources/warm/cool`, tope `render.warmMpx` (millones de píxeles; 0 la apaga).
+- Pruebas: `npm run test:respuesta` y `npm run test:respuesta-navegador`. Mediciones: `qa/runs/2026-12-22b/latencia.mjs`, `orden.mjs`,
+  `subidas.mjs`, `toque_a_golpe.mjs`. En un teléfono: Opciones › Pantalla › Medidor de respuesta.
+
+## Sofi, Modo Vestía (10.ª entrega)
+`assets/combat/sofi/sofi.char.json` → `autoTransform` (movimiento y a qué vida), `modo_vestia.transformFrame`, `inputs.airVestia`. Los 8
+cuadros nuevos los pone `python3 -I tools/sofi_vestia_extra.py` (`--check` para comprobar) desde `sources/sofi_vestia_2026-11-08/`; no
+regeneres la hoja completa. Prueba: `npm run test:vestia`. En el Reto Bluetooth estas reglas solo se usan si los dos teléfonos anuncian
+`qk: 1`; si cambias otra vez la simulación, añade otra señal o sube `VERSION`, y prueba contra la versión anterior con
+`qa/runs/2026-12-22b/reto_versiones.mjs`.
+
+## Calidad gráfica (9.ª entrega; Automática desde la 10.ª)
+Opciones › Pantalla › Calidad gráfica (Automática de fábrica / Alta / Media / Ahorro). Todo es solo dibujo; los números están en
 `data/config.json` → `render.quality` y son los mismos que los de fábrica de `engine/pg_quality.js`. La prueba exige que
 coincidan: si cambias uno, cambia los dos.
 - `steps`: escalones de la red de seguridad (resolución máxima del lienzo y si va la luz de escenario).
 - `levels`: en qué escalón arranca cada nivel y si lleva silueta.
-- `governor`: cuándo baja la red; `rim`: fuerza, ancho y caída de la luz; `sil`: la silueta.
+- `auto`: cuándo sube y baja Automática (`engine/pg_quality.js`, clase `Auto`).
+- `governor`: cuándo baja la red de Alta y Media; `rim`: fuerza, ancho y caída de la luz; `sil`: la silueta.
 La luz usa las lámparas de `data/stages.json` → `lights` y el tono `ambient`, que es medido: si cambias el arte de un
 escenario, corre `python3 tools/luz_luchadores_fondos.py` y luego `--check`. La red guarda lo aprendido en
 `localStorage` (`pg_gfx_red_v1`); para que vuelva a probar, toca un nivel en Opciones. `game.html?diag=1` dice en qué

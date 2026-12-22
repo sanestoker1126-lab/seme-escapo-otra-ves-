@@ -1,0 +1,43 @@
+$ node tools/respuesta_navegador.mjs --capturas qa/runs/2026-12-22b/capturas
+=== 3) CALIDAD AUTOMÁTICA EN UNA PELEA ===
+OK    arranca en ×1 y prueba en la presentación: intro ×1 → intro ×1.95 → intro ×1 → fight ×1
+OK    la pelea empieza en el escalón comprobado: calidad gráfica: auto · dibujo ×1 · luz no · red fin · escalón 3/3 (nuevo) · no alcanza 2 (26.3)
+
+=== 1) CADA CUADRO ENSEÑA SU PROPIO ESTADO ===
+OK    escena y dibujo en el mismo cuadro: 91 de 91 (antes 0)
+
+=== 2) PRECALENTADO ===
+OK    antes de pelear se subieron 31 hojas (10.8 Mpx)
+OK    primer golpe de cada tipo, hojas y texturas de partículas subidas en plena pelea: puño 0 · patada 0 · especial 0 · súper 0
+OK    el puño y la patada sí conectaron (la prueba mide lo que dice)
+
+=== 4) MEDIDOR DE RESPUESTA ===
+OK    «60 cuadros/s · nitidez ×1 · golpe 16 ms» (6 golpes medidos)
+OK    abajo, dentro de la pantalla y sin recibir toques
+OK    la pausa sigue funcionando
+
+=== 5) OPCIONES ===
+OK    Calidad gráfica: Automática* · Alta · Media · Ahorro; guarda lo elegido
+OK    Respuesta de tus golpes: Rápida* · Con preparación; guarda lo elegido
+OK    Medidor de respuesta: interruptor que se apaga
+OK    al salir de la pelea el medidor se quita
+OK    sin errores en la página
+
+=== 6) MEMORIA DE VIDEO EN PELEAS SEGUIDAS ===
+     wasirris vs valentina_niebla: 23.6 Mpx vivos en la gráfica (precalentados 15.9, 11 sin lugar) · 20 imágenes
+     tobi vs calavera: 11.5 Mpx vivos en la gráfica (precalentados 10.8, 0 sin lugar) · 17 imágenes
+     diego_cancha vs sofi: 16.3 Mpx vivos en la gráfica (precalentados 15.5, 3 sin lugar) · 14 imágenes
+     mateo vs toker: 9.3 Mpx vivos en la gráfica (precalentados 8.6, 0 sin lugar) · 10 imágenes
+     tobi vs calavera: 11.5 Mpx vivos en la gráfica (precalentados 10.8, 0 sin lugar) · 17 imágenes
+OK    la misma pelea ocupa lo mismo la 2.ª y la 5.ª vez (11.5 y 11.5 Mpx): lo de las otras se soltó
+OK    nunca se precalienta más del tope (16 Mpx)
+OK    sin errores
+
+=== 7) RELEVO DE EQUIPO ===
+OK    entró tatuado: sus 5 hojas ya están arriba y las 8 del que salió se soltaron
+OK    revancha: vuelve calavera con sus 8 de 8 hojas arriba y las del relevo se sueltan (0 fijas)
+OK    sin errores
+
+TODO OK
+
+EXIT=0 · 30.0 s

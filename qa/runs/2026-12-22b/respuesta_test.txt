@@ -1,0 +1,128 @@
+$ node tools/respuesta_test.mjs 
+=== A) DATOS ===
+OK    tempo.human: ligeros, fuertes y aéreos de la persona sin preparación extra
+OK    tempo.human: en especiales y súpers queda un cuarto (la pose se alcanza a ver)
+OK    la preparación de la CPU (tempo) sigue: se quitó solo a quien juega
+OK    ai.vsHuman: Normal y Difícil compensadas; Fácil no
+OK    calidad de fábrica: Automática (las otras no se mueven solas hacia arriba)
+OK    parámetros de Automática iguales en config y código
+OK    precalentado: tope 16 Mpx (64 MB de memoria de video)
+OK    tempo.human conserva TODO: VERIFICAR jugando
+OK    ai.vsHuman conserva TODO: VERIFICAR jugando
+
+=== B) GOLPES CON EL MOTOR REAL (todos los luchadores) ===
+OK    41 luchadores, 164 golpes normales de la persona (162 conectan a esa distancia): pegan en el paso exacto de sus datos, 0 cuadros extra
+OK    antes pegaban 4.8 pasos después en promedio (≈100 ms a 80 %)
+OK    el lado que no es persona conserva su preparación en los 164 golpes
+OK    77 especiales y súpers de la persona: un cuarto de la preparación extra
+OK    los golpes acelerados del combo (cuadros negativos) no se tocan
+OK    sin persona declarada la pelea es idéntica a la de antes (Reto contra un teléfono con versión vieja)
+
+=== C) QUIÉN CUENTA COMO PERSONA (código real de pg_game.js) ===
+OK    pg_game.js define humans y matchOpts
+OK    Arcade: 1P persona, 2P CPU: [true,false]
+OK    Entrenamiento: 1P: [true,false]
+OK    Versus en el mismo aparato: los dos: [true,true]
+OK    Equipos contra la CPU: 1P: [true,false]
+OK    Equipos entre dos personas: los dos: [true,true]
+OK    Opciones › Respuesta = Con preparación: como antes: null
+OK    Reto Bluetooth: manda lo que acordaron los teléfonos, no la opción local: [true,true]
+OK    Reto contra versión vieja (no manda quick): como antes en los dos: null
+OK    Sofi a media vida: solo se apaga en el Reto contra un teléfono que no la conoce
+
+=== D) ORDEN REAL DE UN CUADRO (startLoop) ===
+OK    pg_game.js define startLoop
+OK    cuadro con paso: calidad → paso → mezcla → escena → restaura → dibujo → medidor → fin
+OK    cuadro sin paso (60 cuadros/s a 48 pasos/s): se dibuja igual (calidad → mezcla → escena → restaura → dibujo → medidor → fin)
+OK    cuadro lento de 62 ms: 3 pasos y UN dibujo, el del último paso
+OK    en pausa se sigue dibujando, sin pasos ni medidor
+OK    sin combate (render cerrado) no dibuja
+OK    al parar, el bucle no se vuelve a pedir
+OK    si la escena falla, la simulación recupera sus valores y el bucle sigue vivo
+OK    Reto Bluetooth esperando al otro: un intento y se dibuja lo que hay
+OK    el reloj de Pixi queda apagado: nadie más dibuja (antes dibujaba él, un cuadro tarde)
+OK    un solo dibujo por cuadro en todo pg_game.js
+
+=== E) CALIDAD AUTOMÁTICA CON TELÉFONOS SINTÉTICOS ===
+OK    teléfono que va sobrado: queda en ×2 con luz tras la primera pelea (sube 2 → sube 1 → sube 0)
+OK    y no cambia nada mientras se pelea
+OK    teléfono débil: se queda en ×1 y tras 2 intentos fallidos ya no prueba (no alcanza 2 (20) → no alcanza 2 (20))
+OK    sus peleas corren siempre en ×1, a 60 cuadros/s
+OK    teléfono medio: se queda en un escalón intermedio (×1.5)
+OK    y ahí mantiene 60 cuadros/s peleando
+OK    pantalla de 120 que baja sola a 60 cuando nadie la toca: no cuenta como fallo, sube igual
+OK    lo mismo cuando ya se sabía que peleando iba a 120
+OK    teléfono que se queda corto por poco (≈56 de 60): tampoco sube
+OK    pantalla de 90: nunca se queda por debajo de 55 cuadros/s (escalón 3)
+OK    tope de 30 (ahorro de batería): no intenta subir
+OK    si saltan la presentación a media prueba se cancela ahí mismo (quedaban 600 ms), no al empezar a pelear, y sin castigo
+OK    peleando va lento: afloja a los 2.5 s y termina a 60 cuadros/s (escalones 1 → 2 → 3)
+OK    lo que tuvo que bajar queda como techo (no lo vuelve a probar hasta que caduque)
+OK    un tirón de 1.5 s (un especial pesado) no la hace bajar
+OK    si nada ayuda (el cuello no es la gráfica) se queda en lo más barato: manda la respuesta
+OK    recuerda el escalón y el techo
+OK    no vale para otro nivel ni otra pantalla, y caduca a los 7 días
+OK    guardado sin techo (versión anterior): puede volver a probar todo
+OK    un techo imposible se recorta al escalón guardado
+
+=== F) CONEXIÓN DE LA CALIDAD EN pg_game.js (código real) ===
+OK    pg_game.js define el bloque de calidad (gfxBootRes … gfxSync)
+OK    Automática arranca en ×1, sin luz y con silueta
+OK    en la presentación prueba y sube: lienzo 1.95 → 2.6 → 2
+OK    guarda solo al comprobar un escalón (3 veces, no cada cuadro)
+OK    peleando a 60 cuadros/s no toca el lienzo
+OK    en pausa no mide
+OK    ni en la pantalla de resultado
+OK    la siguiente pelea empieza en el escalón ya comprobado
+OK    en el Reto Bluetooth no prueba en la presentación (el otro teléfono esperaría)
+OK    Alta elegida a mano: ×2 desde el principio, con la red de seguridad de antes
+OK    el lienzo del menú arranca con esa resolución
+
+=== G) OPCIONES GUARDADAS ===
+OK    teléfono nuevo: Automática, respuesta rápida, medidor apagado
+OK    de la 9.ª entrega con «alta» (era la de fábrica): pasa a Automática y conserva lo demás
+OK    Media y Ahorro, elegidas a mano, se respetan
+OK    «Alta» elegida en esta versión se respeta
+OK    y volver a elegir Alta queda guardada como elegida
+OK    un guardado dañado no rompe el juego (opciones de fábrica)
+
+=== H) PRECALENTADO DE HOJAS (engine/pg_loader.js) ===
+OK    orden de urgencia y sin repetir (los dos lados usan el mismo luchador): base > golpes > chispas > especial > vestia > fuego > victoria
+OK    las texturas chicas de partículas van antes que todo
+OK    sin efectos de sprite (Simples) ni segundo luchador: no falla
+OK    con tope de 3.02 Mpx sube lo urgente que cabe (base, golpes, chispas, vestia, victoria) y deja 2 para cuando se dibujen
+OK    lo subido queda fijo durante la pelea; lo que no cupo sigue como antes
+OK    relevo de equipo: se suelta solo lo que ya nadie usa
+OK    sin gráfica o con tope 0: no hace nada
+OK    la pelea lo hace antes de arrancar el bucle
+OK    y en los relevos y la revancha de Equipos
+
+=== I) MEDIDOR DE RESPUESTA ===
+OK    sin golpes todavía: «63 cuadros/s · nitidez ×1.5 · golpe —»
+OK    toque libre → ataque dibujado en ese cuadro: 10 ms
+OK    el mismo toque no se cuenta dos veces
+OK    toque mientras ya pegaba (esperó a que acabara el otro golpe): no cuenta
+OK    si el paso cayó en el cuadro siguiente, se mide completo (28 ms)
+OK    lo golpearon antes de que saliera: no cuenta
+OK    se queda con los 9 últimos y muestra la mediana
+OK    caminar no cuenta como toque de ataque
+OK    tecla mantenida (repetición): cuenta la primera vez
+OK    se mide después de dibujar y se quita al salir de la pelea
+
+=== J) LA CPU COMPENSADA (engine/pg_ai.js) ===
+OK    Normal contra respuesta rápida ataca más seguido (39.4 → 45.8 por minuto)
+OK    pg_ai.js define versus
+OK    multiplica reacción y agresividad (tope 0.95) sin tocar los datos originales
+OK    sin persona, contra otra CPU o en Fácil: igual que antes
+
+=== K) INTERFAZ ===
+OK    Opciones › Partida: «Respuesta de tus golpes» (Rápida / Con preparación)
+OK    Opciones › Pantalla: «Calidad gráfica» con Automática primero
+OK    la ayuda dice lo que cuesta poner Alta en un teléfono que no aguanta
+OK    Opciones › Pantalla: «Medidor de respuesta», y dice lo que NO mide
+OK    el medidor no recibe toques (no estorba a los controles)
+OK    index.html = game.html
+
+TODO OK
+
+EXIT=0 · 1.1 s

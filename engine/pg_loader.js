@@ -75,6 +75,43 @@
       return n;
     },
     cachedCount(){ return Object.keys(_imgCache).length; },
+    // PRECALENTADO (2026-12-22b). Pixi sube cada hoja a la memoria de video la PRIMERA vez que la dibuja: el primer puño, el primer
+    // especial y su chispa daban su tirón justo al pegar (hasta 7 subidas en ese cuadro), y volvía a pasar si la hoja llevaba
+    // 60 s sin usarse (Pixi la descarta). matchSources() ordena las hojas del combate por lo pronto que salen: 0 poses de estado,
+    // 1 golpes normales, 2 chispas de impacto, 3 especiales/súper/transformación y sus FX, 4 el resto (victoria, entradas).
+    // warm() las sube en ese orden hasta `maxMpx` millones de pixeles (4 bytes cada uno) y las fija mientras dure el combate.
+    // parts = texturas chicas de partículas (PGFx.textures(), ≈0.9 Mpx entre todas): van primero, todo golpe las usa.
+    matchSources(chars, fx, parts){
+      const T = [[], [], [], [], []], put = (t, tex) => { if (tex && tex.source) T[t].push(tex.source); };
+      for (const tex of Object.values(parts || {})) put(0, tex);
+      for (const ch of chars){
+        if (!ch) continue;
+        const M = (ch.def && ch.def.moves) || {}, tier = {};
+        for (const mv of Object.values(M)){
+          const t = (mv.super || mv.special || mv.hidden || mv.transformsInto || mv.requiresTransformed) ? 3 : 1;
+          if (mv.clip && !(tier[mv.clip] <= t)) tier[mv.clip] = t;
+        }
+        for (const [name, list] of Object.entries(ch.clips || {}))
+          put(tier[name] != null ? tier[name] : /victor|defeat|result|intro|taunt|win/.test(name) ? 4 : /_vestia$/.test(name) ? 3 : 0, list && list[0]);
+      }
+      if (fx && fx.anims){
+        const spark = {}; for (const h of Object.values(fx.hitsparks || {})) if (h && h.anim) spark[h.anim] = 1;
+        for (const [id, A] of Object.entries(fx.anims)) put(spark[id] ? 2 : 3, A.tex && A.tex[0]);
+      }
+      return [...new Set([].concat(...T))];
+    },
+    warm(renderer, sources, maxMpx){
+      const TS = renderer && renderer.texture, out = { n: 0, mpx: 0, skipped: 0 };
+      if (!TS || typeof TS.initSource !== 'function' || !(maxMpx > 0)) return out;
+      for (const s of sources){
+        const a = s.pixelWidth * s.pixelHeight / 1e6;
+        if (s.destroyed || out.mpx + a > maxMpx){ out.skipped++; continue; }      // no cabe: se subirá al dibujarla, como antes
+        TS.initSource(s); s.autoGarbageCollect = false; out.n++; out.mpx += a;
+      }
+      return out;
+    },
+    // equipos: el que salió deja de estar fijado (Pixi lo descarta si pasa 60 s sin dibujarse), salvo lo que siga en uso
+    cool(sources, keep){ for (const s of sources) if (keep.indexOf(s) < 0) s.autoGarbageCollect = true; },
     async loadBody(entry, tipo){
       try {
         return (tipo === 'v248') ? await loadBodyMultipack(entry) : await loadNative(entry);

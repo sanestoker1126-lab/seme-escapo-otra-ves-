@@ -1,0 +1,40 @@
+tobi
+  puño                 punch              datos 6 pasos · antes 10 pasos = 167 ms a 100 %, 208 ms a 80 % · con respuesta rápida 6 pasos = 125 ms
+  patada               kick               datos 8 pasos · antes 14 pasos = 233 ms a 100 %, 292 ms a 80 % · con respuesta rápida 8 pasos = 167 ms
+  puño fuerte (→+P)    heavy_punch        datos 9 pasos · antes 18 pasos = 300 ms a 100 %, 375 ms a 80 % · con respuesta rápida 9 pasos = 188 ms
+  patada fuerte (→+K)  heavy_kick         datos 9 pasos · antes 18 pasos = 300 ms a 100 %, 375 ms a 80 % · con respuesta rápida 9 pasos = 188 ms
+  especial             fireball           datos 10 pasos · antes 23 pasos = 383 ms a 100 %, 479 ms a 80 % · con respuesta rápida 13 pasos = 271 ms
+  súper                super              datos 54 pasos · antes 68 pasos = 1133 ms a 100 %, 1417 ms a 80 % · con respuesta rápida 58 pasos = 1208 ms
+  Arcano Oculto        dm_oculto          datos 63 pasos · antes 77 pasos = 1283 ms a 100 %, 1604 ms a 80 % · con respuesta rápida 67 pasos = 1396 ms
+calavera
+  puño                 punch              datos 6 pasos · antes 8 pasos = 133 ms a 100 %, 167 ms a 80 % · con respuesta rápida 6 pasos = 125 ms
+  patada               kick               datos 8 pasos · antes 12 pasos = 200 ms a 100 %, 250 ms a 80 % · con respuesta rápida 8 pasos = 167 ms
+  puño fuerte (→+P)    heavy_punch        datos 9 pasos · antes 15 pasos = 250 ms a 100 %, 313 ms a 80 % · con respuesta rápida 9 pasos = 188 ms
+  patada fuerte (→+K)  heavy_kick         datos 11 pasos · antes 19 pasos = 317 ms a 100 %, 396 ms a 80 % · con respuesta rápida 11 pasos = 229 ms
+  especial             fireball           datos 10 pasos · antes 20 pasos = 333 ms a 100 %, 417 ms a 80 % · con respuesta rápida 13 pasos = 271 ms
+  súper                super              datos 53 pasos · antes 62 pasos = 1033 ms a 100 %, 1292 ms a 80 % · con respuesta rápida 55 pasos = 1146 ms
+  Arcano Oculto        panteon_final      datos 63 pasos · antes 72 pasos = 1200 ms a 100 %, 1500 ms a 80 % · con respuesta rápida 65 pasos = 1354 ms
+mateo
+  puño                 punch              datos 6 pasos · antes 8 pasos = 133 ms a 100 %, 167 ms a 80 % · con respuesta rápida 6 pasos = 125 ms
+  patada               kick               datos 8 pasos · antes 12 pasos = 200 ms a 100 %, 250 ms a 80 % · con respuesta rápida 8 pasos = 167 ms
+  puño fuerte (→+P)    heavy_punch        datos 9 pasos · antes 15 pasos = 250 ms a 100 %, 313 ms a 80 % · con respuesta rápida 9 pasos = 188 ms
+  patada fuerte (→+K)  heavy_kick         datos 9 pasos · antes 15 pasos = 250 ms a 100 %, 313 ms a 80 % · con respuesta rápida 9 pasos = 188 ms
+  especial             estocada_carmesi   datos 11 pasos · antes 22 pasos = 367 ms a 100 %, 458 ms a 80 % · con respuesta rápida 14 pasos = 292 ms
+  súper                super              datos 56 pasos · antes 68 pasos = 1133 ms a 100 %, 1417 ms a 80 % · con respuesta rápida 59 pasos = 1229 ms
+  Arcano Oculto        ultimo_turno_ex    datos 66 pasos · antes 78 pasos = 1300 ms a 100 %, 1625 ms a 80 % · con respuesta rápida 69 pasos = 1438 ms
+diego_cancha
+  puño                 punch              datos 6 pasos · antes 10 pasos = 167 ms a 100 %, 208 ms a 80 % · con respuesta rápida 6 pasos = 125 ms
+  patada               kick               datos 8 pasos · antes 13 pasos = 217 ms a 100 %, 271 ms a 80 % · con respuesta rápida 8 pasos = 167 ms
+  puño fuerte (→+P)    heavy_punch        datos 9 pasos · antes 17 pasos = 283 ms a 100 %, 354 ms a 80 % · con respuesta rápida 9 pasos = 188 ms
+  patada fuerte (→+K)  heavy_kick         datos 9 pasos · antes 17 pasos = 283 ms a 100 %, 354 ms a 80 % · con respuesta rápida 9 pasos = 188 ms
+  especial             null               datos 11 pasos · antes 11 pasos = 183 ms a 100 %, 229 ms a 80 %
+  súper                tiempo_extra       datos 57 pasos · antes 70 pasos = 1167 ms a 100 %, 1458 ms a 80 % · con respuesta rápida 60 pasos = 1250 ms
+  Arcano Oculto        tiempo_extra_ex    datos 63 pasos · antes 76 pasos = 1267 ms a 100 %, 1583 ms a 80 % · con respuesta rápida 66 pasos = 1375 ms
+sofi
+  puño                 punch              datos 6 pasos · antes 8 pasos = 133 ms a 100 %, 167 ms a 80 % · con respuesta rápida 6 pasos = 125 ms
+  patada               kick               datos 8 pasos · antes 12 pasos = 200 ms a 100 %, 250 ms a 80 % · con respuesta rápida 8 pasos = 167 ms
+  puño fuerte (→+P)    heavy_punch        datos 9 pasos · antes 15 pasos = 250 ms a 100 %, 313 ms a 80 % · con respuesta rápida 9 pasos = 188 ms
+  patada fuerte (→+K)  heavy_kick         datos 11 pasos · antes 19 pasos = 317 ms a 100 %, 396 ms a 80 % · con respuesta rápida 11 pasos = 229 ms
+  especial             estrella_caramelo  datos 13 pasos · antes 24 pasos = 400 ms a 100 %, 500 ms a 80 % · con respuesta rápida 16 pasos = 333 ms
+  súper                super_festiva      datos 56 pasos · antes 68 pasos = 1133 ms a 100 %, 1417 ms a 80 % · con respuesta rápida 59 pasos = 1229 ms
+  Arcano Oculto        estrella_caramelo  datos 13 pasos · antes 24 pasos = 400 ms a 100 %, 500 ms a 80 % · con respuesta rápida 16 pasos = 333 ms

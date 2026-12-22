@@ -1,3 +1,5 @@
+// 2026-12-22b (10.ª entrega): de fábrica pasa a «auto» (sus pruebas propias: tools/respuesta_test.mjs); aquí se siguen probando
+// las fijas (alta/media/ahorro), que se comportan igual que en la 9.ª.
 // Prueba del ACABADO GRÁFICO (2026-12-22, 9.ª entrega) — Opciones › Pantalla › "Calidad gráfica": nitidez a la densidad
 // del teléfono con RED DE SEGURIDAD por cuadros/s que recuerda lo aprendido, LUZ DE ESCENARIO en los luchadores, sombra de
 // SILUETA + mancha suave y MARCADOR con relieve. Todo es SOLO DIBUJO: la sección I comprueba que la simulación da la misma
@@ -28,9 +30,9 @@ const Q = quality({ Math, JSON, console });
 console.log("=== A) CONFIGURACIÓN (data/config.json render.quality = valores de engine/pg_quality.js) ===");
 {
   const q = cfg.render && cfg.render.quality;
-  ok(!!q && q.default === "alta", "render.quality existe y el nivel de fábrica es «alta»");
+  ok(!!q && q.default === "auto", "render.quality existe y el nivel de fábrica es «auto» (hasta la 9.ª era «alta»)");
   ok(!!q && canon(q.steps) === canon(Q.STEPS), `escalones iguales en config y código: ${q && JSON.stringify(q.steps)}`);
-  ok(!!q && canon(q.levels) === canon(Q.LEVELS), "niveles alta/media/ahorro iguales en config y código");
+  ok(!!q && canon(q.levels) === canon(Q.LEVELS), "niveles auto/alta/media/ahorro iguales en config y código");
   for (const [a, b] of [["governor", "GOV"], ["rim", "RIM"], ["sil", "SIL"]]) ok(!!q && canon(q[a]) === canon(Q[b]), `${a} igual en config y código`);
   ok(/TODO: VERIFICAR/.test((q && q._doc) || ""), "el _doc conserva TODO: VERIFICAR (cuadros/s y gusto en teléfono real)");
   const Cf = Q.conf(cfg), Cn = Q.conf(null);
@@ -58,7 +60,7 @@ console.log("\n=== B) ESCALONES SEGÚN LA PANTALLA ===");
   const si = (lv, d) => Q.startIndex(cfg, lv, d);
   ok(si("alta", 2.75) === 0 && si("media", 2.75) === 2 && si("ahorro", 2.75) === 3, "arranque en 2.75: alta 0 (2 + luz) · media 2 (1.5) · ahorro 3 (1)");
   ok(si("alta", 1) === 0 && si("media", 1) === 1 && si("ahorro", 1) === 1, "arranque en densidad 1: alta con luz · media y ahorro sin luz");
-  ok(Q.level(cfg, "ultra") === "alta" && Q.level(cfg, "media") === "media" && Q.level(cfg, undefined) === "alta", "nivel guardado inválido = alta");
+  ok(Q.level(cfg, "ultra") === "auto" && Q.level(cfg, "media") === "media" && Q.level(cfg, undefined) === "auto", "nivel guardado inválido = el de fábrica (auto)");
   ok(Q.silFor(cfg, "alta") && Q.silFor(cfg, "media") && !Q.silFor(cfg, "ahorro"), "sombra de silueta: alta y media sí, ahorro no");
   const L = Q.ladder(cfg, 2.75);
   ok(L.every((s, i) => i === 0 || (s.res <= L[i - 1].res && !(s.rim && !L[i - 1].rim))), "cada escalón cuesta igual o menos que el anterior");
@@ -196,15 +198,16 @@ if (block){
 }
 ok(/await app\.init\(\{[^}]*resolution: gfxBootRes\(\), autoDensity: true \}\);/.test(game), "app.init con resolution: gfxBootRes() y autoDensity (antes: siempre 1, imagen estirada)");
 ok(/var gfx = gfxSetup\(cfg\);[\s\S]{0,300}G\.render = new PGRender\(G\.app, \[p0, p1\], \{ gfx: gfx,/.test(game), "cada pelea: gfxSetup antes de crear el renderizador, que recibe gfx");
-ok(/if \(G\.qGov && !G\.paused && !G\.resultShown\)\{ var qn = G\.qGov\.feed\(frameMs\); if \(qn >= 0\) gfxStep\(qn\); else gfxSync\(\); \}/.test(game) && /var frameMs = now - G\.last;/.test(game),
+// 2026-12-22b: se mide al EMPEZAR el cuadro (gfxFeed), no después de dibujar: cambiar la resolución vacía el lienzo
+ok(/function gfxFeed\(frameMs\)\{\n\s*if \(G\.paused \|\| G\.resultShown\) return;/.test(game) && /\} else if \(G\.qGov\)\{ var qn = G\.qGov\.feed\(frameMs\); if \(qn >= 0\) gfxStep\(qn\); else gfxSync\(\); \}/.test(game) && /var frameMs = now - G\.last;\n\s*gfxFeed\(frameMs\);/.test(game),
   "el bucle mide el cuadro real (now − anterior) y no mide en pausa ni en la pantalla de resultado");
 ok(/PGQuality\.state\.rim = !!G\.render\._rimOn;/.test(game), "el diagnóstico dice la luz que DE VERDAD quedó (si la gráfica no compila el sombreador: no)");
-ok(/opt\("Calidad gráfica", "Alta = [^"]*baja sola y lo recuerda \(tocar otra vez un nivel lo vuelve a probar\)\. Ahorro = nitidez normal, sin luz ni silueta \(menos batería\)\. Solo dibujo", seg\(\["Alta", "Media", "Ahorro"\]/.test(fe),
-  "Opciones › Pantalla: «Calidad gráfica» Alta/Media/Ahorro con ayuda que dice qué hace (y que Ahorro no es exactamente «como antes»)");
-ok(/S\.set\("gfx", \["alta", "media", "ahorro"\]\[i\]\); try \{ if \(window\.PGQuality\) PGQuality\.forget\(window\.localStorage\); \} catch \(e\) \{\}/.test(fe),
+ok(/opt\("Calidad gráfica", "Automática = [^"]*Alta = siempre nítida[^"]*Ahorro = nitidez normal, sin luz ni silueta \(menos batería\)\. Tocar otra vez un nivel lo vuelve a probar", seg\(\["Automática", "Alta", "Media", "Ahorro"\]/.test(fe),
+  "Opciones › Pantalla: «Calidad gráfica» Automática/Alta/Media/Ahorro con ayuda que dice qué hace (y que Ahorro no es exactamente «como antes»)");
+ok(/S\.set\("gfx", GQ\[i\]\); try \{ if \(window\.PGQuality\) PGQuality\.forget\(window\.localStorage\); \} catch \(e\) \{\}/.test(fe),
   "tocar un nivel olvida lo aprendido (aunque sea el mismo nivel: el botón avisa en cada toque)");
 ok(/b\.addEventListener\("click", function\(\)\{ host\.querySelectorAll\("button"\)[^\n]{0,160}?self\._sfx\("ui"\); cb\(i\); \}\);/.test(fe), "el selector llama al tocar CUALQUIER botón, también el ya marcado");
-ok(/gfx: "alta",/.test(read("engine/pg_store.js")), "pg_store.js: de fábrica «alta»");
+ok(/gfx: "auto",/.test(read("engine/pg_store.js")), "pg_store.js: de fábrica «auto»");
 for (const h of ["game.html", "index.html"]){ const s = read(h); const a = s.indexOf('src="engine/pg_quality.js"'), b = s.indexOf('src="engine/pg_render.js"');
   ok(a > 0 && b > a, `${h} carga pg_quality.js antes de pg_render.js`); }
 ok(/PGQuality\.describe\(\)/.test(read("engine/pg_diag.js")), "?diag=1 muestra la calidad gráfica (nivel, ×resolución, luz, red y su registro)");

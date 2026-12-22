@@ -339,7 +339,9 @@ void main(void){
     }
     _spriteFor(i, f){
       const ch=this.chars[i]; let clip=ch.clips[f.clip]?f.clip:"idle";
-      if(f.transformed && ch.clips[clip+"_vestia"]) clip=clip+"_vestia";   // Modo Vestía persistente: moveset morado
+      if(f.transformed){   // Modo Vestía persistente: moveset morado; guardia de pie y mareo con su propio dibujo (la simulación usa los clips de respaldo)
+        const st=f.state, own=(st==="BLOCK"||st==="BLOCKSTUN")&&!f.crouch ? "guard_stand_vestia" : st==="DIZZY" ? "dizzy_vestia" : null;
+        if(own && ch.clips[own]) clip=own; else if(ch.clips[clip+"_vestia"]) clip=clip+"_vestia"; }
       // 2026-12-13: ENTRADA del primer round con su propio arte (clip "intro", si el personaje lo trae). Solo dibujo.
       let t=f.clipTime; const M=this._m;
       const enc = (M && global.PGCinematics && PGCinematics.encounterInfo) ? PGCinematics.encounterInfo(M) : null;
@@ -476,14 +478,15 @@ void main(void){
       for(let i=0;i<2;i++){
         const f=match.fighters[i], shells=P.aura[i], sp=this.sprites[i];
         const def=this.chars[i]&&this.chars[i].def, mv=def&&f.move&&def.moves[f.move];
-        const isHid = !!(mv && mv.hidden), isSup = f.state==="SUPER", isSeq = !!(mv && mv.seqStage>=2);
+        const isTr = !!(mv && mv.transformsInto);   // TRANSFORMACIÓN (Sofi, Modo Vestía): su violeta, no la luz del Arcano
+        const isHid = !!(mv && mv.hidden) && !isTr, isSup = f.state==="SUPER", isSeq = !!(mv && mv.seqStage>=2);
         const auraOn = !!(f.maxMode || isHid || isSup || isSeq) && !!sp.texture && sp.texture !== PIXI.Texture.EMPTY;
         if(!auraOn){
           for(let k=0;k<shells.length;k++) shells[k].visible=false;
         } else {
           const pulse = 0.5 + 0.5*Math.sin(tk*0.24 + i*1.3);
-          const colMain = isHid ? 0xfff5c0 : isSup ? 0xff4060 : isSeq ? 0xffb830 : 0xffcf4d;
-          const colEdge = isHid ? 0xb8f4ff : isSup ? 0xffc048 : isSeq ? 0xffe484 : 0xfff2a8;
+          const colMain = isTr ? 0xb44dff : isHid ? 0xfff5c0 : isSup ? 0xff4060 : isSeq ? 0xffb830 : 0xffcf4d;
+          const colEdge = isTr ? 0xff4fd8 : isHid ? 0xb8f4ff : isSup ? 0xffc048 : isSeq ? 0xffe484 : 0xfff2a8;
           const rimPx = (isHid ? 3.1 : isSup ? 2.7 : 2.2) + 0.55*pulse;
           const rise = 1.4 + 1.1*pulse;
           // MAX quieto (sin súper/oculto/secuencia) baja más: el contorno dorado doble leía como un segundo peleador
@@ -523,7 +526,7 @@ void main(void){
           tr.scale.set(snap.sx, snap.sy);
           tr.blendMode = addTrail ? "add" : "normal";
           tr.alpha = (0.46 - k * 0.08) * Math.max(0.35, this.fxK) * (0.5 + 0.5 * this.glowK);
-          tr.tint = isHid ? (k % 2 === 0 ? 0xfff4b8 : 0x88f0ff)
+          tr.tint = isTr ? (k % 2 === 0 ? 0xb44dff : 0xff4fd8) : isHid ? (k % 2 === 0 ? 0xfff4b8 : 0x88f0ff)
                   : isSup ? (k % 2 === 0 ? 0xff3855 : 0xffb840)
                   : isSeq ? (k % 2 === 0 ? 0xffc44d : 0xff2a3c)
                   : (f.maxMode ? 0xffe088 : 0x55ccff);
@@ -970,10 +973,11 @@ void main(void){
       if(match.cinematic){
         const a=match.cinematic.actor, f=F[a], def=this.chars[a]&&this.chars[a].def;
         const mv=def&&f&&f.move&&def.moves[f.move];
-        const isHid = !!(mv && mv.hidden) || match.cinematic.kind==="hidden";
-        cutActor = a; cutKind = isHid ? "hidden" : (match.cinematic.kind||"super");
+        const isTr = !!(mv && mv.transformsInto), isHid = !isTr && (!!(mv && mv.hidden) || match.cinematic.kind==="hidden");
+        cutActor = a; cutKind = isTr ? "transform" : isHid ? "hidden" : (match.cinematic.kind||"super");
         cut = (mv&&mv.name) ? mv.name.toUpperCase() : (cutKind==='grab' ? "LLAVE DE COMANDO" : isHid ? "ARCANO OCULTO" : "SÚPER ESPECIAL");
-        cutSub = isHid ? "★ ARCANO OCULTO CELESTIAL · " + this.names[a].toUpperCase() + " ★"
+        cutSub = isTr ? "★ TRANSFORMACIÓN · " + this.names[a].toUpperCase() + " ★"
+               : isHid ? "★ ARCANO OCULTO CELESTIAL · " + this.names[a].toUpperCase() + " ★"
                : cutKind==='grab' ? "✦ LLAVE DE COMANDO · " + this.names[a].toUpperCase() + " ✦"
                : "⚡ SÚPER ESPECIAL · " + this.names[a].toUpperCase() + " ⚡";
       }
@@ -982,10 +986,10 @@ void main(void){
         this._cutKey=cKey;
         T.cut.text=cut; T.cutSub.text=cutSub;
         if(cut){
-          const isHid = cutKind==="hidden";
-          const bCol = isHid ? 0xffe484 : (cutActor===0 ? 0xe61e2e : 0xe5a93b);
+          const isHid = cutKind==="hidden", isTr = cutKind==="transform";
+          const bCol = isTr ? 0xb44dff : isHid ? 0xffe484 : (cutActor===0 ? 0xe61e2e : 0xe5a93b);
           this._fill(T.cut, isHid ? 0xffffff : 0xfff4e0);
-          this._fill(T.cutSub, isHid ? 0x9fe8ff : 0xffc44d);
+          this._fill(T.cutSub, isTr ? 0xd98cff : isHid ? 0x9fe8ff : 0xffc44d);
           const cg = this.cutBg; cg.clear();
           cg.poly([W*0.14, 76, W*0.88, 76, W*0.84, 138, W*0.10, 138]).fill({color:0x05070c, alpha:0.90}).stroke({color:bCol, width:2.5});
           cg.poly([W*0.14, 76, W*0.88, 76, W*0.875, 81, W*0.135, 81]).fill({color:bCol, alpha:0.95});

@@ -4,6 +4,10 @@
 // 2) invitado de una versión SIN la opción (se simula quitando sp:1 de sus mensajes): la sala del anfitrión lo avisa y
 //    los dos juegan a 100 % (antes: anfitrión a 80 % y el invitado a tirones esperando).
 // 3) "hello" de protocolo 2 (APK anterior): aviso visible en la sala.
+// 4) 2026-12-22b, Sofi con dos versiones iguales: se transforma sola a media vida en los DOS teléfonos, en el mismo paso, y los
+//    golpes de los dos salen con respuesta rápida; sin desincronización.
+// 5) 2026-12-22b, Sofi contra un invitado de la versión anterior (sin sp ni qk): aviso en las DOS salas y los dos simulan con
+//    las reglas de antes (no se transforma sola, golpes con preparación); sin desincronización.
 // No prueba Bluetooth real (eso solo en dos teléfonos). Uso: node tools/reto_bt_navegador.mjs [puerto]
 // Sale con 2 (NO EJECUTADA) si no hay Playwright/Chromium.
 import { spawn } from "node:child_process"; import http from "node:http"; import path from "node:path"; import { fileURLToPath } from "node:url";
@@ -85,6 +89,28 @@ try {
     await conectar(A, B);
     ok((await nota(A)) === "", "al conectar de nuevo con la misma versión, el aviso desaparece");
     await ctx.close(); }
+
+  // Sofi (la elige el invitado) baja a 45 % de vida en el MISMO paso de los dos teléfonos (dentro de la simulación, como un golpe)
+  const herir = (p) => p.evaluate(() => { const S = window.PGSim.step; window.PGSim.step = function(m, d, i){ if (m.phase === "fight" && !window.__hecho){ window.__hecho = m.frame; m.fighters[1].hp = Math.floor(m.fighters[1].maxHp * 0.45); } const r = S.call(this, m, d, i); if (m.fighters[1].transformed && !window.__tr) window.__tr = m.frame; return r; }; });
+  const estado = (p) => p.evaluate(() => { const m = window.__PGGAME.match; return { id: window.__PGGAME.ids[1], tr: window.__tr || 0, hecho: window.__hecho, humanos: m.human ? m.human.slice() : null, viejas: !!m.vestiaOld, meter: m.fighters[1].meter, desync: window.__desync.slice() }; });
+  async function conSofi(A, B){ await B.click('.pg-cell[data-id="sofi"]'); await wait(300); for (const p of [A, B]) await herir(p); }
+  console.log("\n=== 4) SOFI A MEDIA VIDA, MISMA VERSIÓN ===");
+  { const ctx = await browser.newContext(); const A = await abrir(ctx, "anfitrión", "80"), B = await abrir(ctx, "invitado", "80");
+    await conectar(A, B); await conSofi(A, B);
+    ok((await nota(A)) === "" && (await nota(B)) === "", "sala sin avisos");
+    await pelear(A, B); const [a, b] = await Promise.all([estado(A), estado(B)]);
+    ok(a.id === "sofi" && a.tr > 0 && a.tr === b.tr && a.hecho === b.hecho, `se transforma en los dos teléfonos en el mismo paso (${a.tr} / ${b.tr}; vida a 45 % en el ${a.hecho})`);
+    ok(JSON.stringify(a.humanos) === "[true,true]" && JSON.stringify(b.humanos) === "[true,true]" && !a.viejas && !b.viejas, "los dos con respuesta rápida de los golpes");
+    ok(!a.desync.length && !b.desync.length, "sin desincronización (huellas iguales)"); await ctx.close(); }
+
+  console.log("\n=== 5) SOFI CONTRA LA VERSIÓN ANTERIOR ===");
+  { const ctx = await browser.newContext(); const A = await abrir(ctx, "anfitrión", "80"), B = await abrir(ctx, "invitado-viejo", "80");
+    await B.evaluate(() => { const s = window.PGNet.send; window.PGNet.send = (o) => { if (o && ("sp" in o || "qk" in o)){ o = Object.assign({}, o); delete o.qk; } return s(o); }; });
+    await conectar(A, B); await conSofi(A, B);
+    const nA = await nota(A); ok(/versión anterior: en este reto los golpes salen con preparación y Sofi no se transforma sola/.test(nA) && !/100 %/.test(nA), `la sala lo avisa: «${nA}»`);
+    await pelear(A, B); const [a, b] = await Promise.all([estado(A), estado(B)]);
+    ok(a.tr === 0 && b.tr === 0 && a.viejas && b.viejas && a.humanos === null && b.humanos === null, "reglas de antes en los dos: no se transforma sola y los golpes salen con preparación");
+    ok(a.hecho > 0 && a.hecho === b.hecho && !a.desync.length && !b.desync.length, "sin desincronización"); await ctx.close(); }
 
   ok(errs.length === 0, `consola sin errores (${errs.length})` + (errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""));
 } catch (e) { ok(false, "excepción: " + (e && e.stack || e)); }

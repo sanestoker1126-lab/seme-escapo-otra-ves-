@@ -109,6 +109,12 @@
       events:[], notice:{ kind:"", side:-1, frame:-999 }, cfg:CFG
     };
     const EN=CFG.encounter; if(EN && EN.enabled && EN.frames>0 && !(opts && opts.noEncounter)){ m.encounter=EN.frames|0; m.phaseT+=m.encounter; }
+    // RESPUESTA RÁPIDA (2026-12-22): qué lados maneja una PERSONA (ver quickAdd). Sin opts.human el campo no existe y la
+    // partida es bit a bit la de siempre.
+    if(opts && opts.human) m.human=[!!opts.human[0], !!opts.human[1]];
+    // SOFI A MEDIA VIDA (2026-12-22): opts.vestiaAuto===false = las reglas de antes (sin cambio automático, sin golpes aéreos en
+    // Modo Vestía, transformada al TERMINAR el golpe). Solo lo usa el Reto Bluetooth contra un teléfono con la versión anterior.
+    if(opts && opts.vestiaAuto===false) m.vestiaOld=true;
     return m;
   }
 
@@ -238,6 +244,14 @@
     const baseAdd=tempoAddOf(name, mv, air, defs); if(baseAdd<=0) return 0;
     const cap=R.blockCancelMax!=null ? R.blockCancelMax : 99;
     return Math.min(cap, Math.max(1, Math.round(baseAdd*R.blockCancelSlow))); }
+  // RESPUESTA RÁPIDA (config.tempo.human, 2026-12-22): quien maneja una PERSONA (match.human[lado]) no arrastra la preparación
+  // alargada de `tempo`: aprieta y el golpe sale. La CPU la conserva (sus golpes se ven venir). Factor por fuerza del golpe
+  // (0 = sin cuadros extra, 1 = todos). Solo recorta cuadros EXTRA del arranque: los acelerados del combo (negativos), el
+  // activo, la recuperación, el daño y la ventaja al pegar o bloquear no cambian.
+  function quickAdd(add, name, mv, air, defs){
+    const dT=defs && defs.tempo, H=(dT && dT.human) || (CFG.tempo && CFG.tempo.human); if(!H || !(add>0)) return add;
+    const k=H[tempoTier(name, mv, air)];
+    return (typeof k==="number" && isFinite(k)) ? Math.round(add*Math.max(0, Math.min(1, k))) : add; }
   // cuadro VIRTUAL del golpe: el arranque (1..S0) se estira sobre S0+add cuadros reales; después corre igual que antes
   function tempoFrame(f, mv){
     const add=f.tempoAdd||0, m=++f.tempoT; if(!add) return m; const S0=mv.frames.startup;
@@ -544,6 +558,7 @@
     // normales a golpes rápidos y fuertes. Solo el arranque; activo y recuperación iguales.
     const oppF = match.fighters[1-f.side], nCombo = (f.comboCount>0 && COMBO_STUN[oppF.state]) ? f.comboCount : 0;
     f.tempoAdd = !mv.frames ? 0 : nCombo ? comboSpeedAdd(name, mv, air, nCombo, defs) : fromAtk ? blockCancelAdd(name, mv, air, defs) : tempoAddOf(name, mv, air, defs); f.tempoT=0;
+    if(f.tempoAdd>0 && match.human && match.human[f.side]) f.tempoAdd=quickAdd(f.tempoAdd, name, mv, air, defs);
     f.move=name; f.moveFrame=0; f.clip=mv.clip; f.clipTime=0; f.contact=false; clearBuffer(f);
     // GOLPE DE COMANDO (adelante + botón, inputs.forward): ese "adelante" ya se usó. Se vacía el historial de direcciones
     // para que no cuente como el primer → de un DP: "→+P cancelado a ↓↘→+P" salía el DP (→ ↓ ↘) en vez del cuarto de
@@ -556,7 +571,8 @@
     if(mv.invuln) f.invuln=Math.max(f.invuln, (mv.invulnFrames||0) + (f.tempoAdd||0));   // la invencibilidad cubre también el arranque alargado
     if(mv.spawnOnStart) spawnProjectile(f, mv, defs, match);
     // ESPECIAL OCULTO (Modo MAX): Destello celestial, pilar de luz, plumas/partículas ascendentes y coro angelical
-    if(mv.hidden){
+    // (una TRANSFORMACIÓN, mv.transformsInto, no es un Arcano: sin destello blanco, pilar ni coro; su estallido sale al cambiar de ropa)
+    if(mv.hidden && !mv.transformsInto){
       if(global.PGCinematics) PGCinematics.trigger(match, f, (typeof mv.cinematic==='object' ? mv.cinematic : {kind:'hidden',zoom:2.08,freeze:56,dur:92,dim:0.78}));
       match.hitFlash = 1; match.flashColor = '255,244,200'; match.shake = Math.max(match.shake, 10);
       pushFx(match, {t:'proc', kind:'angelic_burst', x:f.x, y:f.y, facing:f.facing, life:68, life0:68, owner:f.side, back:true});
@@ -687,7 +703,7 @@
     { const dd=STEP_DEFS&&STEP_DEFS[def.side];
       if(dd && (def.state===S.ATTACK||def.state===S.AIR_ATTACK||def.state===S.SPECIAL||def.state===S.SUPER)) counter = inStartupOrActive(def, dd); }
     const C=CFG.counter;
-    const rawDmg = base*mult*(counter?C.damageMul:1)*dmgMul(match,att.side)*charBal(att.side,def.side)*moveCap(mv,att.side)*(att.transformed?(CFG.vestiaDamageMul||1.2):1);   // × modificador de batalla; ×1.2 en Modo Vestía (DISEÑO)
+    const rawDmg = base*mult*(counter?C.damageMul:1)*dmgMul(match,att.side)*charBal(att.side,def.side)*moveCap(mv,att.side)*((att.transformed && !mv.transformsInto)?(CFG.vestiaDamageMul||1.2):1);   // × modificador de batalla; ×1.2 en Modo Vestía (DISEÑO); el golpe de la propia transformación, sin el extra (como siempre)
     let dmg = (flHit && flHit.hits > 1) ? rawDmg : Math.round(rawDmg);
     const atk = att.comboRef||att;
     const RMP = comboRampOf(STEP_DEFS && STEP_DEFS[atk.side]), nHit = atk.comboCount;
@@ -976,7 +992,7 @@
       pushDir(f, inp); recordTap(f, inp);
       // AUTO-TRANSFORMACIÓN (data: defs.autoTransform): al caer al umbral de vida, marca el disparo (una sola vez).
       // El move sale en el primer frame en que el luchador puede actuar (justo antes de "estados con control").
-      if(defs.autoTransform && !f.ragedUsed && f.hp>0 && f.hp <= f.maxHp*(defs.autoTransform.hpBelow||0.5)) f.ragePending=true;
+      if(defs.autoTransform && !match.vestiaOld && !f.ragedUsed && !f.transformed && f.hp>0 && f.hp <= f.maxHp*(defs.autoTransform.hpBelow||0.5)) f.ragePending=true;
 
       if(f.state===S.KO){ koAnim(f); physics(f); continue; }
       if(f.state===S.HITSTUN||f.state===S.LAUNCHED){ f.hitstun--;
@@ -1082,20 +1098,22 @@
           }
         }
         physics(f);
-        if(finished){
-          if(mv.transformsInto && !f.transformed){ f.transformed=true;
+        // TRANSFORMACIÓN: en el cuadro donde el dibujo cambia (mv.transformFrame) o, si no lo trae, al terminar. Antes siempre al
+        // terminar: si la golpeaban después de cambiar de ropa, volvía a su forma normal y perdía el modo toda la ronda.
+        if(mv.transformsInto && !f.transformed && (finished || (mv.transformFrame!=null && !match.vestiaOld && idx>=mv.transformFrame))){ f.transformed=true;
             // MODO VESTÍA: letrero, sonido y estallido de presentación (el render/pg_fx lo dibuja; no cambia el combate)
             setNotice(match,'vestia',f.side); match.events.push({t:"vestia"});
             pushFx(match,{t:'proc',kind:'vestia_burst',x:f.x,y:f.y-80,facing:f.facing,life:24,owner:f.side}); }
-          setState(f, f.grounded?S.IDLE:S.JUMP); f.move=null; }
+        if(finished){ setState(f, f.grounded?S.IDLE:S.JUMP); f.move=null; }
         continue;
       }
 
       // ---- estados con control ----
       // AUTO-TRANSFORMACIÓN: Sofi ejecuta su Modo Vestía sola al llegar a media vida (data autoTransform). Solo en el
-      // suelo y cuando puede actuar; si estaba en hitstun/aire espera a recuperarse. Una sola vez por combate.
-      if(defs.autoTransform && f.ragePending && f.grounded){
-        if(tryStartMove(f, defs.autoTransform.move, defs, match, true)){ f.ragePending=false; f.ragedUsed=true; match.events.push({t:"super"}); continue; }
+      // suelo y cuando puede actuar; si estaba en hitstun/aire espera a recuperarse. Una vez por ronda (resetRound crea
+      // luchadores nuevos); si ya se transformó con el comando, no se repite.
+      if(f.ragePending && f.grounded && !f.transformed){
+        if(tryStartMove(f, defs.autoTransform.move, defs, match, true)){ f.ragePending=false; f.ragedUsed=true; continue; }
       }
       applyBuffer(f, inp);
       // AGARRE normal: Guardia+Puño en corto. Solo si el personaje trae su move de agarre en datos (moves.throw): sin arte
@@ -1188,7 +1206,8 @@
     return name? tryStartMove(f,name,defs,match) : false;
   }
   function resolveButton(f, defs, button, inp, match){
-    if(!f.grounded){ return (defs.inputs.air&&defs.inputs.air[button]) || null; }
+    // en el aire: en Modo Vestía manda inputs.airVestia (Sofi solo trae cuadros aéreos ya transformada)
+    if(!f.grounded){ const A=(f.transformed && !(match&&match.vestiaOld) && defs.inputs.airVestia) || defs.inputs.air; return (A&&A[button]) || null; }
     const sp=pickSpecial(f,defs,button); if(sp) return sp;
     // 2026-12-13: golpe AGACHADO (abajo + botón), solo si el personaje trae su arte en datos (inputs.crouch)
     const cr=defs.inputs.crouch;
@@ -1348,6 +1367,7 @@
 
   global.PGSim = { States:S, STATE_CLIP, DEFAULTS, createMatch, createFighter, step, tempoTier,
     tempoAddOf:function(n,mv,air,cfg,defs){ const c=CFG; if(cfg) CFG=cfg; try{ return tempoAddOf(n,mv,air,defs); } finally { CFG=c; } },
+    quickAdd:function(add,n,mv,air,cfg,defs){ const c=CFG; if(cfg) CFG=cfg; try{ return quickAdd(add,n,mv,air,defs); } finally { CFG=c; } },
     comboSpeedAdd:function(n,mv,air,count,cfg,defs){ const c=CFG; if(cfg) CFG=cfg; try{ return comboSpeedAdd(n,mv,air,count,defs); } finally { CFG=c; } },
     flurryOf:function(mv,cfg,defs){ const c=CFG; if(cfg) CFG=cfg; try{ return flurryOf(mv,defs); } finally { CFG=c; } },
     // costo en barra de un move según su papel (especial / súper / oculto) y si la barra está llena (la IA y el HUD lo leen)

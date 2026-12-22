@@ -36,6 +36,9 @@ button{font-family:inherit}
 #topbar button{background:#121a23cc;color:var(--acero);border:1px solid var(--linea);border-radius:var(--r-s);
   padding:6px 10px;font-weight:600;font-size:var(--t-xs);cursor:pointer;min-height:32px}
 #topbar button:hover{color:var(--tiza);border-color:var(--sodio)}
+/* medidor de respuesta (Opciones › Pantalla, apagado de fábrica): una línea abajo al centro; no recibe toques */
+#pg-meter{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);z-index:5;pointer-events:none;white-space:nowrap;
+  font-size:11px;line-height:1.3;font-weight:600;font-variant-numeric:tabular-nums;color:var(--tiza);background:#0b1016b3;padding:2px 8px;border-radius:var(--r-s)}
 
 /* ---------- contenedor de escenas ---------- */
 .pg-ui{position:fixed;inset:0;z-index:20;display:none;background:var(--muro)}
@@ -384,6 +387,7 @@ button{font-family:inherit}
 @media (pointer:coarse){
   #topbar{top:calc(env(safe-area-inset-top,0px) + 6px);bottom:auto;left:calc(env(safe-area-inset-left,0px) + 6px);transform:none}
   #topbar #btn-debug{display:none}
+  #pg-meter{bottom:calc(env(safe-area-inset-bottom,0px) + 4px)}
   #topbar #btn-pause{width:38px;height:38px;padding:0;border-radius:50%;font-size:0;position:relative;background:#121a23cc}
   #topbar #btn-pause::before,#topbar #btn-pause::after{content:"";position:absolute;top:11px;width:4px;height:16px;background:var(--tiza);border-radius:1px}
   #topbar #btn-pause::before{left:13px} #topbar #btn-pause::after{right:13px}

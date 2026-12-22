@@ -23,7 +23,7 @@ Proyecto web **Node.js sin dependencias externas** (Node ≥ 20):
 | `npm start` / `npm run dev` | Servidor y vista previa en `http://localhost:3000` (o `PORT`) |
 | `npm test` | Auditoría completa (ver abajo). Sale con código 1 si encuentra un problema |
 | `npm run test:quick` | La misma auditoría con combates más cortos |
-| `npm run test:vestia` | Prueba del Modo Vestía de La Sofi con el motor real (comando, MAX, una vez por ronda, determinismo) |
+| `npm run test:vestia` | Prueba del Modo Vestía de La Sofi con el motor real (a media vida sola y gratis, comando, MAX, una vez por ronda, interrupciones, golpes aéreos, determinismo, datos contra la hoja) |
 | `npm run test:golpes` | Golpes agachados, Gancho de cerca, guardia de pie, daño agachado, carrera animada y secuencias con arte propio |
 | `npm run test:estilos` | Encuentro antes de la ronda 1 (duración, saltar, CPU quieta) y estilos de pelea de la CPU: mide qué hace cada estilo, equilibrio y determinismo (~2 min; `--rapido` ~10 s) |
 | `npm run test:trajes` | Trajes alternos (solo visuales: mismos golpes, cuadros y combate idéntico con y sin traje) y los personajes nuevos El Prisionero y El Patrón |
@@ -38,7 +38,9 @@ Proyecto web **Node.js sin dependencias externas** (Node ≥ 20):
 | `npm run test:suavizado` | Suavizado del dibujo con velocidad < 100 % (sin tirón a 80 %), reloj del dibujo (partículas, cámara y efectos de pantalla a la velocidad del combate) y negociación de velocidad del Reto Bluetooth; una pelea suavizada termina idéntica a la normal |
 | `npm run test:acabado` | «Calidad gráfica» (Alta/Media/Ahorro, solo dibujo): nitidez por densidad de pantalla, red de seguridad por cuadros/s con memoria en el teléfono, luz de escenario, silueta, marcador con relieve y la huella de la simulación (12 combates iguales a la 8.ª entrega) |
 | `npm run test:acabado-navegador` | Lo mismo en Chromium real en un teléfono simulado: lienzo 1746×786, sombreador compilado, borde solo hacia la lámpara, red que baja sola con un teléfono lento simulado, lo recuerda al reabrir y lo olvida al tocar la opción |
-| `npm run test:retobt` | Reto Bluetooth en Chromium con dos pestañas (`?net=test`): velocidad del anfitrión, 100 % contra una versión sin la opción, aviso visible de versión distinta, sin desincronizar |
+| `npm run test:respuesta` | Respuesta de los golpes: los 41 luchadores pegan en el paso exacto de sus datos cuando los maneja una persona, el dibujo sale en el mismo cuadro, calidad Automática con teléfonos sintéticos, precarga de imágenes, medidor y CPU compensada |
+| `npm run test:respuesta-navegador` | Lo mismo en Chromium real: pelea completa, opciones, medidor, memoria de video en 5 peleas seguidas, relevo y revancha de Equipos |
+| `npm run test:retobt` | Reto Bluetooth en Chromium con dos pestañas (`?net=test`): velocidad del anfitrión, 100 % contra una versión sin la opción, aviso visible de versión distinta, Sofi a media vida en los dos teléfonos y contra una versión anterior, sin desincronizar |
 | `npm run musica` / `musica:check` | Regenera / comprueba la música (`tools/build_musica.py`: `sources/audio_usuario/music_*.ogg` → `assets/audio/music_*.mp3` + `data/music.json`) |
 | `npm run audio` / `audio:check` | Regenera / comprueba `assets/audio/audio-index.json` y `data/offline_assets.json` (el audio completo: `tools/build_audio.py`, ver `docs/LICENCIAS_AUDIO.md`) |
 | `npm run test:todo` | Todas las suites de `tools/` en Node, con resumen (`--navegador` añade Chromium real) |
@@ -80,7 +82,14 @@ Abrir `/` o `/game.html`. **No** abrir los HTML con `file://`. Con `?diag=1` se 
 - Clip de mareo animado (`dizzy`) en los 39 luchadores, hecho solo con cuadros existentes de cada atlas.
 - La IA de la CPU usa las secuencias de 3 etapas.
 
-**Calidad gráfica (9.ª entrega, solo dibujo)** — Opciones › Pantalla, de fábrica **Alta**: el lienzo se dibuja a la
+**Respuesta de los golpes (10.ª entrega)** — tus golpes salen al apretar (la CPU conserva su preparación, se ven venir), el
+dibujo ya no va un cuadro tarde y las imágenes se suben antes de pelear. Opciones › Partida › Respuesta de tus golpes; para
+medir tu teléfono, Opciones › Pantalla › Medidor de respuesta.
+
+**Sofi** — a media vida entra sola y gratis al Modo Vestía (una vez por ronda), con guardia, mareo y golpes aéreos propios.
+
+**Calidad gráfica (9.ª entrega, solo dibujo)** — Opciones › Pantalla, de fábrica **Automática** desde la 10.ª (empieza en lo
+más barato y sube solo si el teléfono aguanta). **Alta**: el lienzo se dibuja a la
 densidad del teléfono (tope ×2; antes siempre ×1 y el teléfono lo estiraba), luz del escenario en el borde de los
 luchadores, sombra de silueta y marcador con relieve. Si el teléfono no aguanta, baja sola y lo recuerda. Ahorro = ×1
 sin luz ni silueta. No son gráficos de consola: para eso hace falta arte nuevo.

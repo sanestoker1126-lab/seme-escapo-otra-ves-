@@ -1,0 +1,11 @@
+SOFI, SUB-JEFA DEL ARCADE (vida ×1.35, daño ×1.2, CPU Normal), ahora que se transforma sola a media vida. «jugador» = IA de nivel 1/2/3 con 12
+luchadores, 144 peleas por casilla, mismas semillas. 9a = reglas de la 9.ª; rápida = solo la respuesta rápida; 10a = todo.
+Cómo: node sofi_equilibrio.mjs NIVEL 12   (SIN_JEFA=1 para Sofi sin multiplicadores). Victorias DEL JUGADOR:
+
+jugador nivel 1 contra Sofi sub-jefa: 9a 0 % · rápida 0 % · 10a 0 % (transformada en 14 de 289 rondas)
+jugador nivel 2 contra Sofi sub-jefa: 9a 6 % · rápida 12 % · 10a 5 % (transformada en 173 de 319 rondas)
+jugador nivel 3 contra Sofi sub-jefa: 9a 68 % · rápida 72 % · 10a 66 % (transformada en 301 de 339 rondas)
+jugador nivel 2 contra Sofi normal (sin multiplicadores): 9a 40 % · rápida 44 % · 10a 28 % (transformada en 253 de 348 rondas)
+
+Como sub-jefa queda igual de difícil que en la 9.ª (la respuesta rápida compensa la transformación). Como rival normal es más dura: 40 -> 28 %.
+Ya era difícil antes para un jugador medio (6 %): eso no lo cambié, es decisión del usuario.

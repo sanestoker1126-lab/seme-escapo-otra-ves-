@@ -166,9 +166,11 @@ console.log("\n=== E) RELOJ DEL DIBUJO (renderizador real) ===");
 console.log("\n=== F) RETO BLUETOOTH ENTRE VERSIONES (código) ===");
 {
   ok(/var VERSION = 3;/.test(net), "protocolo 3 (la barra de 3 cargas cambió la simulación y el protocolo seguía en 2)");
-  ok((fe.match(/PGNet\.send\(\{ t: "pick", id: [^}]*, sp: 1 \}\)/g) || []).length === 3 && /PGNet\.send\(\{ t: "ready", on: L\.ready\[me\], id: L\.pick\[me\], sp: 1 \}\)/.test(fe) && /PGNet\.send\(\{ t: "hi", sp: 1 \}\)/.test(fe),
-    "este teléfono anuncia sp:1 en todos sus pick, ready y hi");
-  ok(/if \(m\.t === "pick" \|\| m\.t === "ready" \|\| m\.t === "hi"\) L\.sp\[them\] = m\.sp === 1;/.test(fe), "el del otro teléfono se lee de cada pick/ready/hi (una versión vieja no lo manda)");
+  // 2026-12-22b: los mismos mensajes llevan además qk:1 (sabe simular la respuesta rápida de los golpes y a Sofi a media vida)
+  ok((fe.match(/PGNet\.send\(\{ t: "pick", id: [^}]*, sp: 1, qk: 1 \}\)/g) || []).length === 3 && /PGNet\.send\(\{ t: "ready", on: L\.ready\[me\], id: L\.pick\[me\], sp: 1, qk: 1 \}\)/.test(fe) && /PGNet\.send\(\{ t: "hi", sp: 1, qk: 1 \}\)/.test(fe),
+    "este teléfono anuncia sp:1 y qk:1 en todos sus pick, ready y hi");
+  ok(/if \(m\.t === "pick" \|\| m\.t === "ready" \|\| m\.t === "hi"\)\{ L\.sp\[them\] = m\.sp === 1; L\.qk\[them\] = m\.qk === 1; \}/.test(fe), "lo del otro teléfono se lee de cada pick/ready/hi (una versión vieja no lo manda)");
+  ok(/quick: \(L\.qk\[1\] && self\.store\.get\("hitResponse"\) !== "slow"\) \? 1 : 0, vestia: L\.qk\[1\] \? 1 : 0/.test(fe), "el anfitrión manda las reglas nuevas solo si el invitado las conoce");
   ok(/gameSpeed: L\.sp\[1\] \? \(self\.store\.get\("gameSpeed"\) \|\| "80"\) : "100"/.test(fe), "el anfitrión manda 100 % si el invitado no tiene la opción");
   ok(!/global\.alert && console\.warn/.test(fe) && /self\._netVer = d;/.test(fe) && /Instalen la misma APK en los dos teléfonos/.test(fe),
     "versiones distintas: aviso VISIBLE en la sala (antes solo iba a la consola)");

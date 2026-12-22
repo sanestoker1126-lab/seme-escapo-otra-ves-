@@ -2,6 +2,83 @@
 
 Formato: lo más reciente arriba. Solo se anota lo comprobado con archivos o pruebas; lo no verificado lleva `TODO: VERIFICAR`.
 
+## 2026-12-22b (10.ª entrega) · Los golpes responden al apretar y Sofi entra sola al Modo Vestía a media vida
+
+Pedidos: «Ahora se sienten muy tardados en responder los golpes» y «También vas a agregar a Sofía modo vestía, busca en
+los otros chat las frames, la agregas a media sangre».
+
+### 1. Respuesta de los golpes
+Medí antes de tocar. Había cuatro causas; todas son cosas que ya traía el juego o que metí yo en entregas pasadas:
+
+1. **La preparación alargada** (`config.tempo`, 2026-12-15) sumada al 80 % de velocidad (7.ª entrega). El puño de Tobi tardaba
+   208 ms en llegar y su patada fuerte 375.
+2. **El dibujo salía siempre un cuadro tarde** (así venía desde el primer ZIP): el reloj propio de Pixi dibujaba antes de
+   que el juego avanzara. 0 de 180 cuadros enseñaban su propio estado.
+3. **La calidad Alta de fábrica (9.ª entrega, mía):** donde la gráfica no alcanza, el botón tardaba 130-141 ms en verse.
+4. **El primer golpe de cada tipo** subía hasta 7 imágenes a la gráfica en plena pelea.
+
+Qué cambió:
+- **Tus golpes salen al apretar** (`tempo.human`; `engine/pg_sim.js` `quickAdd`). Los normales pegan en el paso exacto de sus
+  datos; en especiales y súpers queda un cuarto de la preparación. **La CPU conserva la suya**: sus golpes se siguen viendo
+  venir. El golpe no se ve más rápido: se quitó la espera de antes, no el movimiento, y la velocidad sigue en 80 %.
+  A 80 %, del botón al impacto (`qa/runs/2026-12-22b/golpes.txt`):
+
+  | | Puño | Patada | Puño fuerte | Patada fuerte | Especial |
+  |---|---|---|---|---|---|
+  | Tobi | 208 → 125 ms | 292 → 167 | 375 → 188 | 375 → 188 | 479 → 271 |
+  | La Tapia | 167 → 125 | 250 → 167 | 313 → 188 | 396 → 229 | 417 → 271 |
+  | Mateo | 167 → 125 | 250 → 167 | 313 → 188 | 313 → 188 | 458 → 292 |
+
+- Opciones › Partida › **Respuesta de tus golpes**: Rápida (de fábrica) / Con preparación (como antes).
+- **El dibujo sale en el mismo cuadro** en que el juego avanza: 181 de 181. Pixi ya no lleva reloj propio; el bucle hace
+  calidad → pasos → escena → dibujo.
+- **Calidad gráfica «Automática», nueva de fábrica** (`engine/pg_quality.js`, clase `Auto`): primero la respuesta. Arranca en
+  lo más barato y solo sube si el teléfono demuestra, en la presentación de la ronda, que aguanta más. Peleando nunca sube, y
+  si baja de 55 cuadros/s unos 2 s, afloja. En el Reto Bluetooth no prueba. Alta, Media y Ahorro siguen, iguales a la 9.ª.
+  Una «Alta» guardada pasa a Automática **una sola vez**: no se puede distinguir si era la de fábrica o elegida a mano.
+- **Las imágenes de los dos luchadores se suben antes de pelear** (`PGLoader.warm`), con tope de 16 millones de píxeles
+  (64 MB). Alcanza completo para el 80 % de las parejas; lo que no cabe se sube al dibujarse, como antes.
+- **Opciones › Pantalla › Medidor de respuesta** (apagado de fábrica): cuadros por segundo, nitidez y milisegundos del botón
+  al dibujo **en el teléfono de quien juega**.
+
+Resultado en Chromium (dibuja con el procesador: compara versiones, no predice un teléfono): de la tecla al primer cuadro del
+ataque, 130-141 ms en la 9.ª → 16-27 ms en la 10.ª, cada una como sale de fábrica (`latencia.txt`).
+
+**La CPU se compensó** (`ai.vsHuman`): con tus golpes más rápidos el juego se volvía regalado (un jugador IA medio pasaba de
+ganarle 56 % a 90 % a la CPU Normal). Ahora la CPU se cubre y ataca más, **sin** que sus golpes salgan más rápido: 61 %. Contra
+Difícil queda en 18 % (antes 8 %) para el medio y 71 % (antes 50 %) para el bueno. Fácil no se compensó, a propósito
+(`equilibrio.txt`; IA contra IA, no personas).
+
+### 2. Sofi: Modo Vestía a media vida
+- **De dónde salió el arte:** el que ya estaba en el juego es, byte por byte, el del repositorio King (los otros chats). El
+  paquete original trae 103 cuadros válidos; rescaté **8 que nadie usaba** (`sources/sofi_vestia_2026-11-08/`, con SHA-256):
+  guardia de pie (3), mareo (2) y salto con zarpazo / patada voladora (3). Las 54 celdas de antes no se tocaron
+  (`tools/sofi_vestia_extra.py --check`). No inventé ni generé ningún dibujo.
+- **A la mitad de la vida se transforma sola**, gratis, una vez por ronda, en cuanto pisa el suelo y puede moverse. Empieza
+  cada ronda en su forma normal. El comando con 2 cargas sigue: sirve para transformarse antes.
+- Queda transformada en el cuadro donde el dibujo cambia de ropa: si la golpean después, ya no pierde el modo (antes sí).
+- **Golpes aéreos solo en Modo Vestía:** Zarpazo aéreo y Patada voladora. En su forma normal no tiene cuadros para eso.
+- Presentación propia en violeta («★ TRANSFORMACIÓN · LA SOFI ★»), sin el destello blanco ni el coro del Arcano.
+- La pantalla Comandos dice «sola y gratis al 50 % de vida» y marca qué golpes son del Modo Vestía.
+- **Como sub-jefa del Arcade queda igual de difícil** que en la 9.ª (un jugador IA medio le gana 5 %; antes 6 %; uno bueno 66 %,
+  antes 68 %). Como rival normal es más dura: 28 % contra 40 % (`sofi_equilibrio.txt`).
+
+### 3. Reto Bluetooth
+Las dos cosas cambian la simulación, así que los teléfonos se avisan (`qk: 1`) y solo se usan si los dos las conocen. Contra un
+teléfono con la 9.ª, los dos juegan con las reglas de antes y la sala lo dice. Probado contra el **código real** de la 9.ª, en
+los dos sentidos y con golpes conectando: sin desincronizar (`reto_versiones.txt`). El protocolo sigue en 3.
+
+### Comprobado
+- `tools/respuesta_test.mjs` (nueva, 102 comprobaciones, 1 s) y `tools/respuesta_navegador.mjs` (nueva, Chromium real, 30 s).
+- `vestia_test` pasa de 9 a 35 comprobaciones; `reto_bt_navegador` suma 2 casos con Sofi.
+- 49 errores metidos a propósito: los 49 detectados (`mutantes.txt`). En la primera vuelta 6 se escaparon: 4 eran huecos de las
+  pruebas (ya cubiertos) y 2, guardias repetidas en el código.
+- Las reglas de antes siguen intactas: 60 peleas de Sofi y 13 parejas más dan la misma huella que la 9.ª (`huella.txt`).
+- `correr_todo` ahora corre las de Node hasta 4 a la vez (≈25 s; antes ≈70); las de Chromium, de una en una.
+
+### No comprobado
+Nada de esto se midió ni se jugó en un teléfono. `TODO: VERIFICAR` con el Medidor de respuesta.
+
 ## 2026-12-22 (9.ª entrega) · Calidad gráfica: imagen nítida, luz del escenario en los luchadores, sombras y marcador con relieve
 
 Pedido: «Continúa mejorándolo hasta hacerlo un juego premium con gráficos de consola de última generación». Aviso dado al

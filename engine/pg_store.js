@@ -28,8 +28,11 @@
     shake: null,         // "full" | "soft" | "off"; null = según el sistema ("reducir movimiento" -> suave)
     blood: "full",       // sangre en los golpes: "full" | "low" | "off" (solo dibujo)
     gameSpeed: "80",     // velocidad del combate: "100" | "90" | "80" (% del ritmo original; solo cuántos pasos por segundo)
+    hitResponse: "fast", // respuesta de TUS golpes: "fast" (salen al apretar) | "slow" (con la preparación larga de antes); la CPU siempre prepara
     glow: "low",         // resplandores (auras, halos, destellos de impacto): "full" | "low" | "min" (solo dibujo)
-    gfx: "alta",         // calidad gráfica: "alta" | "media" | "ahorro" (nitidez del lienzo, luz de escenario, sombra de silueta; solo dibujo)
+    gfx: "auto",         // calidad gráfica: "auto" (lo más nítido que el teléfono aguante) | "alta" | "media" | "ahorro" (solo dibujo)
+    gfxV: 2,             // versión de la opción anterior (ver migrate)
+    meter: false,        // medidor de respuesta en pantalla (cuadros/s, nitidez y ms del botón al dibujo)
     keysP1: null,        // reasignación de teclas {accion:[tecla]} (null = por defecto)
     keysP2: null,
     unlocked: []         // personajes ocultos desbloqueados (ids del roster); "Restablecer opciones" NO los borra
@@ -37,9 +40,17 @@
   // Si el navegador bloquea el almacenamiento (modo privado, política), las opciones siguen en memoria
   // durante la sesión y el motivo queda en PGStore.persistError (la pantalla de opciones lo muestra).
   var persistError = null;
+  // 2026-12-22b: la calidad de fábrica pasó de "alta" a "auto" (Alta podía atrasar los golpes). Aquí se guardan TODAS las
+  // opciones juntas, así que en una "alta" vieja no se distingue si era la de fábrica o elegida a mano: pasa a "auto" UNA vez;
+  // "media" y "ahorro" solo pudieron elegirse a mano y se respetan.
+  function migrate(saved){
+    var o = Object.assign({}, DEF, saved);
+    if (!(saved && saved.gfxV >= 2)){ if (o.gfx === "alta") o.gfx = "auto"; o.gfxV = 2; }
+    return o;
+  }
   function read(){
     try { var s = localStorage.getItem(KEY); if (!s) return Object.assign({}, DEF);
-      return Object.assign({}, DEF, JSON.parse(s)); }
+      return migrate(JSON.parse(s)); }
     catch(e){ persistError = "No se pudieron leer las opciones guardadas (" + e.message + "); se usan las de fábrica."; return Object.assign({}, DEF); }
   }
   function write(o){

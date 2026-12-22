@@ -1,0 +1,27 @@
+RETRASO DEL GOLPE: de apretar la tecla a tener DIBUJADO el primer cuadro del ataque. 9.ª entrega contra 10.ª.
+Cómo: node latencia.mjs CARPETA PUERTO NIVEL 80 14 (una medición a la vez, sin otra carga). Chromium real, teléfono simulado de
+873×393 a densidad 2.75, Tobi contra La Tapia, velocidad 80 %. La hora de partida es la del evento de la tecla; la de llegada,
+cuando la gráfica TERMINÓ ese dibujo (se le obliga a acabar). No incluye lo que tarde el puño en llegar (ver golpes.txt).
+OJO: este Chromium no tiene tarjeta gráfica, dibuja con el PROCESADOR. Sirve para comparar versiones y niveles entre sí; NO dice
+cuántos milisegundos tendrá un teléfono. Para eso está Opciones › Pantalla › «Medidor de respuesta».
+
+versión  nivel      corrida  nitidez  luz  golpes  mediana ms  p90 ms  ms por cuadro
+9.ª      ahorro     1        ×1       no   14      46.1        63.6    16.7
+9.ª      ahorro     2        ×1       no   14      30.7        47.2    16.7
+9.ª      alta       1        ×2       sí   14      129.8       171     44.2
+9.ª      alta       2        ×2       sí   14      140.7       151.7   49.2
+10.ª     ahorro     1        ×1       no   14      24.2        33.2    16.7
+10.ª     ahorro     2        ×1       no   14      27.1        43.9    16.7
+10.ª     alta       1        ×2       sí   14      91.3        111     49.9
+10.ª     alta       2        ×2       sí   14      85.5        116.5   45.2
+10.ª     auto       1        ×1       no   14      17          33.9    16.6
+10.ª     auto       2        ×1       no   14      16.4        30.9    16.7
+10.ª     auto (*)   1        ×1       no   14      17.8        29      16.7
+10.ª     auto (*)   2        ×1       no   14      27.3        31.8    16.7
+
+(*) Pedí «alta», pero el guion no escribía gfxV:2 y la migración la pasó a Automática: son dos corridas más de Automática. Las de
+    Alta de verdad (×2 con luz) se repitieron aparte y son las de abajo de la 10.ª.
+
+Lectura: la 9.ª salía de fábrica en Alta; donde la gráfica no alcanza, 130-141 ms. La 10.ª sale en Automática: 16-27 ms. Con el mismo
+nivel también baja (Ahorro 46/31 -> 24/27; Alta 130/141 -> 91/86) porque el dibujo ya sale en el mismo cuadro (orden.txt).
+No sé si el teléfono del usuario es de los que no alcanzan: aquí no hay teléfono.

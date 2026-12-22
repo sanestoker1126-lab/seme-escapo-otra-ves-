@@ -115,7 +115,7 @@
       await Promise.all(['700 32px "Heros Cn"','400 16px "Inter PG"','600 16px "Inter PG"','800 16px "Inter PG"'].map(function(f){ return document.fonts.load(f); }))
         .catch(function(e){ console.warn("Fuentes del juego no disponibles, se usa la del sistema: " + e.message); });
     }
-    app.ticker.stop();          // en menús no se dibuja el escenario (ahorro de batería en Android)
+    app.ticker.stop();          // el reloj de Pixi no se usa: el combate dibuja en su propio bucle (startLoop); en menús no se dibuja nada
     G.fe = new PGFrontend(document.getElementById("ui"), { roster:G.roster, stages:G.stages.stages, campaigns:G.campaigns, fighterCines:G.fighterCines, aiStyles:(G.cfgBase && G.cfgBase.ai) || null, store:window.PGStore, audio:global.PGAudio, emit:onFE, preload:preloadMatch });
     wireGlobalKeys();
     // reanudar audio con el primer gesto (política de autoplay)
@@ -304,7 +304,17 @@
       return { name: G.names[i] || c.name, alias: pf.alias && pf.alias !== c.name ? pf.alias : "", style: st ? "Estilo: " + st.label : "",
                line: (fc && fc.intro && fc.intro.title) || "" }; });
   }
-  function matchOpts(teams){ var o = {}; if (teams) o.teams = teams; if (G.mods) o.mods = G.mods; return (o.teams || o.mods) ? o : null; }
+  // RESPUESTA DE TUS GOLPES (2026-12-22; Opciones › Partida; data/config.json tempo.human): lados que maneja una PERSONA. Sus
+  // golpes salen sin la preparación alargada de `tempo`; los de la CPU la conservan (se ven venir). null = todos como antes.
+  // Reto Bluetooth: manda el anfitrión (netCfg.quick), y solo si el otro teléfono también la conoce: los dos simulan igual.
+  function humans(){
+    if (G.mode === "net") return (G.netCfg && G.netCfg.quick) ? [true, true] : null;
+    if (PGStore.get("hitResponse") === "slow") return null;
+    return [true, G.mode === "versus" || !!G.teamVs];
+  }
+  function matchOpts(teams){ var o = {}, h = humans(); if (teams) o.teams = teams; if (G.mods) o.mods = G.mods; if (h) o.human = h;
+    if (G.mode === "net" && !(G.netCfg && G.netCfg.vestia)) o.vestiaAuto = false;   // Reto contra un teléfono con la versión anterior: Sofi con sus reglas de antes
+    return Object.keys(o).length ? o : null; }
   function matchConfig(){
     var cfg = buildConfig();
     if (G.mode==="net" && G.netCfg){ cfg.timing.roundsToWin = G.netCfg.roundsToWin; cfg.timing.roundTime = G.netCfg.roundTime; }   // reglas del anfitrión
@@ -398,7 +408,8 @@
     G.train = (G.mode==="training" && global.PGTraining) ? PGTraining.create() : null;
     if (G.train) PGTraining.reset(G.train, G.match);
     G.render.training = G.train; G._trainIdle = 0;
-    G.app.ticker.start();
+    warmUp(null);
+    meterSetup();
     if (global.PGAudio){ PGAudio.music(G.track || "fight");
       // ambiente en bucle del escenario (data/sonidos_extra.json; solo presentación): el patio de noche, p. ej.
       if (PGAudio.ambience) PGAudio.ambience(pre.stageDef && pre.stageDef.id || null); }
@@ -417,6 +428,28 @@
     showPad(true);
     startLoop();
   }
+  // Hojas de los luchadores en pantalla y de sus efectos a la memoria de video ANTES de pelear (PGLoader.warm): si no, el primer
+  // golpe de cada tipo da su tirón al pegar. prev = luchadores que había (relevo de equipo): los que ya no están se sueltan.
+  function warmUp(prev){
+    if (!G.render || !PGLoader.warm) return;
+    var L = PGLoader.matchSources(G.render.chars, G.pre && G.pre.fx, global.PGFx && PGFx.textures ? PGFx.textures() : null), mx = G.cfgBase && G.cfgBase.render ? +G.cfgBase.render.warmMpx : NaN;
+    if (prev) PGLoader.cool(PGLoader.matchSources(prev, null), L);
+    G.warm = PGLoader.warm(G.app.renderer, L, isFinite(mx) ? mx : 16);
+  }
+  // MEDIDOR DE RESPUESTA (Opciones › Pantalla, apagado de fábrica; PGQuality.Meter): solo LEE la pelea ya dibujada
+  var CAN_HIT = { IDLE:1, WALK_F:1, WALK_B:1, CROUCH:1, JUMP:1 }, HITTING = { ATTACK:1, AIR_ATTACK:1, SPECIAL:1, SUPER:1 };
+  function meterSetup(){
+    var el = document.getElementById("pg-meter"), on = !!PGStore.get("meter") && !!(global.PGQuality && PGQuality.Meter) && !!G.match;
+    if (!on){ G.meter = null; if (el) el.remove(); return; }
+    if (!el){ el = document.createElement("div"); el.id = "pg-meter"; document.body.appendChild(el); }
+    if (!G.meter){ G.meter = new PGQuality.Meter(); el.textContent = "midiendo…"; }
+    G.meterEl = el;
+  }
+  function meterFrame(ms){
+    var m = G.match, f = m && m.fighters[G.mode === "net" ? G.netSide : 0]; if (!f) return;
+    if (G.meter.frame(ms, performance.now(), m.phase === "fight" && !m.hitstop && !!CAN_HIT[f.state], !!HITTING[f.state], G.p1ctl ? G.p1ctl.tapAt : 0))
+      G.meterEl.textContent = G.meter.text(G.app.renderer.resolution);
+  }
   // sacudida de cámara y destellos de pantalla (accesibilidad): preferencia, o "reducir movimiento" del sistema
   function shakeFactor(){
     var v = PGStore.get("shake");
@@ -430,9 +463,11 @@
     var k = +L[v]; return (isFinite(k) && k > 0) ? Math.max(0.5, Math.min(1, k)) : 1;
   }
   // CALIDAD GRÁFICA (Opciones › Pantalla; engine/pg_quality.js, data/config.json render.quality). Solo dibujo: la
-  // simulación, la red y la huella no la ven. La red de seguridad (G.qGov) baja escalones si el combate no aguanta y
-  // regresa si no sirvió; lo aprendido pasa de pelea en pelea (G.qSess) y se guarda en el teléfono (PGQuality.remember;
-  // caduca, y elegir otra vez el nivel lo olvida). Nunca sube sola. Estado para ?diag=1: PGQuality.state.
+  // simulación, la red y la huella no la ven. AUTOMÁTICA (de fábrica, G.qAuto): empieza en lo más barato y solo sube si el
+  // teléfono demuestra en la presentación de la ronda que le sobra. Alta/Media: la red de seguridad (G.qGov) baja escalones
+  // si el combate no aguanta y regresa si no sirvió; nunca sube sola. En las dos, lo aprendido pasa de pelea en pelea
+  // (G.qSess) y se guarda en el teléfono (PGQuality.remember; caduca, y elegir otra vez el nivel lo olvida). Estado para
+  // ?diag=1 y para el medidor de respuesta: PGQuality.state.
   function gfxBootRes(){
     if (!global.PGQuality) return 1;
     var dpr = global.devicePixelRatio || 1, lad = PGQuality.ladder(null, dpr);
@@ -440,35 +475,54 @@
   }
   function gfxStore(){ try { return global.localStorage || null; } catch (e) { return null; } }
   function gfxSetup(cfg){
-    if (!global.PGQuality){ G.qGov = null; return null; }
+    G.qGov = G.qAuto = null; if (!global.PGQuality) return null;
     var Q = PGQuality, lv = Q.level(cfg, PGStore.get("gfx")), dpr = global.devicePixelRatio || 1, lad = Q.ladder(cfg, dpr);
-    var start = Q.startIndex(cfg, lv, dpr), S = G.qSess;
+    var start = Q.startIndex(cfg, lv, dpr), S = G.qSess, au = Q.isAuto(cfg, lv);
     if (S && S.level === lv && S.n === lad.length && S.dpr === dpr && S.resets === Q.resetCount()){
-      if (G.qGov && G.qGov.log.length) S.log = S.log.concat(G.qGov.log).slice(-12);     // lo de la pelea anterior
+      if (G.qLog && G.qLog.length) S.log = S.log.concat(G.qLog).slice(-12);     // lo de la pelea anterior
     } else {
       var M = Q.recall(gfxStore(), cfg, lv, dpr, lad, Date.now());
-      S = G.qSess = { level: lv, n: lad.length, dpr: dpr, resets: Q.resetCount(), idx: M ? Math.max(start, M.idx) : start,
-                      locked: !!(M && M.mode === "locked"), log: [], from: M ? "recordado" : "nuevo" };
+      S = G.qSess = { level: lv, n: lad.length, dpr: dpr, resets: Q.resetCount(), idx: !M ? start : au ? M.idx : Math.max(start, M.idx),
+                      locked: !!(M && M.mode === "locked"), log: [], from: M ? "recordado" : "nuevo",
+                      ceil: M ? M.ceil : 0, fails: {}, drops: 0, fps: 0 };      // esta línea: solo Automática (PGQuality.Auto)
     }
-    G.qLad = lad; G.qGov = new Q.Governor(cfg, lad.length, S.idx, S.locked ? "locked" : "watch");
+    G.qLad = lad;
+    if (au) G.qAuto = new Q.Auto(cfg, lad, S); else G.qGov = new Q.Governor(cfg, lad.length, S.idx, S.locked ? "locked" : "watch");
+    G.qLog = (G.qAuto || G.qGov).log;
     gfxRes(lad[S.idx].res); gfxState(lad[S.idx].rim);
     return { cfg: cfg, rim: lad[S.idx].rim, sil: Q.silFor(cfg, lv), level: lv };
   }
   function gfxRes(res){ var r = G.app && G.app.renderer; if (r && r.resolution !== res) r.resize(r.width, r.height, res); }
-  function gfxState(rim){
-    var S = G.qSess, Q = G.qGov, r = G.app && G.app.renderer; if (!S || !Q) return;
-    PGQuality.state = { level: S.level, res: r ? r.resolution : null, rim: !!rim, mode: Q.mode, idx: Q.idx, n: S.n, from: S.from, log: S.log.concat(Q.log) };
+  function gfxState(rim, idx, k){
+    var S = G.qSess, Q = G.qGov || G.qAuto, r = G.app && G.app.renderer; if (!S || !Q) return;
+    PGQuality.state = { level: S.level, res: r ? r.resolution : null, rim: !!rim, mode: Q.mode, idx: idx == null ? S.idx : idx, n: S.n, from: S.from, k: k || 1, log: S.log.concat(Q.log) };
   }
-  // la red de seguridad pidió otro escalón: resolución y luz de escenario YA (los textos del HUD se rehacen solos)
-  function gfxStep(idx){
+  // otro escalón: resolución (×k mientras Automática prueba) y luz de escenario YA (los textos del HUD se rehacen solos)
+  function gfxStep(idx, k){
     var st = G.qLad && G.qLad[idx]; if (!st) return;
-    gfxRes(st.res);
+    gfxRes(k > 1 ? Math.round(st.res * k * 100) / 100 : st.res);
     var rim = (G.render && G.render.setRim) ? G.render.setRim(st.rim) : false;
-    gfxState(rim); gfxSync();
+    gfxState(rim, idx, k); gfxSync();
+  }
+  // Cada cuadro, ANTES de simular y dibujar: cambiar la resolución vacía el lienzo, así que el cambio se dibuja en el mismo
+  // cuadro. Solo cuadros de pelea en curso (ni pausa ni resultados). Automática prueba a subir en la presentación de la ronda;
+  // en el Reto Bluetooth no (si este teléfono se atrasa, el otro lo espera): ahí solo vigila.
+  function gfxFeed(frameMs){
+    if (G.paused || G.resultShown) return;
+    if (G.qAuto){
+      var m = G.match, calm = (m && m.phase === "intro" && G.mode !== "net") ? m.phaseT * (G.stepMs || STEP_MS) : 0, r = G.qAuto.feed(frameMs, calm);
+      if (r) gfxStep(r.idx, r.k); else gfxSync();
+    } else if (G.qGov){ var qn = G.qGov.feed(frameMs); if (qn >= 0) gfxStep(qn); else gfxSync(); }
   }
   // lo COMPROBADO por la red pasa a la sesión y al teléfono, solo cuando cambia (se llama cada cuadro: sin basura)
   function gfxSync(){
-    var Q = G.qGov, S = G.qSess; if (!Q || !S) return;
+    var A = G.qAuto, Q = G.qGov, S = G.qSess; if (!S) return;
+    if (A){
+      if (PGQuality.state && PGQuality.state.mode !== A.mode) PGQuality.state.mode = A.mode;
+      if (A.dirty){ A.dirty = false; PGQuality.remember(gfxStore(), S.level, S.dpr, G.qLad, S.idx, "watch", Date.now(), S.ceil); }
+      return;
+    }
+    if (!Q) return;
     var lk = Q.mode === "locked";
     if (S.idx === Q.ok && S.locked === lk){ if (PGQuality.state && PGQuality.state.mode !== Q.mode) PGQuality.state.mode = Q.mode; return; }
     S.idx = Q.ok; S.locked = lk;
@@ -520,6 +574,9 @@
       G._prevSt[j] = f.state; }
   }
 
+  // ORDEN DE UN CUADRO (2026-12-22b): calidad → pasos de simulación → escena → DIBUJO, todo en la misma vuelta. Antes dibujaba el
+  // reloj propio de Pixi, que corría ANTES que este bucle: la pantalla enseñaba siempre el cuadro anterior (1 cuadro tarde,
+  // 16.7 ms a 60 cuadros/s; más si el teléfono va lento). Medido en qa/runs/2026-12-22b/orden.txt.
   function startLoop(){
     if (G.running) return;
     G.running = true; G.acc = 0; G.last = performance.now();
@@ -527,6 +584,7 @@
       if (!G.running){ return; }
       G.rafId = requestAnimationFrame(loop);
       var frameMs = now - G.last;
+      gfxFeed(frameMs);
       if (!G.paused){
         G.acc += now - G.last;
         var steps = 0;
@@ -542,9 +600,9 @@
       if (G.render){
         var lu = G.smooth ? lerpApply(G.lerpA, G.match, G.acc / (G.stepMs || STEP_MS)) : 0;
         try { G.render.render(G.match); } finally { if (lu) lerpRestore(G.lerpA); }   // la simulación recupera sus valores EXACTOS
+        G.app.render();
+        if (G.meter && !G.paused) meterFrame(frameMs);
       }
-      // red de seguridad de la Calidad gráfica: solo cuadros de pelea en curso (ni pausa ni resultados)
-      if (G.qGov && !G.paused && !G.resultShown){ var qn = G.qGov.feed(frameMs); if (qn >= 0) gfxStep(qn); else gfxSync(); }
       checkOver();
     };
     G.rafId = requestAnimationFrame(loop);
@@ -609,9 +667,12 @@
   // EQUIPOS: cuando la simulación hace entrar al siguiente integrante (al terminar el K.O.), el orquestador cambia los
   // datos que le pasa al simulador y el luchador que dibuja el render. El simulador no conoce atlas: solo ids y orden.
   function syncTeams(m){
+    var prev = null;
     for (var s = 0; s < 2; s++){ var cur = m.teams[s].cur; if (cur === G.teamCur[s]) continue;
+      if (!prev && G.render) prev = G.render.chars.slice();
       var mem = G.teams[s][cur]; G.teamCur[s] = cur; G.defs[s] = mem.ch.def; G.names[s] = mem.name; G.ids[s] = mem.id;
       if (G.render) G.render.setFighter(s, mem.ch, mem.name); }
+    if (prev) warmUp(prev);
   }
   function checkOver(){
     var m = G.match; if (!m || !m.over || G.resultShown) return;
@@ -682,7 +743,7 @@
   function resumeMatch(){ if (!G.match) return; G.paused=false;
     if (global.PGTouch && G.p1ctl) PGTouch.mount(document.getElementById("pad"), G.p1ctl);   // aplica lo cambiado en Opciones › Controles
     if (global.PGAudio) PGAudio.music(G.track || "fight"); document.getElementById("topbar").classList.remove("hidden"); showPad(true);
-    if (G.render) G.render.debug = G.render.debug; }
+    meterSetup(); }
   // en el RETO BLUETOOTH no se congela la pelea (el otro teléfono seguiría esperando): se ofrece seguir o abandonar
   function pauseMatch(){ if (!G.running || G.resultShown) return; if (G.mode==="net"){ G.fe.netPause(); return; } G.paused=true; showPad(false); G.fe.pause(); }
   function rematch(){
@@ -695,8 +756,10 @@
     if (!G.running) startLoop();
   }
   function syncTeamsReset(){
+    var prev = G.render ? G.render.chars.slice() : null;
     for (var s = 0; s < 2; s++){ var mem = G.teams[s][0]; G.teamCur[s] = 0; G.defs[s] = mem.ch.def; G.names[s] = mem.name; G.ids[s] = mem.id;
       if (G.render) G.render.setFighter(s, mem.ch, mem.name); }
+    if (prev) warmUp(prev);
   }
   function stopMatch(){
     G.running=false; G.paused=false; if (G.rafId) cancelAnimationFrame(G.rafId);
@@ -704,9 +767,8 @@
     if (G.p1ctl && G.p1ctl.detach) G.p1ctl.detach();
     if (G.p2ctl && G.p2ctl.detach) G.p2ctl.detach();
     G.p1ctl=null; G.p2ctl=null;
-    G.match=null;
+    G.match=null; G.meter=null; meterSetup();
     if (global.PGAudio && PGAudio.ambience) PGAudio.ambience(null);
-    if (G.app) G.app.ticker.stop();
     document.getElementById("topbar").classList.add("hidden");
     showPad(false);
   }

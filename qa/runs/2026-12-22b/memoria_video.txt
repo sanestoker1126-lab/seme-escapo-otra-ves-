@@ -1,0 +1,11 @@
+MEMORIA DE VIDEO QUE PIDE CADA PAREJA y cuántas caben según el tope (config render.warmMpx = 16). Cómo: node memoria_video.mjs CARPETA
+
+parejas 861 total Mpx por combate: mediana 11.8 p75 14.8 p90 19.4 max 32.0 | sin FX: mediana 8.8 max 28.1
+límite 8 Mpx ( 32 MB ): parejas completas 6 %
+límite 12 Mpx ( 48 MB ): parejas completas 53 %
+límite 16 Mpx ( 64 MB ): parejas completas 80 %
+límite 20 Mpx ( 80 MB ): parejas completas 91 %
+límite 24 Mpx ( 96 MB ): parejas completas 98 %
+límite 32 Mpx ( 128 MB ): parejas completas 100 %
+
+Lo que no cabe se sube al dibujarse, como antes (primero caben poses de estado y golpes normales).

@@ -1,0 +1,11 @@
+IMÁGENES QUE SE SUBEN A LA GRÁFICA EN EL CUADRO DE UN GOLPE (o el siguiente). Tobi contra La Tapia, 12 s pegando sin parar.
+Cómo: node subidas.mjs CARPETA PUERTO NIVEL (VER=1 las lista una por una). Chromium real. subidas_golpe.max = máximo en un golpe;
+kpx_golpe.max = miles de píxeles subidos en ese golpe.
+
+9.ª entrega:  {"root":"9.ª","nivel":"-","cuadros":213,"golpes":12,"cpu_normal":{"med":1.4,"p95":2.8},"cpu_golpe":{"med":2.5,"p95":5.2,"max":5.2},"subidas_normal":0,"subidas_golpe":{"med":0,"max":7},"kpx_golpe":{"med":0,"max":826.78},"escena_med":0.4,"dibujo_med":0.9,"sim_med":0.1,"errores":[]}
+10.ª entrega: {"root":"10.ª","nivel":"auto","cuadros":659,"golpes":14,"cpu_normal":{"med":1,"p95":1.9},"cpu_golpe":{"med":2,"p95":8.2,"max":8.2},"subidas_normal":0,"subidas_golpe":{"med":0,"max":2},"kpx_golpe":{"med":0,"max":20.48},"escena_med":0.3,"dibujo_med":0.6,"sim_med":0,"errores":[]}
+
+Antes, el primer puño subía 7 imágenes (827 mil píxeles) en plena pelea. Ahora quedan arriba en la presentación y en un golpe solo se
+suben, como mucho, 2 textos chicos del marcador (20 mil píxeles). El tiempo de procesador por golpe no mejoró en este Chromium
+(8.2 contra 5.2 ms en su peor caso, dentro del ruido entre corridas: 5.9-8.2): lo que se ahorra es la espera de la gráfica, y aquí no
+hay gráfica con la cual medirla. TODO: VERIFICAR en un teléfono.

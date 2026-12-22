@@ -1,0 +1,15 @@
+=== anfitrión nueva · invitado vieja ===
+OK    la sala del teléfono con la versión nueva lo avisa: «El otro teléfono tiene una versión anterior: en este reto los golpes salen con preparación y Sofi no se transforma sola.»
+OK    sin desincronización (0 avisos) tras 200 / 202 pasos (vida 211,135 / 211,135)
+OK    reglas de la 9.ª en los dos: Sofi no se transforma sola y los golpes salen con preparación
+OK    misma velocidad en los dos (80 %)
+OK    sin errores de consola
+=== anfitrión vieja · invitado nueva ===
+OK    la sala del teléfono con la versión nueva lo avisa: «El otro teléfono tiene una versión anterior: en este reto los golpes salen con preparación y Sofi no se transforma sola.»
+OK    sin desincronización (0 avisos) tras 191 / 191 pasos (vida 225,108 / 225,108)
+OK    reglas de la 9.ª en los dos: Sofi no se transforma sola y los golpes salen con preparación
+OK    misma velocidad en los dos (80 %)
+OK    sin errores de consola
+
+TODO OK
+rc=0

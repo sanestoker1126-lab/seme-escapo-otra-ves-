@@ -1,4 +1,4 @@
-# Estado del proyecto · 2026-12-22 (9.ª entrega)
+# Estado del proyecto · 2026-12-22b (10.ª entrega)
 
 Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Android `versionName 2026.12.15b`
 (`versionCode 4`). Entrada del juego: `game.html` (`index.html` es una copia idéntica para AI Studio).
@@ -47,19 +47,38 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
 - **Reto Bluetooth entre versiones (8.ª entrega):** protocolo `VERSION = 3` (la barra de 3 cargas cambió la simulación y
   seguía en 2); aviso de versión distinta **visible en la sala** (antes solo en consola); el anfitrión manda 100 % si el
   otro teléfono no tiene «Velocidad del combate».
-- **Calidad gráfica (9.ª entrega, solo dibujo):** Opciones › Pantalla, de fábrica **Alta**.
+- **Respuesta de los golpes (10.ª entrega, a petición):** los golpes de quien juega salen al apretar (sin la preparación
+  alargada de `tempo`; la CPU la conserva); el dibujo sale en el mismo cuadro en que el juego avanza (antes, siempre uno
+  tarde); las imágenes de los dos luchadores se suben antes de pelear. Opciones › Partida › «Respuesta de tus golpes»
+  (Rápida / Con preparación) y Opciones › Pantalla › «Medidor de respuesta». La CPU se compensó para no quedar regalada
+  (`ai.vsHuman`): se cubre y ataca más, sin pegar más rápido.
+- **Sofi, Modo Vestía a media vida (10.ª entrega, a petición):** se transforma sola y gratis al 50 % de vida, una vez por ronda; el
+  comando con 2 cargas sigue. 8 cuadros rescatados del paquete original: guardia, mareo y golpes aéreos del modo.
+- **Calidad gráfica (9.ª entrega, solo dibujo):** Opciones › Pantalla, de fábrica **Automática** desde la 10.ª (era Alta): empieza
+  en lo más barato y solo sube, en la presentación de la ronda, si el teléfono demuestra que aguanta. Primero la respuesta.
   - Alta: el lienzo se dibuja a la densidad real del teléfono con tope ×2 (hasta la 8.ª entrega iba siempre a ×1 y el
     teléfono lo estiraba, de ahí lo borroso), luz del escenario en el borde de los luchadores (dirección y color de las
     lámparas medidas del fondo), sombra de silueta, mancha suave bajo los pies y marcador con relieve.
   - Media: ×1.5 sin luz. Ahorro: ×1 sin luz ni silueta.
-  - Red de seguridad: si el combate no aguanta 55 cuadros/s durante ≈5 s, baja escalones sola, nunca sube, y lo recuerda
+  - Red de seguridad de Alta y Media: si el combate no aguanta 55 cuadros/s durante ≈5 s, baja escalones sola, nunca sube, y lo recuerda
     en el teléfono 7 días (tocar un nivel lo olvida).
   - Números en `data/config.json` → `render.quality`; detalle en `docs/CHANGELOG.md`. No son gráficos de consola: eso
     pide arte nuevo.
 
-## Pruebas (salida real en `qa/runs/2026-12-22/`; 8.ª entrega en `qa/runs/2026-12-21d/`; 7.ª entrega en `qa/runs/2026-12-21c/`; 6.ª en `qa/runs/2026-12-21b/`; anteriores en `qa/runs/2026-12-21/`, `…20d/`, `…20c/`, `…20b/` y `qa/runs/2026-12-20/`)
+## Pruebas (salida real en `qa/runs/2026-12-22b/`; 9.ª entrega en `qa/runs/2026-12-22/`; 8.ª entrega en `qa/runs/2026-12-21d/`; 7.ª entrega en `qa/runs/2026-12-21c/`; 6.ª en `qa/runs/2026-12-21b/`; anteriores en `qa/runs/2026-12-21/`, `…20d/`, `…20c/`, `…20b/` y `qa/runs/2026-12-20/`)
 | Suite | Resultado |
 |---|---|
+| `respuesta_test` (nueva, 10.ª entrega: los 41 luchadores con el motor real, quién cuenta como persona, orden de un cuadro con el código real del bucle, Automática con teléfonos sintéticos, migración de opciones, precarga, medidor, CPU compensada) | OK · 102 comprobaciones |
+| `respuesta_navegador` (nueva, Chromium real) | OK · Automática en una pelea, escena y dibujo en el mismo cuadro 91 de 91, nada que subir en el primer golpe de cada tipo, medidor, opciones, memoria estable en 5 peleas, relevo y revancha de Equipos |
+| `vestia_test` (ampliada: media vida, interrupciones, ronda 2, daño, golpes aéreos con chispa y sonido, reglas de antes, 12 peleas CPU, equipos, datos contra la hoja) | OK · 35 comprobaciones (antes 9) |
+| Mutantes de la 10.ª entrega (`qa/runs/2026-12-22b/mutantes.txt`) | 49 de 49 detectados (48 en Node, 1 en Chromium) |
+| Retraso de la tecla al dibujo, Chromium sin GPU (`latencia.txt`) | 9.ª de fábrica 130-141 ms → 10.ª de fábrica 16-27 ms. **No es lo que dará un teléfono** |
+| Botón → impacto a 80 % (`golpes.txt`) | Tobi: puño 208 → 125 ms, patada 292 → 167, fuertes 375 → 188, especial 479 → 271 |
+| 10.ª contra el código real de la 9.ª en el Reto Bluetooth, dos pestañas y los dos sentidos (`reto_versiones.txt`) | OK · sin desincronizar, reglas de antes en los dos, aviso en la sala |
+| Huella contra la 9.ª con las reglas de antes (`huella.txt`) | 60 de 60 peleas de Sofi y 13 de 13 sin Sofi, iguales |
+| Dificultad (`equilibrio.txt`, `sofi_equilibrio.txt`; IA contra IA) | jugador medio contra Normal 56 → 61 %, contra Difícil 8 → 18 %; contra Sofi sub-jefa 6 → 5 % |
+| `correr_todo --completo --navegador` (24 suites + 4 en Chromium, 10.ª entrega) | OK · las 28 pasan (`qa/runs/2026-12-22b/RESUMEN.txt`; `navegador_humo` 208 s, `reto_bt_navegador` 63 s, `acabado_navegador` 70 s, `respuesta_navegador` 30 s) |
+| APK (raíz, debug), 10.ª entrega (`qa/runs/2026-12-22b/apk.txt`) | OK · 115 749 585 bytes, misma firma `584ad313…`, mismo `applicationId` y versión; las 723 entradas de `assets/` iguales byte a byte al proyecto. **No probado en un teléfono** |
 | `acabado_test` (nueva, 9.ª entrega: config = código, escalones por densidad, red de seguridad con tiempos sintéticos, memoria en el teléfono, el código real de `pg_game.js` en vm, luz, sombreador, renderizador con PIXI simulado, marcador) | OK · 112 comprobaciones · **huella de la simulación igual a la 8.ª entrega** (12 combates completos) |
 | `acabado_navegador` (nueva, Chromium real, teléfono simulado 873×393 a densidad 2.75) | OK · lienzo 1746×786, sombreador compilado, borde solo hacia la lámpara, cambio notorio sobre el luchador en el 0.8 % de los píxeles de su recuadro, Ahorro ×1, red con teléfono lento simulado: baja sola en 22-24 s, lo recuerda al reabrir y lo olvida al tocar la opción |
 | Mutantes de la calidad gráfica (`qa/runs/2026-12-22/mutantes_acabado.txt`) | 32 de 32 detectados por Node; los 8 marcados para Chromium, 8 de 8 también allí |
@@ -98,7 +117,7 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
 | Medición de resplandores en Chromium, 15 capturas antes y ahora (`resplandor.txt`, `resplandor_antes_despues.jpg`) | remate del súper: 82.9 % de pantalla aclarada → 3.0 %; resto: media 4.6 % → 3.5 % |
 | **Escuchar** golpes, voces, anunciador, los bucles de la música y los 10 efectos nuevos | **NO EJECUTADO** (aquí no se puede oír; se eligió midiendo) |
 | Android físico, Reto Bluetooth, rendimiento real | **NO EJECUTADO** (no hay teléfono ni ADB) |
-| `estilos_test` completo (sin `--rapido`) | no ejecutado en esta entrega |
+| `estilos_test` completo (sin `--rapido`) | OK en la 10.ª entrega (`qa/runs/2026-12-22b/estilos_test.txt`) |
 
 ## Riesgos conocidos (comprobados, no resueltos)
 1. **Firma del APK de AI Studio.** El `app-debug.apk` que compiló AI Studio (SHA-256 `8075d44c…`) se firmó con un
@@ -142,8 +161,8 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
    subirle la distancia ganaba solo 2-8 % de las peleas, contra 17 % ahora (antes de la barra: 27 %). Queda así.
 17. **El ahorro de la CPU difícil** (guarda barra en la mitad de los rounds para llegar al Oculto) es una regla de diseño
    mía, no del usuario; sin ella la CPU no juntaba nunca 2 cargas.
-18. **Modo Vestía** de Sofi está en su lista de súpers: pide 2 cargas (antes, la barra llena de 100). Coherente con la
-   regla «Súper 2», pero el usuario no lo decidió explícitamente.
+18. **Modo Vestía:** desde la 10.ª entrega sale solo y gratis a media vida (lo pidió el usuario). El comando sigue y pide 2 cargas
+   (regla «Súper 2»); eso el usuario no lo decidió explícitamente.
 19. **«Bajos» de resplandores elegido midiendo capturas**: en el remate del Oculto el destello blanco todavía tapa parte
    del rival (bajó, no desapareció). Si molesta: «Mínimos». `TODO: VERIFICAR` en el teléfono.
 
@@ -162,13 +181,26 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
    el anfitrión es el nuevo, se juega a 100 %). Probado con dos pestañas del navegador, **no con dos teléfonos**: instalar la misma APK en los dos.
 23. **Lo que no se alarga a 80 %:** la música, las voces y el destello negativo del impacto (2-3 cuadros de pantalla).
    Que la voz y el golpe vayan a ritmos distintos puede notarse en súpers largos. `TODO: VERIFICAR` jugando.
-24. **Calidad Alta sin medir en un teléfono.** Dibuja hasta 4 veces más píxeles que antes. Aquí, sin tarjeta gráfica,
+24. **Calidad Alta sin medir en un teléfono** (desde la 10.ª entrega ya no es la de fábrica). Dibuja hasta 4 veces más píxeles que Ahorro. Aquí, sin tarjeta gráfica,
    Alta da 17-19 cuadros/s contra 56-60 de Ahorro; en un teléfono, con su GPU, debería ser mucho mejor, pero **no está medido**.
    En un teléfono débil la primera pelea va lenta ≈25 s mientras la red baja (después arranca en lo recordado). Gasta
    más batería que Ahorro. `TODO: VERIFICAR` con `game.html?diag=1` (dice en qué escalón quedó).
 25. **La red puede bajar de más:** si una bajada de cuadros de varios segundos termina justo durante la prueba de un
    escalón, se queda en ese escalón aunque el teléfono aguantara el anterior; no sube sola hasta que caduca (7 días) o
    se toca la opción. La luz del escenario se ajustó mirando capturas de este Chromium, no una pantalla de teléfono.
+
+26. **Respuesta de los golpes sin sentir en un teléfono (10.ª entrega).** Medida en Chromium y con el motor, no con el dedo. Lo que falta
+   por saber es cuánto añaden la pantalla táctil y la gráfica del teléfono: el Medidor de respuesta da la parte del juego, no la de
+   la pantalla. `TODO: VERIFICAR`.
+27. **El juego quedó algo más fácil contra la CPU** si juegas parejo, y mucho más en Fácil. La compensación se eligió con IA contra IA.
+   `TODO: VERIFICAR` jugando; se ajusta en `data/config.json` → `ai.vsHuman`.
+28. **La nitidez cambia a la vista** durante alrededor de medio segundo en las primeras presentaciones, mientras Automática prueba. Si el teléfono no
+   aguanta, tras 2 intentos deja de probar (7 días o hasta tocar la opción).
+29. **Precarga: hasta 64 MB de memoria de video fijos** por pelea. En un teléfono con poca memoria podría pesar: se baja con
+   `render.warmMpx` (0 la apaga). `TODO: VERIFICAR`.
+30. **Una «Alta» elegida a mano en la 9.ª entrega pasa una vez a Automática:** no se distingue de la de fábrica. Se vuelve a elegir en Opciones.
+31. **Golpes nuevos de Sofi:** qué dibujo es cada golpe, sus daños (12 y 14) y sus tiempos son diseño mío con los valores del resto del reparto.
+   Como rival normal es más dura que antes (IA media le gana 28 %, antes 40 %). `TODO: VERIFICAR` jugando.
 
 ## Correcciones a la auditoría de AI Studio (`docs/AUDIT_INITIAL_AI_STUDIO.md`)
 - Dice 12 provisionales: en `data/roster.json` son 13 (`don_garras`, `warriza_wasa`, `wasita`, `el_aedillo`,

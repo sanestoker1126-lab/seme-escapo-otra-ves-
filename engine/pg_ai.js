@@ -136,6 +136,18 @@
     o.block = m.block || 1; o.dance = m.dance || 1; o.cool = m.cool || 1; o.styled = key;
     C[ck] = o; return o;
   }
+  // COMPENSACIÓN (config.ai.vsHuman, 2026-12-22): los golpes de quien maneja una persona salen sin preparación extra
+  // (config.tempo.human) y los de la CPU no. Para que el combate no quede regalado, contra ese rival la CPU se cubre y ataca un
+  // poco más; sus golpes NO salen más rápido (se siguen viendo venir). Factores por nivel; sin match.human no hace nada.
+  function versus(AI, level, T, match, side){
+    var H = match.human, V = AI.vsHuman && AI.vsHuman[level]; if (!H || !H[side] || !V) return T;
+    var C = AI._versus; if (!C){ C = {}; try { Object.defineProperty(AI, "_versus", { value: C, enumerable: false }); } catch (e) { return T; } }
+    var ck = level + "|" + (T.styled || ""); if (C[ck]) return C[ck];
+    var o = {}, k; for (k in T) o[k] = T[k];
+    for (k in V) if (typeof V[k] === "number" && typeof o[k] === "number") o[k] = o[k] * V[k];
+    if (o.react > 0.95) o.react = 0.95;
+    C[ck] = o; return o;
+  }
   // alcance (px desde su centro) del golpe fuerte adelante+Puño, si lo trae
   function heavyReach(defs){ var fw = defs.inputs && defs.inputs.forward, mv = fw && fw.punch && defs.moves[fw.punch];
     return (mv && mv.hitbox) ? mv.hitbox.x + mv.hitbox.w : 0; }
@@ -145,7 +157,7 @@
     var snap = blank(me.side);
     if (!match || match.phase !== "fight") return snap;   // quieto en intro/ko
     level = level || 2; var AI = (match.cfg && match.cfg.ai) || DEF_AI, T = AI.levels[level] || AI.levels[2], RG = AI.range, CL = AI.cool;
-    T = styled(AI, level, T, defs && defs.id);
+    T = versus(AI, level, styled(AI, level, T, defs && defs.id), match, opp.side);
     // flujo PRNG PROPIO de la IA (derivado de la semilla de la partida + lado): no consume el RNG de la
     // simulación y vive como número en me._ai (serializable con el MatchState). Nada de Math.random.
     // la ronda entra en la semilla: antes cada ronda repetía EXACTAMENTE las mismas decisiones (la IA se volvía predecible

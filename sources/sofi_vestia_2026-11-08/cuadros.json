@@ -1,0 +1,93 @@
+{
+ "_doc": "Cuadros del Modo Vestia que el paquete original traia y el juego no usaba. recorte = caja del dibujo dentro del PNG de 256x256; escala = cuanto lo agrando el paquete (se deshace); escalaRef = escala del cuadro de pie de su misma hoja (REF de tools/build_sofi_vestia_real.py, repositorio King).",
+ "cuadros": {
+  "guard_00": {
+   "recorte": [
+    53,
+    28,
+    149,
+    220
+   ],
+   "escala": 1.0628019323671498,
+   "escalaRef": 1.042654028436019,
+   "fondoBlanco": false
+  },
+  "guard_01": {
+   "recorte": [
+    54,
+    28,
+    148,
+    220
+   ],
+   "escala": 1.0628019323671498,
+   "escalaRef": 1.042654028436019,
+   "fondoBlanco": false
+  },
+  "guard_02": {
+   "recorte": [
+    53,
+    28,
+    149,
+    220
+   ],
+   "escala": 1.0576923076923077,
+   "escalaRef": 1.042654028436019,
+   "fondoBlanco": false
+  },
+  "hurt_02": {
+   "recorte": [
+    57,
+    28,
+    142,
+    220
+   ],
+   "escala": 0.5432098765432098,
+   "escalaRef": 0.4536082474226804,
+   "fondoBlanco": true
+  },
+  "hurt_03": {
+   "recorte": [
+    68,
+    28,
+    120,
+    220
+   ],
+   "escala": 0.4856512141280353,
+   "escalaRef": 0.4536082474226804,
+   "fondoBlanco": true
+  },
+  "claw_special_13": {
+   "recorte": [
+    46,
+    28,
+    164,
+    220
+   ],
+   "escala": 2.0,
+   "escalaRef": 1.4012738853503184,
+   "fondoBlanco": false
+  },
+  "claw_special_14": {
+   "recorte": [
+    41,
+    28,
+    174,
+    220
+   ],
+   "escala": 1.8487394957983194,
+   "escalaRef": 1.4012738853503184,
+   "fondoBlanco": false
+  },
+  "claw_special_15": {
+   "recorte": [
+    10,
+    56,
+    236,
+    192
+   ],
+   "escala": 1.903225806451613,
+   "escalaRef": 1.4012738853503184,
+   "fondoBlanco": false
+  }
+ }
+}

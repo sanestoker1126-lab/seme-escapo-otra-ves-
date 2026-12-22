@@ -121,18 +121,18 @@
         while (hit && hit !== pad) { if (hit.classList && hit.classList.contains("pg-btn")) return hit; hit = hit.parentNode; }
         return null;
       }
-      function track(id, b) {
+      function track(id, b, when) {
         var prev = fingers[id] || null; if (prev === b) return;
         if (prev) release(prev, controller);
-        if (b) press(b, controller); fingers[id] = b;
+        if (b) press(b, controller, when); fingers[id] = b;
         if (!b) delete fingers[id];
       }
-      pad.addEventListener("touchstart", function (e) { e.preventDefault(); for (var i = 0; i < e.changedTouches.length; i++) { var t = e.changedTouches[i]; track(t.identifier, at(t.clientX, t.clientY)); } }, { passive: false });
-      pad.addEventListener("touchmove", function (e) { e.preventDefault(); for (var i = 0; i < e.changedTouches.length; i++) { var t = e.changedTouches[i]; track(t.identifier, at(t.clientX, t.clientY)); } }, { passive: false });
+      pad.addEventListener("touchstart", function (e) { e.preventDefault(); for (var i = 0; i < e.changedTouches.length; i++) { var t = e.changedTouches[i]; track(t.identifier, at(t.clientX, t.clientY), e.timeStamp); } }, { passive: false });
+      pad.addEventListener("touchmove", function (e) { e.preventDefault(); for (var i = 0; i < e.changedTouches.length; i++) { var t = e.changedTouches[i]; track(t.identifier, at(t.clientX, t.clientY), e.timeStamp); } }, { passive: false });
       var endBtn = function (e) { for (var i = 0; i < e.changedTouches.length; i++) track(e.changedTouches[i].identifier, null); };
       pad.addEventListener("touchend", endBtn, { passive: false }); pad.addEventListener("touchcancel", endBtn);
       btns.forEach(function (b) {
-        b.addEventListener("mousedown", function (e) { e.preventDefault(); track("m" + b.dataset.act, b); });
+        b.addEventListener("mousedown", function (e) { e.preventDefault(); track("m" + b.dataset.act, b, e.timeStamp); });
         var up = function () { track("m" + b.dataset.act, null); };
         b.addEventListener("mouseup", up); b.addEventListener("mouseleave", up);
       });
@@ -167,10 +167,11 @@
     h.left = l; h.right = r; h.up = u; h.down = d;
   }
   function actsOf(b) { var a = b.dataset.act; return COMBO[a] || [a]; }
-  function press(b, controller) {
+  function press(b, controller, when) {
     if (global.PGAudio && global.PGAudio.haptic) global.PGAudio.haptic("button");
     var n = controller._touchN || (controller._touchN = {}), acts = actsOf(b);
     for (var i = 0; i < acts.length; i++) { var a = acts[i]; controller._pressed[a] = true; controller.held[a] = true; n[a] = (n[a] || 0) + 1; }
+    if (acts.some(function (a) { return a === "punch" || a === "kick" || a === "special" || a === "super"; })) controller.tapAt = when || performance.now();   // (medidor de respuesta)
     b.classList.add("on");
   }
   // la acción queda mantenida mientras CUALQUIER botón que la incluye siga pulsado (soltar ROD no suelta P si P sigue abajo)

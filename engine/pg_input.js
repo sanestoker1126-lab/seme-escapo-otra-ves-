@@ -15,10 +15,12 @@
     left:["arrowleft"], right:["arrowright"], up:["arrowup"], down:["arrowdown"],
     block:["/"], punch:["1"], kick:["2"], special:["3"], super:["0"]
   };
+  const ATTACK_ACTS = { punch:1, kick:1, special:1, super:1 };
   class Controller {
     constructor(keys){
       this.keys = keys || DEFAULT_KEYS;
       this.held = {}; this._pressed = {};
+      this.tapAt = 0;      // hora (ms) del último toque de un botón de ataque; solo la lee el medidor de respuesta (pg_game.js)
       this.dirBuffer = []; // {dir:'f'|'b'|'u'|'d'|'n', frame} para QCF/DP (fase 3)
       this._map = {};
       for (const [act, arr] of Object.entries(this.keys)) for (const k of arr) this._map[k]=act;
@@ -28,7 +30,7 @@
       this._kbTarget = target;
       this._onDown = e=>{
         const act=this._map[e.key.toLowerCase()]; if(!act) return;
-        if(!this.held[act]) this._pressed[act]=true;
+        if(!this.held[act]){ this._pressed[act]=true; if(ATTACK_ACTS[act]) this.tapAt=e.timeStamp||performance.now(); }
         this.held[act]=true; e.preventDefault();
       };
       this._onUp = e=>{

@@ -1423,6 +1423,10 @@
     // VELOCIDAD entre versiones: sp:1 en pick/ready/hi = "este teléfono aplica la velocidad que mande el anfitrión".
     // Una versión que no lo manda corre a 100 %; el anfitrión manda entonces "100" (si no, el invitado quedaría a tirones).
     if (!L.sp) L.sp = [null, null]; L.sp[me] = true;
+    // REGLAS DEL 2026-12-22 entre versiones: qk:1 = "este teléfono las sabe simular" (respuesta rápida de los golpes y Sofi a
+    // media vida). Solo entonces el anfitrión manda quick/vestia:1; si no, los dos simulan como antes (con uno sí y otro no, la
+    // pelea se desincronizaría).
+    if (!L.qk) L.qk = [null, null]; L.qk[me] = true;
     var scr = this._mount("netlobby", { title: "Sala Bluetooth", ctx: "Contra " + esc(PGNet.session.peerName || "tu rival"), cls: "pg-sel" });
     var main = el("div", "pg-main");
     var res = opts.result, banner = "";
@@ -1442,11 +1446,12 @@
     this._netNote = function(){ if (self._scene !== "netlobby") return; var v = self._netVer, t = "";
       if (v) t = "Tu rival tiene otra versión del juego (" + v.theirs + "; la tuya: " + v.mine + "). Instalen la misma APK en los dos teléfonos o la pelea se puede desincronizar.";
       if (me === 0 && L.sp[them] === false) t += (t ? " " : "") + "Su versión no tiene «Velocidad del combate»: este reto va a 100 %.";
+      if (L.qk[them] === false) t += (t ? " " : "") + "El otro teléfono tiene una versión anterior: en este reto los golpes salen con preparación y Sofi no se transforma sola.";
       note.textContent = t; note.hidden = !t; };
     if (!L.pick[me]) L.pick[me] = (playable.find(function(c){ return c.id === self.store.get("lastP1"); }) || playable[0]).id;
     enableRosterRail(cells, null);
     playable.forEach(function(c){ var b = el("button", "pg-cell", ""); b.dataset.id = c.id; makeFighterCard(b, c);
-      b.addEventListener("click", function(){ if (L.ready[me]) return; self._sfx("pick"); L.pick[me] = c.id; centerRosterCard(cells, c.id, true); PGNet.send({ t: "pick", id: c.id, sp: 1 }); paint(); }); cells.appendChild(b); });
+      b.addEventListener("click", function(){ if (L.ready[me]) return; self._sfx("pick"); L.pick[me] = c.id; centerRosterCard(cells, c.id, true); PGNet.send({ t: "pick", id: c.id, sp: 1, qk: 1 }); paint(); }); cells.appendChild(b); });
     var shown = [undefined, undefined];
     function paint(){
       [0, 1].forEach(function(s){ var id = L.pick[s]; if (shown[s] !== id){ shown[s] = id; var ch = id ? self._char(id) : null; prev[s].set(ch); self._fillDossier(files[s].querySelector(".pg-dossier"), ch); }
@@ -1459,11 +1464,12 @@
     }
     main.querySelectorAll("#s-stage .pg-cyc-b").forEach(function(b){ b.addEventListener("click", function(){ L.stage = (L.stage + (+b.dataset.d) + STAGES.length) % STAGES.length; PGNet.send({ t: "stage", i: L.stage }); self._sfx("ui"); paint(); }); });
     this._click(main, "#n-leave", function(){ self._sfx("cancel"); PGNet.close(); self._netL = null; self.title(); });
-    go.addEventListener("click", function(){ self._sfx("confirm"); L.ready[me] = !L.ready[me]; PGNet.send({ t: "ready", on: L.ready[me], id: L.pick[me], sp: 1 }); paint(); maybeStart(); });
+    go.addEventListener("click", function(){ self._sfx("confirm"); L.ready[me] = !L.ready[me]; PGNet.send({ t: "ready", on: L.ready[me], id: L.pick[me], sp: 1, qk: 1 }); paint(); maybeStart(); });
     function maybeStart(){
       if (me !== 0 || !L.ready[0] || !L.ready[1] || !L.pick[0] || !L.pick[1]) return;
       var start = { t: "start", seed: (Math.random() * 4294967296) >>> 0, p1: L.pick[0], p2: L.pick[1], stage: L.stage,
-        cfg: { roundsToWin: self.store.get("roundsToWin") || 2, roundTime: self.store.get("roundTime") || 99, gameSpeed: L.sp[1] ? (self.store.get("gameSpeed") || "80") : "100" } };
+        cfg: { roundsToWin: self.store.get("roundsToWin") || 2, roundTime: self.store.get("roundTime") || 99, gameSpeed: L.sp[1] ? (self.store.get("gameSpeed") || "80") : "100",
+               quick: (L.qk[1] && self.store.get("hitResponse") !== "slow") ? 1 : 0, vestia: L.qk[1] ? 1 : 0 } };
       PGNet.send(start); launch(start);
     }
     function launch(m){
@@ -1472,14 +1478,14 @@
       self._netMsg = null; self.vs();
     }
     this._netMsg = function(m){
-      if (m.t === "pick" || m.t === "ready" || m.t === "hi") L.sp[them] = m.sp === 1;
+      if (m.t === "pick" || m.t === "ready" || m.t === "hi"){ L.sp[them] = m.sp === 1; L.qk[them] = m.qk === 1; }
       if (m.t === "pick"){ L.pick[them] = m.id; paint(); }
       else if (m.t === "ready"){ L.ready[them] = !!m.on; if (m.id) L.pick[them] = m.id; paint(); maybeStart(); }
       else if (m.t === "stage" && me === 1){ L.stage = m.i; paint(); }
       else if (m.t === "start" && me === 1) launch(m);
-      else if (m.t === "hi"){ PGNet.send({ t: "pick", id: L.pick[me], sp: 1 }); if (me === 0) PGNet.send({ t: "stage", i: L.stage }); paint(); }
+      else if (m.t === "hi"){ PGNet.send({ t: "pick", id: L.pick[me], sp: 1, qk: 1 }); if (me === 0) PGNet.send({ t: "stage", i: L.stage }); paint(); }
     };
-    PGNet.send({ t: "pick", id: L.pick[me], sp: 1 }); if (me === 0) PGNet.send({ t: "stage", i: L.stage }); PGNet.send({ t: "hi", sp: 1 });
+    PGNet.send({ t: "pick", id: L.pick[me], sp: 1, qk: 1 }); if (me === 0) PGNet.send({ t: "stage", i: L.stage }); PGNet.send({ t: "hi", sp: 1, qk: 1 });
     paint(); centerRosterCard(cells, L.pick[me], false);
     this._armFocus("#s-go");
   };
@@ -1991,6 +1997,7 @@
       opt("Rondas para ganar", null, seg(["1", "2", "3"], S.get("roundsToWin") - 1, function(i){ S.set("roundsToWin", i + 1); }));
       var gs = S.get("gameSpeed"); if (gs !== "100" && gs !== "90") gs = "80";
       opt("Velocidad del combate", "Más lenta = se aprecian los golpes. Golpes, saltos, chispas y cámara van igual de pausados; música y voces no (no cambia el combate)", seg(["100 %", "90 %", "80 %"], gs === "100" ? 0 : gs === "90" ? 1 : 2, function(i){ S.set("gameSpeed", ["100", "90", "80"][i]); }));
+      opt("Respuesta de tus golpes", "Rápida = el golpe sale en cuanto aprietas. Con preparación = antes se ve la pose (como en versiones anteriores). La CPU siempre prepara los suyos, para que los veas venir", seg(["Rápida", "Con preparación"], S.get("hitResponse") === "slow" ? 1 : 0, function(i){ S.set("hitResponse", i ? "slow" : "fast"); }));
       var rt = S.get("roundTime"); opt("Tiempo por ronda", null, seg(["60 s", "99 s", "Sin límite"], rt === 60 ? 0 : rt === 99 ? 1 : 2, function(i){ S.set("roundTime", [60, 99, 5940][i]); }));
     } else if (tab === "controls"){
       // vista previa EN VIVO de los controles táctiles (los mismos de combate, montados sobre un controlador de prueba)
@@ -2021,8 +2028,8 @@
       var r3 = el("div", "pg-row"); r3.appendChild(rsT); box.appendChild(r3);
     } else if (tab === "screen"){
       // CALIDAD GRÁFICA (2026-12-22; engine/pg_quality.js): nitidez del lienzo, luz del escenario y sombra de silueta
-      var gq = S.get("gfx"); if (gq !== "media" && gq !== "ahorro") gq = "alta";
-      opt("Calidad gráfica", "Alta = imagen nítida y luz del escenario en los peleadores; si el teléfono no aguanta, baja sola y lo recuerda (tocar otra vez un nivel lo vuelve a probar). Ahorro = nitidez normal, sin luz ni silueta (menos batería). Solo dibujo", seg(["Alta", "Media", "Ahorro"], gq === "media" ? 1 : gq === "ahorro" ? 2 : 0, function(i){ S.set("gfx", ["alta", "media", "ahorro"][i]); try { if (window.PGQuality) PGQuality.forget(window.localStorage); } catch (e) {} }));
+      var GQ = ["auto", "alta", "media", "ahorro"], gq = Math.max(0, GQ.indexOf(S.get("gfx")));
+      opt("Calidad gráfica", "Automática = lo más nítido que tu teléfono aguante sin atrasar los golpes (lo prueba en la presentación de cada pelea). Alta = siempre nítida y con luz del escenario; si el teléfono no aguanta, los golpes tardan más en verse. Ahorro = nitidez normal, sin luz ni silueta (menos batería). Tocar otra vez un nivel lo vuelve a probar", seg(["Automática", "Alta", "Media", "Ahorro"], gq, function(i){ S.set("gfx", GQ[i]); try { if (window.PGQuality) PGQuality.forget(window.localStorage); } catch (e) {} }));
       var bl = S.get("blood") || "full";
       opt("Sangre", "Gotas y manchas en el piso al pegar (solo se ve: no cambia el combate)", seg(["Normal", "Poca", "Sin sangre"], bl === "off" ? 2 : bl === "low" ? 1 : 0, function(i){ S.set("blood", ["full", "low", "off"][i]); }));
       opt("Efectos de golpe", "Simples = sin sprites de efectos (más rápido en equipos modestos)", seg(["Completos", "Simples"], S.get("fxQuality") === "simple" ? 1 : 0, function(i){ S.set("fxQuality", i ? "simple" : "full"); }));
@@ -2036,6 +2043,7 @@
       opt("Sacudida y destellos", "Suaves o apagados si los movimientos bruscos de la cámara te molestan", seg(["Normales", "Suaves", "Apagados"], sk === "off" ? 2 : sk === "soft" ? 1 : 0, function(i){ S.set("shake", ["full", "soft", "off"][i]); }));
       var gw = S.get("glow"); if (gw !== "full" && gw !== "min") gw = "low";
       opt("Resplandores", "Auras, halos y destellos de los especiales. Bajos = se ven los peleadores (solo dibujo)", seg(["Normales", "Bajos", "Mínimos"], gw === "full" ? 0 : gw === "min" ? 2 : 1, function(i){ S.set("glow", ["full", "low", "min"][i]); }));
+      opt("Medidor de respuesta", "Abajo en la pelea: cuadros por segundo, nitidez y cuánto tarda un botón en verse (sin contar lo que tarde la pantalla)", sw("meter"));
       opt("Cajas de golpe al iniciar", "En combate se alternan con F", sw("showBoxes"));
     } else {
       var grid = el("div", "pg-keys"); grid.innerHTML = '<span class="h">Acción</span><span class="h">Jugador 1</span><span class="h">Jugador 2</span>';
@@ -2106,7 +2114,11 @@
     loadDef(ch).then(function(def){
       var rows = ['<div class="pg-cmd-row head"><span>Movimiento</span><span>Comando</span><span>Daño</span></div>'];
       function tag(mv){ var t = mv.spawns ? "proyectil" : mv.type === "command_grab" ? "agarre" : mv.guardType === "overhead" ? "elevado" : mv.guardType === "low" ? "bajo" :
-        mv.advance ? "avance" : (mv.invuln && mv.launcher && !mv.super) ? "antiaéreo" : (mv.multiHit ? "multigolpe" : ""); return t ? '<i class="pg-cmd-tag">' + t + '</i>' : ""; }
+        mv.advance ? "avance" : (mv.invuln && mv.launcher && !mv.super) ? "antiaéreo" : (mv.multiHit ? "multigolpe" : ""); return (t ? '<i class="pg-cmd-tag">' + t + '</i>' : "") + tagTr(mv); }
+      // TRANSFORMACIÓN (Sofi): qué golpes solo existen ya transformada y a qué vida se transforma sola (de los datos)
+      var AT = def.autoTransform, atMv = AT && def.moves[AT.move];
+      function tagTr(mv){ return mv === atMv && mv ? '<i class="pg-cmd-tag">sola y gratis al ' + Math.round(AT.hpBelow * 100) + ' % de vida</i>' :
+        mv.requiresTransformed && atMv ? '<i class="pg-cmd-tag">en ' + esc(atMv.name) + '</i>' : ""; }
       // daño REAL (el de la pelea): con el equilibrio de config.balance (multiplicador del personaje y tope de súpers/ocultos)
       var BAL = (global.__PGGAME && global.__PGGAME.cfgBase && global.__PGGAME.cfgBase.balance) || null, hidSet = {};
       (def.inputs.hidden || []).forEach(function(h){ hidSet[h.move] = 1; });

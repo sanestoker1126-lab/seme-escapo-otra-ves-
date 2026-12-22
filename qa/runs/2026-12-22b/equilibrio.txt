@@ -1,0 +1,26 @@
+¿SE VOLVIÓ MÁS FÁCIL? Con la respuesta rápida tus golpes salen antes y los de la CPU no. Peleas CPU contra CPU en parejas espejo: J1 hace
+de jugador (nivel 1 novato, 2 medio, 3 bueno) y J2 es la CPU (1 Fácil, 2 Normal, 3 Difícil). 96 peleas por renglón, mismas semillas.
+Cómo: node equilibrio.mjs CARPETA NIVEL_J1 NIVEL_CPU SEMILLAS(8) RESPUESTA_RÁPIDA(0|1) '{"react":…,"aggro":…}'
+Es IA contra IA: sirve para comparar reglas, no predice a una persona. TODO: VERIFICAR jugando.
+
+J1 n1 vs CPU n1 · respuesta rápida SÍ · - → gana J1 81 % (78/96, empates 0) · ataques CPU/min 18.4
+J1 n1 vs CPU n1 · respuesta rápida no · - → gana J1 50 % (48/96, empates 0) · ataques CPU/min 20.0
+J1 n1 vs CPU n2 · respuesta rápida SÍ · {"react":1.3,"aggro":1.8} → gana J1 0 % (0/96, empates 0) · ataques CPU/min 40.8
+J1 n1 vs CPU n2 · respuesta rápida no · - → gana J1 3 % (3/96, empates 0) · ataques CPU/min 33.2
+J1 n1 vs CPU n3 · respuesta rápida SÍ · {"react":1.25,"aggro":2.2} → gana J1 0 % (0/96, empates 0) · ataques CPU/min 55.9
+J1 n1 vs CPU n3 · respuesta rápida no · - → gana J1 0 % (0/96, empates 0) · ataques CPU/min 47.6
+J1 n2 vs CPU n1 · respuesta rápida SÍ · - → gana J1 100 % (96/96, empates 0) · ataques CPU/min 16.7
+J1 n2 vs CPU n1 · respuesta rápida no · - → gana J1 99 % (95/96, empates 0) · ataques CPU/min 18.0
+J1 n2 vs CPU n2 · respuesta rápida SÍ · {"react":1.3,"aggro":1.8} → gana J1 61 % (59/96, empates 0) · ataques CPU/min 37.9
+J1 n2 vs CPU n2 · respuesta rápida no · - → gana J1 56 % (54/96, empates 0) · ataques CPU/min 32.2
+J1 n2 vs CPU n3 · respuesta rápida SÍ · {"react":1.25,"aggro":2.2} → gana J1 18 % (17/96, empates 0) · ataques CPU/min 50.1
+J1 n2 vs CPU n3 · respuesta rápida no · - → gana J1 8 % (8/96, empates 0) · ataques CPU/min 44.0
+J1 n3 vs CPU n1 · respuesta rápida SÍ · - → gana J1 100 % (96/96, empates 0) · ataques CPU/min 14.1
+J1 n3 vs CPU n1 · respuesta rápida no · - → gana J1 100 % (96/96, empates 0) · ataques CPU/min 16.1
+J1 n3 vs CPU n2 · respuesta rápida SÍ · {"react":1.3,"aggro":1.8} → gana J1 91 % (87/96, empates 0) · ataques CPU/min 31.6
+J1 n3 vs CPU n2 · respuesta rápida no · - → gana J1 92 % (88/96, empates 0) · ataques CPU/min 28.8
+J1 n3 vs CPU n3 · respuesta rápida SÍ · {"react":1.25,"aggro":2.2} → gana J1 71 % (68/96, empates 0) · ataques CPU/min 47.0
+J1 n3 vs CPU n3 · respuesta rápida no · - → gana J1 50 % (48/96, empates 0) · ataques CPU/min 43.4
+
+Sin compensar a la CPU, el nivel 2 contra Normal subía a 90 % y el 3 contra Difícil a 83 %. Con la compensación (config ai.vsHuman) quedan
+en 61 % y 71 %. Queda algo más fácil contra Normal y Difícil si juegas parejo, y mucho más contra Fácil (no se compensa a propósito).

@@ -1,0 +1,13 @@
+¿QUÉ CUADRO SE VE? Orden real, por cuadro del navegador, entre «el juego avanza y acomoda la escena» y «la gráfica dibuja».
+Cómo: node orden.mjs CARPETA PUERTO NIVEL (Chromium real). «dibujo@0 escena@0» = primero dibujó (lo del cuadro ANTERIOR) y después
+acomodó la escena: la pantalla iba siempre un cuadro tarde. El código era así desde el primer ZIP; medido en la 8.ª y la 9.ª (e8 = 8.ª; w «alta/ahorro» = 9.ª;
+w «auto» = 10.ª).
+
+{"root":"e8","nivel":"-","primeros":"dibujo@0 escena@0 dibujo@1 escena@1 dibujo@2 escena@2 dibujo@3 escena@3","escena_y_dibujo_mismo_cuadro":0,"dibujo_un_cuadro_tarde":180,"otros":0,"errores":0}
+{"root":"w","nivel":"alta","primeros":"dibujo@0 escena@0 dibujo@1 escena@1 dibujo@2 escena@2 dibujo@3 escena@3","escena_y_dibujo_mismo_cuadro":0,"dibujo_un_cuadro_tarde":87,"otros":0,"errores":0}
+{"root":"w","nivel":"ahorro","primeros":"dibujo@0 escena@0 dibujo@1 escena@1 dibujo@2 escena@2 dibujo@3 escena@3","escena_y_dibujo_mismo_cuadro":0,"dibujo_un_cuadro_tarde":180,"otros":0,"errores":0}
+{"root":"w","nivel":"auto","primeros":"escena@0 dibujo@0 escena@1 dibujo@1 escena@2 dibujo@2 escena@3 dibujo@3","escena_y_dibujo_mismo_cuadro":181,"dibujo_un_cuadro_tarde":0,"otros":0,"errores":0}
+
+Antes: 0 de 180 (8.ª), 0 de 87 y 0 de 180 (9.ª) cuadros enseñaban su propio estado. Ahora: 181 de 181.
+Causa: el reloj propio de Pixi pedía su cuadro antes que el bucle del juego. Ahora ese reloj está apagado y el bucle dibuja al final
+de su misma vuelta. A 60 cuadros/s son 16.7 ms menos; si el teléfono va a 30, 33 ms menos.

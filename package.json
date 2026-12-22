@@ -31,6 +31,8 @@
     "test:resplandor": "node tools/resplandor_test.mjs",
     "test:velocidad": "node tools/velocidad_test.mjs",
     "test:suavizado": "node tools/suavizado_test.mjs",
+    "test:respuesta": "node tools/respuesta_test.mjs",
+    "test:respuesta-navegador": "node tools/respuesta_navegador.mjs",
     "test:retobt": "node tools/reto_bt_navegador.mjs",
     "test:acabado": "node tools/acabado_test.mjs",
     "test:acabado-navegador": "node tools/acabado_navegador.mjs",

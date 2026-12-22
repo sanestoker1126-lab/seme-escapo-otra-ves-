@@ -45,7 +45,7 @@ function watch(page) {
 const PHONE = { viewport: { width: 873, height: 393 }, deviceScaleFactor: 2.75, isMobile: true, hasTouch: true };
 async function phone(browser, gfx) {
   const ctx = await browser.newContext(PHONE);
-  await ctx.addInitScript((gfx) => { const k = 'pg_combate_opts_v1', o = JSON.parse(localStorage.getItem(k) || '{}'); o.gfx = gfx; o.touchPad = 'off'; localStorage.setItem(k, JSON.stringify(o)); }, gfx);
+  await ctx.addInitScript((gfx) => { const k = 'pg_combate_opts_v1', o = JSON.parse(localStorage.getItem(k) || '{}'); o.gfx = gfx; o.gfxV = 2; o.touchPad = 'off'; localStorage.setItem(k, JSON.stringify(o)); }, gfx);
   const page = await ctx.newPage(), w = watch(page);
   return { ctx, page, w };
 }
@@ -152,7 +152,7 @@ try {
     await page.evaluate(() => window.__PGGAME.fe.options(() => {}, 'screen')); await wait(400);
     const row = page.locator('.pg-opt', { hasText: 'Calidad gráfica' });
     const labels = await row.locator('.pg-seg button').allTextContents(), on = await row.locator('.pg-seg button.on').allTextContents(), help = (await row.textContent()) || '';
-    ok(labels.join('|') === 'Alta|Media|Ahorro' && on.join('|') === 'Alta' && /lo recuerda/.test(help), `Opciones › Pantalla › Calidad gráfica: ${labels.join(' / ')}; marcado ${on.join(',')}`);
+    ok(labels.join('|') === 'Automática|Alta|Media|Ahorro' && on.join('|') === 'Alta' && /los golpes tardan más en verse/.test(help), `Opciones › Pantalla › Calidad gráfica: ${labels.join(' / ')}; marcado ${on.join(',')}`);
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'opcion_calidad.jpg'), type: 'jpeg', quality: 82 });
     await row.locator('.pg-seg button', { hasText: 'Alta' }).click(); await wait(200);
     const memAfter = await page.evaluate(() => localStorage.getItem(PGQuality.KEY));
