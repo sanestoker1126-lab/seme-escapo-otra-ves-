@@ -1,0 +1,35 @@
+V77.0.0 · ZONA CERO · SOFÍA COMO NIVEL NUEVO TRAS LA CALZADA
+=============================================================
+
+QUÉ PIDIÓ VIRIDIANA
+- Integrar su juego Calle infectada · Sofía, Zona cero (V31 multidireccional,
+  archivo subido por ella, idéntico al de su objetivo) como nivel nuevo
+  después de pasar «atrapame» = La Calzada, la persecución (js/core/chase.js
+  la nombra «Atrápame / La Calzada»).
+- Quitar el mensaje que tapa el juego al comienzo en el nivel nuevo.
+- Crear por completo las backgrounds de acuerdo a la temática del juego.
+
+QUÉ CAMBIA
+1. Nivel «ZONA CERO · SOFÍA» en el selector, justo después de La Calzada,
+   con candado «PASA LA CALZADA · ATRÁPAME» hasta terminarla (cleared.calzada
+   o chase.wins de partidas viejas). Tarjeta de desbloqueo una sola vez al
+   volver al menú (fondo La Minerva).
+2. El juego completo vive en zona_cero.html (archivo único 2,88 MB) en un
+   iframe a pantalla completa: funciona web y en el APK sin red. Botón
+   «← SE ME ESCAPÓ» para volver. Guardados separados (sofia-zona-cero-* vs
+   camion-*). Liberar una zona paga +50 ◆ al banco, una vez por zona
+   (zonaCeroRewarded, saneado en normalizeSave; logro GUADALAJARA LIBERADA).
+3. El banner grande de entrada de Zona Cero ya no tapa el gameplay: aviso
+   pequeño arriba (430×53 px medidos en 1280×720, sin bloquear controles).
+4. Backgrounds nuevas generadas para el nivel en el estilo del juego:
+   selector (Centro infectado), entrada (Arcos neón) y desbloqueo
+   (Minerva), 1600×900 WebP en assets/zona_cero/, en el precache del SW.
+5. Versión 77.0.0 en config/package/sw y ?v= de archivos tocados;
+   construir_apk.py incluye zona_cero.html en el APK.
+
+PRUEBAS
+- tests/v77_zona_cero.test.js 7/7; QA Chromium tests/qa_v77_cdp.js:
+  bloqueado, desbloqueo, entrada, recompensa, vuelta y teléfono, 0 errores.
+  WebGL de Zona Cero no disponible en este Chromium de QA (política del
+  entorno): el banner se verificó forzando su estado visible; falta su
+  Android real.

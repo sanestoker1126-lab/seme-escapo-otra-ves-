@@ -1,0 +1,36 @@
+QA V65.0.0 · PREMIUM (14-12-2026)
+
+LÍNEA BASE (antes de tocar nada, V64.4.0 d5d74b7)
+- node tests/physics.test.js        40/40
+- node tests/metro_trains.test.js   22/22
+- node tests/motocross.test.js       8/8
+- node tests/parafalls_boss.test.js 10/10
+- node tests/motocross.smoke.test.mjs  1/1 (geometría, desafíos, checkpoints y victoria)
+
+RESULTADO V65 (misma suite, sin npm ci: no hay node_modules y las pruebas node bastan)
+- node tests/physics.test.js        45/45  (+5: coyote, buffer, salto variable, impacto de aterrizaje, derrape)
+- node tests/metro_trains.test.js   22/22
+- node tests/motocross.test.js       9/9   (+1: avisos repetidos se renuevan, no apilan copias)
+- node tests/parafalls_boss.test.js 10/10
+- node tests/motocross.smoke.test.mjs  1/1
+- node --check en todos los JS tocados y sw.js: sin errores de sintaxis.
+- Alcances intactos: las pruebas de altura de salto, velocidad máxima y recorrido de dash siguen en verde
+  con los mismos valores de V62.3 (126,794 u / 406,28 u/s / dash 105–135 u).
+
+CHROMIUM (modo QA ?qa=1&manual=1, servido por intercepción CDP sin abrir puertos; dibujo por software)
+Playwright no está instalado en este entorno, así que tests/navegador_humo.js no se corrió tal cual; se
+replicó su ruta (CAMION_QA start/step/draw) con el Chromium local vía --remote-debugging-pipe.
+- Cola de toast: tres avisos seguidos salen en orden AVISO UNO → DOS → TRES (antes el segundo borraba el primero).
+- La Calzada tramo 3 (1280×720, 420 pasos con gas): sin errores de JS; aviso en zona segura bajo el HUD.
+- Metro L3 (390×844, densidad 2, 240 pasos): sin errores; el aviso cae en y=156, debajo del recuadro del Metro
+  (antes lo tapaba). En la captura se ve «TORNIQUETE MI MOVILIDAD» bajo el recuadro, sin encimarse.
+- Cross pista 2 (844×390, densidad 2, 300 pasos): sin errores; con 5 avisos forzados a la vez, los 5 se leen
+  completos bajo la caja de desafío y bajo el toast (antes el 5º se cortaba fuera de pantalla).
+- Guadalajara tramo 2 (1280×720, 210 pasos corriendo con salto y dash): sin errores, estado playing.
+- Único aviso de consola: navigator.vibrate bloqueado por no haber gesto del usuario (esperado en QA).
+
+NO PROBADO / RIESGOS
+- Teléfono real con GPU: rendimiento, vibración y legibilidad de noche siguen sin medirse (igual que en V64.4).
+- La prueba de humo completa de Playwright (todos los tramos) no se corrió por falta de Playwright; se cubrieron
+  Calzada, Metro, Cross y Guadalajara por la misma API QA. Conviene correrla donde haya Playwright.
+- APK 65.0.0 no construido: falta la llave de firma (no está en el repositorio, a propósito).

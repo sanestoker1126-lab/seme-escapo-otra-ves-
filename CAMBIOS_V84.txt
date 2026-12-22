@@ -1,0 +1,77 @@
+V84.0.0 · Siguiente tramo peor: Plaza de las Jacarandas rehecha + noche legible
+(Ronda en cola: Viridiana eligio «Sigue con el siguiente tramo peor» mientras la
+V83 Cross corria; la V83 ya se entrego. Sin APK ni zip de itch hasta el final,
+por su regla «No generes el apk asta el final». Sin push, sin FLUX, sin arte nuevo.)
+
+RE-AUDITORIA (70 capturas frescas V83: inicio y mitad de Escuela 3, Guadalajara 14,
+Submarino 3, Espacio, Parafalls 3, Huentitan, Metro L3; Calzada 5, Cross 3,
+Puente Grande, selector Zona Cero/Puente y Escuela en telefono vertical/horizontal.
+Luminancia = media Rec.709 de la zona jugable central; oscuros = % pixeles < 40.
+Referencia de acabado: estacion Guadalajara V72 / Parafalls / Cross V83.)
+
+CLASIFICACION PEOR -> MEJOR (mitad del tramo salvo nota):
+ 1. Plaza de las Jacarandas (GDL 14/14, final) lum 53,9 · 37,4% oscuro. Sin una
+    jacaranda visible: losas moradas genericas con arcos, identidad perdida justo
+    en el climax; cuerpos a alfa 0,66 sobre fondo oscuro = losa casi negra.
+ 2. Colonias de noche (GDL 2/14) lum 57,5 · 29,3% (inicio 55,1 · 43,5%). Apagon
+    declarado, pero cuerpos negros y escalones sin apoyo legible.
+ 3. Escuela 1-3 lum 58,3 / 63,6 / 64,0 · 12-26% oscuro. Triple velo apilado
+    (tinte + shade + grado nocturno + velo de banda 0,24-0,28) y cornisas pintadas
+    sin filo pisable: la repisa se perdia contra la fachada.
+ 4. Espacio: inicio lum 45,2 · 63,1% oscuro, mitad derecha postal muerta de
+    planetas/nave; la mitad (cueva, 77,7) si se lee. Siguiente candidato.
+ 5. Zapopan lum 73,8: basilica apenas, losas beige sobre morado.
+ 6. Metro GDL / Metro L3 lum 78-80: lateral y legible (V73), algo plano.
+ 7. Barranca/Huentitan lum 92-99 (inicio 77): rio, lianas y apoyos de V73.
+ 8. Guadalajara dorada (Azoteas 109,9 · Centro 101-114 · Portales 97,8 ·
+    Arcadas 107,9 · Mercado 95,6 · Parque 97,8 · Tlaquepaque 96,9 · Anden
+    91,7-113,1 referencia V72): parejos, cuerpos con apoyo.
+ 9. Cross 74,5-103,1 (V83, nada tapa) · Calzada 80,4-87,3 escala real ·
+    Puente Grande menu 61,8 con arte (gameplay V75) · cuartos escondidos con
+    identidad V76 · selector Zona Cero/Puente cerrado en V83 (JUGAR ya no tapa
+    la descripcion; tarjeta bloqueada legible: verificado de nuevo en QA V84).
+10. Submarino 86,9-129,5 y Parafalls 132,5-160,0: el acabado de referencia.
+
+EL PEOR, REHECHO (Plaza de las Jacarandas, js/app/guadalajara_scene.js):
+- Identidad del lugar en el cuerpo que sostiene cada repisa: jacarandas en flor
+  en jardinera de cantera en los extremos (y centro si la repisa es ancha),
+  faroles calidos con charco de luz, banca de plaza al pie del cuerpo y alfombra
+  de petalos. Todo detras de Sofia, enemigos y cristales: nada tapa la
+  jugabilidad ni la zona de aterrizaje. Lienzo de cuerpo mas alto hacia arriba
+  solo en plaza para que la copa no se recorte.
+- Luz: paleta plaza #5a4a66 -> #8a6f8e, cuerpos de noche a alfa 0,92 (antes
+  0,66), cielo nocturno legible, imagen propia de noche con brillo 1,14 (antes
+  0,97) y sin oscurecido hacia abajo apilado (0,24 -> 0,12), hito Rotonda/
+  Degollado a alfa 0,24, adoquin de plaza mas claro con petalos.
+- Mismo id, indice 13, storyIndex, geometria, jefe bravo HP7, contrato, reto,
+  economia, guardado y constantes: solo dibujo.
+
+CAUSA COMPARTIDA (noche oscura apilada), corregida en la misma ronda:
+- Colonias y Zapopan: paletas noche/basilica legibles, faroles y macetas de
+  geranios en Colonias, misma imagen de noche sin triple velo.
+- Escuela (js/app/render.js): grado nocturno ligero (mul #7482ba -> #93a3d4,
+  velo 0,18 -> 0,10, cielo 0,34 -> 0,22), velo de banda acotado a 0,12 y filo
+  claro pisable en cornisas pintadas como V72 en Guadalajara (solido = piso
+  firme; segmentado verde = tablon que se atraviesa con BAJAR).
+- Banner horizontal: al girar con el banner vivo rozaba la pastilla izquierda
+  del HUD (solape medido de 18 px en 844x390, resto de V83); ahora va centrado
+  entre pastillas (left 50% + 48px, ancho min(36vw,340px)) en css/v65_premium.css.
+
+MEDIDO ANTES -> DESPUES (mismo metodo, misma parada):
+- Plaza mitad:      lum 53,9 -> 76,7 · oscuros 37,4% -> 22,4%
+- Colonias mitad:   lum 57,5 -> 77,7 · oscuros 29,3% -> 15,6%
+- Zapopan mitad:    lum 73,8 -> 91,0 · oscuros 12,8% -> 8,9%
+- Escuela 1 mitad:  lum 58,3 -> 74,1 · oscuros 26,3% -> 14,7%
+- Escuela 2 mitad:  lum 63,6 -> 78,9 · oscuros 25,3% -> 17,7%
+- Escuela 3 mitad:  lum 64,0 -> 75,8 · oscuros 11,9% -> 7,3%
+- Escuela telefono vertical mitad: 61,3-65,2 -> 73,3-81,5.
+Apoyos: los cuerpos llegan a la plataforma de abajo (supportFor, ventana 300u;
+suite v84 lo verifica) y enemigos bajo Sofia (escala V73 intacta, jefe crece).
+
+VERSION 84.0.0 consistente: js/core/config.js (version + build
+v84-0-0-plaza-jacarandas-noche-legible), package.json, package-lock.json,
+CACHE de sw.js y ?v=84.0.0 en HTML/sw para lo tocado (render, guadalajara_scene,
+config, css/v65_premium y el resto que ya iba en 83). Android derivaria
+versionName 84.0.0 / versionCode 840000 de config.js, sin tocar Gradle.
+SIN APK Y SIN ZIP DE ITCH EN ESTA VERSION, por instruccion de Viridiana: se
+generan una sola vez al final, cuando ella diga que el juego esta terminado.

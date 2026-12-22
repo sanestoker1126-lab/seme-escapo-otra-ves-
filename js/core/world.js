@@ -89,16 +89,22 @@
        Obstacles.drive los mueva y el render los dibuje. Lo que ocupa un piso se reserva antes de repartir enemigos. */
     function buildMetro(sc, md, X, Y, scope) {
       const i = sc.index, th = sc.theme, slab = 8 * S, wallW = 8 * S, TR = OB.TREN;
-      const M = W.metro = W.metro || { scene: i, trains: [], doors: [], pits: [], shafts: [], portals: [], cars: [] };
+      // V72 · Registro por escena: Guadalajara tiene DOS estaciones (Línea 3 y Tren Ligero).
+      // W.rail reúne todas las vías; W.metro sigue siendo el alias de la Línea 3 (especial y pruebas).
+      const RR = W.rail = W.rail || { trains: [], doors: [], pits: [], shafts: [], portals: [], cars: [], byScene: {} };
+      const M = { scene: i, id: sc.def.id, trains: [], doors: [], pits: [], shafts: [], portals: [], cars: [] };
+      RR.byScene[i] = M;
+      if (sc.def.id === 'metro' || !W.metro) W.metro = M;
       const floorAt = (x, y) => sc.surfaces.find((p) => Math.abs(p.y - y) < 0.5 && x >= p.x1 && x <= p.x2);
       md.tracks.forEach((t, ti) => {
         const y = Y(t.y), x1 = X(t.x1 ?? md.portalW), x2 = X(t.x2 ?? (sc.map.width - md.portalW));
-        const h = OB.addTrain(W, { scope, x1, x2, y, dir: t.dir, cars: t.cars, speed: t.speed * S, green: t.green, warn: t.warn,
-          first: t.first, manual: t.manual, ride: t.ride, express: t.express, label: t.label, reaction: diff.reaction, scene: i });
-        h.track = ti; h.lintel = !!t.lintel;
-        M.trains.push(h);
+        const h = OB.addTrain(W, { scope, x1, x2, y, dir: t.dir, cars: t.cars, speed: t.speed * S, green: (t.green || []).map((g) => Math.max(1.2, g + (sc.def.metroGreenDelta || 0))), warn: t.warn,
+          first: t.first, manual: t.manual, ride: t.ride, express: t.express, label: t.label, reaction: diff.reaction, scene: i,
+          height: t.height, car: t.car, livery: t.livery || md.livery, bossSafe: t.bossSafe, interlock: md.interlock });
+        h.track = ti; h.lintel = !!t.lintel; h.railId = sc.def.id + ':' + ti;
+        M.trains.push(h); RR.trains.push(h);
         // Techo surfeable: tarima que solo existe mientras el tren pasa (Obstacles.drive la mueve con él).
-        if (t.ride) h.roof = addPlatform({ scope, kind: 'train', metro: 'roof', x1, x2: x1 + 1, y: y - TR.height, h: 8, drop: false,
+        if (t.ride) h.roof = addPlatform({ scope, kind: 'train', metro: 'roof', x1, x2: x1 + 1, y: y - h.height, h: 8, drop: false,
           draw: false, painted: true, gone: true, theme: th, scene: i, train: h.id });
         if (t.manual) {
           h.lever = { x: X(t.lever), y, pullT: 9 };
@@ -111,11 +117,11 @@
           addSolid({ scope, kind: 'metro', metro: 'pitWall', x1: a - wallW, x2: a, y1: y + 1, y2: fy + slab, scene: i, theme: th, side: -1 });
           addSolid({ scope, kind: 'metro', metro: 'pitWall', x1: b, x2: b + wallW, y1: y + 1, y2: fy + slab, scene: i, theme: th, side: 1 });
           addSolid({ scope, kind: 'metro', metro: 'pitFloor', x1: a - wallW, x2: b + wallW, y1: fy, y2: fy + slab, scene: i, theme: th });
-          M.pits.push({ x1: a, x2: b, y, floorY: fy, track: ti });
+          const pit = { x1: a, x2: b, y, floorY: fy, track: ti, scene: i }; M.pits.push(pit); RR.pits.push(pit);
         }
         if (t.shaft) {
-          const sh = { x1: X(t.shaft[0]), x2: X(t.shaft[1]), y, track: ti };
-          M.shafts.push(sh);
+          const sh = { x1: X(t.shaft[0]), x2: X(t.shaft[1]), y, track: ti, scene: i };
+          M.shafts.push(sh); RR.shafts.push(sh);
           // Donde cae Sofía al bajar por el hueco queda libre de obstáculos al azar: cada piso o tablón debajo, hasta el
           // primero que cubre el hueco entero (más abajo ya no se llega cayendo derecho).
           const below = sc.surfaces.concat(sc.planks || []).filter((p) => p.y > y + 10 && p.x1 < sh.x2 && p.x2 > sh.x1).sort((a, b) => a.y - b.y);
@@ -125,14 +131,15 @@
         if (!t.lintel) {
           for (const side of [-1, 1]) {
             const px1 = side < 0 ? 0 : sc.map.width - md.portalW, px2 = px1 + md.portalW;
-            M.portals.push(addSolid({ scope, kind: 'metro', metro: 'portal', x1: X(px1), x2: X(px2), y1: y - md.portalH * S, y2: y + slab,
-              scene: i, theme: th, side, track: ti }));
+            const portal = addSolid({ scope, kind: 'metro', metro: 'portal', x1: X(px1), x2: X(px2), y1: y - md.portalH * S, y2: y + slab,
+              scene: i, theme: th, side, track: ti });
+            M.portals.push(portal); RR.portals.push(portal);
           }
         }
       });
       // Vagones estacionados: macizos (se suben) o con puertas que abren y cierran (se cruzan por dentro).
       for (const c of md.cars || []) {
-        const x1 = X(c.x1), x2 = X(c.x2), fy = Y(c.y), top = fy - TR.height, roofH = 10 * S, doorW = 10 * S;
+        const x1 = X(c.x1), x2 = X(c.x2), fy = Y(c.y), top = fy - (md.height || TR.height), roofH = 10 * S, doorW = 10 * S;
         const f = floorAt((x1 + x2) / 2, fy);
         if (f) reserve(f, x1 - 12, x2 + 12);
         const car = { x1, x2, y: fy, top, door: null, spark: null };
@@ -141,13 +148,13 @@
           const L = addSolid({ scope, kind: 'metro', metro: 'door', x1, x2: x1 + doorW, y1: top + roofH, y2: fy, open: true, scene: i, theme: th, side: -1 });
           const R = addSolid({ scope, kind: 'metro', metro: 'door', x1: x2 - doorW, x2, y1: top + roofH, y2: fy, open: true, scene: i, theme: th, side: 1 });
           car.door = { x: (x1 + x2) / 2, y: fy, solids: [L, R], open: true, t: c.phase || 0, chimed: false, car };
-          M.doors.push(car.door);
+          M.doors.push(car.door); RR.doors.push(car.door);
         } else addSolid({ scope, kind: 'metro', metro: 'car', x1, x2, y1: top, y2: fy, scene: i, theme: th });
         if (c.spark) {
           car.spark = OB.addSpark(W, { scope, x: X(c.spark[0]), y: top, w: c.spark[1] * S, scene: i, plat: null, phase: 0.4 });
           car.spark.look = 'catenaria';
         }
-        M.cars.push(car);
+        car.scene = i; M.cars.push(car); RR.cars.push(car);
       }
       for (const q of md.crates || []) {
         const x = X(q.x), f = floorAt(x, Y(q.y));
@@ -263,12 +270,13 @@
       // Tablones de madera (se atraviesan con BAJAR): ramas, andamios, rejillas.
       sc.planks = (m.planks || []).map((q) => addPlatform({
         scope, kind: 'thin', x1: X(q.x1), x2: X(q.x2), y: Y(q.y), h: 9, drop: true, draw: !(sc.artPainted && q.painted), painted: true,
-        hidden: !!(sc.artPainted && q.painted), theme: sc.theme, scene: sc.index, plank: true, look: q.look || null, metro: q.metro || null
+        hidden: !!(sc.artPainted && q.painted), theme: sc.theme, scene: sc.index, plank: true, look: q.look || null, metro: q.metro || null,
+        mid: !!q.mid, midX: q.midX !== undefined ? X(q.midX) : undefined
       }));
       // V58.1: un trampolín `painted` (hongo gigante del arte marino) ya está dibujado: solo se anima el rebote.
       sc.bouncers = (m.bouncers || []).map((q) => addPlatform({
         scope, kind: 'bounce', x1: X(q.x1), x2: X(q.x2), y: Y(q.y), h: 10, drop: false, draw: true, painted: true,
-        theme: sc.theme, scene: sc.index, umbrella: true, look: q.look || null, artPainted: !!(sc.artPainted && q.painted)
+        theme: sc.theme, scene: sc.index, umbrella: true, look: q.look || (LV.BOUNCE_LOOK && LV.BOUNCE_LOOK[sc.def.id]) || null, artPainted: !!(sc.artPainted && q.painted)   // V72 identidad del rebote
       }));
       for (const b of sc.bouncers) reserve(b, b.x1, b.x2);
       // V52 · Agua (lagos, pilas): profunda si mide al menos CONFIG.water.shallowDepth (se nada); si no, se vadea.
@@ -329,7 +337,7 @@
       // V58.6: letreros propios del nivel (p. ej. cómo usar el columpio para cruzar la barda).
       (m.signs || []).forEach((q, k) => W.signs.push({ id: scope + ':letrero:nivel' + k, x: X(q.x), y: Y(q.y), text: q.text, scene: sc.index, region: 'main', seenT: -99 }));
       // V64.2 · Metro L3 · Hora pico: vías con tren, fosos, bocas de túnel, vagones estacionados y la cochera.
-      if (m.metro) buildMetro(sc, m.metro, X, Y, scope);
+      if (m.metro) buildMetro(sc, m.metro, X, Y, scope);   // V69: def.metroGreenDelta se lee dentro
       m.gems.forEach((q) => addGem(X(q.x), Y(q.y), sc.index, 'main', rng));
       let start = sc.surfaces.find((s) => s.start);
       if (m.shore && sc.index === 0) {
@@ -352,14 +360,15 @@
       const exitX = X(m.exitX);
       reserve(exit, exitX - 44, exitX + 44);
       sc.exitX = exitX;
-      // V58 · Parada intermedia (inicio de la mitad nueva del nivel): reapareces ahí si caes después.
-      const midS = sc.surfaces.find((s) => s.mid);
-      if (midS) {
+      // V58 · Parada intermedia; V69: varias por tramo (Espacio ×3, Metro andén y=1692), ordenadas por altura.
+      const midList = sc.surfaces.concat(sc.planks || []).filter((s) => s.mid).sort((a, b) => a.y - b.y);
+      midList.forEach((midS, mi2) => {
         const mx = U.clamp(midS.midX ?? midS.x1 + 40, midS.x1 + 24, midS.x2 - 24);
         reserve(midS, mx - 34, mx + 34);
-        sc.midPlatform = midS;
-        W.midpoints.push({ id: scope + ':parada-media', scene: sc.index, x: mx, y: midS.y, plat: midS, active: false, mid: true });
-      }
+        if (!sc.midPlatform) sc.midPlatform = midS;
+        sc.mids.push(midS);
+        W.midpoints.push({ id: scope + ':parada-media' + (mi2 ? '-' + (mi2 + 1) : ''), scene: sc.index, x: mx, y: midS.y, plat: midS, active: false, mid: true });
+      });
     }
 
     /* ---------- Escaleras de transición entre tramos ---------- */
@@ -498,13 +507,21 @@
       reserve(doorPl, doorX - 30, doorX + 30);
       const allSide = hasSides(i) ? W.scenes.flatMap((s) => s.side[side]) : pool;
       let target = allSide.find((p) => p !== doorPl && !p.rowAlcove && p.w >= 90 && p.y > doorPl.y + 180 && p.y < doorPl.y + 560);
+      /* V76: sin plataforma de atajo válida (submarino_bosque) la salida regresa junto a la
+         entrada, no al checkpoint del tramo siguiente: eso saltaba el tramo entero y el
+         contrato lo reprobaba con gameover al salir del cuarto. Solo cambia ese destino. */
+      const backX = U.clamp(doorX + (doorX + 56 <= doorPl.x2 - 14 ? 56 : -56), doorPl.x1 + 14, doorPl.x2 - 14);
       const targetPoint = target
         ? { x: (target.x1 + target.x2) / 2, y: target.y, plat: target }
-        : { x: W.checkpoints[Math.min(i + 1, W.checkpoints.length - 1)].x, y: W.checkpoints[Math.min(i + 1, W.checkpoints.length - 1)].y, plat: null };
+        : { x: backX, y: doorPl.y, plat: doorPl };
       if (target) { target.kind = 'floor'; target.drop = false; reserve(target, targetPoint.x - 36, targetPoint.x + 36); }
+      else reserve(doorPl, backX - 18, backX + 18);
 
       const rx = C.world.roomOriginX + i * C.world.roomSpacing, ry = Math.round(sc.startY + sc.drawH * 0.5 - RH / 2);
-      const room = { id: scope + ':zona', index: i, scene: i, theme: sc.roomTheme, x1: rx, y1: ry, x2: rx + RW, y2: ry + RH, visited: false };
+      /* V76: identidad del cuarto desde la declaración (solo presentación/textos). */
+      const identity = LV.ROOM_IDENTITIES && LV.ROOM_IDENTITIES[sc.id];
+      const room = { id: scope + ':zona', index: i, scene: i, theme: sc.roomTheme, identity: sc.id,
+        label: identity ? identity.label : null, x1: rx, y1: ry, x2: rx + RW, y2: ry + RH, visited: false };
       W.rooms.push(room);
       const reg = room.id;
       addSolid({ scope, kind: 'roomwall', x1: rx - 60, y1: ry + RH, x2: rx + RW + 60, y2: ry + RH + 60, region: reg, scene: i, theme: sc.roomTheme });
@@ -517,8 +534,9 @@
       const P3 = addPlatform({ scope, kind: 'floor', x1: rx + 520 + j(), x2: rx + 712, y: ry + 152, h: 16, theme: sc.roomTheme, scene: i, region: reg });
       const P4 = addPlatform({ scope, kind: 'thin', drop: true, x1: rx + 70 + j(), x2: rx + 228, y: ry + 304, h: 9, theme: sc.roomTheme, scene: i, region: reg });
       const floorTop = ry + RH;
-      const entryDoor = { id: scope + ':entrada', kind: sc.theme === 'escuela' ? 'trampilla' : 'alcantarilla', x: doorX, y: doorPl.y, plat: doorPl, scene: i, region: 'main', room: room.id, to: { x: rx + 70, y: P1.y, region: reg }, phase: rng() * 6 };
-      const exitDoor = { id: scope + ':salida', kind: 'salida', x: rx + RW - 64, y: floorTop, plat: null, scene: i, region: reg, room: room.id, to: { x: targetPoint.x, y: targetPoint.y, region: 'main' }, phase: rng() * 6 };
+      for (const p of [P1, P2, P3, P4]) p.roomIdentity = sc.id;
+      const entryDoor = { id: scope + ':entrada', kind: sc.theme === 'escuela' ? 'trampilla' : 'alcantarilla', x: doorX, y: doorPl.y, plat: doorPl, scene: i, region: 'main', room: room.id, identity: sc.id, doorStyle: identity ? identity.door : null, to: { x: rx + 70, y: P1.y, region: reg }, phase: rng() * 6 };
+      const exitDoor = { id: scope + ':salida', kind: 'salida', x: rx + RW - 64, y: floorTop, plat: null, scene: i, region: reg, room: room.id, identity: sc.id, doorStyle: identity ? identity.door : null, to: { x: targetPoint.x, y: targetPoint.y, region: 'main' }, phase: rng() * 6 };
       W.doors.push(entryDoor, exitDoor);
       room.entry = entryDoor; room.exit = exitDoor;
       const si = sc.storyIndex ?? i, item = ST.ITEMS[si];
@@ -571,7 +589,7 @@
       reserve(arena, bossX - half, bossX + half);
       let flyY = arena.y;
       if (bossDef.kind === 'bat') { const l = lidAt(bossX); flyY = l && arena.y - l.y >= 110 ? l.y + (l.h || 10) + 14 : arena.y - 84; }
-      else if (bossDef.kind === 'pigeon' || bossDef.kind === 'drone') flyY = arena.y - 84;
+      else if (bossDef.kind === 'pigeon' || bossDef.kind === 'drone') flyY = arena.y - (sc.def.id === 'anden_tren_ligero' ? 132 : 84);   // V72: la Paloma vuela sobre el exprés (104 u)
       // Jefe marino: está dentro del último estanque profundo, no levitando
       // en la superficie de salida. Conserva el orden del recorrido.
       const aquaticBoss = bossDef.kind === 'shark' || bossDef.kind === 'poseidon';
@@ -598,6 +616,22 @@
       // V58.8.29: un jefe volador más alto que el dron sube lo necesario para que Sofía siga pasando por debajo.
       if ((bossDef.kind === 'pigeon' || bossDef.kind === 'drone') && boss.h > 42) { boss.y = boss.baseY = arena.y - 63 - boss.h / 2; boss.spawn = { x: boss.x, y: boss.y }; }
       addFoe(boss);
+      // V69 · Arena cerrada: al entrar Sofía con el jefe vivo caen rejas visibles (exitX±320 Escuela, ±260 resto)
+      // y una tapa a arena−150 (el salto de 127 u ya no escapa por la fila superior). Excepciones seguras:
+      // Poseidón/tiburón (agua), Gran Guardián, Maestro de la calle, Rata del Metro (palanca) y arenas
+      // estrechas como la del Emperador (344 u). Sin cambio de HP; morir reconstruye el mundo abierto.
+      const noGate = aquaticBoss || ['guardian_rey', 'maestro'].includes(bossDef.kind) || sc.def.id === 'metro' || sc.def.id === 'anden_tren_ligero';   // V72: la arena es una vía con exprés: sin reja que atrape junto al tren
+      if (!noGate) {
+        let halfG = sc.theme === 'escuela' ? 320 : 260;
+        halfG = Math.min(halfG, exitX - arena.x1 - 10, arena.x2 - exitX - 10);
+        if (halfG >= 200) {
+          const mk = (x1, x2, y1, y2) => { const g = addSolid({ scope, kind: 'arenaGate', x1, x2, y1, y2, scene: sc.index, theme: sc.theme, open: true, openT: 1, arenaGate: true, bossId: boss.id, locked: false }); W.gates.push(g); return g; };
+          mk(exitX - halfG - 7, exitX - halfG + 7, arena.y - 150, arena.y);
+          mk(exitX + halfG - 7, exitX + halfG + 7, arena.y - 150, arena.y);
+          mk(exitX - halfG - 7, exitX + halfG + 7, arena.y - 164, arena.y - 150);
+          boss.arenaGate = { x1: exitX - halfG, x2: exitX + halfG, y: arena.y };
+        }
+      }
     }
 
     /* ---------- Enemigos, obstáculos y poderes del tramo ---------- */
@@ -637,7 +671,7 @@
       if (mp && ST.SIGNS.mid) {
         const sx = U.clamp(mp.x + (mp.x < (mp.plat.x1 + mp.plat.x2) / 2 ? 46 : -46), mp.plat.x1 + 12, mp.plat.x2 - 12);
         reserve(mp.plat, sx - 16, sx + 16);   // se reserva igual (el reparto al azar no cambia)
-        const txt = (sc.storyIndex ?? i) >= 0 ? ST.SIGNS.mid[(sc.storyIndex ?? i) % ST.SIGNS.mid.length] : null;
+        const txt = (ST.SIGNS.midById && ST.SIGNS.midById[sc.def.id]) || ((sc.storyIndex ?? i) >= 0 ? ST.SIGNS.mid[(sc.storyIndex ?? i) % ST.SIGNS.mid.length] : null);   // V72: letrero del lugar
         if (txt) W.signs.push({ id: scope + ':letrero:media', x: sx, y: mp.y, text: txt, scene: i, region: 'main', seenT: -99 });
       }
 
@@ -689,7 +723,12 @@
           if (bot - top < H * 2) continue;
           for (let k = 0; k < n; k++) {
             const cy = top + (bot - top) * (k + 0.5) / n;
-            OB.addCurrent(W, { scope, x1: z.x1, x2: z.x2, y1: cy - H / 2, y2: cy + H / 2, dir: (k + i) % 2 ? -1 : 1, phase: k * 1.7, scene: i });
+            // V70 momento · Bosque submarino: la última franja (el descenso final hacia la salida, a la
+            // izquierda) es corriente fuerte a favor: dir fija −1 y +25 % de velocidad.
+            const lastBosque = sc.id === 'submarino_bosque' && k === n - 1;
+            OB.addCurrent(W, { scope, x1: z.x1, x2: z.x2, y1: cy - H / 2, y2: cy + H / 2,
+              dir: lastBosque ? -1 : ((k + i) % 2 ? -1 : 1), speed: lastBosque ? OB.CURRENT.speed * 1.25 : undefined,
+              phase: k * 1.7, scene: i });
           }
         }
       }
@@ -708,7 +747,7 @@
         const cands = sides.filter((p) => !p.bridge && p.w <= 150 && p.occupied.length === 0);
         const pl = cands.length ? cands[Math.floor(rng() * cands.length)] : null;
         if (pl) {
-          pl.kind = 'bounce'; pl.drop = false; pl.h = 10;
+          pl.kind = 'bounce'; pl.drop = false; pl.h = 10; pl.umbrella = true; pl.look = pl.look || (LV.BOUNCE_LOOK && LV.BOUNCE_LOOK[sc.def.id]) || null;   // V72
           reserve(pl, pl.x1, pl.x2);
           const cx = (pl.x1 + pl.x2) / 2;
           addGem(cx, pl.y - 150, i, 'main', rng);
@@ -763,10 +802,18 @@
           scene: sc.index, diff, rng });
       }
       if (!cands.length) return null;
-      for (let tries = 0; tries < 12; tries++) {
-        const pl = cands[Math.floor(rng() * cands.length)];
+      // V69: un caminante solo pisa plataformas ≥ su minPlatform (antes 30 caían en repisas <160 u).
+      const pool = T.walker ? cands.filter((p) => p.w >= (T.minPlatform || 100)) : cands;
+      if (!pool.length) return null;
+      for (let tries = 0; tries < 24; tries++) {
+        const pl = pool[Math.floor(rng() * pool.length)];
         if (T.walker) {
           if (walkersOn.has(pl) || pl.w < (T.minPlatform || 100)) continue;
+          // V70 regla de banda (simétrica): no plantar un caminante bajo un volador si ya hay tirador en la banda.
+          const bandFoes = W.foes.filter((f) => f.scene === sc.index && !f.isBoss && !f.dead && Math.abs(f.y - pl.y) < 140);
+          const isShooter = ['chile', 'kid', 'marciano', 'astronino'].includes(kind);
+          if ((isShooter || bandFoes.some((f) => ['chile', 'kid', 'marciano', 'astronino'].includes(f.kind))) &&
+              bandFoes.some((f) => ['bat', 'pigeon', 'drone'].includes(f.kind) && f.x > pl.x1 - 110 && f.x < pl.x2 + 110)) continue;
           if (kind === 'chile') {
             const end = rng() < 0.5 ? pl.x1 + 22 : pl.x2 - 22;
             const a = end - 18, b = end + 18;
@@ -781,10 +828,20 @@
           const x = pl.x1 + pl.w * (0.3 + 0.4 * rng());
           return EN.create(kind, { scope, x, y: pl.y, plat: pl, scene: sc.index, diff, rng });
         }
+        // V70 regla de banda: ningún volador solapado en x con un caminante a <140 u verticales si ya hay
+        // un tirador (chile/niño/marciano) en esa banda: tres amenazas a la vez en el mismo carril no se leen.
+        const bandCrowded = (x, y) => {
+          const foes = W.foes.filter((f) => f.scene === sc.index && !f.isBoss && !f.dead);
+          const shooter = foes.some((f) => ['chile', 'kid', 'marciano', 'astronino'].includes(f.kind) && Math.abs(f.y - y) < 140);
+          if (!shooter) return false;
+          return foes.some((f) => EN.TYPES[f.kind] && EN.TYPES[f.kind].walker && Math.abs(f.y - y) < 140 && Math.abs(f.x - x) < 110);
+        };
         if (kind === 'bat') {
           // Duerme colgado bajo una cornisa: necesita espacio libre debajo.
           const x = pl.x1 + pl.w * (0.25 + 0.5 * rng());
-          return EN.create(kind, { scope, x, y: pl.y + (pl.h || 10) + 12, scene: sc.index, diff, rng });
+          const y = pl.y + (pl.h || 10) + 12;
+          if (bandCrowded(x, y)) continue;
+          return EN.create(kind, { scope, x, y, scene: sc.index, diff, rng });
         }
         if (kind === 'pigeon' || kind === 'drone') {
           let x = (pl.x1 + pl.x2) / 2;
@@ -799,6 +856,7 @@
             else { lane.x2 = cp.x - margin; lane.x1 = Math.max(lo, lane.x2 - span); }
             x = (lane.x1 + lane.x2) / 2;
           }
+          if (bandCrowded(x, y)) continue;
           return EN.create(kind, { scope, x, y, lane, scene: sc.index, diff, rng });
         }
       }
@@ -878,7 +936,7 @@
       // `ceil` u sobre ese borde para que Sofía (62 u) quepa de pie en las losas (render.js pinta ahí roca de cueva).
       const ceil = Z.water ? 46 : 0, top = ry - ceil;
       // `y1` deja a la cámara subir 60 u sobre el techo: así la losa de salida y su letrero quedan bajo el HUD de arriba.
-      const room = { id: scope + ':secreto', index: i, scene: i, theme: 'secreto', secret: Z.id, label: Z.label, art: Z.art,
+      const room = { id: scope + ':secreto', index: i, scene: i, theme: 'secreto', secret: Z.id, identity: Z.id, label: Z.label, art: Z.art,
         x1: rx, y1: top - (Z.water ? 60 : 0), x2: rx + AW, y2: floorY, ceilY: top, artY1: ry, artY2: ry + AH, scale: s, visited: false };
       W.rooms.push(room);
       const reg = room.id, th = sc.theme;
@@ -898,7 +956,7 @@
       // Repisas: en el mar, losas a flor de agua (las dibuja el juego); en la Luna, asteroides y la estación (pintados).
       const ledges = (Z.ledges || []).map((q) => addPlatform({ scope, kind: water || q.floor ? 'floor' : 'thin', drop: !water && !q.floor,
         x1: X(q.x1), x2: X(q.x2), y: water ? water.y - 2 : Y(q.y), h: water ? 14 : 9, theme: th, scene: i, region: reg, secret: true,
-        look: water ? 'losa' : null, draw: !!water, hidden: !water, painted: !water, arrive: q.arrive, exitAt: q.exit }));
+        look: water ? 'losa' : null, draw: !!water, hidden: !water, painted: !water, arrive: q.arrive, exitAt: q.exit, roomIdentity: Z.id }));
       const ledgeAt = ([px, py]) => ledges.find((p) => Math.abs(p.y - Y(py)) < 1 && X(px) >= p.x1 - 1 && X(px) <= p.x2 + 1);
       let arrive, exitSpot;
       if (water) {
@@ -909,12 +967,15 @@
         arrive = { x: X(Z.arrive[0]), y: Y(Z.arrive[1]), plat: null };
         exitSpot = { x: X(Z.exit[0]), y: Y(Z.exit[1]), plat: null };
       }
+      const sIdentity = LV.ROOM_IDENTITIES && LV.ROOM_IDENTITIES[Z.id];
       const entryDoor = { id: scope + ':grieta', kind: 'secreto', x: doorX, y: near.y, plat: near, scene: i, region: 'main', room: reg,
-        to: { x: arrive.x, y: arrive.y, region: reg }, phase: rng() * 6, secret: Z.id, look: th };
+        to: { x: arrive.x, y: arrive.y, region: reg }, phase: rng() * 6, secret: Z.id, look: th, identity: Z.id, doorStyle: sIdentity ? sIdentity.door : null };
       const exitDoor = { id: scope + ':salida-secreta', kind: 'salida', x: exitSpot.x, y: exitSpot.y, plat: exitSpot.plat, scene: i, region: reg,
-        room: reg, to: { x: backX, y: near.y, region: 'main' }, phase: rng() * 6, look: th };
+        room: reg, to: { x: backX, y: near.y, region: 'main' }, phase: rng() * 6, look: th, identity: Z.id, doorStyle: sIdentity ? sIdentity.door : null };
       W.doors.push(entryDoor, exitDoor);
       room.entry = entryDoor; room.exit = exitDoor;
+      // V69: brillo/letrero fijo a ≤120 u de la grieta (antes se pasaba de largo sin pista cercana).
+      W.signs.push({ id: scope + ':letrero:grieta', x: U.clamp(doorX + (doorX + 90 <= near.x2 - 14 ? 90 : -90), near.x1 + 14, near.x2 - 14), y: near.y, text: '✦ GRIETA EN LA PARED · BAJA CON ↓ PARA ENTRAR', scene: i, region: 'main', seenT: -99 });
       // Enemigos del paquete «enemigos secretos» (en FÁCIL, uno de cada tipo) y el jefe de la zona.
       const floorPl = { x1: rx + 16, x2: rx + AW - 16, y: floorY, occupied: [] };
       const platOf = (q) => (q.plat === 'floor' ? { x1: X(q.x1), x2: X(q.x2), y: floorY, occupied: [] } : ledgeAt(q.plat));
@@ -1030,12 +1091,52 @@
         W.abyssBeacons.push({id:'abyss:'+sc.index+':'+i,x,y,scene:sc.index,mid:true,abyss:true,index:i,plat:null,active:false});
       }
     }
+    /* ---------- V70 · Momentos y rutas opcionales (encima de lo existente; RNG propio 'momento'
+       para no desplazar la colocación validada; sin gemas nuevas: se reubican existentes) ---------- */
+    for (const sc of W.scenes) {
+      const i = sc.index, rngM = U.makeRng(U.hashSeed(seed, 'momento', i));
+      if (sc.id === 'plaza_jacarandas' || sc.id === 'escuela_vecina') {
+        // Murciélagos dormidos de evento: plaza (despiertan con la fase II del Guardián) y vecina
+        // (despiertan con el timbre al activar la parada intermedia). No cuentan en el presupuesto.
+        const anchor = sc.id === 'plaza_jacarandas'
+          ? { x: (sc.exitPlatform.x1 + sc.exitPlatform.x2) / 2, y: sc.exitPlatform.y - 200 }
+          : (() => { const mp = W.midpoints.find((q) => q.scene === i); return mp ? { x: mp.x, y: mp.y - 165 } : null; })();
+        if (anchor) for (const side of [-1, 1]) {
+          const bx = anchor.x + side * (190 + rngM() * 60), by = anchor.y + rngM() * 24;
+          const bat = EN.create('bat', { x: bx, y: by, scene: i, diff, rng: rngM });
+          bat.momentoDormido = true; bat.cool = 0;
+          addFoe(bat);
+        }
+      }
+      if (sc.id === 'escuela_vecina') {
+        // Ferry opcional sobre el hueco patio→patio bajo (atajo con riesgo; la ruta de escaleras queda intacta).
+        // Espera máxima: medio periodo = π/speed ≈ 3,5 s (speed 0,9).
+        const y = sc.startY + 1835;
+        addPlatform({ scope: 't' + i, kind: 'moving', x1: -95, x2: 95, y, h: 11, drop: true, draw: true,
+          look: 'carrito', theme: sc.theme, scene: i, baseX1: -95, baseX2: 95, baseY: y,
+          range: 300, vrange: 0, speed: 0.9, phase: rngM() * 6, ferry: true });
+      }
+      if (sc.id === 'parafalls_1' || sc.id === 'parafalls_2') {
+        // Cadena alta opcional de tejas flojas paralela al descenso (la ruta baja segura queda intacta);
+        // 2 gemas existentes se reubican sobre la cadena y un aro se mueve a su altura (parafalls_roblox).
+        const flip = sc.id === 'parafalls_2' ? -1 : 1;
+        const chain = [[-80, 30, 430], [180, 290, 610], [-20, 90, 790], [200, 310, 970]];
+        const gems = W.pickups.filter((p) => p.type === 'gem' && p.scene === i && p.region === 'main')
+          .sort((a, b) => b.y - a.y).slice(0, 2);
+        chain.forEach(([x1, x2, dy], k) => {
+          const pl = addPlatform({ scope: 't' + i, kind: 'crumble', x1: flip < 0 ? -x2 : x1, x2: flip < 0 ? -x1 : x2,
+            y: sc.startY + dy, h: 10, drop: true, draw: true, painted: true, theme: sc.theme, scene: i,
+            crState: 'solid', crT: 0, gone: false, chainRoute: true });
+          if (gems[k]) { gems[k].x = (pl.x1 + pl.x2) / 2; gems[k].y = pl.y - 34; gems[k].baseX = gems[k].x; gems[k].baseY = gems[k].y; }
+        });
+      }
+    }
     // Retira repetidos de la ruta principal sin cambiar el RNG del trazado ni los jefes.
     // Se conserva el primer ejemplar de cada especie y cada guardián diseñado a mano.
     if (!opts.preservePopulation && diffKey !== 'dificil') {
       const seen = new Map();
       W.foes = W.foes.filter(f => {
-        if (f.isBoss || f.secret || f.region !== 'main' || f.kind === 'guardian') return true;
+        if (f.isBoss || f.secret || f.region !== 'main' || f.kind === 'guardian' || f.momentoDormido) return true;
         const key = f.scene + ':' + f.kind, n = (seen.get(key) || 0) + 1;
         seen.set(key,n);
         return n % (diffKey === 'facil' ? 2 : 3) !== 0;

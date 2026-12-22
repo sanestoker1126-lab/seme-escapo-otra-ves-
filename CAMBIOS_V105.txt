@@ -1,0 +1,36 @@
+V105.0.0 · SIN NOTIFICACIONES QUE TAPEN EL JUEGO («Vas a kitar lo notificaciones
+e indicaciones que tapan el juego», Viridiana, 2026-12-20)
+====================================================================================
+Sobre V104 (8cb07da, multifamiliares a escala real; la ronda espero en cola tras
+V102, la sincronizacion Zona Cero V49 V103 y la V104 de otro chat).
+
+AUDITORIA: inventario completo de avisos sobre gameplay en misiones, Calzada,
+Cross x3, Puente Grande, Zona Cero integrada y menus, con capturas antes en el
+momento exacto en que tapaban (escritorio, telefono vertical/horizontal y giro
+a mitad, avisos apilados): banner de tramo, tarjeta de objeto/logro, letrero,
+tarjeta de jefe, sello de derrota a pantalla completa, indicaciones tutoriales
+(controles 6 s, consejo de enemigo, primera vez), ayuda y callouts de Cross,
+banner grande y frase de Sofia en Zona Cero.
+
+QUITADO DEL GAMEPLAY:
+- Banner de tramo al entrar a cada nivel/tramo: ya no se dibuja. Mundo, tramo
+  y objetivo viven en el HUD; la descripcion completa en el selector.
+- Tarjeta de objeto recuperado y de logro: fuera la tarjeta; queda aviso slim
+  superior «OBJETO n/total · nombre» / «LOGRO · nombre» en la cola por prioridad.
+- Letrero/burbuja central: fuera; su texto sale como aviso slim superior.
+- Tarjeta de entrada de jefe y sello «¡VENCIDO!» a pantalla completa: fuera;
+  nombre y vida en la barra de jefe y aviso slim de vencido (slow-mo intacto).
+- Indicaciones: sin aviso de controles, sin consejo de enemigo y sin avisos de
+  primera vez sobre la partida (estan en la guia y el selector).
+- Cross: sin linea de ayuda sobre la pista; callouts de 3 a 1 slim; combo slim
+  de trucos se queda (es retroalimentacion de juego, fuera de moto/controles).
+- Zona Cero: banner grande fuera del todo; la frase de Sofia sube slim arriba,
+  fuera de la accion y los controles. Objetivo en los badges del HUD.
+- El unico aviso en gameplay es la pill slim superior en zona segura, mas alta
+  que antes (ya no hay banner que esquivar), cola por prioridad intacta, nunca
+  sobre HUD, controles ni zona de aterrizaje, en vertical/horizontal/giro.
+- CSS final apaga banner/tarjeta/letrero/jefe aunque algo los active.
+
+Intactos: geometria, enemigos, jefes, economia, par Cross, guardado, canon,
+frames reales, Zona Cero V49 integrada. Sin APK hasta el final, sin push
+(Sofevi-toxic sigue en V98; V99-V105 locales), sin FLUX.

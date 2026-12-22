@@ -1,0 +1,44 @@
+V88.0.0 · Reaparición automática en pista al caer a la zanja de Cross (sobre V87)
+Pedido de Viridiana: «Aors vas a Acer que cuando se caiga en una sanja auto
+aparesca en la pista» (cuando se caiga en una zanja, automáticamente aparezca
+en la pista). Incluye el trabajo paralelo ya entregado en el árbol sin commitear:
+corrección sin banner en la cinemática Cross (banner de tramo y aviso
+«¡A RAMPEAR!» esperan al flashback V86/llegada V85) y flashback de Papito
+y Viridiana (hoja y diálogos nuevos, QA propio).
+
+SECUENCIA (≈0,85 s medidos, sin apretar nada)
+- Cae a la zanja: golpe, salpicadura de lodo y motor que se ahoga (V87) se
+  ven/oyen un instante; últimos 0,3 s se desvanece entre nube de polvo.
+- Reaparece de pie sobre la moto en el punto seguro de ESA zanja, ANTES del
+  obstáculo, rodando a vx 300 con cámara ya encuadrada (snap, sin paneo desde
+  la zanja), motor rearrancando con humo y aviso corto «¡DE VUELTA A LA
+  PISTA!» en la zona segura de callouts (no tapa HUD/controles/acción en
+  vertical ni horizontal). Sin toast que tape.
+- Gas de rearranque 0,9 s si no acelera al instante (sale rodando con
+  carrerilla); frenar/reversa lo cancela y el control es suyo desde el
+  primer instante. La banda turbo cercana no dispara al aparecer.
+
+PUNTOS SEGUROS (por construcción, medidos con bot: solo gas limpia las 6)
+- Carrerilla de 760 u antes del borde, retrocediendo si cae en lodo/zanja:
+  Lomas 4720→3960 · Cañón 2120→1280 (840, fuera del lodo) y 6240→5480 ·
+  Freestyle 1290→530, 4690→3930 y 7000→6240. Nunca dentro de la zanja,
+  nunca después del obstáculo, sin bucle de caída inmediata.
+- Cubre caída limpia, entrar rodando lento y crash de cabeza dentro de la
+  zanja. No se dispara al saltar por encima, rozar el borde, pasar bajo
+  sobre la zanja y salir, ni frenando antes del borde.
+- Penalización: la de siempre (1 casco + caída en estadísticas + el tiempo
+  de la secuencia y re-rodar la carrerilla). Sin daño extra, sin duplicar
+  cristales/trucos/checkpoints ya cobrados, sin regalar avance y sin atajo:
+  caer+reaparecer+limpiar es más lento que saltar bien (medido en suite).
+- Pausar congela la secuencia, girar el teléfono en plena secuencia
+  reaparece encuadrada en la nueva orientación, reiniciar/nueva partida la
+  cancelan limpio. El latch del motor V87 se limpia al reaparecer: rearranca
+  un solo grafo, sin nodos duplicados. Física y pares 11/14/16 intactos.
+
+Versión 88.0.0 consistente: config (version+build), package/lock, CACHE sw
+y ?v= HTML↔SW. Sin APK ni zip de itch ni kit hasta el final (regla de
+Viridiana). Pruebas: suite nueva v88_cross_reaparicion_zanja 97/97, todas
+las suites node + smoke Cross, QA Chromium tests/qa_v88_cdp.js 78/78
+(escritorio, teléfono 390×844 y 844×390 con giro en plena secuencia,
+0 errores JS), capturas en files/capturas_v88/. Audio no audible en QA
+(verificado por grafo/estado); Android real pendiente de su teléfono.

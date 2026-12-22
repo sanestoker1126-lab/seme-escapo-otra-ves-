@@ -5,12 +5,14 @@
    Revisa, sin errores de JavaScript ni de consola:
    · cada tramo de las misiones 1–5 y de las misiones especiales (menos Puente Grande): 90 pasos con dibujo;
    · el Metro L3 jugado a lo bruto 60 s de juego (derecha, saltos, dash, bajar; si pierde, reintenta), dibujando;
-   · toast despejado del HUD del Metro y desafío/callouts de Cross sin solaparse en teléfono horizontal;
+   · toast despejado del HUD del Metro y de la caja del desafío de Cross en teléfono horizontal, y que los avisos
+     flotantes de Cross ya no se dibujen sobre la pista (V107 de la línea 116: nada emergente sobre el juego);
    · cada pista de Cross 10 s con gas, rampas y trucos en un teléfono horizontal, y que su desafío lleve la cuenta;
    · cada tramo de La Calzada (persecución en moto) 10 s en horizontal y en teléfono, con la escena nueva
      (chase_scene.js), con calidad baja y sin la escena (respaldo), y que la luz cambie del amanecer a la noche;
    · V68: que la patada desvíe un proyectil en el juego real (combate de la V67) y que Sofía: Zona Cero, en un teléfono
-     horizontal, deje casi todo el alto a la calle 3D sin que el botón de volver tape nada, y que ese botón la cierre.
+     horizontal, deje casi todo el alto a la calle 3D sin que el botón de volver tape nada, y que ese botón la cierre
+     (V116.1: la integración V77/V113 de la línea V116, abierta tras pasar La Calzada).
    Lo que cubre son los errores. Lo visual se revisa aparte, con capturas. */
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -134,10 +136,11 @@ async function empezar(page, mision, tramo) {
           const mission = { left: (W - mw) / 2, right: (W + mw) / 2, top: textY.challenge - 11, bottom: textY.challenge + 17 };
           const intersects = tb.left < mission.right && tb.right > mission.left && tb.top < mission.bottom && tb.bottom > mission.top;
           return { challenge: textY.challenge, missionClear: Number.isFinite(textY.challenge) && !intersects,
-            calloutsClear: textY.callouts.length === 5 && textY.callouts.every((y) => y > mission.bottom) };
+            calloutsDrawn: textY.callouts.length };
         });
         check(crossOverlay.missionClear, 'el toast no tapa la caja de desafío de Cross en horizontal');
-        check(crossOverlay.calloutsClear, 'cinco callouts de Cross quedan debajo del desafío y no se recortan arriba');
+        // V116.1: la V107 quitó los avisos flotantes (callouts) de la pista; con cinco en cola no se dibuja ninguno.
+        check(crossOverlay.calloutsDrawn === 0, 'con cinco avisos de Cross en cola, ninguno se dibuja sobre la pista (V107; dibujados: ' + crossOverlay.calloutsDrawn + ')');
       }
       pistas.push(await moto.evaluate(() => {
         const Q = CAMION_QA, X = Q.cross, x0 = X.P.x;
@@ -227,22 +230,24 @@ async function empezar(page, mision, tramo) {
 
     // 6) Sofía: Zona Cero en un teléfono horizontal: la calle 3D usa casi todo el alto y el botón de volver no tapa nada.
     const zc = await abrir(browser, { width: 915, height: 412 }, 2);
-    await zc.evaluate(() => { const Q = CAMION_QA; Q.ui.show('menu'); Q.ui.paintMenu(Q.G, Q.opt); });
+    // V116.1: Zona Cero se abre tras pasar La Calzada (V77); la partida de prueba la marca como pasada.
+    await zc.evaluate(() => { const Q = CAMION_QA; Q.G.save.cleared = Object.assign({}, Q.G.save.cleared, { calzada: 1 }); Q.ui.show('menu'); Q.ui.paintMenu(Q.G, Q.opt); });
     await zc.click('[data-m="zona_cero"]');
     await zc.waitForTimeout(300);
     for (let i = 0; i < 2; i++) {
       if (await zc.evaluate(() => document.body.classList.contains('zonaCeroOn'))) break;
       const t = await zc.$('.tramo:not(.locked)'); if (!t) break; await t.click(); await zc.waitForTimeout(400);
     }
-    const marco = await (await zc.$('#zonaCeroFrame')).contentFrame();
+    if (!(await zc.evaluate(() => document.body.classList.contains('zonaCeroOn')))) await zc.evaluate(() => CAMION_QA.start('zona_cero'));
+    const marco = await (await zc.waitForSelector('#zonaCeroOverlay iframe', { timeout: 10000 })).contentFrame();
     await marco.waitForSelector('#start', { timeout: 90000 });
     await zc.waitForTimeout(1000);
     await marco.click('#start').catch(() => {});
     await zc.waitForTimeout(1200);
     const acomodo = await zc.evaluate(() => {
-      const ifr = document.getElementById('zonaCeroFrame').getBoundingClientRect();
-      const back = document.getElementById('zonaCeroBack').getBoundingClientRect();
-      const d = document.getElementById('zonaCeroFrame').contentDocument;
+      const ov = document.getElementById('zonaCeroOverlay'), ifrEl = ov.querySelector('iframe');
+      const ifr = ifrEl.getBoundingClientRect(), back = ov.querySelector('button').getBoundingClientRect();
+      const d = ifrEl.contentDocument;
       const vis = (el) => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return r.width > 1 && r.height > 1 && cs.display !== 'none' && cs.visibility !== 'hidden'; };
       const encima = [];
       for (const el of d.querySelectorAll('header small, header h1, header .tool, .controls .keyboard, .controls .weapon, .hud .badge')) {
@@ -250,15 +255,16 @@ async function empezar(page, mision, tramo) {
         const r = el.getBoundingClientRect(), x1 = r.left + ifr.left, x2 = r.right + ifr.left, y1 = r.top + ifr.top, y2 = r.bottom + ifr.top;
         if (x1 < back.right - 1 && x2 > back.left + 1 && y1 < back.bottom - 1 && y2 > back.top + 1) encima.push(el.textContent.trim().slice(0, 16));
       }
-      return { integrada: d.documentElement.classList.contains('zc-integrado'), alto: Math.round(d.getElementById('viewport').getBoundingClientRect().height), H: innerHeight, encima };
+      return { integrada: d.documentElement.classList.contains('integrada-v113'), alto: Math.round(d.getElementById('viewport').getBoundingClientRect().height), H: innerHeight, encima };
     });
     check(acomodo.integrada && acomodo.alto >= acomodo.H * 0.7 && acomodo.encima.length === 0,
       'Zona Cero en teléfono horizontal: vista 3D de ' + acomodo.alto + ' de ' + acomodo.H + ' px y el botón de volver no tapa nada' +
       (acomodo.encima.length ? ' (tapa: ' + acomodo.encima.join(', ') + ')' : ''));
-    await zc.click('#zonaCeroBack');
+    await zc.click('#zonaCeroOverlay button');
     await zc.waitForTimeout(600);
-    const cerrado = await zc.evaluate(() => document.getElementById('zonaCeroFrame').getAttribute('src') === 'about:blank' && document.getElementById('zonaCeroPanel').hidden);
-    check(cerrado, '«← MISIONES» cierra Zona Cero y descarga la página 3D');
+    const cerrado = await zc.evaluate(() => !document.getElementById('zonaCeroOverlay') && !document.body.classList.contains('zonaCeroOn') &&
+      !document.getElementById('menu').hidden);
+    check(cerrado, '«← SE ME ESCAPÓ» cierra Zona Cero, descarga la página 3D y vuelve al menú');
     await zc.context().close();
   } finally {
     await browser.close();

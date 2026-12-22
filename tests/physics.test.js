@@ -203,7 +203,7 @@ test('sin SALTAR sostenido, subir nadando no saca a Sofía del agua', () => {
 
 /* ---------- Todas las misiones: construcción y simulación ---------- */
 const missions = NS.LEVELS.MISSIONS.map((m, i) => ({ id: m.id, mission: i }))
-  .concat(Object.keys(NS.LEVELS.SPECIAL_MISSIONS).filter((k) => !NS.LEVELS.SPECIAL_MISSIONS[k].survive && !NS.LEVELS.SPECIAL_MISSIONS[k].external).map((k) => ({ id: k, mission: k })));
+  .concat(Object.keys(NS.LEVELS.SPECIAL_MISSIONS).filter((k) => !NS.LEVELS.SPECIAL_MISSIONS[k].survive).map((k) => ({ id: k, mission: k })));
 for (const m of missions) {
   test(`misión «${m.id}»: 20 s de juego simulado sin errores ni NaN`, () => {
     const G = NS.Game.createGame({ save: { missions: { escuela: 9, guadalajara: 9, submarino: 9, espacial: 9, parafalls: 9 } } });
@@ -273,6 +273,58 @@ test('con un jefe cerca la cámara se corre hacia él (acotado) y vuelve al alej
   for (let i = 0; i < 240; i++) { G.step(DT, {}); G.drainEvents(); }
   assert(Math.abs(G.camBias) < 2, 'no volvió: ' + G.camBias);
   Object.assign(boss, real);
+});
+
+/* ---------- V65 · Control premium: coyote, buffer, salto variable, impacto y derrape ---------- */
+test('V65 coyote: saltar justo después de salir del borde todavía salta', () => {
+  const W = world(); W.platforms[0].x2 = 60;
+  const P = player(W, 0, 0);
+  let jumped = false;
+  for (let i = 0; i < 90 && !jumped; i++) {
+    const offEdge = !P.ground && P.coyote > 0.03;
+    const evs = PHY.stepPlayer(P, W, { right: true, jumpPressed: offEdge, jumpHeld: offEdge }, DT, []);
+    if (evs.some((e) => e.type === 'jump')) jumped = true;
+  }
+  assert(jumped, 'el coyote time no permitió saltar tras el borde');
+});
+test('V65 buffer: pulsar SALTAR antes de tocar suelo salta al aterrizar', () => {
+  const W = world(), P = player(W, 0, -160);
+  P.ground = null; P.vy = 500;
+  let jumped = false, pressed = false;
+  for (let i = 0; i < 60 && !jumped; i++) {
+    const near = !pressed && P.y + P.h / 2 > -46;
+    if (near) pressed = true;
+    const evs = PHY.stepPlayer(P, W, { jumpPressed: near, jumpHeld: pressed }, DT, []);
+    if (evs.some((e) => e.type === 'jump')) jumped = true;
+  }
+  assert(pressed && jumped, 'el buffer no guardó el salto hasta aterrizar');
+});
+test('V65 salto variable: soltar SALTAR pronto salta mucho menos que sostenerlo', () => {
+  const full = jumpHeight(world());
+  const W = world(), P = player(W);
+  let top = 0;
+  run(P, W, 90, (i) => { top = Math.min(top, P.y + P.h / 2); return { jumpPressed: i === 0, jumpHeld: i < 3 }; });
+  const short = -Math.min(top, P.y + P.h / 2);
+  assert(short > 25 && short < full * 0.72, `salto corto ${short.toFixed(1)} vs completo ${full.toFixed(1)}`);
+});
+test('V65 aterrizaje: el evento land trae la velocidad real de impacto', () => {
+  const W = world(), P = player(W, 0, -420);
+  P.ground = null;
+  let land = null;
+  for (let i = 0; i < 120 && !land; i++) {
+    const evs = PHY.stepPlayer(P, W, {}, DT, []);
+    land = evs.find((e) => e.type === 'land') || null;
+  }
+  assert(land && land.impact > 650, 'impacto no registrado: ' + (land && land.impact));
+  assert(P.landImpact === land.impact, 'landImpact no quedó en el jugador');
+});
+test('V65 derrape: girar a toda velocidad en suelo emite skid una sola vez por enfriamiento', () => {
+  const W = world(), P = player(W, 0, 0);
+  run(P, W, 70, () => ({ right: true }));
+  assert(P.vx > 300, 'no alcanzó velocidad: ' + P.vx);
+  let skids = 0;
+  for (let i = 0; i < 20; i++) skids += PHY.stepPlayer(P, W, { left: true }, DT, []).filter((e) => e.type === 'skid').length;
+  assert(skids === 1, 'skids emitidos: ' + skids);
 });
 
 let fail = 0;

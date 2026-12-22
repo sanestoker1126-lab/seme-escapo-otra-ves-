@@ -1,0 +1,37 @@
+/* V86/V88 · Flashback: Estoker, papá de Sofía, NO conductor de Cross; pasó en su moto y conoció a Viridiana, mamá de Sofía. */
+const fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..');
+let pass = 0, fail = 0;
+const ok = (c, m) => { if (c) pass++; else { fail++; console.log('✗', m); } };
+const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
+ok(fs.existsSync(path.join(ROOT, 'assets/motocross/cross_flashback_sheet.webp')), 'hoja flashback existe');
+const mr = read('js/app/motocross_render.js'), main = read('js/app/main.js'), sw = read('sw.js');
+for (const n of ['presente_cuenta','presente_escucha','estoker_pasa','estoker_se_detiene','viridiana_curva','viridiana_salto','viridiana_saluda','se_conocen','enamorados','presente_familia','presente_consejo','sofia_decidida'])
+  ok(mr.includes(n), 'fase ' + n);
+ok(mr.includes('cross_flashback_sheet.webp'), 'render usa hoja flashback');
+ok(mr.includes('CROSS_FLASHBACK.src'), 'flashback en urls de precarga');
+ok(sw.includes('assets/motocross/cross_flashback_sheet.webp'), 'flashback en precache SW');
+ok(mr.includes('Yo no corría Cross. Solo pasé por aquí'), 'Estoker no es conductor de Cross, solo pasó');
+ok(mr.includes('conocí a tu mamá') && mr.includes('Viridiana venía en su moto'), 'conoció a Viridiana conduciendo');
+ok(mr.includes('el amor de mi vida'), 'Viridiana, el amor de su vida');
+ok(!mr.includes('banderero') && !mr.includes('El Rojo'), 'historia anterior fuera');
+ok(mr.includes('PAPITO STOKER'), 'panel de diálogo con su nombre');
+ok(main.includes("CROSS_FLASHBACK_KEY = 'camion-cinematic-cross-flashback-viridiana-seen'"), 'clave vista una vez');
+ok(main.includes('MXR.startFlashback(showIntro)'), 'flashback antes de la llegada V85');
+ok(main.includes('MXR.skipCinematic()'), 'salto por fase cableado');
+ok(read('js/core/config.js').includes("version: '116.1.0'"), 'versión 116.1.0');
+ok(sw.includes("CACHE_PREFIX + '116.1.0'"), 'cache SW 116.1.0');
+globalThis.window = globalThis;
+require(path.join(ROOT, 'js/app/motocross_render.js'));
+const MXR = globalThis.CAMION.MotocrossRender;
+ok(MXR.CROSS_FLASHBACK.names.length === 12 && MXR.CROSS_FLASHBACK.dialogues.length === 12, '12 frames con diálogo');
+ok(MXR.FLASHBACK_TOTAL > 12 && MXR.FLASHBACK_TOTAL < 25, 'flashback con diálogos (' + MXR.FLASHBACK_TOTAL.toFixed(1) + ' s)');
+ok(MXR.flashbackFrameAt(0) === 0 && MXR.flashbackFrameAt(MXR.FLASHBACK_TOTAL - 0.01) === 11, 'fases por tiempo');
+ok(!MXR.cinematicActive(), 'inactiva por defecto');
+MXR.startFlashback(true); ok(MXR.flashbackActive() && MXR.cinematicActive() && !MXR.introActive(), 'flashback activo primero');
+ok(MXR.flashbackDialogue().includes('pista'), 'diálogo inicial de Papito');
+MXR.skipCinematic(); ok(MXR.introActive() && !MXR.flashbackActive(), 'saltar flashback pasa a la llegada V85');
+MXR.skipCinematic(); ok(!MXR.cinematicActive(), 'saltar llegada entra a gameplay');
+MXR.startFlashback(false); MXR.skipCinematic(); ok(!MXR.cinematicActive(), 'flashback solo salta a gameplay');
+console.log(`v86_cross_flashback: ${pass}/${pass + fail}`);
+process.exit(fail ? 1 : 0);

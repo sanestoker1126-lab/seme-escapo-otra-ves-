@@ -1,0 +1,21 @@
+QA V99.0.0 · Pulido total («Pule más aún todo»)
+- Baseline V98 (punta 37db996, árbol limpio): npm run test:node 395 checks ok
+  + test:cross OK. Auditoría: 63 capturas Chromium entrada+mitad de las 5
+  misiones, especiales, Calzada, Cross x3, Puente Grande y menú, 0 errores
+  JS; luminancia Rec.709, % oscuro lum<40 y centro jugable en CAMBIOS_V99.txt.
+  Peor gameplay: Cross freestyle entrada 66,9 (centro 73,0); menú 51,6.
+- Después: npm run test:node 400 checks ok (395 + tests/v99_pulido_total
+  5/5: Cross freestyle iluminado sin lavar la noche, Colonias/Mercado/
+  Barranca legibles con horas intactas, menú legible, geometría/enemigos/
+  jefes/economía/par intactos, versión HTML<->sw) + test:cross OK.
+  node --check de motocross_render.js, guadalajara_scene.js y tests nuevos.
+- Luminancia después (mismo método y parada): Cross freestyle entrada
+  66,9 -> 76,0 (oscuro 22,7 % -> 14,8 %, centro 73,0 -> 85,1), Colonias
+  entrada 68,6 -> 69,4, Mercado entrada 70,9 -> 71,7, Barranca entrada
+  68,9 -> 69,6, menú 51,6 -> 52,7. Nada lavado en captura.
+- QA Chromium (tests/qa_v99_cdp.js): 90/90, 0 errores JS. Menú escritorio y
+  teléfono vertical; Cross freestyle escritorio, teléfono vertical 390x844,
+  giro a horizontal 844x390 sin reinicio; Colonias escritorio; nada tapa
+  banner/toast/HUD/controles en ninguna orientación.
+- tsc no corre en esta VM: no se afirma que corrió. Sin APK/itch/kit (regla
+  de Viridiana), sin push, sin FLUX. Prueba en teléfono real pendiente.

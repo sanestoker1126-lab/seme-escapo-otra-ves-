@@ -1,0 +1,47 @@
+QA V73.0.0 · EL TRAMO QUE SE VEÍA PEOR
+======================================
+Base: 86c33ee V72.0.0, rama muse/premium-v66. Sin push, sin FLUX.
+
+SUITES (antes → después)
+- Antes: 214/214 node + Cross smoke 1/1 (verificado en la base).
+- Después: 223/223 node (214 + 9 nuevos de tests/v73_peor_tramo.test.js)
+  + Cross smoke 1/1. tsc ausente preexistente (no se afirma que corrió).
+- Nueva suite V73 (9/9): cobertura de piezas barranca/mercado (lianas,
+  crumble, vehículos, tirolesas, paso coprimo), cauce somero + hoja +
+  arena seca, Metro sin perspectiva con declaración intacta y especial
+  L3 intacta, ratios de escala visual e hitbox con cajas físicas intactas,
+  cuerpos que llegan al apoyo (barranca 112/118, parque 120/123, Zapopan
+  123/133, mercado 118/128), hora con apagón declarado, guirnaldas
+  ancladas y kit barranca con ids conservados, snapshot V72 de
+  contratos/retos/presupuestos/jefes/backgrounds/dimensiones, versión
+  73.0.0 consistente y HTML↔sw 0 desajustes de ?v=.
+- level_geometry y economy tras la paridad: verdes dentro del total
+  (cristales de ruta en rango; barranca +1 cristal de fila).
+
+CHROMIUM (tests/qa_v73_cdp.js, escritorio 1280×720 + teléfono 844×390 y
+390×844, CDP por pipe, sin puertos)
+- 0 errores JS. Jugó Metro (correr/saltar/esperar tren, estado playing) y
+  Barranca (600 pasos bajando filas, estado playing).
+- Capturas revisadas a ojo: 14 tramos en parada media, parque/zapopan con
+  bravo, plaza/tlaquepaque, teléfono H/V metro y barranca. Iteración: alfa
+  de cuerpos 0,78 → 0,66 (muros demasiado pesados), roca de barranca más
+  oscura, carteles L3 menos repetidos.
+- Luminancia zona jugable parada media (mismo método antes/después,
+  recorte central sin HUD): Metro 44,2 → 85,0 (píxeles <40: 59 % → 5 %);
+  Barranca 95,4 → 111,9; Plaza 60,3 → 67,8; Parque 100,8 → 112,3.
+  La auditoría previa midió Metro 39,5 con otro recorte; la dirección y
+  el orden de magnitud coinciden.
+- Rendimiento mismo método (120 cuadros step+draw en parada media,
+  Chromium sin GPU, render por software): Metro 47,1 → 37,7 ms/cuadro;
+  Barranca 62,9 → 66,3 ms/cuadro (cuerpos más grandes que llegan al
+  apoyo; en teléfono con GPU falta medir). Ops de cuerpos: Metro pinturas
+  92 → 129, Barranca 141 → 181 (cacheadas por mundo, no por cuadro).
+
+RIESGOS HONESTOS
+- No probado en teléfono real: luz del Metro y cuerpos altos en pantalla
+  chica, y si el aviso del tren del Metro se lee igual de bien con la
+  pared clara detrás.
+- El bravo jefe del parque sigue grande a propósito (jefe); el común ya
+  mide ~74×60 contra Sofía de 62.
+- 6/118 cuerpos de barranca no tienen apoyo en 300 u y terminan en remate.
+- APK sin construir (sin llave de firma en el repo), como antes.

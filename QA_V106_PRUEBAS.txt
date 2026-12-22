@@ -1,0 +1,11 @@
+QA V106 · 20-12-2026
+- Baseline V105: test:node y test:cross en verde antes de tocar nada.
+- Final: npm run test:node en verde (incluye v106_calzada_noche_viva 10/10
+  y v105_sin_notificaciones 11/11).
+- Chromium QA (tests/qa_v106_cdp.js, adaptado del de V102): 662
+  comprobaciones, 0 errores JS, escritorio + telefono vertical/horizontal
+  con rotacion sin reinicio, nada tapando HUD/controles.
+- Capturas antes/despues al mismo encuadre: files/capturas_v106/ del goal
+  (37 antes + 37 despues). Acto final Calzada: lum 31->38, oscuro 43%->17%.
+- Pendiente honesto: prueba en Android real (como todo desde el APK V82);
+  las estelas se leen sutiles tras la gradacion nocturna.

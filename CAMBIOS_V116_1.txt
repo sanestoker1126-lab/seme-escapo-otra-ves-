@@ -1,0 +1,205 @@
+V116.1.0 · UNA SOLA VERSIÓN (V68.1.0 + V116.0.0)
+Fecha: 22-12-2026. Rama: claude/fervent-meitner-hi18hw.
+
+Motivo: desde La Calzada V64.4.0 (commit d5d74b7) había dos juegos que crecían por separado:
+   - la V68.1.0 de esta rama (c9d38c5): Zona Cero de la V64.5, las mejoras de la V67 del sitio y Guadalajara
+     reconocible;
+   - la línea de Viridiana, de la V65 a la V116.0.0, que llegó en 4 zips (archivos del juego y assets, partes 1 y 2).
+Esta versión las junta. No se quitó ningún nivel ni modo.
+   - Es un merge de git con dos padres:
+       · c9d38c5, la V68.1.0;
+       · be22ff4, la V116.0.0 de los zips, reconstruida en un solo commit sobre d5d74b7.
+   - La versión es la 116.1.0, mayor que las dos: así la caché del juego (sw.js) se renueva en cualquier equipo que
+     tenga la 68.1 o la 116.
+   - La V116.0.0 traía números distintos: 116.0.0 en js/core/config.js y 113.0.0 en package.json, sw.js y las pruebas.
+     Ahora todo dice 116.1.0.
+   - En la historia hay dos V68.0.0 y dos V68.1.0:
+       · las de esta rama: CAMBIOS_V68.txt, CAMBIOS_V68_1.txt y QA_V68_PRUEBAS.txt;
+       · las de la línea 116, «Pulido, rendimiento y flujo» y «Guadalajara sin franja pálida». Llevan «_sofevi» para no
+         pisar las de aquí: CAMBIOS_V68_sofevi.txt, CAMBIOS_V68_1_sofevi.txt, QA_V68_PRUEBAS_sofevi.txt y
+         QA_V68_1_PRUEBAS_sofevi.txt.
+   - No venían notas de la V114, la V115 ni la V116. Lo que traen se describe en el punto 1, leído del código.
+
+1. LO QUE LLEGA DE LA LÍNEA 116
+   - Todo lo que cuentan CAMBIOS_V65.txt a CAMBIOS_V113.txt. Lo más visible:
+       · cada tramo de Guadalajara con su fondo propio (V71, V74) y con identidad de lugar (V72, V90 a V102, V109 a
+         V111);
+       · el Metro lateral de la Línea 3 (V73, V93);
+       · la Barranca de verdad (V73);
+       · cuartos escondidos con identidad por mundo (V76);
+       · Zona Cero como nivel del juego tras La Calzada (V77, V78 y V113), al día con su versión suelta V52;
+       · Puente Grande rehecho (V75) y su cinemática final (V112): pg_cierre, pg_panel y pg_amanecer;
+       · Cross con llegada y flashback de Papito Stoker (V85, V86), sonido de moto (V87) y reaparición en la pista
+         (V88);
+       · La Calzada estilo Burnout, con cadena de riesgo y escala real (V66, V69, V106);
+       · ningún aviso emergente sobre el juego (V105, V107).
+   - V114:
+       · objetos que se recogen en Puente Grande: torta, escudo, munición y cristal. El jefe siempre suelta uno y los
+         enemigos comunes el 5 %;
+       · mira al torso del enemigo, con adelanto, y frames de disparo;
+       · la rejilla de choques de Puente Grande (js/app/spatial_grid.js).
+   - V115: estela azulada al saltar, de Sofía y de la moto del Cross, y cachés para que pese menos.
+   - V116:
+       · el Metro subterráneo, con fondo propio, luces y sonidos;
+       · la Barranca viva: bosque, cascada y un lago somero al pie que se vadea, plataformas de tierra que se
+         derrumban, puente de cuerdas, luciérnagas, mariposas, ardillas y ranas;
+       · la imagen del capítulo 03 (la terminal al amanecer);
+       · jefes con menos vida: barranca de 6 a 4, gdl_noche de 4 a 3 y tlaquepaque de 6 a 4. Esta rama no había tocado
+         esos números.
+   - Siguen las reglas de Viridiana: nada emergente durante el juego (V105, V107), el canon de la V112 (Estoker es el
+     papá de Sofía; Viridiana, el amor de su vida) y no generar APK hasta el final.
+
+2. LO QUE SE QUEDA DE LA V68.1
+   - De Guadalajara reconocible:
+       · los nombres: «BARRANCA DE HUENTITÁN» (antes «BARRANCA VERDE») en el tramo, su capítulo, su letrero de
+         entrada y la guía, y «CALLEJONES DE TLAQUEPAQUE» en la placa de zona. El letrero de entrada de la Barranca
+         llegó de la línea 116 diciendo «BARRANCA VERDE» y se le puso el nombre nuevo;
+       · dos letreros de js/app/gdl_paisaje.js: «EL PARIÁN →» en Tlaquepaque y «MIRADOR · BARRANCA DE HUENTITÁN» en la
+         Barranca. Lo demás no encajaba con el arte de la 116 (punto 4).
+   - El modo 4K y NextGenFX (bloom HDR y ondas), con los otros ajustes de la V67 del sitio.
+   - El combate de la V67: la patada y el dash desvían proyectiles, el contraataque y la fase II de los jefes con
+     cámara lenta.
+   - Cross:
+       · los 3 rivales con su arte, los aros y las pacas;
+       · el lugar (1.º/4) va en el HUD de la V83, junto al tiempo.
+   - Puente Grande: lo que la V68 le agregó, sobre la Calle de la V75 (punto 3).
+
+3. PUENTE GRANDE: CÓMO QUEDARON LOS DOS
+   - Hay dos modos:
+       · la Calle, la de la V75 de la línea 116. Es la que sale primero;
+       · el Asilo Sombis, el de la V68. Se elige con M o con el botón MODO de la portada, y queda guardado.
+   - La portada tiene abajo una fila de tres botones del mismo tamaño: RANKING, MODO y BORRAR.
+   - Cada modo tiene sus oleadas, sus jefes y su fondo (WAVES y BOSSES, WAVES_ASH y BOSSES_ASH). El aviso de horda y
+     el HUD leen los del modo elegido.
+   - En los dos modos:
+       · ESQUIVA (el dash: ESPACIO, SHIFT o su botón), con su tira de recarga bajo la vida;
+       · barriles que explotan y cajas de vida;
+       · proyectiles enemigos;
+       · el OVERDRIVE del arma desde el nivel 5;
+       · la barra de vida del jefe, con su nombre.
+   - Los objetos de la V114 conviven con las cajas de vida de la V68.
+   - La embestida tiene un solo aviso: el «!» de la V75 y el freno con aro de la V68 salen juntos, 0,5 s antes. El
+     ciclo es de 230 cuadros, como el del Verdugo original (en la V68 eran 258).
+   - Se quitó el letrero de bienvenida del Asilo: la V105 y la V107 no permiten avisos sobre el juego.
+   - Los zombis del Asilo van a la escala de la V75, como los de la Calle. Su radio de choque es 0,3 × su alto de la
+     V68, así que se tocan igual que antes.
+   - Contraste alto: se corrigió el selector de los botones de combate (body.contrast #combat-controls
+     .combat-button), porque los fondos por id de la V75 le ganaban.
+   - Se quedan el HUD y las letras de la V75. El cambio de letra de la V68 en el HUD, la tienda, la subida de nivel y
+     la pausa quedó fuera.
+
+4. LO QUE SE DEJÓ FUERA DE LA V68.1, Y POR QUÉ
+   - La Zona Cero de la V64.5 y la V68 (js/app/zona_cero_bridge.js, #zonaCeroPanel y #zonaCeroBack). La reemplaza la
+     de la línea 116, que es más nueva (V77, V78 y V113) y trae el candado tras La Calzada y los +50 ◆ por zona.
+       · El gesto desde el borde de Android ya no saca de Zona Cero a media partida. main.js le pone la clase
+         zonaCeroOn mientras está abierta, como hacía la V68 (la guarda es de la V64.1).
+       · El botón ATRÁS de Android cierra Zona Cero sin preguntar (así es desde la V78). En la V68 preguntaba antes.
+       · zona_cero.html es la de la línea 116 (la versión suelta V52). Su viewport no deja hacer zoom
+         (user-scalable=no).
+   - La Calzada:
+       · el cielo por tramo de la V68: lo reemplaza el fondo por tramo de la V71;
+       · el contador «⚡ ROCE ×» y su sonido: la cadena de riesgo de la V66 ya cuenta los rozones, y la V107 no permite
+         avisos sobre el juego;
+       · el brillo de las gemas de la V68.
+   - Cross: el cambio de estilo del HUD de la V68. Se queda el HUD de la V83, con el lugar agregado.
+   - Guadalajara reconocible (V68.1). Se revisó en capturas de los 14 tramos, con y sin lo de la V68.1:
+       · el horizonte de monumentos y el tren de Azoteas ya no se dibujan en la misión. La escena de Guadalajara de la
+         línea 116 (V66 a V111) pinta cada tramo con su imagen y sus hitos, y el horizonte se había medido sobre las
+         capas del paquete, que ya no salen: la catedral caía como fantasma sobre una pared con ventanas, y en el
+         Centro Histórico y Azoteas los monumentos quedaban encima de fachadas y de la catedral pintada. Sigue como
+         respaldo si guadalajara_scene.js falta;
+       · los 5 letreros de la Línea 3: el Metro subterráneo de la V116 trae su propia señalización de la línea, y los
+         nuestros salían junto a sus tableros, repetidos;
+       · la bienvenida de Tlaquepaque, que se encimaba con el letrero «ARTESANÍAS» de un puesto;
+       · la placa del andador de Tlaquepaque, que quedaba flotando detrás de una pared;
+       · «RÍO SANTIAGO», que señalaba un río donde la V116 pone un lago;
+       · el arreglo de paralaje de la V68.1 (bandPlace) tampoco actúa en esos tramos, por la misma razón. Se midió el de
+         la escena de la 116 en los 14 tramos, moviendo la cámara 100 u: la imagen de cada tramo avanza 0,03 de lo que
+         avanza el mundo. Se ve lejana; no se adelanta a la cámara como el defecto que corrigió la V68.1 (1,27).
+
+5. AJUSTES DE LA UNIÓN
+   - Un solo brillo del dash: si el bloom HDR de NextGenFX corre en ese cuadro, ya no se dibuja también el halo de la
+     V65.
+   - Líneas de velocidad: en el dash y a gran velocidad son las de la V65. Las radiales de NextGenFX salen solo en
+     Supernova, más suaves y doradas.
+   - La opción «tranquilo» del juego ahora también calma NextGenFX. Antes solo lo hacía «reducir movimiento» del
+     sistema.
+   - En «tranquilo», la sirena de La Calzada no parpadea.
+   - Caché:
+       · js/app/fx_nextgen.js cambió y su ?v= pasó de 68.0.0 a 116.1.0;
+       · la V116 tenía 20 archivos en ?v=116.0.0. Todos pasan a 116.1.0: 11 cambiaron en la unión, y los otros 9 porque
+         las pruebas de la línea 116 piden que lleven la versión en curso. Esos 9 son iguales a los de la V116, menos
+         chase_scene.js (punto 6): a quien tenga la 116 solo se le vuelven a descargar;
+       · sw.js lleva la lista de los dos lados. La V116 usaba 3 fondos nuevos que su sw.js no guardaba al instalar:
+         metro_subterraneo_v116.webp, barranca_bosque_lago_v116.webp y terminal_guadalajara_amanecer_p.webp. En la
+         versión web, sin conexión, solo estaban si ya se habían cargado antes con internet. Ahora se guardan al
+         instalar. En el APK iban dentro de todos modos.
+   - Cross sin rivales: con los aros y obstáculos de la V68, solo acelerando se llega antes que en la V116 (10,18,
+     12,57 y 15,90 s, contra 11,05, 13,60 y 16,43 s). Quitando aros, obstáculos y rivales, la física da lo mismo que la
+     V116. No se cambió el par: solo da puntos de tiempo (×18, tope 350).
+
+6. ERRORES QUE SE CORRIGIERON
+   - La Calzada se trababa en el último tramo. Ya pasaba en la V116.0.0: se comprobó jugando sus 5 tramos en el árbol
+     de la V116 sin tocar, y el último falla con «Cannot read properties of undefined (reading '0')».
+       · Un comentario marcado «V106» quedó a media línea en js/app/chase_scene.js y se comió dos valores de la luz
+         de noche (scr y scrAmt). Solo se tiene el código de la V116, así que no se sabe desde qué versión falla;
+       · al pasar del atardecer a la noche del tráiler (x 50500 a 54500 de la ruta), la luz buscaba un color que no
+         existía y el dibujo fallaba con «TypeError» en cada cuadro;
+       · lo encontró la prueba de humo en Chromium (tests/navegador_humo.js), que juega 10 s cada uno de los 5 tramos. Se
+         devolvieron los valores de La Calzada V64.4, los mismos que quedaron escritos dentro del comentario (scr
+         #10183a, scrAmt 0), y se revisó que las 5 luces tengan sus 25 valores;
+       · se buscó el mismo error en todo el código (un comentario que tapa código en la misma línea): no hay otro.
+   - Zona Cero en un teléfono en horizontal: la calle 3D medía 227 de 412 px de alto. La ayuda de teclado (que en un
+     teléfono táctil no sirve) y la fila de armas ocupaban abajo 113 px.
+       · Se pasó a zona_cero.html el acomodo que tenía la V68: sin título, sin ayuda de teclado, botones de 38 px y, con
+         900 px de ancho o más, armas y herramientas en un solo renglón arriba, junto al botón «← SE ME ESCAPÓ».
+       · Medido en Chromium: 932×430 → 370 px (86 %), 915×412 → 352 (85 %), 900×400 → 340 (85 %), 896×414 → 316
+         (76 %), 844×390 → 292 (75 %), 780×360 → 262 (73 %), 667×375 → 277 (74 %) y 640×360 → 262 (73 %). En ninguno
+         se enciman botones ni se salen de la pantalla.
+       · Zona Cero suelta (zona_cero.html sola) queda igual de bien en horizontal: 915×412 → 362 px y 667×375 → 283.
+         En vertical no cambia (412×915 → 557 px, igual que la V116), y en computadora tampoco: el acomodo solo se
+         aplica con 500 px de alto o menos.
+
+7. PRUEBAS
+   - Así llegó la V116.0.0: en su propio árbol fallaban 42 de sus 59 pruebas de test:node.
+       · Las 42 fallaban por la versión: config.js decía 116.0.0, y package.json, sw.js y las pruebas, 113.0.0.
+       · Dos (v73_peor_tramo y v74_fondos) fallaban también por cambios a propósito de la V116 que no se pusieron al día
+         en las pruebas: el fondo y el encuadre del Metro subterráneo, y el lago y el encuadre de la Barranca.
+   - Pruebas de la línea 116 que se pusieron al día:
+       · las 42 que fijan la versión: de 113.0.0 a 116.1.0, igual que la etiqueta ?v= de los archivos que piden;
+       · v73_peor_tramo: el Metro con su arte propio y la Barranca con su lago. En su registro de la V72 solo cambian
+         esos dos fondos;
+       · v93_metro_vivo: el Metro con su arte propio;
+       · v74_fondos: el encuadre nuevo del Metro (0,68 → 0,45) y de la Barranca (0,42 → 0,45);
+       · v75_puente: los 9 tipos del Asilo (el modo de la V68) con su radio de choque, y las oleadas y los jefes de cada
+         modo por separado;
+       · v76_cuartos: levels.js, story.js y world.js van en 116.1.0 porque cambian en la unión;
+       · motocross.smoke y cross_tricks: los 3 rivales con su arte, y los tiempos sin rivales separados de la carrera
+         con rivales.
+   - Pruebas de esta rama que se pusieron al día:
+       · zona_cero_integration: se reescribió para la Zona Cero de la línea 116 (V77, V78 y V113). Son 5 pruebas;
+       · navegador_humo: Zona Cero se abre tras La Calzada y se cierra con «← SE ME ESCAPÓ»; los avisos del Cross
+         ahora deben no dibujarse durante la carrera (V107).
+   - Resultados en este equipo (22-12-2026):
+       · npm test pasa entero: test:node (60 archivos), test:cross, test:contracts (tsc), test:zona-cero y
+         test:combate. Son 679 de 679 comprobaciones, más 10 de node:test, y ninguna falla;
+       · npm run build: sin errores ni avisos. dist/ trae zona_cero.html y puente_grande_sobrevive.html, y ya no trae
+         zona_cero_bridge.js;
+       · tests/navegador_humo.js pasa 15 de 15: La Calzada en sus 5 tramos, Zona Cero con la calle 3D en 352 de 412 px
+         en teléfono horizontal, y el Cross sin avisos sobre la pista. En la primera corrida de la unión, antes de
+         estos arreglos, daba 9 de 15;
+       · node --check sin errores en los 154 archivos JS que cambiaron y en los scripts de las 4 páginas;
+       · la lista de caché de sw.js y las etiquetas del HTML coinciden: 57 archivos, en el mismo orden y con la misma
+         versión;
+       · python3 android/construir_apk.py --solo-preparar: copia 806 archivos (101,1 MB) y las 348 rutas fijas
+         «assets/…» del código quedan dentro. Van zona_cero.html y los fondos nuevos de la V116, y ya no va
+         zona_cero_bridge.js. No se compiló ni se firmó el APK;
+       · se revisó en capturas: los 14 tramos de Guadalajara, con y sin lo de la V68.1; Zona Cero en 8 tamaños de
+         teléfono en horizontal; Puente Grande en sus dos modos, en computadora (1280×720) y en teléfono (915×412),
+         sin errores en la página y sin archivos que falten.
+   - No se corrió:
+       · los qa_*_cdp.js de la línea 116: buscan Chromium en /opt/meta-chromium, que aquí no existe;
+       · nada en un teléfono de verdad;
+       · el APK no se generó («No generes el apk asta el final»). android/LEEME_ANDROID.txt ya dice 116.1.0 → 1160100
+         y que en Zona Cero el botón ATRÁS vuelve al menú sin preguntar.
+

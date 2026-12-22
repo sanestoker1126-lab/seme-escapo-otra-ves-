@@ -1,0 +1,61 @@
+QA V75.0.0 · PUENTE GRANDE AL NIVEL DE REFERENCIA
+=================================================
+Base: rama muse/premium-v66, punta 31f47c0 V74.0.0. Sin FLUX (saldo 0),
+sin fondo GPT, sin push. test:contracts no corrido: no hay tsc/node_modules
+en el repo (como en rondas anteriores); no se afirma.
+
+LÍNEA BASE (antes, mismo método que después)
+- npm run test:node 227/227; npm run test:cross 1/1; node --check OK.
+- Chromium (tests/qa_v75_puente_cdp.js sobre la base intacta): menú
+  luminancia 16,5 con 95 % oscuro; gameplay luminancia 42,7, negro puro
+  6,6 % y racha de columnas >70 % negras de 31 columnas muestreadas en
+  teléfono horizontal (32 px en escritorio sobre la captura); rendimiento
+  9,7 ms/cuadro (240 cuadros step+draw, horda 1, 16 enemigos, sin GPU).
+  0 errores JS. La auditoría previa midió menú 15,9 y gameplay 42,4–50,7
+  con 7,4–7,7 % de negro puro en el juego integrado.
+
+DESPUÉS
+- npm run test:node 235/235 (227 + 8 de tests/v75_puente.test.js);
+  npm run test:cross 1/1. node --check en js/core/*.js, js/app/*.js, sw.js,
+  las dos pruebas nuevas y el script principal de puente_grande_sobrevive.html.
+- tests/v75_puente.test.js (8/8): teselado dentro del frame (fuera el
+  recorte que pintaba barras), fuente del lienzo aplicada, escala común
+  0,7–1,3× con radios de contacto originales, cajas HUD sin solape con
+  VOLVER en escritorio y teléfono, reglas/contrato/opciones intactos,
+  avisos anticipados, declaración de fondo y precache, versión 75.0.0 y
+  HTML↔sw con 0 desajustes.
+- Chromium real por CDP (tests/qa_v75_puente_cdp.js, 0 errores JS, 0 fallos
+  de umbral): menú escritorio luminancia 55,8 (teléfono H 58,3; vertical
+  pide girar, correcto); gameplay 81,6 con 0,1 % de negro puro y 0 columnas
+  negras; extremos de cámara izquierdo/puerta/derecho 81,5–83,4 sin barras;
+  jefe en pantalla 82,8; teléfono H gameplay 81,4 sin columnas; escala
+  rata 0,72 · band/mach 0,83 · muni 0,86 · cjng 0,89 · fed/biker 0,92 ·
+  diablo/cerdo 0,94 · dron 0,75 · bruto 1,22 (jefes 1,88–2,49);
+  rendimiento 5,9 ms/cuadro con el mismo método (12–13 enemigos).
+  Jugado de verdad: menú, 15 s moviéndose, tienda de la horda 2 (también en
+  teléfono H), aviso de jefe a 8 s, jefe en pantalla, Verdugo, subida de
+  nivel, derrota, ranking, extremos de cámara e integrado en el juego
+  principal con VOLVER sin tapar ninguna caja del HUD. Contrato probado en
+  el iframe integrado real: puente_grande_gameover y, reabriendo,
+  puente_grande_victory. Capturas revisadas a ojo iterando (título, puerta,
+  farola frente al letrero, Verdugo, tienda, derrota, ranking).
+
+CAPTURAS (files/capturas_v75/ de la meta)
+- v75-antes-despues.png (menú y gameplay antes/después), hoja_v75_puente.png
+  (menú, gameplay, tienda, aviso de jefe, puerta y aliados, integrado),
+  v75-menu/gameplay/tienda/aviso-jefe/jefe/verdugo/nivel/derrota/ranking,
+  v75-cam-izquierda/puerta/derecha, v75-tel-h-menu/gameplay/tienda,
+  v75-tel-v-menu, v75-integrado-menu/gameplay y los antes de la auditoría.
+
+FALTA PROBAR / RIESGOS HONESTOS
+- Teléfono real: no probado en Android físico (rendimiento con GPU, lectura
+  del HUD en pantalla chica, joystick y botones GOLPE/PATADA con el objetivo
+  abajo). En Chromium sin GPU el cuadro bajó de 9,7 a 5,9 ms.
+- Partida completa de 15 minutos jugada por una persona: no; se jugaron
+  tramos y se saltó en el tiempo con helpers solo-QA (warp/spawn/finish,
+  que solo existen con ?qa=1). La victoria por tiempo y el guardado se
+  verificaron por contrato y por código, no en una partida íntegra.
+- El fondo es más luminoso que el resto de la noche del juego a propósito
+  (anochecer frente a los muros); si en el teléfono se lee demasiado claro,
+  el ajuste es el velo del cielo/muro, no el teselado.
+- APK no construido (sin llave de firma en el repo, como siempre).

@@ -1,0 +1,28 @@
+V107.0.0 · SIN PILL SLIM (Viridiana: «Quita tambien la pill slim de arriba», 20-12-2026)
+
+En cola tras la V106 (Calzada noche viva). La V105 quito los avisos grandes
+y dejo una pill slim superior; Viridiana pidio quitarla tambien. Ahora
+ningun aviso emergente sale sobre el gameplay en ningun nivel/modo, en
+vertical, horizontal ni al rotar.
+
+CAMBIOS:
+- js/app/ui.js: toast() no se muestra mientras se juega (body.playing).
+  Objeto/logro/letrero/jefe/checkpoint/deposito/segunda fase ya no salen
+  como pill; su informacion vive en el HUD permanente (cristales, objetivo,
+  barra de jefe con nombre y vida), el selector, la pausa y el fin de tramo.
+  En menus/pausa el toast sigue saliendo: exportar/importar partida,
+  candado de Zona Cero y el error critico ya pausado.
+- css/release_visual.css + css/v65_premium.css: body.playing #toast
+  display:none!important, la pill no se dibuja aunque algo la active.
+- js/app/motocross_render.js (Cross): sin callouts sobre la pista y sin
+  pill de combo de trucos; el puntaje ya vive en el HUD. Los datos de
+  callouts/combo del nucleo quedan intactos (economia y retos iguales).
+- zona_cero.html (Zona Cero integrada V49): notice() y sofiaSay() no
+  salen durante el juego (state==='play'); sin toast ni frase slim de
+  Sofia sobre la accion. Objetivo, oleada, combo, marca y jefe ya viven
+  en los badges del HUD y la barra de elite/jefe. En menu/fin de zona la
+  frase puede salir sobre el panel, nunca sobre el gameplay.
+
+Geometria, enemigos, jefes, economia, par Cross, guardado y canon
+intactos. Sin APK hasta el final (regla de Viridiana), sin push
+(Sofevi-toxic sigue en V98; V99-V107 locales), sin publicar, FLUX 0.

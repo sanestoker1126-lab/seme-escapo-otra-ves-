@@ -1,0 +1,43 @@
+V87.0.0 · Efectos especiales y sonidos de moto Cross (sobre V86 flashback Papito + V85 llegada, ya entregadas)
+Pedido de Viridiana: efectos especiales de las motos, sonidos especiales, el motor al acelerar
+con sonido de motocross y al caer a la zanja.
+
+MOTOR PROCEDURAL (js/app/audio.js, sin samples ni archivos nuevos)
+- Monocilindrico sintetizado: fundamental diente de sierra a rpm/60 + armonico + subgrave,
+  AM a la frecuencia de explosion (pum-pum grave al ralenti), ruido de escape por pasabanda
+  que se abre con el gas y viento de salto. Es sintesis afinada a oido de motocross, NO una
+  grabacion exacta.
+- Ligado a la fisica real (main.js alimenta gas/velocidad/suelo-aire/pendiente/nitro/derrape/
+  lodo): aceleron que sube de revoluciones, marchas 1-5 con cambio audible, carga subiendo
+  rampa o en lodo (rpm contenidas, escape ronco), en el aire se revoluciona libre, petardeo
+  al soltar el gas a altas rpm (una vez por soltada), nitro con empuje extra.
+- Un solo grafo reutilizado (13 nodos), sin duplicar al reiniciar; se apaga limpio al salir
+  de Cross, pausar u ocultar la pagina. Respeta volumen de efectos guardado y mute (sfxVol=0).
+  En la cinematica de llegada V85 suena bajito (duck) sin tapar dialogo; en el flashback no suena.
+- Ya no suena el archivo del motor del camion al entrar a Cross: arranque propio crossStart.
+
+SONIDOS POR EVENTO (una sola vez por evento, con vibracion acorde)
+- Arranque/encendido, derrape en tierra, despegue de rampa, viento en el salto (continuo),
+  aterrizaje suave/fuerte segun impacto, truco completado, checkpoint, meta (crossFinish).
+- LA ZANJA: golpe sordo + tierra/lodo salpicando + motor que se ahoga y se apaga (con latch:
+  no se recrea mientras sigue en la zanja); al salir, recuperacion con rearranque y humo.
+
+FX VISUALES (js/core/motocross.js + motocross_render.js)
+- Pool fijo de 180 particulas preasignadas y reutilizadas, sin asignaciones por fotograma y
+  con tope duro (recicla la mas vieja). Conteo por calidad adaptativa y modo calma
+  (setFxQuality solo reconfigura al cambiar el nivel; calma sin estelas).
+- Tierra/lodo de la rueda trasera al acelerar y derrapar (mas con nitro), humo de escape al
+  acelerar fuerte y al arrancar/recuperar, polvo al aterrizar segun impacto, salpicadura
+  grande de lodo/tierra + chispas de raspado al caer a la zanja (sigue salpicando dentro),
+  estelas de velocidad con nitro. Todo detras/bajo la moto, sin cubrir moto, zona de
+  aterrizaje, HUD ni controles, vertical y horizontal.
+- Arreglo nada-tapa: el aviso ya no roza el banner de entrada en escritorio (se reserva el
+  borde final del banner animado en placeToast).
+
+SIN CAMBIOS: fisica, pares 11/14/16, cinematica V85, flashback V86, guardado, balance.
+Sin APK ni zip de itch (regla de Viridiana: hasta el final). Sin FLUX. Sin push.
+Version 87.0.0 consistente: config (version+build), package/lock, CACHE sw y ?v= HTML<->sw.
+Pruebas: baseline arbol V86 405/405 en 31 suites + smoke Cross; V87 453/453 en 32 suites
+(nueva v87_cross_efectos_sonido 48/48) + smoke; QA Chromium escritorio + telefono
+vertical/horizontal 78/78, 0 errores JS, 9 capturas. El audio no se oye en QA: verificado
+por estado/nodos del grafo. tsc/contratos no corre en esta VM (no se afirma).

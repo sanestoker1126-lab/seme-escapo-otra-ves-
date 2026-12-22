@@ -3,7 +3,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06111d;color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:manipulation;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #wrap{position:fixed;inset:0;isolation:isolate;background:#101725;overflow:hidden}
-#wrap:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at 50% 45%,transparent 55%,#02071340 85%,#020713a0 125%)}
+/* V100: fuera la viñeta CSS vieja sobre todo el juego; queda solo el grado cinematográfico verdadero de cada misión. */
 canvas{display:block;width:100%;height:100%}
 button{font-family:inherit;cursor:pointer}
 [hidden]{display:none!important}
@@ -262,13 +262,6 @@ body.lefty .ctl.cats{left:auto;right:-64px}
 /* Puente Grande: Sobrevive · misión especial integrada */
 .survivePanel{position:fixed;inset:0;z-index:12000;background:#06070d;display:flex;flex-direction:column}
 .survivePanel[hidden]{display:none}
-#surviveFrame,#zonaCeroFrame{display:block;flex:1;width:100%;height:100%;border:0;background:#06070d}
+#surviveFrame{display:block;flex:1;width:100%;height:100%;border:0;background:#06070d}
 .surviveBack{position:absolute;z-index:2;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));padding:9px 13px;border:1px solid #e6d18a99;border-radius:10px;background:#111827dd;color:#fff3c4;font:800 11px/1 system-ui,sans-serif;letter-spacing:.04em;cursor:pointer;box-shadow:0 4px 18px #0009}
 .surviveBack:hover,.surviveBack:focus-visible{background:#28354bdd;outline:2px solid #ffe07a}
-/* V68 · Zona Cero: el iframe queda dentro del área segura (muesca y barra de gestos) y, en pantallas bajas en horizontal,
-   el botón de volver se achica a «← MISIONES» para dejarle la altura a la calle 3D (el iframe le reserva ese hueco). */
-#zonaCeroPanel{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-@media (orientation:landscape) and (max-height:500px){
- #zonaCeroBack{top:max(4px,env(safe-area-inset-top));left:max(6px,env(safe-area-inset-left));min-height:38px;padding:0 11px;font-size:0}
- #zonaCeroBack::before{content:'\2190  MISIONES';font:800 11px/1 system-ui,sans-serif;letter-spacing:.04em}
-}

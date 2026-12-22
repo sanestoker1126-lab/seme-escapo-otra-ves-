@@ -432,11 +432,16 @@
     }
 
     // 4) Meteoritos Estelares (aviso luminoso + desvío con patada/dash/Supernova)
-    if (E.t > 5.0 && P.y > 380 && P.y < W.scenes[0].endY - 260 && E.meteors.length < 2) {
+    // V70 momento · Emperador en fase II: los meteoritos caen más seguido (6,2→3,4 s) con el mismo aviso
+    // luminoso de 1,15 s; nunca sobre la arena estrecha del jefe (guardia de distancia + fin de tramo).
+    const emperor = W.foes.find((f) => f.isBoss && f.skin === 'emperador_marciano' && !f.dead);
+    const emperorPhase2 = !!(emperor && emperor.enraged);
+    const nearArena = emperor && Math.hypot(P.x - emperor.x, P.y - emperor.y) < 460;
+    if (E.t > 5.0 && P.y > 380 && P.y < W.scenes[0].endY - 260 && E.meteors.length < 2 && !nearArena) {
       E.meteorTimer -= dt;
       if (E.meteorTimer <= 0) {
         spawnMeteor(E, P, W);
-        E.meteorTimer = 6.2;
+        E.meteorTimer = emperorPhase2 ? 3.4 : 6.2;
       }
     }
     let mw = 0;

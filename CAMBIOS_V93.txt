@@ -1,0 +1,82 @@
+V93.0.0 · METRO VIVO LÍNEA 3 DE GUADALAJARA (estación iluminada, sin lavar el túnel)
+==============================================================================================
+Ronda "siguiente tramo peor" pedida por Viridiana el 2026-12-19 02:17 CST en el
+chat de Drive, encolada tras V90 Colonias y V91 Plaza sin duplicar; ejecutada
+sobre la punta V92 Zapopan (9701126). Sin APK hasta el final (regla suya), sin
+zip de itch ni kit, sin publicar, sin push (no reintentado), sin FLUX.
+Todo procedural/cacheado: ningún frame nuevo hizo falta.
+
+AUDITORÍA (48 capturas frescas, entrada+mitad de los 24 niveles, + Calzada y Cross)
+---------------------------------------------------------------------------------------
+Método declarado: captura 1280x720 reducida a 320x180, luminancia Rec.709 media
+y % de píxeles oscuros con lum < 40; centro jugable = x 10-90 %, y 15-85 %.
+Ranking peor->mejor (entrada/mitad): Metro mitad 63,0/28,2 % (centro 76,1),
+Plaza entrada 65,2/31,5 %, Colonias entrada 65,8, Escuela vecina entrada 65,9,
+Metro entrada 66,2/30,7 % (centro 83,7), Escuela ruinas entrada 66,7, Barranca
+69,6, Mercado 69,8, Zapopan entrada 73,3 tras V92, Plaza mitad 75,2, Colonias
+mitad 75,6, Espacio entrada 76,2, Guadalajara dorada 103-105, Submarino 104-109,
+Parafalls 120-127 referencia. Confirmado: la mitad del Metro era lo peor, igual
+que el candidato medido en V92. Qué estaba débil: pared de azulejo plana y
+oscura de túnel genérico, fosos-refugio como bloques verde-negro casi sin
+lectura, cuerpos de plataforma a alfa 0,66 sobre fondo oscuro y poca identidad
+de estación (solo el letrero, a menudo tapado por la ruta).
+
+QUÉ SE REHIZO (solo metro / sistema de vías compartido, causa acotada)
+----------------------------------------------------------------------
+- Estación viva L3 en drawMetroTunnel: pared de azulejo claro en degradado,
+  franja magenta/dorada de la Línea 3, bóveda y arcos legibles, luminarias con
+  halo y conos de luz de andén más fuertes (pulso congelado en calma/reducir
+  movimiento), columnas claras con capitel y banda táctil amarilla al pie de
+  la pared (identidad de andén, no promete piso).
+- Entre columnas alternan el letrero de estación y un mapa de línea nuevo
+  (panel claro, línea magenta con estaciones como puntos, sin texto inventado);
+  carteles abstractos tapatíos (arcos de cantera, sol, jacaranda) sin texto
+  legible inventado. Calidad baja degrada: sin mapa, cartel ni banda táctil
+  bajo q 0,62/0,72.
+- Cuerpo de plataforma metro de azulejo claro, casi opaco como los cuerpos de
+  noche V84/V90-V92, con franja L3 y tira de mapa de línea; apoyos/columnas
+  que llegan al apoyo y filo pisable claro intactos.
+- Sistema de vías (render.js, compartido con andén/metro especial): foso-
+  refugio verde profundo legible con hiladas y señal de refugio más clara (el
+  peligro sigue legible: boca de túnel oscura, semáforos y franjas intactos),
+  andén/pasarela/repisa/losa de vía con cuerpo legible y filo claro.
+- Sin tocar geometría, enemigos, economía, guardado ni constantes de física.
+
+MEDICIÓN ANTES -> DESPUÉS (misma parada y método)
+-------------------------------------------------
+Mitad Metro:   lum 63,0 -> 79,0; oscuro 28,2 % -> 14,8 %;
+  centro lum 76,1 -> 97,9; centro oscuro 14,1 % -> 2,5 %.
+Entrada Metro: lum 66,2 -> 76,0; oscuro 30,7 % -> 25,0 %;
+  centro lum 83,7 -> 97,7; centro oscuro 12,7 % -> 8,5 %.
+La mitad ya no es lo peor: queda sobre Plaza mitad (75,2) y Colonias mitad
+(75,6) sin dejar de ser túnel en captura. Siguiente peor candidato medido:
+Plaza entrada lum 65,2 / oscuro 31,5 % (centro 82,3), luego Colonias entrada
+65,8 y Escuela vecina entrada 65,9.
+
+PRUEBAS
+-------
+- Baseline V92 test:node + test:cross verdes antes de tocar nada
+  (test:contracts no corre: falta tsc en la VM, igual en baseline y al final;
+  no se afirma que pasó).
+- test:node completo verde (39 suites; 36 con conteo en el registro), incluye
+  suite nueva v93_metro_vivo 5/5 (metro vivo acotado, estación iluminada sin
+  texto inventado, calma/calidad, geometría/jefe/presupuestos intactos,
+  versión 93.0.0 HTML<->sw).
+- test:cross verde. node --check de todos los .js tocados.
+- QA Chromium tests/qa_v93_cdp.js 78/78, 0 errores JS: escritorio 1280x720
+  entrada+mitad, teléfono 390x844 y 844x390 con giro sin reinicio, nada tapa
+  HUD ni controles.
+- Versión 93.0.0 consistente en config/build, package, lock, SW cache,
+  cache-busting HTML<->sw y tests.
+
+LÍMITES HONESTOS
+----------------
+- La entrada sigue incluyendo paneles HUD y banner oscuros en la medición
+  completa; el centro jugable quedó en 97,7. Los fosos-refugio siguen siendo
+  bloques grandes: ahora verde legible con señal, pero su silueta es la
+  existente, no geometría nueva. El mapa de línea es esquemático (puntos sin
+  nombres) a propósito, para no inventar texto que tape.
+- Sin prueba en teléfono real de Viridiana; pulso de luminarias procedural y
+  congelado en calma.
+- Kit de publicación/APK siguen lagando por su regla: se reconstruyen al
+  final. Push a GitHub sigue pendiente por autenticación; no reintentado.

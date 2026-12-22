@@ -1,4 +1,4 @@
-¡SE ME FUE EL CAMIÓN! · versión 68.1.0 · EDICIÓN PREMIUM · PULIDO PRO
+¡SE ME FUE EL CAMIÓN! · versión 116.1.0 · UNA SOLA VERSIÓN (68.1 + 116)
 
 CÓMO JUGAR
 - En la computadora: abre una terminal en esta carpeta y escribe
@@ -6,7 +6,8 @@ CÓMO JUGAR
   luego abre http://localhost:8000/Se_Me_Fue_El_Camion.html en el navegador.
   (Abrir el HTML con doble clic no basta: el navegador bloquea parte del juego fuera de un servidor.)
 - En Android: instala el APK más nuevo (SeMeFueElCamion-v<versión>.apk). El último construido es el 64.2.0: no trae
-  nada de lo que llegó después (desafíos de Cross, La Calzada nueva, Zona Cero ni lo de la 68). Toca el archivo en el
+  nada de lo que llegó después (desafíos de Cross, La Calzada nueva, Zona Cero ni lo de la 68 o la 116). Por
+  indicación de Viridiana («No generes el apk asta el final») el APK nuevo se construye una sola vez, al final. Toca el archivo en el
   teléfono, permite instalar apps de esa fuente y, si Play Protect avisa que no conoce al desarrollador, elige
   «Instalar de todas formas». Funciona sin internet y en Android 7.0 o más nuevo. Para construirlo:
   android/LEEME_ANDROID.txt.
@@ -16,6 +17,115 @@ CÓMO JUGAR
   El juego guarda todo (progreso, récords, mejoras y logros) en este navegador y este dispositivo. La app de Android
   guarda aparte: para pasar tu partida usa Opciones → Exportar en un lado e Importar en el otro.
 
+QUÉ HAY DE NUEVO EN V116.1.0 · UNA SOLA VERSIÓN
+- Junta las dos versiones que se hacían por separado: la 68.1.0 de este repositorio y la 116.0.0 de la línea de
+  Viridiana (V65 a V116). No se quitó ningún nivel ni modo.
+- De la 116 llegan:
+  · el Metro subterráneo y la Barranca viva, con su lago;
+  · el final de Puente Grande con su cinemática;
+  · Zona Cero dentro del juego, que se abre al pasar La Calzada y da +50 ◆ por zona;
+  · la cadena de La Calzada y el HUD del Cross para teléfono;
+  · ningún aviso que tape el juego;
+  · los objetos que se recogen en Puente Grande;
+  · el pulido de cada mundo de la V69 a la V111.
+- De la 68.1 se quedan:
+  · los nombres de Guadalajara: Barranca de Huentitán (antes Barranca verde) y Callejones de Tlaquepaque;
+  · dos letreros: El Parián en Tlaquepaque y el mirador de la Barranca. Los monumentos del horizonte y los demás
+    letreros no encajaban con los fondos nuevos de la 116 y ya no salen en esa misión;
+  · el modo 4K;
+  · los desvíos con patada y dash, los contraataques y la fase II de los jefes con cámara lenta;
+  · los 3 rivales, los aros y las pacas del Cross;
+  · en Puente Grande, la esquiva, los barriles, las cajas de vida, la barra del jefe y el modo Asilo Sombis.
+- Puente Grande empieza en la Calle; el Asilo se elige con M en su portada y queda guardado.
+- Arreglos:
+  · La Calzada ya no se traba en su último tramo, al caer la noche (fallaba en la V116.0.0);
+  · Zona Cero usa casi toda la pantalla de un teléfono en horizontal: la calle 3D pasó de 227 a 352 px de alto en
+    una pantalla de 915×412.
+- Hace falta un APK nuevo para tener esto en Android. Detalle: CAMBIOS_V116_1.txt.
+
+QUÉ HAY DE NUEVO EN V84.0.0
+- La Plaza de las Jacarandas, el tramo final de Guadalajara, se rehízo: ahora sí
+  hay jacarandas en flor en jardineras, faroles cálidos, banca de plaza y
+  pétalos, y la noche se lee en pantalla chica (antes era el tramo más oscuro
+  y genérico). La misma noche oscura se corrigió en Colonias, Zapopan y la
+  Escuela, donde las cornisas pisables ahora tienen filo claro. Detalle en
+  CAMBIOS_V84.txt.
+- SIN APK en esta versión, por instrucción de Viridiana («No generes el apk asta
+  el final»): el APK y el paquete web de publicación se generan una sola vez al
+  final, cuando ella diga que el juego está terminado. No hay APK ni zip V84.
+
+QUÉ HAY DE NUEVO EN V83.0.0
+- Nada tapa el juego: banner de entrada slim bajo el HUD, avisos (toast, letrero y
+  tarjeta) en zona segura sin encimarse con banner/HUD/controles, controles Cross
+  más bajos, giro de pantalla robusto sin reiniciar la partida, selector vertical
+  con JUGAR sin tapar la descripción, tarjetas bloqueadas legibles y desbloqueo de
+  Zona Cero siempre dentro de pantalla. Detalle en CAMBIOS_V83.txt.
+- SIN APK en esta versión, por instrucción de Viridiana («No generes el apk asta el
+  final»): el APK y el paquete web de publicación se generan una sola vez al final,
+  cuando ella diga que el juego está terminado. No hay APK ni zip de itch V83.
+
+QUÉ HAY DE NUEVO EN V76.0.0
+- Cada cuarto escondido es ahora un lugar de su mundo, con nombre propio:
+  en Guadalajara la cantera de los Arcos, la bodega del Mercado, el taller
+  de Tlaquepaque, la cueva de la Barranca, el cuarto de servicio del Metro
+  y nueve más; bajo el mar, grutas marinas con coral y burbujas; en el
+  Espacio, la cámara de la nave; y en Parafalls, grutas de roca y poza sin
+  el fantasma de alcantarilla sobre la cascada. Piso sólido, plataformas
+  apoyadas, puertas con sentido (cortina, trampilla, escotilla, boca de
+  gruta) y letrero de salida legible. El santuario de Poseidón y la
+  estación orbital ya se leen al entrar. Además, salir del cuarto del
+  bosque submarino ya no terminaba la partida por error. Las recompensas
+  no cambian. Detalle en CAMBIOS_V76.txt.
+
+QUÉ HAY DE NUEVO EN V75.0.0
+- Puente Grande: Sobrevive, el desafío final, se rehízo completo. Ahora es
+  la calle frente a los muros al anochecer, con la puerta como objetivo:
+  aguanta 15 minutos y mira cómo se encienden sus 15 luces hasta abrirse.
+  Fuera las barras negras de la calle, el menú casi negro y los enemigos
+  diminutos: menú con arte y título grande, enemigos a la escala de Sofía,
+  coches de verdad, HUD que ya no tapa el botón de volver, armas y aliados
+  con nombre y avisos de horda y jefe con tiempo para prepararte. Las
+  reglas no cambian. Detalle en CAMBIOS_V75.txt.
+
+QUÉ HAY DE NUEVO EN V74.0.0
+- Siete tramos de Guadalajara dejan la «postal» en perspectiva y tienen
+  fondo pintado de frente, como una elevación lateral: el lago del Parque
+  Metropolitano al atardecer, la Basílica de Zapopan centrada, El Parián
+  de Tlaquepaque, las jacarandas de la Plaza de noche, la fachada de
+  puestos del Mercado, las casas de las Colonias en apagón y los arcos
+  de la terminal. Ya no hay calles ni plazas que parezcan pisables
+  detrás de las plataformas, y el juego pesa unos 2,15 MB menos.
+  Detalle en CAMBIOS_V74.txt.
+
+QUÉ HAY DE NUEVO EN V73.0.0
+- El Metro ya no es un túnel oscuro en perspectiva: es una estación lateral
+  clara de azulejo y columnas de la Línea 3, con los mismos trenes y avisos.
+  La Barranca por fin tiene lianas, losas que se rompen y un cauce somero
+  con hoja rebotadora junto a la arena; el Mercado gana carritos y
+  tirolesas. Los perros bravos ya no son gigantes contra Sofía, las
+  plataformas se apoyan de verdad y las guirnaldas cuelgan de plataformas
+  reales. Detalle en CAMBIOS_V73.txt.
+
+QUÉ HAY DE NUEVO EN V72.0.0
+- La estación del tren ligero es solo vías: cuatro trenes vienen de frente, más grandes
+  y peligrosos, con semáforos, bocina, fosos verdes y andenes seguros entre vía y vía.
+  La Paloma del Andén espera sobre el exprés. Guadalajara se lee por lugar en los 14
+  tramos: cuerpos, letreros, rebotes e hitos propios, de la hora dorada a la noche.
+  Detalle en CAMBIOS_V72.txt.
+
+QUÉ HAY DE NUEVO EN V71.0.0
+- Ningún nivel ni modo queda sin fondo: cada tramo de Guadalajara muestra su lugar real
+  (la Basílica de Zapopan de noche, el túnel del Metro, la Plaza de las Jacarandas), Cross
+  tiene fondo distinto por pista, la Calzada un panorama por tramo, Puente Grande dibuja su
+  calle completa y el menú ya no cae a arte prestado. Detalle en CAMBIOS_V71.txt.
+
+QUÉ HAY DE NUEVO EN V69.0.0
+- Más paradas intermedias donde el tramo era larguísimo: El Espacio tiene 3, Parafalls 1 y 2 estrenan parada y el Metro una segunda.
+- Guadalajara ya no repite la misma plantilla de plataformas en cada tramo; las arenas de jefe se cierran con rejas al entrar (salvo jefes especiales).
+- Puente Grande: ya no se pierden niveles al subir varios de golpe, oleadas finales menos imposibles y la tienda permanente aplica al instante.
+- La Calzada: cadena más generosa, carril libre garantizado y puntos solo al avanzar de verdad. Cross: pares justos, trucos sin spam y látigo con ↓ en el aire.
+- Metro: gracia si caes a la vía con el tren avisando y la señal retrasa el tren. Detalle: CAMBIOS_V69.txt.
+
 CONTROLES
 - Teclado: flechas o A/D para moverse, ESPACIO, W, K o flecha arriba para saltar (bajo el agua, brazada),
   S o flecha abajo para bajar (sostenida y quieta, mira hacia abajo), SHIFT, J o L para DASH, X o U para patear, C o E para las gatas, P o ESC para pausa.
@@ -23,6 +133,8 @@ CONTROLES
 - Teléfono: joystick a la izquierda y botones a la derecha (se pueden agrandar o poner para zurdos en Opciones).
 - Mando (Xbox, PlayStation u otro compatible): palanca o cruceta para moverse, A saltar, X patear, B o gatillo
   derecho DASH, cruceta abajo bajar, Y gatas, START pausa. En los menús, la cruceta elige, A acepta y B regresa.
+- Puente Grande: Sobrevive: ESPACIO o SHIFT (o el botón ESQUIVA) para esquivar; en su portada, M o el botón MODO
+  cambia entre la Calle y el Asilo Sombis.
 - Pista de Cross con mando: RT acelera (suave o a fondo según cuánto lo aprietes), LT o abajo reversa, la palanca
   inclina la moto poco o mucho, A salta, B o RB nitro; en el aire X SUPERMAN, Y o LB SIN MANOS, abajo LÁTIGO.
 
@@ -38,6 +150,8 @@ QUÉ HAY DE NUEVO EN V68.1.0 · GUADALAJARA RECONOCIBLE
 - «Barranca verde» ahora se llama Barranca de Huentitán. La placa de Tlaquepaque ya no dice «Callejón neón».
 - El fondo de los tramos de Guadalajara ya no se mueve al revés: ahora se ve lejano.
 - Se juega igual: no cambian las mecánicas ni el arte pintado. Hace falta un APK 68.1.0. Detalles: CAMBIOS_V68_1.txt.
+- Desde la V116.1, los tramos de Guadalajara los dibuja la escena de la 116: de esta versión quedan los nombres y dos
+  letreros (El Parián y el mirador). Por qué: CAMBIOS_V116_1.txt.
 
 QUÉ HAY DE NUEVO EN V68.0.0 · VERSIÓN UNIFICADA
 - Junta en una sola las tres versiones que había: la del repositorio (con Sofía: Zona Cero), La Calzada nueva y la
@@ -62,6 +176,14 @@ QUÉ HAY DE NUEVO EN V68.0.0 · VERSIÓN UNIFICADA
   · Puente Grande: barriles explosivos, cajas de vida, jefes que avisan antes de embestir y su barra de vida.
 - El combo parpadea cuando está por perderse, y el botón de dash muestra su recarga.
 - Hace falta un APK 68.0.0: los anteriores no traen esto. Detalles: CAMBIOS_V68.txt.
+
+QUÉ HAY DE NUEVO EN V65.0.0 · PREMIUM
+- Derrape con polvo y sonido al girar a toda velocidad, aterrizaje que se aplasta según la caída y estirón al saltar.
+- Cámara con trauma en dos ejes y zoom sutil de velocidad; ambiente vivo por mundo (pétalos, polvo del Metro,
+  motas, burbujas) y líneas de velocidad en dash y nitro.
+- Los avisos ya no se tapan: cola con prioridad, zona segura bajo el recuadro del Metro y la caja de desafíos
+  de Cross, y avisos flotantes de Cross que ya no se cortan por arriba.
+- La calidad automática puede recuperarse en pantallas de 60 Hz. Detalle: CAMBIOS_V65.txt.
 
 QUÉ HAY DE NUEVO EN V64.4.0 · LA CALZADA, NUEVA GENERACIÓN
 - La persecución en moto cambia de luz mientras avanzas: amanecer dorado en el arranque, día en las rampas, atardecer

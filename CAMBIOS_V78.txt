@@ -1,0 +1,16 @@
+V78.0.0 · Pulido total + frames de edificios tapatíos en Zona Cero
+- Nivel nuevo pulido: tarjeta Zona Cero con arte de fondo como las demás; progreso real
+  (terminada solo con 7/7, meta x/7 zonas liberadas, tramos según progreso interno).
+- Iframe endurecido: solo su postMessage cierra/paga cristales; indicador de carga;
+  botón volver de 44 px; tarjeta de desbloqueo entra al nivel o se pospone.
+- El bucle principal no simula ni dibuja detrás del iframe; ATRÁS de Android vuelve
+  al menú desde Zona Cero en vez de minimizar la app.
+- Frames de edificios: atlas 4x4 de 16 fachadas de Guadalajara (cantera rosa,
+  balcones, toldos, letreros TORTAS/BIRRIA/TEJUINO/FARMACIA/PAPELERÍA, tinacos)
+  generado en el estilo del juego, integrado edificio por edificio en la calle de
+  Zona Cero (3 frentes por cuadra y lado, tinte por zona, fallback procedural).
+  Sustituye ventanas/marcos/toldos sueltos: menos entradas de escena.
+- APK optimizado con la ruta del build ligero (PNG→WebP en la copia de empaque).
+- Suites node completas en verde (v78_pulido 6/6), Cross verde, QA Chromium
+  escritorio/teléfono 0 errores JS. WebGL de Zona Cero no disponible en el
+  Chromium de QA: fachadas verificadas por atlas/UV/pruebas, falta Android real.

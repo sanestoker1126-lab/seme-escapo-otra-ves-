@@ -1,0 +1,62 @@
+QA V76 · PRUEBAS Y CAPTURAS
+===========================
+
+SUITES NODE (npm run test:node)
+- Antes (base V75 9e46a80, mismo conteo): exit 0, 166 comprobaciones ✓.
+- Después: exit 0, 174 ✓ (+8 de la suite nueva). Cross 1/1
+  (node tests/motocross.smoke.test.mjs) antes y después.
+- Suite nueva tests/v76_cuartos.test.js 8/8, añadida a test:node: enumera
+  los 23 cuartos + 3 secretas reales construyendo las 5 misiones y las
+  especiales; falla ante label/kind/plantilla (kind+layers+prop) repetidos,
+  identidad sin declarar o huérfana, puerta que no coincide con la identidad;
+  recompensas intactas (150 cristales, 6 objetos, 13 llaves, 3 corazones);
+  4 plataformas por cuarto y salida dentro de su tramo en las 3 dificultades;
+  simulación con contratos de submarino_bosque (entrar/salir deja
+  state=playing en su tramo; antes gameover); fuera textos genéricos;
+  versión 76.0.0 y HTML↔sw sin desajustes. La cobertura de fondos V71
+  (backgrounds.test.js 9/9) sigue verde sin debilitarla.
+
+QA CHROMIUM (tests/qa_v76_cdp.js, CDP sin Playwright)
+- Escritorio 1280×720: entra y sale por la mecánica real de puerta
+  (teletransporte solo-QA hasta la puerta + BAJAR) en los 23 cuartos y las
+  3 secretas; captura dentro de todos, entradas representativas de cada
+  mundo y centros de las secretas. Umbrales: HUD y aviso con nombre propio,
+  luminancia mínima por cuarto, salida jugando sin gameover.
+- Antes (base V75, mismo script): 0 errores JS, 71 fallos de umbral
+  (HUD «ALCANTARILLA», aviso sin nombre, luminancia).
+- Después: 0 errores JS, 0 fallos.
+- Juega a mano mercado, gruta y santuario (movimiento/salto dentro).
+- Teléfono horizontal 844×390 y vertical 390×844 junto a la salida en
+  mercado, gruta, escuela, santuario y estación: el letrero «↓ SALIDA»
+  queda fuera de los botones; la puerta misma puede quedar parcialmente
+  tras el botón de saltar en el borde derecho (inherente a la salida al
+  fondo), pero el letrero y el halo la anuncian.
+- Capturas revisadas a ojo con una iteración: aberturas menos negras,
+  letrero del lugar bajo el aviso, SALIDA más a la izquierda, fruta del
+  mercado sobre las cajas y no en el piso, marco+piso+apoyos cacheados.
+
+RENDIMIENTO (mismo método antes/después: 5×180 cuadros step+draw dentro
+del cuarto, mínimo y mediana; la máquina de QA varía mucho entre corridas,
+el mínimo es el indicador estable)
+- Mercado: mínimo 5,9–6,0 → 8,5 ms/cuadro, mediana 8,7–8,8 → 9,9.
+- Gruta Parafalls: mínimo 11,7–11,9 → 11,8, mediana 12,1–12,2 → 12,0
+  (paridad tras hornear cascada+marco+apoyos en un solo lienzo opaco;
+  la primera versión con dos blits grandes costaba ~17 ms y se corrigió).
+- El mercado cuesta ~1–2,5 ms más que la alcantarilla genérica en el
+  render por software de la VM; en GPU de teléfono el blit cacheado es
+  barato, pero no está medido en su teléfono.
+
+CAPTURAS
+- files/capturas_v76/: v76-<mundo>-<cuarto>.png de los 26, entradas
+  representativas, centros de secretas, juego a mano y teléfono H/V,
+  resultados_v76.json, hojas de contacto por mundo y antes/después
+  (el «antes» sale de la auditoría V76 / QA sobre la base V75).
+
+RIESGOS HONESTOS
+- La cámara de la nave y la estación orbital siguen siendo los cuartos más
+  oscuros (33–37% de píxeles oscuros): es el espacio exterior, pero en
+  pantalla pequeña conviene que Viridiana lo confirme en su teléfono.
+- Las puertas verticales de Guadalajara se apoyan en la plataforma lateral;
+  en el borde derecho quedan parcialmente tras los botones táctiles.
+- Rendimiento medido en Chromium de escritorio de la VM, no en su teléfono.
+- Siguiente peor según V75: Escuela, parada media oscura.

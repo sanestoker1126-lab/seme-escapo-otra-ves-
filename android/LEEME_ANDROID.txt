@@ -8,11 +8,11 @@ QUÉ ES
   un sitio web. Archivos: app/src/main/java/com/semefueelcamion/juego/ (Rutas.java, ServidorJuego.java, MainActivity.java).
 - Lo que el navegador no trae lo resuelve la app:
   · Botón ATRÁS (o gesto): hace lo mismo que B en el mando. Cierra la cinemática o el panel, pausa o reanuda. En
-    Puente Grande pregunta antes de salir; en Zona Cero confirma volver a misiones y conserva el progreso guardado. En la portada, el menú y los resultados minimiza la app (la partida se
+    Puente Grande pregunta antes de salir; en Zona Cero vuelve al menú sin preguntar, y las zonas ya liberadas quedan guardadas. En la portada, el menú y los resultados minimiza la app (la partida se
     queda donde estaba).
-  · Navegación por gestos (Android 10+): mientras se juega, deslizar desde el borde izquierdo o derecho no es ATRÁS,
-    porque los controles táctiles están pegados al borde. En menús, pausa y resultados el gesto funciona. El gesto de
-    inicio (desde abajo) nunca se bloquea.
+  · Navegación por gestos (Android 10+): mientras se juega (también en Zona Cero), deslizar desde el borde izquierdo o
+    derecho no es ATRÁS, porque los controles táctiles están pegados al borde. En menús, pausa y resultados el gesto
+    funciona. El gesto de inicio (desde abajo) nunca se bloquea.
   · «Exportar partida» abre «Guardar como» de Android; «Importar partida» abre el selector de archivos.
   · Los avisos del juego (confirm) salen en un diálogo de la app.
   · Pantalla completa inmersiva, sin dibujar bajo la cámara frontal. Girar el teléfono no reinicia nada. La pantalla no
@@ -44,7 +44,7 @@ CONSTRUIR
    - Verifica la firma y el manifiesto, incluido que no pida internet.
    - Verifica que cada archivo del juego dentro del APK mida lo mismo que lo copiado.
    - Verifica que imágenes y audio vayan sin recomprimir (el audio se lee por tramos) y la alineación.
-4. La versión (versionName y versionCode) sale de js/core/config.js: 68.1.0 → 680100. Un APK nuevo solo se instala
+4. La versión (versionName y versionCode) sale de js/core/config.js: 116.1.0 → 1160100. Un APK nuevo solo se instala
    encima del anterior si su versión es mayor y está firmado con la misma llave.
 
 FIRMA (IMPORTANTE)

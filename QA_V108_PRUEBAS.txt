@@ -1,0 +1,18 @@
+QA V108 · 20-12-2026
+- Antes de tocar: rama muse/premium-v66 en V107 (eea1322), árbol limpio, sin
+  otra ronda en curso. Baseline: test:node 249 checks en verde + test:cross OK.
+- Final: test:node 256 checks en verde (249 + suite nueva
+  v108_zona_cero_v51 7/7: V51 dentro, flota/distintivo V50, piso continuo
+  V51 a 36 m y losas 18.0, regla V107 sin pill en la integrada, fachadas
+  V78/capas verdaderas, puente/candado/guardado, versión 108.0.0) +
+  test:cross OK.
+- Chromium QA (tests/qa_v108_cdp.js, WebGL swiftshader): 9/9, 0 errores JS.
+  Selector con Zona Cero bloqueada legible, desbloqueo tras La Calzada,
+  entrada al iframe V51 con atlas de jefes (112 frames), jefe Centro y
+  Tonalá dibujados con frames propios, vehículos del barrio presentes
+  (flota por zona), sin toast/frase slim/banner sobre el gameplay,
+  teléfono vertical y horizontal, botón volver regresa al menú con el
+  guardado del host intacto. Capturas en files/capturas_v108/.
+- tsc no corre en esta VM y no se afirma que corrió.
+- Pendiente honesto: prueba en Android real (entrada a Zona Cero, piso
+  continuo y vehículos en partida, ATRÁS, rendimiento).

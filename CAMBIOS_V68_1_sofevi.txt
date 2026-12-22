@@ -1,0 +1,45 @@
+SE ME ESCAPÓ OTRA VEZ · V68.1.0 · GUADALAJARA SIN FRANJA PÁLIDA
+Fecha: 2026-12-15. Rama: muse/premium-v66. Sin push, sin FLUX/créditos.
+
+DEFECTO (nombrado al entregar la V68)
+- En Guadalajara centro el panel pintado terminaba hacia el 75 % del ancho y el tercio
+  derecho quedaba como franja pálida beige plana. En Los Portales era peor: con la cámara
+  en el sector lateral derecho, ~90 % de la pantalla era ese fondo lavado.
+
+CAUSA RAÍZ
+- Solo centro y portales tienen panel pintado trazado (art:'painted'); a sus lados hay
+  sectores laterales jugables (sideWidth 560) cuyo fondo es la escena procedural de
+  js/app/guadalajara_scene.js recortada a ese clip. Esa escena era un telón lejano: cielo
+  beige dominante, skyline y capa cercana solo en el tercio bajo a alfa 0,62, hito
+  centrado tras el panel (recortado fuera del clip) y halo de sol + nubes cálidas
+  lavando el resto. No era un panel sin repetir: era fondo pobre en el sector lateral.
+
+ARREGLO (solo js/app/guadalajara_scene.js, fondo; sin gameplay/geometría/guardado)
+- Nueva capa media rica midSprite: mosaico cacheado 1024 × 512 envuelto en x (sin
+  costura), con parallax 0,26 a casi todo el alto de pantalla. Variantes por zona:
+  fachadas coloniales densas (terracota/rosa/ocre/verde velados, balcones con geranios,
+  toldos, papel picado, torres y cúpulas detrás), ladera verde con arboleda y agaves
+  (parque/barranca) y andén elevado con arcos y letreros (tren ligero).
+- No se repite el arte del panel a los lados: sus cornisas pintadas serían pisos falsos
+  en el sector jugable (decisión previa de featherStrip, se respeta).
+- Paleta procedural profundizada (fachadas, skyline, capa cercana, cuerpos cantera/
+  colonia/azotea), capa cercana a alfa 0,45 para dejar ver la media, hito a 0,88,
+  halo de sol y nubes cálidas reducidos, velo dorado más ligero, cielo azul más largo.
+- Calidad: la capa media se dibuja con q >= 0,62 (antes el fondo rico dependía de
+  q >= 0,72); por debajo queda el telón anterior. Coste: un drawTile más por clip
+  sobre sprite cacheado, sin shadowBlur ni filter por cuadro.
+- Aplica a los 14 tramos de Guadalajara (la capa también da profundidad a ancho
+  completo) y a cualquier ancho: escritorio, teléfono horizontal y vertical. El metro
+  sigue devolviendo false en drawBand y conserva su arte; otros mundos no pasan por
+  esta escena (gate por missionId en render.js).
+
+VERSIÓN
+- 68.1.0 consistente: config.js (version/build), package.json, package-lock.json,
+  sw.js CACHE y referencias ?v= de config.js y guadalajara_scene.js en HTML y sw.js.
+
+LÍMITES HONESTOS
+- Sigue siendo fondo procedural, no ilustración pintada nueva: empalma en riqueza y
+  color con el panel, no iguala su detalle. El borde del panel se sigue notando como
+  cambio de estilo (suavizado por el feather de 64 u), ya no como franja vacía.
+- Teléfono real no probado; QA en Chromium headless por CDP. APK sin construir
+  (llave de firma fuera del repo).

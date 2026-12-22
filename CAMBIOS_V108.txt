@@ -1,0 +1,37 @@
+V108.0.0 · ZONA CERO SINCRONIZADO A LA V51 STANDALONE (20-12-2026)
+
+Sincronización interna (patrón ya aceptado de sincronizaciones; sin publicar,
+sin push, sin APK): la copia integrada de Zona Cero dentro de Se me escapó
+otra vez pasa de la V49 a la V51 standalone actual, sobre la V107 (sin pill
+slim). Fusión 3-vías (base V49 standalone / integrada V49+fachadas+puente+
+V105/V107 / V51 standalone) con un solo conflicto resuelto a mano: la losa
+de banqueta queda en 18.0 m exactos (V51) y se conserva el salto de ventanas
+genéricas tras las fachadas verdaderas colonial/casa (V78/V100).
+
+CAMBIOS QUE ENTRAN:
+- V50 vehículos del barrio: flota por zona sobre los 18 frames V34 (taxi en
+  Centro, pickup de carga en Mercado, patrullas pickup en Calzada, SUV negra
+  en Juárez, SUV verde en Minerva, pickup roja tianguis en Tonalá, carrito de
+  alfarería en el andador de Tlaquepaque) y distintivo del barrio (anillo +
+  emblema) en cada vehículo, mismo lenguaje que infectados V47/pickups V48.
+- V51 piso continuo: el detalle plano del suelo se ve hasta 36 m en toda
+  calidad (antes se cortaba a 17/13/8 m dentro de la vista y aparecía de
+  golpe a media pantalla, «el piso parece que se levanta»), losas de
+  exactamente 18.0 m sin traslape coplanar, sombras continuas y decals sobre
+  el detalle del suelo.
+- js/app/ui.js: descripción del selector actualizada (vehículos de cada
+  barrio y piso continuo).
+
+CONSERVADO INTACTO:
+- Candado tras La Calzada/atrápame, progreso x/7, +50 ◆ por zona una sola
+  vez, guardados separados (sofia-zona-cero-* vs camion-*) y su migración,
+  botón de regreso «← SE ME ESCAPÓ» 44 px, puente postMessage con origen
+  verificado, fachadas tapatías V78 selectivas colonial/casa con atlas POT
+  de 16 filas, solo capas verdaderas (V100) y la regla V105/V107: ningún
+  aviso/pill/banner tapando el gameplay en la integrada (notice y frase de
+  Sofía no salen en juego; objetivo/oleada/jefe en badges y barra de élite).
+- zona_cero.html 3.938.979 B (V51 sola 3.935.266; delta de fusión +3.713).
+
+Geometría, enemigos, jefes, economía, par, guardado y canon intactos.
+Sin APK hasta el final (regla de Viridiana), sin push (Sofevi-toxic sigue en
+V98 verificada; V99-V108 locales), sin publicar, FLUX 0.

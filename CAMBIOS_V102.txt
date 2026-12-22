@@ -1,0 +1,99 @@
+V102.0.0 · CAMBIOS REALES Y VISIBLES EN CADA NIVEL («Continua mejorando cada
+nivel i enfócate en realizar cambios y mejoras reales y visibles», Viridiana)
+====================================================================================
+Ronda pedida por Viridiana el 2026-12-20 tras la V101. Sin APK hasta el final
+(regla suya), sin publicar, sin push (Sofevi-toxic en V98 verificada; V99-V102
+locales hasta que ella diga subir), sin FLUX (saldo 0). Geometría/enemigos/
+jefes/economía/pars de Cross/guardado/índices intactos. Zona Cero integrada
+sigue en V42 (la standalone va en V49; sincronizar es ronda aparte).
+
+CRITERIO DE LA RONDA
+------------------------------------------------------------------------------------
+Nada de ajustes invisibles ni de solo subir brillo/tinte: cada nivel/mundo del
+host recibe un prop PROTAGONISTA grande (~140-190 u, más de 2 veces Sofía),
+animado y con identidad del lugar, dibujado en el camino de producción tras
+plataformas/terreno y tras enemigos/Sofía, nunca sobre HUD ni controles.
+Auditoría antes con 37 capturas de gameplay real (todos los mundos, escritorio
+y teléfono vertical/horizontal con giro); después al mismo encuadre.
+
+QUÉ SE VE AHORA, NIVEL POR NIVEL (antes -> después)
+------------------------------------------------------------------------------------
+- Escuela (azoteas): sin prop -> asta con bandera de México ondeando y letrero
+  MIGUEL HIDALGO sobre la ruta.
+- Escuela vecina (patio): patio pintado -> canasta de básquet con tablero, aro,
+  red y balón botando.
+- Escuela ruinas: pasillos en lluvia -> farola colgante balanceándose con su
+  halo cálido, gotera y charco con ondas.
+- Guadalajara centro: ruta sobre azoteas -> fuente con chorro animado y
+  palomas en el borde.
+- Colonias de noche: multifamiliares -> puesto de TACOS con toldo, vapor,
+  comal y foco titilando (el apagón sigue apagón).
+- Azoteas: azoteas de colonia -> palomar con casillas, palomas en las puertas
+  y tres palomas volando en círculo.
+- Centro histórico: hito de cantera -> arco con campana de catedral
+  balanceándose y letrero CATEDRAL.
+- Portales: arcos -> puesto de BOLERO con silla alta y zapato brillando.
+- Zapopan: plaza de noche -> altar de veladoras con flamas titilando y
+  letrero ZAPOPAN.
+- Arcadas/Terminal: terminal -> torre de reloj con manecillas moviéndose y
+  letrero TERMINAL.
+- Metro (tramo y especial L3): estación -> pantalla gigante LÍNEA 3 con el
+  mapa de la línea, estaciones y tren moviéndose Zapopan -> Tlaquepaque.
+- Mercado tapatío: puestos -> pirámide de FRUTA de colores bajo toldo.
+- Parque Metropolitano: parque -> árbol con columpio balanceándose.
+- Tlaquepaque: callejón -> torno de artesano con vasija girando y letrero
+  ARTESANÍAS.
+- Andén Tren Ligero: andén -> máquina de BOLETOS verde con letrero TREN
+  LIGERO parpadeante.
+- Barranca Verde: barranca -> mirador con telescopio y águila planeando.
+- Plaza Jacarandas: plaza de noche -> kiosco con músicos tocando, pétalos
+  morados cayendo y letrero PLAZA · KIOSCO (una jacaranda sola se fundía
+  con el dosel morado de la lámina: verificado en captura y cambiado).
+- Barranca de Huentitán (especial): misma geometría -> puente colgante
+  balanceándose con letrero HUENTITÁN.
+- Submarino isla: isla -> tortuga marina grande nadando con burbujas.
+- Submarino ciudad hundida: ruinas -> estatua con tridente dorado y burbujas.
+- Submarino fosa: abismo -> pez linterna grande con su luz brillando.
+- Espacio: superficie lunar -> rover con ruedas girando, plato de antena
+  barriendo y letrero LUNA.
+- Parafalls 1: cascadas -> arcoíris completo con garza volando.
+- Parafalls 2: cascadas medias -> molino de agua con rueda girando y salpicaduras.
+- Parafalls 3: plataforma final -> faro a franjas con haz de luz girando.
+- La Calzada acto 1 Arranque: banqueta -> puesto de TEJUINO con vitrolero y
+  cucharón moviéndose.
+- La Calzada acto 2 Patrullas: banqueta -> OPERATIVO con patrulla estacionada,
+  torreta rojo/azul y conos.
+- La Calzada acto 3 Rampas/obra: banqueta -> grúa de obra con viga colgando
+  balanceándose y letrero OBRA.
+- La Calzada acto 4 Zopilotes: banqueta -> poste con cuatro zopilotes, uno
+  abriendo las alas, letrero LOS ZOPILOTES.
+- La Calzada acto 5 Tráiler/barranca: banqueta -> mirador de la BARRANCA con
+  barandal y telescopio.
+- Cross Lomas: pista de rancho -> grada con techo RANCHO · LOMAS y público
+  saltando con los brazos arriba.
+- Cross Cañón: pista de roca -> arco natural estratificado con cascada
+  cayendo y espuma.
+- Cross Freestyle: pista nocturna -> arco inflable FREESTYLE con focos y
+  pantalla gigante con la moto en el aire.
+- Puente Grande: calle frente al muro -> dos torres con reflectores barriendo
+  la calle y helicóptero cruzando con su foco, tras las entidades.
+
+DOS CAUSAS REALES ENCONTRADAS Y ARREGLADAS EN EL CAMINO (lección V46)
+------------------------------------------------------------------------------------
+1. El primer intento dibujaba el prop antes de las plataformas y la lámina
+   pintada lo tapaba entero en Escuela/Guadalajara (verificado en captura:
+   antes y después idénticos). Ahora va sobre el cuerpo del edificio y tras
+   enemigos/Sofía; la suite v102 fija ese orden.
+2. En los mundos pintados TODAS las superficies van marcadas hidden (sin
+   cuerpo de plataforma); excluirlas dejaba Escuela, Submarino, Espacio y
+   Parafalls sin prop. El anclaje las incluye; la suite lo caza si vuelve.
+
+LÍMITES HONESTOS
+------------------------------------------------------------------------------------
+- Props procedurales de silueta grande y color plano, no frames generados ni
+  foto: se leen de un vistazo jugando, pero no tienen el detalle de la lámina
+  pintada que tienen detrás.
+- El prop se repite por banda de ruta (uno por superficie ancha espaciada):
+  en tramos largos se ve varias veces, como el mobiliario real de una calle.
+- Sin prueba en Android real; kit/APK/zip itch al final, como siempre.
+- Zona Cero integrada sigue en V42 frente a la standalone V49.

@@ -18,6 +18,110 @@
       missions: { escuela: 1, guadalajara: 0, submarino: 0, espacial: 0, motocross: 0, puente_grande: 0 }, secrets: {} };
   }
 
+
+  /* V67 · Normaliza una partida importada (o antigua) contra los defaults y rangos reales del juego:
+     nada de banco negativo o infinito, mejoras sobre el máximo, misiones imposibles ni stats rotas.
+     Solo sobreviven campos conocidos; los saves viejos sin un campo reciben su default. */
+  function normalizeSave(raw) {
+    const out = defaultSave();
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) raw = {};   // V67: basura → defaults completos (con banco y stats)
+    const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+    const num = (v, max) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? Math.min(max, n) : 0; };
+    const int = (v, max) => Math.floor(num(v, max));
+    const flag = (v) => (v ? 1 : 0);
+    const rank = (v) => (['S', 'A', 'B', 'C'].includes(v) ? v : null);
+    out.unlocked = Math.max(1, int(raw.unlocked, 64) || 1);
+    out.bestTime = num(raw.bestTime, 86400); out.bestScore = int(raw.bestScore, 1e9);
+    out.bestDepth = num(raw.bestDepth, 1e6); out.wins = int(raw.wins, 99999);
+    if (raw.epilogue) out.epilogue = 1;
+    // Misiones: tope = paradas reales de cada mundo (la Calzada y Cross van por su cuenta).
+    const caps = { escuela: 3, guadalajara: 14, calzada: 5, submarino: 3, espacial: 1, parafalls: 3,
+      motocross: 3, puente_grande: 1, huentitan: 1, metro_l3: 1 };
+    if (NS.LEVELS && NS.LEVELS.MISSIONS) for (const m of NS.LEVELS.MISSIONS) caps[m.id] = Math.max(caps[m.id] || 0, m.levels.length);
+    if (NS.Chase && NS.Chase.SECTIONS) caps.calzada = NS.Chase.SECTIONS.length;
+    if (NS.Motocross && NS.Motocross.TRACKS) caps.motocross = NS.Motocross.TRACKS.length;
+    caps.zona_cero = 7;   // V77: zonas liberadas de Zona Cero (cleared.zona_cero cuenta zonas, no victorias)
+    const missions = obj(raw.missions);
+    out.missions = { escuela: 1, guadalajara: 0, submarino: 0, espacial: 0, motocross: 0, puente_grande: 0, zona_cero: 0 };
+    for (const id in caps) if (missions[id] != null) out.missions[id] = int(missions[id], caps[id]);
+    if (!(out.missions.escuela > 0)) out.missions.escuela = 1;
+    // Banco y mejoras (nivel máximo del catálogo).
+    out.bank = int(raw.bank, 999999);
+    out.upgrades = {};
+    const up = obj(raw.upgrades), CAT = (NS.Upgrades && NS.Upgrades.CATALOG) || [];
+    for (const u of CAT) out.upgrades[u.id] = int(up[u.id], u.cost.length);
+    out.ranks = {};
+    const ranks = obj(raw.ranks);
+    for (const id in caps) { const r = rank(ranks[id]); if (r) out.ranks[id] = r; }
+    // Colecciones conocidas.
+    const items = obj(raw.items); out.items = {};
+    for (const it of (NS.STORY && NS.STORY.ITEMS) || []) if (items[it.id]) out.items[it.id] = true;
+    const secrets = obj(raw.secrets); out.secrets = {};
+    for (const id of ['aula_escolar', 'santuario', 'estacion']) if (secrets[id]) out.secrets[id] = true;
+    // Carrera (progress.js): stats, terminadas, logros, hazañas y jefes secretos.
+    const stats = obj(raw.stats); out.stats = {};
+    for (const k of ['time', 'kills', 'bosses', 'deaths', 'gems', 'cats', 'takedowns'])
+      out.stats[k] = k === 'time' ? num(stats[k], 1e8) : int(stats[k], 1e9);
+    const cleared = obj(raw.cleared); out.cleared = {};
+    for (const id in caps) if (cleared[id] != null) out.cleared[id] = int(cleared[id], 99999);
+    out.zonaCeroRewarded = int(raw.zonaCeroRewarded, 7);   // V77: zonas de Zona Cero ya pagadas en cristales (no se farmea)
+    const ach = obj(raw.ach); out.ach = {};
+    for (const a of (NS.Progress && NS.Progress.ACHIEVEMENTS) || []) if (ach[a.id]) out.ach[a.id] = 1;
+    const feats = obj(raw.feats); out.feats = {};
+    for (const id of ['intacta', 'dificil']) if (feats[id]) out.feats[id] = 1;
+    const beaten = obj(raw.beaten); out.beaten = {};
+    for (const id of ['pulpo_abismo', 'marciano']) if (beaten[id]) out.beaten[id] = 1;
+    // Contratos por tramo: solo {main, bonus} booleanos, claves sanas y acotadas.
+    const contracts = obj(raw.contracts); out.contracts = {};
+    for (const id of Object.keys(contracts).slice(0, 96)) {
+      if (!/^[a-z0-9_]{1,48}$/i.test(id)) continue;
+      const c = obj(contracts[id]);
+      out.contracts[id] = { main: !!c.main, bonus: !!c.bonus };
+    }
+    // V70 · Retos ◆ por tramo: lista blanca (claves de RETOS) saneada como contracts.
+    const retos = obj(raw.retos); out.retos = {};
+    const retoIds = (NS.Contracts && NS.Contracts.RETOS) ? Object.keys(NS.Contracts.RETOS) : Object.keys(retos).slice(0, 96);
+    for (const id of retoIds) if (/^[a-z0-9_]{1,48}$/i.test(id) && retos[id]) out.retos[id] = 1;
+    // V70 · Depósitos ya cobrados al 100 % (rendimiento decreciente al repetir tramo/pista/ruta).
+    const deposited = obj(raw.deposited); out.deposited = {};
+    for (const id of Object.keys(deposited).slice(0, 128)) {
+      if (/^[a-z0-9_:]{1,64}$/i.test(id) && deposited[id]) out.deposited[id] = 1;
+    }
+    // Récords de modos especiales.
+    const chase = obj(raw.chase);
+    out.chase = { wins: int(chase.wins, 99999), bestScore: int(chase.bestScore, 1e9),
+      bestTakedowns: int(chase.bestTakedowns, 9999), bestTime: num(chase.bestTime, 86400),
+      bestChain: int(chase.bestChain, 99999) };   // V70 cadena de la Calzada
+    if (chase.chainReto) out.chase.chainReto = 1;
+    const lr = rank(chase.lastRank); if (lr) out.chase.lastRank = lr;
+    const mx = obj(raw.motocross);
+    out.motocross = { wins: int(mx.wins, 99999), bestScore: int(mx.bestScore, 1e9),
+      bestCombo: int(mx.bestCombo, 99999), bestTricks: int(mx.bestTricks, 99999), trackScores: {}, trackRanks: {}, missionsDone: {} };
+    const md = obj(mx.missionsDone);
+    for (const t of (NS.Motocross && NS.Motocross.TRACKS) || []) if (md[t.id]) out.motocross.missionsDone[t.id] = 1;
+    const ts = obj(mx.trackScores), tr = obj(mx.trackRanks);
+    for (const t of (NS.Motocross && NS.Motocross.TRACKS) || []) {
+      if (ts[t.id] != null) out.motocross.trackScores[t.id] = int(ts[t.id], 1e9);
+      const r = rank(tr[t.id]); if (r) out.motocross.trackRanks[t.id] = r;
+    }
+    const mlr = rank(mx.lastRank); if (mlr) out.motocross.lastRank = mlr;
+    // Mejores marcas de cada mundo (bestPct 0–100, conteos y rango).
+    const bests = {
+      escuelaPosada: ['bestPinatas', 'bestLockers', 'bestBells', 'bestGoals', 'bestStreak'],
+      guadalajaraTapatio: ['bestStalls', 'bestMariachis', 'bestStops', 'bestCrates', 'bestStreak'],
+      submarinoAbisal: ['bestPearls', 'bestRings', 'bestChests', 'bestConches', 'bestStreak'],
+      espacialOrbital: ['bestCells', 'bestRings', 'bestSats', 'bestMeteors', 'bestStreak'],
+      parafallsObby: ['bestBeacons', 'bestRings', 'bestDrops', 'bestStreak']
+    };
+    for (const id in bests) {
+      const src = obj(raw[id]), dst = { bestPct: int(src.bestPct, 100) };
+      for (const k of bests[id]) dst[k] = int(src[k], 999999);
+      dst.bestRank = rank(src.bestRank) || 'C';
+      out[id] = dst;
+    }
+    return out;
+  }
+
   function createGame(opts = {}) {
     const C = NS.CONFIG, U = NS.util, PHY = NS.Physics, EN = NS.Enemies, OB = NS.Obstacles, ST = NS.STORY, PB = NS.ParafallsBuilds, PRX = NS.ParafallsRoblox, EO = NS.EspacialOrbital, EP = NS.EscuelaPosada, GT = NS.GuadalajaraTapatio, SA = NS.SubmarinoAbisal, HM = NS.HuentitanMetro;
     const G = {
@@ -69,17 +173,32 @@
     const UP = NS.Upgrades;
     const upFx = () => (UP ? UP.effects(runSave) : null);
     const catsCooldown = () => { const fx = upFx(); return fx ? fx.catsCooldown(C.cats.cooldown) : C.cats.cooldown; };
-    /** Deposita en el banco los cristales juntados desde la última parada. */
-    function bankGems(announce) {
+    /** Deposita en el banco los cristales juntados desde la última parada.
+        V70 rendimiento decreciente: la primera finalización de un tramo deposita el 100 %; repetirlo, el 50 %
+        (redondeo a favor de Sofía). La tasa se fija por tramo dentro de la partida (varias paradas del mismo
+        tramo en la primera pasada siguen al 100 %) y queda registrada en save.deposited. Los contratos de
+        cristales cuentan recogidas, no depositadas: no cambian. Sin tope duro a Guadalajara. */
+    function bankGems(announce, key) {
       if (!UP || !G.run) return 0;
       const n = Math.max(0, (G.run.gems | 0) - (G.run.banked | 0));
       G.run.banked = G.run.gems | 0;
       if (!n) return 0;
-      UP.deposit(runSave, n);
-      stat('gems', n);
-      if (announce) message('bank', '+' + n + ' CRISTALES AL BANCO · TOTAL ' + runSave.bank, 2, 1.5);
-      emit('bank', { n, total: runSave.bank });
-      return n;
+      const sc = G.world && G.world.scenes[G.tramo];
+      const depKey = key || (sc ? sc.id : G.missionId);
+      if (!runSave.deposited) runSave.deposited = {};
+      if (!G.run.depositRates) G.run.depositRates = {};
+      if (G.run.depositRates[depKey] === undefined) {
+        G.run.depositRates[depKey] = runSave.deposited[depKey] ? 0.5 : 1;
+        runSave.deposited[depKey] = 1;
+      }
+      const rate = G.run.depositRates[depKey];
+      const got = rate >= 1 ? n : Math.ceil(n / 2);
+      UP.deposit(runSave, got);
+      stat('gems', got);
+      if (announce) message('bank', '+' + got + ' CRISTALES AL BANCO · TOTAL ' + runSave.bank +
+        (rate < 1 ? ' · DEPÓSITO REDUCIDO POR REPETICIÓN' : ''), 2, 1.5);
+      emit('bank', { n: got, raw: n, reduced: rate < 1, total: runSave.bank });
+      return got;
     }
 
     /* ---------- V58.8.24 · Contratos de tramo (js/core/contracts.js) ---------- */
@@ -109,6 +228,28 @@
       if (c && c.mod === 'lluvia') for (const pl of W.platforms) if (pl.scene === i) pl.wet = true;
       return c;
     }
+    /** V70 · Recompensa única del reto ◆: 8 cristales la primera vez (idempotente; repetir no paga).
+        En práctica no se cobra ni se anuncia como cobro (el guardado de práctica es una copia). */
+    function awardReto(c) {
+      if (!c || !c.retoDone || c.retoAwarded) return 0;
+      c.retoAwarded = true;
+      if (!runSave.retos) runSave.retos = {};
+      const first = !runSave.retos[c.levelId];
+      runSave.retos[c.levelId] = 1;
+      if (first && G.run && !G.run.practice) {
+        const reward = (CT && CT.RETO_REWARD) || 8;
+        if (UP) UP.deposit(runSave, reward);
+        stat('gems', reward);
+        message('contractReto', '◆ RETO CUMPLIDO · +' + reward + ' CRISTALES AL BANCO', 3, 3);
+        emit('contractReto', { contract: c, reward });
+        persist();
+        return reward;
+      }
+      message('contractReto', '◆ RETO CUMPLIDO' + (G.run && G.run.practice ? ' (PRÁCTICA)' : ''), 2.5, 3);
+      emit('contractReto', { contract: c, reward: 0 });
+      if (first) persist();
+      return 0;
+    }
     function recordContract(c) {
       if (!c) return;
       if (!runSave.contracts) runSave.contracts = {};
@@ -116,13 +257,15 @@
       let changed = false;
       if (c.mainDone && !r.main) { r.main = true; changed = true; }
       if (c.bonusDone && !r.bonus) { r.bonus = true; changed = true; }
-      if (changed) persist();
+      if (changed) persist();   // V70: antes leía un `banked` no definido (ReferenceError si no cambiaba nada)
+      awardReto(c);
     }
     function contractEvent(c, ev) {
       if (!CT || !c || G.state !== 'playing' && G.state !== 'transition') return;
       for (const what of CT.update(c, ev)) {
         if (what === 'main') { emit('contractMain', { contract: c }); message('contractMain', '¡MISIÓN CUMPLIDA! ' + (c.main.type === 'jefe' ? 'EL PASO ESTÁ LIBRE' : 'YA PUEDES SEGUIR BAJANDO'), 3, 4); recordContract(c); }
         else if (what === 'bonus') { emit('contractBonus', { contract: c }); message('contractBonus', '★ OPCIONAL CUMPLIDO', 2, 3); recordContract(c); }
+        else if (what === 'reto') { recordContract(c); }   // V70: awardReto anuncia y paga una sola vez
         else if (what === 'fail') { if (contractsOn()) failContract(c); else message('contractLate', 'TIEMPO AGOTADO · MISIÓN NO CUMPLIDA', 3, 3); }
       }
     }
@@ -197,6 +340,9 @@
       const ex = 1 - Math.exp(-dt * CC.easeX), ey = 1 - Math.exp(-dt * CC.easeY);
       G.cam.x = U.clamp(G.cam.x + (tx - G.cam.x) * ex, bx[0], bx[1]);
       G.cam.y = U.clamp(G.cam.y + (ty - G.cam.y) * ey, by[0], by[1]);
+      // V67: tampoco fuera del encuadre horizontal tras un dash o un avance rápido (margen del 12 %).
+      if (P.x < G.cam.x + v.w * 0.17) G.cam.x = U.clamp(P.x - v.w * 0.17, bx[0], bx[1]); // V114 margen 17%: Sofia no queda pegada al borde (captura Metro)
+      if (P.x > G.cam.x + v.w * 0.83) G.cam.x = U.clamp(P.x - v.w * 0.83, bx[0], bx[1]);
       // Nunca dejar a Sofía fuera del encuadre vertical (saltos altos o rebotes).
       const top = P.y - P.h / 2, bottom = P.y + P.h / 2;
       if (top < G.cam.y + v.h * 0.1) G.cam.y = U.clamp(top - v.h * 0.1, by[0], by[1]);
@@ -273,14 +419,14 @@
       G.world = W;
       const startTramo = U.clamp(o.startTramo | 0, 0, W.scenes.length - 1);
       // V58: reintentar desde una parada intermedia reaparece ahí y no al inicio del nivel.
-      const mid = o.startMid ? (W.midpoints || []).find((q) => q.scene === startTramo) : null;
+      const mid = o.startMid ? ((W.midpoints || []).find((q) => q.id === o.startMidId) || (W.midpoints || []).find((q) => q.scene === startTramo)) : null;   // V69: la parada exacta, no la primera
       const cp = (o.startSchoolFinal && W.schoolFinalCheckpoint) || (o.startAbyss && W.abyssBeacons.find(q=>q.id===o.startAbyss)) || mid || W.checkpoints[startTramo];
       G.P = PHY.createPlayer(cp.x, cp.y);
       G.P.ground = cp.plat;
       if(cp.abyss){G.P.water=W.waters.find(z=>z.sea&&z.toStreet&&cp.y>z.y&&cp.y<z.y2);G.P.submerged=!!G.P.water;G.P.state='swimUnder';}
       G.P.invuln = startTramo > 0 || mid || cp.schoolFinal ? 1.2 : 0;
       G.run = {
-        practice, t: 0, score: 0, combo: 0, comboT: 0, gems: 0, banked: 0, lives: d.lives + (UP ? upFx().lives : 0), maxLives: d.lives + (UP ? upFx().lives : 0), items: [],
+        practice, t: 0, score: 0, combo: 0, comboT: 0, maxCombo: 0, gems: 0, banked: 0, lives: d.lives + (UP ? upFx().lives : 0), maxLives: d.lives + (UP ? upFx().lives : 0), items: [],
         keys: new Set(), deaths: o.deaths || 0, hits: o.hits || 0, startTramo, maxDepth: 0, kills: 0, bosses: 0, secretBosses: 0, secrets: 0, seenChapters: new Set(), busSeen: false, contracts: {}, contract: null,
         carriedItems: o.carriedItems ? o.carriedItems.slice() : [], schoolRooms: new Set(W.schoolMission ? (o.schoolRooms || []) : [])
       };
@@ -319,11 +465,14 @@
       const carried = G.run ? G.run.items.filter((i) => sceneOfItem(i) < cpScene || (cp && cp.mid && sceneOfItem(i) === cpScene)) : [];
       const parafallsBuildState = G.run && G.run.parafallsBuild && PB ? PB.snapshot(G.run.parafallsBuild) : null;
       const parafallsRobloxState = G.run && G.run.parafallsRoblox && PRX ? PRX.snapshot(G.run.parafallsRoblox) : null;
-      newRun({ mission: G.runMission, practice: !!G.run?.practice, ...(G.world.schoolMission ? {seed:G.world.seed,schoolRooms:[...G.run.schoolRooms]} : {}), startTramo: cpScene, startMid: !!(cp && cp.mid && !cp.abyss && !cp.schoolFinal), startSchoolFinal: !!cp?.schoolFinal, startAbyss: cp?.abyss?cp.id:null, deaths: G.run ? G.run.deaths : 0, hits: G.run ? G.run.hits : 0, carriedItems: carried, parafallsBuildState, parafallsRobloxState });
+      newRun({ mission: G.runMission, practice: !!G.run?.practice, ...(G.world.schoolMission ? {seed:G.world.seed,schoolRooms:[...G.run.schoolRooms]} : {}), startTramo: cpScene, startMid: !!(cp && cp.mid && !cp.abyss && !cp.schoolFinal), startMidId: cp && cp.mid ? cp.id : null, startSchoolFinal: !!cp?.schoolFinal, startAbyss: cp?.abyss?cp.id:null, deaths: G.run ? G.run.deaths : 0, hits: G.run ? G.run.hits : 0, carriedItems: carried, parafallsBuildState, parafallsRobloxState });
     }
 
     function activateCheckpoint(cp, silent) {
-      if (!silent) bankGems(true);   // V58.8.27: cada parada guarda los cristales en el banco
+      // V67: el depósito se persiste SIEMPRE (también en conserjería/abismo/intermedia y en paradas ya
+      // desbloqueadas, donde `changed` era falso y los cristales se perdían al cerrar).
+      const banked = silent ? 0 : bankGems(true, G.world.scenes[cp.scene] ? G.world.scenes[cp.scene].id : null);
+      if (banked > 0) persist();   // persist() ya excluye la práctica
       for (const c of G.world.checkpoints) c.active = c === cp;
       for (const c of G.world.midpoints || []) c.active = c === cp;
       for(const c of G.world.abyssBeacons||[])c.active=c===cp;
@@ -331,7 +480,21 @@
       G.checkpoint = cp;
       if(cp.schoolFinal){if(!silent){emit('checkpoint',{cp});message('schoolFinal','CONSERJERÍA · PUNTO SEGURO ACTIVADO',5,2);}return;}
       if(cp.abyss){if(!silent){emit('checkpoint',{cp});message('abyssCP','BALIZA '+String(cp.index+1).padStart(2,'0')+' ACTIVADA · PUNTO DE RESCATE',5,2);}return;}
-      if (cp.mid) { if (!silent) { emit('checkpoint', { cp }); message('cp', ST.MESSAGES.midCheckpoint, 3); } return; }
+      if (cp.mid) {
+        if (!silent) {
+          emit('checkpoint', { cp }); message('cp', ST.MESSAGES.midCheckpoint, 3);
+          // V70 momento · Escuela vecina: al activar la parada intermedia suena el timbre y despiertan
+          // los 2 murciélagos dormidos pre-colocados junto a la parada.
+          const sc = G.world.scenes[cp.scene];
+          if (sc && sc.id === 'escuela_vecina' && !G.run.timbreDone) {
+            G.run.timbreDone = true;
+            emit('sfx', { name: 'bell' });
+            message('timbre', '¡TIMBRE DE SALIDA!', 3, 3);
+            wakeMomentoBats(cp.scene);
+          }
+        }
+        return;
+      }
       if (!runSave.missions) runSave.missions = {};
       let changed = false;
       if (cp.scene + 1 > (runSave.missions[G.missionId] || 0)) { runSave.missions[G.missionId] = cp.scene + 1; changed = true; }
@@ -717,12 +880,17 @@
       const r = G.run;
       return { practice: r.practice, time: r.t, score: r.score, gems: r.gems, lives: r.lives, maxLives: r.maxLives, items: r.items.slice(), totalItems: G.world.totalItems, depth: Math.floor(r.maxDepth / 10), kills: r.kills, bosses: r.bosses, totalBosses: G.world.foes.filter((f) => f.isBoss && !f.secret).length, secrets: r.secrets || 0,
         schoolRooms:G.world.schoolMission?G.run.schoolRooms.size:0, schoolTotalRooms:G.world.schoolMission?G.world.rooms.filter(q=>q.schoolArt).length:0, totalSecrets: G.world.rooms.filter((q) => q.secret).length, secretBosses: r.secretBosses || 0, deaths: r.deaths, tramo: G.tramo, relaxed: !!G.assist.relaxed,
-        contracts: Object.values(r.contracts || {}).filter(Boolean).reduce((a, c) => { a.total++; if (c.mainDone) a.main++; if (c.bonusDone) a.bonus++; return a; }, { total: 0, main: 0, bonus: 0 }) };
+        contracts: Object.values(r.contracts || {}).filter(Boolean).reduce((a, c) => { a.total++; if (c.mainDone) a.main++; if (c.bonusDone) a.bonus++; if (c.reto) a.retoTotal++; if (c.retoDone) a.reto++; return a; }, { total: 0, main: 0, bonus: 0, reto: 0, retoTotal: 0 }),
+        maxCombo: r.maxCombo || 0 };
     }
 
     /* ---------- Puntuación y efectos ---------- */
     const mult = () => 1 + Math.min(C.scoring.comboMaxMult - 1, Math.floor(G.run.combo / C.scoring.comboStep));
-    function addCombo(n) { G.run.combo += n; G.run.comboT = C.scoring.comboTime; }
+    function addCombo(n) {
+      G.run.combo += n; G.run.comboT = C.scoring.comboTime;
+      G.run.maxCombo = Math.max(G.run.maxCombo || 0, G.run.combo);   // V70 reto de cadena
+      if (G.run.contract) contractEvent(G.run.contract, { type: 'combo', n: G.run.combo });
+    }
     function addScore(n) { G.run.score += Math.round(n * mult()); }
     function burst(x, y, color, n) {
       for (let i = 0; i < n; i++) {
@@ -799,8 +967,11 @@
         }
         if (room && !room.visited) { room.visited = true; }
         if (room?.schoolArt) G.run.schoolRooms.add(room.id);
-        if (room && room.secret) message('room', '¡ZONA SECRETA! ' + room.label, 3, 2);
-        else if (room) message('room', room.schoolName || ST.MESSAGES.roomEnter[room.theme] || 'ZONA ESCONDIDA', 2.5);
+        /* V76: nombre propio del cuarto (ROOM_IDENTITIES) y prioridad alta: el aviso de la
+           grieta («¿UN BRILLO EN LA ROCA?…») ya no se queda visible dentro de la zona secreta,
+           ni el aviso de un enemigo tapa el nombre del cuarto al entrar. */
+        if (room && room.secret) message('room', '¡ZONA SECRETA! ' + room.label, 3, 4);
+        else if (room) message('room', room.label || room.schoolName || ST.MESSAGES.roomEnter[room.theme] || 'ZONA ESCONDIDA', 2.5, 4);
         else message('roomExit', ST.MESSAGES.roomExit, 2.5);
         emit('doorSwap', { door: tr.door, room });
       }
@@ -820,8 +991,11 @@
     /* V58: índice de recogibles por franjas de 200 u de altura (hay ~1400 en la misión 2). Se busca en ±400 u: cubre
        lo que el imán (170 u) o Morita (360 u) acercan desde su franja original. Se rehace si se agregan (cajas rotas). */
     const BAND = 200, REACH_BANDS = 2;
+    const nearScratch = [];   // V67: reutilizado por paso (updatePickups no es reentrante)
     function pickupBands(W) {
       if (!W._pk || W._pkN !== W.pickups.length) {
+        // V67: baseX/baseY se inicializan solo al rehacer el índice, no recorriendo ~1400 recogibles por paso.
+        for (const pk of W.pickups) if (pk.baseY === undefined) { pk.baseX = pk.x; pk.baseY = pk.y; }
         W._pk = new Map();
         for (const pk of W.pickups) { const b = Math.floor(pk.baseY / BAND); if (!W._pk.has(b)) W._pk.set(b, []); W._pk.get(b).push(pk); }
         W._pkN = W.pickups.length;
@@ -830,9 +1004,8 @@
     }
     function updatePickups(dt) {
       const P = G.P, W = G.world, PW = C.powers;
-      for (const pk of W.pickups) if (pk.baseY === undefined) { pk.baseX = pk.x; pk.baseY = pk.y; }
       const bands = pickupBands(W), b0 = Math.floor(P.y / BAND);
-      const near = [];
+      const near = nearScratch; near.length = 0;
       for (let b = b0 - REACH_BANDS; b <= b0 + REACH_BANDS; b++) { const l = bands.get(b); if (l) for (const pk of l) if (!pk.got) near.push(pk); }
       // Los que Morita trae persiguen a Sofía aunque ella ya esté lejos de donde estaban.
       if (W._chasing) for (const g of W._chasing) { if (g.got || !(g.fetchT > 0)) W._chasing.delete(g); else if (Math.abs(Math.floor(g.baseY / BAND) - b0) > REACH_BANDS) near.push(g); }
@@ -886,6 +1059,15 @@
     function updateGates() {
       const P = G.P;
       for (const g of G.world.gates) {
+        if (g.arenaGate) {   // V69: cierra solo con Sofía dentro y el jefe vivo; abre al vencer (o si quedó fuera: sin softlock)
+          const boss = G.world.foes.find((f) => f.id === g.bossId);
+          const foot = P.y + P.h / 2;
+          const inside = boss && !boss.dead && boss.arenaGate && P.x > boss.arenaGate.x1 + 16 && P.x < boss.arenaGate.x2 - 16 && Math.abs(foot - boss.arenaGate.y) < 95;
+          const wantOpen = !boss || boss.dead || !inside;
+          if (g.open !== wantOpen) { g.open = wantOpen; if (!wantOpen && !g.announced) { g.announced = true; message('arenaGate', '¡LA ARENA SE CIERRA! VENCE AL JEFE PARA SALIR', 3, 2); emit('arenaClose', { boss }); } }
+          g.openT = Math.max(0, Math.min(1, g.openT + (g.open ? 1 : -1) / 24));
+          continue;
+        }
         if (g.open) { g.openT = Math.min(1, g.openT + 1 / 30); continue; }
         const near = P.y + P.h / 2 > g.y1 && P.y - P.h / 2 < g.y2 && P.x + P.w / 2 > g.x1 - 4 && P.x - P.w / 2 < g.x2 + 4;
         if (!near) continue;
@@ -950,7 +1132,7 @@
 
       const ctx = { region: G.region, active, onScreen, hurt, hurtbox, bodybox, jumpHeld: !!inp.jumpHeld, busy: G.state !== 'playing' };
       // V64.2 · Metro L3: relojes de las vías, techos de tren (llevan a quien los pisa) y puertas, antes de mover a Sofía.
-      if (W.metro) { const evT = OB.drive(W, P, dt, ctx, []); if (G.state === 'playing') for (const e of evT) handleWorldEvent(e); }
+      if (W.rail || W.metro) { const evT = OB.drive(W, P, dt, ctx, []); if (G.state === 'playing') for (const e of evT) handleWorldEvent(e); }   // V72: todas las estaciones
 
       if (G.state === 'transition') stepTransition(dt);
       else if (G.state === 'dying') {
@@ -1017,7 +1199,7 @@
             G.run.maxDepth = Math.max(G.run.maxDepth, P.y - W.checkpoints[0].y + P.h / 2);
           }
           // Paradas: solo hacia adelante. La intermedia de un tramo va después de su parada inicial.
-          const ahead = (cp) => !G.checkpoint || cp.scene > G.checkpoint.scene || (cp.scene === G.checkpoint.scene && cp.mid && !G.checkpoint.mid);
+          const ahead = (cp) => !G.checkpoint || cp.scene > G.checkpoint.scene || (cp.scene === G.checkpoint.scene && cp.y > G.checkpoint.y + 10);   // V69: varias paradas por tramo, manda la altura
           for (const cp of W.checkpoints) {
             if (!cp.active && P.ground === cp.plat && Math.abs(P.x - cp.x) < 70 && ahead(cp)) activateCheckpoint(cp);
           }
@@ -1029,6 +1211,7 @@
               if((!G.checkpoint||cp.y>G.checkpoint.y+10)&&Math.hypot(P.x-cp.x,P.y-(cp.y-30))<65)activateCheckpoint(cp);
             }
           }
+          if (G.run.momentoMetroPending !== undefined && callMetroTrain(G.run.momentoMetroPending)) delete G.run.momentoMetroPending;
           const ev2 = [];
           EN.update(W, P, dt, ctx, ev2);
           OB.update(W, P, dt, ctx, ev2);
@@ -1409,6 +1592,7 @@
           }
           break;
         }
+        case 'skid': burst(P.x - e.dir * 10, P.y + P.h / 2 - 2, 0xe9dcc4, 7); emit('sfx', { name: 'skid' }); break;
         case 'land': {
           const fall = e.fall;
           // V52: caer en agua poco profunda (la pila de la Plaza) también salpica, no solo correr por ella.
@@ -1420,16 +1604,16 @@
           }
           if (e.plat === G.world.street && fall < F.hard) { /* la calle amortigua las bajadas cortas */ }
           if (fall >= d.fallDamage) {
-            P.landT = 0.3; P.stunT = F.hardStun; P.vx *= 0.2; G.shakeT = 0.45;
+            P.landT = 0.3; P.squashK = 1; P.stunT = F.hardStun; P.vx *= 0.2; G.shakeT = 0.45;
             emit('sfx', { name: 'hard' });
             message('fallHurt', ST.MESSAGES.fallHurt, 1.5, 2);
             hurt(P.x + P.face, P.y, 'fall');
           } else if (fall >= F.hard) {
-            P.landT = 0.24; P.stunT = F.hardStun; P.vx *= 0.3; G.shakeT = 0.32; G.run.combo = 0;
+            P.landT = 0.24; P.squashK = 1; P.stunT = F.hardStun; P.vx *= 0.3; G.shakeT = 0.32; G.run.combo = 0;
             emit('sfx', { name: 'hard' }); message('hard', ST.MESSAGES.hardLanding, 1.2);
             burst(P.x, P.y + P.h / 2, 0xcfd8dc, 16);
           } else {
-            if (fall > 60) { P.landT = 0.16; if (G.companions) { G.companions.action = 'bounce'; G.companions.actionT = 0.42; } emit('sfx', { name: 'land' }); }
+            if (fall > 60) { P.landT = 0.16; P.squashK = Math.min(1, Math.max(0.35, (e.impact || 0) / 900)); if (G.companions) { G.companions.action = 'bounce'; G.companions.actionT = 0.42; } emit('sfx', { name: 'land' }); }
             const pl = e.plat, w = (pl.x2 - pl.x1) || 0;
             if (fall > F.perfectMinFall && pl.kind !== 'stair' && pl !== G.lastLandPlat && w <= 150 && e.offset <= Math.max(10, w * 0.14)) {
               addScore(C.scoring.perfect); addCombo(2);
@@ -1460,6 +1644,7 @@
             emit('bossPhase', { foe: e.foe });
             burst(e.foe.x, e.foe.y - e.foe.h * 0.5, 0xc9ff72, 14);
             G.shakeT = Math.max(G.shakeT, 0.16);
+            momentoBossPhase(e.foe);
           }
           break;
         case 'foeKilled':
@@ -1594,10 +1779,10 @@
         case 'trenWarn': {
           const h = e.hazard, d = trenDist(h);
           if (d > 330) break;
-          emit('sfx', { name: 'metroWarn' });
+          emit('sfx', { name: h.livery === 'ligero' ? 'trenHorn' : 'metroWarn' });   // V72: bocina del tren ligero
           if (d < 150) {
             companionAlert('danger');
-            message('trenWarn:' + h.id, h.label + (h.manual ? ' · ¡TREN EN CAMINO! SUBE AL ANDÉN' : ' · ¡VIENE EL TREN ' + (h.dir > 0 ? '→' : '←') + '! FOSO VERDE O SALTA'), 7, 3);
+            message('trenWarn:' + h.id, h.label + (h.manual ? ' · ¡TREN EN CAMINO! SUBE AL ANDÉN' : h.livery === 'ligero' ? ' · ¡VIENE EL TREN DE FRENTE ' + (h.dir > 0 ? '→' : '←') + '! FOSO VERDE O ANDÉN' : ' · ¡VIENE EL TREN ' + (h.dir > 0 ? '→' : '←') + '! FOSO VERDE O SALTA'), 7, 3);
           }
           break;
         }
@@ -1605,7 +1790,8 @@
           const d = trenDist(e.hazard);
           if (d > 360) break;
           emit('sfx', { name: e.hazard.express ? 'trenExpress' : 'metroPass' });
-          if (d < 200) G.shakeT = Math.max(G.shakeT, e.hazard.express ? 0.16 : 0.1);
+          if (!e.hazard.express && d < 260) emit('sfx', { name: 'metroBrake' });   // V116 freno metálico al pasar cerca
+          if (d < 200) G.shakeT = Math.max(G.shakeT, e.hazard.express ? 0.22 : e.hazard.livery === 'ligero' ? 0.16 : 0.1);   // V72: el ligero sacude más
           break;
         }
         case 'trenHit':
@@ -1652,11 +1838,45 @@
       }
     }
 
+    /* ---------- V70 · Momentos especiales (sistemas existentes, sin arte nuevo) ---------- */
+    /** Despierta murciélagos dormidos de evento de una escena: aviso (alert 0,4 s) antes de lanzarse. */
+    function wakeMomentoBats(scene) {
+      let n = 0;
+      for (const f of G.world.foes) {
+        if (f.kind === 'bat' && f.momentoDormido && f.scene === scene && !f.dead) {
+          f.momentoDormido = false; f.alertX = f.x; f.state = 'alert'; f.stateT = 0; n++;
+          emit('foeAlert', { foe: f });
+        }
+      }
+      return n;
+    }
+    function momentoBossPhase(foe) {
+      const sc = G.world.scenes[foe.scene];
+      if (!sc) return;
+      // Plaza Jacarandas: los 2 murciélagos dormidos de la arena despiertan con la fase II del Guardián.
+      if (sc.id === 'plaza_jacarandas' && wakeMomentoBats(foe.scene)) {
+        message('momentoJacarandas', '¡LOS MURCIÉLAGOS DE LAS JACARANDAS DESPIERTAN!', 3, 3);
+      }
+      // Rata del Metro fase II: llama una vez al tren de maniobras (aviso de palanca de 1,6 s existente).
+      if (sc.id === 'metro' && foe.kind === 'rat' && !G.run.momentoMetroDone) {
+        if (!callMetroTrain(foe.scene)) G.run.momentoMetroPending = foe.scene;   // si la vía enfría, se reintenta
+      }
+    }
+    function callMetroTrain(scene) {
+      const h = (G.world.hazards || []).find((q) => q.type === 'tren' && q.manual && q.scene === scene);
+      if (!h || (h.state !== 'ready' && h.state !== 'idle')) return false;
+      h.state = 'warn'; h.t = 0;
+      if (h.lever) h.lever.pullT = 0;
+      G.run.momentoMetroDone = true;
+      handleWorldEvent({ type: 'trenCall', hazard: h });
+      return true;
+    }
+
     function drainEvents() { const out = G.events.slice(); G.events.length = 0; return out; }
 
-    Object.assign(G, { setView, newRun, retry, pause, resume, step, hurt, drainEvents, mult, onScreen, updateCamera, defaultSave, catCommand });
+    Object.assign(G, { setView, newRun, retry, pause, resume, step, hurt, drainEvents, mult, onScreen, updateCamera, defaultSave, catCommand, recordContract, bankGems });   // V70: recordContract expuesto para pruebas
     return G;
   }
 
-  NS.Game = { createGame, defaultSave };
+  NS.Game = { createGame, defaultSave, normalizeSave };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

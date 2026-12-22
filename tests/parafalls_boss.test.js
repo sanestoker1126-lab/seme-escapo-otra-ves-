@@ -30,7 +30,8 @@ function assert(c, msg) { if (!c) throw new Error(msg); }
 
 function arena(o = {}) {
   const G = NS.Game.createGame({ save: { missions: { parafalls: 9 } }, assist: { contracts: o.contracts !== false }, difficulty: o.difficulty || 'normal' });
-  G.newRun({ mission: MISSION, startTramo: 2, startMid: o.mid !== false, seed: o.seed || 7, difficulty: o.difficulty || 'normal' });
+  // V70: Parafalls 3 tiene parada previa (P03_11) además de la de la arena; el bot de la pelea sale de la arena.
+  G.newRun({ mission: MISSION, startTramo: 2, startMid: o.mid !== false, startMidId: 't2:parada-media-2', seed: o.seed || 7, difficulty: o.difficulty || 'normal' });
   G.drainEvents();
   const boss = G.world.foes.find((f) => f.isBoss && !f.secret);
   return { G, W: G.world, P: G.P, boss };
@@ -44,8 +45,10 @@ test('el Gran Guardián custodia la repisa del portal (contrato «jefe», parada
   assert(boss.hp === 10 && boss.maxHp === 10, 'vida: ' + boss.hp);
   assert(boss.scene === 2 && boss.plat === W.portal.plat, 'no está en la repisa del portal');
   assert(G.run.contracts[2] && G.run.contracts[2].main.type === 'jefe', 'contrato: ' + JSON.stringify(G.run.contracts[2] && G.run.contracts[2].main));
-  const mp = W.midpoints.find((m) => m.scene === 2);
-  assert(mp && mp.plat === W.portal.plat, 'la parada intermedia no está en la arena');
+  const mps = W.midpoints.filter((m) => m.scene === 2);
+  const mp = mps.find((m) => m.plat === W.portal.plat);
+  assert(mp, 'la parada de la arena no existe');
+  assert(mps.length >= 2 && mps.some((m) => m.y < mp.y - 200), 'V70: falta la parada previa de Parafalls 3');
   assert(Math.abs(mp.x - boss.x) > 250, 'la parada queda demasiado cerca del jefe: ' + Math.abs(mp.x - boss.x));
   // Los tramos anteriores siguen sin jefe (el jefe es solo el final).
   assert(!W.foes.some((f) => f.isBoss && f.scene < 2), 'hay jefes en los tramos 1 y 2');

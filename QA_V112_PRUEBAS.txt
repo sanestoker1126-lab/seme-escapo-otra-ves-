@@ -1,0 +1,16 @@
+QA V112 Continuación de la cinemática y pulido del último nivel
+Baseline V111 (65d9fd0, árbol limpio tras esperar en cola la ronda de mundos):
+test:node 285 en verde, test:cross verde.
+Final V112: test:node 294 en verde (v112_cinematica_puente 9/9 nueva;
+expectativas de versión de suites anteriores actualizadas a 112.0.0),
+test:cross verde. tsc no corre en esta VM: no se afirma que corrió.
+Chromium QA (tests/qa_v112_cdp.js): 5/5 comprobaciones, 0 errores JS —
+cinemática pg_cierre+pg_panel+pg_amanecer completa hasta el final, salto
+instantáneo verificado, Puente Grande título y gameplay escritorio, teléfono
+vertical y giro a horizontal. La corrida «antes» sobre V111 falló como se
+esperaba (sin escenas nuevas ni vida112) y dejó las capturas de comparación.
+Capturas antes/después mismo encuadre en files/capturas_v112/ (antes/ y
+despues/: cinemática, título, gameplay, teléfono vertical/horizontal).
+Límites: detalle procedural sobre el muro verdadero, sin arte nuevo; el
+amanecer de la cinemática reusa fondo de mercado al amanecer; Android real
+pendiente. Zona Cero integrada sigue en V51 (standalone V52).

@@ -1,6 +1,26 @@
-CÓMO SEGUIR EN OTRO CHAT · estado al 19-12-2026 (versión 68.1.0)
+CÓMO SEGUIR EN OTRO CHAT · estado al 22-12-2026 (versión 116.1.0)
 
 1. DÓNDE ESTÁ EL TRABAJO
+- La V116.1.0 (22-12-2026) junta las dos líneas en una sola versión. Está en la rama claude/fervent-meitner-hi18hw
+  como un merge con dos padres:
+  · c9d38c5: la V68.1.0 de esta rama (Guadalajara reconocible);
+  · be22ff4: la línea de Viridiana, de la V65 a la V116.0.0, reconstruida en un solo commit sobre d5d74b7 (La Calzada
+    V64.4.0, la base que comparten las dos) con lo que llegó en los 4 zips (archivos del juego y assets, partes 1 y 2).
+    Ese commit no tiene rama propia: se sube como segundo padre del merge.
+  Qué se tomó de cada lado y por qué: CAMBIOS_V116_1.txt. No hay notas de la V114 a la V116 (no venían en los zips).
+- La V116.0.0 llegó con errores que se corrigieron en la unión (CAMBIOS_V116_1.txt, puntos 5 a 7):
+  · La Calzada se trababa en su último tramo;
+  · su sw.js no guardaba al instalar sus 3 fondos nuevos;
+  · fallaban 42 de sus 59 pruebas de test:node (por la versión, y dos también por sus propios cambios).
+- Las notas de la línea 116 que se llamaban igual que las de esta rama quedaron con «_sofevi»:
+  CAMBIOS_V68_sofevi.txt, CAMBIOS_V68_1_sofevi.txt, QA_V68_PRUEBAS_sofevi.txt y QA_V68_1_PRUEBAS_sofevi.txt.
+  Son de la línea 116, no de esta.
+- No se tocó ninguna otra rama: Sofevi-toxic, la principal y las demás quedan como estaban.
+- REGLA DE VIRIDIANA (18-12-2026): «No generes el apk asta el final». En las rondas
+  de mejora NO se genera APK ni zip web de itch ni se actualiza el kit de publicación;
+  eso se hace una sola vez al final, cuando ella diga que el juego está terminado.
+  No prometas APK/itch de la versión en curso.
+- Lo de esta rama hasta la V68.1.0 (sigue valiendo, salvo donde dice V116.1):
 - La V68.0.0 junta las tres versiones que había. Está en la rama claude/fervent-meitner-hi18hw, en este orden:
   · ff4f6ae: la V64.5.0 de la rama principal (Zona Cero, rivales de Cross con arte, HUD móvil);
   · 6d39baf: merge de La Calzada V64.4.0 (rama claude/hopeful-babbage-f417xz, commit d5d74b7);
@@ -25,16 +45,20 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 19-12-2026 (versión 68.1.0)
       · la escena, en js/app/chase_scene.js (luz por tramo, cielo, asfalto, banqueta, clima, gradación y luces);
       · si chase_scene.js falta, chase_render.js dibuja la calle de antes;
       · los umbrales de calidad, al principio de chase_scene.js.
-  · Sofía: Zona Cero:
+  · Sofía: Zona Cero (desde la V116.1, la integración de la línea 116: V77, V78 y V113):
       · zona_cero.html es una sola página, con todo dentro;
-      · js/app/zona_cero_bridge.js la abre en un iframe, con ?integrado=1, dentro de #zonaCeroPanel;
-      · el botón para volver es #zonaCeroBack;
-      · el acomodo dentro del juego está al final del <head> de zona_cero.html (clase zc-integrado) y en css/game.css.
+      · js/app/main.js la abre (openZonaCero) en #zonaCeroOverlay, con un iframe y el botón «← SE ME ESCAPÓ»;
+      · se abre al pasar La Calzada; cada zona nueva da +50 ◆ una sola vez (mensaje zona-cero:progress, de 0 a 7);
+      · el acomodo dentro del juego es la clase integrada-v113, en zona_cero.html;
+      · js/app/zona_cero_bridge.js, #zonaCeroPanel y #zonaCeroBack (la integración de la V64.5 y la V68) ya no existen.
   · Combate de la V67:
       · qué proyectiles se desvían: REFLECTABLE_SHOTS, en js/core/enemies.js;
       · puntos y combo: js/core/game.js (shotDeflected y counter);
       · ondas y letreros: js/app/main.js, con NextGenFX.
-  · Puente Grande: Sobrevive es otra página, puente_grande_sobrevive.html, con todo dentro.
+  · Puente Grande: Sobrevive es otra página, puente_grande_sobrevive.html, con todo dentro, menos
+    js/app/spatial_grid.js (la rejilla de choques de la V116). Desde la V116.1 tiene dos modos: la Calle (la de la línea
+    116, la que sale primero) y el Asilo Sombis (el de la V68), que se elige con M en su portada. Las oleadas y jefes del
+    Asilo son WAVES_ASH y BOSSES_ASH; activeWaves() y activeBosses() dan los del modo elegido.
   · Guadalajara reconocible (V68.1):
       · los dibujos (monumentos, viaducto con su tren, letreros, el parche de la ciudad lejana), en
         js/app/gdl_paisaje.js;
@@ -42,23 +66,397 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 19-12-2026 (versión 68.1.0)
         su poste o sus tirantes);
       · el paralaje de las franjas, en bandPlace (render.js). Solo lo usan los 14 tramos de la misión 2 y las dos
         especiales que los reusan;
-      · si gdl_paisaje.js falta, no se dibuja nada de esto y se usa la ciudad lejana original.
+      · si gdl_paisaje.js falta, no se dibuja nada de esto y se usa la ciudad lejana original;
+      · V116.1: en la misión de Guadalajara manda la escena de la línea 116 (js/app/guadalajara_scene.js): el horizonte
+        no se dibuja ahí (solo es respaldo) y de los letreros quedan dos, El Parián y el mirador de la Barranca. Por qué:
+        CAMBIOS_V116_1.txt, punto 4.
+- La V113.0.0 (Viridiana: «Continua»; en cola tras V112 cinematica/Puente
+  Grande fe027cc: Zona Cero integrada sincronizada V51->V52 standalone
+  -arena y entrada del jefe de cada barrio con su motivo- con fusion
+  3-vias y un conflicto resuelto a mano, mas entrada legible: franja
+  reservada para el boton volver que tapaba el titulo, solape
+  902/2121/2409 px2->0, entrada lum 39,3->41,2, horizontal con
+  cabecera de herramientas y viewport recuperado; candado tras La
+  Calzada, x/7, +50 por zona, guardados separados, puente, fachadas
+  V78 y regla V107 intactos; suite v113 8/8, test:node 294->302,
+  QA tests/qa_v113_cdp.js 10/10 0 errores JS, capturas
+  files/capturas_v113/antes|despues; ver CAMBIOS_V113.txt) esta en
+  muse/premium-v66 sobre la V112, LOCAL sin push (Sofevi-toxic en V98;
+  subir V99-V113 cuando ella diga). Zona Cero integrada al dia con la
+  standalone V52. Siguiente candidato: botones AGACHADA/SENALAR sobre
+  badges MARCA/TIEMPO en horizontal de Zona Cero.
+- La V111.0.0 (Viridiana: «Continua puliendo los mundos»; auditoria fresca 40 encuadres:
+  tarjeta de capitulo con arte verdadero por mundo -antes negro puro lum 7,9-, roca de
+  barranca viva sin banda soleada ni azulejo, frente de puesto vivo, arcoiris como arco
+  translucido sin tapar, rover con lamina dorada, mural en el muro de Puente, noche de
+  escuela un punto mas legible; suite v111 10/10, test:node 275->285, QA 663 0 errores
+  JS, capturas files/capturas_v111/; ver CAMBIOS_V111.txt) esta en muse/premium-v66 sobre
+  la V110, LOCAL sin push (Sofevi-toxic en V98; subir V99-V111 cuando ella diga). Zona
+  Cero integrada sigue en V51 y la standalone ya va en V52: sincronizar es ronda aparte.
+- La V112.0.0 (Viridiana: «Aora continua la sinemstica i pule mas el ultimo
+  nivel»; en cola tras V111: cinematica de Puente Grande continuada con
+  pg_panel y pg_amanecer tras pg_cierre al ganar, canon Estoker/Viridiana
+  intacto, frames reales, saltable; Puente Grande con mural agave-sol,
+  alambre, garitas, charcos con reflejo, amanecer por progreso y sin
+  indicacion grande sobre el juego; suite v112 9/9, test:node 285->294,
+  QA tests/qa_v112_cdp.js 5/5 0 errores JS, capturas files/capturas_v112/;
+  ver CAMBIOS_V112.txt) esta en muse/premium-v66 sobre la V111, LOCAL sin
+  push (Sofevi-toxic en V98; subir V99-V112 cuando ella diga).
+- La V111.0.0 (pulido de mundos, ver CAMBIOS_V111.txt) y la V110.0.0 (Viridiana: «Pule más aún todo»; grado vivo en todos los tramos de Guadalajara, puesto de mercado y pared de Metro vivos, noche de La Calzada mas legible, tierra del Cross con estratos/surcos; suite v110 9/9, test:node 266->275, QA 662 0 errores JS, capturas files/capturas_v110/; ver CAMBIOS_V110.txt) esta en muse/premium-v66 sobre la V109, LOCAL sin push (Sofevi-toxic en V98; subir V99-V111 cuando ella diga).
+- La V108.0.0 (sincronización interna: Zona Cero integrada V49 -> V51
+  standalone completa: vehiculos del barrio V50 y piso continuo V51 sobre
+  jefes propios V49; fusion 3-vias conservando fachadas tapatias V78 POT,
+  puente V77, candado tras La Calzada, x/7, +50 por zona, guardados
+  separados y regla V107 sin avisos sobre el gameplay; ver CAMBIOS_V108.txt;
+  suite v108 7/7, test:node 249->256, QA tests/qa_v108_cdp.js 9/9 0 errores
+  JS, capturas files/capturas_v108/) esta en muse/premium-v66 sobre la V107, LOCAL sin push.
+  Zona Cero integrada ya va al dia con la standalone V51.
+- La V107.0.0 (orden de Viridiana: «Quita tambien la pill slim de arriba»;
+  en cola tras la V106: ningun aviso emergente sobre el gameplay en ningun
+  nivel/modo ni al rotar; toast solo en menus/pausa, Cross sin callouts ni
+  pill de combo, Zona Cero sin notice ni frase de Sofia en juego;
+  informacion en HUD/selector/pausa/fin de tramo; ver CAMBIOS_V107.txt;
+  suite v107 8/8, test:node 241->249, QA tests/qa_v107_cdp.js 58/58
+  0 errores JS, capturas files/capturas_v107/) esta en muse/premium-v66
+  sobre la V106, LOCAL sin push (Sofevi-toxic en V98; subir V99-V107
+  cuando ella diga).
+- La V106.0.0 (orden de Viridiana: «Continua»; auditoria fresca de 37
+  encuadres: el acto final de La Calzada, el trailer de noche con lluvia,
+  era el peor medido, lum 31 y 43% oscuro; noche levantada sin lavar,
+  asfalto mojado con estelas de farol/neon, charcos con reflejo del cielo,
+  reflectores de guarnicion, linea amarilla de orilla y resplandor de
+  Guadalajara; despues lum 38 y 17% oscuro; ver CAMBIOS_V106.txt; suite
+  v106 10/10, QA 662 comprobaciones 0 errores JS, capturas
+  files/capturas_v106/) esta en muse/premium-v66 sobre la V105, LOCAL sin
+  push (Sofevi-toxic en V98). Siguiente peor medido: Centro Historico
+  lavado (lum 149, menta palido, campana gigante) y Metro gdl7 (lum 71).
+  Zona Cero standalone ya va en V50; la integrada sigue en V49.
+- La V105.0.0 (orden de Viridiana: «Vas a kitar lo notificaciones e
+  indicaciones que tapan el juego»; fuera banner de tramo, tarjeta de
+  objeto/logro, letrero, tarjeta y sello de jefe, indicaciones tutoriales,
+  ayuda Cross y banner grande de Zona Cero; queda solo la pill slim superior
+  en zona segura con cola por prioridad; ver CAMBIOS_V105.txt; suite v105
+  11/11, test:node 220->231, QA tests/qa_v105_cdp.js 58/58 0 errores JS,
+  capturas files/capturas_v105/) está en muse/premium-v66 sobre la V104,
+  LOCAL sin push (Sofevi-toxic en V98; subir V99-V106 cuando ella diga).
+- La V103.0.0 (sincronización pedida por Viridiana: Zona Cero integrada
+  V42 -> V49 standalone completa: suelo/esquinas V43-V44, sombras por hora
+  V45, suelo visible V46, infectados/pickups del barrio V47-V48 y frames
+  propios de los 7 jefes V49; ver CAMBIOS_V103.txt; suite v103 7/7,
+  test:node 213->220 ✓, QA tests/qa_v103_cdp.js 6/6 0 errores JS, capturas
+  files/capturas_v103/) está en muse/premium-v66 sobre la V102, LOCAL sin
+  push (Sofevi-toxic en V98 verificada; subir V99-V103 cuando ella diga).
+  Zona Cero integrada ya va al día con la standalone V49.
+- La V102.0.0 (ronda «Continua mejorando cada nivel i enfócate en realizar
+  cambios y mejoras reales y visibles» de Viridiana tras la V101; prop
+  protagonista grande y animado con identidad del lugar en CADA nivel/mundo:
+  Escuela x3, Guadalajara x14, Submarino x3, Espacio, Parafalls x3,
+  Huentitán, Metro L3, Calzada x5 actos, Cross x3 pistas y Puente Grande
+  con reflectores y helicóptero; ver CAMBIOS_V102.txt; suite v102 5/5,
+  test:node 411->416, QA tests/qa_v102_cdp.js 666 comprobaciones 0 errores
+  JS, capturas antes/después files/capturas_v102/ con hojas de contacto)
+  está en muse/premium-v66 sobre la V101, LOCAL sin push (Sofevi-toxic en
+  V98 verificada; subir V99-V102 cuando ella diga). La V101 (multifamiliares
+  tapatíos de 5 pisos) quedó debajo sin nota propia en este archivo; ver
+  CAMBIOS_V101.txt. Zona Cero integrada iba en V42 entonces (sincronizada a V49 en la V103).
+- La V100.0.0 (ronda «kites las antiguas capas que quedaron por debajo solo
+  deja los verdaderos» pedida por Viridiana tras la V99; auditoría del orden
+  de dibujo de todos los niveles/modos + 63 capturas antes/después misma
+  parada Rec.709: fuera viñeta CSS duplicada, cielo/sol/luna bajo la imagen
+  propia de Guadalajara, velo interior duplicado e hito fantasma sobre la
+  foto (markAlpha=0, respaldo solo sin imagen), atmósfera V56, ambiente en
+  mosaico sobre láminas, fachada terminal sobre la Plaza, cielo y relieve
+  viejos en Cross (tinte freestyle 0,45, sin lavar la noche) y código muerto
+  de fachadas; ningún tramo oscureció: Colonias 69,4->71,6, Barranca
+  69,6->73,5, Plaza 72,0->74,5, Zapopan 73,6->76,0, Cross freestyle
+  75,9->81,6, menú 52,6 intacto; ver CAMBIOS_V100.txt; suite v100 5/5,
+  QA tests/qa_v100_cdp.js 90/90, capturas files/capturas_v100_capas/) está
+  en la rama muse/premium-v66, sobre la V99.0.0, LOCAL sin push
+  (Sofevi-toxic quedó en V98 verificada; subir V99/V100 cuando ella diga).
+  Siguiente peor gameplay: Colonias entrada 71,6 / Barranca 73,5; menú
+  52,6 lo más oscuro. Kit/APK/zip itch al final.
+- La V99.0.0 (ronda «Pule más aún todo» pedida por Viridiana tras subir la
+  V98 a Sofevi-toxic; auditoría completa 63 capturas entrada+mitad de las 5
+  misiones, especiales, Calzada, Cross x3, Puente Grande y menú, Rec.709/
+  oscuro lum<40 sobre V98: menú 51,6, título Puente Grande 56,6, Cross
+  freestyle entrada 66,9 centro 73,0 lo peor de gameplay, Colonias entrada
+  68,6, Barranca 68,9, Mercado 70,9 centro 81,2; pulido acotado por
+  dimensión sin lavar ninguna hora: tierra freestyle iluminada por
+  reflectores con charcos de luz (66,9->76,0, centro 73,0->85,1), Colonias
+  hito 0,54/fade 0,30/fachada #a8899c (68,6->69,4), Mercado y Barranca
+  fachadas legibles, menú levantado (51,6->52,7); hermanas intactas, Zona
+  Cero integrada V42 intacta; ver CAMBIOS_V99.txt; suite v99 5/5, QA
+  tests/qa_v99_cdp.js 90/90, capturas files/capturas_v99/) está en la rama
+  muse/premium-v66, sobre la V98.0.0, LOCAL sin push (Sofevi-toxic quedó en
+  V98 verificada; subir V99 cuando ella diga). Siguiente peor medido:
+  Colonias entrada 69,4 / Barranca entrada 69,6. Título Puente Grande y
+  sincronizar Zona Cero V48 son rondas aparte. Kit/APK/zip itch al final.
+- La V98.0.0 (ronda «siguiente tramo peor» pedida por Viridiana con un
+  «Continúa» tras la V97; re-auditoría 52 capturas entrada+mitad
+  Rec.709/oscuro lum<40 sobre V97: entrada Plaza lum 67,7 oscuro 28,9 %,
+  centro 85,4 —lo peor de gameplay, confirmado el candidato de la V97—;
+  diagnóstico por bandas: 10–20 % lum 66,0, 30–50 % 72–75, 80–90 % 70,2;
+  causa restante tras V84/V91/V95: masa de la imagen propia y del cuerpo
+  plaza como fachada lila sin luz propia, hito Rotonda/Degollado a 0,44,
+  fade del suelo plaza_noche compartido en 0,30 y ramas oscureciendo
+  esquinas; rehecha la causa acotada a plaza_jacarandas sin repetir
+  V84/V91/V95: imagen levantada solo aquí, fachada de plaza iluminada,
+  fuente con chorro entre faroles más seguidos, suelo con fade propio
+  0,24, hito 0,52, ramas 0,34; entrada lum 67,7->69,8 oscuro
+  28,9 %->28,5 % (centro 85,4->88,4), mitad 79,4->82,8 sin lavar la
+  noche, hermanas Colonias/Zapopan intactas; Zona Cero integrada V42
+  intacta; ver CAMBIOS_V98.txt; suite v98 5/5, QA tests/qa_v98_cdp.js
+  78/78, capturas files/capturas_v98_plaza/) está en la rama
+  muse/premium-v66, sobre la V97.0.0. Siguiente peor candidato medido:
+  Colonias entrada lum 69,1 / oscuro 28,5 % (centro 86,0), luego Barranca
+  entrada 69,9. Kit/APK/zip itch siguen lagando tras V96 y se
+  reconstruyen al final, sin APK hasta que ella diga que está terminado.
+  Sin push: la subida a «Sofevi-toxic» va en otro chat y esta ronda
+  quedará para la siguiente subida.
+- La V97.0.0 (ronda «siguiente tramo peor» pedida por Viridiana con un
+  «Continúa» tras la V96; re-auditoría 52 capturas entrada+mitad
+  Rec.709/oscuro lum<40 sobre V96: entrada Colonias lum 66,0 oscuro
+  29,5 %, centro 81,6 —lo peor de gameplay, confirmado el candidato de la
+  V96; la captura Cross «mitad» cayó en el panel de meta y se excluyó—;
+  diagnóstico por bandas: 10–20 % lum 65,9, 20–30 % 68,6, 80–90 % 68,6;
+  causa restante tras V90/V95: masa del cuerpo noche (base lum 113) como
+  fachada mauve sin luz propia, fade del suelo calle_noche 0,55 el más
+  fuerte de las vivas, banda alta sin luz y ramas oscureciendo esquinas;
+  rehecha la causa acotada a gdl_noche sin repetir V90/V95: fachada de
+  colonia cálida con luz de farol subiendo, focos de posada entre postes,
+  faroles/ventanas más presentes, suelo con reflejos y fade 0,34, hito
+  0,48, ramas 0,34; entrada lum 66,0->69,1 oscuro 29,5 %->28,5 % (centro
+  81,6->86,0), mitad 75,9->82,6 sin lavar el apagón, hermanas Plaza/
+  Zapopan intactas; Zona Cero integrada V42 intacta; ver CAMBIOS_V97.txt;
+  suite v97 5/5, QA tests/qa_v97_cdp.js 78/78, capturas
+  files/capturas_v97_colonias/) está en la rama muse/premium-v66, sobre la
+  V96.0.0. Siguiente peor candidato medido: Plaza entrada lum 67,7 /
+  oscuro 28,9 % (centro 85,4), luego Barranca entrada 69,9. Kit/APK/zip
+  itch siguen lagando tras V96 y se reconstruyen al final, sin APK hasta
+  que ella diga que está terminado. Sin push: la subida a «Sofevi-toxic»
+  va en otro chat y esta ronda quedará para la siguiente subida.
+- La V96.0.0 (ronda «siguiente tramo peor» encolada por Viridiana con un
+  «Continua» mientras corría la V95; re-auditoría 50 capturas entrada+mitad
+  Rec.709/oscuro lum<40 sobre V95: entrada Escuela vecina lum 66,0 oscuro
+  26,8 %, centro 78,0 —lo peor, empate en lum con Colonias pero centro y
+  mitad más bajos—; diagnóstico por bandas: fachada baja cayendo a lum 60,7
+  por triple velo apilado sobre la lámina pintada de día (grado nocturno +
+  viñeta escuela 0,42 + velo inferior 0,18, los más fuertes del juego);
+  rehecha la causa sin regenerar la escena: velos de escuela suavizados
+  (causa compartida medida en escuela/ruinas) y patio vivo propio con
+  reflectores cálidos y guirnalda de focos de posada tras la ruta, acotado a
+  escuela_vecina; entrada lum 66,0->78,5 oscuro 26,8 %->20,2 % (centro
+  78,0->93,7), mitad 70,2->83,0 sin lavar la noche, ruinas entrada
+  66,7->71,1 y escuela 72,2->79,0 por la causa compartida, Colonias intacta;
+  Zona Cero integrada V42 intacta; ver CAMBIOS_V96.txt; suite v96 5/5, QA
+  tests/qa_v96_cdp.js 78/78, capturas files/capturas_v96_escuela_vecina/)
+  está en la rama muse/premium-v66, sobre la V95.0.0. Siguiente peor
+  candidato medido: Colonias entrada lum 66,0 / oscuro 29,5 % (centro 81,6),
+  luego Barranca entrada 69,9. Kit/APK/zip itch siguen lagando tras V95 y se
+  reconstruyen al final, sin APK hasta que ella diga que está terminado. Sin
+  push (no reintentar sin que Viridiana lo pida).
+- La V95.0.0 (ronda «siguiente tramo peor» pedida por Viridiana tras la V93;
+  re-auditoría 50 capturas entrada+mitad Rec.709/oscuro lum<40 sobre V94:
+  entrada Plaza lum 65,2 oscuro 31,5 %, centro 82,3 —lo peor pese a la V91—;
+  diagnóstico por bandas: pie lum 34,6/69,4 % oscuro porque la franja de
+  suelo iba a alfa 0,34 en la entrada, losa superior grisácea, copas oscuras,
+  hito tapado; rehecha la causa sin repetir la V91: suelo vivo desde la
+  entrada en Colonias/Plaza/Zapopan sin piso falso, copas con filo de luz,
+  guirnalda alta y bajo cornisa, faroles más altos, cantera cálida,
+  Rotonda/Degollado 0,44; entrada lum 65,2->67,7 oscuro 31,5 %->28,9 %
+  (centro 82,3->85,4), mitad 75,2->79,4 sin lavar la noche, Colonias
+  entrada 65,8->66,0 y Zapopan 73,3->73,8 por la causa compartida; Zona Cero
+  integrada V42 intacta; ver CAMBIOS_V95.txt; suite v95 5/5, QA
+  tests/qa_v95_cdp.js 78/78, capturas files/capturas_v95_plaza/) está en la
+  rama muse/premium-v66, sobre la V94.0.0. Siguiente peor candidato medido:
+  Colonias entrada lum 66,0 / oscuro 29,5 % (centro 81,6) y Escuela vecina
+  entrada 66,0 / 26,8 % (centro 78,0), luego Escuela ruinas entrada 66,7.
+  Kit/APK/zip itch siguen lagando tras V94 y se reconstruyen al final, sin
+  APK hasta que ella diga que está terminado. Sin push (no reintentar sin
+  que Viridiana lo pida).
+- La V94.0.0 (sincronización proactiva: Zona Cero dentro del nivel pasó de
+  V41 a V42 standalone completa, los 7 backgrounds nuevos autorizados por
+  Viridiana sustituyendo los V39, sobre barrio vivo/interactivos/secretos/
+  retos/medallas; conservados candado tras La Calzada, progreso x/7, puente
+  +50 ◆ por zona una vez, guardado separado, fachadas tapatías V78 con atlas
+  POT y banner que no tapa en vertical/horizontal/giro; zona_cero.html
+  3.493.724 B, delta de fusión +3.487; ver CAMBIOS_V94.txt; suite v94 6/6,
+  QA tests/qa_v94_cdp.js con WebGL swiftshader, capturas en
+  ~/workspace/proactivity/zona_cero_v42_en_seme_escapo/capturas/) está en la
+  rama muse/premium-v66, sobre la V93.0.0. Kit/APK/zip itch siguen en V82 y
+  se reconstruyen al final, sin APK hasta que ella diga que está terminado.
+  Sin push (no reintentar sin que Viridiana lo pida).
+- La V93.0.0 (ronda «siguiente tramo peor» pedida 2026-12-19 02:17 en el chat
+  de Drive, encolada tras V90/V91 sin duplicar; re-auditoría 48 capturas
+  entrada+mitad Rec.709/oscuro lum<40: mitad Metro lum 63,0 oscuro 28,2 %,
+  centro 76,1 —lo peor, confirmado el candidato de V92—; rehecho como Metro
+  vivo Línea 3 de Guadalajara: azulejo claro, franja magenta/dorada, letrero
+  y mapa de línea entre columnas, carteles abstractos sin texto inventado,
+  banda táctil, foso-refugio legible; mitad lum 63,0->79,0 oscuro
+  28,2 %->14,8 % (centro 76,1->97,9), entrada 66,2->76,0 sin lavar el túnel;
+  ver CAMBIOS_V93.txt; suite v93 5/5, QA tests/qa_v93_cdp.js 78/78, capturas
+  files/capturas_v93_metro/) está en la rama muse/premium-v66, sobre la
+  V92.0.0. Siguiente peor candidato: Plaza entrada lum 65,2 / oscuro 31,5 %
+  (centro 82,3), luego Colonias entrada 65,8 y Escuela vecina entrada 65,9.
+  Sin push (no reintentar sin que Viridiana lo pida).
+- La V92.0.0 (siguiente tramo peor tras re-auditar 48 capturas entrada+mitad
+  Rec.709/oscuro lum<40: entrada Zapopan lum 62,7 oscuro 35,6 %, centro 80,2,
+  mitad 69,3 —lo peor—; rehecho como Zapopan vivo al anochecer: cielo
+  violeta-rosa, imagen propia levantada solo en ese tramo, Basílica legible,
+  Arcos de Zapopan, faroles con papel picado, bancas y suelo zapopan de
+  cantera rosada; entrada lum 62,7->72,3 oscuro 35,6 %->27,9 % (centro
+  80,2->93,7), mitad 69,3->81,0 sin lavarse; ver CAMBIOS_V92.txt; suite v92
+  5/5, QA tests/qa_v92_cdp.js 78/78, capturas files/capturas_v92_zapopan/)
+  está en la rama muse/premium-v66, sobre la V91.0.0. Siguiente peor
+  candidato: Metro mitad lum 63,0 / oscuro 28,2 % (centro 76,1), luego
+  Colonias entrada 65,4. Sin push (no reintentar sin que Viridiana lo pida).
+- La V91.0.0 (siguiente tramo peor tras re-auditar 48 capturas entrada+mitad
+  Rec.709/oscuro lum<40: entrada Plaza de las Jacarandas lum 56,0 oscuro 42,4 %,
+  centro 68,9, mitad 59,8 —lo peor—; rehecha como plaza viva de noche: cielo
+  violeta, imagen propia levantada solo en ese tramo, Rotonda/Degollado
+  legibles, faroles con guirnalda de focos, bancas, pétalos cayendo y suelo
+  plaza_noche; entrada lum 56,0->66,7 oscuro 42,4 %->30,7 % (centro
+  68,9->84,7), mitad 59,8->75,2 sin lavarse; ver CAMBIOS_V91.txt; suite v91
+  5/5, QA tests/qa_v91_cdp.js 78/78, capturas files/capturas_v91_plaza/) está
+  en la rama muse/premium-v66, sobre la V90.0.0. Siguiente peor candidato:
+  Zapopan entrada lum 62,7 / oscuro 35,7 % (centro 80,2), luego Metro mitad
+  63,0. Sin push (no reintentar sin que Viridiana lo pida).
+- La V90.0.0 (siguiente tramo peor tras re-auditar 44 capturas Rec.709/oscuro
+  lum<40: entrada Colonias de noche lum 51,3 oscuro 43,4 %, centro 59,3 —la peor—;
+  rehecha como colonia viva en el apagón: cielo violeta, imagen propia levantada
+  solo en ese tramo, ventanas cálidas escasas, faroles, postes con cables, tinacos,
+  tendedero, calle con reflejos y farol de fachada ya sin recorte en la caché;
+  entrada lum 51,3->65,8 oscuro 43,4 %->29,9 % (centro 59,3->80,5), mitad
+  60,6->75,6 sin lavarse; ver CAMBIOS_V90.txt; suite v90 5/5, QA
+  tests/qa_v90_cdp.js 78/78, capturas files/capturas_v90_colonias/) está en la
+  rama muse/premium-v66, sobre la V89.0.0. Siguiente peor candidato: Plaza
+  entrada. Sin push (el push a «Sofevi toxic» falló por autenticación en otro
+  chat: no reintentar sin que Viridiana lo pida).
+- La V89.0.0 (superficie/entrada de Espacio rehecha; ver CAMBIOS_V89.txt; suite
+  v89 4/4, QA tests/qa_v89_cdp.js 78/78) está en la rama muse/premium-v66,
+  sobre la V88.0.0.
+- La V88.0.0 (reaparición automática en pista al caer a la zanja de Cross:
+  secuencia 0,85 s golpe/lodo/motor ahogado → polvo → reaparece rodando antes
+  de la zanja con carrerilla de 760 u, cámara encuadrada y aviso en zona
+  segura; incluye la corrección sin banner en cinemática Cross; ver
+  CAMBIOS_V88.txt; suite v88 97/97, QA tests/qa_v88_cdp.js 78/78) está en la
+  rama muse/premium-v66, sobre la V87.0.0.
+- La V87.0.0 (efectos y sonidos de moto Cross: motor motocross procedural ligado a
+  gas/velocidad/marchas/carga/aire/nitro/petardeo, zanja con salpicadura de lodo y
+  motor que se ahoga y se apaga, pool de partículas por calidad/calma; ver
+  CAMBIOS_V87.txt; suites 453/453 en 32 + Cross, QA tests/qa_v87_cdp.js 78/78) está
+  en la rama muse/premium-v66, sobre la V86.0.0. Incluye V85/V86 ya entregadas.
+- La V86.0.0 (cinemática de llegada a Cross: 8 frames nuevos de Sofía caminando
+  a la pista, deteniéndose, agarrando el manubrio, pasando la pierna, sentada,
+  lista y arrancando; hoja assets/motocross/cross_intro_sheet.webp celda
+  448x256 ancla 256,246, misma escala que la hoja Cross; primera vez como La
+  Calzada, saltable con tecla/botón/tap, respeta opción cinemáticas y calma,
+  sin tocar guardado/balance; test v85_cross_cinematica 28/28, QA
+  tests/qa_v85_cdp.js) está en la rama muse/premium-v66, sobre la V84.0.0.
+- La V84.0.0 (siguiente tramo peor tras re-auditar todo: Plaza de las Jacarandas
+  rehecha con jacarandas/faroles/bancas y noche legible, lum mitad 53,9->76,7;
+  causa compartida de noche oscura corregida en Colonias/Zapopan/Escuela con
+  filo pisable en Escuela; banner horizontal ya no roza el HUD al girar; ver
+  CAMBIOS_V84.txt y QA_V84_PRUEBAS.txt; suites 345/345 en 29 + Cross, QA
+  tests/qa_v84_cdp.js) está en la rama muse/premium-v66, sobre la V83.0.0.
+  Siguiente peor candidato: Espacio (inicio postal muerta, lum 45,2).
+- La V83.0.0 (nada tapa el juego, parte compartida: banner slim bajo el HUD, toast/
+  bubble/card en zona segura con placeToast recalculado al girar, controles Cross
+  más bajos, giro/resize robusto con visualViewport y auto-sanación en el loop sin
+  reiniciar, selector vertical sin JUGAR sobre la descripción, bloqueadas legibles,
+  desbloqueo Zona Cero acotado, pausa/resultados 96dvh; ver CAMBIOS_V83.txt y
+  QA_V83_PRUEBAS.txt) está en la rama muse/premium-v66, sobre la V82.0.0 (Zona Cero
+  V41) y las anteriores V65–V81 resumidas abajo y en sus CAMBIOS/QA. Sin push.
+- La V76.0.0 (cuartos escondidos con identidad por mundo: ROOM_IDENTITIES 26
+  identidades únicas label/kind/layers/prop/floor/support/door, render
+  procedural cacheado, piso sólido y apoyos lógicos, puertas con sentido y
+  «↓ SALIDA» fuera de los botones, nombre propio en HUD/aviso/objetivo,
+  Parafalls sin fantasma de alcantarilla, Submarino sumergido, cámara de la
+  nave, secretas legibles al entrar y grieta escolar; bug submarino_bosque
+  corregido —salir ya no da gameover con contratos—; recompensas intactas
+  150/6/13/3, sin FLUX ni GPT; ver CAMBIOS_V76.txt y QA_V76_PRUEBAS.txt;
+  suites 174 ✓ mismo conteo (166 en V75) + Cross 1/1, QA tests/qa_v76_cdp.js
+  0 errores JS; capturas files/capturas_v76/) está en la
+  rama muse/premium-v66, sobre
+- La V75.0.0 (Puente Grande rehecho al nivel de referencia tras la auditoría de todo el juego:
+  muro y puerta-objetivo al anochecer en elevación lateral, teselado dentro del frame —fuera las
+  barras negras—, menú con arte lum 15,9→55,8, gameplay 42,7→81,6 sin negro, escala enemiga
+  0,72–0,94× Sofía con hitboxes intactas, HUD con zona segura bajo VOLVER, armas/aliados con
+  nombre, avisos de horda/jefe 10 s antes, fuente del lienzo que por fin se aplica, atlas en el
+  precache; reglas/contrato/guardado intactos, sin GPT ni FLUX; ver CAMBIOS_V75.txt y
+  QA_V75_PRUEBAS.txt; suites 235+1, QA tests/qa_v75_puente_cdp.js) está en la
+  rama muse/premium-v66, sobre
+- La V74.0.0 (fondos laterales nuevos en 7 tramos GDL —Parque, Zapopan, Tlaquepaque, Plaza,
+  Mercado, Colonias, Arcadas—: fuera la postal en perspectiva, sustitución en la misma ruta
+  assets/scenes/generated/*.webp, 1600×900, 0,53 MiB contra 2,68 MiB, focus 0,40–0,45;
+  ver CAMBIOS_V74.txt y QA_V74_PRUEBAS.txt; suites 227+1, QA tests/qa_v74_cdp.js) está en la
+  rama muse/premium-v66, sobre
+- La V73.0.0 (el tramo que se veía peor: Metro rehecho lateral sin perspectiva, Barranca con
+  lianas/crumble/cauce por paridad coprima, mercado con vehículos/tirolesas, escala enemiga
+  corregida, cuerpos que llegan al apoyo, hito reducido, guirnaldas ancladas, hora con apagón
+  declarado; ver CAMBIOS_V73.txt y QA_V73_PRUEBAS.txt; suites 223+1, QA tests/qa_v73_cdp.js)
+  está en la rama muse/premium-v66, sobre
+- La V72.0.0 (estación del tren ligero rehecha solo con vías frontales peligrosas + Guadalajara coherente en los 14 tramos; ver CAMBIOS_V72.txt y QA_V72_PRUEBAS.txt; suites 214+1, QA tests/qa_v72_cdp.js) está en la rama muse/premium-v66, sobre
+- La V71.0.0 (backgrounds completos: imagen propia de cada tramo GDL como capa principal con
+  noche real/suelo/túnel Metro, menú Puente con arte, cuartos variados por tramo, Cross con
+  motivo por pista, Calzada alineada por tramo + 5º fondo barranca + tarjetas procedurales +
+  toast corregido, Puente con mid/props/suelo/mood/halo, suelos texturizados y ambiente en
+  mundos de lámina, cinemáticas sin repeticiones y 3 fondos por jefe; declaración por
+  tramo/modo + tests/backgrounds.test.js 9/9; ver CAMBIOS_V71.txt y QA_V71_PRUEBAS.txt;
+  suites 197+1) está en la rama muse/premium-v66, sobre
+- La V70.0.0 (niveles: fases de jefe que faltaban con aviso específico por kind, capa reto ◆ por tramo
+  con recompensa única, momentos especiales —timbre escuela vecina, murciélagos Jacarandas, tren de la
+  Rata fase II, corriente bosque, meteoritos Emperador fase II—, parejas de enemigos con regla de banda,
+  paradas ruinas/fosa/parafalls_3, cadena alta Parafalls, ferry vecina, telégrafo de móviles, Cross pares
+  11/14/16, depósito decreciente al repetir, Puente oleada 8 verificado, bot honesto; ver CAMBIOS_V70.txt
+  y QA_V70_PRUEBAS.txt; suites 188+1, QA tests/qa_v70_cdp.js) está en la rama muse/premium-v66, sobre
+- La V69.0.0 (niveles: varias paradas por tramo —Espacio 3, Parafalls 1/2 y Metro segunda—, Guadalajara
+  anti-plantilla, arenas de jefe con rejas y excepciones, tablones Escuela, presupuestos Tlaquepaque/Escuela,
+  secretos con letrero, minPlatform respetado; Puente cola de niveles/oleadas 7-9/machete/tienda al instante;
+  Calzada anti-farmeo/cadena/carril libre; Cross pares/anti-spam/látigo ↓; Metro gracia de vía/señal +2 s;
+  ver CAMBIOS_V69.txt y QA_V69_PRUEBAS.txt; suite tests/level_geometry.test.js 21/21 y QA tests/qa_v69_cdp.js)
+  está en la rama muse/premium-v66, sobre la V68.1.0 y la V68.0.0 (pulido/rendimiento/flujo: adaptativa escritorio, precarga siguiente tramo, cuerpos GDL cacheados, Metro legible, calma global, opciones a Puente, depósito Calzada idempotente, precios/HP; ver CAMBIOS_V68.txt y QA_V68_PRUEBAS.txt; suite tests/v68_systems.test.js 8/8 y QA tests/qa_v68_cdp.js) está en la rama muse/premium-v66, sobre la V67.0.0, la V66.2.0, la V66.1.0 (cámara cerca) y la V66.0.0
+  (La Calzada estilo Burnout con escala real, Guadalajara a la hora dorada), desde muse/premium-v65
+  (V65.0.0), que a su vez salió de claude/hopeful-babbage-f417xz (V64.4.0). Sin push: subirla es decisión
+  de Viridiana.
+  La principal, feature/guadalajara-ruta6-typescript-contracts, sigue en la V64.3.0: va detrás, sin cambios
+  propios, así que avanza sin merge cuando se decida.
+- Qué trae cada versión: CAMBIOS_V75.txt, CAMBIOS_V74.txt, CAMBIOS_V73.txt, CAMBIOS_V72.txt, CAMBIOS_V71.txt, CAMBIOS_V70.txt, CAMBIOS_V69.txt, CAMBIOS_V68.txt, CAMBIOS_V67.txt, CAMBIOS_V66_2.txt, CAMBIOS_V66_1.txt, CAMBIOS_V66.txt, CAMBIOS_V65.txt y CAMBIOS_V64.txt. Qué se probó: QA_V75_PRUEBAS.txt, QA_V74_PRUEBAS.txt, QA_V73_PRUEBAS.txt, QA_V72_PRUEBAS.txt, QA_V71_PRUEBAS.txt, QA_V70_PRUEBAS.txt, QA_V69_PRUEBAS.txt, QA_V68_PRUEBAS.txt, QA_V67_PRUEBAS.txt, QA_V66_2_PRUEBAS.txt, QA_V66_1_PRUEBAS.txt, QA_V66_PRUEBAS.txt, QA_V65_PRUEBAS.txt y QA_V64_PRUEBAS.txt.
+- La Calzada (persecución en moto):
+  · la simulación está en js/core/chase.js;
+  · el dibujo, en js/app/chase_render.js (vehículos, objetos del camino, Sofía);
+  · la escena, en js/app/chase_scene.js: luz por tramo, cielo, asfalto, banqueta, clima, gradación y luces.
+  La escala vive en NS.Chase.SCALE (38 u = 1 m): no inventes tamaños por sprite.
+- Guadalajara (misión 1): la escena a la hora dorada está en js/app/guadalajara_scene.js (NS.GdlScene),
+  enganchada en render.js solo si missionId es 'guadalajara' (nunca por tema: metro/barranca se reusan
+  en especiales). Los actos de la ruta están en js/core/guadalajara_tapatio.js (escenas 0/4/7/10/13).
+  Si chase_scene.js falta, chase_render.js dibuja la calle de antes. Los umbrales de calidad están al principio de
+  chase_scene.js.
+- En la historia hay dos «V63.3.0» distintas: la de esta rama es el arte de La Calzada (CAMBIOS_V63.txt); la de la
+  principal son los desafíos de Cross (descritos en la V64.3.0 de CAMBIOS_V64.txt).
 - Al cambiar un archivo del juego:
   · sube su ?v= en Se_Me_Fue_El_Camion.html y lo mismo en la lista CODE de sw.js (tienen que coincidir);
   · sube también la CACHE de sw.js;
   · la versión vive en js/core/config.js, package.json y package-lock.json;
-  · js/app/zona_cero_bridge.js va en ?v=66.4.0 porque tests/zona_cero_integration.test.mjs revisa ese número. Si se
-    cambia el puente, hay que cambiar también la prueba;
+  · muchas pruebas de la línea 116 (tests/v*_*.test.js) revisan el número de versión exacto: al subir la versión hay que
+    cambiarlo también en ellas (en la 116.1 fueron 42 archivos);
+  · js/app/spatial_grid.js lo carga puente_grande_sobrevive.html con ?v=116.0.0 y va igual en EXTRA_CODE de sw.js;
   · zona_cero.html y puente_grande_sobrevive.html no llevan ?v=: van en EXTRA_CODE de sw.js y se vuelven a guardar
     con cada CACHE nueva.
 
 2. PRUEBAS
 - Sin navegador:
   · node tests/metro_trains.test.js (22)
-  · node tests/physics.test.js (40)
-  · node tests/motocross.test.js (8)
+  · node tests/physics.test.js (45)
+  · node tests/motocross.test.js (9)
   · node tests/parafalls_boss.test.js (10)
   · node tests/combate_v67.test.js (11): desvío, contraataque y patada bloqueada
+  · node tests/chase.test.js (18: escala, rozones, cadena, takedowns, tráfico vivo, cámara)
+  · node tests/qa_cdp.js [carpeta] (Chromium por CDP sin Playwright ni puertos: juega Calzada,
+    Guadalajara, Metro y Cross y guarda capturas; exige la política WebGL que el propio script crea).
+    Los qa_*_cdp.js de la línea 116 buscan Chromium en /opt/meta-chromium: en el chat de la V116.1 no se corrieron
+  · node tests/level_geometry.test.js (21: alcanzabilidad, paradas, anti-plantilla, arenas, población)
+  · node tests/qa_v69_cdp.js [carpeta] (Chromium CDP V69: cada mejora, escritorio+teléfono)
   · node tests/motocross.smoke.test.mjs (Cross: geometría, desafíos, checkpoints y victoria)
   · node tests/ultra_levels.test.mjs (5)
   Los .js de tests/ son CommonJS gracias a tests/package.json. Sin ese archivo no arrancan, porque la raíz declara
@@ -113,37 +511,47 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 19-12-2026 (versión 68.1.0)
   los ignora aunque queden en la carpeta del repositorio.
 - Último APK construido: SeMeFueElCamion-v64.2.0.apk. Pesa 91,6 MB y su certificado empieza con 782bb18d.
   SHA-256: e16298171597201d36719e42a6ba1a602709dda940d849763f8ead098e2b44c9
-  No trae nada de lo que llegó después: desafíos de Cross, La Calzada nueva, Zona Cero ni lo de la 68.
-  El siguiente sería el 68.1.0, con versionCode 680100.
+  No trae nada de lo que llegó después: desafíos de Cross, La Calzada nueva, Zona Cero, lo de la 68 ni lo de la 116.
+  El siguiente sería el 116.1.0, con versionCode 1160100.
 - python3 android/construir_apk.py --solo-preparar copia el juego a android/app/src/main/assets/www sin compilar. Esa
-  carpeta no se versiona. Con la 68.1.0 copió 773 archivos (97,5 MB), y las 322 rutas fijas «assets/…» del código
-  quedan dentro.
+  carpeta no se versiona. Con la 116.1.0 copió 806 archivos (101,1 MB; deja fuera 35 sin uso, 52,6 MB), y las 348
+  rutas fijas «assets/…» del código quedan dentro.
 
 4. PREGUNTAS QUE SIGUEN SIN RESPUESTA
-- ¿Avanzar la rama principal (feature/guadalajara-ruta6-typescript-contracts) a la V68.1.0?
-- ¿Subir la 68.1.0 a seme-escapo-otra-ves.ai.studio, que sigue en la 67.0.0?
-- ¿Construir el APK 68.1.0? Hacen falta la llave y el SDK.
+- ¿Avanzar la rama principal (feature/guadalajara-ruta6-typescript-contracts) a la V116.1.0?
+- ¿Subir la 116.1.0 a seme-escapo-otra-ves.ai.studio, que estaba en la 67.0.0?
+- ¿Subir la línea 116 a Sofevi-toxic? Llegó en zips; desde aquí solo se subió esta unión.
+- APK: por la regla de Viridiana, solo al final. Hacen falta la llave y el SDK.
 - ¿Cambiar a Sofía por el arte nuevo del zip?
 - ¿Pasar los atlas a WebP para bajar unos 10 MB del APK?
 
 5. FALTA PROBAR / YA SE SABE
+- V116.1:
+  · no se ha jugado en un teléfono real; solo en Chromium, emulando teléfonos;
+  · Zona Cero en horizontal se midió de 640×360 a 932×430. En un teléfono real las letras del sistema cambian los
+    anchos: con 900 px de ancho, el renglón de armas y herramientas queda con 17 px de holgura;
+  · Puente Grande junta los objetos de la V114 con las cajas de vida y los barriles de la V68: no se volvió a
+    balancear;
+  · los jefes con menos vida de la V116 (barranca, gdl_noche y tlaquepaque) se tomaron tal cual;
+  · si se quiere recuperar el horizonte de la V68.1, hay que medirlo de nuevo sobre las imágenes de la 116.
 - Nada de la V67 ni la Zona Cero acomodada se ha jugado en un teléfono real; solo en Chromium, emulando teléfonos.
 - Balance: lo que la V67 cambió de puntos, radios y tiempos se tomó tal cual. Con proyectiles, la patada ahora conviene
   más que antes. No se volvió a balancear.
-- Zona Cero en teléfono horizontal: los subtítulos de Sofía pueden tapar un momento los botones de acción. No
-  bloquean el toque (pointer-events:none). Ya pasaba antes.
+- Zona Cero: desde la V107 Sofía no habla ni salen avisos mientras se juega, así que sus subtítulos ya no tapan los
+  botones de acción en horizontal.
 - La Calzada nueva no se ha jugado en un teléfono real. En Chromium sin GPU, con calidad 1, dibujar un cuadro cuesta de
   3 a 8 veces más que antes: 13–22 ms contra 2,4–6,2 ms. Con 0,7 (RENDIMIENTO, o lo que pone AUTOMÁTICA en un equipo
   lento), en el teléfono emulado, baja a 8–11,5 ms. Hay que medirla en un teléfono con GPU y revisar que la noche se
   lea en pantalla chica. Números completos: QA_V64_PRUEBAS.txt.
 - El nivel del tren y los desafíos de Cross no se han jugado en un teléfono real. Falta revisar si alcanza el tiempo
   para reaccionar a los avisos del tren, la vibración y el sonido.
-- Avisos encimados. Lo que anotaba la 64.3 lo acomodó la V64.4.0 «HUD móvil» de la principal, que viene en la 64.5:
-  · en Cross, el aviso de arriba (#toast), la caja del desafío y la pila de avisos ya no se enciman, y cinco avisos ya
-    no se cortan arriba. La prueba de humo lo revisa en un teléfono horizontal;
-  · en el Metro, el aviso de arriba baja si se cruza con las placas del HUD. La prueba de humo lo revisa en vertical;
-    en horizontal no se ha medido.
+- RESUELTO en V65: el aviso (#toast) ya tiene cola con prioridad y zona segura bajo el recuadro del Metro y la
+  caja de desafíos de Cross; los avisos flotantes de Cross cuelgan bajo el HUD y ya no se cortan por arriba.
+  La tarjeta de tramo sigue pudiendo tapar unos segundos la caja del desafío al empezar una pista.
+  Desde la V107 no sale ningún aviso emergente durante el juego (toast solo en menús, pausa y resultados).
 - Guadalajara reconocible (V68.1):
+  · V116.1: en la misión de Guadalajara solo salen los nombres y dos letreros (El Parián y el mirador). La medida de
+    costo y las ideas de abajo son del horizonte sobre los fondos de la 68.1, que ahora solo es respaldo;
   · no se ha visto en un teléfono real;
   · en Chromium sin GPU (lienzo 3840×2160), lo nuevo cuesta de 0 a 10 ms por cuadro (hasta 6 %), según el área que
     cubre. Falta medirlo en un teléfono con GPU;

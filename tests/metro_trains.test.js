@@ -84,7 +84,7 @@ for (const difficulty of DIFFS) {
       near(h.speed, t.speed * sc.scale, 1e-6, `velocidad de la vía ${i}`);
       assert(h.dir === (t.dir < 0 ? -1 : 1), `sentido de la vía ${i}`);
       near(h.warnT, t.warn * k, 1e-9, `aviso de la vía ${i}`);
-      if (t.green) t.green.forEach((g, j) => near(h.green[j], g * k, 1e-9, `verde ${j} de la vía ${i}`));
+      if (t.green) t.green.forEach((g, j) => near(h.green[j], Math.max(1.2, g - 0.4) * k, 1e-9, `verde ${j} de la vía ${i} (V69 especial −0,4 s)`));
       assert(!!h.roof === !!t.ride, `techo surfeable de la vía ${i}`);
       if (h.roof) assert(h.roof.kind === 'train' && h.roof.gone && W.platforms.includes(h.roof), `techo de la vía ${i}`);
       assert(!!h.lever === !!t.manual, `palanca de la vía ${i}`);
@@ -168,7 +168,7 @@ for (const difficulty of ['normal', 'dificil']) {
       near(dur, wdur, 2.5 * DT, `duración de ${st} (#${i})`);
     }
     assert(seq.length >= 10, 'muy pocas vueltas en 40 s: ' + seq.length);
-    near(h2.green[0], 3.4 * k, 1e-9, 'primera pausa');
+    near(h2.green[0], 3.0 * k, 1e-9, 'primera pausa (V69: 3,4−0,4)');
   });
 }
 
@@ -409,15 +409,17 @@ test('cochera: palanca (patada) → aviso → el tren le quita 2 ♥ al jefe →
   });
   assert(boss.hp === hp0 - 2 && arrollada, `el tren no le quitó 2 ♥ al jefe (${hp0} → ${boss.hp})`);
   assert(!hurts, 'el tren lastimó a Sofía en el andén');
-  assert(h.state === 'cool' || h.state === 'ready', 'después del paso: ' + h.state);
-  // En enfriamiento la palanca no responde; después vuelve a estar lista.
-  if (h.state === 'cool') {
-    place(G, lever.x - 30, arena.y, arena);
-    run(G, 10, (i) => { P.invuln = 9; return { kickPressed: i === 0 }; }, null);
-    assert(h.state === 'cool', 'la palanca respondió en enfriamiento');
+  // V70 momento: al entrar en fase II (6→4 ♥) la Rata llama UNA vez al tren de maniobras con el aviso
+  // de palanca existente; después de ese segundo paso la vía enfría y vuelve a estar lista, sin tercer tren.
+  let secondWarn = h.state === 'warn' || h.state === 'pass';
+  for (let i = 0; i < 60 * 14 && h.state !== 'ready'; i++) {
+    run(G, 1, () => { P.invuln = 9; boss.x = X(600) - 40; });
+    if (h.state === 'warn' || h.state === 'pass') secondWarn = true;
   }
-  run(G, 60 * 4, () => { P.invuln = 9; });
+  assert(secondWarn, 'la fase II de la Rata no llamó al tren de maniobras');
   assert(h.state === 'ready', 'no volvió a estar lista: ' + h.state);
+  run(G, 60 * 3, () => { P.invuln = 9; });
+  assert(h.state === 'ready', 'llamó un tercer tren sin palanca: ' + h.state);
 });
 
 /* ---------- Puertas ---------- */

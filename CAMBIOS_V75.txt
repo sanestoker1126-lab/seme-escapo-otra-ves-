@@ -1,0 +1,87 @@
+V75.0.0 · PUENTE GRANDE AL NIVEL DE REFERENCIA (EL SIGUIENTE TRAMO PEOR)
+======================================================================
+Viridiana eligió «sigue con el siguiente tramo peor» tras V74. La auditoría
+fresca de todo el juego (117 capturas, luminancia medida) clasificó peor →
+mejor: 1) Puente Grande (menú casi negro lum 15,9, barras negras sin pintar
+en la calle 7,4–7,7 % de negro puro, enemigos ~35 px frente a Sofía ~90 px,
+HUD tapado por «VOLVER A MISIONES», «???» en aliados), 2) cuartos escondidos
+(alcantarilla repetida en todos los mundos), 3) Escuela en parada media,
+4) Espacio en parada media, 5) Barranca/Huentitán, 6) Cross, 7) Submarino,
+8) Guadalajara (referencia; Arcos/Centro/Portales NO son lo peor),
+9) La Calzada, 10) Metro/estación, 11) Parafalls, 12) secretos/cinemáticas/
+menú. V75 rehace Puente Grande completo; los cuartos quedan como siguiente
+candidato. Sin fondo GPT y sin FLUX (saldo 0): el atlas existente bastaba,
+como anticipó la auditoría.
+
+LAS DOS RAÍCES (verificadas, no supuestas)
+- Barras negras: el teselado recortaba FUERA del frame del atlas. El asfalto
+  variaba el recorte con cropFrac hasta 0,48 y ancho 0,78 del frame = 1,26;
+  a la derecha del frame el atlas de carretera es negro puro al 100 %, y eso
+  era lo que se pintaba en columnas. El parallax far/mid/street hacía lo
+  mismo (0,57 + 0,72 = 1,29) y además apilaba tres escenas translúcidas.
+- Título diminuto y texto pequeño en todo el modo: el setter de CX.font
+  guardaba la fuente pero nunca la aplicaba al lienzo; todo el texto se
+  dibujaba al tamaño por defecto pasara lo que pasara. Ahora se aplica vía
+  el descriptor del prototipo y la opción de texto grande sigue funcionando.
+
+QUÉ SE REHIZO (puente_grande_sobrevive.html, salvo lo indicado)
+- Fondo nuevo en elevación lateral, identidad de la cinemática: calle frente
+  a los muros al anochecer. Cielo de anochecer con luna, torres de la ciudad
+  (frame far, recorte dentro del frame), MURO de concreto con concertina,
+  troneras y franja pintada (mosaico cacheado 640×112, parallax 0,55),
+  PUERTA en el centro de la arena como objetivo legible: portón con letrero
+  «PUENTE GRANDE», torres de vigilancia, franja de advertencia, 15 luces de
+  progreso (una por minuto) y rendija de luz que crece con los 15 minutos.
+  Banqueta con guarnición amarilla, farolas con resplandor cacheado, coches
+  estacionados y quemados con los sprites del atlas (patrulla/troca, ~3,8 m)
+  en vez de trapecios con triángulo, props de calle (conos, vallas, tambos,
+  bloques, reja) que disimulan costuras y pasos de cebra del atlas.
+- Teselado corregido: cada recorte vive dentro de su frame; el asfalto es un
+  mosaico cacheado con espejo alterno y junta de dilatación (la costura se
+  lee intencional). Cero columnas sin pintar a cualquier cámara (probado en
+  extremos izquierdo/puerta/derecho y teléfono).
+- Menú con arte: la calle del atlas a pantalla completa con velo ligero,
+  título grande «PUENTE GRANDE / SOBREVIVE», Sofía a 118 px, botones de
+  dificultad mayores (196×56) con su zona táctil actualizada, récord,
+  controles y aviso de aliados/jefes legibles. Luminancia 15,9 → 55,8.
+- Escala correcta: Sofía 72 px; enemigo común 52–68 px (0,72–0,94×; antes
+  rata 34 px = 0,47×), bruto élite 88 (1,22×), jefes 118–156 (×1,15 al
+  dibujar). El radio de contacto de cada tipo quedó intacto (r declarado):
+  solo crece el dibujo, no la hitbox. Aliados 60–64 px con figura completa
+  (piernas, torso, cabeza, arma) en vez de formas sueltas. El Cerdo Narco
+  usa el sprite de cerdo (el frame «cerdo» del atlas era una rata blanca
+  gigante); el Verdugo es un encapuchado con hacha y el bruto un acorazado.
+- HUD sin solapes: zona segura en la esquina superior izquierda para el
+  botón «VOLVER A MISIONES» del juego principal (antes tapaba nivel y vida
+  en escritorio y teléfono); barra de XP tras esa zona, vida, armas con
+  nombre y nivel, aliados con nombre y horda de llegada (fuera «???»),
+  tiempo /15:00, bajas, horda/9, monedas, objetivo permanente abajo
+  («AGUANTA: LA PUERTA SE ABRE EN mm:ss» con flecha hacia la puerta).
+- Avisos justos tipo semáforo V72: píldora anticipada 10 s antes de cada
+  jefe («⚠ EL CERDO NARCO EN 8s — BUSCA ESPACIO») y de cada horda («HORDA
+  N EN Xs — LUEGO TIENDA»), flecha en el borde hacia el jefe vivo fuera de
+  pantalla y telégrafo de 0,5 s (anillo + «!») antes de la embestida del
+  Verdugo. Solo presentación: ningún tiempo ni daño cambió.
+- Tienda y subida de nivel sin HUD fantasma detrás; texto de tienda
+  proporcional a su caja (en teléfono horizontal desbordaba); derrota sin
+  líneas duplicadas encimadas; ranking legible sobre el menú; avisos
+  grandes escalonados para que no se encimen.
+- Rendimiento cacheado: mosaicos de asfalto/banqueta/cruce/skyline/muro y
+  resplandor pre-renderizados una vez; cielo cacheado por cubeta de ánimo;
+  fuera los degradados radiales por cuadro del fondo. Mismo método de
+  medición (240 cuadros step+draw en gameplay, Chromium sin GPU):
+  9,7 → 5,9 ms/cuadro.
+- Declaración verdadera en js/core/levels.js: capas
+  cielo-anochecer/skyline-far/muro-puerta/banqueta/asfalto/props-coches,
+  parallax 0,55. Los 7 atlas de Puente entran en el precache de sw.js
+  (antes solo el HTML: sin conexión el desafío podía abrir sin arte).
+- Versión 75.0.0 en config/package/lock/CACHE de sw.js y ?v= de config y
+  levels en HTML y sw.js (coinciden); Android deriva 750000 de config.js.
+
+SIN CAMBIOS DE REGLAS: 15 minutos, 9 oleadas con sus tiempos/tipos/ritmos,
+4 jefes a los 4/8/12/14 min, tienda entre hordas y precios, aliados y sus
+hordas de desbloqueo (2/4/6), récords y clave de guardado
+pg_sobrevive_save_v1, contrato postMessage (ready/close/victory/gameover),
+opciones heredadas por query (dificultad, shake, botones, zurdos, texto,
+musica, efectos, vib, calm, contraste, integrado) y geometría/hitboxes.
+No se tocaron estación V72, Metro V73, fondos V74 ni Guadalajara.

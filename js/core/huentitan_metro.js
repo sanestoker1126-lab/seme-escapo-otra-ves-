@@ -53,6 +53,7 @@
       thermals: [],
       birds: [],
       airCapsules: [],
+      fauna: [],   // V116 mariposas, ardillas y ranas del lago (ambiente, no estorban)
       miradoresFound: 0,
       pitayasGot: 0,
       totemsRung: 0,
@@ -120,9 +121,22 @@
           const pt = pickAt(plats, Math.floor(f * (n - 1)), midX + (k - 1) * 130, y0 + h * f);
           barranca.thermals.push({ id: `thm_${si}_${k}`, scene: si, x: pt.x - 26, y: pt.y, h: 115, cd: 0, phase: k * 1.7 });
         });
-        // Aves ambientales planeando en la barranca
-        for (let k = 0; k < 5; k++) {
-          barranca.birds.push({ scene: si, x: x0 + 60 + k * 145, y: y0 + 120 + (k % 3) * 230, vx: (k % 2 ? 1 : -1) * (28 + k * 6), phase: k * 1.1 });
+        // Aves ambientales planeando en la barranca (V116: bandada más nutrida)
+        for (let k = 0; k < 9; k++) {
+          barranca.birds.push({ scene: si, x: x0 + 50 + k * 95, y: y0 + 90 + (k % 4) * 190, vx: (k % 2 ? 1 : -1) * (26 + k * 5), phase: k * 1.1 });
+        }
+        // V116 · Fauna del cañón: mariposas entre las flores, ardillas en las repisas
+        // y ranas en la orilla del lago. Solo ambiente: no colisionan ni dan puntos.
+        for (let k = 0; k < 12; k++) {
+          const pt = pickAt(plats, Math.floor(((k + 0.5) / 12) * (n - 1)), midX, y0 + h * (k + 0.5) / 12);
+          barranca.fauna.push({ kind: 'mariposa', scene: si, x: pt.x + (k % 2 ? 46 : -46), y: pt.y - 54, baseX: pt.x + (k % 2 ? 46 : -46), baseY: pt.y - 54, phase: k * 1.37, hue: k % 4 });
+        }
+        for (let k = 0; k < 4; k++) {
+          const pt = pickAt(plats, Math.floor(((k + 0.3) / 4) * (n - 1)), midX, y0 + h * (k + 0.3) / 4);
+          barranca.fauna.push({ kind: 'ardilla', scene: si, x: pt.x - 30, y: pt.y, x1: pt.x - 70, x2: pt.x + 70, dir: k % 2 ? 1 : -1, phase: k * 2.1, flee: 0 });
+        }
+        for (let k = 0; k < 3; k++) {
+          barranca.fauna.push({ kind: 'rana', scene: si, x: x0 + 70 + k * 70, y: y1 - 42, baseY: y1 - 42, phase: k * 1.9, hop: 0 });
         }
         // Cápsulas de aire ascendente
         [0.22, 0.52, 0.80].forEach((f, k) => {
@@ -246,6 +260,28 @@
     if (B.scenes.includes(si)) {
       const sc = W.scenes[si];
       const bx0 = sc.x0 || 0, bx1 = bx0 + (sc.drawW || 800);
+      // V116 · Fauna: mariposas que revolotean, ardillas que corretean y huyen de
+      // Sofía sin estorbar, ranas que saltan en la orilla del lago.
+      for (const f of B.fauna) {
+        if (f.scene !== si) continue;
+        f.phase += dt * (f.kind === 'mariposa' ? 9 : 5);
+        if (f.kind === 'mariposa') {
+          f.x = f.baseX + Math.sin(f.phase * 0.37) * 42;
+          f.y = f.baseY + Math.sin(f.phase * 0.83) * 16;
+        } else if (f.kind === 'ardilla') {
+          const near = Math.abs(P.x - f.x) < 90 && Math.abs(P.y - f.y) < 60;
+          f.flee = near ? 1 : Math.max(0, f.flee - dt * 0.7);
+          if (near) f.dir = P.x < f.x ? 1 : -1;
+          f.x += f.dir * (f.flee > 0 ? 150 : 34) * dt;
+          if (f.x < f.x1) { f.x = f.x1; f.dir = 1; }
+          if (f.x > f.x2) { f.x = f.x2; f.dir = -1; }
+        } else if (f.kind === 'rana') {
+          f.hop = Math.max(0, f.hop - dt);
+          if (f.hop <= 0 && Math.sin(f.phase * 0.5) > 0.985) f.hop = 0.42;
+          const k = f.hop > 0 ? Math.sin((0.42 - f.hop) / 0.42 * Math.PI) : 0;
+          f.y = f.baseY - k * 26;
+        }
+      }
       // Aves planeando
       for (const b of B.birds) {
         if (b.scene !== si) continue;
@@ -392,10 +428,17 @@
           if (plus) c.t = Math.max(0, c.t - 3);
           if (run && first) run.gems += 2;
           const nHit = stunNearbyFoes(W, si, sig.x, sig.y - 20, 300, 2.6, '#58e8ff', ctx);
+          // V69: la señal en verde retrasa el tren cercano: +2 s de verde a la vía en verde más próxima.
+          let greenPlus = false;
+          if (W.metro) {
+            const tr = W.metro.trains.filter((h) => h.scene === si && h.state === 'green')
+              .sort((a, b) => Math.abs(a.y - sig.y) - Math.abs(b.y - sig.y))[0];
+            if (tr && Math.abs(tr.y - sig.y) < 520) { tr.dur += 2; greenPlus = true; }
+          }
           const pts = first ? addStreak(M, 260, 28, run, P, 'metro', ctx) : 0;
           ctx.emit('sfx', { name: 'signalSwitch' });
           ctx.burst(sig.x, sig.y - 26, '#7ef5ff', 14, 185);
-          ctx.message('signal', `🚦 SEÑAL L3 EN VERDE${plus ? ' (+3 s)' : ''}${nHit ? ` · ${nHit} ATURDIDOS` : ''}${pts ? ` · +${pts} PTS` : ''}`, 2, 1.9);
+          ctx.message('signal', `🚦 SEÑAL L3 EN VERDE${greenPlus ? ' · TREN RETRASADO +2 s' : ''}${plus ? ' (+3 s)' : ''}${nHit ? ` · ${nHit} ATURDIDOS` : ''}${pts ? ` · +${pts} PTS` : ''}`, 2, 1.9);
         }
       }
       // Boletos dorados exprés

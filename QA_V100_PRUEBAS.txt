@@ -1,0 +1,18 @@
+QA V100 · SOLO CAPAS VERDADERAS
+====================================================================================
+- Baseline V99 (0d501c1): test:node + test:cross en verde antes de tocar.
+- Auditoría: 63 capturas antes y 63 después, misma parada/método
+  (1280x720, Rec.709, oscuro lum<40, centro jugable), 0 errores JS.
+  Ningún tramo oscureció; Colonias 69,4->71,6, Barranca 69,6->73,5,
+  Plaza 72,0->74,5, Zapopan 73,6->76,0, Cross freestyle 75,9->81,6.
+- test:node completo en verde: 405 checks, suite nueva
+  tests/v100_capas_verdaderas.test.js 5/5 (regresión: falla si vuelve
+  viñeta CSS, cielo bajo imagen, velo duplicado, hito fantasma, atmósfera
+  V56, ambiente en mosaico, fachada terminal, relieve Cross o código muerto).
+- test:cross en verde.
+- QA Chromium tests/qa_v100_cdp.js: 90/90, escritorio 1280x720 +
+  teléfono 390x844 y 844x390 con giro sin reinicio, 0 errores JS,
+  nada tapa HUD ni controles (menú, Cross freestyle, Colonias).
+- test:contracts no corre en la VM (sin tsc), igual en baseline.
+- Sin APK (regla de Viridiana), sin publicar, sin push, sin FLUX.
+- Pendiente: prueba en Android real; kit/APK al final.

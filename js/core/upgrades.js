@@ -11,11 +11,11 @@
 
   /* Catálogo: costo por nivel (la longitud de `cost` es el nivel máximo). */
   const CATALOG = [
-    { id: 'vida', name: 'CORAZÓN EXTRA', icon: '♥', cost: [300, 750], text: '+1 vida máxima en cada misión por nivel.' },
+    { id: 'vida', name: 'CORAZÓN EXTRA', icon: '♥', cost: [300, 550], text: '+1 vida máxima en cada misión por nivel.' },
     { id: 'gatas', name: 'GATAS ENTRENADAS', icon: '🐾', cost: [200, 450], text: 'Luna y Morita se recuperan 1,5 s antes por nivel.' },
     { id: 'iman', name: 'IMÁN DE LA MOCHILA', icon: '✦', cost: [150, 350], text: 'El imán dura 4 s más por nivel y atrae desde más lejos.' },
     { id: 'escudo', name: 'ESCUDO DE SALIDA', icon: '◈', cost: [500], text: 'Empiezas cada misión (y cada reintento) con escudo.' },
-    { id: 'moto', name: 'MOTO REFORZADA', icon: '🏍', cost: [300, 600], text: 'La Calzada: +1 de resistencia de la moto por nivel.' },
+    { id: 'moto', name: 'MOTO REFORZADA', icon: '🏍', cost: [300, 450], text: 'La Calzada: +1 de resistencia de la moto por nivel.' },
     { id: 'nitro', name: 'TANQUE DE NITRO', icon: '⚡', cost: [200], text: 'La Calzada: empiezas con 25 de nitro extra.' }
   ];
   const byId = Object.fromEntries(CATALOG.map((u) => [u.id, u]));

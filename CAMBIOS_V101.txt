@@ -1,0 +1,56 @@
+V101.0.0 · MULTIFAMILIARES TAPATÍOS DE 5 PISOS («pon edificios reales de los
+que hay en las pequeñas ciudades de Guadalajara, de 5 pisos, con escaleras
+por en medio o por afuera»)
+====================================================================================
+Ronda pedida por Viridiana tras la V100. Sin APK hasta el final (regla suya),
+sin publicar, sin push (Sofevi-toxic en V98; V99-V101 locales hasta que ella
+diga subir), sin FLUX (saldo 0). Geometría/enemigos/economía/guardado/canon
+intactos. Zona Cero integrada V42 intacta.
+
+AUDITORÍA (capturas antes, misma parada)
+------------------------------------------------------------------------------------
+Edificios genéricos con luces prendidas (cuerpo de plataforma como losa con
+ventanas encendidas): Guadalajara, Colonias (gdl_noche), Azoteas, Zapopan,
+Arcadas, Tlaquepaque y Plaza. Sin edificios con luces: Mercado (puesto),
+Parque (talud), Barranca (roca), Metro (estación), Andén. Hitos de cantera
+con arcos que no son vivienda: Centro histórico y Portales.
+
+QUÉ SE PUSO (js/app/guadalajara_scene.js, paintMultifamiliar)
+------------------------------------------------------------------------------------
+- En esos 7 tramos, todo cuerpo de tamaño edificio (ancho >= 104, alto >= 96)
+  es ahora un multifamiliar real de colonia tapatía: 5 pisos siempre visibles,
+  cubo de escalera central abierto con descansos y barandal o escalera
+  exterior en zigzag (según semilla determinista del cuerpo), departamentos a
+  los lados, balcones con barandal, macetas de geranios y tendederos, ventanas
+  unas prendidas cálidas con cortinas y otras apagadas, minisplits, tinacos
+  en la azotea, portal de entrada con reja y placa, locales con cortina o
+  aparador en planta baja, medidores, bajante y cables cruzando la fachada.
+- 5 colores de colonia de día (cantera rosa, ocre, verde agua, blanco
+  sucio/rosa, azul gris) y 5 de noche; no se repite el mismo edificio en fila.
+- Ruta procedural cacheada en el cuerpo (se pinta una vez por plataforma,
+  como el resto): empata con la luz de cada tramo, pesa cero frames y la
+  losa genérica con ventanas ya no se dibuja ni debajo (regla V100).
+- Apagón sigue apagón: en Colonias solo ~30 % de ventanas prendidas; Plaza y
+  Zapopan siguen de noche/anochecer. Identidad de cada lugar intacta
+  (jacarandas/faroles de Plaza, papel picado de Zapopan, tendedero de Colonias).
+- Repisas chicas o bajas conservan apoyo simple: no fingen un edificio entero.
+
+MEDICIÓN ANTES -> DESPUÉS (1280x720, Rec.709, oscuro lum<40, centro jugable)
+------------------------------------------------------------------------------------
+Guadalajara entrada 111,0->111,0 (sin cuerpos de edificio en la entrada);
+Colonias entrada 71,1->72,2 centro 95,9->102,5; Colonias mitad 87,0->79,4
+centro 116,8->106,8; Azoteas 94,2->91,4; Zapopan 75,5->72,6; Arcadas
+95,8->90,9; Tlaquepaque 82,0->81,2; Plaza entrada 74,0->69,5 centro
+102,2->99,2; Plaza mitad 85,9->81,7 centro 111,9->111,3. Controles intactos:
+Mercado 75,3->75,3 y Barranca 73,0->73,0 exactos. El edificio detallado es
+algo más oscuro que la losa pálida que sustituye (cubo en sombra, balcones);
+ninguna noche se lavó y el centro jugable se mantiene legible.
+
+LÍMITES HONESTOS
+------------------------------------------------------------------------------------
+- Los 5 pisos se leen completos con su escalera, pero la altura del edificio
+  se comprime al cuerpo de la plataforma que sostiene la ruta: a escala real
+  (5 pisos ~15 m) taparía plataformas y gameplay. Puerta/ventanas/balcones
+  van proporcionados al piso, no a los 62 u de Sofía.
+- Arte procedural de fachada, no foto ni frame generado; sin prueba en
+  Android real; kit/APK al final, como siempre.

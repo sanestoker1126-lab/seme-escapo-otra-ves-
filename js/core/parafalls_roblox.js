@@ -37,7 +37,7 @@
       rings: [
         { x: 215, y: 245, pts: 150 },
         { x: -230, y: 455, pts: 150 },
-        { x: -185, y: 720, pts: 180 },
+        { x: 235, y: 560, pts: 180 },   // V70 reubicado sobre la cadena alta opcional
         { x: -245, y: 1270, pts: 180 }
       ],
       pads: [
@@ -61,7 +61,7 @@
       ],
       rings: [
         { x: 240, y: 1900, pts: 160 },
-        { x: 175, y: 2165, pts: 170 },
+        { x: -235, y: 2205, pts: 170 },   // V70 reubicado sobre la cadena alta opcional
         { x: -185, y: 2585, pts: 180 },
         { x: -230, y: 2890, pts: 200 }
       ],

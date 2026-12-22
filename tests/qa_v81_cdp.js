@@ -1,0 +1,179 @@
+/* QA V81 Zona Cero V40 dentro de Se me escapó como nivel tras La Calzada: candado, tarjeta de desbloqueo, entrada al iframe,
+   primeros segundos sin mensaje tapando y vuelta al menú. Uso: node tests/qa_v81_cdp.js [capturas] */
+'use strict';
+const fs = require('fs'), path = require('path'), crypto = require('crypto'), { spawn } = require('child_process');
+const ROOT = process.env.QA_ROOT || path.join(__dirname, '..');
+const OUT = process.argv[2] || '/tmp/qa-v81';
+fs.mkdirSync(OUT, { recursive: true });
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
+  '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg',
+  '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml', '.txt': 'text/plain' };
+const policyPath = '/var/lib/hatch-browser/rootfs-base/usr/share/hatch/chromium/webgl-allowed-domains.txt';
+const policySha = crypto.createHash('sha256').update(fs.readFileSync(policyPath)).digest('hex');
+const chrome = spawn('/opt/meta-chromium/chrome',
+  ['--headless=new', '--remote-debugging-pipe', '--no-first-run', '--no-sandbox',
+   '--user-data-dir=/tmp/qa-v81-perfil', '--disable-dev-shm-usage', '--mute-audio','--use-angle=swiftshader','--enable-unsafe-swiftshader',
+   '--hatch-webgl-allowed-domains-file=' + policyPath,
+   '--hatch-webgl-allowed-domains-sha256=' + policySha],
+  { stdio: ['ignore', 'pipe', 'pipe', 'pipe', 'pipe'] });
+chrome.stdio[3].on('error', () => {}); chrome.stdio[4].on('error', () => {});
+let buf = '', nextId = 1; const pending = new Map(); const errors = [];
+chrome.stdio[4].on('data', (d) => {
+  buf += d.toString();
+  let i; while ((i = buf.indexOf('\0')) >= 0) {
+    const raw = buf.slice(0, i); buf = buf.slice(i + 1);
+    if (!raw) continue;
+    let m; try { m = JSON.parse(raw); } catch { continue; }
+    if (m.id && pending.has(m.id)) { const p = pending.get(m.id); pending.delete(m.id); m.error ? p.rej(new Error(JSON.stringify(m.error))) : p.res(m.result); }
+    else if (m.method === 'Fetch.requestPaused') fulfill(m.params);
+    else if (m.method === 'Runtime.exceptionThrown') errors.push('exception: ' + (m.params.exceptionDetails.text || '') + ' ' + ((m.params.exceptionDetails.exception || {}).description || ''));
+    else if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error')
+      errors.push('console: ' + m.params.args.map((a) => a.value || a.description || '').join(' '));
+  }
+});
+let sessionId = null;
+function send(method, params = {}, session = true) {
+  const id = nextId++;
+  const msg = { id, method, params };
+  if (session && sessionId) msg.sessionId = sessionId;
+  return new Promise((res, rej) => { pending.set(id, { res, rej }); chrome.stdio[3].write(JSON.stringify(msg) + '\0'); });
+}
+async function fulfill(p) {
+  try {
+    const u = new URL(p.request.url);
+    if (u.hostname !== 'game.local') { await send('Fetch.failRequest', { requestId: p.requestId, errorReason: 'BlockedByClient' }); return; }
+    const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '');
+    const file = path.join(ROOT, rel);
+    if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+      await send('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: 404, body: '' }); return;
+    }
+    const body = fs.readFileSync(file).toString('base64');
+    await send('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: 200,
+      responseHeaders: [{ name: 'Content-Type', value: MIME[path.extname(file)] || 'application/octet-stream' }], body });
+  } catch (e) { /* la página pudo cerrarse */ }
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function ev(expr) {
+  const r = await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true });
+  if (r.exceptionDetails) throw new Error('evaluate: ' + JSON.stringify(r.exceptionDetails).slice(0, 600) + ' en: ' + expr.slice(0, 160));
+  return r.result.value;
+}
+async function shot(name) {
+  const r = await send('Page.captureScreenshot', { format: 'png' });
+  fs.writeFileSync(path.join(OUT, name), Buffer.from(r.data, 'base64'));
+  console.log('captura', name);
+}
+async function viewport(w, h, dsf) {
+  await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: dsf, mobile: dsf > 1 });
+  await sleep(300);
+}
+
+const fallos=[];
+function umbral(n,ok,d){console.log((ok?'✓ ':'✗ ')+n+' · '+d); if(!ok)fallos.push(n+': '+d);}
+(async()=>{
+  const t=await send('Target.createTarget',{url:'about:blank'},false);
+  const a=await send('Target.attachToTarget',{targetId:t.targetId,flatten:true},false);
+  sessionId=a.sessionId;
+  for(const d of ['Page','Runtime','Network']) await send(d+'.enable');
+  await send('Fetch.enable',{patterns:[{urlPattern:'*'}]});
+  await viewport(1280,720,1);
+  await send('Page.navigate',{url:'http://game.local/Se_Me_Fue_El_Camion.html?qa=1&manual=1'});
+  for(let i=0;i<100;i++){ if(await ev('!!(window.CAMION_QA&&CAMION_QA.G)').catch(()=>false))break; await sleep(200); }
+  await sleep(1500);
+  // 1) Bloqueado: sin pasar La Calzada
+  await ev(`localStorage.removeItem('camion-zona-cero-anunciado'); CAMION_QA.G.save.cleared={}; CAMION_QA.G.save.chase={wins:0}; CAMION_QA.opt.cinematics=false; CAMION_QA.menu(); true`);
+  await sleep(600);
+  let card=await ev(`(()=>{const b=document.querySelector('[data-m="zona_cero"]');return b?{disabled:b.disabled,text:b.textContent}:null})()`);
+  umbral('tarjeta bloqueada sin pasar La Calzada',!!card&&card.disabled&&/ATRÁPAME/.test(card.text),JSON.stringify(card));
+  await shot('01_selector_bloqueado_v81.png');
+  // 2) Desbloqueo al pasar La Calzada + tarjeta anuncio
+  await ev(`CAMION_QA.G.save.cleared={calzada:1}; CAMION_QA.menu(); true`);
+  await sleep(700);
+  let unlock=await ev(`!!document.getElementById('zonaUnlockCard')`);
+  umbral('tarjeta de desbloqueo al volver al menú',unlock,'zonaUnlockCard='+unlock);
+  await shot('02_desbloqueo_v81.png');
+  await ev(`document.querySelector('[data-zona-later]').click(); true`);
+  await sleep(300);
+  card=await ev(`(()=>{const b=document.querySelector('[data-m="zona_cero"]'); b.click(); return {disabled:b.disabled,text:b.textContent,title:document.getElementById('worldTitle').textContent}})()`);
+  await sleep(600);
+  umbral('tarjeta abierta y seleccionable',!!card&&!card.disabled&&/ZONA CERO/.test(card.title),JSON.stringify(card));
+  let art=await ev(`(()=>{const b=document.querySelector('[data-m="zona_cero"]');const cs=getComputedStyle(b);return{bg:cs.backgroundImage.slice(0,120),cardArt:cs.getPropertyValue('--cardArt')}})()`);
+  umbral('tarjeta Zona Cero con arte',/menu_centro/.test(art.bg+art.cardArt),JSON.stringify(art));
+  await shot('03_selector_zona_cero_v81.png');
+  // 3) Entrar: iframe con Zona Cero completo (guardado V38 previo: migra intacto)
+  await ev(`localStorage.setItem('sofia-zona-cero-v16-progress',JSON.stringify({unlocked:2,completed:[false,false,false,false,false,false,false],best:[777,0,0,0,0,0,0],bosses:[true,false,false,false,false,false,false],modes:{survival:{bestTime:60,bestWave:3,bestScore:500},timeattack:{best:[90,0,0,0,0,0,0],bestScore:400},melee:{bestScore:300,bestKills:20,bestTime:80}}})); true`);
+  await ev(`CAMION_QA.start('zona_cero',0,true); true`);
+  await sleep(3500);
+  let inside=await ev(`(()=>{const ov=document.getElementById('zonaCeroOverlay');const fr=ov&&ov.querySelector('iframe');let inner=null;try{inner=fr.contentDocument.title+'|'+fr.contentDocument.title.length>0}catch(e){inner='err:'+e.message}return{overlay:!!ov,src:fr&&fr.getAttribute('src'),inner}})()`);
+  umbral('Zona Cero jugándose dentro (iframe)',inside.overlay&&inside.src==='zona_cero.html',JSON.stringify(inside));
+  for(let i=0;i<24;i++){ if(!await ev(`!!document.getElementById('zonaCeroLoading')`))break; await sleep(500); }
+  let backBtn=await ev(`(()=>{const b=document.querySelector('#zonaCeroOverlay button');const r=b.getBoundingClientRect();return{h:Math.round(r.height),loading:!!document.getElementById('zonaCeroLoading')}})()`);
+  umbral('botón volver >=44px y carga terminada',backBtn.h>=44&&!backBtn.loading,JSON.stringify(backBtn));
+  let bankBefore=await ev(`CAMION_QA.G.save.bank|0`);
+  await ev(`window.postMessage({type:'zona-cero:progress',cleared:7},'*'); true`);
+  await sleep(500);
+  let bankAfter=await ev(`CAMION_QA.G.save.bank|0`);
+  umbral('postMessage ajeno no paga cristales',bankAfter===bankBefore,JSON.stringify({bankBefore,bankAfter}));
+  let v40=null;
+  for(let i=0;i<20;i++){ v40=await ev(`(()=>{const fr=document.querySelector('#zonaCeroOverlay iframe');const w=fr.contentWindow;const g=w.web3dGame;if(!g)return{web3d:false,title:fr.contentDocument.title};return{web3d:true,title:fr.contentDocument.title,frames:g.sprite.frames,fachadas:g.artInfo.fachadas||null,state:g.state,mode:g.mode,bosses:g.levels.map(l=>l.boss&&l.boss.name),modeBtns:fr.contentDocument.querySelectorAll('#levelSelect .level-btn').length,progressBosses:g.progress.bosses,progressModes:Object.keys(g.progress.modes),best0:g.progress.best[0],secretsTotal:g.secrets.total,secretDefs:Object.values(g.secrets.defs).reduce((a,b)=>a+b.length,0),challengeDefs:Object.keys(g.challenges.defs).length,medals:g.progress.medals,challenges:g.progress.challenges,interKinds:g.interactives.kinds,bgCount:g.backgrounds?g.backgrounds.count:null,bgEmbedded:g.backgrounds?g.backgrounds.embedded:null,selectorText:fr.contentDocument.getElementById('levelSelect').textContent}})()`);
+    if(v40.web3d&&v40.fachadas)break; await sleep(500); }
+  umbral('Zona Cero V40 dentro (titulo, 228 frames, jefes y modos)',v40.web3d&&/V40/.test(v40.title)&&v40.frames===228&&v40.bosses.length===7&&v40.bosses.every(Boolean)&&v40.modeBtns>=10,JSON.stringify(v40));
+  umbral('atlas fachadas V78 cargado (POT, no negro)',v40.fachadas==='cargadas',JSON.stringify({fachadas:v40.fachadas}));
+  umbral('secretos/retos/medallas e interactivos V39-V40 dentro',v40.secretDefs===21&&v40.challengeDefs===7&&v40.interKinds.length===7&&v40.interKinds.includes('tren')&&/Secretos 0\/3/.test(v40.selectorText),JSON.stringify({secretDefs:v40.secretDefs,challengeDefs:v40.challengeDefs,interKinds:v40.interKinds}));
+  umbral('guardado V38 migra intacto y secretos/medallas nacen vacios',v40.best0===777&&v40.progressBosses[0]===true&&v40.secretsTotal===0&&v40.medals.every(m=>m===0)&&v40.challenges.every(c=>!c),JSON.stringify({best0:v40.best0,bosses:v40.progressBosses,secretsTotal:v40.secretsTotal,medals:v40.medals}));
+  umbral('fondos V39 de Viridiana embebidos (7 zonas)',v40.bgCount===7&&v40.bgEmbedded===true,JSON.stringify({bgCount:v40.bgCount,bgEmbedded:v40.bgEmbedded}));
+  await shot('04_zona_cero_dentro_v81.png');
+  await shot('04b_selector_secretos_medallas_v81.png');
+  // 4) Primeros segundos de partida: banner pequeño arriba, no tapa
+  await ev(`(()=>{const fr=document.querySelector('#zonaCeroOverlay iframe');const d=fr.contentDocument;const btn=[...d.querySelectorAll('button')].find(b=>/ENTRAR|JUGAR|CENTRO/i.test(b.textContent)&&b.offsetParent);if(btn)btn.click();return btn?btn.textContent.trim():'sin boton'})()`);
+  await sleep(1200);
+  let banner=await ev(`(()=>{const fr=document.querySelector('#zonaCeroOverlay iframe');const d=fr.contentDocument;const b=d.getElementById('bigBanner');if(!b)return null;const r=b.getBoundingClientRect();return{show:b.classList.contains('show'),top:Math.round(r.top),h:Math.round(r.height),vh:fr.clientHeight,title:(d.getElementById('bigBannerTitle')||{}).textContent}})()`);
+  umbral('mensaje inicial no tapa (arriba, pequeño)',!banner||!banner.show||(banner.top<banner.vh*0.2&&banner.h<banner.vh*0.25),JSON.stringify(banner));
+  await shot('05_primeros_segundos_v81.png');
+  await sleep(2500);
+  await shot('05b_edificios_fachadas_v81.png');
+  let centro=await ev(`(()=>{const fr=document.querySelector('#zonaCeroOverlay iframe');const g=fr.contentWindow.web3dGame;g.progress.unlocked=7;g.selectLevel(0);g.reset();g.start();g.spawnClock=1000;g.zombies.length=0;return{state:g.state,level:g.level.id}})()`);
+  await sleep(1500);
+  let fronts=await ev(`(()=>{const fr=document.querySelector('#zonaCeroOverlay iframe');const g=fr.contentWindow.web3dGame;const f=g.scene.filter(e=>e.tag==='facade'&&e.tex&&e.tex[0]>=48).length;const d=g.levels[0].boss;g.spawnZombie(d.type,true,d);const b=g.zombies[g.zombies.length-1];return{fronts:f,boss:b&&b.bossName,bossHp:b&&b.hp}})()`);
+  umbral('Centro jugable con frentes tapatios y jefe',centro.state==='play'&&fronts.fronts>0&&fronts.boss==='El Campanero de la Catedral',JSON.stringify({centro,...fronts}));
+  await shot('05c_centro_fachadas_jefe_v81.png');
+  await ev(`(()=>{const fr=document.querySelector('#zonaCeroOverlay iframe');const g=fr.contentWindow.web3dGame;g.selectLevel(3);g.reset();g.start();g.spawnClock=1000;g.zombies.length=0;return true})()`);
+  await sleep(1500);
+  let juarez=await ev(`(()=>{const fr=document.querySelector('#zonaCeroOverlay iframe');const g=fr.contentWindow.web3dGame;return{level:g.level.id,fronts:g.scene.filter(e=>e.tag==='facade'&&e.tex&&e.tex[0]>=48).length}})()`);
+  umbral('Juarez conserva identidad V37 sin frentes coloniales',juarez.level==='juarez'&&juarez.fronts===0,JSON.stringify(juarez));
+  await shot('05d_juarez_neon_v81.png');
+  await ev(`(()=>{const fr=document.querySelector('#zonaCeroOverlay iframe');const g=fr.contentWindow.web3dGame;g.selectLevel(2);g.reset();g.start();g.spawnClock=1000;g.zombies.length=0;g.train.forceWarn();return true})()`);
+  await sleep(900);
+  let tren=await ev(`(()=>{const fr=document.querySelector('#zonaCeroOverlay iframe');const g=fr.contentWindow.web3dGame;const d=fr.contentDocument;const b=d.getElementById('bigBanner');const r=b?b.getBoundingClientRect():null;return{level:g.level.id,phase:g.train.phase,side:g.train.side,bannerShow:!!(b&&b.classList.contains('show')),bannerTop:r?Math.round(r.top):null,vh:fr.clientHeight}})()`);
+  umbral('tren ligero Calzada avisa sin tapar controles',tren.level==='calzada'&&(tren.phase==='warn'||tren.phase==='run')&&(!tren.bannerShow||tren.bannerTop<tren.vh*0.25),JSON.stringify(tren));
+  await shot('05f_calzada_tren_v81.png');
+  await ev(`(()=>{const fr=document.querySelector('#zonaCeroOverlay iframe');const g=fr.contentWindow.web3dGame;g.train.tick(3.4);g.train.tick(0.8);return true})()`);
+  await sleep(700);
+  let trenRun=await ev(`(()=>{const fr=document.querySelector('#zonaCeroOverlay iframe');const g=fr.contentWindow.web3dGame;return{phase:g.train.phase,z:Math.round(g.train.z)}})()`);
+  umbral('tren ligero pasa por su carril',trenRun.phase==='run',JSON.stringify(trenRun));
+  await shot('05g_calzada_tren_pasa_v81.png');
+  let surv=await ev(`(()=>{const fr=document.querySelector('#zonaCeroOverlay iframe');const g=fr.contentWindow.web3dGame;g.showMenu();g.setMode('survival');g.reset();g.start();return{mode:g.mode,state:g.state}})()`);
+  await sleep(1200);
+  umbral('modo Supervivencia jugable dentro del nivel',surv.mode==='survival'&&surv.state==='play',JSON.stringify(surv));
+  await shot('05e_supervivencia_v81.png');
+  // 5) Progreso -> cristales una vez; volver al menú
+  let bank0=await ev(`CAMION_QA.G.save.bank|0`);
+  await ev(`localStorage.setItem('sofia-zona-cero-v16-progress',JSON.stringify({unlocked:2,completed:[true,false,false,false,false,false,false],best:[100,0,0,0,0,0,0],bosses:[true,false,false,false,false,false,false],modes:{survival:{bestTime:60,bestWave:3,bestScore:500},timeattack:{best:[90,0,0,0,0,0,0],bestScore:400},melee:{bestScore:300,bestKills:20,bestTime:80}}})); true`);
+  await sleep(2200);
+  let prog=await ev(`({bank:CAMION_QA.G.save.bank|0,cleared:CAMION_QA.G.save.cleared.zona_cero,rewarded:CAMION_QA.G.save.zonaCeroRewarded})`);
+  umbral('zona liberada paga +50 ◆ una vez',prog.bank===bank0+50&&prog.cleared===1&&prog.rewarded===1,JSON.stringify({bank0,...prog}));
+  await ev(`(()=>{const fr=document.querySelector('#zonaCeroOverlay iframe');document.querySelector('#zonaCeroOverlay button').click();return true})()`);
+  await sleep(700);
+  let back=await ev(`({overlay:!!document.getElementById('zonaCeroOverlay'),menu:document.getElementById('menu').offsetParent!==null||getComputedStyle(document.getElementById('menu')).display!=='none'})`);
+  umbral('volver al menú de Se me escapó',!back.overlay,JSON.stringify(back));
+  await shot('06_vuelta_menu_v81.png');
+  // 6) Teléfono vertical: selector con Zona Cero
+  await viewport(390,844,2);
+  await ev(`CAMION_QA.menu(); const b=document.querySelector('[data-m="zona_cero"]'); if(b)b.click(); true`);
+  await sleep(700);
+  await shot('07_telefono_v81.png');
+  console.log('errores JS:',errors.length,errors.slice(0,5));
+  if(errors.length)fallos.push('errores JS: '+errors.join(' | '));
+  console.log(fallos.length?('FALLOS: '+fallos.join(' ;; ')):'QA V81 OK');
+  chrome.kill(); process.exit(fallos.length?2:0);
+})().catch(e=>{console.error(e);chrome.kill();process.exit(2);});

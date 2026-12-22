@@ -9,13 +9,15 @@
   const opts = {
     bloom: true,
     volumetrics: true,
-    quality: 'auto'
+    quality: 'auto',
+    calm: false   // V116.1: la opción «tranquilo» del juego (antes solo se leía prefers-reduced-motion)
   };
   function setOptions(o) {
     if (!o) return;
     if (o.bloom != null) opts.bloom = !!o.bloom;
     if (o.volumetrics != null) opts.volumetrics = !!o.volumetrics;
     if (o.quality != null) opts.quality = o.quality;
+    if (o.calm != null) opts.calm = !!o.calm;
   }
 
   /* ---------- Paletas atmosféricas y de iluminación por bioma ---------- */
@@ -754,7 +756,7 @@
   /* ---------- Luz volumétrica en espacio de pantalla + Bloom HDR + FX de velocidad ---------- */
   function drawScreenPost(ctx, G, V, T, WM, cw, ch, dpr, qScale) {
     if (!G || !G.world || !G.P) return;
-    const calm = !!(REDUCED && REDUCED.matches);
+    const calm = !!opts.calm || !!(REDUCED && REDUCED.matches);
     const bio = BIOMES[G.missionId] || BIOMES.escuela;
     const scTheme = G.world.scenes && G.world.scenes[G.tramo] ? G.world.scenes[G.tramo].theme : G.missionId;
     const activeBio = BIOMES[scTheme] || bio;
@@ -897,15 +899,16 @@
       ctx.restore();
     }
 
-    // 3) Líneas de velocidad en Dash / Turbo + Viñeta de peligro con 1 vida
+    // 3) Líneas de velocidad + Viñeta de peligro con 1 vida
+    /* V116.1 · En dash y a gran velocidad las líneas son las de la V65 (drawPremiumAmbient en render.js: bordes,
+       hacia atrás del movimiento). Estas radiales se dibujaban encima a la vez; ahora quedan solo con la Supernova. */
     if (!calm) {
-      const speed = Math.hypot(P.vx || 0, P.vy || 0);
-      if (P.dashT > 0 || P.supernova || speed > 520) {
+      if (P.supernova) {
         ctx.save();
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.globalCompositeOperation = 'lighter';
-        const intensity = P.dashT > 0 ? 0.38 : Math.min(0.32, (speed - 500) / 700);
-        ctx.strokeStyle = P.supernova ? 'rgba(255, 224, 112, ' + intensity + ')' : 'rgba(130, 238, 255, ' + intensity + ')';
+        const intensity = 0.32;
+        ctx.strokeStyle = 'rgba(255, 224, 112, ' + intensity + ')';
         ctx.lineWidth = Math.max(1.5, dpr * 1.4);
         const cx = cw * 0.5, cy = ch * 0.5, R = Math.hypot(cw, ch) * 0.55;
         ctx.beginPath();
@@ -944,7 +947,7 @@
     if (!opts.volumetrics && !opts.bloom) return;
     if (fxQ < 0.6) return;
     syncFxGradCtx(ctx);
-    const calm = !!(REDUCED && REDUCED.matches);
+    const calm = !!opts.calm || !!(REDUCED && REDUCED.matches);
     const P = S.P;
     ctx.save();
     // Reflejos especulares del asfalto bajo los vehículos + cono de faro de la moto de Sofía
@@ -1024,7 +1027,7 @@
   function drawCrossPost(ctx, S, W, H, pal, T, fxQual) {
     if ((!opts.volumetrics && !opts.bloom) || fxQual < 0.6) return;
     syncFxGradCtx(ctx);
-    const calm = !!(REDUCED && REDUCED.matches);
+    const calm = !!opts.calm || !!(REDUCED && REDUCED.matches);
     const P = S.P;
     ctx.save();
     // Rayos dorados y motas de polvo de la sierra jalisciense

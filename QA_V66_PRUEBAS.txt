@@ -1,0 +1,51 @@
+QA V66.0.0 · 15-12-2026
+
+LÍNEA BASE V65 (antes de tocar código, rama muse/premium-v66 desde fa22b5e)
+- physics 45/45 · metro_trains 22/22 · motocross 9/9 · parafalls_boss 10/10 · motocross smoke 1/1.
+
+DESPUÉS (mismas suites + nueva)
+- physics 45/45 · metro_trains 22/22 · motocross 9/9 · parafalls_boss 10/10 · motocross smoke 1/1.
+- NUEVA tests/chase.test.js 16/16: ratios de escala (moto vs coche vs tráiler, Sofía vs moto),
+  rozón una sola vez por vehículo, cadena sube y expira, golpe rompe la cadena, patada clasifica
+  DERRIBO LATERAL y pone banner, tráfico civil reacciona sin salirse de los carriles y no se aparta
+  junto a zanjas, wreck justo, y bot de 3600 pasos sin NaN con rozones y derribos reales.
+- node --check en todos los JS tocados y en sw.js: sin errores.
+- Guadalajara: actos disparan en escenas 0/4/7/10/13 con su objetivo; summary da 5/5 con
+  routeComplete true (antes el Acto V pedía la escena 16 y era imposible). 14 tramos en orden,
+  IDs/geometría/checkpoints/guardado intactos; metro devuelve false en la escena nueva (arte intacto)
+  y el gate es por missionId, así las especiales que reusan metro/barranca no cambian.
+- Calidad automática: prueba unitaria de la lógica (la vieja se quedaba en 0,92; la nueva recupera
+  0,92 → 0,96 → 1,0).
+
+CHROMIUM REAL (tests/qa_cdp.js: CDP por pipe, sin Playwright ni puertos, intercepción game.local)
+- La Calzada conduciendo 720 pasos con tráfico: x=10171, v=800, 2 rozones reales, cadena activa,
+  1528 pts, sin perder vida. Takedown con patada: derribos 1, estilo kick, banner
+  «¡TAKEDOWN! / DERRIBO LATERAL ×1» visible en captura (se captura el lienzo en el mismo evaluate
+  porque el banner dura 1,6 s y la captura CDP tarda más; por eso esa imagen no trae botones DOM).
+- Escala en captura: moto de Sofía junto a sedán y tráiler alineados en carriles vecinos
+  (sedán 171 u = 4,5 m; tráiler 418 u = 11 m; escala 38 u/m).
+- Guadalajara escritorio 1280×720: tramos 2 (colonias), 4 (centro histórico), 12 (andén/tren ligero)
+  y 14 (plaza final, HUD «ACTO 5/5»); teléfono 390×844 dsf2 tramo 2. Tras la primera captura se
+  aclaró la escena (paletas cantera luminosa, hito más chico, lavado dorado) porque los tramos no
+  pintados seguían oscuros; se repitió la captura y mejoró, aunque siguen siendo atardecer más
+  apagado que los paneles PRO pintados: es arte procedural, no ilustración nueva.
+- Regresión: Metro L3 teléfono y Cross horizontal 844×390 (la tarjeta de tramo ya no tapa la caja
+  de desafío; queda bajo ella).
+- Errores JS en toda la ruta: 0. Avisos esperados: 0.
+
+SIN PROBAR / RIESGOS
+- Teléfono real con GPU: rendimiento sostenido, vibración, legibilidad de la moto (ahora más chica,
+  a escala) y de Guadalajara dorada. La calidad automática ahora se recupera, pero su cadencia
+  (~11 s por escalón) no se midió en hardware real.
+- APK 66.0.0 no construido: la llave de firma Android no está en el repositorio.
+- Playwright sigue sin estar instalado; la ruta CDP replica el QA pero no es la suite Playwright.
+- Balance Burnout jugado por bot/QA, no por una persona: la cadena multiplica puntos (récords
+  viejos incomparables) y el nitro se gana más fácil; jefes de 5–7 HP podrían abaratarse.
+- Contacto con vehículos ahora a |Δcarril| < 0,38 (antes 0,62) para que el rozón apretado exista:
+  cambia la sensación de choque/patada/duelo; verificado por tests y bot, no por manos humanas.
+- Jefes de duelo aún algo altos por su arte caricaturesco (recortados 12 %); vocho/taxi algo más
+  cortos por el tope de alto. Zoom de velocidad 4 % sobre el panorama.
+- Guadalajara: el viaducto del tren y las arcadas cercanas son lo más parecido a una repisa;
+  mitigado por alfa/velado, pero conviene mirarlo en teléfono. Cielo antiguo visible solo si la
+  cámara sube sobre el inicio del primer tramo.
+- Sin push a GitHub: rama local muse/premium-v66. Subirla es decisión de Viridiana.

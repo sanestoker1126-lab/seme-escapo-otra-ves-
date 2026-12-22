@@ -1,0 +1,19 @@
+V85.0.0 · Cinemática de llegada a la pista de Cross
+- 8 frames nuevos generados con GPT (referencias: hoja Cross V83 y Sofía):
+  llega_camina_1, llega_camina_2, se_detiene, agarra_manubrio, pasa_pierna
+  (rehcho: pierna doblada sobre el asiento, no estirada al manubrio),
+  sentada_acomoda, lista, arranca. Fondo transparente, sin texto.
+- Hoja assets/motocross/cross_intro_sheet.webp, celda 448x256, ancla
+  256,246; la moto mide 232 px de ancho con base y=246 igual que la hoja
+  Cross de gameplay, así enlaza con ride/accel sin brincar.
+- Integración en el propio Cross (no pantalla aparte): primera vez como La
+  Calzada (clave camion-cinematic-cross-seen), respeta la opción de
+  cinemáticas y el modo calma/reduced motion, dura ~4,1 s, saltable al
+  instante con tecla, botón, mando o tap en el canvas, chip SALTAR bajo el
+  panel de misión sin tapar HUD ni controles. Durante la cinemática no se
+  simula; si la hoja no carga en 1,5 s entra directo a jugar. Precarga +
+  precache SW. Sin tocar guardado ni balance. Versión 85.0.0 consistente.
+- Pruebas: test:node completo en verde (incl. v85_cross_cinematica 28/28),
+  test:cross en verde, QA Chromium escritorio+teléfono 8/8, 0 errores JS.
+- Sin APK ni zip de itch (regla de Viridiana: hasta el final), sin push,
+  sin publicar, sin FLUX.

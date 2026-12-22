@@ -150,14 +150,18 @@
     }
     // V52 · Ruido filtrado (agua): un búfer de ruido blanco por un pasabanda que barre de f0 a f1.
     let noiseBuf = null;
+    function ensureNoiseBuf() {
+      if (!noiseBuf) {
+        noiseBuf = AC.createBuffer(1, Math.floor(AC.sampleRate * 0.8), AC.sampleRate);
+        const ch = noiseBuf.getChannelData(0);
+        for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+      }
+      return noiseBuf;
+    }
     function noise(d, vol = 0.06, f0 = 1200, f1 = 400, when = 0, q = 1.2) {
       if (!AC) return;
       try {
-        if (!noiseBuf) {
-          noiseBuf = AC.createBuffer(1, Math.floor(AC.sampleRate * 0.8), AC.sampleRate);
-          const ch = noiseBuf.getChannelData(0);
-          for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
-        }
+        ensureNoiseBuf();
         const t = AC.currentTime + when, src = AC.createBufferSource(), bp = AC.createBiquadFilter(), g = AC.createGain();
         f0 *= pitchK; f1 *= pitchK;
         src.buffer = noiseBuf; bp.type = 'bandpass'; bp.Q.value = q;
@@ -166,8 +170,13 @@
         src.connect(bp); bp.connect(g); g.connect(sfxOut()); src.start(t); src.stop(t + d + 0.02);
       } catch (_) { /* audio no disponible */ }
     }
+    let lastVibAt = -1e9, lastVibKey = '';
     function vibrate(ms) {
       if (!opt.vib) return;
+      // V67: dedupe temporal — el mismo patrón en <90 ms (p. ej. sfx hurt + llamada directa) vibra una vez.
+      const key = Array.isArray(ms) ? ms.join(',') : String(ms), now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+      if (key === lastVibKey && now - lastVibAt < 90) return;
+      lastVibKey = key; lastVibAt = now;
       if (navigator.vibrate) try { navigator.vibrate(ms); } catch (_) {}
       padRumble(ms);
     }
@@ -188,7 +197,7 @@
         }
       } catch (_) { /* el mando no vibra */ }
     }
-    const VIB = { hurt: 40, hard: 60, suspBottom: 50, clank: 25, bossHit: 30, crumble: 15, splashBig: 25, explosionBig: 60, landing: 30, crash: 30 };
+    const VIB = { hurt: 40, hard: 60, suspBottom: 50, clank: 25, bossHit: 30, crumble: 15, splashBig: 25, explosionBig: 60, landing: 30, crash: 30, land: 12, perfectLand: 18, skid: 8, chaseSkid: 8, takedown: 45, nearMiss: 10, chain: 14, crossDitch: [55, 35, 75], crossLandHard: 34, crossLandSoft: 10, crossSkid: 8, crossRecover: 16, crossFinish: [20, 30, 40] };   // V65: háptica breve de aterrizaje/derrape · V66: derribo y racha de la Calzada
 
     function localAudio(src, loop = false, volume = 0.18) {
       try {
@@ -257,6 +266,7 @@
     const SFX = {
       jump: () => { tone(290, 0.13, 'triangle', 0.055, 310); tone(580, 0.09, 'sine', 0.03, 420, 0.015); noise(0.06, 0.018, 1200, 2400); },
       land: () => { tone(115, 0.1, 'sine', 0.08, -55); tone(190, 0.06, 'triangle', 0.035, -70); noise(0.065, 0.026, 650, 220); },
+      skid: () => noise(0.16, 0.05, 1400, 500),   // V65: freno con polvo al girar a toda velocidad
       dash: () => { noise(0.16, 0.05, 800, 2800); tone(460, 0.14, 'triangle', 0.045, -240); tone(920, 0.09, 'sine', 0.025, 320); },
       kick: () => { noise(0.08, 0.045, 1600, 420); tone(175, 0.085, 'triangle', 0.065, -75); tone(520, 0.09, 'sawtooth', 0.03, -120, 0.02); },
       drop: () => tone(240, 0.1, 'triangle', 0.05, -120),
@@ -281,6 +291,14 @@
       checkpoint: () => { tone(659, 0.12, 'triangle', 0.048); tone(988, 0.18, 'sine', 0.045, 0, 0.07); tone(1319, 0.22, 'triangle', 0.032, 0, 0.14); },
       chapter: () => { tone(392, 0.18, 'triangle', 0.05); tone(523, 0.24, 'triangle', 0.05, 0, 0.14); },
       honk: () => { tone(330, 0.32, 'square', 0.05); tone(415, 0.32, 'square', 0.04); },
+      // V66 · Claxon corto (toque breve de coche, sin archivo): dos tonos como el honk pero de 0,16 s.
+      horn: () => { tone(392, 0.16, 'square', 0.045); tone(494, 0.16, 'square', 0.036); noise(0.05, 0.012, 2400, 1200); },
+      // V66 · Racha de la Calzada: pasar rozando (silbido que sube), cadena que crece y cadena que se corta.
+      nearMiss: () => { noise(0.22, 0.055, 700, 2800); tone(880, 0.12, 'triangle', 0.03, 320, 0.03); },
+      chain: () => { tone(784, 0.09, 'triangle', 0.045); tone(1175, 0.13, 'triangle', 0.045, 0, 0.06); },
+      chainBreak: () => { tone(587, 0.14, 'triangle', 0.035, -220); noise(0.12, 0.025, 1600, 500); },
+      // V66 · Derribo: golpe seco con metal (el letrero de derribo; el evento takedown sigue con otroGato).
+      takedown: () => { noise(0.2, 0.09, 1100, 160); tone(98, 0.22, 'square', 0.06, -40); tone(523, 0.1, 'triangle', 0.03, 180, 0.05); },
       win: () => { [523, 659, 784, 1047].forEach((f, i) => { tone(f, 0.28, 'triangle', 0.055, 0, i * 0.11); tone(f * 0.5, 0.28, 'sine', 0.035, 0, i * 0.11); }); tone(1568, 0.42, 'sine', 0.04, 0, 0.44); },
       lose: () => { [392, 330, 262, 196].forEach((f, i) => tone(f, 0.28, 'triangle', 0.07, 0, i * 0.18)); },
       bossIntro: () => { tone(78, 0.32, 'sawtooth', 0.06, -24); tone(660, 0.14, 'triangle', 0.025, 240, 0.12); },
@@ -318,12 +336,19 @@
       // V64.2 · Metro L3 · Hora pico: el exprés pasa silbando (efecto Doppler), «¡por un pelo!» sobre el techo de un tren,
       // surfear el techo (traqueteo que sube) y la campanita de las puertas del vagón estacionado (y su silbido al cerrar).
       trenExpress: () => { noise(0.62, 0.19, 1500, 140); tone(660, 0.44, 'sawtooth', 0.03, -300, 0.05); tone(78, 0.5, 'sawtooth', 0.05, -22); },
+      trenHorn: () => { tone(311, 0.34, 'sawtooth', 0.045); tone(370, 0.34, 'sawtooth', 0.04); tone(311, 0.5, 'sawtooth', 0.05, 0, 0.42); tone(370, 0.5, 'sawtooth', 0.045, 0, 0.42); noise(0.3, 0.03, 900, 300, 0.42); },   // V72 bocina de dos tonos
       trenNear: () => { noise(0.22, 0.07, 600, 2600); tone(784, 0.08, 'triangle', 0.05); tone(1175, 0.13, 'triangle', 0.05, 0, 0.07); },
       trenSurf: () => { for (let i = 0; i < 3; i++) tone(150 + i * 40, 0.05, 'square', 0.03, 0, i * 0.08); tone(440, 0.22, 'triangle', 0.045, 440, 0.2); },
       trenDoor: () => { tone(988, 0.2, 'sine', 0.05); tone(784, 0.3, 'sine', 0.05, 0, 0.22); noise(0.35, 0.035, 3000, 1800, 0.58, 0.7); },
+      // V116 · Sonidos del Metro subterráneo (síntesis, no grabación): freno metálico,
+      // aviso de andén y ambiente de túnel con goteo.
+      metroBrake: () => { tone(2350, 0.7, 'sine', 0.022, -900); tone(1180, 0.6, 'triangle', 0.03, -420, 0.08); noise(0.8, 0.05, 700, 160, 0.05); },
+      metroChime: () => { tone(784, 0.24, 'sine', 0.05); tone(587, 0.34, 'sine', 0.05, 0, 0.26); tone(784, 0.24, 'sine', 0.04, 0, 0.68); },
+      metroAmbience: () => { noise(1.6, 0.028, 240, 90); tone(58, 1.4, 'sine', 0.035); tone(1560, 0.09, 'sine', 0.02, -500, 0.7); tone(1320, 0.08, 'sine', 0.016, -420, 1.25); },
+      barrancaBird: () => { tone(2400, 0.09, 'sine', 0.028, 700); tone(2900, 0.08, 'sine', 0.024, 500, 0.14); tone(2200, 0.12, 'sine', 0.02, -600, 0.3); },
       // V58.9 · La Calzada: sirena, derrape, choques, explosiones, nitro y rampas.
       siren: () => { for (let i = 0; i < 3; i++) { tone(760, 0.22, 'sawtooth', 0.025, 260, i * 0.44); tone(1020, 0.22, 'sawtooth', 0.025, -260, i * 0.44 + 0.22); } },
-      skid: () => noise(0.18, 0.035, 3200, 1400),
+      chaseSkid: () => noise(0.18, 0.035, 3200, 1400),   // V67: antes pisaba el skid de plataformas (misma clave)
       crash: () => { noise(0.3, 0.12, 1600, 200); tone(110, 0.18, 'square', 0.06, -50); },
       explosion: () => { noise(0.6, 0.16, 900, 80); tone(70, 0.4, 'sawtooth', 0.07, -30); },
       explosionBig: () => { noise(1.1, 0.2, 700, 50); noise(0.6, 0.1, 2400, 300, 0.1); tone(55, 0.8, 'sawtooth', 0.08, -25); },
@@ -342,6 +367,19 @@
       perfectLand: () => { noise(0.18, 0.08, 700, 220); tone(660, 0.09, 'triangle', 0.06); tone(990, 0.15, 'triangle', 0.06, 0, 0.06); },
       crashDirt: () => { noise(0.45, 0.14, 900, 140); tone(120, 0.24, 'sawtooth', 0.07, -65); },
       wheelie: () => tone(210, 0.11, 'sawtooth', 0.03, 95),
+      // V87 · Eventos de la moto Cross (síntesis, sin samples): arranque con motor de arranque y encendido,
+      // derrape en tierra, despegue, aterrizaje suave/fuerte, meta, zanja y recuperación.
+      crossStart: () => { for (let i = 0; i < 3; i++) tone(72 + i * 14, 0.09, 'square', 0.045, 26, i * 0.11); tone(96, 0.3, 'sawtooth', 0.075, 150, 0.34); tone(58, 0.34, 'triangle', 0.06, 60, 0.34); noise(0.3, 0.05, 700, 240, 0.34); },
+      crossSkid: () => { noise(0.34, 0.075, 1500, 420); noise(0.22, 0.04, 2600, 900, 0.05); tone(140, 0.16, 'triangle', 0.025, -50); },
+      crossTakeoff: () => { noise(0.28, 0.06, 650, 2300); tone(190, 0.22, 'sawtooth', 0.04, 330); },
+      crossLandSoft: () => { noise(0.16, 0.07, 620, 190); tone(96, 0.13, 'triangle', 0.05, -34); },
+      crossLandHard: () => { noise(0.34, 0.14, 780, 110); tone(64, 0.3, 'square', 0.085, -26); tone(210, 0.09, 'triangle', 0.04, -120, 0.03); },
+      crossFinish: () => { [659, 784, 988, 1319].forEach((f, i) => tone(f, 0.22, 'triangle', 0.06, 0, i * 0.11)); noise(0.5, 0.05, 900, 2600, 0.05); },
+      // La zanja: golpe sordo, tierra/lodo salpicando y el motor ahogándose (el continuo lo apaga crossEngine).
+      crossDitch: () => { tone(52, 0.5, 'sine', 0.16, -22); noise(0.65, 0.16, 950, 120); noise(0.45, 0.1, 2400, 500, 0.07); tone(150, 0.4, 'sawtooth', 0.06, -105, 0.05); tone(88, 0.5, 'sawtooth', 0.045, -52, 0.22); noise(0.5, 0.06, 500, 140, 0.3); },
+      crossRecover: () => { noise(0.25, 0.06, 800, 300); tone(84, 0.12, 'square', 0.04, 30); tone(112, 0.3, 'sawtooth', 0.06, 130, 0.14); noise(0.28, 0.045, 650, 220, 0.14); },
+      crossGear: () => { noise(0.06, 0.035, 1800, 700); tone(240, 0.07, 'square', 0.025, -90); },
+      crossBackfire: () => { for (let i = 0; i < 3; i++) { noise(0.09, 0.09 - i * 0.02, 1100 - i * 220, 220, i * 0.13); tone(82, 0.09, 'square', 0.05, -30, i * 0.13); } },
       // V60.8 · Parafalls Roblox Obby: paracaídas, aros del cielo, balizas, resortes, cajas, puñetazo y Hyper Blox.
       parachute: () => { noise(0.24, 0.065, 1600, 520); tone(380, 0.12, 'sine', 0.035, 180, 0.03); },
       skyRing: () => { tone(740, 0.08, 'triangle', 0.055, 180); tone(1110, 0.12, 'triangle', 0.05, 120, 0.05); },
@@ -383,12 +421,11 @@
       turnstileBeep: () => { tone(980, 0.06, 'square', 0.042); tone(1480, 0.09, 'triangle', 0.045, 0, 0.055); },
       signalSwitch: () => { tone(240, 0.1, 'sawtooth', 0.045, 180); tone(740, 0.15, 'square', 0.04, 220, 0.06); },
       expressStart: () => { [440, 554, 659, 880, 1109, 1319].forEach((f, i) => tone(f, 0.15, 'triangle', 0.058, 90, i * 0.045)); },
-      // Motocross rivales/aros, Escuela clases/química, Calzada roce perfecto
+      // Motocross rivales/aros, Escuela clases/química
       overtake: () => { tone(520, 0.08, 'sawtooth', 0.05, 340); tone(880, 0.12, 'triangle', 0.055, 220, 0.04); },
       stuntGate: () => { [660, 880, 1320].forEach((f, i) => tone(f, 0.11, 'triangle', 0.055, 80, i * 0.04)); },
       schoolChalk: () => { noise(0.06, 0.045, 2600, 900); [587, 784, 988].forEach((f, i) => tone(f, 0.1, 'triangle', 0.05, 30, i * 0.045)); },
-      schoolLab: () => { noise(0.14, 0.075, 1800, 420); tone(380, 0.14, 'sine', 0.06, 480); tone(760, 0.16, 'triangle', 0.05, 320, 0.05); },
-      nearChain: () => { tone(740, 0.06, 'sine', 0.048, 280); tone(1110, 0.08, 'triangle', 0.04, 180, 0.035); }
+      schoolLab: () => { noise(0.14, 0.075, 1800, 420); tone(380, 0.14, 'sine', 0.06, 480); tone(760, 0.16, 'triangle', 0.05, 320, 0.05); }
     };
     const FILE_SFX = {
       luna: [AUDIO.luna, 0.56], morita: [AUDIO.morita, 0.56],
@@ -414,7 +451,9 @@
       sand: () => noise(0.085, 0.02, 720, 300, 0, 0.7),
       cloth: () => noise(0.06, 0.014, 520, 260, 0, 0.8)
     };
-    function sfx(name) {
+    // V66 · Segundo argumento opcional: multiplicador de tono (la racha de la Calzada suena más aguda
+    // cuanto más crece). Las llamadas de siempre, con un solo argumento, no cambian.
+    function sfx(name, pitch) {
       if (VIB[name]) vibrate(VIB[name]);
       if (!opt.sfx) return;
       if (name.charCodeAt(0) === 115 && name.startsWith('step:')) {   // 's'
@@ -440,7 +479,8 @@
         gemRun = now - lastGemAt < 700 ? Math.min(GEM_SCALE.length - 1, gemRun + 1) : 0;
         lastGemAt = now;
         pitchK = Math.pow(2, GEM_SCALE[gemRun] / 12);
-      } else if (HUMANIZE.has(name)) pitchK = 1 + (Math.random() - 0.5) * 0.07;
+      } else if (typeof pitch === 'number' && pitch > 0) pitchK = Math.max(0.7, Math.min(1.8, pitch));
+      else if (HUMANIZE.has(name)) pitchK = 1 + (Math.random() - 0.5) * 0.07;
       try { f(); } finally { pitchK = 1; }
     }
 
@@ -617,7 +657,7 @@
     }
     function start() { if (!opt.music) return; ensure(); playing = true; syncTracks(); }
     function halt(rewind) {
-      playing = false;
+      playing = false; crossEngineOff();
       if (timer) { clearInterval(timer); timer = null; }
       for (const id of fades) clearInterval(id);
       fades.clear();
@@ -636,7 +676,7 @@
       if (musicEl && !fades.size) setVol(musicEl, trackVol(musicEl._src));
       if (ambienceEl && !fades.size) setVol(ambienceEl, trackVol(ambienceEl._src));
     }
-    function suspend() { pause(); engine(false); try { if (AC && AC.state === 'running') AC.suspend(); } catch (_) {} }
+    function suspend() { pause(); engine(false); crossEngineOff(); try { if (AC && AC.state === 'running') AC.suspend(); } catch (_) {} }
 
     /* V58.8.30 · Motor de la moto (La Calzada): sonido continuo sintetizado cuyo tono sigue la velocidad. Diente de sierra
        y cuadrada (a una quinta) por un pasabajos, con un pulso de cilindros; con nitro sube el tono y se abre el filtro.
@@ -655,7 +695,13 @@
           lfo.connect(lfoG); lfoG.connect(trem.gain);
           o1.connect(lp); o2.connect(lp); lp.connect(trem); trem.connect(g); g.connect(dryOut());
           o1.start(); o2.start(); lfo.start();
-          eng = { g, lp, o1, o2, lfo };
+          // V66 · Viento: ruido en bucle por un pasabanda; casi inaudible despacio, crece con la
+          // velocidad y se abre con el nitro. Sin archivos, con el mismo búfer de los demás efectos.
+          const wind = AC.createBufferSource(), bp = AC.createBiquadFilter(), wg = AC.createGain();
+          wind.buffer = ensureNoiseBuf(); wind.loop = true;
+          bp.type = 'bandpass'; bp.Q.value = 0.7; bp.frequency.value = 600; wg.gain.value = 0.0001;
+          wind.connect(bp); bp.connect(wg); wg.connect(dryOut()); wind.start();
+          eng = { g, lp, o1, o2, lfo, wind, bp, wg };
         }
         const t = AC.currentTime, s = Math.max(0, Math.min(1.3, speed)), f = 40 + s * 72 + (boost ? 24 : 0);
         eng.o1.frequency.setTargetAtTime(f, t, 0.09);
@@ -663,6 +709,11 @@
         eng.lfo.frequency.setTargetAtTime(f / 4, t, 0.09);
         eng.lp.frequency.setTargetAtTime(360 + s * 950 + (boost ? 800 : 0), t, 0.1);
         eng.g.gain.setTargetAtTime(Math.max(0.0001, (0.02 + s * 0.022 + (boost ? 0.012 : 0)) * sfxK), t, 0.12);
+        if (eng.wg) {
+          const w = Math.max(0, s - 0.35);
+          eng.bp.frequency.setTargetAtTime(500 + s * 900 + (boost ? 550 : 0), t, 0.12);
+          eng.wg.gain.setTargetAtTime(Math.max(0.0001, (w * w * 0.055 + (boost ? 0.02 : 0)) * sfxK), t, 0.14);
+        }
       } catch (_) { eng = null; }
     }
     function engineOff() {
@@ -670,14 +721,125 @@
       const e = eng; eng = null;
       try {
         e.g.gain.setTargetAtTime(0.0001, AC.currentTime, 0.07);
-        setTimeout(() => { try { e.o1.stop(); e.o2.stop(); e.lfo.stop(); e.g.disconnect(); } catch (_) {} }, 450);
+        if (e.wg) e.wg.gain.setTargetAtTime(0.0001, AC.currentTime, 0.07);
+        setTimeout(() => { try { e.o1.stop(); e.o2.stop(); e.lfo.stop(); if (e.wind) e.wind.stop(); e.g.disconnect(); if (e.wg) e.wg.disconnect(); } catch (_) {} }, 450);
       } catch (_) { /* audio no disponible */ }
+    }
+
+
+    /* V87 · Motor de motocross procedural (Cross), sin samples ni archivos: monocilíndrico sintetizado.
+       Fundamental diente de sierra a rpm/60 + armónico cuadrado + subgrave, AM a la frecuencia de
+       explosión (rpm/120, el «pum-pum» del ralentí), ruido de escape por pasabanda que se abre con
+       el gas y viento de salto. Las rpm salen de la física: gas, velocidad (marchas 1-5 con cambio
+       audible), carga en rampa (rpm contenidas, escape más ronco), en el aire se revoluciona libre,
+       al soltar gas a altas rpm petardea, con nitro empuja extra y en la zanja se ahoga y se apaga.
+       Un solo grafo reutilizado; se apaga limpio al salir/pausar/ocultar. Es síntesis afinada a oído
+       de motocross, no una grabación exacta. Respeta EFECTOS (opt.sfx) y su volumen guardado. */
+    let cx = null, cxChokedLatch = false;   // tras ahogarse no se recrea hasta salir de la zanja
+    const CX_GEARS = [0, 0.17, 0.33, 0.51, 0.71, 1.31];   // límites de velocidad normalizada por marcha
+    function crossGearFor(sp) { let g = 1; while (g < 5 && sp >= CX_GEARS[g]) g++; return g; }
+    function buildCrossEngine() {
+      const g = AC.createGain(), lp = AC.createBiquadFilter(), trem = AC.createGain(), lfoG = AC.createGain();
+      const o1 = AC.createOscillator(), o2 = AC.createOscillator(), sub = AC.createOscillator(), lfo = AC.createOscillator();
+      g.gain.value = 0.0001; lp.type = 'lowpass'; lp.Q.value = 2.6; trem.gain.value = 0.74; lfoG.gain.value = 0.26;
+      o1.type = 'sawtooth'; o2.type = 'square'; sub.type = 'sine'; lfo.type = 'sine';
+      const g2 = AC.createGain(); g2.gain.value = 0.34;
+      const gs = AC.createGain(); gs.gain.value = 0.85;
+      lfo.connect(lfoG); lfoG.connect(trem.gain);
+      o1.connect(lp); o2.connect(g2); g2.connect(lp); sub.connect(gs); gs.connect(lp);
+      lp.connect(trem); trem.connect(g); g.connect(dryOut());
+      o1.start(); o2.start(); sub.start(); lfo.start();
+      const ex = AC.createBufferSource(), bp = AC.createBiquadFilter(), eg = AC.createGain();
+      ex.buffer = ensureNoiseBuf(); ex.loop = true; bp.type = 'bandpass'; bp.Q.value = 0.9; bp.frequency.value = 700; eg.gain.value = 0.0001;
+      ex.connect(bp); bp.connect(eg); eg.connect(dryOut()); ex.start();
+      const wind = AC.createBufferSource(), wbp = AC.createBiquadFilter(), wg = AC.createGain();
+      wind.buffer = ensureNoiseBuf(); wind.loop = true; wbp.type = 'bandpass'; wbp.Q.value = 0.6; wbp.frequency.value = 800; wg.gain.value = 0.0001;
+      wind.connect(wbp); wbp.connect(wg); wg.connect(dryOut()); wind.start();
+      return { g, lp, o1, o2, sub, lfo, lfoG, trem, ex, bp, eg, wind, wbp, wg,
+        rpm: 1500, gear: 1, load: 0, gas: 0, prevGas: 0, shifts: 0, backfires: 0, choked: false,
+        shiftDip: 0, backfireCD: 0, gain: 0, freq: 25, nodes: 13 };
+    }
+    function crossEngine(st) {
+      if (!st || !st.on || !opt.sfx) { crossEngineOff(); cxChokedLatch = false; return crossEngineState(); }
+      if (st.choke && cxChokedLatch) return crossEngineState();
+      if (!st.choke) cxChokedLatch = false;
+      if (!AC) ensure();
+      if (!AC) return crossEngineState();
+      try {
+        if (!cx) cx = buildCrossEngine();
+        const gas = Math.max(0, Math.min(1, st.gas || 0));
+        const sp = Math.max(0, Math.min(1.3, st.speed || 0));
+        const air = !st.grounded, slope = Math.max(-1, Math.min(1, st.slope || 0));
+        const gear = crossGearFor(sp);
+        const lo = CX_GEARS[gear - 1], hi = CX_GEARS[gear];
+        const frac = Math.max(0, Math.min(1, (sp - lo) / Math.max(0.01, hi - lo)));
+        // Carga: subiendo rampa o en lodo el motor trabaja; en el aire, sin carga.
+        const load = air ? 0 : Math.max(0, Math.min(1, slope * 0.85 + (st.mud ? 0.35 : 0) + (st.skid ? 0.25 : 0)));
+        let target;
+        if (st.choke) { target = 0; cx.choked = true; }
+        else if (gas > 0.03) {
+          target = air
+            ? 2600 + gas * 6900                                   // en el aire se revoluciona libre
+            : 2100 + frac * 6600 + gas * 800 - load * 1500;       // en suelo manda la marcha y la carga
+          if (st.boost) target += 750;                            // nitro: empuje extra
+        } else target = 1500 + frac * 3200;                       // ralentí / freno motor
+        target = Math.max(0, Math.min(10200, target));
+        const k = st.choke ? 0.16 : air ? 0.30 : 0.17;
+        cx.rpm += (target - cx.rpm) * k;
+        if (st.choke && cx.rpm < 420) { crossEngineOff(); cxChokedLatch = true; return crossEngineState(); }   // ahogado: se apaga
+        if (gear !== cx.gear && !st.choke && sp > 0.05) {
+          cx.shifts++; cx.shiftDip = 1; cx.rpm *= gear > cx.gear ? 0.72 : 1.18;          // cambio audible
+          if (opt.sfx) { try { SFX.crossGear(); } catch (_) {} }
+        }
+        cx.gear = gear; cx.load = load;
+        cx.backfireCD = Math.max(0, cx.backfireCD - 1);
+        if (cx.prevGas > 0.65 && gas < 0.15 && cx.rpm > 5400 && cx.backfireCD <= 0 && !st.choke) {
+          cx.backfires++; cx.backfireCD = 50;                     // petardeo al soltar el gas
+          if (opt.sfx) { try { SFX.crossBackfire(); } catch (_) {} }
+        }
+        cx.prevGas = gas; cx.gas = gas;
+        cx.shiftDip = Math.max(0, cx.shiftDip - 0.14);
+        const t = AC.currentTime, f = Math.max(14, cx.rpm / 60);
+        cx.freq = f;
+        cx.o1.frequency.setTargetAtTime(f, t, 0.045);
+        cx.o2.frequency.setTargetAtTime(f * 2.02, t, 0.045);
+        cx.sub.frequency.setTargetAtTime(f * 0.5, t, 0.045);
+        cx.lfo.frequency.setTargetAtTime(Math.max(6, cx.rpm / 120), t, 0.05);
+        cx.lfoG.gain.setTargetAtTime(cx.rpm < 2600 ? 0.34 : 0.16, t, 0.08);   // pum-pum marcado al ralentí
+        cx.lp.frequency.setTargetAtTime(320 + gas * 2100 + cx.rpm * 0.16 - load * 420 + (st.boost ? 700 : 0), t, 0.06);
+        cx.bp.frequency.setTargetAtTime(420 + cx.rpm * 0.19 + gas * 500, t, 0.06);
+        const duck = st.duck ? 0.22 : 1;                          // cinemática V85: bajo, sin tapar diálogo
+        const gain = Math.max(0.0001, (0.030 + gas * 0.052 + load * 0.020 + (st.boost ? 0.016 : 0)) * (1 - cx.shiftDip * 0.45) * duck * sfxK);
+        cx.gain = gain;
+        cx.g.gain.setTargetAtTime(gain, t, 0.07);
+        cx.eg.gain.setTargetAtTime(Math.max(0.0001, (0.006 + gas * 0.030 + load * 0.012) * duck * sfxK), t, 0.07);
+        const windK = Math.max(0, sp - 0.30) + (air ? 0.22 : 0);
+        cx.wbp.frequency.setTargetAtTime(650 + sp * 1050 + (air ? 350 : 0), t, 0.1);
+        cx.wg.gain.setTargetAtTime(Math.max(0.0001, windK * windK * 0.05 * duck * sfxK), t, 0.1);
+      } catch (_) { cx = null; }
+      return crossEngineState();
+    }
+    function crossEngineOff() {
+      if (!cx) return;
+      const e = cx; cx = null;
+      try {
+        const t = AC ? AC.currentTime : 0;
+        e.g.gain.setTargetAtTime(0.0001, t, 0.06); e.eg.gain.setTargetAtTime(0.0001, t, 0.06); e.wg.gain.setTargetAtTime(0.0001, t, 0.06);
+        setTimeout(() => { try { e.o1.stop(); e.o2.stop(); e.sub.stop(); e.lfo.stop(); e.ex.stop(); e.wind.stop(); e.g.disconnect(); e.eg.disconnect(); e.wg.disconnect(); } catch (_) {} }, 420);
+      } catch (_) { /* audio no disponible */ }
+    }
+    /** Estado del motor Cross para QA/pruebas (el audio no se oye en QA: se verifica por grafo/estado). */
+    function crossEngineState() {
+      return cx ? { running: true, rpm: Math.round(cx.rpm), gear: cx.gear, load: +cx.load.toFixed(2), gas: cx.gas,
+        freq: Math.round(cx.freq), gain: +cx.gain.toFixed(4), shifts: cx.shifts, backfires: cx.backfires,
+        choked: cx.choked, nodes: cx.nodes, sfxK }
+        : { running: false, rpm: 0, gear: 0, load: 0, gas: 0, freq: 0, gain: 0, shifts: 0, backfires: 0, choked: false, nodes: 0, sfxK };
     }
 
     /** Para QA: cómo suena cada pista ahora (ganancia, si pasa por Web Audio y el volumen del elemento). */
     const levels = () => Object.fromEntries([['music', musicEl], ['ambience', ambienceEl]].map(([k, a]) => [k, a ? { src: a._src, gain: getVol(a), wired: !!a._g, volume: a.volume } : null]));
     const busInfo = () => (bus ? { reverb: +bus.wet.gain.value.toFixed(3), lowpass: Math.round(bus.lp.frequency.value), underwater, compressor: true } : { failed: busFailed });
-    return { ensure, sfx, bossCue, start, stop, pause, resume, setTramo, setFever, trackInfo, setVolumes, vibrate, suspend, engine, levels, leveled, setUnderwater, setDuck, setIntensity, busInfo, get context() { return AC; }, assets: AUDIO, LOUD };
+    return { ensure, sfx, crossEngine, crossEngineOff, crossEngineState, bossCue, start, stop, pause, resume, setTramo, setFever, trackInfo, setVolumes, vibrate, suspend, engine, levels, leveled, setUnderwater, setDuck, setIntensity, busInfo, get context() { return AC; }, assets: AUDIO, LOUD };
   }
 
   NS.Audio = { createAudio };

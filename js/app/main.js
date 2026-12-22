@@ -20,7 +20,6 @@
   const SAVE_KEY = 'camion-v36-save';
   const LEVEL_COUNT = NS.LEVELS.LEVEL_SEQUENCE.length;
   let survive = false;
-  let zonaCero = false;
   function loadSave() {
     let s = null;
     for (const key of [SAVE_KEY, 'camion-v35-save', 'camion-v34-save', 'camion-v33-save']) {
@@ -49,7 +48,7 @@
     misiones: ['obligatorias', 'opcionales'],   // V58.8.24: contratos de tramo (js/core/contracts.js)
     quality: ['4k', 'auto', 'alta', 'rendimiento'],   // V65: modo 4K UHD + resolución fija o adaptativa
     cineFx: [true, false], hdrBloom: [true, false], volumetrics: [true, false],
-    controlHints: [true, false], steps: [true, false]   // V63.1 / V65: cine, HDR bloom, rayos volumétricos, avisos, pasos
+    controlHints: [true, false], steps: [true, false], contrast: [false, true]   // V63.1 / V65: cine, HDR bloom, rayos, avisos, pasos · contraste (línea Sofevi)
   };
   const readOpt = (k, def) => {
     const raw = store.get('camion-opt-' + k, null);
@@ -71,12 +70,15 @@
     misiones: readOpt('misiones', 'obligatorias'),
     quality: readOpt('quality', (typeof navigator !== 'undefined' && (navigator.maxTouchPoints || 0) > 0) ? 'auto' : '4k'),
     cineFx: readOpt('cineFx', true), hdrBloom: readOpt('hdrBloom', true), volumetrics: readOpt('volumetrics', true),
-    controlHints: readOpt('controlHints', true), steps: readOpt('steps', true)
+    controlHints: readOpt('controlHints', true), steps: readOpt('steps', true), contrast: readOpt('contrast', false)
   };
   const contractMode = () => (opt.misiones === 'opcionales' ? 'opcional' : true);
   if (!C.difficulty[opt.difficulty]) opt.difficulty = 'normal';
   Object.defineProperty(opt, 'music', { get: () => opt.musicVol > 0, enumerable: false });
   Object.defineProperty(opt, 'sfx', { get: () => opt.sfxVol > 0, enumerable: false });
+  const reducedMotion = () => !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const calm = () => NS.Accessibility ? NS.Accessibility.isCalm(opt.shake, reducedMotion()) : opt.shake==='no'||reducedMotion();
+  const syncCalm = () => { const c=calm(); if(NS.Accessibility) NS.Accessibility.setCalm(c); return c; };
   const cinematicSeen = () => !opt.cinematics || store.get('camion-cinematic-seen', '0') === '1';
   // V58.2: la llegada al mar (Sofía asombrada + recuerdo con su papito Estoker) se ve la primera vez que empieza la misión 3.
   const MARINE_CINE_KEY = 'camion-cinematic-marino-seen';
@@ -181,6 +183,8 @@
   if (MXR) MXR.init(canvas);
   let chase = null, cross = null;
   const CALZADA_CINE_KEY = 'camion-cinematic-calzada-seen';
+  const CROSS_CINE_KEY = 'camion-cinematic-cross-seen';   // V85: llegada de Sofía a la pista de Cross
+  const CROSS_FLASHBACK_KEY = 'camion-cinematic-cross-flashback-viridiana-seen';   // V88: historia nueva, se ve una vez
   const CTL_MODES = {
     chase: { jump: ['↑', 'CARRIL ↑'], down: ['↓', 'CARRIL ↓'], kick: ['◒', 'PATADA'], dash: ['✦', 'NITRO'], cats: ['🐾', 'GATAS'], stick: 'MANEJAR' },
     cross: { jump: ['↑', 'RAMPA'], down: ['🌀', 'LÁTIGO'], kick: ['★', 'SUPERMAN'], dash: ['✦', 'NITRO'], cats: ['🐾', 'SIN MANOS'], stick: 'MOTOR' }
@@ -241,8 +245,21 @@
     for (let i = 0; i < k; i++) starTimers.push(setTimeout(() => audio.sfx('gem'), (0.35 + i * step) * 1000 + 120));
     if (k === 3) starTimers.push(setTimeout(() => audio.sfx('perfectLand'), (0.35 + 3 * step) * 1000 + 160));
   }
+  // Corrección V86/V87 · Nada tapa la cinemática Cross: el banner de tramo, el aviso
+  // «¡A RAMPEAR!» y la pista inicial esperan en cola mientras el flashback de Papito
+  // (V86) o la llegada de Sofía (V85) estén activos, y salen al entrar a gameplay,
+  // igual que en una entrada normal sin cinemática. Saltar una fase no los suelta:
+  // solo se sueltan cuando ya no queda ninguna fase activa.
+  let crossCinePending = [];
+  const crossCineActive = () => !!(MXR && MXR.cinematicActive && MXR.cinematicActive());
+  function flushCrossCinePending() {
+    if (!crossCinePending.length || crossCineActive()) return;
+    const list = crossCinePending; crossCinePending = [];
+    handleCrossEvents(list);
+  }
   function startCross(trackIndex) {
     if (!NS.Motocross || !MXR) return;
+    crossCinePending = [];
     audio.ensure();
     exitChase();
     const practice = !!opt.freeSelect;
@@ -253,30 +270,58 @@
     relabelControls('cross');
     ui.show(null);
     R.preload(MXR.urls(), 3).catch(() => {});
+    // V85 · Cinemática de llegada (primera vez, como La Calzada): Sofía camina a la pista y se
+    // sube a la moto dentro del propio Cross; saltable con cualquier tecla/botón/tap, sin tocar
+    // guardado ni balance. Con cinemáticas apagadas o modo calma entra directo a jugar.
+    // V86/V88 · Primera vez: flashback de Papito Stoker (papá de Sofía, no conductor de
+    // Cross; pasó en su moto y conoció a Viridiana) y después la llegada V85. Saltable por fase.
+    const showFlashback = opt.cinematics && !calm() && store.get(CROSS_FLASHBACK_KEY, '0') !== '1' && MXR.startFlashback;
+    const showIntro = opt.cinematics && !calm() && store.get(CROSS_CINE_KEY, '0') !== '1' && MXR.startIntro;
+    if (showFlashback) {
+      MXR.startFlashback(showIntro);
+      if (!practice) store.set(CROSS_FLASHBACK_KEY, '1');
+      if (showIntro && !practice) store.set(CROSS_CINE_KEY, '1');
+    } else if (showIntro) {
+      MXR.startIntro();
+      if (!practice) store.set(CROSS_CINE_KEY, '1');
+    } else if (MXR.skipIntro) MXR.skipIntro();
     audio.setTramo(0, false, 'cross');
     if (opt.music) audio.start();
-    audio.sfx('motor');
+    if (cross.setFxQuality) cross.setFxQuality(quality, calm());   // V87: conteo FX por calidad/calma
     acc = 0;
     if (interp) interp.reset();
     handleCrossEvents(cross.drainEvents());
   }
   function exitCross() {
+    crossCinePending = [];
+    if (MXR && MXR.skipIntro) MXR.skipIntro();
     if (!cross) return;
+    if (audio.crossEngineOff) audio.crossEngineOff();   // V87: sin osciladores huérfanos al salir
     if (audio.engine) audio.engine(false);
     cross = null; relabelControls(false);
   }
-  function retryCross() { if (!cross) return; cross.retry(); ui.show(null); if (opt.music) audio.start(); audio.sfx('motor'); if (interp) interp.reset(); handleCrossEvents(cross.drainEvents()); }
+  function retryCross() { if (!cross) return; crossCinePending = []; if (MXR.skipIntro) MXR.skipIntro(); cross.retry(); ui.show(null); if (opt.music) audio.start(); if (interp) interp.reset(); handleCrossEvents(cross.drainEvents()); }
+  // V69 avisos de primera vez por guardado (una sola vez, no en cada reintento).
+  function firstHint(key, text) {
+    G.save.hints69 = G.save.hints69 || {};
+    if (G.save.hints69[key]) return;
+    G.save.hints69[key] = true; saveNow();
+    /* V105: indicaciones de primera vez fuera del gameplay (estan en la guia/selector). */
+  }
   function handleCrossEvents(list) {
     for (const e of list) {
+      // Durante la cinemática Cross ningún aviso de entrada tapa la escena: se difiere.
+      if ((e.type === 'chapter' || e.type === 'message') && crossCineActive()) { crossCinePending.push(e); continue; }
       switch (e.type) {
         case 'message': ui.toast(e.text, e.priority, 2.4); break;
         case 'chapter': ui.chapter(e.index, { title: e.track.title, line: e.track.subtitle, driver: (input.pad && input.pad.active)
           ? 'Mando: RT acelera (suave o a fondo), LT reversa, la palanca inclina poco o mucho, A salta, B nitro. En el aire: X SUPERMAN, Y SIN MANOS, abajo LÁTIGO.'
-          : 'Acelera con ⚡, frena y retrocede con ↺, salta con ↑. Joystick: arriba gas, abajo reversa, a los lados inclinas (poco o mucho). En el aire: LÁTIGO, SUPERMAN o SIN MANOS.' }, e.total, true); break;
+          : 'Acelera con ⚡, frena y retrocede con ↺, salta con K. Joystick: arriba gas, abajo reversa, a los lados inclinas (poco o mucho). En el aire: ↓ LÁTIGO, SUPERMAN o SIN MANOS.' }, e.total, true);
+          if (e.index === 0) firstHint('cross1', 'PRIMERA PISTA: EN EL AIRE ↓ = LÁTIGO · K EN LO ALTO = ESTRELLA · ATERRIZA CON LA PENDIENTE'); break;
         case 'sfx': audio.sfx(e.name); break;
         case 'boost': audio.vibrate && audio.vibrate(20); break;
-        case 'mission': ui.toast('¡DESAFÍO COMPLETADO! +' + (e.bonus | 0) + ' PTS', 2, 3.2); audio.vibrate && audio.vibrate(28); break;
-        case 'crash': ui.hurtFlash(); audio.vibrate && audio.vibrate(45); break;
+        case 'mission': audio.vibrate && audio.vibrate(28); break;   // V65: sin toast duplicado; el aviso grande ya sale en el juego (callout)
+        case 'crash': ui.hurtFlash(); if (e.reason !== 'gap') audio.vibrate && audio.vibrate(45); break;   // V87: la zanja vibra por VIB.crossDitch
         // V63.2 · Suspensión: el rebote se asienta con un golpecito suave; a tope, «clonk» de horquilla.
         case 'touchdown': if (e.hop) { audio.sfx('crossSettle'); audio.vibrate && audio.vibrate(12); } break;
         case 'suspBottom': audio.sfx('suspBottom'); break;
@@ -300,6 +345,7 @@
     }
   }
   function saveNow() { if (!(chase && chase.practice) && !(cross && cross.practice)) store.set(SAVE_KEY, JSON.stringify(G.save)); }
+  let lastTakedownFxAt = -Infinity;   // V66: derribo y su letrero pueden llegar juntos; la háptica no se duplica
   function handleChaseEvents(list) {
     // V60: la Calzada (fuera de práctica) también cuenta derribos, jefes, ayudas de las gatas y caídas.
     const PRG = NS.Progress, counts = !!(PRG && chase && !chase.practice);
@@ -308,29 +354,40 @@
       if (counts) { PRG.chaseEvent(G.save, e); if (e.type === 'takedown' || e.type === 'bossDefeated' || e.type === 'cats') check = true; }
       switch (e.type) {
         case 'message': ui.toast(e.text, e.priority, 2); break;
-        case 'chapter': ui.chapter(e.index, { title: e.section.title, line: e.section.line, art: CALZADA_CARD_ART[e.section.id] || null, driver: e.index === 4 ? 'Al fondo, la barranca. Del otro lado sigue el camino a Puente Grande.' : 'Sirenas a lo lejos. ¡No te detengas!' }, e.total, true); if (chase.t > 0.5) audio.sfx('chapter'); break;
-        case 'checkpoint': audio.sfx('checkpoint'); if (!chase.practice) { NS.Chase.applyCheckpoint(G.save, e.section); saveNow(); } ui.toast('PUNTO DE REAPARICIÓN · TRAMO ' + (e.section + 1), 2, 1.6); break;
+        case 'chapter': if (e.index === 0) firstHint('calzada0', 'PRIMER ACTO: PASA ROZANDO CIVILES PARA ENCADERAR · LA RAMPA DEL CENTRO ES DE PRÁCTICA'); ui.chapter(e.index, { title: e.section.title, line: e.section.line, art: CALZADA_CARD_ART[e.section.id] || (CR.cardArt ? CR.cardArt(e.section.id) : null), driver: e.index === 4 ? 'Al fondo, la barranca. Del otro lado sigue el camino a Puente Grande.' : 'Sirenas a lo lejos. ¡No te detengas!' }, e.total, true); if (chase.t > 0.5) audio.sfx('chapter'); break;
+        case 'checkpoint': { audio.sfx('checkpoint'); let dep=null; if (!chase.practice) { dep=NS.Chase.applyCheckpoint(G.save, e.section, e.stats); if(PRG&&dep.banked) check=true; saveNow(); } ui.toast('PUNTO DE REAPARICIÓN · TRAMO ' + (e.section + 1) + (dep&&dep.banked?' · +'+dep.banked+' ◆ AL BANCO':''), 2, 1.6); break; }
         case 'sfx': audio.sfx(e.name); break;
-        case 'hurt': audio.sfx('hurt'); ui.hurtFlash(); audio.vibrate && audio.vibrate(40); break;
+        case 'hurt': audio.sfx('hurt'); ui.hurtFlash(); break;   // V67: la háptica va solo en VIB.hurt (antes vibraba dos veces)
         case 'boost': audio.vibrate && audio.vibrate(20); break;
         case 'cats': audio.sfx('cats'); audio.sfx('lunaAlert'); break;
-        case 'takedown': audio.sfx('otroGato'); break;
+        case 'takedown': audio.sfx('otroGato'); audio.vibrate && audio.vibrate([25, 30, 45]); lastTakedownFxAt = performance.now(); break;
+        // V66 · Eventos de racha (si el núcleo los emite): sonido y vibración suaves, sin toast — el letrero
+        // en pantalla ya lo anuncia y un aviso más taparía la caja de desafío. El tono sube con la racha.
+        case 'nearMiss': audio.sfx('nearMiss', 1 + Math.min(0.5, 0.06 * (e.chain || e.n || e.mult || 0))); break;   // la háptica va en la tabla VIB de audio.js
+        case 'chain': audio.sfx('chain', 1 + Math.min(0.5, 0.05 * (e.chain || e.n || e.mult || 0))); break;
+        case 'chainBreak': audio.sfx('chainBreak'); break;
+        case 'takedownBanner':
+          if (performance.now() - lastTakedownFxAt > 500) { audio.sfx('takedown'); lastTakedownFxAt = performance.now(); }   // háptica en VIB
+          break;
         case 'foeWindup': if (e.foe.boss) audio.bossCue('drone', 'windup', 0); else audio.sfx('alert'); break;
         case 'bossIntro': audio.bossCue('drone', 'intro', 0); ui.toast('JEFE: ' + e.foe.name, 4, 2.6); break;
         case 'bossHit': audio.bossCue('drone', 'hit', 0); break;
         case 'bossPhase': audio.bossCue('drone', 'windup', 0); break;
-        case 'bossDefeated': audio.bossCue('drone', 'defeat', 0); break;
+        case 'bossDefeated': { audio.bossCue('drone', 'defeat', 0);
+          // V69: depósito idempotente al caer cada miniboss (depositDelta V68: repetir no duplica).
+          if (e.mini && !chase.practice) { const dep = NS.Chase.depositDelta(G.save, chase.stats); if (dep.banked) { saveNow(); ui.toast('DEPÓSITO · +' + dep.banked + ' ◆ AL BANCO' + (dep.retoReward ? ' · ◆ RETO DE CADENA ×5 +' + dep.retoReward : dep.reduced ? ' · DEPÓSITO REDUCIDO POR REPETICIÓN' : ''), 3, 1.8); } }
+          break; }
         case 'finale': ui.clearOverlays(); audio.stop(); audio.sfx('honk'); break;
         case 'splash': audio.vibrate && audio.vibrate([40, 30, 60]); break;
         case 'gameover':
           audio.stop(); audio.sfx('lose');
-          ui.showChaseResult({ won: false, stats: e.stats, section: e.section, reason: e.reason });
+          ui.showChaseResult({ won: false, stats: e.stats, section: e.section, reason: e.reason, banked: e.stats?e.stats.bankedTotal|0:0, bank: chase.practice?null:G.save.bank });
           break;
         case 'victory': {
           audio.sfx('win'); audio.sfx('luna'); audio.sfx('morita');
           let achievements = [];
-          if (!chase.practice) { NS.Chase.applyVictory(G.save, e.stats); if (PRG) achievements = PRG.check(G.save); saveNow(); }
-          const show = () => { ui.showChaseResult({ won: true, stats: e.stats, stars: e.stars, best: G.save.chase, achievements }); starChime(e.stars || 1); };
+          let dep=null; if (!chase.practice) { dep=NS.Chase.applyVictory(G.save, e.stats); if (PRG) achievements = PRG.check(G.save); saveNow(); }
+          const show = () => { ui.showChaseResult({ won: true, stats: e.stats, stars: e.stars, best: G.save.chase, achievements, banked: dep?dep.bankedTotal:(e.stats.bankedTotal|0), bank: chase.practice?null:G.save.bank, rank: dep?dep.rank:null, reduced: dep?dep.reduced:false, retoReward: dep?dep.retoReward:0 }); starChime(e.stars || 1); };
           if (opt.cinematics && NS.ToxiPlayer && NS.ToxiPlayer.play({ set: 'calzada_fin', finishLabel: 'CONTINUAR', onDone: show })) break;
           show();
           break;
@@ -348,8 +405,9 @@
   function applyOptions() {
     G.assist.catsHelp = opt.catsHelp; G.assist.relaxed = opt.relaxed; G.assist.contracts = contractMode();
     const highFx = opt.quality !== 'rendimiento';
+    const isCalm = syncCalm(), shakeMul = isCalm ? 0 : { normal: 1, suave: 0.45, no: 0 }[opt.shake];
     R.setOptions({
-      shake: { normal: 1, suave: 0.45, no: 0 }[opt.shake],
+      shake: shakeMul, calm: isCalm, contrast: !!opt.contrast,
       landingRing: opt.landingRing,
       ninaLook: opt.ninaLook,
       quality: opt.quality,
@@ -358,16 +416,21 @@
       bloom: opt.hdrBloom && highFx,
       volumetrics: opt.volumetrics && highFx
     });
-    if (CR) CR.setOptions({ shake: { normal: 1, suave: 0.45, no: 0 }[opt.shake], fx: opt.quality === 'rendimiento' ? 0.7 : 1 });
-    if (MXR) MXR.setOptions({ shake: { normal: 1, suave: 0.45, no: 0 }[opt.shake], fx: opt.quality === 'rendimiento' ? 0.7 : 1 });
+    if (CR) CR.setOptions({ shake: shakeMul, calm: isCalm, contrast: !!opt.contrast, zoomMul: { cerca: 1.12, normal: 1, lejos: 0.82 }[opt.zoom] || 1, fx: opt.quality === 'rendimiento' ? 0.7 : 1 });   // V66.1: la opción ZOOM también manda en La Calzada
+    if (MXR) MXR.setOptions({ shake: shakeMul, calm: isCalm, contrast: !!opt.contrast, fx: opt.quality === 'rendimiento' ? 0.7 : 1 });
+    if (cross && cross.setFxQuality) cross.setFxQuality(quality, isCalm);
     if (NS.ToxiPlayer && NS.ToxiPlayer.setLook) NS.ToxiPlayer.setLook(opt.ninaLook);
     const zf = { cerca: 0.86, normal: 1, lejos: 1.2 }[opt.zoom] || 1;
     G.viewScale = zf;
     const body = document.body;
-    body.style.setProperty('--ctl-scale', String({ chico: 0.84, normal: 1, grande: 1.2 }[opt.ctlSize] || 1));
+    // V67: «grande» (1.2) en vertical estrecho solapaba joystick y racimo; se limita por ancho/orientación.
+    const ctlBase = { chico: 0.84, normal: 1, grande: 1.2 }[opt.ctlSize] || 1;
+    const vw = root.innerWidth || 0, vh = root.innerHeight || 0;
+    const ctlCap = vw && vh && vw < vh ? Math.max(0.84, Math.min(1.2, vw / 430)) : (vh && vh < 420 ? Math.max(0.84, Math.min(1.2, vh / 360)) : 1.2);
+    body.style.setProperty('--ctl-scale', String(Math.min(ctlBase, ctlCap)));
     body.classList.toggle('lefty', !!opt.lefty);
     body.classList.toggle('bigText', opt.textSize === 'grande');   // V59.2.0: marcador, avisos y letreros más grandes
-    body.classList.toggle('showFps', !!opt.fps);
+    body.classList.toggle('showFps', !!opt.fps); body.classList.toggle('contrast', !!opt.contrast); body.classList.toggle('calm', isCalm);
     body.classList.toggle('uhd4k', opt.quality === '4k');
     audio.setVolumes(opt.musicVol / 100, opt.sfxVol / 100);
     // V65 · Calidad gráfica: 4K ULTRA (1.0 + supersampling 4K), MÁXIMA (1.0) y RENDIMIENTO (0.7) fijan la resolución.
@@ -407,7 +470,7 @@
   }
 
   function resetProgress() {
-    for (const key of [SAVE_KEY, 'camion-v35-save', 'camion-v34-save', 'camion-v33-save', 'camion-unlocked', 'camion-best-score', 'camion-descent-best', 'camion-cinematic-seen', MARINE_CINE_KEY, GDL_CINE_KEY, SPACE_CINE_KEY, 'camion-cinematic-calzada-seen', PARAFALLS_CINE_KEY, 'camion-puente-grande-arrival', 'camion-puente-grande-cleared']) {
+    for (const key of [SAVE_KEY, 'camion-v35-save', 'camion-v34-save', 'camion-v33-save', 'camion-unlocked', 'camion-best-score', 'camion-descent-best', 'camion-cinematic-seen', MARINE_CINE_KEY, GDL_CINE_KEY, SPACE_CINE_KEY, 'camion-cinematic-calzada-seen', 'camion-cinematic-cross-seen', 'camion-cinematic-cross-flashback-viridiana-seen', PARAFALLS_CINE_KEY, 'camion-puente-grande-arrival', 'camion-puente-grande-cleared', 'camion-zona-cero-anunciado']) {
       try { root.localStorage.removeItem(key); } catch (_) { /* sin almacenamiento */ }
     }
     for (let i = 0; i < 40; i++) { try { root.localStorage.removeItem('camion-boss-cinematic-v38-scene-' + i); } catch (_) { /* nada */ } }
@@ -453,9 +516,11 @@
       try {
         const raw = JSON.parse(String(reader.result));
         const save = raw && raw.partida ? raw.partida : raw;
-        if (!save || typeof save !== 'object' || Array.isArray(save) || !save.missions || typeof save.missions !== 'object') throw new Error('formato');
+        if (!save || typeof save !== 'object' || Array.isArray(save) || !save.missions || typeof save.missions !== 'object' || Array.isArray(save.missions)) throw new Error('formato');
+        // V67: normalizar contra defaults y rangos antes de reemplazar (banco, mejoras, misiones, stats…).
+        const clean = NS.Game.normalizeSave ? NS.Game.normalizeSave(save) : save;
         if (!root.confirm('¿Reemplazar tu partida actual por la del archivo? El progreso de este dispositivo se perderá.')) return;
-        G.save = save;
+        G.save = clean;
         if (NS.Progress) NS.Progress.ensure(G.save);
         store.set(SAVE_KEY, JSON.stringify(G.save));
         ui.paintMenu(G, opt);
@@ -467,20 +532,98 @@
     reader.readAsText(file);
   }
 
+  /* V77 · ZONA CERO · SOFÍA: nivel nuevo tras pasar La Calzada («atrapame»). El juego completo vive en
+     zona_cero.html (archivo único) dentro de un iframe a pantalla completa: funciona web y en el APK sin red,
+     y su guardado (claves sofia-zona-cero-*) no pisa el de este juego (camion-*). El puente de zona_cero.html
+     avisa por postMessage al salir y cuando libera una zona nueva: +50 ◆ por zona, una sola vez por zona. */
+  const zonaUnlocked = () => !!G.save && ((G.save.cleared && G.save.cleared.calzada > 0) || (G.save.chase && G.save.chase.wins > 0));
+  let zonaOverlay = null, zonaFrame = null, zonaRewardMsg = '';
+  function closeZonaCero() {
+    if (zonaOverlay) { zonaOverlay.remove(); zonaOverlay = null; zonaFrame = null; }
+    document.body.classList.remove('zonaCeroOn');
+    ui.paintMenu(G, opt); ui.show('menu');
+    if (!titleOn) menuMusic();
+    if (zonaRewardMsg) { ui.toast(zonaRewardMsg, 3, 3.2); zonaRewardMsg = ''; }
+  }
+  function openZonaCero() {
+    if (!zonaUnlocked()) { ui.toast('🔒 PASA LA CALZADA · ATRÁPAME PARA ABRIR ZONA CERO', 4, 2.6); return; }
+    input.releaseAll(); ui.clearOverlays(); audio.stop();
+    if (zonaOverlay) zonaOverlay.remove();
+    const ov = document.createElement('div');
+    ov.id = 'zonaCeroOverlay';
+    ov.setAttribute('style', 'position:fixed;inset:0;z-index:60;background:#12081f url(assets/zona_cero/entrada_arcos.webp) center/cover no-repeat');
+    const fr = document.createElement('iframe');
+    fr.src = 'zona_cero.html'; fr.title = 'Zona Cero · Sofía';
+    fr.setAttribute('style', 'position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent');
+    fr.setAttribute('allow', 'autoplay; fullscreen; gamepad');
+    const loading = document.createElement('div');
+    loading.id = 'zonaCeroLoading'; loading.textContent = '🧟 CARGANDO ZONA CERO…';
+    loading.setAttribute('style', 'position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2;padding:10px 16px;border-radius:999px;background:rgba(10,6,24,.85);color:#eaffd0;font:800 14px system-ui,sans-serif;pointer-events:none');
+    fr.addEventListener('load', () => { loading.remove(); try { fr.focus(); } catch (_) { /* nada */ } });
+    const back = document.createElement('button');
+    back.type = 'button'; back.textContent = '← SE ME ESCAPÓ';
+    back.setAttribute('aria-label', 'Volver a Se me escapó otra vez');
+    back.setAttribute('style', 'position:absolute;top:max(8px,env(safe-area-inset-top));left:8px;z-index:2;min-height:44px;padding:10px 14px;border-radius:999px;border:2px solid #b6ff5e;background:rgba(10,6,24,.82);color:#eaffd0;font:800 13px system-ui,sans-serif;cursor:pointer');
+    back.onclick = closeZonaCero;
+    ov.appendChild(fr); ov.appendChild(loading); ov.appendChild(back); zonaFrame = fr;
+    document.body.appendChild(ov);
+    zonaOverlay = ov;
+    // V116.1: con la clase, el gesto desde el borde de Android no saca del nivel a media partida (guarda de la V64.1).
+    document.body.classList.add('zonaCeroOn');
+    try { fr.focus(); } catch (_) { /* nada */ }
+  }
+  root.addEventListener('message', (e) => {
+    const d = e && e.data;
+    if (!d || typeof d !== 'object') return;
+    // V78: solo el iframe de Zona Cero puede cerrar el nivel o pagar cristales.
+    if ((d.type === 'zona-cero:close' || d.type === 'zona-cero:progress') && (!zonaFrame || e.source !== zonaFrame.contentWindow)) return;
+    if (d.type === 'zona-cero:close') { closeZonaCero(); return; }
+    if (d.type === 'zona-cero:progress') {
+      const zones = Math.max(0, Math.min(7, d.cleared | 0));
+      if (!G.save.cleared) G.save.cleared = {};
+      if (!G.save.missions) G.save.missions = {};
+      const rewarded = Math.max(0, Math.min(7, G.save.zonaCeroRewarded | 0));
+      if (zones > rewarded) {
+        const gain = (zones - rewarded) * 50;
+        G.save.bank = (G.save.bank | 0) + gain;
+        G.save.zonaCeroRewarded = zones;
+        zonaRewardMsg = '🧟 ZONA CERO · +' + gain + ' ◆ AL BANCO';
+      }
+      G.save.cleared.zona_cero = Math.max(G.save.cleared.zona_cero | 0, zones);
+      G.save.missions.zona_cero = Math.max(G.save.missions.zona_cero | 0, Math.min(7, zones + 1));
+      store.set(SAVE_KEY, JSON.stringify(G.save));
+    }
+  });
+  /* Tarjeta de desbloqueo una sola vez, al volver al menú ya con La Calzada pasada. */
+  function maybeAnnounceZonaCero() {
+    if (!zonaUnlocked() || store.get('camion-zona-cero-anunciado', '0') === '1' || document.getElementById('zonaUnlockCard')) return;
+    store.set('camion-zona-cero-anunciado', '1');
+    const ov = document.createElement('div');
+    ov.id = 'zonaUnlockCard';
+    ov.setAttribute('style', 'position:fixed;inset:0;z-index:61;display:grid;place-items:center;background:rgba(8,4,20,.72);padding:16px');
+    // V83: la tarjeta nunca es más alta que la pantalla (en horizontal los botones
+    // quedaban fuera): alto acotado con scroll propio e imagen con tope en dvh.
+    ov.innerHTML = '<div class="zonaUnlockBox" style="max-width:560px;width:100%;max-height:calc(100dvh - 32px);overflow-y:auto;border-radius:18px;border:2px solid #b6ff5e;background:#170b2e;color:#fff;font-family:system-ui,sans-serif;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.6)">' +
+      '<img class="zonaUnlockImg" src="assets/zona_cero/desbloqueo_minerva.webp" alt="La Minerva al atardecer, Zona Cero" style="width:100%;display:block;max-height:34dvh;object-fit:cover">' +
+      '<div class="zonaUnlockBody" style="padding:16px 18px 18px"><div style="letter-spacing:.18em;font-size:12px;color:#b6ff5e;font-weight:800">NIVEL NUEVO DESBLOQUEADO</div>' +
+      '<h2 style="margin:6px 0 8px;font-size:28px">🧟 ZONA CERO · SOFÍA</h2>' +
+      '<p style="margin:0 0 14px;line-height:1.45">Pasaste La Calzada. Guadalajara cayó ante los infectados: defiéndela zona por zona y gana cristales para tu banco.</p>' +
+      '<button type="button" data-zona-enter style="padding:12px 22px;border-radius:999px;border:0;background:#b6ff5e;color:#170b2e;font:900 16px system-ui,sans-serif;cursor:pointer">¡A DEFENDER GUADALAJARA!</button> ' +
+      '<button type="button" data-zona-later style="padding:12px 18px;border-radius:999px;border:2px solid #b6ff5e;background:transparent;color:#eaffd0;font:800 15px system-ui,sans-serif;cursor:pointer">AHORA NO</button></div></div>';
+    ov.querySelector('[data-zona-enter]').onclick = () => { ov.remove(); openZonaCero(); };
+    ov.querySelector('[data-zona-later]').onclick = () => ov.remove();
+    document.body.appendChild(ov);
+  }
   function startRun(mission, tramo, skipIntro) {
     audio.ensure();
+    if (mission === 'zona_cero') { openZonaCero(); return; }
     if (mission === 'puente_grande') {
       input.releaseAll(); ui.clearOverlays(); audio.stop();
       survive = true;
-      if (NS.IntegratedSurvive) NS.IntegratedSurvive.skipArrival = !opt.cinematics || store.get('camion-puente-grande-arrival', '0') === '1';
+      if (NS.IntegratedSurvive) { NS.IntegratedSurvive.skipArrival = !opt.cinematics || store.get('camion-puente-grande-arrival', '0') === '1'; NS.IntegratedSurvive.options = { dificultad: opt.difficulty, shake: opt.shake, botones: opt.ctlSize, zurdos: opt.lefty?1:0, texto: opt.textSize, musica: opt.musicVol, efectos: opt.sfxVol, vib: opt.vib?1:0, calm: calm()?1:0, contraste: opt.contrast?1:0 }; }
       if (opt.cinematics && store.get('camion-puente-grande-arrival', '0') !== '1') store.set('camion-puente-grande-arrival', '1');
       if (NS.IntegratedSurvive) NS.IntegratedSurvive.open();
       return;
-    }
-    if (mission === 'zona_cero') {
-      input.releaseAll(); ui.clearOverlays(); audio.stop();
-      if (NS.IntegratedZonaCero && NS.IntegratedZonaCero.open()) { zonaCero = true; return; }
-      ui.paintMenu(G, opt); ui.show('menu'); menuMusic(); return;
     }
     if (mission === 'calzada') { startChase(tramo | 0, skipIntro); return; }
     if (mission === 'motocross') { startCross(tramo | 0); return; }
@@ -525,21 +668,21 @@
   /* ---------- V60.2 · La película (V60.3: de corrido) ----------
      Todas las cinemáticas del juego en el orden de la historia, con las de los jefes (sin su «plan de batalla»), una
      tras otra y con una tarjeta de título negra entre cada una. 🎬 PELÍCULA la pasa completa, desde el principio. */
-  const CINE = [
-    { set: 'prologo', title: '¡SONÓ LA CAMPANA!', kicker: 'LA ESCUELA · PRÓLOGO', line: 'Sofía sale del salón con Luna y Morita. En la mochila lleva seis llaves que nadie debe ver.' },
-    { boss: 'dog', title: 'EL PERRO FURIOSO', kicker: 'LA ESCUELA · JEFE', line: 'Un ladrido retumba en la azotea: alguien bloquea la escalera hacia abajo.' },
-    { set: 'guadalajara', title: 'RUMBO A GUADALAJARA', kicker: 'GUADALAJARA · LLEGADA', line: 'En el camión, Sofía cambia el uniforme por su ropa de calle. Destino: el centro.' },
-    { boss: 'kid', title: 'EL DUEÑO DEL PERRO', kicker: 'GUADALAJARA · JEFE', line: 'El perro se escapó, y su dueño, de 12 años, cree que Sofía lo asustó.' },
-    { set: 'calzada', title: '¡POR FIN, LA RUTA 6!', kicker: 'LA CALZADA · LA MOTO', line: 'Junto al Parque Agua Azul espera una moto que Sofía conoce muy bien.' },
-    { set: 'calzada_fin', title: 'EL VUELO', kicker: 'LA CALZADA · EL FINAL', line: 'Al final de la Calzada, el puente de la barranca… y el río abajo.' },
-    { set: 'marino', title: '¿DÓNDE ESTOY?', kicker: 'EL SUBMARINO · LLEGADA', line: 'Sofía despierta en una isla y recuerda lo que Papito Estoker le contaba del mar.' },
-    { boss: 'poseidon', title: 'POSEIDÓN, REY DEL MAR', kicker: 'EL SUBMARINO · JEFE', line: 'En el santuario del fondo, una figura enorme cierra el paso con su tridente.' },
-    { set: 'espacio', title: 'RUMBO A LA LUNA', kicker: 'EL ESPACIO · LLEGADA', line: 'Una cápsula en el fondo del mar lleva a la estación sobre el cráter.' },
-    { boss: 'drone', title: 'EL EMPERADOR MARCIANO', kicker: 'EL ESPACIO · JEFE', line: 'Frente al módulo de regreso a la Tierra, algo flota y cierra el paso.' },
-    { set: 'parafalls', title: 'EL PORTAL DE PARAFALLS', kicker: 'CASCADAS DEL CIELO · LLEGADA', line: 'De vuelta en la Tierra, una luz entre las cascadas abre un portal.' },
-    { boss: 'guardian_rey', title: 'EL GRAN GUARDIÁN', kicker: 'CASCADAS DEL CIELO · JEFE', line: 'Frente al portal, el niño que nunca se fue de las cascadas cierra el paso.' },
-    { set: 'puente_grande', title: 'PUENTE GRANDE: SOBREVIVE', kicker: 'PUENTE GRANDE · DESAFÍO FINAL', line: 'La Toxifamilia espera frente a los muros. Sofía debe resistir nueve hordas para abrir la puerta.' },
-    { set: 'epilogo', title: 'JUSTO A TIEMPO', kicker: 'ESCENA FINAL', line: 'A 500 metros del muro de Puente Grande, las seis llaves llegan a su destino.' }
+  const CINE = [ // V111: bg = arte verdadero del mundo en la tarjeta de capitulo (antes negro puro)
+    { set: 'prologo', title: '¡SONÓ LA CAMPANA!', bg: 'assets/scenes/school_miguel_hidalgo/01_aulas_superiores.webp', kicker: 'LA ESCUELA · PRÓLOGO', line: 'Sofía sale del salón con Luna y Morita. En la mochila lleva seis llaves que nadie debe ver.' },
+    { boss: 'dog', title: 'EL PERRO FURIOSO', bg: 'assets/scenes/school_miguel_hidalgo/02_patio_escolar.webp', kicker: 'LA ESCUELA · JEFE', line: 'Un ladrido retumba en la azotea: alguien bloquea la escalera hacia abajo.' },
+    { set: 'guadalajara', title: 'RUMBO A GUADALAJARA', bg: 'assets/scenes/guadalajara_pro_v2/bg_centro_historico_pro_v2.webp', kicker: 'GUADALAJARA · LLEGADA', line: 'En el camión, Sofía cambia el uniforme por su ropa de calle. Destino: el centro.' },
+    { boss: 'kid', title: 'EL DUEÑO DEL PERRO', bg: 'assets/scenes/generated/plaza_jacarandas_noche.webp', kicker: 'GUADALAJARA · JEFE', line: 'El perro se escapó, y su dueño, de 12 años, cree que Sofía lo asustó.' },
+    { set: 'calzada', title: '¡POR FIN, LA RUTA 6!', bg: 'assets/scenes/generated/terminal_guadalajara_amanecer.webp', kicker: 'LA CALZADA · LA MOTO', line: 'Junto al Parque Agua Azul espera una moto que Sofía conoce muy bien.' },
+    { set: 'calzada_fin', title: 'EL VUELO', bg: 'assets/scenes/generated/barranca_bosque_lago_v116.webp', kicker: 'LA CALZADA · EL FINAL', line: 'Al final de la Calzada, el puente de la barranca… y el río abajo.' },
+    { set: 'marino', title: '¿DÓNDE ESTOY?', bg: 'assets/cinematica/marino/fondo_playa.webp', kicker: 'EL SUBMARINO · LLEGADA', line: 'Sofía despierta en una isla y recuerda lo que Papito Estoker le contaba del mar.' },
+    { boss: 'poseidon', title: 'POSEIDÓN, REY DEL MAR', bg: 'assets/cinematica/marino/fondo_santuario.webp', kicker: 'EL SUBMARINO · JEFE', line: 'En el santuario del fondo, una figura enorme cierra el paso con su tridente.' },
+    { set: 'espacio', title: 'RUMBO A LA LUNA', bg: 'assets/cinematica/llegadas/estacion_lunar.webp', kicker: 'EL ESPACIO · LLEGADA', line: 'Una cápsula en el fondo del mar lleva a la estación sobre el cráter.' },
+    { boss: 'drone', title: 'EL EMPERADOR MARCIANO', bg: 'assets/backgrounds/secretos/espacial_oculto.webp', kicker: 'EL ESPACIO · JEFE', line: 'Frente al módulo de regreso a la Tierra, algo flota y cierra el paso.' },
+    { set: 'parafalls', title: 'EL PORTAL DE PARAFALLS', bg: 'assets/cinematica/parafalls/portal_reveal.webp', kicker: 'CASCADAS DEL CIELO · LLEGADA', line: 'De vuelta en la Tierra, una luz entre las cascadas abre un portal.' },
+    { boss: 'guardian_rey', title: 'EL GRAN GUARDIÁN', bg: 'assets/scenes/waterfalls/parafalls_v2/scene_01.webp', kicker: 'CASCADAS DEL CIELO · JEFE', line: 'Frente al portal, el niño que nunca se fue de las cascadas cierra el paso.' },
+    { set: 'puente_grande', title: 'PUENTE GRANDE: SOBREVIVE', bg: 'assets/zona_cero/entrada_arcos.webp', kicker: 'PUENTE GRANDE · DESAFÍO FINAL', line: 'La Toxifamilia espera frente a los muros. Sofía debe resistir 15 minutos para abrir la puerta.' },
+    { set: 'epilogo', title: 'JUSTO A TIEMPO', bg: 'assets/scenes/generated/zapopan_basilica_noche.webp', kicker: 'ESCENA FINAL', line: 'A 500 metros del muro de Puente Grande, las seis llaves llegan a su destino.' }
   ];
   const cineChapters = () => CINE.map((c, i) => Object.assign({}, c, { n: i + 1 }));
   // V60.3: 🎬 PELÍCULA pasa la historia completa de corrido, sin lista ni candados (como ver una película).
@@ -594,7 +737,7 @@
     G.save.missions.puente_grande = Math.max(G.save.missions.puente_grande | 0, 1);
     G.save.cleared.puente_grande = (G.save.cleared.puente_grande | 0) + 1;
     store.set(SAVE_KEY, JSON.stringify(G.save));
-    if (NS.ToxiPlayer && NS.ToxiPlayer.play({ set: 'puente_grande', ids: ['pg_cierre'], finishLabel: 'VOLVER A MISIONES', onDone: onSurviveClose })) return;
+    if (NS.ToxiPlayer && NS.ToxiPlayer.play({ set: 'puente_grande', ids: ['pg_cierre', 'pg_panel', 'pg_amanecer'], finishLabel: 'VOLVER A MISIONES', onDone: onSurviveClose })) return;
     onSurviveClose();
   }
   function onSurviveGameover(){ onSurviveClose(); }
@@ -606,27 +749,6 @@
   }
   root.addEventListener('camion:survive-ready', wireSurviveCallbacks);
   wireSurviveCallbacks();
-
-  function onZonaCeroClose(){
-    zonaCero=false;
-    ui.paintMenu(G,opt); ui.show('menu');
-    if (!titleOn) menuMusic();
-  }
-  function onZonaCeroVictory(){
-    if (!G.save.missions) G.save.missions = {};
-    if (!G.save.cleared) G.save.cleared = {};
-    G.save.missions.zona_cero = Math.max(G.save.missions.zona_cero | 0, 1);
-    G.save.cleared.zona_cero = (G.save.cleared.zona_cero | 0) + 1;
-    store.set(SAVE_KEY, JSON.stringify(G.save));
-    ui.paintMenu(G,opt);
-  }
-  function wireZonaCeroCallbacks(){
-    if (!NS.IntegratedZonaCero) return;
-    NS.IntegratedZonaCero.onClose=onZonaCeroClose;
-    NS.IntegratedZonaCero.onVictory=onZonaCeroVictory;
-  }
-  root.addEventListener('camion:zona-cero-ready', wireZonaCeroCallbacks);
-  wireZonaCeroCallbacks();
 
   /* V63 · Controles de cada mundo: al empezar una misión, un aviso breve con lo que cambia en ese mundo (después del
      cartel del tramo, para no taparlo). El texto se adapta a mando, teclado o pantalla táctil. */
@@ -653,7 +775,7 @@
     const text = controlHint();
     if (!text || !opt.controlHints || hintsShown.has(G.missionId)) return;
     hintsShown.add(G.missionId);
-    hintTimer = setTimeout(() => { if (G.state === 'playing' && !chase && !cross) ui.toast(text, 2, 6); }, 3900);
+    /* V105: sin indicacion de controles sobre el juego; vive en la guia. */
   }
 
   function afterStart() {
@@ -671,7 +793,7 @@
   }
   function toMenu() {
     // V60: volver de un panel del menú (guía, logros…) no corta la música; volver de una partida sí la cambia.
-    const fromPlay = !!chase || !!cross || survive || zonaCero || G.state !== 'menu';
+    const fromPlay = !!chase || !!cross || survive || G.state !== 'menu';
     if (fromPlay) audio.stop();
     input.releaseAll(); ui.clearOverlays();
     // V60: guarda los contadores de la partida (tiempo jugado, enemigos…); en práctica G.save no cambió.
@@ -682,19 +804,20 @@
       survive = false;
       if (NS.IntegratedSurvive) NS.IntegratedSurvive.close();
     }
-    if (zonaCero) {
-      zonaCero = false;
-      if (NS.IntegratedZonaCero) NS.IntegratedZonaCero.close({ notify: false });
-    }
     if (audio.setDuck) audio.setDuck(false);
     if (G.world) { G.state = 'menu'; }
     ui.paintMenu(G, opt); ui.show('menu');
     if (!titleOn) menuMusic();
+    maybeAnnounceZonaCero();
   }
   const sceneTheme = (i) => { const sc = G.world && G.world.scenes[i]; return sc ? (sc.bg === 'metro' ? 'metro' : sc.bg === 'barranca' ? 'huentitan' : sc.theme) : 'guadalajara'; };
   // V58.8.43 / V60.7: la pausa muestra la misión del tramo actual, La Calzada o Pista de Cross.
   function showPause() { ui.paintPause(chase || cross ? null : G, cross || chase); ui.show('pausePanel'); }
   function togglePause() {
+    // V67: con otro panel abierto (opciones desde pausa, menú…) ESC/P no reanuda ni cierra ese panel;
+    // solo se pausa sin panel y se reanuda desde el panel de pausa.
+    const panel = ui.activePanel ? ui.activePanel() : (document.body.dataset.panel || null);
+    if (panel && panel !== 'pausePanel') return;
     if (cross) {
       if (cross.state === 'paused') { cross.state = 'playing'; input.releaseAll(); ui.show(null); audio.resume(); audio.sfx('pauseClose'); }
       else if (cross.state === 'playing') { cross.state = 'paused'; input.releaseAll(); audio.pause(); audio.sfx('pauseOpen'); showPause(); }
@@ -726,7 +849,7 @@
         case 'chapter': {
           // V58.8.24: el cartel del tramo presenta su misión (por qué, objetivo, efecto y opcional).
           const CTS = NS.Contracts, c = e.contract;
-          const ch = c && CTS ? { title: e.chapter.title, line: c.why, driver: CTS.briefText(c) + (c.bonus ? ' · ' + CTS.bonusText(c).replace(/^✓ /, '') : '') } : e.chapter;
+          const ch = c && CTS ? { title: e.chapter.title, line: c.why, driver: CTS.briefText(c) + (c.bonus ? ' · ' + CTS.bonusText(c).replace(/^✓ /, '') : '') + (c.reto ? ' · ' + CTS.retoText(c).replace(/^✓ /, '') : '') } : e.chapter;
           ui.chapter(e.index, ch, G.world.scenes.length, e.scene && e.scene.def && e.scene.def.isNew);
         } audio.setTramo(e.index, false, sceneTheme(e.index)); if (G.run && G.run.t > 0.5) audio.sfx('chapter'); break;
         case 'sfx': audio.sfx(e.name); break;
@@ -742,6 +865,7 @@
           break;
         case 'bossPhase':
           // El cambio de fase tiene un único disparo por jefe al 50 % de vida.
+          // V70: aviso específico por kind (cada jefe cambia de patrón, no solo «se acelera»).
           if (e.foe) {
             slowMo(0.55, 0.36);
             impact(0.075);
@@ -751,7 +875,16 @@
               NS.NextGenFX.emitRipple(e.foe.x, e.foe.y - (e.foe.h || 42) * 0.45, 16, 130, '#ff8e5a', 4);
               NS.NextGenFX.emitPopup(e.foe.x, e.foe.y - (e.foe.h || 42) - 18, '¡FASE II!', '#ffd866', 15);
             }
-            ui.toast('¡SEGUNDA FASE! ' + (e.foe.bossName || 'EL JEFE') + ' SE ACELERA', 4, 3);
+            const PHASE_TEXT = {
+              chile: '¡RÁFAGA DE SEMILLAS!', poseidon: '¡OLA EN ABANICO!', dog: '¡DOBLE EMBESTIDA!',
+              bravo: '¡DOBLE EMBESTIDA!', kid: '¡PIEDRA DOBLE!', bat: '¡DOBLE PICADA!',
+              pigeon: '¡DOBLE REGALITO!', rat: '¡SE APURA TRAS LA PAUSA!', maestro: '¡GRITO DEL MAESTRO!',
+              guardian_rey: '¡OLAS EN LA REPISA!', pulpo_abismo: '¡ABANICO DE TINTA!', marciano: '¡ORBE DOBLE!',
+              drone: '¡ABANICO DE PLASMA!', guardian: '¡EMBESTIDA FURIOSA!', robot: '¡EMBESTIDA FURIOSA!',
+              shark: '¡EMBESTIDA FURIOSA!', crab: '¡SE APURA!', pulpo: '¡TINTA RÁPIDA!'
+            };
+            const what = e.foe.skin === 'emperador_marciano' ? '¡LLUVIA DE METEORITOS!' : (PHASE_TEXT[e.foe.kind] || 'SE ACELERA');
+            ui.toast('¡SEGUNDA FASE! ' + (e.foe.bossName || 'EL JEFE') + ' · ' + what, 4, 3);
           }
           break;
         case 'shotDeflected':
@@ -846,12 +979,13 @@
               else ui.toast((G.world.scenes[e.foe.scene]?.def?.final ? 'JEFE FINAL: ' : 'JEFE: ') + e.foe.bossName, 4, 2.5);
             }
             audio.bossCue(e.foe.kind, 'intro', sceneIndex);
+            if (e.foe.kind==='guardian_rey' && store.get('camion-guardian-blox-hint','0')!=='1') { if(!G.run.practice) store.set('camion-guardian-blox-hint','1'); setTimeout(()=>ui.toast('PATADA ×2 = PUÑETAZO BLOX',4,3.4), showing?600:1800); }
           } else if (e.foe && !seenFoeKinds.has(e.foe.kind)) {
             // V50: la primera vez que aparece cada tipo de enemigo se explica cómo vencerlo (antes, cada
             // enemigo nuevo mostraba "¡CUIDADO, ENEMIGO!" y sonaba como si hubieras tomado un cristal).
             seenFoeKinds.add(e.foe.kind);
             audio.sfx('alert');
-            ui.toast(FOE_TIPS[e.foe.kind] || '¡CUIDADO, ENEMIGO!', 3, 3.2);
+            /* V105: sin consejo de enemigo sobre la pelea. */
           }
           break;
         case 'foeKilled':
@@ -931,6 +1065,28 @@
 
   /* ---------- Bucle ---------- */
   let acc = 0, last = performance.now(), animT = 0, errors = 0, hudT = 0, qAcc = 0, qN = 0, quality = 1, lastCombo = 0;
+  // V66 · Bucle de errores: un solo aviso (con enfriamiento) y, si el fallo se repite cada fotograma,
+  // pausa con mensaje de recargar en vez de inundar de toasts prioridad 9 a 60 por segundo.
+  let errStreak = 0, errToastAt = -Infinity, errHalted = false;
+  function noteError(err, now) {
+    errors++; errStreak++;
+    console.error(err);
+    if (errStreak === 1 && now - errToastAt > 15000) {
+      errToastAt = now;
+      ui.toast('Error del juego: ' + (err && err.message ? err.message : err), 9, 5);
+    }
+    if (errStreak >= 30 && !errHalted) {
+      errHalted = true;
+      try {
+        if (cross && cross.state === 'playing') { cross.state = 'paused'; audio.pause(); showPause(); }
+        else if (chase && chase.state === 'playing') { chase.state = 'paused'; audio.pause(); showPause(); }
+        else if (!chase && !cross && (G.state === 'playing' || G.state === 'transition')) { G.pause(); audio.pause(); showPause(); }
+        if (audio.engine) audio.engine(false);
+      } catch (_) { /* si ni pausar se puede, al menos queda el aviso */ }
+      ui.toast('Algo salió mal y el juego se pausó. Recarga la página para seguir jugando.', 9, 8);
+    }
+  }
+  function noteFrameOk() { errStreak = 0; errHalted = false; }
   const PERF = { enabled: QA && (params.has('metrics') || params.has('stress')), ema: 16.667, frame: 16.667, fps: 60, frames: 0, lastMetric: 0, slow: 0, fast: 0, cooldown: 0, history: [], stressUntil: 0, stressMs: 0, stressSpikes: 0 };
   let perfOverlay = null;
   function ensurePerfOverlay() {
@@ -966,28 +1122,39 @@
   // «pesa»). Solo frena el reloj del bucle: la simulación da los mismos pasos, nada más un poco después.
   let hitStop = 0;
   const HIT_STOP = { foe: 0.045, boss: 0.08, bossDown: 0.16 };
-  const impact = (s) => { if (opt.shake !== 'no' && !MANUAL) hitStop = Math.max(hitStop, s); };
+  const impact = (s) => { if (!calm() && !MANUAL) hitStop = Math.max(hitStop, s); };
   // V64 · Cámara lenta breve (entrada y derrota de un jefe): la simulación avanza a `k` de la velocidad durante
   // `s` segundos reales. Afecta a todos por igual (también a los jefes), así que no regala ni quita ventaja.
   let slowT = 0, slowK = 1;
-  const slowMo = (k, s) => { if (MANUAL) return; slowK = k; slowT = Math.max(slowT, s); };
+  const slowMo = (k, s) => { if (MANUAL || calm()) { slowT=0; slowK=1; return; } slowK = k; slowT = Math.max(slowT, s); };
   const LIVE_STATES = new Set(['playing', 'transition', 'dying', 'victory']);
   function frame(now) {
+    checkViewSize();   // V83: giro sin evento resize -> canvas/controles se reacomodan solos
+    // V78: con Zona Cero abierto, el juego principal no simula ni dibuja detrás del iframe
+    // (ahorra batería y la pausa del mando no se abre escondida).
+    if (zonaOverlay) { last = now; acc = 0; root.requestAnimationFrame(frame); return; }
     const frameElapsed = Math.max(0, (now - last) / 1000);
     const real = Math.min(0.1, frameElapsed);
     last = now;
     try {
       input.poll(now);   // V59.1.0: el mando se lee cada cuadro (también en pausa, en los menús y en las cinemáticas)
       if (NS.ToxiPlayer && NS.ToxiPlayer.active) {
+        input.consumePause();   // V67: la pausa pulsada en cinemática se descarta, no abre al terminar
         acc = 0; qAcc = 0; qN = 0;
         if (audio.engine) audio.engine(false);
         if (landing) paintLanding(real);
+        noteFrameOk();
         root.requestAnimationFrame(frame);
         return;
       }
       if (input.consumePause()) togglePause();
       if (cross) {
-        if (!MANUAL) {
+        // V85 · Durante la cinemática de llegada no se simula: cualquier entrada la salta al instante.
+        if (MXR.cinematicActive && MXR.cinematicActive()) {
+          const s = input.snapshot();
+          if (s.left || s.right || s.jumpPressed || s.jumpHeld || s.dashPressed || s.kickPressed || s.downPressed || s.catsPressed || s.gasHeld || s.reverseHeld) MXR.skipCinematic();
+          acc = 0;
+        } else if (!MANUAL) {
           acc += real;
           const steps = Math.min(MAX_STEPS, Math.floor(acc / DT));
           for (let i = 0; i < steps; i++) {
@@ -999,15 +1166,28 @@
         }
         animT += real;
         handleCrossEvents(cross.drainEvents());
-        if (cross && audio.engine) {
-          const P = cross.P, live = cross.state === 'playing' && P && P.crashT <= 0;
-          audio.engine(live, P ? Math.min(1.2, P.vx / NS.Motocross.TUNE.vMax + (P.grounded ? 0 : 0.12)) : 0, !!(P && P.boostT > 0));
+        flushCrossCinePending();   // al acabar/saltar la última fase, el banner sale ya en gameplay
+        if (cross && audio.crossEngine) {
+          // V87 · Motor motocross ligado a la física real; en la llegada V85 suena bajito
+          // (duck) sin tapar diálogo, en el flashback no suena, y en la zanja se ahoga.
+          const P = cross.P, cine = MXR.cinematicActive && MXR.cinematicActive();
+          const intro = MXR.introActive && MXR.introActive();
+          if (cine) audio.crossEngine(intro ? { on: true, gas: 0.12, speed: 0, grounded: true, duck: true } : { on: false });
+          else audio.crossEngine({
+            on: cross.state === 'playing' && !!P,
+            gas: P ? P.throttle || 0 : 0,
+            speed: P ? Math.abs(P.vx) / NS.Motocross.TUNE.vMax : 0,
+            grounded: !!(P && P.grounded), slope: P ? P.slopeNow || 0 : 0,
+            boost: !!(P && P.boostT > 0), skid: !!(P && P.skidding), mud: !!(P && P.mudSlow),
+            choke: !!(P && P.crashT > 0)
+          });
         }
         ui.tick(real);
         tickFps(real);
         const lerpOn = !!(interp && !MANUAL && cross && interp.applyCross(cross, acc / DT));
         try { MXR.draw(cross, animT); } finally { if (lerpOn) interp.restore(); }
         if (!MANUAL && cross.state === 'playing') adaptQuality(frameElapsed, now);
+        noteFrameOk();
         root.requestAnimationFrame(frame);
         return;
       }
@@ -1038,6 +1218,7 @@
         // V58.8.30: la Calzada también adapta la resolución y recorta sus efectos en equipos lentos (antes salía antes
         // de llegar al ajuste de abajo y nunca se adaptaba).
         if (!MANUAL && chase.state === 'playing') adaptQuality(frameElapsed, now);
+        noteFrameOk();
         root.requestAnimationFrame(frame);
         return;
       }
@@ -1092,48 +1273,97 @@
         try { R.draw(G, lerpOn ? animT - (1 - a) * DT : animT); } finally { if (lerpOn) interp.restore(); }
         lastMenuPaint = now;
       }
+      if (!MANUAL && G.state === 'playing') adaptQuality(frameElapsed, now);
+      noteFrameOk();
     } catch (err) {
-      errors++;
-      console.error(err);
-      if (errors < 4) ui.toast('Error del juego: ' + (err && err.message ? err.message : err), 9, 5);
+      noteError(err, now);
     }
-    if (!MANUAL && G.state === 'playing') adaptQuality(frameElapsed, now);
     root.requestAnimationFrame(frame);
   }
   /* Controlador EMA: un pico aislado no cambia la calidad; la resolución se ajusta con cooldown. */
-  let qGood = 0, qHoldUntil = 0;
+  let qGood = 0, qHoldUntil = 0, fxSent = -1;
   function adaptQuality(frameElapsed, now) {
     const ms = Math.max(0.1, Math.min(250, frameElapsed * 1000));
     PERF.frame = ms; PERF.ema += (ms - PERF.ema) * 0.08; PERF.fps = 1000 / Math.max(1, PERF.ema); PERF.frames++;
     // V64.4 · Los efectos de la Calzada y del Cross siguen a la calidad también cuando es fija: antes, con RENDIMIENTO,
     // solo bajaba la resolución y la escena seguía con todos sus efectos.
-    if (CR && CR.setOptions) CR.setOptions({ fx: quality });
-    if (MXR && MXR.setOptions) MXR.setOptions({ fx: quality });
+    if (quality !== fxSent) {   // V65: solo al cambiar (antes se asignaban dos objetos por fotograma)
+      fxSent = quality;
+      if (CR && CR.setOptions) CR.setOptions({ fx: quality });
+      if (MXR && MXR.setOptions) MXR.setOptions({ fx: quality });
+      if (cross && cross.setFxQuality) cross.setFxQuality(quality, calm());
+    }
     if (opt.quality !== 'auto') return;   // V62 · calidad fija elegida en Opciones: no se toca sola
-    if (now < PERF.cooldown) return;
-    if (PERF.ema > 18) { PERF.slow++; PERF.fast = 0; qGood = 0; }
-    else if (PERF.ema < 13) { PERF.fast++; PERF.slow = 0; qGood++; }
+    // V65: a 60 Hz el fotograma dura 16,7 ms por vsync; exigir EMA < 13 para subir calidad hacía imposible
+    // recuperarla en pantallas de 60 Hz (bajaba y ya no volvía). Ahora «rápido» es sostener el ritmo de 60.
+    if (PERF.ema > 19.5) { PERF.slow++; PERF.fast = 0; qGood = 0; }
+    else if (PERF.ema < 17.4) { PERF.fast++; PERF.slow = 0; qGood++; }
     else { PERF.slow = 0; PERF.fast = 0; qGood = 0; }
     let changed = false, previous = quality;
-    if (PERF.slow >= 10 && quality > 0.55) { quality = Math.max(0.55, quality - 0.08); changed = true; PERF.slow = 0; PERF.cooldown = now + 5000; }
-    else if (PERF.fast >= 90 && quality < 1 && now >= qHoldUntil) { quality = Math.min(1, quality + 0.04); changed = true; PERF.fast = 0; PERF.cooldown = now + 7000; }
+    // V66 · La espera antes de recuperar calidad solo se arma al BAJAR. Antes se empujaba en cada llamada
+    // con quality<1 (qHoldUntil=now+1000 siempre por delante), así que now>=qHoldUntil era inalcanzable y
+    // la calidad automática bajaba pero nunca volvía a subir.
+    if (PERF.slow >= 10 && quality > 0.55 && now >= PERF.cooldown) { quality = Math.max(0.55, quality - 0.08); changed = true; PERF.slow = 0; PERF.cooldown = now + 2500; qHoldUntil = now + 6000; }
+    else if (PERF.fast >= 120 && quality < 1 && now >= qHoldUntil && now >= PERF.cooldown) { quality = Math.min(1, quality + 0.04); changed = true; PERF.fast = 0; PERF.cooldown = now + 5000; }
     if (changed) { R.setQuality(quality); PERF.history.push({ t: Math.round(now), from: previous, to: quality, ema: Math.round(PERF.ema * 100) / 100 }); if (PERF.history.length > 40) PERF.history.shift(); }
-    if (quality < 1) qHoldUntil = Math.max(qHoldUntil, now + 1000);
     if (changed) {
       if (CR && CR.setOptions) CR.setOptions({ fx: quality });
       if (MXR && MXR.setOptions) MXR.setOptions({ fx: quality });
+      if (cross && cross.setFxQuality) cross.setFxQuality(quality, calm());
     }
   }
 
-  function resize() { R.resize(); G.setView(root.innerWidth, root.innerHeight); if (landing) landing.shot.setView(root.innerWidth, root.innerHeight); }
+  /* V83 · Giro/resize robusto: antes solo se escuchaba resize y orientationchange con
+     un único reintento a 120 ms; si el evento no llegaba o llegaba tarde, el canvas
+     quedaba con el tamaño de la orientación anterior (medido 680×1471 en horizontal).
+     Ahora: resize + orientationchange con reintentos 0/120/350 ms + visualViewport, y
+     auto-sanación en el loop comparando el tamaño aplicado. Nunca toca el estado de
+     la partida: girar a mitad de juego no reinicia nada. */
+  let lastViewW = 0, lastViewH = 0;
+  function resize() {
+    const vw = root.innerWidth || 0, vh = root.innerHeight || 0;
+    lastViewW = vw; lastViewH = vh;
+    R.resize(); G.setView(vw, vh); if (landing) landing.shot.setView(vw, vh);
+    // Cross/Calzada: avisar del nuevo viewport si su núcleo/render expone setView
+    // (guardas: no se depende de que ya exista).
+    if (cross && typeof cross.setView === 'function') cross.setView(vw, vh);
+    if (chase && typeof chase.setView === 'function') chase.setView(vw, vh);
+    if (MXR && typeof MXR.setView === 'function') MXR.setView(vw, vh);
+    if (CR && typeof CR.setView === 'function') CR.setView(vw, vh);
+    // V67: el tope de --ctl-scale depende del ancho/orientación actuales.
+    const b = document.body, base = { chico: 0.84, normal: 1, grande: 1.2 }[opt.ctlSize] || 1;
+    const cap = vw && vh && vw < vh ? Math.max(0.84, Math.min(1.2, vw / 430)) : (vh && vh < 420 ? Math.max(0.84, Math.min(1.2, vh / 360)) : 1.2);
+    if (b) {
+      b.style.setProperty('--ctl-scale', String(Math.min(base, cap)));
+      b.classList.toggle('portrait', !!vw && !!vh && vw < vh);
+      b.classList.toggle('landscape', !!vw && !!vh && vw >= vh);
+    }
+    if (ui && typeof ui.placeToast === 'function') ui.placeToast();
+  }
+  function checkViewSize() {
+    const vw = root.innerWidth || 0, vh = root.innerHeight || 0;
+    if (vw && vh && (vw !== lastViewW || vh !== lastViewH)) resize();
+  }
+  function scheduleResize() {
+    resize();
+    if (root.requestAnimationFrame) root.requestAnimationFrame(resize);
+    setTimeout(resize, 120); setTimeout(resize, 350);
+  }
   let fpsT = 0, fpsN = 0;
   function tickFps(real) {
     if (!opt.fps) return;
     fpsT += real; fpsN++;
     if (fpsT >= 0.5) { const el = document.getElementById('fpsMeter'); if (el) el.textContent = Math.round(fpsN / fpsT) + ' FPS · ' + Math.round(G.view.zoom * 100) + '%'; fpsT = 0; fpsN = 0; }
   }
-  root.addEventListener('resize', resize);
-  root.addEventListener('orientationchange', () => setTimeout(resize, 120));
+  // V85 · Tap en cualquier parte salta la cinemática de llegada a Cross.
+  canvas.addEventListener('pointerdown', () => { if (cross && MXR.cinematicActive && MXR.cinematicActive()) MXR.skipCinematic(); });
+  root.addEventListener('resize', scheduleResize);
+  root.addEventListener('orientationchange', scheduleResize);
+  if (root.visualViewport && root.visualViewport.addEventListener)
+    root.visualViewport.addEventListener('resize', scheduleResize);
+  // V83: red de seguridad si ni el evento ni el rAF llegan (pestaña frenada, WebView):
+  // comparar el tamaño 4 veces por segundo cuesta nada y solo redimensiona si cambió.
+  setInterval(checkViewSize, 250);
   // V63.1: si el mando se desconecta (batería, Bluetooth) a media partida, el juego se pausa en vez de seguir sin control.
   root.addEventListener('gamepaddisconnected', () => {
     if (navigator.getGamepads && [...navigator.getGamepads()].some((g) => g && g.connected)) return;   // queda otro mando
@@ -1161,6 +1391,10 @@
      minimiza (la partida queda donde estaba). El ESC sintético lleva solo «key», como el del mando: lo atienden la
      cinemática y los paneles, no la pausa de input.js (que mira «code»). */
   function androidBack() {
+    // V78: ATRÁS dentro de Zona Cero vuelve al menú, no minimiza la app.
+    if (zonaOverlay) { closeZonaCero(); return true; }
+    const unlockCard = document.getElementById('zonaUnlockCard');
+    if (unlockCard) { unlockCard.remove(); return true; }
     if (NS.ToxiPlayer && NS.ToxiPlayer.active) {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       return true;
@@ -1169,14 +1403,6 @@
       root.setTimeout(() => {
         if (!root.confirm('¿Volver a las misiones? Se pierde la ronda de Puente Grande.')) return;
         const b = document.getElementById('surviveBack');
-        if (b) b.click();
-      }, 0);
-      return true;
-    }
-    if (document.body.classList.contains('zonaCeroOn')) {
-      root.setTimeout(() => {
-        if (!root.confirm('¿Volver a las misiones? El nivel en curso se reiniciará; el progreso guardado se conserva.')) return;
-        const b = document.getElementById('zonaCeroBack');
         if (b) b.click();
       }, 0);
       return true;
@@ -1233,7 +1459,11 @@
     else if (res.some((ok) => !ok)) ui.toast('No se pudo cargar todo el arte: extrae el ZIP completo con la carpeta assets.', 5, 6);
   }
 
-  root.addEventListener('error', (e) => { if (errors++ < 4) ui.toast('Error: ' + (e.message || 'desconocido'), 9, 5); });
+  root.addEventListener('error', (e) => {
+    // V66: mismo enfriamiento que el bucle de fotogramas; un error repetido no inunda de avisos.
+    const now = performance.now(); errors++;
+    if (now - errToastAt > 15000) { errToastAt = now; ui.toast('Error: ' + (e.message || 'desconocido'), 9, 5); }
+  });
   function prepareOffline() {
     // V64.1 · En la app Android todo viene dentro del APK: no hace falta (ni se instala) el service worker.
     if (root.CamionAndroid || !('serviceWorker' in navigator) || !/^https?:/.test(location.protocol) || QA) return;
