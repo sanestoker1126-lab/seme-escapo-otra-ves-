@@ -1,5 +1,5 @@
 /* cache_uncaught_test.mjs — Prueba real de regresion para:
-   1) Carga de los 19 scripts de game.html con PixiJS v8 real (0 errores).
+   1) Carga de los 20 scripts de game.html con PixiJS v8 real (0 errores; 2026-12-22: + engine/pg_quality.js).
    2) Regresion exacta de CardAnim cuando rAF(t) < performance.now() (t0 de IntersectionObserver): 0 Uncaught TypeError.
    3) PGDiag.clearAndReload() limpia SW + CacheStorage y llama a AndroidBridge.clearCache() en APK.
    4) Ciclo completo PGRender + PGFx + PGStage + PGSim con PixiJS v8 real para los 41 personajes (MAX/Especial/Super/Oculto/KO).
@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 
 const html = fs.readFileSync('game.html', 'utf8');
 const scripts = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map(m => m[1]);
-assert.equal(scripts.length, 19, 'game.html debe declarar los 19 scripts');
+assert.equal(scripts.length, 20, 'game.html debe declarar los 20 scripts');
 
 const drawCalls = [];
 const makeCtx2d = () => ({
@@ -112,7 +112,7 @@ const ctxObj = {
 ctxObj.window = ctxObj; ctxObj.self = ctxObj; ctxObj.globalThis = ctxObj;
 const ctx = vm.createContext(ctxObj);
 for (const s of scripts) vm.runInContext(fs.readFileSync(s, 'utf8'), ctx, { filename: s });
-console.log('1) 19/19 scripts de game.html cargados OK con PixiJS v8 real.');
+console.log('1) 20/20 scripts de game.html cargados OK con PixiJS v8 real.');
 
 // 2) Test PGDiag.clearAndReload() with AndroidBridge
 ctxObj.PGDiag.clearAndReload();

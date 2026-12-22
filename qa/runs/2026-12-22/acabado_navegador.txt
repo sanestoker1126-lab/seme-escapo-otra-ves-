@@ -1,0 +1,31 @@
+$ node tools/acabado_navegador.mjs --capturas qa/runs/2026-12-22/capturas
+=== 1) ALTA en teléfono simulado (873×393, densidad 2.75) ===
+OK    lienzo ×2: 1746×786 píxeles para 873px × 393px CSS (antes 873×393 estirado 2.75 veces)
+OK    luz de escenario compilada y encendida en los dos luchadores
+OK    sombra de silueta visible bajo los dos
+OK    diagnóstico: calidad gráfica: alta · dibujo ×2 · luz sí · red watch · escalón 0/3 (nuevo)
+
+=== 2) SOMBREADOR: solo se enciende el borde que da a la lámpara (cuadrado sintético) ===
+OK    luz por la izquierda: rojo borde izq 255 · centro 128 · der 128 · arriba 128 · abajo 128
+OK    luz por arriba: rojo borde arriba 255 · centro 128 · abajo 128 · izq 128 · der 128
+
+=== 3) Sobre el luchador real la luz cambia poco ===
+OK    luchador 1 (313×313 px de 1746 de ancho, ×2): diferencia media 0.74/255, máxima 85, píxeles con cambio notorio (>24) 0.8 %
+OK    sin errores en la página (avisos de rendimiento del driver GL aparte: 4)
+
+=== 4) AHORRO ===
+OK    ×1 (873×393), sin luz, sin silueta, red off
+OK    sin errores
+
+=== 5) RED DE SEGURIDAD con un teléfono lento simulado, MEMORIA y OPCIÓN ===
+OK    baja sola en 22 s: prueba 1 → ayudó 1 → prueba 2 → ayudó 2 → prueba 3 → se queda 3 · ahora ×1, luz no
+OK    lo guarda en el teléfono: {"v":1,"level":"alta","dpr":2.75,"n":4,"step":3,"mode":"watch","t":1797910488351}
+OK    siguiente pelea de la sesión: ×1, luz no desde el inicio
+OK    juego reabierto: arranca ya en ×1, luz no (recordado)
+OK    Opciones › Pantalla › Calidad gráfica: Alta / Media / Ahorro; marcado Alta
+OK    tocar «Alta» otra vez lo olvida (guardado: borrado): la siguiente pelea va a ×2, luz sí (nuevo)
+OK    sin errores en toda la secuencia
+
+TODO OK — calidad gráfica en Chromium real: nitidez, luz de escenario, Ahorro, red de seguridad con memoria y opción
+
+EXIT=0 · 67.5 s

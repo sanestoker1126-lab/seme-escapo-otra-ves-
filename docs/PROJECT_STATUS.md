@@ -1,4 +1,4 @@
-# Estado del proyecto · 2026-12-21 (8.ª entrega)
+# Estado del proyecto · 2026-12-22 (9.ª entrega)
 
 Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Android `versionName 2026.12.15b`
 (`versionCode 4`). Entrada del juego: `game.html` (`index.html` es una copia idéntica para AI Studio).
@@ -47,10 +47,25 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
 - **Reto Bluetooth entre versiones (8.ª entrega):** protocolo `VERSION = 3` (la barra de 3 cargas cambió la simulación y
   seguía en 2); aviso de versión distinta **visible en la sala** (antes solo en consola); el anfitrión manda 100 % si el
   otro teléfono no tiene «Velocidad del combate».
+- **Calidad gráfica (9.ª entrega, solo dibujo):** Opciones › Pantalla, de fábrica **Alta**.
+  - Alta: el lienzo se dibuja a la densidad real del teléfono con tope ×2 (hasta la 8.ª entrega iba siempre a ×1 y el
+    teléfono lo estiraba, de ahí lo borroso), luz del escenario en el borde de los luchadores (dirección y color de las
+    lámparas medidas del fondo), sombra de silueta, mancha suave bajo los pies y marcador con relieve.
+  - Media: ×1.5 sin luz. Ahorro: ×1 sin luz ni silueta.
+  - Red de seguridad: si el combate no aguanta 55 cuadros/s durante ≈5 s, baja escalones sola, nunca sube, y lo recuerda
+    en el teléfono 7 días (tocar un nivel lo olvida).
+  - Números en `data/config.json` → `render.quality`; detalle en `docs/CHANGELOG.md`. No son gráficos de consola: eso
+    pide arte nuevo.
 
-## Pruebas (salida real en `qa/runs/2026-12-21d/`; 7.ª entrega en `qa/runs/2026-12-21c/`; 6.ª en `qa/runs/2026-12-21b/`; anteriores en `qa/runs/2026-12-21/`, `…20d/`, `…20c/`, `…20b/` y `qa/runs/2026-12-20/`)
+## Pruebas (salida real en `qa/runs/2026-12-22/`; 8.ª entrega en `qa/runs/2026-12-21d/`; 7.ª entrega en `qa/runs/2026-12-21c/`; 6.ª en `qa/runs/2026-12-21b/`; anteriores en `qa/runs/2026-12-21/`, `…20d/`, `…20c/`, `…20b/` y `qa/runs/2026-12-20/`)
 | Suite | Resultado |
 |---|---|
+| `acabado_test` (nueva, 9.ª entrega: config = código, escalones por densidad, red de seguridad con tiempos sintéticos, memoria en el teléfono, el código real de `pg_game.js` en vm, luz, sombreador, renderizador con PIXI simulado, marcador) | OK · 112 comprobaciones · **huella de la simulación igual a la 8.ª entrega** (12 combates completos) |
+| `acabado_navegador` (nueva, Chromium real, teléfono simulado 873×393 a densidad 2.75) | OK · lienzo 1746×786, sombreador compilado, borde solo hacia la lámpara, cambio notorio sobre el luchador en el 0.8 % de los píxeles de su recuadro, Ahorro ×1, red con teléfono lento simulado: baja sola en 22-24 s, lo recuerda al reabrir y lo olvida al tocar la opción |
+| Mutantes de la calidad gráfica (`qa/runs/2026-12-22/mutantes_acabado.txt`) | 32 de 32 detectados por Node; los 8 marcados para Chromium, 8 de 8 también allí |
+| Cuadros por segundo en Chromium sin GPU (`qa/runs/2026-12-22/medir_calidad.txt`) | Alta 17-19 · sin luz 17-20 · Media 31-34 · Ahorro 56-60 (3 corridas); con la red, Alta baja sola a ×1 en las 3 y termina a 59-60. **No es lo que dará un teléfono** (aquí se dibuja con el procesador) |
+| `correr_todo --navegador` (23 suites + 3 en Chromium, 9.ª entrega) | OK · las 26 pasan (`qa/runs/2026-12-22/RESUMEN.txt`; `navegador_humo` 201 s, `reto_bt_navegador` 33 s, `acabado_navegador` 68 s) |
+| APK (raíz, debug), 9.ª entrega (`qa/runs/2026-12-22/apk.txt`) | OK · 115 636 177 bytes, misma firma `584ad313…`, mismo `applicationId` y versión; 723 entradas en `assets/` (+ `engine/pg_quality.js`), todas iguales byte a byte al proyecto. **No probado en un teléfono** |
 | `audit` (41 combates CPU vs CPU ×2, determinismo) | OK · 0 problemas · 3 avisos `[REF]` heredados (solo texto `source`) |
 | `vestia`, `golpes_nuevos`, `trajes`, `tempo`, `estilos --rapido` | OK |
 | `tobi_combo`, `toker_combo`, `special_flurry`, `sequence_audio`, `max_aura_taunts`, `cache_uncaught`, `impact_vfx` | OK |
@@ -147,6 +162,13 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
    el anfitrión es el nuevo, se juega a 100 %). Probado con dos pestañas del navegador, **no con dos teléfonos**: instalar la misma APK en los dos.
 23. **Lo que no se alarga a 80 %:** la música, las voces y el destello negativo del impacto (2-3 cuadros de pantalla).
    Que la voz y el golpe vayan a ritmos distintos puede notarse en súpers largos. `TODO: VERIFICAR` jugando.
+24. **Calidad Alta sin medir en un teléfono.** Dibuja hasta 4 veces más píxeles que antes. Aquí, sin tarjeta gráfica,
+   Alta da 17-19 cuadros/s contra 56-60 de Ahorro; en un teléfono, con su GPU, debería ser mucho mejor, pero **no está medido**.
+   En un teléfono débil la primera pelea va lenta ≈25 s mientras la red baja (después arranca en lo recordado). Gasta
+   más batería que Ahorro. `TODO: VERIFICAR` con `game.html?diag=1` (dice en qué escalón quedó).
+25. **La red puede bajar de más:** si una bajada de cuadros de varios segundos termina justo durante la prueba de un
+   escalón, se queda en ese escalón aunque el teléfono aguantara el anterior; no sube sola hasta que caduca (7 días) o
+   se toca la opción. La luz del escenario se ajustó mirando capturas de este Chromium, no una pantalla de teléfono.
 
 ## Correcciones a la auditoría de AI Studio (`docs/AUDIT_INITIAL_AI_STUDIO.md`)
 - Dice 12 provisionales: en `data/roster.json` son 13 (`don_garras`, `warriza_wasa`, `wasita`, `el_aedillo`,

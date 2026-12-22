@@ -29,6 +29,7 @@
     blood: "full",       // sangre en los golpes: "full" | "low" | "off" (solo dibujo)
     gameSpeed: "80",     // velocidad del combate: "100" | "90" | "80" (% del ritmo original; solo cuántos pasos por segundo)
     glow: "low",         // resplandores (auras, halos, destellos de impacto): "full" | "low" | "min" (solo dibujo)
+    gfx: "alta",         // calidad gráfica: "alta" | "media" | "ahorro" (nitidez del lienzo, luz de escenario, sombra de silueta; solo dibujo)
     keysP1: null,        // reasignación de teclas {accion:[tecla]} (null = por defecto)
     keysP2: null,
     unlocked: []         // personajes ocultos desbloqueados (ids del roster); "Restablecer opciones" NO los borra

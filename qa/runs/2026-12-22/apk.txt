@@ -1,0 +1,11 @@
+# APK debug, 9.ª entrega (calidad gráfica: nitidez, luz de escenario, sombras, marcador con relieve). Copia limpia del proyecto:
+#   ANDROID_HOME=<sdk> ./gradlew --no-daemon --offline assembleDebug   (Gradle 9.3.1, AGP 9.1.1, build-tools 36.0.0)
+BUILD SUCCESSFUL in 40s
+34 actionable tasks: 34 executed
+
+package: name='mx.legendofpresos.juego' versionCode='4' versionName='2026.12.15b' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+tamaño: 115636177 bytes
+sha256: c9df5a853c28f191163516f213c59a41716d8b8240a2581b6bfd9be79cd6f3f1
+Signer #1 certificate SHA-256 digest: 584ad3135452b8a4564e35abb7be3a9899ba0533b1b37e8c333504bb19ea5ee0
+assets/: 723 entradas (las 722 de la 8.ª entrega + engine/pg_quality.js); distintas del proyecto: 0; sin origen: 0
+NO probado en un teléfono (no hay dispositivo ni ADB en este entorno).

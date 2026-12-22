@@ -38,6 +38,10 @@
       this._drawProcedural();
       const art = this.def.art;
       this.lights = [];
+      // lámparas en coordenadas del MUNDO (x, y, radio, fuerza de su tipo, tinte) y tono ambiente medido de la imagen:
+      // la "luz de escenario" de los luchadores (Calidad gráfica Alta; engine/pg_quality.js rimFor). Solo dibujo.
+      this.lightInfo = [];
+      this.ambient = col(this.def.ambient, null);   // "#rrggbb" medido (tools/luz_luchadores_fondos.py) -> número; null si falta
       this._layerSprites = [];
       if (tex && art && tex.layers && Array.isArray(art.layers)){
         for (const L of art.layers){
@@ -59,6 +63,7 @@
           sp.anchor.set(0.5); sp.x = art.x + L.x * s; sp.y = art.y + L.y * s; sp.scale.set((L.r * 2 * s) / 128);
           sp.tint = col(L.tint, K.tint); sp.blendMode = "add"; sp.alpha = K.a; sp._a = K.a; sp._ph = h01(i * 7919 + 13) * 6.283; sp._kind = L.kind; sp._i = i;
           this.back.addChild(sp); this.lights.push(sp);
+          this.lightInfo.push({ x: sp.x, y: sp.y, r: L.r * s, a: K.a, tint: sp.tint, kind: L.kind });
         }
       }
       // lluvia (delante): trazos finos reciclados

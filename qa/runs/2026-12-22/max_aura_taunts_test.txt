@@ -1,0 +1,27 @@
+$ node tools/max_aura_taunts_test.mjs 
+=== 1) INTEGRIDAD DE data/activation_taunts.json (41 PERSONAJES) ===
+OK    catálogo completo y en rango: 41/41 personajes (2-5 cuadros por fase)
+
+=== 2) RESOLUCIÓN EN SIMULACIÓN 60 HZ (ESPECIAL, SÚPER, OCULTO MAX) ===
+OK    especiales disparan animación de burla (>=2 cuadros) en 41/41 personajes y se apagan al entrar en fase activa (fugas=0)
+OK    súpers disparan animación de alardeo (>=2 cuadros) durante superFreeze en 41/41 personajes
+OK    ocultos MAX disparan animación de alardeo (>=2 cuadros) durante superFreeze en 41/41 personajes
+OK    golpes normales excluidos de animación de burla
+OK    transformación (sofi.modo_vestia) excluida de animación de burla
+
+=== 3) BRILLO MAX CEÑIDO AL CUERPO (SIN BOLA / ÓVALO ENVOLVENTE) ===
+OK    aura MAX usa 6 sprites de silueta aditivos (no Graphics.ellipse/bola)
+OK    sin MAX ni súper/oculto: silueta luminosa oculta
+OK    con MAX activo: los 6 sprites siguen exactamente el contorno vivo del peleador (tex=tobi:idle:0, maxDx<=4px, scale<=1.032x)
+OK    estallido MAX sin esfera/estrella circular (circle/star=false, haces verticales ceñidos=5)
+
+=== 4) RESPLANDORES (Opciones › Pantalla, 2026-12-21): aura, ecos de estela y FX de luz bajan con glowK ===
+OK    sin opción = Normales (glowK=1): aura 0.234 igual que antes, 5 ecos de estela en MAX quieto, destello Rekka alfa 1
+OK    aura MAX quieto: Bajos ×0.450 (esperado 0.45), Mínimos ×0.225 (esperado 0.225)
+OK    MAX quieto con resplandores reducidos: 0 ecos encima del cuerpo (Bajos=0, Mínimos=0; Normales=5)
+OK    MAX en movimiento (8 px/cuadro) con Bajos: la estela de velocidad sigue (5 ecos)
+OK    FX procedurales: destello Rekka alfa 0.6/0.3 (Bajos/Mínimos); arco de guardia sin cambio (1)
+
+TODO OK — brillo MAX ceñido al cuerpo y burlas de activación verificadas
+
+EXIT=0 · 0.2 s

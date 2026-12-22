@@ -36,6 +36,8 @@ Proyecto web **Node.js sin dependencias externas** (Node ≥ 20):
 | `npm run test:resplandor` | Opción «Resplandores» (solo dibujo): manchas de luz de impacto, negativo solo en K.O., borde, líneas de velocidad, halo del Oculto y cableado opción → partida |
 | `npm run test:velocidad` | «Velocidad del combate» (100/90/80 %, de fábrica 80 %): el bucle da menos pasos por segundo, la simulación no cambia (misma huella), Reto Bluetooth con la del anfitrión; y el número de golpes sobre el rival apagado |
 | `npm run test:suavizado` | Suavizado del dibujo con velocidad < 100 % (sin tirón a 80 %), reloj del dibujo (partículas, cámara y efectos de pantalla a la velocidad del combate) y negociación de velocidad del Reto Bluetooth; una pelea suavizada termina idéntica a la normal |
+| `npm run test:acabado` | «Calidad gráfica» (Alta/Media/Ahorro, solo dibujo): nitidez por densidad de pantalla, red de seguridad por cuadros/s con memoria en el teléfono, luz de escenario, silueta, marcador con relieve y la huella de la simulación (12 combates iguales a la 8.ª entrega) |
+| `npm run test:acabado-navegador` | Lo mismo en Chromium real en un teléfono simulado: lienzo 1746×786, sombreador compilado, borde solo hacia la lámpara, red que baja sola con un teléfono lento simulado, lo recuerda al reabrir y lo olvida al tocar la opción |
 | `npm run test:retobt` | Reto Bluetooth en Chromium con dos pestañas (`?net=test`): velocidad del anfitrión, 100 % contra una versión sin la opción, aviso visible de versión distinta, sin desincronizar |
 | `npm run musica` / `musica:check` | Regenera / comprueba la música (`tools/build_musica.py`: `sources/audio_usuario/music_*.ogg` → `assets/audio/music_*.mp3` + `data/music.json`) |
 | `npm run audio` / `audio:check` | Regenera / comprueba `assets/audio/audio-index.json` y `data/offline_assets.json` (el audio completo: `tools/build_audio.py`, ver `docs/LICENCIAS_AUDIO.md`) |
@@ -77,6 +79,11 @@ Abrir `/` o `/game.html`. **No** abrir los HTML con `file://`. Con `?diag=1` se 
 - HUD renovado: barras segmentadas, marco obsidiana/carmesí/oro, indicador MAX.
 - Clip de mareo animado (`dizzy`) en los 39 luchadores, hecho solo con cuadros existentes de cada atlas.
 - La IA de la CPU usa las secuencias de 3 etapas.
+
+**Calidad gráfica (9.ª entrega, solo dibujo)** — Opciones › Pantalla, de fábrica **Alta**: el lienzo se dibuja a la
+densidad del teléfono (tope ×2; antes siempre ×1 y el teléfono lo estiraba), luz del escenario en el borde de los
+luchadores, sombra de silueta y marcador con relieve. Si el teléfono no aguanta, baja sola y lo recuerda. Ahorro = ×1
+sin luz ni silueta. No son gráficos de consola: para eso hace falta arte nuevo.
 
 **Compatibilidad**
 - El protocolo del Reto Bluetooth pasa a `VERSION = 2`: dos teléfonos con versiones distintas reciben aviso en vez de

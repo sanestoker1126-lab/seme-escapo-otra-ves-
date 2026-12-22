@@ -39,6 +39,7 @@
   function info(cb) {
     var L = ["pantalla " + global.innerWidth + "x" + global.innerHeight + " @" + (global.devicePixelRatio || 1),
              glInfo(), "agente " + navigator.userAgent];
+    try { if (global.PGQuality && PGQuality.describe) L.push(PGQuality.describe()); } catch (e) {}
     var sw = navigator.serviceWorker;
     L.push("service worker: " + (sw && sw.controller ? "controla la página" : "no controla"));
     if (global.caches && caches.keys) caches.keys().then(function (k) { L.push("cachés: " + (k.join(", ") || "ninguna")); cb(L); }, function () { cb(L); });

@@ -1,6 +1,6 @@
 # CONTINUAR AQUÍ · Legend of Presos — El Escape de Puente Grande
 
-Estado al 2026-12-21. Rama de GitHub: `puente-grande-leyendas-de-presos-26` (solo este juego; no comparte historia con
+Estado al 2026-12-22 (9.ª entrega). Rama de GitHub: `puente-grande-leyendas-de-presos-26` (solo este juego; no comparte historia con
 las otras ramas del repositorio, que son otro juego).
 
 ## Lee primero (en este orden, y no más)
@@ -17,7 +17,7 @@ No abras los HTML con `file://`.
 
 ## Probar
 ```bash
-npm run test:todo              # las 22 suites en Node (≈60 s); con --navegador, + 2 en Chromium (≈5 min)
+npm run test:todo              # las 23 suites en Node (≈70 s); con --navegador, + 3 en Chromium (≈5 min)
 node tools/correr_todo.mjs --navegador --guardar qa/runs/AAAA-MM-DD   # + Chromium real, guarda la evidencia
 npm run test:navegador         # solo la de Chromium (necesita Playwright; PG_CHROMIUM=/ruta si hace falta)
 npm run manifest:check         # integridad contra MANIFEST_SHA256.txt
@@ -58,6 +58,22 @@ exactas antes de seguir) y `engine/pg_render.js` multiplica su `dt` por `timeK` 
 `qa/runs/2026-12-21d/suavizado_navegador.mjs`. Reto Bluetooth: protocolo `VERSION = 3` en `engine/pg_net.js`; la sala
 anuncia `sp: 1` (aplica la velocidad del anfitrión) y avisa de versiones distintas; prueba con dos pestañas:
 `npm run test:retobt`. Si vuelves a cambiar la simulación, sube `VERSION`.
+
+## Calidad gráfica (9.ª entrega)
+Opciones › Pantalla › Calidad gráfica (Alta de fábrica / Media / Ahorro). Todo es solo dibujo; los números están en
+`data/config.json` → `render.quality` y son los mismos que los de fábrica de `engine/pg_quality.js`. La prueba exige que
+coincidan: si cambias uno, cambia los dos.
+- `steps`: escalones de la red de seguridad (resolución máxima del lienzo y si va la luz de escenario).
+- `levels`: en qué escalón arranca cada nivel y si lleva silueta.
+- `governor`: cuándo baja la red; `rim`: fuerza, ancho y caída de la luz; `sil`: la silueta.
+La luz usa las lámparas de `data/stages.json` → `lights` y el tono `ambient`, que es medido: si cambias el arte de un
+escenario, corre `python3 tools/luz_luchadores_fondos.py` y luego `--check`. La red guarda lo aprendido en
+`localStorage` (`pg_gfx_red_v1`); para que vuelva a probar, toca un nivel en Opciones. `game.html?diag=1` dice en qué
+escalón quedó.
+Pruebas: `npm run test:acabado` (incluye la huella de la simulación: si cambias la simulación A PROPÓSITO, actualiza
+`HUELLA` con `node tools/acabado_test.mjs --huella`) y `npm run test:acabado-navegador`. Medición en Chromium:
+`qa/runs/2026-12-22/medir_calidad.mjs`. Con la luz NO subas la fuerza sin verla en un teléfono: con 0.42 / 2.2 px ya se
+veía como contorno.
 
 ## Compilar el APK
 ```bash

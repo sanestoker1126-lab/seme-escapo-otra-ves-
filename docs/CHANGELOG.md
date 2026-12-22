@@ -2,6 +2,110 @@
 
 Formato: lo más reciente arriba. Solo se anota lo comprobado con archivos o pruebas; lo no verificado lleva `TODO: VERIFICAR`.
 
+## 2026-12-22 (9.ª entrega) · Calidad gráfica: imagen nítida, luz del escenario en los luchadores, sombras y marcador con relieve
+
+Pedido: «Continúa mejorándolo hasta hacerlo un juego premium con gráficos de consola de última generación». Aviso dado al
+usuario: gráficos como los de una consola actual no salen de estos dibujos 2D de tamaño fijo (los juegos de pelea de consola
+de hoy suelen usar modelos 3D y captura de movimiento). Con código sí se puede mejorar el acabado sin volver a tapar la pelea. Todo es
+**solo dibujo**: simulación, IA, red y huella no cambian (12 combates completos dan la misma huella que la 8.ª entrega).
+
+**Lo que más se notaba: la imagen salía borrosa por la resolución.** Hasta la 8.ª entrega el lienzo se dibujaba siempre a
+densidad 1 (`app.init` sin `resolution`). En un teléfono de densidad 2.75 (873×393 CSS) se dibujaban 873×393 píxeles y
+el navegador los estiraba 2.75 veces. Ahora hay Opciones › Pantalla › **Calidad gráfica** (`engine/pg_quality.js`,
+`data/config.json` → `render.quality`):
+- **Alta (de fábrica):** lienzo a la densidad real con tope 2 (1746×786 en ese teléfono), luz de escenario y silueta.
+- **Media:** ×1.5, con silueta y sin luz de escenario.
+- **Ahorro:** ×1 como antes, sin luz ni silueta. La mancha suave y el marcador con relieve van en los tres niveles: cuestan
+  lo mismo que antes.
+De paso, el filtro del destello negativo (`pg_fx.js`) ya dibuja a la resolución del lienzo. Con la resolución 1 de
+fábrica emborronaba lo que tocaba.
+
+**Luz del escenario en los luchadores** (`engine/pg_render.js`, sombreador `RIM_FRAG`): cada luchador recibe un borde de
+luz con la dirección y el color de las lámparas que ya tenía cada fondo (`data/stages.json` → `lights`). Encima va un
+tinte leve (≤ 10 %) con el tono de la imagen, medido con la nueva `tools/luz_luchadores_fondos.py`
+(`stages.json` → `ambient`, los 11 escenarios; `--check` comprueba que sigue al día).
+- Solo se enciende el borde que da a la lámpara: en un cuadrado de prueba solo se ilumina ese lado.
+- Con la lámpara arriba, la luz se debilita hacia los pies.
+- La primera versión sí se veía como contorno: la bajé a fuerza 0.34 y 1.5 px. Sobre el luchador real, en su recuadro,
+  cambia de forma notoria (más de 24 de 255) el 0.8 % de los píxeles (0.7 % en otra corrida).
+- Si la gráfica del teléfono no acepta el sombreador, la luz se apaga sola con un aviso en consola. Los luchadores nunca
+  quedan invisibles.
+
+**Sombras:** una mancha suave bajo los pies en los tres niveles (degradado, mismo tamaño que la elipse de antes). En Alta
+y Media, además, la **silueta** del luchador: su cuadro actual en negro, volteado hacia el frente, al 26 % de alto e
+inclinado lejos de la luz. Se desvanece al saltar.
+- Las dos van **debajo del reflejo del piso mojado** (lo tienen los 11 escenarios): oscurecen el piso y el reflejo queda
+  encima. Hasta la 8.ª entrega la elipse iba encima y lo apagaba en parte.
+- Medido en Puente Grande: el piso bajo los pies queda 17-21 % más oscuro; el piso lejos de los luchadores, igual (±1 %).
+- Revisión propia antes de entregar: mi primera versión ponía la silueta ENCIMA del reflejo y apagaba el de los tenis de
+  Tobi (se vio en un acercamiento a los pies). Está corregido y tiene prueba.
+
+**Marcador con relieve:** vida, daño reciente y poder con degradado vertical, con los mismos colores.
+
+**Red de seguridad:** la nitidez cuesta. Chromium sin tarjeta gráfica (este contenedor, dibuja con el procesador) da
+17-19 cuadros/s en Alta, 31-34 en Media y 56-60 en Ahorro (3 corridas). La luz de escenario no se distingue del ruido:
+Alta sin luz da 17-20.
+- Si el combate va a menos de 55 cuadros/s durante ≈5 s seguidos, prueba el escalón siguiente (2 con luz → 1.5 con luz →
+  1.5 → 1). Un especial pesado de 2-3 s no basta para dispararla.
+- Se queda en ese escalón si llega a 55 o mejora ×1.12. Si sigue lenta, otros ≈5 s y prueba el siguiente.
+- Si no mejoró, prueba el siguiente enseguida. Si ninguno mejora (teléfono con tope de 30 por ahorro de batería, o cuello
+  en el procesador), regresa y no vuelve a probar.
+- Nunca sube sola.
+- Lo aprendido se guarda en el teléfono (`localStorage` `pg_gfx_red_v1`, por nivel y densidad de pantalla) para no repetir
+  la prueba en cada arranque. Caduca a los 7 días del último cambio, y tocar un nivel en Opciones (aunque sea el mismo)
+  lo olvida.
+- `?diag=1` muestra el nivel, la resolución, la luz y el registro de la red.
+
+**Comprobado**
+- `tools/acabado_test.mjs` (nueva, `npm run test:acabado`): 112 comprobaciones.
+  - Config = código; escalones por densidad (1, 1.5, 2, 2.75, 3 e inválidas).
+  - La red con tiempos de cuadro sintéticos: rápido, 120 Hz, débil, medio, tope de 30, procesador, especiales de 3 s,
+    7 s seguidos, sincronía 16.7/33.3 ms, recolector de basura, pestaña oculta y calentamiento.
+  - Memoria: caduca, otra pantalla u otro nivel, registro roto, almacenamiento que falla.
+  - El código real de `pg_game.js` en vm: escribe en el teléfono solo al cambiar (3 veces en toda la bajada), reabrir
+    arranca en lo recordado y tocar la opción lo olvida.
+  - Luz (dirección, continuidad entre lámparas, fuerza), sombreador y renderizador real con PIXI simulado (silueta,
+    inclinación, salto, y el orden de capas: fondo < sombras < reflejo mojado < aura).
+  - La **huella de la simulación**: 12 combates CPU contra CPU completos, iguales al commit `5f33293`.
+- `tools/acabado_navegador.mjs` (nueva, `npm run test:acabado-navegador`, entra en `correr_todo --navegador`): Chromium
+  real en un teléfono simulado (873×393, densidad 2.75).
+  - Lienzo de 1746×786 en 873×393 CSS; sombreador compilado y encendido; el borde se enciende solo hacia la lámpara
+    (izquierda y arriba); cambio leve sobre el luchador; Ahorro a ×1.
+  - Red con un teléfono lento simulado: baja en 22-24 s (prueba 1 → ayudó 1 → prueba 2 → ayudó 2 → prueba 3 → se queda 3).
+    La siguiente pelea y el juego reabierto arrancan ya en ×1, y tocar «Alta» lo olvida.
+  - Sin errores de consola (los 4 avisos «GL Driver Message» de siempre se cuentan aparte).
+- Mutantes (`qa/runs/2026-12-22/mutantes_acabado.txt`): 32 versiones rotas a propósito (red, memoria, bucle, sombreador,
+  silueta, capas, marcador, config, tono ambiente, carga y la simulación). `acabado_test` (Node) detecta las 32. Las 8
+  marcadas para Chromium también las detecta `acabado_navegador` (8 de 8).
+- Cuadros por segundo en Chromium sin GPU (`qa/runs/2026-12-22/medir_calidad.txt`, 3 corridas, misma pelea con
+  entradas fijas):
+
+  | Nivel | cuadros/s |
+  |---|---|
+  | Alta | 17-19 |
+  | Alta sin luz | 17-20 |
+  | Media | 31-34 |
+  | Ahorro | 56-60 |
+
+  Con la red encendida, Alta baja sola a ×1 en las 3 corridas y termina a 59-60. No es lo que dará un teléfono: aquí
+  se dibuja con el procesador.
+- Antes y después, misma escena con la 8.ª entrega y con esta en Alta (`antes_despues_escena.jpg`,
+  `antes_despues_luchadores.jpg`, `antes_despues_marcador.jpg`).
+- `correr_todo --navegador --guardar qa/runs/2026-12-22`: las 23 suites de Node y las 3 de Chromium pasan (`RESUMEN.txt`;
+  `navegador_humo` 201 s, `reto_bt_navegador` 33 s, `acabado_navegador` 68 s).
+- APK debug (`qa/runs/2026-12-22/apk.txt`): 115 636 177 bytes, mismo `applicationId`, versión y firma `584ad313…`;
+  723 entradas en `assets/` (+ `engine/pg_quality.js`), todas iguales byte a byte al proyecto. **No probado en un teléfono.**
+
+**No comprobado:** en un teléfono real, cuántos cuadros da Alta, si la red baja cuando debe, cómo se ve la luz en su
+pantalla y cuánta batería gasta. `TODO: VERIFICAR`.
+
+**Lo que esto NO es:** gráficos de consola de última generación. Los cuadros de los 41 luchadores miden de 120 a 320 px
+de alto (mediana 192). En un teléfono de densidad 2.75, sin los controles en pantalla, el recuadro de Tobi ocupa unos 430
+píxeles reales de alto (313 medidos a ×2): sus cuadros de 120 px se amplían unas 3.6 veces, y uno de 192 px, unas 2.2.
+Más nitidez de lienzo ya no agrega detalle que el dibujo no tiene.
+Verse como un juego actual pide arte nuevo a más resolución (o modelos 3D) y animación hecha por artistas; eso no sale de
+código.
+
 ## 2026-12-21 (8.ª entrega) · Sin tirón a 80 %, dibujo al ritmo del combate y Reto Bluetooth entre versiones
 
 Pedido: «Mejóralo». Lo tomé como arreglar los puntos débiles reportados al cerrar la 7.ª entrega: el tirón al caminar o

@@ -1,7 +1,8 @@
 /* correr_todo.mjs — corre todas las suites de tools/ una tras otra y resume el resultado real de cada una.
    Uso:  node tools/correr_todo.mjs [--completo] [--navegador] [--guardar DIR]
      --completo   estilos_test sin --rapido (~2 min más)
-     --navegador  incluye las pruebas en Chromium real (tools/navegador_humo.mjs y tools/reto_bt_navegador.mjs; Playwright)
+     --navegador  incluye las pruebas en Chromium real (tools/navegador_humo.mjs, tools/reto_bt_navegador.mjs y
+                  tools/acabado_navegador.mjs; Playwright)
      --guardar    escribe la salida completa de cada suite y el resumen en DIR (p. ej. qa/runs/2026-12-20);
                   con --navegador, también las capturas en DIR/capturas
    Código de salida: 0 si todas pasan (una suite "no ejecutada" por falta de herramienta no cuenta como fallo, pero se
@@ -19,9 +20,10 @@ const suites = [
   ['estilos_test', args.includes('--completo') ? [] : ['--rapido']],
   ['tobi_combo_test', []], ['toker_combo_test', []], ['special_flurry_test', []], ['sequence_audio_test', []],
   ['max_aura_taunts_test', []], ['cache_uncaught_test', []], ['impact_vfx_test', []], ['voces_test', []],
-  ['musica_test', []], ['chispa_sonido_test', []], ['voces_v2_test', []], ['efectos_v2_test', []], ['barra_cargas_test', []], ['resplandor_test', []], ['velocidad_test', []], ['suavizado_test', []]
+  ['musica_test', []], ['chispa_sonido_test', []], ['voces_v2_test', []], ['efectos_v2_test', []], ['barra_cargas_test', []], ['resplandor_test', []], ['velocidad_test', []], ['suavizado_test', []], ['acabado_test', []]
 ];
-if (args.includes('--navegador')) suites.push(['navegador_humo', OUT ? ['--capturas', path.relative(ROOT, path.join(OUT, 'capturas'))] : []], ['reto_bt_navegador', []]);
+if (args.includes('--navegador')) suites.push(['navegador_humo', OUT ? ['--capturas', path.relative(ROOT, path.join(OUT, 'capturas'))] : []], ['reto_bt_navegador', []],
+  ['acabado_navegador', OUT ? ['--capturas', path.relative(ROOT, path.join(OUT, 'capturas'))] : []]);
 if (OUT) fs.mkdirSync(OUT, { recursive: true });
 
 const rows = []; let fails = 0;

@@ -1,0 +1,30 @@
+# 3 corridas seguidas en la misma máquina virtual (Chromium sin pantalla; dibuja con el PROCESADOR: SwiftShader).
+# Sirven para comparar niveles entre sí, NO para saber cuántos cuadros dará un teléfono (dibuja con su GPU).
+# Variación entre las 3 corridas: hasta ±8 % (Alta 16.9-19.2, Alta sin luz 16.7-19.7, Media 30.9-33.5, Ahorro 55.5-59.9):
+# la luz de escenario no se distingue del ruido. Antes de que el contenedor se reiniciara, otra corrida de esta sesión dio
+# Alta 22.5, Alta sin luz 23.4, Media 41.4, Ahorro 60 (con una versión anterior de la red); la causa de la diferencia
+# no está comprobada.
+
+## corrida 1
+alta                        18 cuadros/s · lienzo @2 · luz sí · red watch · errores 0
+  gráfica: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+alta sin luz              16.7 cuadros/s · lienzo @2 · luz no · red watch · errores 0
+media                     33.5 cuadros/s · lienzo @1.5 · luz no · red watch · errores 0
+ahorro                    59.9 cuadros/s · lienzo @1 · luz no · red off · errores 0
+alta + red de seguridad     49 cuadros/s · lienzo @1 · luz no · red off · prueba 1 (25.1) → ayudó 1 (32.4) → prueba 2 (34.9) → prueba 3 (33.5) → se queda 3 (59.1) · errores 0
+
+## corrida 2
+alta                      19.2 cuadros/s · lienzo @2 · luz sí · red watch · errores 0
+  gráfica: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+alta sin luz              19.7 cuadros/s · lienzo @2 · luz no · red watch · errores 0
+media                     31.7 cuadros/s · lienzo @1.5 · luz no · red watch · errores 0
+ahorro                    57.3 cuadros/s · lienzo @1 · luz no · red off · errores 0
+alta + red de seguridad   47.6 cuadros/s · lienzo @1 · luz no · red off · prueba 1 (17.5) → ayudó 1 (28.7) → prueba 2 (33.1) → prueba 3 (34.2) → se queda 3 (59.1) · errores 0
+
+## corrida 3
+alta                      16.9 cuadros/s · lienzo @2 · luz sí · red watch · errores 0
+  gráfica: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+alta sin luz                18 cuadros/s · lienzo @2 · luz no · red watch · errores 0
+media                     30.9 cuadros/s · lienzo @1.5 · luz no · red watch · errores 0
+ahorro                    55.5 cuadros/s · lienzo @1 · luz no · red off · errores 0
+alta + red de seguridad   46.9 cuadros/s · lienzo @1 · luz no · red off · prueba 1 (19.7) → ayudó 1 (25.7) → prueba 2 (32.1) → prueba 3 (29.4) → se queda 3 (60) · errores 0

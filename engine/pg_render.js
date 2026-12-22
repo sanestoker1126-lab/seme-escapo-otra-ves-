@@ -18,6 +18,97 @@
   const ATTACKING = Object.freeze({ ATTACK:1, AIR_ATTACK:1, SPECIAL:1, SUPER:1, THROW:1, MAXACT:1 });
   // FX procedurales que son manchas de luz grandes: su opacidad sigue a "Resplandores" (guardia y choque quedan igual)
   const GLOW_PROC = Object.freeze({ angelic_burst:1, angelic_feathers:1, seq_flash:1, hidden_particle:1, max:1 });
+  // ---- ACABADO (2026-12-22 · Opciones › Pantalla › "Calidad gráfica"; engine/pg_quality.js). Solo dibujo. ----
+  // Texturas compartidas (una vez por sesión, como el halo de pg_stage): mancha de contacto SUAVE bajo los pies (antes
+  // una elipse negra de borde duro) y relieve vertical de las barras de vida y poder (el tinte sigue mandando el color).
+  // Sin canvas 2D (pruebas en Node con PIXI simulado) devuelven null y todo queda como antes.
+  let BLOB = null, BARG = null, RIM_OK = null;
+  function canvasTex(w, h, paint){
+    if (typeof document === "undefined" || !document.createElement || !PIXI.Texture || typeof PIXI.Texture.from !== "function") return null;
+    try { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext && c.getContext("2d");
+      if (!g || !g.createRadialGradient) return null; paint(g); return PIXI.Texture.from(c); }
+    catch (e){ return null; }
+  }
+  function blobTexture(){ return BLOB || (BLOB = canvasTex(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, "rgba(0,0,0,1)"); gr.addColorStop(0.5, "rgba(0,0,0,.72)"); gr.addColorStop(0.82, "rgba(0,0,0,.2)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64); })); }
+  function barTexture(){ return BARG || (BARG = canvasTex(2, 32, (g) => { const gr = g.createLinearGradient(0, 0, 0, 32);
+    gr.addColorStop(0, "#ffffff"); gr.addColorStop(0.2, "#ffffff"); gr.addColorStop(0.58, "#d9d9d9"); gr.addColorStop(1, "#8f8f8f");
+    g.fillStyle = gr; g.fillRect(0, 0, 2, 32); })); }
+  // mancha suave: tamaño y opacidad equivalentes a la elipse de antes (radio 34x10.2) con el borde degradado
+  const BLOB_SX = (2 * 34 * 1.3) / 64, BLOB_SY = (2 * 10.2 * 1.3) / 64, BLOB_A = 1.3;
+  // LUZ DE ESCENARIO (borde): por cada píxel del luchador mira 1 y 2 "pasos" hacia la lámpara; lo que ahí sea MÁS
+  // transparente que el píxel (c.a - a) es el borde que da a la luz y se le suma su color. (Con "1 - a" se encendía todo
+  // el contorno: los bordes del dibujo escalado son semitransparentes a lo largo.) Lo mismo, más tenue, con la luz de
+  // arriba (cielo/ambiente). El color propio se multiplica apenas por el tono ambiente. La alfa no cambia.
+  const RIM_VERT = `in vec2 aPosition;
+out vec2 vTextureCoord;
+uniform vec4 uInputSize;
+uniform vec4 uOutputFrame;
+uniform vec4 uOutputTexture;
+vec4 filterVertexPosition(void){
+    vec2 position = aPosition * uOutputFrame.zw + uOutputFrame.xy;
+    position.x = position.x * (2.0 / uOutputTexture.x) - 1.0;
+    position.y = position.y * (2.0*uOutputTexture.z / uOutputTexture.y) - uOutputTexture.z;
+    return vec4(position, 0.0, 1.0);
+}
+vec2 filterTextureCoord(void){ return aPosition * (uOutputFrame.zw * uInputSize.zw); }
+void main(void){ gl_Position = filterVertexPosition(); vTextureCoord = filterTextureCoord(); }
+`;
+  // (uDir y uTopPx en píxeles REALES del lienzo, con uInputPixel: uInputSize también está en el vértice con otra
+  // precisión y el programa no enlaza si el fragmento lo declara)
+  const RIM_FRAG = `in vec2 vTextureCoord;
+out vec4 finalColor;
+uniform sampler2D uTexture;
+uniform vec4 uInputPixel;
+uniform vec4 uInputClamp;
+uniform vec2 uDir;
+uniform vec3 uRimCol;
+uniform float uRimK;
+uniform vec3 uTopCol;
+uniform float uTopK;
+uniform float uTopPx;
+uniform float uFall;
+uniform vec3 uAmb;
+float aAt(vec2 o){ return texture(uTexture, clamp(vTextureCoord + o * uInputPixel.zw, uInputClamp.xy, uInputClamp.zw)).a; }
+void main(void){
+    vec4 c = texture(uTexture, vTextureCoord);
+    if (c.a < 0.004){ finalColor = c; return; }
+    float e1 = clamp(c.a - (0.65 * aAt(uDir) + 0.35 * aAt(uDir * 2.0)), 0.0, 1.0);
+    float e2 = clamp(c.a - aAt(vec2(0.0, -uTopPx)), 0.0, 1.0);
+    // lámpara alta: la luz cae con la distancia (cabeza y hombros más que las piernas); ny = 0 arriba, 1 en los pies
+    float ny = clamp(vTextureCoord.y / max(uInputClamp.w, 0.0001), 0.0, 1.0);
+    float fall = 1.0 - uFall * smoothstep(0.18, 0.85, ny);
+    vec3 rgb = c.rgb * uAmb + (uRimCol * (uRimK * e1) + uTopCol * (uTopK * e2)) * fall;
+    finalColor = vec4(min(rgb, vec3(c.a)), c.a);
+}
+`;
+  // ¿compila este sombreador en ESTA gráfica? Se prueba una vez con WebGL directo (mismas cabeceras que pone PixiJS):
+  // si un teléfono no lo acepta, la luz de escenario queda apagada en vez de dejar invisibles a los luchadores.
+  function rimSupported(renderer){
+    if (RIM_OK !== null) return RIM_OK;
+    RIM_OK = false;
+    try {
+      const gl = renderer && renderer.type === 1 && renderer.gl;
+      if (!gl || !PIXI.Filter || typeof PIXI.Filter.from !== "function" || !PIXI.GlProgram || typeof PIXI.GlProgram.from !== "function") return RIM_OK;
+      const prog = PIXI.GlProgram.from({ vertex: RIM_VERT, fragment: RIM_FRAG, name: "pg-luz-escenario" });
+      const mk = (type, src) => { const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh); return sh; };
+      const a = mk(gl.VERTEX_SHADER, prog.vertex), b = mk(gl.FRAGMENT_SHADER, prog.fragment), pr = gl.createProgram();
+      gl.attachShader(pr, a); gl.attachShader(pr, b); gl.linkProgram(pr);
+      RIM_OK = !!(gl.getShaderParameter(a, gl.COMPILE_STATUS) && gl.getShaderParameter(b, gl.COMPILE_STATUS) && gl.getProgramParameter(pr, gl.LINK_STATUS));
+      if (!RIM_OK) console.warn("Luz de escenario apagada: esta gráfica no acepta el sombreador (" + String(gl.getShaderInfoLog(b) || gl.getShaderInfoLog(a) || gl.getProgramInfoLog(pr) || "?").trim().slice(0, 160) + ")");
+      gl.deleteProgram(pr); gl.deleteShader(a); gl.deleteShader(b);
+    } catch (e){ RIM_OK = false; console.warn("Luz de escenario apagada: " + (e && e.message)); }
+    return RIM_OK;
+  }
+  function rimFilter(){
+    try {
+      return PIXI.Filter.from({ gl: { vertex: RIM_VERT, fragment: RIM_FRAG, name: "pg-luz-escenario" }, resolution: "inherit", padding: 8,
+        resources: { rimU: { uDir: { value: new Float32Array([0, -2]), type: "vec2<f32>" }, uRimCol: { value: new Float32Array([1, 1, 1]), type: "vec3<f32>" },
+          uRimK: { value: 0, type: "f32" }, uTopCol: { value: new Float32Array([1, 1, 1]), type: "vec3<f32>" }, uTopK: { value: 0, type: "f32" },
+          uTopPx: { value: 1.5, type: "f32" }, uFall: { value: 0, type: "f32" }, uAmb: { value: new Float32Array([1, 1, 1]), type: "vec3<f32>" } } } });
+    } catch (e){ console.warn("Luz de escenario apagada: " + (e && e.message)); return null; }
+  }
   class PGRender {
     constructor(app, loadedChars, opts){
       opts = opts || {};
@@ -39,6 +130,11 @@
       // Opciones › Partida › "Velocidad del combate": el reloj del DIBUJO (partículas, resorte de cámara, efectos de pantalla)
       // corre al ritmo de la simulación (0.8 a 80 %). Así las chispas y la cámara van tan pausadas como los golpes. 1 = como antes.
       this.timeK = (opts.timeK != null && +opts.timeK > 0) ? Math.max(0.5, Math.min(1, +opts.timeK)) : 1;
+      // Opciones › Pantalla › "Calidad gráfica" (engine/pg_quality.js; data/config.json render.quality): opts.gfx =
+      // { cfg, rim, sil } lo arma pg_game.js. Sin opts.gfx (pruebas, combate.html) todo queda como antes de 2026-12-22.
+      this.gfx = opts.gfx || null; this._rimOn = false; this._rimF = null;
+      this._qC = (this.gfx && global.PGQuality) ? PGQuality.conf(this.gfx.cfg) : null;
+      this._rimQ = (this._qC) ? [PGQuality.rimOut(), PGQuality.rimOut()] : null; this._litW = [];
       this.fxLib = opts.fx || null;          // PGLoader.loadFxLibrary(): anims de sprite (null => solo procedural)
       this.root = new PIXI.Container();
       this.world = new PIXI.Container();
@@ -49,6 +145,13 @@
       this.fxLayer = new PIXI.Container();
       this.fxBack = new PIXI.Container();    // FX detrás de los luchadores (auras de suelo, ondas, pilares de luz)
       this.auraLayer = new PIXI.Container();
+      // SOMBRAS DEL PISO, DEBAJO del reflejo del piso mojado: oscurecen el piso y el reflejo queda encima, como en la calle
+      // mojada (encima, la mancha apagaba el reflejo de los pies). Aquí van la mancha suave de contacto (en _pool) y la
+      // SOMBRA DE SILUETA (Calidad Alta/Media): el cuadro vivo del luchador en negro, aplastado y volteado hacia el frente
+      // (las lámparas del fondo están detrás), inclinado lejos de la luz.
+      this.floorLayer = new PIXI.Container();
+      this.silSh = [ new PIXI.Sprite(), new PIXI.Sprite() ];
+      for (const sh of this.silSh){ sh.visible = false; sh.tint = 0x000000; this.floorLayer.addChild(sh); }
       this.fxQuality = opts.fxQuality || (this.fxLib ? "full" : "simple");
       this.fxPart = global.PGFx ? new PGFx.Particles(this.fxQuality) : null;
       if (this.fxPart) this.fxPart.bloodPref = opts.blood || "full";   // Opciones › Sangre: full | low | off
@@ -70,7 +173,7 @@
       for (const s of this.sprites){ s.anchor.set(0.5,1.0); }
       // ORDEN DE DIBUJO (legibilidad, KOF): el que ataca va DELANTE. Estado de VISTA, no de simulación: J2 delante al empezar
       this._front = 1; this._wasAtk = [false, false];
-      this.world.addChild(this.stage.back, this.reflLayer, this.auraLayer);
+      this.world.addChild(this.stage.back, this.floorLayer, this.reflLayer, this.auraLayer);
       if (this.fxPart && this.fxPart.layers.decal) this.world.addChild(this.fxPart.layers.decal);   // manchas de sangre sobre el piso, detrás de los luchadores
       if (this.fxPart) this.world.addChild(this.fxPart.layers.back, this.fxPart.layers.backAdd);
       this.world.addChild(this.fxBack, this.trailLayer, this.sprites[0], this.sprites[1], this.fxLayer);
@@ -98,6 +201,7 @@
       app.stage.addChild(this.root);
       this._onResize=()=>this._layout(); this._layout(); window.addEventListener("resize",this._onResize);
       this._fpsT=performance.now(); this._fps=60; this._frames=0;
+      if (this.gfx && this.gfx.rim) this.setRim(true);
     }
     _lastUp(T){ for(let k=T.cur+1;k<T.status.length;k++) if(T.status[k]!=="out") return false; return true; }
     _scaleOf(ch){
@@ -126,7 +230,42 @@
       if (this.fxScreen) this.fxScreen.destroy(this.world);
       if (this.fxPart) this.fxPart.destroy();
       if(this.root.parent) this.root.parent.removeChild(this.root);
+      for (let i = 0; i < 2; i++) this.sprites[i].filters = null;
+      if (this._rimF) for (const F of this._rimF) if (F && F.destroy) F.destroy();
+      this._rimF = null; this._rimOn = false;
       this.root.destroy({children:true});   // texturas de atlas NO se destruyen (las comparte la caché de precarga)
+    }
+    // LUZ DE ESCENARIO (Calidad gráfica Alta). La red de seguridad de pg_game.js la apaga si el teléfono no aguanta.
+    // Devuelve si quedó encendida (no se enciende sin opts.gfx, sin WebGL o si la gráfica no compila el sombreador).
+    setRim(on){
+      on = !!on && !!this._qC;
+      if (on && !this._rimF){ const ok = rimSupported(this.app && this.app.renderer); this._rimF = ok ? [rimFilter(), rimFilter()] : [null, null]; }
+      if (on && !(this._rimF[0] && this._rimF[1])) on = false;
+      this._rimOn = on;
+      for (let i = 0; i < 2; i++) this.sprites[i].filters = on ? [this._rimF[i]] : null;
+      return on;
+    }
+    // por cuadro: dirección/color de la luz de cada luchador (también orienta la sombra de silueta) y uniformes del filtro
+    _gfxUpdate(match){
+      const C = this._qC; if (!C || !(this._rimOn || this.gfx.sil)) return;
+      const st = this.stage, LI = st.lightInfo || [], b = st.back, Wl = this._litW;
+      // lámparas en coordenadas del mundo (el fondo puede ir ampliado alrededor del suelo: zoomBack)
+      for (let k = 0; k < LI.length; k++){ const l = LI[k], o = Wl[k] || (Wl[k] = { x: 0, y: 0, r: 0, a: 0, tint: 0 });
+        o.x = (l.x - b.pivot.x) * b.scale.x + b.position.x; o.y = (l.y - b.pivot.y) * b.scale.y + b.position.y; o.r = l.r * b.scale.x; o.a = l.a; o.tint = l.tint; }
+      Wl.length = LI.length;
+      const rr = (this.app && this.app.renderer && this.app.renderer.resolution) || 1;
+      const ws = Math.abs(this.world.scale.x) || 1, px = C.rim.px * ws * rr, chest = this._targetH * 0.55;
+      for (let i = 0; i < 2; i++){
+        const f = match.fighters[i], q = PGQuality.rimFor(C, Wl, st.ambient, f.x + (this._encDx[i] || 0), f.y - chest, this._rimQ[i]);
+        const F = this._rimOn && this._rimF[i]; if (!F) continue;
+        const u = F.resources.rimU.uniforms;
+        u.uDir[0] = q.dx * px; u.uDir[1] = q.dy * px; u.uRimK = q.k; u.uTopK = q.topK; u.uTopPx = C.rim.topPx * ws * rr;
+        u.uRimCol[0] = q.col[0]; u.uRimCol[1] = q.col[1]; u.uRimCol[2] = q.col[2];
+        u.uTopCol[0] = q.top[0]; u.uTopCol[1] = q.top[1]; u.uTopCol[2] = q.top[2];
+        u.uAmb[0] = q.amb[0]; u.uAmb[1] = q.amb[1]; u.uAmb[2] = q.amb[2];
+        u.uFall = C.rim.fall * Math.max(0, -q.dy);   // solo si la luz viene de arriba
+        F.padding = Math.ceil((2 * px) / rr + 3);   // (padding en px CSS)
+      }
     }
     // ZONA LIBRE de controles táctiles (px CSS a los lados): la arena se escala y centra ENTRE el joystick y los botones,
     // así ningún control tapa a los luchadores. 0,0 = pantalla completa. Solo dibujo: la simulación no cambia.
@@ -268,6 +407,7 @@
       }
       this._hs = match.hitstop||0; this._hitShake = (match.cfg && match.cfg.render && match.cfg.render.hitShake) || null;
       this._m=match; for(let i=0;i<2;i++) this._spriteFor(i, match.fighters[i]);
+      this._gfxUpdate(match);
       this._encounter(match);
       // el último que EMPEZÓ un ataque (normal, aéreo, especial, súper, agarre, MAX) queda delante hasta que el otro empiece
       // uno: así el golpe nunca queda tapado por el cuerpo del que lo recibe (antes J2 iba siempre encima de J1)
@@ -295,10 +435,14 @@
         r.scale.x=sp.scale.x; r.scale.y=-sp.scale.y*0.92; r.rotation=-sp.rotation; r.tint=sp.tint; r.alpha=wa*k; }
       // --- POOL de Graphics y silueta de aura (sin crear basura por frame; DoD §8). Init perezoso. ---
       if(!this._pool){
-        const mk=(rx,ry,col)=>{ const g=new PIXI.Graphics(); g.ellipse(0,0,rx,ry).fill({color:col}); this.auraLayer.addChild(g); return g; };
+        const mk=(rx,ry,col,L)=>{ const g=new PIXI.Graphics(); g.ellipse(0,0,rx,ry).fill({color:col}); (L||this.auraLayer).addChild(g); return g; };
         // Aura de silueta (6 sprites aditivos por luchador): copia el cuadro vivo del peleador para ceñirse a su cuerpo sin dibujar bola/óvalo
         const mkAura=()=>{ const arr=[]; for(let k=0;k<6;k++){ const s=new PIXI.Sprite(); s.visible=false; s.blendMode="add"; this.auraLayer.addChild(s); arr.push(s); } return arr; };
-        this._pool={ shadow:[mk(34,10.2,0x000000),mk(34,10.2,0x000000)], aura:[mkAura(),mkAura()], fx:[], proj:[] };
+        // sombra de contacto: mancha SUAVE (textura degradada) si hay canvas 2D; si no, la elipse de siempre. En la capa
+        // del piso (bajo el reflejo mojado)
+        const BT = blobTexture(), mkSh = () => { if (!BT) return mk(34,10.2,0x000000,this.floorLayer);
+          const s = new PIXI.Sprite(BT); s.anchor.set(0.5); s._blob = true; this.floorLayer.addChild(s); return s; };
+        this._pool={ shadow:[mkSh(),mkSh()], aura:[mkAura(),mkAura()], fx:[], proj:[] };
         // estrellas del mareo: 3 por luchador, dibujadas una vez; por frame solo se mueven
         const star=()=>{ const g=new PIXI.Graphics(); g.star(0,0,5,6.5,2.8).fill({color:0xffe27a}).stroke({color:0x2a1d05,width:1.2}); g.visible=false; this.fxLayer.addChild(g); return g; };
         this._pool.stars=[[star(),star(),star()],[star(),star(),star()]];
@@ -308,8 +452,21 @@
       for(let i=0;i<2;i++){ const f=match.fighters[i]; const g=P.shadow[i];
         const airLift=Math.max(0,(GROUND-f.y));
         const sw=34-Math.min(16,airLift*0.03), sa=0.42-Math.min(0.3,airLift*0.0007);
-        g.x=f.x+(this._encDx[i]||0); g.y=GROUND-4; g.scale.set(Math.max(10,sw)/34, Math.max(4,sw*0.3)/10.2); g.alpha=Math.max(0.08,sa);
+        g.x=f.x+(this._encDx[i]||0); g.y=GROUND-4;
+        const kx=Math.max(10,sw)/34, ky=Math.max(4,sw*0.3)/10.2;
+        if(g._blob){ g.scale.set(kx*BLOB_SX, ky*BLOB_SY); g.alpha=Math.min(1, Math.max(0.08,sa)*BLOB_A); }
+        else { g.scale.set(kx, ky); g.alpha=Math.max(0.08,sa); }
       }
+      // sombra de silueta (Calidad Alta/Media): se desvanece al saltar; se inclina lejos de la luz calculada en _gfxUpdate
+      { const on = !!(this.gfx && this.gfx.sil && this._qC), S = on ? this._qC.sil : null;
+        for(let i=0;i<2;i++){ const s=this.silSh[i], sp=this.sprites[i], f=match.fighters[i];
+          const lift=Math.max(0,GROUND-f.y), k = (on && sp.texture && sp.texture!==PIXI.Texture.EMPTY) ? Math.max(0, 1-lift/S.fade) : 0;
+          s.visible = k>0.02; if(!s.visible) continue;
+          const dx = this._rimQ[i].dx;
+          s.texture=sp.texture; s.anchor.set(sp.anchor.x, sp.anchor.y); s.x=sp.x; s.y=GROUND;
+          s.scale.x=sp.scale.x; s.scale.y=-sp.scale.y*S.h; s.rotation=-sp.rotation;
+          if(s.skew) s.skew.x = -Math.sign(dx) * Math.min(S.lean, Math.abs(dx) * S.lean);
+          s.alpha=S.a*k; } }
       // estrellas girando sobre la cabeza del MAREADO (adelante opacas, atrás tenues: se lee la vuelta)
       { const top=(match.cfg&&match.cfg.hurtbox&&match.cfg.hurtbox.h)||140;
         for(let i=0;i<2;i++){ const f=match.fighters[i], on=f.state==="DIZZY", st=P.stars[i];
@@ -670,7 +827,8 @@
         c.box.alpha=c.life<14 ? Math.max(0,c.life/14) : 1; if(c.life<=0) c.box.visible=false; }
     }
     _fill(t,c){ if(t._pgFill!==c){ t._pgFill=c; t.style.fill=c; } }
-    _bar(color){ const sp=new PIXI.Sprite(PIXI.Texture.WHITE); sp.tint=color; this.hud.addChild(sp); return sp; }
+    // grad = relieve vertical (vida y poder): textura degradada en vez de blanco liso; el tinte sigue dando el color
+    _bar(color, grad){ const t=(grad && barTexture()) || PIXI.Texture.WHITE; const sp=new PIXI.Sprite(t); sp.tint=color; this.hud.addChild(sp); return sp; }
     _buildHud(){
       const {W,H}=A(); const H_=this.hud, DISP='"Heros Cn","Arial Narrow",sans-serif';
       const C=this.touchHud;
@@ -702,8 +860,8 @@
           if(s===1){ sp.scale.x=-Math.abs(sp.scale.x); sp.x=x+S; }
           const g=new PIXI.Graphics(); H_.addChild(sp); H_.addChild(g); this.teamMk[s].push({ sp, g, x, y, S }); } }
       // Barras dinámicas (vida diferida en rojo sangre, vida actual, poder y modo MAX)
-      this.hpRed=[this._bar(0xb81422),this._bar(0xb81422)]; this.hpFill=[this._bar(0xf4efe6),this._bar(0xf4efe6)];
-      this.mFill=[this._bar(0xe61e2e),this._bar(0xe5a93b)]; this.mMax=[this._bar(0xfff099),this._bar(0x9fe8ff)];
+      this.hpRed=[this._bar(0xb81422,1),this._bar(0xb81422,1)]; this.hpFill=[this._bar(0xf4efe6,1),this._bar(0xf4efe6,1)];
+      this.mFill=[this._bar(0xe61e2e,1),this._bar(0xe5a93b,1)]; this.mMax=[this._bar(0xfff099),this._bar(0x9fe8ff)];
       for(let i=0;i<2;i++){ this.hpRed[i].height=this.hpFill[i].height=L.bh; this.hpRed[i].y=this.hpFill[i].y=L.by;
         this.mFill[i].height=L.mh; this.mFill[i].y=L.my; this.mMax[i].height=3; this.mMax[i].y = this.touchHud ? L.my+L.mh+3 : L.my-6; }
       // Marcas divisorias tácticas (25%, 50%, 75%) y brillo superior sobre las barras de vida

@@ -1,0 +1,19 @@
+$ node tools/chispa_sonido_test.mjs 
+OK    muestras de golpe cargadas desde audio-index.json antes de pelear
+OK    21 peleas IA vs IA terminadas (41 luchadores, 117974 pasos, 1.7 s)
+OK    1360 pasos con daño: todos con chispa de golpe en el mismo paso
+OK    pasos con daño: todos con evento de sonido de golpe
+OK    2022 chispas {"head":1182,"light":135,"launch":30,"block":628,"heavy":11,"grab":5,"super":31}: todas con su sonido en el mismo paso
+OK    todo sonido de golpe tiene su chispa en el mismo paso (agarres al agarrar y activaciones de súper aparte)
+OK    chispas dibujables: 1394 con sprite de fx_library {"hit_fuerte":1217,"hit_ligero":135,"hit_corte":30,"impacto_tierra":6,"carmesi_estallido":1,"esp_cartel_impacto":4,"warriza_wasa_fx_burst":1} + 628 destellos procedurales (bloqueo/choque)
+OK    cada evento de golpe suena con su muestra real: eventos {"head":1210,"light":137,"block":628,"heavy":36,"crush":1,"super":40} · muestras genéricas {"light":124,"heavy":30,"head":1038,"block":530,"crush":1} · propias del atacante {"light":13,"heavy":6,"head":172,"block":98,"crush":0}
+OK    las muestras de golpe empiezan en el instante del golpe (sin retraso)
+OK    cada golpe suena con la muestra de SU atacante: 181 golpes de gasu_harlequin, luchador_v2, el_aedillo, marta_tere, chimuelo, el_dengue, el_prisionero, el_patron con la suya, 1115 de los demás con la genérica (0 con la genérica porque la suya aún no cargaba)
+OK    muestras propias solo de personajes de data/sonidos_ataque.json que están peleando (694: {"whiff_patada":160,"whiff_puno":230,"bloqueo":66,"patada":68,"golpe_medio":49,"impacto_guardia":32,"golpe_fuerte":35,"especial":6,"golpe_ligero":36,"ko":3,"rodillazo":2,"dm_super":1,"explosion_especial":1,"codazo":5})
+INFO  impactos de súper sin muestra (solo sintetizador; los personajes con sonidos propios sí la tienen): 26 · agarres (evento "heavy" sin chispa al agarrar, como en KOF): 21
+OK    cero peticiones a archivos inexistentes (269 peticiones)
+OK    consola limpia
+
+TODO OK
+
+EXIT=0 · 1.8 s

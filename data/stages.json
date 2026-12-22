@@ -100,7 +100,9 @@
       "wetFloor": {
         "alpha": 0.16
       },
-      "_fxDoc": "Lluvia, relámpago y reflejo en el piso mojado: solo dibujo (no tocan la simulación), deterministas por frame (la misma pelea se ve igual). Con 'reducir movimiento' del sistema no hay lluvia ni relámpagos."
+      "_fxDoc": "Lluvia, relámpago y reflejo en el piso mojado: solo dibujo (no tocan la simulación), deterministas por frame (la misma pelea se ve igual). Con 'reducir movimiento' del sistema no hay lluvia ni relámpagos.",
+      "ambient": "#232221",
+      "_ambientDoc": "tools/luz_luchadores_fondos.py: color medio de la franja donde pelean (arena x 40-920, y 270-480) sin lámparas (luminancia > 200); sin imagen, el 'back' del tema. Solo el matiz tiñe un poco a los luchadores y colorea la luz de arriba (engine/pg_quality.js rimFor, Calidad gráfica Alta)."
     },
     {
       "id": "azul_nocturno",
@@ -164,7 +166,9 @@
         "jitter": 310,
         "frames": 3,
         "alpha": 0.12
-      }
+      },
+      "ambient": "#263b79",
+      "_ambientDoc": "tools/luz_luchadores_fondos.py: color medio de la franja donde pelean (arena x 40-920, y 270-480) sin lámparas (luminancia > 200); sin imagen, el 'back' del tema. Solo el matiz tiñe un poco a los luchadores y colorea la luz de arriba (engine/pg_quality.js rimFor, Calidad gráfica Alta)."
     },
     {
       "id": "atardecer_cancha",
@@ -234,7 +238,9 @@
         "y": 430,
         "h": 70,
         "speed": 0.18
-      }
+      },
+      "ambient": "#261d18",
+      "_ambientDoc": "tools/luz_luchadores_fondos.py: color medio de la franja donde pelean (arena x 40-920, y 270-480) sin lámparas (luminancia > 200); sin imagen, el 'back' del tema. Solo el matiz tiñe un poco a los luchadores y colorea la luz de arriba (engine/pg_quality.js rimFor, Calidad gráfica Alta)."
     },
     {
       "id": "patio_verde",
@@ -298,7 +304,9 @@
         "y": 420,
         "h": 90,
         "speed": 0.14
-      }
+      },
+      "ambient": "#29313a",
+      "_ambientDoc": "tools/luz_luchadores_fondos.py: color medio de la franja donde pelean (arena x 40-920, y 270-480) sin lámparas (luminancia > 200); sin imagen, el 'back' del tema. Solo el matiz tiñe un poco a los luchadores y colorea la luz de arriba (engine/pg_quality.js rimFor, Calidad gráfica Alta)."
     },
     {
       "id": "patio_morado",
@@ -398,7 +406,9 @@
         "y": 440,
         "h": 60,
         "speed": 0.12
-      }
+      },
+      "ambient": "#2a1d1c",
+      "_ambientDoc": "tools/luz_luchadores_fondos.py: color medio de la franja donde pelean (arena x 40-920, y 270-480) sin lámparas (luminancia > 200); sin imagen, el 'back' del tema. Solo el matiz tiñe un poco a los luchadores y colorea la luz de arriba (engine/pg_quality.js rimFor, Calidad gráfica Alta)."
     },
     {
       "id": "pemex_guadalajara",
@@ -455,7 +465,9 @@
       },
       "wetFloor": {
         "alpha": 0.22
-      }
+      },
+      "ambient": "#403a3f",
+      "_ambientDoc": "tools/luz_luchadores_fondos.py: color medio de la franja donde pelean (arena x 40-920, y 270-480) sin lámparas (luminancia > 200); sin imagen, el 'back' del tema. Solo el matiz tiñe un poco a los luchadores y colorea la luz de arriba (engine/pg_quality.js rimFor, Calidad gráfica Alta)."
     },
     {
       "id": "oxxo_guadalajara",
@@ -512,7 +524,9 @@
       },
       "wetFloor": {
         "alpha": 0.18
-      }
+      },
+      "ambient": "#61483d",
+      "_ambientDoc": "tools/luz_luchadores_fondos.py: color medio de la franja donde pelean (arena x 40-920, y 270-480) sin lámparas (luminancia > 200); sin imagen, el 'back' del tema. Solo el matiz tiñe un poco a los luchadores y colorea la luz de arriba (engine/pg_quality.js rimFor, Calidad gráfica Alta)."
     },
     {
       "id": "penal_puente_grande",
@@ -575,7 +589,9 @@
       },
       "wetFloor": {
         "alpha": 0.2
-      }
+      },
+      "ambient": "#4e4547",
+      "_ambientDoc": "tools/luz_luchadores_fondos.py: color medio de la franja donde pelean (arena x 40-920, y 270-480) sin lámparas (luminancia > 200); sin imagen, el 'back' del tema. Solo el matiz tiñe un poco a los luchadores y colorea la luz de arriba (engine/pg_quality.js rimFor, Calidad gráfica Alta)."
     },
     {
       "id": "oxxo_guadalajara_2",
@@ -608,7 +624,9 @@
       "wetFloor": {
         "alpha": 0.18
       },
-      "_doc": "tema, lluvia y piso mojado copiados de 'oxxo_guadalajara' (mismo lugar). Agregado AL FINAL: las campañas usan índices."
+      "_doc": "tema, lluvia y piso mojado copiados de 'oxxo_guadalajara' (mismo lugar). Agregado AL FINAL: las campañas usan índices.",
+      "ambient": "#5d473e",
+      "_ambientDoc": "tools/luz_luchadores_fondos.py: color medio de la franja donde pelean (arena x 40-920, y 270-480) sin lámparas (luminancia > 200); sin imagen, el 'back' del tema. Solo el matiz tiñe un poco a los luchadores y colorea la luz de arriba (engine/pg_quality.js rimFor, Calidad gráfica Alta)."
     },
     {
       "id": "pemex_guadalajara_2",
@@ -641,7 +659,9 @@
       "wetFloor": {
         "alpha": 0.22
       },
-      "_doc": "tema, lluvia y piso mojado copiados de 'pemex_guadalajara' (mismo lugar). Agregado AL FINAL: las campañas usan índices."
+      "_doc": "tema, lluvia y piso mojado copiados de 'pemex_guadalajara' (mismo lugar). Agregado AL FINAL: las campañas usan índices.",
+      "ambient": "#343944",
+      "_ambientDoc": "tools/luz_luchadores_fondos.py: color medio de la franja donde pelean (arena x 40-920, y 270-480) sin lámparas (luminancia > 200); sin imagen, el 'back' del tema. Solo el matiz tiñe un poco a los luchadores y colorea la luz de arriba (engine/pg_quality.js rimFor, Calidad gráfica Alta)."
     },
     {
       "id": "pasillo_celdas",
@@ -726,7 +746,9 @@
         "y": 440,
         "h": 60,
         "speed": 0.08
-      }
+      },
+      "ambient": "#19140f",
+      "_ambientDoc": "tools/luz_luchadores_fondos.py: color medio de la franja donde pelean (arena x 40-920, y 270-480) sin lámparas (luminancia > 200); sin imagen, el 'back' del tema. Solo el matiz tiñe un poco a los luchadores y colorea la luz de arriba (engine/pg_quality.js rimFor, Calidad gráfica Alta)."
     }
   ]
 }

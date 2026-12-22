@@ -92,6 +92,13 @@ cámara van 20 % más pausados; la música y las voces no; el combate es
 el mismo). En el Reto Bluetooth manda la del anfitrión; si el otro
 teléfono tiene una versión sin esta opción, se juega a 100 %.
 
+¿Se ve borroso, o el teléfono se calienta o va lento? Opciones >
+Pantalla > Calidad gráfica (Alta / Media / Ahorro). De fábrica: Alta
+(imagen nítida, luz del escenario en los peleadores y sombra). Si el
+teléfono no aguanta, baja sola y lo recuerda; tocar otra vez un nivel
+lo vuelve a probar. Ahorro gasta menos batería. Solo cambia el dibujo,
+no el combate.
+
 --------------------------------------------------
 ¿Prefieres no instalar nada?
 --------------------------------------------------

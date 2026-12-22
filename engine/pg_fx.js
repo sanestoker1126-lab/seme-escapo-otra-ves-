@@ -778,7 +778,9 @@
       overlay.addChildAt(this.vig, 0); overlay.addChild(this.holy, this.speed, this.edge, this.barT, this.barB);
       this.bar = 0; this.impN = 0; this.edgeA = 0; this.edgeC = 0xff2a3c; this.koBurst = 0; this.koPt = { x: 0, y: 0 };
       this.cmf = null; this.pt = new PIXI.Point(); this.t = 0; this.glowK = 1;   // "Resplandores" (lo fija PGRender)
-      try { if (PIXI.ColorMatrixFilter){ this.cmf = new PIXI.ColorMatrixFilter(); this.cmf.negative(false); } } catch (e){ this.cmf = null; }
+      try { if (PIXI.ColorMatrixFilter){ this.cmf = new PIXI.ColorMatrixFilter(); this.cmf.negative(false);
+        // 2026-12-22: a la resolución del lienzo (Calidad gráfica): con la de fábrica (1) el cuadro del negativo salía borroso a 2x
+        if ("resolution" in this.cmf) this.cmf.resolution = "inherit"; } } catch (e){ this.cmf = null; }
     }
     update(match, world, vw, vh, dt, K, ev){
       this.t += dt;

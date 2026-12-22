@@ -90,7 +90,10 @@
 
   async function init(){
     var app = new PIXI.Application();
-    await app.init({ background:"#0f0b16", resizeTo:window, antialias:false, roundPixels:true });
+    // NITIDEZ (2026-12-22, Opciones › Pantalla › Calidad gráfica): el lienzo a la densidad real de la pantalla con tope
+    // (antes siempre 1: en un teléfono de densidad 2.75 el navegador estiraba la imagen). Al empezar cada pelea se ajusta
+    // con data/config.json (gfxSetup); aquí, con los valores de fábrica de engine/pg_quality.js.
+    await app.init({ background:"#0f0b16", resizeTo:window, antialias:false, roundPixels:true, resolution: gfxBootRes(), autoDensity: true });
     patchWebGLTextureUnits(app);
     document.getElementById("game").appendChild(app.canvas);
     G.app = app;
@@ -383,12 +386,14 @@
     // SUAVIZADO del dibujo (solo con velocidad < 100 %; config gameSpeed.smooth=false lo apaga): ver lerpApply
     G.smooth = G.speed < 1 && !(cfg.gameSpeed && cfg.gameSpeed.smooth === false);
     G.lerpA = lerpNew(); G.lerpB = lerpNew();
+    var gfx = gfxSetup(cfg);   // resolución del lienzo + luz de escenario + sombra de silueta (solo dibujo)
     // FX de sprite: solo las páginas que usan estos dos luchadores + hitsparks genéricos (memoria acotada en Android)
-    G.render = new PGRender(G.app, [p0, p1], { targetFrameH: (cfg.render&&cfg.render.targetFrameH)||180, stageDef: pre.stageDef, stageTex: pre.stageTex, fx: pre.fx,
+    G.render = new PGRender(G.app, [p0, p1], { gfx: gfx, targetFrameH: (cfg.render&&cfg.render.targetFrameH)||180, stageDef: pre.stageDef, stageTex: pre.stageTex, fx: pre.fx,
       names: G.names, cpu: G.mode==="arcade" || G.mode==="training" || (G.mode==="team" && !G.teamVs), touch: padWanted(), fxK: shakeFactor(), glowK: glowFactor(cfg), timeK: G.speed,
       fxQuality: PGStore.get("fxQuality") || "full", blood: PGStore.get("blood") || "full", teams: G.teams, encounter: encounterCards([pre.c1, pre.c2], cfg),
       activationTaunts: G.activationTaunts });
     G.render.debug = !!PGStore.get("showBoxes");
+    if (gfx && global.PGQuality && PGQuality.state) PGQuality.state.rim = !!G.render._rimOn;   // la que de verdad quedó
     // Entrenamiento: medición de ventaja al frame (pg_training.js solo LEE el MatchState)
     G.train = (G.mode==="training" && global.PGTraining) ? PGTraining.create() : null;
     if (G.train) PGTraining.reset(G.train, G.match);
@@ -423,6 +428,52 @@
     var g = cfg && cfg.gameSpeed, L = (g && g.levels) || { "100": 1, "90": 0.9, "80": 0.8 };
     if (L[v] == null) v = (g && g.default) || "80";
     var k = +L[v]; return (isFinite(k) && k > 0) ? Math.max(0.5, Math.min(1, k)) : 1;
+  }
+  // CALIDAD GRÁFICA (Opciones › Pantalla; engine/pg_quality.js, data/config.json render.quality). Solo dibujo: la
+  // simulación, la red y la huella no la ven. La red de seguridad (G.qGov) baja escalones si el combate no aguanta y
+  // regresa si no sirvió; lo aprendido pasa de pelea en pelea (G.qSess) y se guarda en el teléfono (PGQuality.remember;
+  // caduca, y elegir otra vez el nivel lo olvida). Nunca sube sola. Estado para ?diag=1: PGQuality.state.
+  function gfxBootRes(){
+    if (!global.PGQuality) return 1;
+    var dpr = global.devicePixelRatio || 1, lad = PGQuality.ladder(null, dpr);
+    return lad[PGQuality.startIndex(null, PGStore.get("gfx"), dpr)].res;
+  }
+  function gfxStore(){ try { return global.localStorage || null; } catch (e) { return null; } }
+  function gfxSetup(cfg){
+    if (!global.PGQuality){ G.qGov = null; return null; }
+    var Q = PGQuality, lv = Q.level(cfg, PGStore.get("gfx")), dpr = global.devicePixelRatio || 1, lad = Q.ladder(cfg, dpr);
+    var start = Q.startIndex(cfg, lv, dpr), S = G.qSess;
+    if (S && S.level === lv && S.n === lad.length && S.dpr === dpr && S.resets === Q.resetCount()){
+      if (G.qGov && G.qGov.log.length) S.log = S.log.concat(G.qGov.log).slice(-12);     // lo de la pelea anterior
+    } else {
+      var M = Q.recall(gfxStore(), cfg, lv, dpr, lad, Date.now());
+      S = G.qSess = { level: lv, n: lad.length, dpr: dpr, resets: Q.resetCount(), idx: M ? Math.max(start, M.idx) : start,
+                      locked: !!(M && M.mode === "locked"), log: [], from: M ? "recordado" : "nuevo" };
+    }
+    G.qLad = lad; G.qGov = new Q.Governor(cfg, lad.length, S.idx, S.locked ? "locked" : "watch");
+    gfxRes(lad[S.idx].res); gfxState(lad[S.idx].rim);
+    return { cfg: cfg, rim: lad[S.idx].rim, sil: Q.silFor(cfg, lv), level: lv };
+  }
+  function gfxRes(res){ var r = G.app && G.app.renderer; if (r && r.resolution !== res) r.resize(r.width, r.height, res); }
+  function gfxState(rim){
+    var S = G.qSess, Q = G.qGov, r = G.app && G.app.renderer; if (!S || !Q) return;
+    PGQuality.state = { level: S.level, res: r ? r.resolution : null, rim: !!rim, mode: Q.mode, idx: Q.idx, n: S.n, from: S.from, log: S.log.concat(Q.log) };
+  }
+  // la red de seguridad pidió otro escalón: resolución y luz de escenario YA (los textos del HUD se rehacen solos)
+  function gfxStep(idx){
+    var st = G.qLad && G.qLad[idx]; if (!st) return;
+    gfxRes(st.res);
+    var rim = (G.render && G.render.setRim) ? G.render.setRim(st.rim) : false;
+    gfxState(rim); gfxSync();
+  }
+  // lo COMPROBADO por la red pasa a la sesión y al teléfono, solo cuando cambia (se llama cada cuadro: sin basura)
+  function gfxSync(){
+    var Q = G.qGov, S = G.qSess; if (!Q || !S) return;
+    var lk = Q.mode === "locked";
+    if (S.idx === Q.ok && S.locked === lk){ if (PGQuality.state && PGQuality.state.mode !== Q.mode) PGQuality.state.mode = Q.mode; return; }
+    S.idx = Q.ok; S.locked = lk;
+    PGQuality.remember(gfxStore(), S.level, S.dpr, G.qLad, S.idx, lk ? "locked" : "watch", Date.now());
+    if (PGQuality.state){ PGQuality.state.mode = Q.mode; PGQuality.state.log = S.log.concat(Q.log); }
   }
   // "Resplandores" (Opciones › Pantalla): factor de dibujo de auras/halos/destellos; niveles en data/config.json render.glow
   function glowFactor(cfg){
@@ -475,6 +526,7 @@
     var loop = function(now){
       if (!G.running){ return; }
       G.rafId = requestAnimationFrame(loop);
+      var frameMs = now - G.last;
       if (!G.paused){
         G.acc += now - G.last;
         var steps = 0;
@@ -491,6 +543,8 @@
         var lu = G.smooth ? lerpApply(G.lerpA, G.match, G.acc / (G.stepMs || STEP_MS)) : 0;
         try { G.render.render(G.match); } finally { if (lu) lerpRestore(G.lerpA); }   // la simulación recupera sus valores EXACTOS
       }
+      // red de seguridad de la Calidad gráfica: solo cuadros de pelea en curso (ni pausa ni resultados)
+      if (G.qGov && !G.paused && !G.resultShown){ var qn = G.qGov.feed(frameMs); if (qn >= 0) gfxStep(qn); else gfxSync(); }
       checkOver();
     };
     G.rafId = requestAnimationFrame(loop);

@@ -2020,6 +2020,9 @@
       rsT.addEventListener("click", function(){ ["touchScale", "touchOpacity", "touchStick", "touchLefty", "touchArena", "touchLayout", "touchDeadZone", "touchPad"].forEach(function(k){ S.set(k, S.DEFAULTS[k]); }); self._sfx("ui"); self.options(back, "controls"); });
       var r3 = el("div", "pg-row"); r3.appendChild(rsT); box.appendChild(r3);
     } else if (tab === "screen"){
+      // CALIDAD GRÁFICA (2026-12-22; engine/pg_quality.js): nitidez del lienzo, luz del escenario y sombra de silueta
+      var gq = S.get("gfx"); if (gq !== "media" && gq !== "ahorro") gq = "alta";
+      opt("Calidad gráfica", "Alta = imagen nítida y luz del escenario en los peleadores; si el teléfono no aguanta, baja sola y lo recuerda (tocar otra vez un nivel lo vuelve a probar). Ahorro = nitidez normal, sin luz ni silueta (menos batería). Solo dibujo", seg(["Alta", "Media", "Ahorro"], gq === "media" ? 1 : gq === "ahorro" ? 2 : 0, function(i){ S.set("gfx", ["alta", "media", "ahorro"][i]); try { if (window.PGQuality) PGQuality.forget(window.localStorage); } catch (e) {} }));
       var bl = S.get("blood") || "full";
       opt("Sangre", "Gotas y manchas en el piso al pegar (solo se ve: no cambia el combate)", seg(["Normal", "Poca", "Sin sangre"], bl === "off" ? 2 : bl === "low" ? 1 : 0, function(i){ S.set("blood", ["full", "low", "off"][i]); }));
       opt("Efectos de golpe", "Simples = sin sprites de efectos (más rápido en equipos modestos)", seg(["Completos", "Simples"], S.get("fxQuality") === "simple" ? 1 : 0, function(i){ S.set("fxQuality", i ? "simple" : "full"); }));
