@@ -24,6 +24,7 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 22-12-2026 (versión 116.1.1)
   de mejora NO se genera APK ni zip web de itch ni se actualiza el kit de publicación;
   eso se hace una sola vez al final, cuando ella diga que el juego está terminado.
   No prometas APK/itch de la versión en curso.
+  El APK de la 116.1.1 es la excepción: se pidió expresamente el 22-12-2026.
 - Lo de esta rama hasta la V68.1.0 (sigue valiendo, salvo donde dice V116.1):
 - La V68.0.0 junta las tres versiones que había. Está en la rama claude/fervent-meitner-hi18hw, en este orden:
   · ff4f6ae: la V64.5.0 de la rama principal (Zona Cero, rivales de Cross con arte, HUD móvil);
@@ -512,18 +513,23 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 22-12-2026 (versión 116.1.1)
   y detonateBarrel(). update(1) es un cuadro de 1/60 s. Ojo: mientras GAME.hitStop > 0, update() no avanza.
 
 3. APK DE ANDROID (android/LEEME_ANDROID.txt)
-- Para construir hacen falta JDK 17+, el Android SDK (platforms;android-35 y build-tools;35.0.0) en ANDROID_HOME y la
-  llave de firma. En este chat no había SDK. En el de la 64.2 estaba en /root/android-sdk.
-- La llave NO está en el repositorio, a propósito. Son dos archivos, entregados con la 64.1.0:
-  · se-me-fue-el-camion-firma.jks
-  · CLAVE_DE_FIRMA_se-me-fue-el-camion.txt
-  Sin ESA llave, un APK nuevo no se instala encima del anterior: habría que desinstalar, y la partida se pierde si no
-  se exportó antes. Para hacer una versión nueva hay que subir esos dos archivos al chat. El .gitignore de la raíz ya
-  los ignora aunque queden en la carpeta del repositorio.
-- Último APK construido: SeMeFueElCamion-v64.2.0.apk. Pesa 91,6 MB y su certificado empieza con 782bb18d.
-  SHA-256: e16298171597201d36719e42a6ba1a602709dda940d849763f8ead098e2b44c9
-  No trae nada de lo que llegó después: desafíos de Cross, La Calzada nueva, Zona Cero, lo de la 68 ni lo de la 116.
-  El siguiente sería el 116.1.1, con versionCode 1160101.
+- Último APK construido: SeMeFueElCamion-v116.1.1.apk (22-12-2026), pedido expresamente en este chat. Trae el juego
+  completo de la V116.1.1. Pesa 96,8 MB, versionCode 1160101 y su certificado empieza con dedcf0c5.
+  SHA-256: d3d6e4bd9fcdbe64b78e99fcb564579048c2331a2a9cf03a87bfb02a03a2d435
+- OJO, SON DOS LLAVES DE FIRMA. Ninguna está en el repositorio, a propósito (el .gitignore de la raíz las ignora):
+  · la de los APK 64.1.0 y 64.2.0 (certificado 782bb18d): se-me-fue-el-camion-firma.jks y
+    CLAVE_DE_FIRMA_se-me-fue-el-camion.txt. No estaba en este chat ni en los zips que llegaron;
+  · la del APK 116.1.1 (certificado dedcf0c5), creada el 22-12-2026: se-me-fue-el-camion-firma-2026-12.jks y
+    CLAVE_DE_FIRMA_se-me-fue-el-camion-2026-12.txt, entregadas juntas en LLAVE_DE_FIRMA_2026-12.zip.
+  Android solo instala un APK encima de otro si los dos llevan LA MISMA llave. Por eso el 116.1.1 no entra encima de un
+  64.x: hay que exportar la partida, desinstalar el viejo, instalar el nuevo e importar. Si aparece la llave anterior,
+  se puede volver a firmar el 116.1.1 con ella y sí entra encima de los 64.x (pero ya no encima del firmado con la
+  nueva). Para la versión siguiente hay que subir al chat la llave del APK que esté instalado.
+- La partida exportada de la 64.2.0 entra completa en la 116.1.1 (probado con todos sus campos llenos). Exportar NO
+  incluye lo de Puente Grande (récords y mejoras permanentes), lo de Zona Cero ni las opciones: van en otras claves.
+- Para construir hacen falta JDK 17+, el Android SDK en ANDROID_HOME y la llave. El SDK no viene en el contenedor: se
+  bajan las «command line tools» de https://dl.google.com/android/repository/ y con su sdkmanager se instalan
+  platform-tools, platforms;android-35 y build-tools;35.0.0. La construcción tarda unos 4 minutos con sus 26 pruebas.
 - python3 android/construir_apk.py --solo-preparar copia el juego a android/app/src/main/assets/www sin compilar. Esa
   carpeta no se versiona. Con la 116.1.0 copió 806 archivos (101,1 MB; deja fuera 35 sin uso, 52,6 MB), y las 348
   rutas fijas «assets/…» del código quedan dentro.
@@ -531,7 +537,8 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 22-12-2026 (versión 116.1.1)
 4. PREGUNTAS QUE SIGUEN SIN RESPUESTA
 - ¿Subir la 116.1.1 a seme-escapo-otra-ves.ai.studio, que estaba en la 67.0.0?
 - ¿Subir la línea 116 a Sofevi-toxic? Llegó en zips; desde aquí solo se subió esta unión.
-- APK: por la regla de Viridiana, solo al final. Hacen falta la llave y el SDK.
+- ¿Aparece la llave de firma de los APK 64.x? Con ella, el 116.1.1 se instalaría encima sin desinstalar.
+- ¿Que «Exportar partida» incluya también Puente Grande y Zona Cero?
 - ¿Cambiar a Sofía por el arte nuevo del zip?
 - ¿Pasar los atlas a WebP para bajar unos 10 MB del APK?
 

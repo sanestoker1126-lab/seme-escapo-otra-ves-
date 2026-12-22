@@ -114,5 +114,6 @@ corrigen. No se quitó ni se agregó ningún nivel o modo, y el progreso guardad
 5. LO QUE FALTA
    - Que lo jueguen personas, en un teléfono y en una computadora de verdad. Todo se midió en Chromium sin tarjeta
      gráfica: sirve para comparar versiones, no para decir a cuántos cuadros por segundo corre en un equipo.
-   - No se generó APK (regla de Viridiana: hasta el final).
+   - El APK no se generó en esa ronda (regla de Viridiana: hasta el final). Se construyó después, el 22-12-2026, cuando
+     se pidió: CONTINUAR_AQUI.txt, punto 3.
 

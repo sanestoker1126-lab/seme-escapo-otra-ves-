@@ -5,12 +5,12 @@ CÓMO JUGAR
       python3 -m http.server 8000
   luego abre http://localhost:8000/Se_Me_Fue_El_Camion.html en el navegador.
   (Abrir el HTML con doble clic no basta: el navegador bloquea parte del juego fuera de un servidor.)
-- En Android: instala el APK más nuevo (SeMeFueElCamion-v<versión>.apk). El último construido es el 64.2.0: no trae
-  nada de lo que llegó después (desafíos de Cross, La Calzada nueva, Zona Cero ni lo de la 68 o la 116). Por
-  indicación de Viridiana («No generes el apk asta el final») el APK nuevo se construye una sola vez, al final. Toca el archivo en el
+- En Android: instala el APK más nuevo, SeMeFueElCamion-v116.1.1.apk, que trae todo el juego. Toca el archivo en el
   teléfono, permite instalar apps de esa fuente y, si Play Protect avisa que no conoce al desarrollador, elige
-  «Instalar de todas formas». Funciona sin internet y en Android 7.0 o más nuevo. Para construirlo:
-  android/LEEME_ANDROID.txt.
+  «Instalar de todas formas». Funciona sin internet y en Android 7.0 o más nuevo.
+  Si ya tenías un APK 64.x, no se instala encima (lleva otra firma): primero Opciones → Exportar en la app vieja,
+  desinstálala, instala la nueva y ahí Opciones → Importar. Los récords y mejoras de Puente Grande no van en ese archivo.
+  Para construirlo: android/LEEME_ANDROID.txt.
   También se puede jugar en Chrome: copia la carpeta al teléfono, ábrela con una app de servidor web local (por
   ejemplo «Simple HTTP Server») y abre en Chrome la dirección que te dé.
 - Una vez abierto con conexión, el juego queda guardado y se puede jugar sin internet.
