@@ -24,6 +24,8 @@ QUÉ HAY DE NUEVO EN V116.2.0 · IMAGEN LIMPIA
     y por eso tampoco se traba ni salta el fondo;
   · Zona Cero: sin hileras de puntos en las uniones de las casas, sin discos negros y con bordes lisos;
   · Puente Grande: sombras y humo suaves, coches y enemigos sin agujeritos ni motas, y nada encima del letrero.
+  · 55 dibujos (tiburón, Poseidón, pulpo, pirañas, patrullas, el tráiler, la moto de Cross, saltos de Sofía) ya no llevan
+    orilla de puntitos blancos ni huecos. El letrero del tráiler se lee al derecho.
 - Los fondos pintados de la ciudad se ven nítidos y completos. En el teléfono se dibuja con la misma nitidez que la V67.
 - Lo que se dibujaba encima de esos fondos con figuras planas (edificios, puestos, letreros, clima, motas) queda en una
   opción nueva: Opciones → «Adornos dibujados». Viene en NO; con SÍ se ve como en la 116.1.1.

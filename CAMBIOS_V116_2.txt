@@ -31,6 +31,16 @@ ni mejora de juego, y el progreso guardado sirve igual.
        · el mural del muro y las letras COMBO se pintaban encima del letrero PUENTE GRANDE. Ya no.
    - Niveles: cada cristal llevaba un aro blanco con un disco oscuro, y volaban de 42 a 70 motas por toda la pantalla.
      Los cristales vuelven a tener solo un resplandor suave, como en la V67.
+   - Dibujos recortados. Muchos salieron de una hoja con fondo blanco cortada con orilla dura: les quedó un contorno de
+     puntitos blancos y, a varios, agujeros o pedazos del fondo. Se limpiaron 55, del mismo tamaño que tenían:
+       · 38 del mundo marino: al tiburón le faltaban partes del vientre y los dientes, y a Poseidón, de la barba;
+       · 3 jefes secretos y 7 poses de salto de Sofía (pegotes blancos entre los rizos);
+       · las 2 hojas de la moto de Cross: el hueco del brazo y las llantas eran blancos. Los rayos se redibujaron;
+       · 5 vehículos de La Calzada: la torreta de la patrulla llevaba una nube blanca y la luz verde de la camioneta, un
+         borde pálido. Ahora son luz transparente. El letrero del tráiler estaba al revés, y el microbús traía pegado un
+         pedazo de la cabina del tráiler.
+     El sedán, Luna con casco y los dos pulpos de assets/production se quedaron como estaban: ahí la limpieza se comía parte
+     del dibujo.
 
 3. POR QUÉ LA V67 SE VEÍA MEJOR
    - Los fondos pintados de la ciudad se reducían a 900 px y luego se estiraban hasta 3,2 veces: salían borrosos. Ahora van
@@ -60,6 +70,10 @@ ni mejora de juego, y el progreso guardado sirve igual.
    - Niveles: «ZAPOPANPTS 10» salía pegado; ahora se separa. El recuadro del Metro L3 y Huentitán sube y ya no tapa a Sofía.
    - La Calzada: los km/h quedaban encima de la barra de nitro.
    - Cross: los corazones y el tiempo quedaban encima de la barra de avance.
+   - El recuadro de la misión (Escuela, Guadalajara, Submarino, Espacio y Parafalls) mide el hueco que dejan las tarjetas de
+     arriba y se acomoda ahí. En teléfonos chicos se encimaba.
+   - Puente Grande: el objetivo quedaba detrás del botón ESQUIVA.
+   - La Calzada: la franja que anuncia al jefe era más baja que sus dos renglones, y el de arriba caía sobre la línea roja.
 
 6. MEDIDAS (en Chromium sin tarjeta gráfica: sirven para comparar versiones, no para saber a cuántos cuadros va un teléfono)
    Puntos oscuros sueltos por cada millón de píxeles, en los tramos 1 a 4 de La Calzada:

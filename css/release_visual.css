@@ -297,7 +297,7 @@ body.playing #toast{display:none!important}
  #hud .hudWorld{display:inline;font-size:7.5px;letter-spacing:.03em;margin:0 4px 0 0}
  #hud #hudTramo{font-size:11px}
  #hud .objective{display:inline;font-size:8px}
- #hud .objective::after{content:' · '}
+ #hud .objective::after{content:'\00a0· '}
  #hud .objective+br+.sub{white-space:nowrap}
  #hud #hudTramo{white-space:nowrap}
  #hud .routeTrack{margin-top:3px;height:2px}

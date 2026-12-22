@@ -3820,10 +3820,10 @@
     const mult = PRX.multOf(RX);
     const hyper = RX.hyperT > 0;
     const compact = W < 740;
-    const bw = compact ? Math.min(W - 28, 260) : 318;
+    const caja = topBox(W, compact, compact ? Math.min(W - 28, 260) : 318), bw = caja.bw;
     const bh = compact ? 42 : 46;
-    const bx = Math.round((W - bw) / 2);
-    const by = topBoxY(compact);   // V64.2: en vertical, debajo de las tarjetas del HUD
+    const bx = caja.bx;
+    const by = caja.by;   // V64.2: en vertical, debajo de las tarjetas del HUD
     const bannerEl = typeof document !== 'undefined' && document.getElementById ? document.getElementById('banner') : null;
     const bannerOn = typeof document !== 'undefined' && ((document.body && document.body.classList && document.body.classList.contains('bannerOn')) || !!(bannerEl && !bannerEl.hidden));
 
@@ -4103,10 +4103,10 @@
     if (W < 340) return;
     const superOn = E.supernovaT > 0;
     const compact = W < 740;
-    const bw = compact ? Math.min(W - 28, 272) : 352;
+    const caja = topBox(W, compact, compact ? Math.min(W - 28, 272) : 352), bw = caja.bw;
     const bh = compact ? 52 : 56;
-    const bx = Math.round((W - bw) / 2);
-    const by = topBoxY(compact);   // V64.2: en vertical, debajo de las tarjetas del HUD
+    const bx = caja.bx;
+    const by = caja.by;   // V64.2: en vertical, debajo de las tarjetas del HUD
     const bannerEl = typeof document !== 'undefined' && document.getElementById ? document.getElementById('banner') : null;
     const bannerOn = typeof document !== 'undefined' && ((document.body && document.body.classList && document.body.classList.contains('bannerOn')) || !!(bannerEl && !bannerEl.hidden));
 
@@ -4480,10 +4480,10 @@
     if (W < 340) return;
     const recOn = S.recreoT > 0;
     const compact = W < 740;
-    const bw = compact ? Math.min(W - 28, 266) : 326;
+    const caja = topBox(W, compact, compact ? Math.min(W - 28, 266) : 326), bw = caja.bw;
     const bh = compact ? 44 : 48;
-    const bx = Math.round((W - bw) / 2);
-    const by = topBoxY(compact);   // V64.2: en vertical, debajo de las tarjetas del HUD
+    const bx = caja.bx;
+    const by = caja.by;   // V64.2: en vertical, debajo de las tarjetas del HUD
     const bannerEl = typeof document !== 'undefined' && document.getElementById ? document.getElementById('banner') : null;
     const bannerOn = typeof document !== 'undefined' && ((document.body && document.body.classList && document.body.classList.contains('bannerOn')) || !!(bannerEl && !bannerEl.hidden));
 
@@ -4784,21 +4784,38 @@
   /* V60.12 · HUD compacto Tapatío + V62.3 · objetivo narrativo de Ruta 6. */
   /* V64.2 · Alto de los recuadros de arriba al centro (px CSS). En vertical van debajo de las tarjetas del HUD (tramo y
      vida), que crecen a dos renglones con misiones largas: se mide su borde de abajo cada medio segundo. */
-  let hudBotAt = -1e9, hudBotY = 0;
+  let hudBotAt = -1e9, hudBotY = 0, hudIz = 0, hudDe = 0;   // borde de abajo y hueco entre las tarjetas (V116.2)
+  function medirHud() {
+    const now = root.performance && root.performance.now ? root.performance.now() : Date.now();
+    if (now - hudBotAt < 500) return;
+    hudBotAt = now; hudBotY = 0; hudIz = 0; hudDe = 0;
+    const doc = root.document;
+    if (!doc || !doc.querySelectorAll) return;
+    for (const el of doc.querySelectorAll('#hud > .pill, #rightHud > .pill, #builderHud')) {   // builderHud: TABLONES, en Cascadas
+      const r = el.getBoundingClientRect();
+      if (!(r.width > 0 && r.height > 0)) continue;
+      hudBotY = Math.max(hudBotY, r.bottom);
+      if (el.parentNode && el.parentNode.id === 'rightHud') hudDe = hudDe ? Math.min(hudDe, r.left) : r.left;
+      else hudIz = Math.max(hudIz, r.right);
+    }
+  }
   function topBoxY(compact) {
     if (!compact) return 14;
-    const now = root.performance && root.performance.now ? root.performance.now() : Date.now();
-    if (now - hudBotAt >= 500) {
-      hudBotAt = now; hudBotY = 0;
-      const doc = root.document;
-      if (doc && doc.querySelectorAll) {
-        for (const el of doc.querySelectorAll('#hud > .pill, #rightHud > .pill')) {
-          const r = el.getBoundingClientRect();
-          if (r.width > 0 && r.height > 0) hudBotY = Math.max(hudBotY, r.bottom);
-        }
-      }
-    }
+    medirHud();
     return Math.max(90, Math.round(hudBotY) + 6);
+  }
+  /* V116.2 · Recuadro de la misión en teléfono acostado: arriba, en el hueco que de verdad dejan las tarjetas del HUD (se
+     mide: en Cascadas hay una tarjeta más). De 740 a 800 px de ancho se metía debajo de la izquierda, y con menos de 740
+     bajaba a media calle. Si no quedan 190 px libres, va debajo de las tarjetas, como en vertical. */
+  function topBox(W, compact, bw) {
+    const H = ch / dpr;
+    if (W > H && H < 500) {
+      medirHud();
+      const a = hudIz + 8, b = (hudDe || W) - 8, w = Math.min(bw, Math.floor(b - a));
+      if (hudIz && w >= 190) return { bw: w, bx: Math.round(Math.max(a, Math.min(b - w, (W - w) / 2))), by: 14 };
+      compact = true;
+    }
+    return { bw, bx: Math.round((W - bw) / 2), by: topBoxY(compact) };
   }
   /* V64.2 · Cartel grande del tramo (#banner) a la vista: los recuadros de arriba al centro se esconden para no taparlo. */
   function bannerShown() {
@@ -4812,7 +4829,7 @@
     const W = cw / dpr;
     if (W < 340 || bannerShown()) return null;
     const compact = W < 740;
-    return { compact, bw: compact ? Math.min(W - 28, 274) : 338, bh: compact ? 44 : 48, by: topBoxY(compact) };
+    return Object.assign({ compact, bh: compact ? 44 : 48 }, topBox(W, compact, compact ? Math.min(W - 28, 274) : 338));
   }
   /** ¿Se dibuja el recuadro de la Barranca de Huentitán o del Metro L3 en este tramo? */
   function hmHudOn(G) {
@@ -4827,10 +4844,10 @@
     if (W < 340) return;
     const fiestaOn = D.fiestaT > 0;
     const compact = W < 740;
-    const bw = compact ? Math.min(W - 28, 274) : 338;
+    const caja = topBox(W, compact, compact ? Math.min(W - 28, 274) : 338), bw = caja.bw;
     const bh = compact ? 44 : 48;
-    const bx = Math.round((W - bw) / 2);
-    const by = topBoxY(compact);   // V64.2: en vertical, debajo de las tarjetas del HUD
+    const bx = caja.bx;
+    const by = caja.by;   // V64.2: en vertical, debajo de las tarjetas del HUD
     const bannerOn = bannerShown();
 
     ctx.save();
@@ -5033,10 +5050,10 @@
     if (W < 340) return;
     const mareaOn = M.mareaT > 0;
     const compact = W < 740;
-    const bw = compact ? Math.min(W - 28, 274) : 338;
+    const caja = topBox(W, compact, compact ? Math.min(W - 28, 274) : 338), bw = caja.bw;
     const bh = compact ? 44 : 48;
-    const bx = Math.round((W - bw) / 2);
-    const by = topBoxY(compact);   // V64.2: en vertical, debajo de las tarjetas del HUD
+    const bx = caja.bx;
+    const by = caja.by;   // V64.2: en vertical, debajo de las tarjetas del HUD
     const bannerEl = typeof document !== 'undefined' && document.getElementById ? document.getElementById('banner') : null;
     const bannerOn = typeof document !== 'undefined' && ((document.body && document.body.classList && document.body.classList.contains('bannerOn')) || !!(bannerEl && !bannerEl.hidden));
 

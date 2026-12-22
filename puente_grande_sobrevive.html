@@ -38374,6 +38374,18 @@ function fmtTime(f) {
   const s = Math.floor(f / 60), m = Math.floor(s / 60);
   return m + ':' + ('0' + (s % 60)).slice(-2);
 }
+/* V116.2 · El renglón del objetivo se recorre a la izquierda cuando los botones de pelea le tapan la punta (teléfono). */
+let pgObj = { t: -1e9, x: 0 };
+function pgObjetivoX(o) {
+  const n = performance.now();
+  if (n - pgObj.t > 600) {
+    pgObj = { t: n, x: o.x };
+    const b = document.getElementById('btn-dash'), r = b && b.getBoundingClientRect(), c = CV.getBoundingClientRect();
+    if (r && r.width && c.width && (r.top - c.top) * H / c.height < o.y + o.h)
+      pgObj.x = Math.max(12, Math.min(o.x, (r.left - c.left) * W / c.width - 10 - o.w));
+  }
+  return pgObj.x;
+}
 function drawHUD() {
   /* V75 · HUD con zona segura: la esquina superior izquierda queda libre para
      «VOLVER A MISIONES» del juego principal (antes tapaba NIVEL y la vida).
@@ -38429,10 +38441,11 @@ function drawHUD() {
   const falta = Math.max(0, 15 * 60 - GAME.time / 60);
   const gx = pgGateScreenX();
   const flecha = gx < 60 ? '← ' : gx > W - 60 ? ' →' : '';
-  CX.fillStyle = 'rgba(8,14,26,.66)'; CX.fillRect(B.objetivo.x, B.objetivo.y, B.objetivo.w, B.objetivo.h);
-  CX.strokeStyle = 'rgba(140,220,255,.55)'; CX.lineWidth = 1; CX.strokeRect(B.objetivo.x, B.objetivo.y, B.objetivo.w, B.objetivo.h);
+  const objX = pgObjetivoX(B.objetivo);
+  CX.fillStyle = 'rgba(8,14,26,.66)'; CX.fillRect(objX, B.objetivo.y, B.objetivo.w, B.objetivo.h);
+  CX.strokeStyle = 'rgba(140,220,255,.55)'; CX.lineWidth = 1; CX.strokeRect(objX, B.objetivo.y, B.objetivo.w, B.objetivo.h);
   txt(GAME.mode === 'ash' ? 'AGUANTA: AMANECE EN ' + fmtTime(falta * 60) : flecha + 'AGUANTA: LA PUERTA SE ABRE EN ' + fmtTime(falta * 60) + flecha,
-    W / 2, B.objetivo.y + 15, 'bold 11px "Courier New"', '#aee6ff', 'center');
+    objX + B.objetivo.w / 2, B.objetivo.y + 15, 'bold 11px "Courier New"', '#aee6ff', 'center');
   /* Derecha: pausa, dificultad, horda, monedas, aliados. */
   txt('II', W - 16, 44, 'bold 19px "Courier New"', 'rgba(255,255,255,.85)', 'right');
   txt(DIFFICULTIES[GAME.difficulty].label, W - 14, 62,

@@ -261,14 +261,14 @@
     const t = CARD.t, a = t < 0.22 ? t / 0.22 : t > 1.75 ? Math.max(0, 1 - (t - 1.75) / 0.45) : 1;
     if (a <= 0) return;
     const ease = 1 - Math.pow(1 - Math.min(1, t / 0.35), 3), slide = (1 - ease) * L.W * 0.35;
-    const y = Math.max(132, L.H * 0.24), h = Math.min(76, L.H * 0.11), sk = 10, W = L.W;   // V67: banner sobre la acción, no sobre Sofía
+    const sk = 10, W = L.W, big = Math.round(Math.min(34, W / (CARD.name.length * 0.62 + 2))), small = Math.round(Math.max(10, big * 0.36));
+    const y = Math.max(132, L.H * 0.24), h = Math.max(Math.min(76, L.H * 0.11), big * 1.95);   // V67: banner sobre la acción, no sobre Sofía · V116.2: en teléfono la franja medía menos que sus dos renglones
     ctx.save(); ctx.globalAlpha = a;
     ctx.fillStyle = 'rgba(12,6,22,0.78)';
     ctx.beginPath(); ctx.moveTo(-20, y - h / 2 + sk); ctx.lineTo(W + 20, y - h / 2 - sk); ctx.lineTo(W + 20, y + h / 2 - sk); ctx.lineTo(-20, y + h / 2 + sk); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = '#ff3b4b'; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.moveTo(-20, y - h / 2 + sk); ctx.lineTo(W + 20, y - h / 2 - sk); ctx.moveTo(-20, y + h / 2 + sk); ctx.lineTo(W + 20, y + h / 2 - sk); ctx.stroke();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const big = Math.round(Math.min(34, W / (CARD.name.length * 0.62 + 2))), small = Math.round(Math.max(10, big * 0.36));
     ctx.font = '900 ' + small + 'px system-ui,sans-serif'; ctx.fillStyle = '#ffd36a';
     ctx.fillText(CARD.sub.split('').join(' '), W / 2 + slide * 0.6, y - big * 0.62);
     ctx.font = '900 ' + big + 'px system-ui,sans-serif'; ctx.lineJoin = 'round';
