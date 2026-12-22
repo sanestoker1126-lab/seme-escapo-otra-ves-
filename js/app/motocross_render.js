@@ -160,7 +160,11 @@
   const imgOk = (im) => !!(im && im.complete && im.naturalWidth > 0);
 
   function init(c) { canvas = c; ctx = c ? c.getContext('2d') : null; }
+  /* V116.2 · Adornos dibujados (Opciones): el motivo de la pista, la grada, el arco con cascada, el arco inflable, las
+     cercas y los banderines de fiesta son figuras planas que tapaban el panorama pintado. De fábrica van apagados. */
+  let adornosOpt = false;
   function setOptions(o = {}) {
+    if (o.adornos != null) adornosOpt = !!o.adornos;
     if(o.calm!=null)calmOpt=!!o.calm; if(o.contrast!=null)contrastOpt=!!o.contrast; if (o.shake != null) shakeMul = calmOpt?0:o.shake;
     if (o.fx != null) fxQual = o.fx;
   }
@@ -452,7 +456,7 @@
     // V71 · Motivo propio de la pista sobre el panorama (o sobre el respaldo si la imagen falló).
     {
       const motif = (S.track && S.track.background && S.track.background.motif) || 'lomas';
-      const spr = motifSprite(motif);
+      const spr = adornosOpt || !hasBg ? motifSprite(motif) : null;
       if (spr) {
         const mh = Math.min(H * 0.74, Math.max(240, baseGroundScreenY * 0.86)), mw = mh * 1024 / 420;
         const baseY = Math.min(H, baseGroundScreenY + 26 * k);
@@ -533,7 +537,8 @@
       }
       /* V83 · Identidad por pista junto a la tierra (procedural, sin arte nuevo):
          Lomas cerca de rancho, Cañón rocas con estratos, Freestyle banderines de fiesta. */
-      if (TR.id === 'lomas' && Math.round(wx / step) % 2 === 1) {
+      if (!adornosOpt) { /* V116.2: sin figuras planas sobre el panorama */ }
+      else if (TR.id === 'lomas' && Math.round(wx / step) % 2 === 1) {
         ctx.strokeStyle = '#6a4a30'; ctx.lineWidth = Math.max(1.5, 3 * k);
         for (const fx of [34, 74]) { ctx.beginPath(); ctx.moveTo(x + fx * k, y + 2 * k); ctx.lineTo(x + fx * k, y - 26 * k); ctx.stroke(); }
         ctx.lineWidth = Math.max(1, 2 * k);
@@ -645,6 +650,7 @@
      de meta con pantalla. Se repite cada 1120 u para que se vea en cualquier parada. */
   const VIDA102 = { pistas: 3, props: { lomas: 'grada', canon: 'arco_cascada', freestyle: 'arco_meta' } };
   function drawVida102(S, TR, sx, sy, k, viewX1, viewX2, T) {
+    if (!adornosOpt) return;   // V116.2
     const kind = VIDA102.props[TR.id];
     if (!kind) return;
     const step = 1120;
@@ -812,7 +818,9 @@
       // Estratos de tierra compactada y piedritas dentro de las montañas.
       ctx.save();
       ctx.clip();
-      ctx.strokeStyle = 'rgba(42,18,8,0.34)';   // V110 estratos legibles: la masa de tierra era plana en captura
+      /* V116.2 · Estratos más suaves de fábrica (la 67 los tenía tenues); con adornos, los marcados de la V110. */
+      const estratoOsc = adornosOpt ? 'rgba(42,18,8,0.34)' : 'rgba(42,18,8,0.20)', estratoCla = adornosOpt ? 'rgba(255,205,150,0.20)' : 'rgba(255,205,150,0.07)';
+      ctx.strokeStyle = estratoOsc;   // V110 estratos legibles: la masa de tierra era plana en captura
       ctx.lineWidth = Math.max(2, 5 * k);
       for (let band = 1; band <= 5; band++) {
         ctx.beginPath();
@@ -822,7 +830,7 @@
           if (i === 0) ctx.moveTo(x, by); else ctx.lineTo(x, by);
         }
         ctx.stroke();
-        ctx.strokeStyle = 'rgba(255,205,150,0.20)';   // filo claro bajo cada estrato (luz de la hora)
+        ctx.strokeStyle = estratoCla;   // filo claro bajo cada estrato (luz de la hora)
         ctx.beginPath();
         for (let i = 0; i < pts.length; i++) {
           const [wx, x, y] = pts[i];
@@ -830,11 +838,11 @@
           if (i === 0) ctx.moveTo(x, by); else ctx.lineTo(x, by);
         }
         ctx.stroke();
-        ctx.strokeStyle = 'rgba(42,18,8,0.34)';
+        ctx.strokeStyle = estratoOsc;
       }
       // V110 surcos de llanta bajando el talud y matas de pasto seco en la cara.
       ctx.lineWidth = Math.max(1.5, 3 * k);
-      for (let wx = Math.floor(xStart / 150) * 150; wx <= xEnd; wx += 150) {
+      if (adornosOpt) for (let wx = Math.floor(xStart / 150) * 150; wx <= xEnd; wx += 150) {   // V116.2: se leían como grietas con pasto flotando dentro de la tierra
         if (TR.gapAt(wx)) continue;
         const r3 = hash(wx * 0.21), gx = sx(wx + r3 * 60), gy2 = sy(TR.groundY(wx));
         ctx.strokeStyle = 'rgba(52,24,10,0.30)';
@@ -850,7 +858,7 @@
         if (TR.gapAt(wx)) continue;
         const r1 = hash(wx * 0.07), r2 = hash(wx * 0.13);
         const rx = sx(wx + (r1 - 0.5) * 32), ry = sy(TR.groundY(wx)) + (20 + r2 * 95) * k;
-        ctx.fillStyle = r1 > 0.5 ? 'rgba(255,210,160,0.30)' : 'rgba(30,12,4,0.40)';   // V110 piedras legibles
+        ctx.fillStyle = r1 > 0.5 ? (adornosOpt ? 'rgba(255,210,160,0.30)' : 'rgba(255,210,160,0.16)') : (adornosOpt ? 'rgba(30,12,4,0.40)' : 'rgba(30,12,4,0.22)');   // V110 piedras legibles
         ctx.beginPath(); ctx.ellipse(rx, ry, (5 + r1 * 8) * k, (3 + r2 * 4) * k, r1, 0, TAU); ctx.fill();
       }
       /* V99 · Charcos de luz de los reflectores sobre la cara de la tierra
@@ -1368,14 +1376,19 @@
       rr(b.x, b.y, b.w, b.h, 11, 'rgba(14,22,36,0.86)', 'rgba(255,194,102,0.55)', 1.5);
       ctx.textAlign = 'left'; ctx.fillStyle = '#ffcb6b'; ctx.font = '900 9px system-ui,sans-serif';
       ctx.fillText('PISTA ' + (TR.index + 1) + '/' + S.TRACKS.length + ' · CROSS', b.x + 11, b.y + 14);
+      /* V116.2 · En teléfono acostado la caja mide 48 px y los corazones y el tiempo caían encima de la barra de
+         avance. Ahí van a la derecha de los dos primeros renglones, y la barra queda sola abajo. */
+      ctx.font = '800 11px system-ui,sans-serif';
+      const titleW = tall ? L.title.maxW : Math.min(L.title.maxW, b.w - 30 - ctx.measureText(hearts).width);
       ctx.fillStyle = '#ffffff';
-      fitFont(TR.title, L.title.maxW, tall ? 13 : 12);
-      ctx.fillText(truncText(TR.title, L.title.maxW), b.x + 11, b.y + (tall ? 30 : 28));
-      progressBar(b.x + 11, b.y + (tall ? 36 : 33), b.w - 22);
+      fitFont(TR.title, titleW, tall ? 13 : 12);
+      ctx.fillText(truncText(TR.title, titleW), b.x + 11, b.y + (tall ? 30 : 28));
+      progressBar(b.x + 11, b.y + 36, b.w - 22);
       ctx.fillStyle = '#ff8c9e'; ctx.font = '800 11px system-ui,sans-serif';
-      ctx.fillText(hearts, b.x + 11, b.bottom - 5);
+      if (tall) ctx.fillText(hearts, b.x + 11, b.bottom - 5);
+      else { ctx.textAlign = 'right'; ctx.fillText(hearts, b.right - 11, b.y + 28); }
       ctx.textAlign = 'right'; ctx.fillStyle = place === 1 ? '#ffe066' : '#d4e4f5'; ctx.font = (placeTxt ? '900' : '700') + ' 10px system-ui,sans-serif';
-      ctx.fillText(placeTxt + mm + ':' + ss, b.right - 11, b.bottom - 5);
+      ctx.fillText(placeTxt + mm + ':' + ss, b.right - 11, tall ? b.bottom - 5 : b.y + 14);
       rr(r.x, r.y, r.w, r.h, 11, 'rgba(14,22,36,0.86)', 'rgba(125,235,255,0.48)', 1.5);
       ctx.textAlign = 'left'; ctx.fillStyle = '#ffe58a'; ctx.font = '900 13px system-ui,sans-serif';
       ctx.fillText(st.score + ' PTS', r.x + 11, r.y + 18);

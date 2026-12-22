@@ -28,10 +28,10 @@ ok(/amanecer que crece con el progreso/.test(puente) && /charcos de la calle ref
   'charcos con reflejo y amanecer por progreso sin lavar la noche');
 ok(!/¡A RANGO DE PATADA! PULSA PATADA O PUÑO/.test(puente),
   'sin indicacion grande tapando el juego (V105/V107)');
-ok(/version: '116\.1\.1'/.test(cfg) && /v116-1-1-union-v68-1/.test(cfg), 'version 116.1.1');
+ok(/version: '116\.2\.0'/.test(cfg) && /v116-2-0-imagen-limpia/.test(cfg), 'version 116.2.0');
 ok(['js/core/toxifamilia.js', 'js/app/main.js', 'js/core/config.js']
-  .every((f) => html.includes(f + '?v=116.1.1') && sw.includes(f + '?v=116.1.1')),
+  .every((f) => html.includes(f + '?v=116.2.0') && sw.includes(f + '?v=116.2.0')),
   'archivos tocados renovados HTML<->sw');
-ok(sw.includes("CACHE_PREFIX + '116.1.1'"), 'sw cache 116.1.1');
+ok(sw.includes("CACHE_PREFIX + '116.2.0'"), 'sw cache 116.2.0');
 console.log(`v112_cinematica_puente: ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

@@ -293,10 +293,13 @@ body.playing #toast{display:none!important}
    sin perder objetivo, puntos, cristales ni vida. */
 @media(orientation:landscape) and (max-height:500px){
  #hud{padding:6px 8px;gap:6px}
- #hud>.pill{width:min(196px,32vw);max-width:32vw;padding:4px 8px;font-size:8.5px;line-height:1.25}
- #hud .hudWorld{display:inline;font-size:7.5px;margin:0 4px 0 0}
+ #hud>.pill{width:min(212px,32vw);max-width:32vw;padding:4px 8px;font-size:8.5px;line-height:1.25}
+ #hud .hudWorld{display:inline;font-size:7.5px;letter-spacing:.03em;margin:0 4px 0 0}
  #hud #hudTramo{font-size:11px}
  #hud .objective{display:inline;font-size:8px}
+ #hud .objective::after{content:' · '}
+ #hud .objective+br+.sub{white-space:nowrap}
+ #hud #hudTramo{white-space:nowrap}
  #hud .routeTrack{margin-top:3px;height:2px}
  #rightHud{gap:4px}
  #rightHud .pill{padding:4px 8px;font-size:8.5px;line-height:1.25}

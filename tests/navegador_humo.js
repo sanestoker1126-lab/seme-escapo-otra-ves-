@@ -1,5 +1,6 @@
 /* ¡Se me fue el camión! — prueba de humo en Chromium (V64.2; Cross en V64.3; HUD móvil y La Calzada nueva en V64.4; versión unificada V68).
-   Uso:  node tests/navegador_humo.js            (necesita Playwright con Chromium; no abre ningún puerto)
+   Uso:  node tests/navegador_humo.js [adornos]  (necesita Playwright con Chromium; no abre ningún puerto)
+   Con «adornos» se juega todo con Opciones → «Adornos dibujados» encendida (V116.2: de fábrica viene apagada).
    El juego se sirve desde esta carpeta con rutas de Playwright en http://game.local/ (sin servidor local) y se maneja
    con el modo QA (?qa=1&manual=1 → window.CAMION_QA: start, step, draw; en Cross: crossStep, crossDraw).
    Revisa, sin errores de JavaScript ni de consola:
@@ -9,7 +10,8 @@
      flotantes de Cross ya no se dibujen sobre la pista (V107 de la línea 116: nada emergente sobre el juego);
    · cada pista de Cross 10 s con gas, rampas y trucos en un teléfono horizontal, y que su desafío lleve la cuenta;
    · cada tramo de La Calzada (persecución en moto) 10 s en horizontal y en teléfono, con la escena nueva
-     (chase_scene.js), con calidad baja y sin la escena (respaldo), y que la luz cambie del amanecer a la noche;
+     (chase_scene.js), con calidad baja y sin la escena (respaldo), y la luz: de día de fábrica, y del amanecer a la noche
+     con «adornos»;
    · V68: que la patada desvíe un proyectil en el juego real (combate de la V67) y que Sofía: Zona Cero, en un teléfono
      horizontal, deje casi todo el alto a la calle 3D sin que el botón de volver tape nada, y que ese botón la cierre
      (V116.1: la integración V77/V113 de la línea V116, abierta tras pasar La Calzada).
@@ -17,7 +19,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
-const ROOT = path.resolve(__dirname, '..');
+const ROOT = path.resolve(__dirname, '..'), ADORNOS = process.argv.includes('adornos');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.png': 'image/png',
   '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.json': 'application/json',
   '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.csv': 'text/csv', '.woff2': 'font/woff2' };
@@ -42,6 +44,7 @@ async function abrir(browser, viewport, dsf) {
   await page.goto('http://game.local/Se_Me_Fue_El_Camion.html?qa=1&manual=1');
   await page.waitForFunction(() => window.CAMION_QA && window.CAMION_QA.G, null, { timeout: 30000 });
   await page.waitForTimeout(800);
+  if (ADORNOS) await page.evaluate(() => { if (!CAMION_QA.opt.adornos) document.querySelector('[data-opt="adornos"]').click(); });
   return page;
 }
 async function empezar(page, mision, tramo) {
@@ -168,12 +171,16 @@ async function empezar(page, mision, tramo) {
             Q.chaseStep(1, { right: true, jumpPressed: f % 140 === 20, downPressed: f % 140 === 90, kickPressed: f % 45 === 0, dashPressed: f % 200 === 100 });
             if (f % 3 === 0) Q.chaseDraw();
           } } catch (e) { return { t: i, estado: 'error: ' + e.message, avanzo: 0, contraste: 0, noche: -1 }; }
-          // El cuadro no queda vacío: en la calle hay variación de color (asfalto, líneas, vehículos).
-          const cv = document.getElementById('game'), g = cv.getContext('2d'), d = g.getImageData(0, Math.floor(cv.height * 0.45), cv.width, 1).data;
-          let lo = 255, hi = 0;
-          for (let j = 0; j < d.length; j += 16) { const v = (d[j] + d[j + 1] + d[j + 2]) / 3; lo = Math.min(lo, v); hi = Math.max(hi, v); }
+          // El cuadro no queda vacío: en la calle hay variación de color (líneas, vehículos, sombras). V116.2: se miran cinco
+          // renglones, porque el asfalto liso puede llenar uno entero entre dos carriles (antes el ruido lo «contrastaba»).
+          const cv = document.getElementById('game'), g = cv.getContext('2d'); let lo = 255, hi = 0, c = 0;
+          for (const y of [0.4, 0.5, 0.6, 0.7, 0.8]) {
+            const d = g.getImageData(0, Math.floor(cv.height * y), cv.width, 1).data; lo = 255; hi = 0;
+            for (let j = 0; j < d.length; j += 16) { const v = (d[j] + d[j + 1] + d[j + 2]) / 3; lo = Math.min(lo, v); hi = Math.max(hi, v); }
+            c = Math.max(c, hi - lo);
+          }
           const Lt = CAMION.ChaseScene.light();
-          return { t: i, estado: C.state, avanzo: Math.round(C.P.x - x0), contraste: Math.round(hi - lo), noche: Lt.night };
+          return { t: i, estado: C.state, avanzo: Math.round(C.P.x - x0), contraste: Math.round(c), noche: Lt.night };
         }, t));
       }
       const malos = tramos.filter((r) => r.contraste < 25 || (r.estado === 'playing' && r.avanzo <= 0));
@@ -181,10 +188,12 @@ async function empezar(page, mision, tramo) {
         tramos.map((r) => r.t + ' ' + r.estado + ' +' + r.avanzo).join(' · ') + ')' + (cz.errores.length ? ': ' + cz.errores.slice(0, 3).join(' | ') : '') +
         (malos.length ? ' · revisar: ' + malos.map((r) => r.t + ' contraste ' + r.contraste).join(', ') : ''));
       if (dsf === 1) {
-        check(tramos[0].noche < 0.05 && tramos[4].noche > 0.95, 'la luz va del amanecer (noche ' + tramos[0].noche.toFixed(2) + ') a la noche del tráiler (' + tramos[4].noche.toFixed(2) + ')');
+        // V116.2: de fábrica va en día claro; el paso del amanecer a la noche quedó con los adornos dibujados.
+        if (!ADORNOS) check(tramos.every((r) => r.noche === 0), 'La Calzada va de día en los 5 tramos');
+        else check(tramos[0].noche < 0.05 && tramos[4].noche > 0.95, 'la luz va del amanecer (noche ' + tramos[0].noche.toFixed(2) + ') a la noche del tráiler (' + tramos[4].noche.toFixed(2) + ')');
         const antes = cz.errores.length;
         // Calidad baja (la que pone el controlador en un teléfono lento) y dibujo de respaldo por si chase_scene.js no
-        // cargara: en las rampas y con el tráiler de noche.
+        // cargara: en las rampas y con el tráiler.
         const resp = await cz.evaluate(() => {
           const Q = CAMION_QA, CR = CAMION.ChaseRender, SC = CAMION.ChaseScene, out = [];
           for (const t of [2, 4]) {

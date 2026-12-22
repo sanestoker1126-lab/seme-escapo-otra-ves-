@@ -1,13 +1,15 @@
 /* ¡Se me fue el camión! — V64.4 · LA CALZADA, NUEVA GENERACIÓN: la escena de la persecución.
-   - Luz según el avance: amanecer dorado → día → tarde → atardecer → noche de tormenta (las tarjetas de los tramos ya
-     contaban ese día: arranque al amanecer, rampas de día y el tráiler en una tarde de tormenta).
-   - Cielo: tono del panorama, sol con halo y rayos, destello de lente, nubes de tormenta y relámpagos.
-   - Asfalto: textura hecha una vez (grano, manchas, parches, grietas, huellas de llantas) y su versión barrida para la
-     velocidad; encima, detalles fijos al mundo: líneas gastadas, reflectantes, pasos de cebra, alcantarillas, baches,
-     «MI MACRO» en el carril de arriba, flechas y derrapes viejos.
+   V116.2 · De fábrica la escena va LIMPIA: día claro de principio a fin, panorama con sus colores, asfalto liso y
+   banqueta clara. Se quitó lo que en pantalla se veía como estática y puntos negros (grano por píxel, goteo de aceite,
+   grietas, baches, chicles, bocas de tormenta y la mancha de «sombras de hojas»). El recorrido amanecer → tormenta, con
+   su lluvia y sus pétalos, queda en Opciones · «Adornos dibujados».
+   - Luz según el avance (con adornos): amanecer → día → tarde → atardecer → noche de tormenta.
+   - Cielo (con adornos): tono del panorama, sol con halo y rayos, destello de lente, nubes de tormenta y relámpagos.
+   - Asfalto: textura lisa hecha una vez (tono, manchas anchas y suaves, rodadas) y, encima, detalles fijos al mundo:
+     líneas, pasos de cebra, alcantarillas, «MI MACRO» en el carril de arriba y flechas.
    - Primer plano: guarnición y banqueta en perspectiva (las juntas de las losetas se inclinan al avanzar) y objetos de
-     cada tramo (jardineras y bancas, paradas y quioscos, la obra, la zona industrial, la noche con charcos).
-   - Aire y clima: bruma entre planos, pétalos de jacaranda, lluvia con salpicaduras, gradación de color y viñeta.
+     cada tramo (jardineras y bancas, paradas y quioscos, la obra, la zona industrial).
+   - Aire y clima (con adornos): bruma entre planos, pétalos de jacaranda, lluvia con salpicaduras, color y viñeta.
    - Una pasada de luces aditivas después de la gradación (faros, calaveras, faroles, torretas, reflectantes y su reflejo
      en el piso mojado): de noche brillan en vez de apagarse con el resto. Los avisos de peligro se dibujan al final,
      sin gradación, para que se lean igual de día que de noche.
@@ -17,8 +19,8 @@
      · q < 0,9: sin rayos de sol ni velo de color;
      · q < 0,8: cielo teñido sin modo «color», sin fantasmas del destello de lente, lluvia y pétalos más ralos y el
        primer plano sin desenfoque;
-     · q < 0,75: sin sombras de hojas, chicles en la banqueta, barrido del asfalto por la velocidad, salpicaduras ni
-       reflejos de las luces en el piso mojado (chase_render quita además las sombras largas de la banqueta lejana);
+     · q < 0,75: sin estela en las líneas por la velocidad, salpicaduras ni reflejos de las luces en el piso mojado
+       (chase_render quita además las sombras largas de la banqueta lejana);
      · q < 0,7: sin sombras proyectadas (quedan las de contacto) ni viñeta, y la noche oscurece todo por igual;
      · q < 0,6: sin la fila de objetos del primer plano. */
 (function (root) {
@@ -43,6 +45,11 @@
   const css = (c, a) => 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + (a == null ? 1 : Math.round(clamp(a, 0, 1) * 1000) / 1000) + ')';
   // La resolución adaptativa mueve el dpr a cada rato: las texturas se hacen por escalones para no rehacerlas.
   const dprStep = (d) => (d <= 1.2 ? 1 : d <= 1.7 ? 1.5 : 2);
+  /* V116.2 · Escala de la calle SIN el zoom de la cámara. `L.k` cambia en cada cuadro al acelerar, saltar o usar nitro: lo
+     que se guarda hecho (asfalto) o se mueve con la distancia recorrida (fondo, nubes, pétalos, lluvia) usa esta. Con
+     `L.k` el asfalto se rehacía entero hasta 37 veces en 8 s, con ruido nuevo cada vez (se veía como estática de
+     televisión, a 55–74 ms por cuadro), y el fondo saltaba hasta 153 px hacia atrás. */
+  const kFijo = (L) => L.W / (L.portrait ? 640 : 1250) * 1.5;
   const gradCache=new Map();
   function cachedGrad(ctx,x0,y0,x1,y1,stops){
     const q=v=>Math.round(v/4)*4, key=[q(x0),q(y0),q(x1),q(y1),stops.map(a=>a[0]+':'+a[1]).join(',')].join('|');
@@ -58,22 +65,22 @@
      wet: piso mojado · rain, storm, petals · fog: bruma entre planos · vig: viñeta · sheen: brillo del sol en el asfalto. */
   const PRESET = (o) => { const r = {}; for (const k in o) r[k] = typeof o[k] === 'string' ? RGB(o[k]) : o[k]; return r; };
   const LIGHT = {
-    dawn: PRESET({ skyTop: '#ff8a64', skyBot: '#ffd49c', skyAmt: 0.62, mul: '#ffe4c8', scr: '#ff9858', scrAmt: 0.07,
-      sunX: 0.84, sunY: 0.3, sunR: 0.045, sun: '#ffd89a', sunAmt: 0.95, rays: 0.75, flare: 0.85,
+    dawn: PRESET({ skyTop: '#ff8a64', skyBot: '#ffd49c', skyAmt: 0.4, mul: '#fff1e2', scr: '#ff9858', scrAmt: 0.03,
+      sunX: 0.84, sunY: 0.3, sunR: 0.045, sun: '#ffd89a', sunAmt: 0.7, rays: 0.5, flare: 0.5,
       shDx: -1.45, shLen: 0.42, shA: 0.3, night: 0, wet: 0, rain: 0, storm: 0, petals: 1,
-      fog: '#ffd2a8', fogAmt: 0.3, vig: 0.34, sheen: 0.55 }),
+      fog: '#ffd2a8', fogAmt: 0.16, vig: 0.16, sheen: 0.4 }),
     day: PRESET({ skyTop: '#5aa8ff', skyBot: '#bfe3ff', skyAmt: 0, mul: '#fffcf6', scr: '#ffffff', scrAmt: 0,
       sunX: 0.72, sunY: -0.7, sunR: 0.045, sun: '#fff4d8', sunAmt: 0.3, rays: 0.2, flare: 0,
       shDx: 0.3, shLen: 0.26, shA: 0.34, night: 0, wet: 0, rain: 0, storm: 0, petals: 0.25,
-      fog: '#dcecff', fogAmt: 0.16, vig: 0.22, sheen: 0.2 }),
-    afternoon: PRESET({ skyTop: '#ffae6e', skyBot: '#ffe0ae', skyAmt: 0.32, mul: '#ffefdc', scr: '#ffb27a', scrAmt: 0.04,
+      fog: '#dcecff', fogAmt: 0.08, vig: 0.1, sheen: 0.2 }),
+    afternoon: PRESET({ skyTop: '#ffae6e', skyBot: '#ffe0ae', skyAmt: 0.2, mul: '#fff5ea', scr: '#ffb27a', scrAmt: 0.02,
       sunX: 0.15, sunY: 0.12, sunR: 0.045, sun: '#ffe2a8', sunAmt: 0.6, rays: 0.5, flare: 0.45,
       shDx: 1.05, shLen: 0.4, shA: 0.32, night: 0, wet: 0, rain: 0, storm: 0, petals: 0,
-      fog: '#ffe2bc', fogAmt: 0.2, vig: 0.3, sheen: 0.38 }),
-    sunset: PRESET({ skyTop: '#6a3e8e', skyBot: '#ff7a4b', skyAmt: 0.72, mul: '#ffc19a', scr: '#ff6a3d', scrAmt: 0.07,
+      fog: '#ffe2bc', fogAmt: 0.12, vig: 0.16, sheen: 0.38 }),
+    sunset: PRESET({ skyTop: '#6a3e8e', skyBot: '#ff7a4b', skyAmt: 0.55, mul: '#ffdcc4', scr: '#ff6a3d', scrAmt: 0.04,
       sunX: 0.13, sunY: 0.36, sunR: 0.07, sun: '#ff9d55', sunAmt: 1, rays: 0.9, flare: 0.9,
       shDx: 1.9, shLen: 0.62, shA: 0.32, night: 0.3, wet: 0, rain: 0, storm: 0, petals: 0,
-      fog: '#ffa486', fogAmt: 0.3, vig: 0.44, sheen: 0.6 }),
+      fog: '#ffa486', fogAmt: 0.18, vig: 0.24, sheen: 0.6 }),
     // V106: noche levantada, sin lavar. V116.1: este comentario iba a media línea y se comía «scr» y «scrAmt»; sin ellos,
     // la luz del atardecer a la noche (x 50500–54500, el tráiler) leía un color que no existe y La Calzada se trababa.
     night: PRESET({ skyTop: '#101838', skyBot: '#46538c', skyAmt: 0.8, mul: '#8b9cc9', scr: '#10183a', scrAmt: 0,
@@ -84,13 +91,23 @@
   /* Dónde cambia la luz (x de la ruta, la de la barra de progreso; en los duelos la ruta se detiene y la luz también).
      Tramos: 0 arranque · 9000 patrullas · 24000 rampas · 38500 zopilotes · 53000 tráiler (aparece en 55500). */
   const KEYS = [[0, 'dawn'], [6500, 'dawn'], [11500, 'day'], [33000, 'day'], [39000, 'afternoon'], [46000, 'sunset'], [50500, 'sunset'], [54500, 'night']];
+  /* V116.2 · Luz de fábrica: día claro. Ni tinte, ni bruma, ni viñeta, ni sol encima del panorama (que ya trae su cielo
+     azul pintado); solo la sombra de los vehículos gira y se alarga con la hora. Sin tinte ni viñeta tampoco hay pasadas
+     de pantalla completa, así que además cuesta menos en teléfono. */
+  const claro = (shDx, shLen, shA) => Object.assign({}, LIGHT.day, { mul: [255, 255, 255], scrAmt: 0, sunAmt: 0, rays: 0, flare: 0,
+    petals: 0, fogAmt: 0, vig: 0, sheen: 0, shDx, shLen, shA });
+  LIGHT.claroManana = claro(-0.85, 0.32, 0.3); LIGHT.claroDia = claro(0.25, 0.24, 0.32); LIGHT.claroTarde = claro(1, 0.34, 0.3);
+  const KEYS_CLARO = [[0, 'claroManana'], [16000, 'claroDia'], [34000, 'claroDia'], [54000, 'claroTarde']];
   const FIELDS = Object.keys(LIGHT.dawn);
+  let ADORNOS = false;     // Opciones · «Adornos dibujados»: amanecer, atardecer, tormenta, pétalos y la fila de enfrente
+  function setAdornos(v) { ADORNOS = !!v; }
   function lightAt(x) {
+    const KS = ADORNOS ? KEYS : KEYS_CLARO;
     let i = 0;
-    while (i < KEYS.length - 1 && x >= KEYS[i + 1][0]) i++;
-    const a = LIGHT[KEYS[i][1]];
-    if (i >= KEYS.length - 1) return Object.assign({}, a);
-    const b = LIGHT[KEYS[i + 1][1]], t = smooth(clamp((x - KEYS[i][0]) / (KEYS[i + 1][0] - KEYS[i][0]), 0, 1));
+    while (i < KS.length - 1 && x >= KS[i + 1][0]) i++;
+    const a = LIGHT[KS[i][1]];
+    if (i >= KS.length - 1) return Object.assign({}, a);
+    const b = LIGHT[KS[i + 1][1]], t = smooth(clamp((x - KS[i][0]) / (KS[i + 1][0] - KS[i][0]), 0, 1));
     const o = {};
     for (const k of FIELDS) {
       const va = a[k], vb = b[k];
@@ -337,7 +354,7 @@ const g = cachedGrad(ctx,0,0,0,far,[[0,css(Lt.skyTop,amt)],[0.3,css(Lt.skyBot,am
     if (Lt.storm > 0.02) {
       const cb = cloudBand();
       if (cb) {
-        const h = far * 0.6, w = h * (1024 / 240), off = ((S.cam.x * L.k * 0.05 + T * 9) % w + w) % w;
+        const h = far * 0.6, w = h * (1024 / 240), off = ((S.cam.x * kFijo(L) * 0.05 + T * 9) % w + w) % w;
         ctx.save(); ctx.globalAlpha = Math.min(1, Lt.storm);
         for (let x = -off; x < W; x += w) ctx.drawImage(cb, x, -far * 0.1, w + 1, h);
         if (Lt.flash > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Lt.flash * 0.6; for (let x = -off; x < W; x += w) ctx.drawImage(cb, x, -far * 0.1, w + 1, h); }
@@ -403,135 +420,79 @@ const y0 = L.far * 0.3, g = cachedGrad(ctx,0,y0,0,L.far+2,[[0,css(Lt.fog,0)],[0.
     addGlow(lx + 6 * k, Y + 20 * k, 150 * r * k, 24 * k, [255, 186, 110], 0.28 * on);
   }
 
-  /* ---------- Asfalto ---------- */
-  const TILE_U = 640;   // largo de la textura en unidades del mundo
-  let tile = null;
+  /* ---------- Asfalto ----------
+     V116.2 · Liso. Antes llevaba grano por píxel (motas claras y poros oscuros), goteo de aceite en cada carril, grietas y
+     parches con orilla: al moverse se veía como estática y puntos negros. Quedan el tono, manchas anchas de orilla suave
+     (dejan ver la velocidad, como en la V67) y las dos rodadas de cada carril en bandas continuas. */
+  const TILE_U = 960, TILE_W = 1024;   // largo de la textura en unidades del mundo y en px
+  let tile = null, rodada = null;
   function buildTile(L) {
-    const ds = dprStep(L.dpr), ps = L.k * ds, w = Math.round(TILE_U * ps), h = Math.max(8, Math.round((L.near - L.far) * ds));
-    const key = w + 'x' + h;
+    const ds = dprStep(L.dpr), h = Math.max(8, Math.round((L.near - L.far) * ds)), key = h + '|' + Math.round(L.W);
     if (tile && tile.key === key) return tile;
-    const sharp = newCanvas(w, h);
-    if (!sharp) { tile = { key, sharp: null }; return tile; }
-    const g = sharp.getContext('2d'), R = prng(2024), s = ps;
-    const base = g.createLinearGradient(0, 0, 0, h);
-    base.addColorStop(0, '#4b4a53'); base.addColorStop(0.55, '#43424b'); base.addColorStop(1, '#3b3a43');
+    const c = newCanvas(TILE_W, h), w = TILE_W, sx = TILE_W / TILE_U, sy = kFijo(L) * ds;
+    if (!c) { tile = { key, c: null }; return tile; }
+    const g = c.getContext('2d'), R = prng(2024), base = g.createLinearGradient(0, 0, 0, h);
+    base.addColorStop(0, '#4c4b57'); base.addColorStop(1, '#5d5c68');
     g.fillStyle = base; g.fillRect(0, 0, w, h);
-    const wrap = (fn) => { for (const ox of [0, -w, w]) fn(ox); };
-    // Manchas grandes: asfalto más viejo o más nuevo.
-    for (let i = 0; i < 46; i++) {
-      const x = R() * w, y = R() * h, r = (30 + R() * 120) * s, dark = R() < 0.62, a = dark ? 0.05 + R() * 0.07 : 0.02 + R() * 0.03;
-      wrap((ox) => {
-        g.save(); g.translate(x + ox, y); g.scale(1, 0.3);
-        const gr = g.createRadialGradient(0, 0, 0, 0, 0, r);
-        gr.addColorStop(0, dark ? 'rgba(0,0,0,' + a + ')' : 'rgba(255,255,255,' + a + ')'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-        g.fillStyle = gr; g.fillRect(-r, -r, r * 2, r * 2); g.restore();
-      });
-    }
-    // Parches de bacheo: orillas chuecas y un sello de chapopote tenue (un cuadro perfecto se lee como un botón).
-    g.lineJoin = 'round';
-    for (let i = 0; i < 4; i++) {
-      const pw = (70 + R() * 150) * s, x = R() * w, y0 = h * (0.08 + R() * 0.6), ph = h * (0.1 + R() * 0.18), lighter = R() < 0.45;
-      const jx = () => (R() - 0.5) * 9 * s, jy = () => (R() - 0.5) * 3 * s, pts = [];
-      for (let j = 0; j < 4; j++) pts.push([x + pw * j / 4 + jx(), y0 + jy()]);
-      for (let j = 0; j < 3; j++) pts.push([x + pw + jx(), y0 + ph * j / 3 + jy()]);
-      for (let j = 4; j > 0; j--) pts.push([x + pw * j / 4 + jx(), y0 + ph + jy()]);
-      for (let j = 3; j > 0; j--) pts.push([x + jx(), y0 + ph * j / 3 + jy()]);
-      wrap((ox) => {
-        g.beginPath(); pts.forEach((p, j) => (j ? g.lineTo(p[0] + ox, p[1]) : g.moveTo(p[0] + ox, p[1]))); g.closePath();
-        g.fillStyle = lighter ? 'rgba(255,255,255,0.022)' : 'rgba(0,0,0,0.06)'; g.fill();
-        g.strokeStyle = 'rgba(14,14,18,0.2)'; g.lineWidth = Math.max(1, 2.2 * s); g.stroke();
-      });
-    }
-    // Huellas de llantas (las dos rodadas de cada carril) y goteo de aceite al centro.
-    for (let l = 0; l < 3; l++) {
-      const sc = L.laneS(l), gy = (L.laneY(l) + 26 * L.k * sc - L.far) * ds;
-      for (const [dy, a, th] of [[0, 0.11, 7], [-22, 0.08, 6]]) {
-        for (let x = 0; x < w; x += 5) {
-          g.fillStyle = 'rgba(8,8,12,' + (a * (0.55 + R() * 0.8)).toFixed(3) + ')';
-          g.fillRect(x, gy + (dy - th / 2) * s * sc + (R() - 0.5) * s, 5.5, th * s * sc);
-        }
-      }
-      for (let x = R() * 20 * s; x < w; x += (8 + R() * 36) * s) {
-        g.fillStyle = 'rgba(0,0,0,' + (0.1 + R() * 0.2).toFixed(3) + ')';
-        g.beginPath(); g.ellipse(x, gy - 11 * s * sc, (2 + R() * 5) * s, (0.8 + R() * 1.4) * s, 0, 0, 7); g.fill();
+    // Manchas anchas y bajas, mucho más largas que altas: se leen como asfalto que pasa, nunca como puntos.
+    for (let i = 0; i < 22; i++) {
+      const x = R() * w, y = R() * h, rx = (90 + R() * 170) * sx, ry = (5 + R() * 9) * sy, dark = R() < 0.6, a = dark ? 0.05 + R() * 0.05 : 0.025 + R() * 0.025;
+      for (const ox of [0, -w, w]) {
+        g.save(); g.translate(x + ox, y); g.scale(1, ry / rx);
+        const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx), col = dark ? '14,14,24,' : '255,255,255,';
+        gr.addColorStop(0, 'rgba(' + col + a.toFixed(3) + ')'); gr.addColorStop(0.55, 'rgba(' + col + (a * 0.7).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(' + col + '0)');
+        g.fillStyle = gr; g.fillRect(-rx, -rx, rx * 2, rx * 2); g.restore();
       }
     }
-    // Grietas.
-    g.lineCap = 'round'; g.lineJoin = 'round';
-    for (let i = 0; i < 9; i++) {
-      let x = R() * w, y = R() * h;
-      const pts = [[x, y]], lw = (0.8 + R() * 0.8) * Math.max(1, s);
-      for (let n = 0; n < 6 + R() * 8; n++) { x += (10 + R() * 26) * s * (R() < 0.85 ? 1 : -1); y += (R() - 0.5) * 9 * s; pts.push([x, y]); }
-      wrap((ox) => {
-        g.strokeStyle = 'rgba(12,12,16,0.5)'; g.lineWidth = lw;
-        g.beginPath(); pts.forEach((p, j) => (j ? g.lineTo(p[0] + ox, p[1]) : g.moveTo(p[0] + ox, p[1]))); g.stroke();
-        g.strokeStyle = 'rgba(255,255,255,0.05)'; g.lineWidth = lw * 0.8;
-        g.beginPath(); pts.forEach((p, j) => (j ? g.lineTo(p[0] + ox, p[1] + 1) : g.moveTo(p[0] + ox, p[1] + 1))); g.stroke();
-      });
-    }
-    // Grano: agregado claro, poros oscuros y ruido fino.
-    try {
-      const im = g.getImageData(0, 0, w, h), d = im.data;
-      for (let i = 0; i < d.length; i += 4) {
-        const r = R();
-        let n = (R() - 0.5) * 18;
-        if (r < 0.012) n += 30 + R() * 42; else if (r < 0.022) n -= 28;
-        d[i] = clamp(d[i] + n, 0, 255); d[i + 1] = clamp(d[i + 1] + n, 0, 255); d[i + 2] = clamp(d[i + 2] + n * 1.06, 0, 255);
-      }
-      g.putImageData(im, 0, 0);
-    } catch (e) { /* lienzo bloqueado: queda sin grano */ }
-    // Versión barrida (para la velocidad): copias corridas a lo largo. Se guardan dos mezclas fijas con la nítida
-    // (30 % y 60 %): en cada cuadro se pinta una sola capa en vez de dos.
-    const mixes = [sharp], blur = newCanvas(w, h);
-    if (blur) {
-      const b = blur.getContext('2d'), N = 9, step = 3.4 * s;
-      b.globalAlpha = 1 / N;
-      for (let i = 0; i < N; i++) { b.drawImage(sharp, i * step, 0); b.drawImage(sharp, i * step - w, 0); }
-      for (const a of [0.3, 0.6]) {
-        const m = newCanvas(w, h);
-        if (!m) break;
-        const mg = m.getContext('2d'); mg.drawImage(sharp, 0, 0); mg.globalAlpha = a; mg.drawImage(blur, 0, 0);
-        mixes.push(m);
-      }
-    }
-    tile = { key, sharp, mixes, pats: [], w, h, ds };
+    tile = { key, c, pat: undefined, w, h };
     return tile;
+  }
+  /** Rodadas: dos bandas continuas por carril, justo bajo las llantas (con el zoom de la cámara, por eso van aparte). */
+  function tracks(ctx, L) {
+    if (!rodada) {
+      rodada = newCanvas(4, 32);
+      if (!rodada) return;
+      const g = rodada.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 32);
+      gr.addColorStop(0, 'rgba(12,12,20,0)'); gr.addColorStop(0.5, 'rgba(12,12,20,1)'); gr.addColorStop(1, 'rgba(12,12,20,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, 4, 32);
+    }
+    const ga = ctx.globalAlpha;
+    for (let l = 0; l < 3; l++) {
+      const s = L.k * L.laneS(l), gy = L.laneY(l) + 26 * s;
+      for (const [dy, a] of [[0, 0.075], [-22, 0.055]]) { ctx.globalAlpha = ga * a; ctx.drawImage(rodada, 1, 0, 2, 32, 0, gy + (dy - 8) * s, L.W, 16 * s); }
+    }
+    ctx.globalAlpha = ga;
   }
   /** Asfalto con textura, detalles de la calle, líneas y brillo. Va debajo de las zanjas y de todo lo demás. */
   function road(ctx, S, L, T) {
     const Lt = cur, tl = buildTile(L), roadH = L.near - L.far, k = L.k;
-    const v = S.P ? S.P.v : 0, blurA = q >= 0.75 ? clamp((v - 640) / 420, 0, 0.85) : 0;
-    const li = Math.min(tl.mixes ? tl.mixes.length - 1 : 0, blurA < 0.15 ? 0 : blurA < 0.45 ? 1 : 2);
-    let pat = tl.sharp ? tl.pats[li] : null;
-    if (pat === undefined) { try { pat = ctx.createPattern(tl.mixes[li], 'repeat-x'); } catch (e) { pat = null; } tl.pats[li] = pat; }
+    const v = S.P ? S.P.v : 0, blurA = q >= 0.75 ? clamp((v - 640) / 420, 0, 0.85) : 0;   // estela de las líneas con la velocidad
+    if (tl.c && tl.pat === undefined) { try { tl.pat = ctx.createPattern(tl.c, 'repeat-x'); } catch (e) { tl.pat = null; } }
+    const pat = tl.c ? tl.pat : null;
     if (pat && pat.setTransform && root.DOMMatrix) {
-      // Patrón anclado al mundo; con el origen en un pixel entero del lienzo se copia sin reescalar cuando se puede.
-      const m = ctx.getTransform(), ox = L.sx(0), oy = L.far;
-      const ax = m.a ? (Math.round(m.a * ox + m.e) - m.e) / m.a : ox, ay = m.d ? (Math.round(m.d * oy + m.f) - m.f) / m.d : oy;
-      pat.setTransform(new root.DOMMatrix([1 / tl.ds, 0, 0, 1 / tl.ds, ax, ay]));
-      ctx.fillStyle = pat; ctx.fillRect(0, ay, L.W, tl.h / tl.ds);
-    } else if (tl.sharp) {
-      const tw = TILE_U * k, x0 = Math.floor(L.x1 / TILE_U) * TILE_U, im = tl.mixes[li];
+      // Patrón anclado al mundo y estirado al zoom de este cuadro (la textura no se rehace: solo cambia la medida).
+      pat.setTransform(new root.DOMMatrix([TILE_U * k / tl.w, 0, 0, roadH / tl.h, L.sx(0), L.far]));
+      ctx.fillStyle = pat; ctx.fillRect(0, L.far, L.W, roadH);
+    } else if (tl.c) {
+      const tw = TILE_U * k, x0 = Math.floor(L.x1 / TILE_U) * TILE_U, im = tl.c;
       for (let x = x0; x < L.x2; x += TILE_U) {
         const X = Math.floor(L.sx(x));
         if (X > L.W || X + tw < 0) continue;
         ctx.drawImage(im, X, L.far, tw + 1, roadH);
       }
     } else {
-      ctx.fillStyle = '#46454e'; ctx.fillRect(0, L.far, L.W, roadH);
+      ctx.fillStyle = '#54535f'; ctx.fillRect(0, L.far, L.W, roadH);
     }
-    // Polvo de la obra sobre el asfalto (tramo de las rampas).
-    const obra = smooth(clamp((routeX - 23400) / 1400, 0, 1)) * (1 - smooth(clamp((routeX - 37600) / 1400, 0, 1)));
-    if (obra > 0.02) { ctx.fillStyle = 'rgba(176,150,112,' + 0.13 * obra + ')'; ctx.fillRect(0, L.far, L.W, roadH); }
+    tracks(ctx, L);
     decals(ctx, S, L, T, blurA);
     // Bruma sobre la orilla lejana y oclusión junto a las dos guarniciones.
     if (Lt.fogAmt > 0.02) {
 const g = cachedGrad(ctx,0,L.far,0,L.far+roadH*0.3,[[0,css(Lt.fog,Lt.fogAmt*0.7)],[1,css(Lt.fog,0)]]);
       ctx.fillStyle = g; ctx.fillRect(0, L.far, L.W, roadH * 0.3);
     }
-const ao = cachedGrad(ctx,0,L.near-roadH*0.09,0,L.near,[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,0.22)']]);
+const ao = cachedGrad(ctx,0,L.near-roadH*0.09,0,L.near,[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,0.14)']]);
     ctx.fillStyle = ao; ctx.fillRect(0, L.near - roadH * 0.09, L.W, roadH * 0.09);
-const aoF = cachedGrad(ctx,0,L.far,0,L.far+roadH*0.05,[[0,'rgba(0,0,0,0.25)'],[1,'rgba(0,0,0,0)']]);
+const aoF = cachedGrad(ctx,0,L.far,0,L.far+roadH*0.05,[[0,'rgba(0,0,0,0.18)'],[1,'rgba(0,0,0,0)']]);
     ctx.fillStyle = aoF; ctx.fillRect(0, L.far, L.W, roadH * 0.05);
     // Piso mojado: más oscuro, con brillo frío del cielo.
     if (Lt.wet > 0.02) {
@@ -595,9 +556,8 @@ const aoF = cachedGrad(ctx,0,L.far,0,L.far+roadH*0.05,[[0,'rgba(0,0,0,0.25)'],[1
   function decals(ctx, S, L, T, blurA) {
     const Lt = cur, k = L.k, roadH = L.near - L.far, x1 = L.x1, x2 = L.x2;
     const laneG = (l) => L.laneY(l) + 26 * k * L.laneS(l);
-    const paint = 'rgba(236,233,220,';
-    const chip = 'rgba(64,63,72,0.5)';   // pintura caída: deja ver el asfalto a medias
-    // Pasos de cebra (unos 4 m a lo largo de la calle) con su línea de alto; pintura vieja y desigual.
+    const paint = 'rgba(240,238,228,';
+    // Pasos de cebra (unos 4 m a lo largo de la calle) con su línea de alto.
     const CW = 5200;
     for (let i = Math.max(1, Math.floor((x1 - 400) / CW)); i <= Math.floor(x2 / CW); i++) {
       if (hs(i, 1) > 0.6) continue;
@@ -605,44 +565,24 @@ const aoF = cachedGrad(ctx,0,L.far,0,L.far+roadH*0.05,[[0,'rgba(0,0,0,0.25)'],[1
       if (X > L.W + 60 || X + bw < -80 * k) continue;
       const top = L.far + roadH * 0.06, bot = L.near - roadH * 0.05, n = 11, bh = (bot - top) / (n * 2 - 1);
       for (let b = 0; b < n; b++) {
-        const y = top + b * bh * 2, wr = hs(i * 31 + b, 3);
-        ctx.fillStyle = paint + (0.36 + 0.2 * hs(i * 31 + b, 5)).toFixed(3) + ')'; ctx.fillRect(X, y, bw, bh);
-        if (wr < 0.6) { ctx.fillStyle = chip; ctx.fillRect(X + hs(i * 31 + b, 4) * bw * 0.85, y + (wr < 0.3 ? 0 : bh * 0.4), (4 + wr * 16) * k, bh * 0.6); }
+        ctx.fillStyle = paint + '0.5)'; ctx.fillRect(X, top + b * bh * 2, bw, bh);
       }
-      ctx.fillStyle = paint + '0.4)'; ctx.fillRect(X - 52 * k, top, 10 * k, bot - top);
+      ctx.fillStyle = paint + '0.5)'; ctx.fillRect(X - 52 * k, top, 10 * k, bot - top);
     }
-    // Alcantarillas.
+    // Alcantarillas: tapa de acero clara con aro suave (V116.2: eran una mancha casi negra).
     const MH = 900;
     for (let i = Math.floor((x1 - 100) / MH); i <= Math.floor(x2 / MH); i++) {
       if (hs(i, 11) > 0.34) continue;
       const x = i * MH + hs(i, 12) * 600, l = Math.floor(hs(i, 13) * 3), sc = L.laneS(l), X = L.sx(x), Y = laneG(l) - 9 * k * sc;
       if (X < -60 || X > L.W + 60) continue;
       const rx = 24 * k * sc, ry = 6.5 * k * sc;
-      ctx.fillStyle = 'rgba(18,18,22,0.55)'; ctx.beginPath(); ctx.ellipse(X, Y + 1.2 * k, rx + 2.5 * k, ry + 1.4 * k, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(30,30,40,0.28)'; ctx.beginPath(); ctx.ellipse(X, Y + 0.8 * k, rx + 2 * k, ry + 1.2 * k, 0, 0, 7); ctx.fill();
       const g = ctx.createLinearGradient(0, Y - ry, 0, Y + ry);
-      g.addColorStop(0, '#76777d'); g.addColorStop(1, '#3c3d43');
+      g.addColorStop(0, '#85868f'); g.addColorStop(1, '#6b6c76');
       ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(X, Y, rx, ry, 0, 0, 7); ctx.fill();
-      ctx.strokeStyle = 'rgba(24,24,30,0.6)'; ctx.lineWidth = Math.max(1, 1.1 * k);
+      ctx.strokeStyle = 'rgba(48,48,60,0.4)'; ctx.lineWidth = Math.max(1, 1.1 * k);
       for (let j = -2; j <= 2; j++) { ctx.beginPath(); ctx.moveTo(X + j * rx * 0.32, Y - ry * 0.75); ctx.lineTo(X + j * rx * 0.32, Y + ry * 0.75); ctx.stroke(); }
       if (Lt.wet > 0.1) { ctx.fillStyle = 'rgba(170,200,255,' + 0.2 * Lt.wet + ')'; ctx.beginPath(); ctx.ellipse(X - rx * 0.25, Y - ry * 0.3, rx * 0.5, ry * 0.3, 0, 0, 7); ctx.fill(); }
-    }
-    // Baches (más en la obra) y, de noche, llenos de agua.
-    const BH = 1300;
-    for (let i = Math.floor((x1 - 100) / BH); i <= Math.floor(x2 / BH); i++) {
-      const x = i * BH + hs(i, 21) * 900, obra = x > 24000 && x < 38500;
-      if (hs(i, 22) > (obra ? 0.5 : 0.22)) continue;
-      const l = Math.floor(hs(i, 23) * 3), sc = L.laneS(l), X = L.sx(x), Y = laneG(l) - 14 * k * sc;
-      if (X < -80 || X > L.W + 80) continue;
-      const rx = (22 + hs(i, 24) * 22) * k * sc, ry = (5 + hs(i, 25) * 3.5) * k * sc;
-      ctx.fillStyle = 'rgba(120,118,126,0.3)'; ctx.beginPath(); ctx.ellipse(X, Y - 1.2 * k, rx * 1.14, ry * 1.3, 0, 0, 7); ctx.fill();
-      ctx.fillStyle = '#1a191f'; ctx.beginPath();
-      for (let a = 0; a < 12; a++) { const t = a / 12 * Math.PI * 2, rr = 0.82 + hs(i * 17 + a, 26) * 0.3; const px = X + Math.cos(t) * rx * rr, py = Y + Math.sin(t) * ry * rr; a ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
-      ctx.closePath(); ctx.fill();
-      if (Lt.wet > 0.1) {
-        const g = ctx.createLinearGradient(0, Y - ry, 0, Y + ry);
-        g.addColorStop(0, 'rgba(96,116,170,' + 0.75 * Lt.wet + ')'); g.addColorStop(1, 'rgba(18,24,46,' + 0.75 * Lt.wet + ')');
-        ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(X, Y + ry * 0.1, rx * 0.8, ry * 0.62, 0, 0, 7); ctx.fill();
-      }
     }
     // «MI MACRO» en el carril de arriba (junto a las estaciones de los panoramas) y flechas en los otros dos.
     const TX = 3800;
@@ -667,19 +607,7 @@ const aoF = cachedGrad(ctx,0,L.far,0,L.far+roadH*0.05,[[0,'rgba(0,0,0,0.25)'],[1
       ctx.beginPath(); ctx.moveTo(X, Y - hh * 0.5); ctx.lineTo(X + len * 0.72, Y - hh * 0.5); ctx.lineTo(X + len * 0.72, Y - hh * 1.5); ctx.lineTo(X + len, Y);
       ctx.lineTo(X + len * 0.72, Y + hh * 1.5); ctx.lineTo(X + len * 0.72, Y + hh * 0.5); ctx.lineTo(X, Y + hh * 0.5); ctx.closePath(); ctx.fill();
     }
-    // Derrapes viejos.
-    const SK = 1500;
-    ctx.lineCap = 'round';
-    for (let i = Math.floor((x1 - 600) / SK); i <= Math.floor(x2 / SK); i++) {
-      if (hs(i, 51) > 0.3) continue;
-      const x = i * SK + hs(i, 52) * 900, l = Math.floor(hs(i, 53) * 3), sc = L.laneS(l), len = 240 + hs(i, 54) * 260;
-      const X = L.sx(x), Y = laneG(l) - 3 * k * sc, X2 = L.sx(x + len), bend = (hs(i, 55) - 0.5) * 26 * k;
-      if (X2 < -20 || X > L.W + 20) continue;
-      ctx.strokeStyle = 'rgba(10,10,13,0.24)'; ctx.lineWidth = 3.4 * k * sc;
-      for (const dy of [-19, 0]) { ctx.beginPath(); ctx.moveTo(X, Y + dy * k * sc); ctx.quadraticCurveTo((X + X2) / 2, Y + dy * k * sc + bend, X2, Y + dy * k * sc + bend * 0.4); ctx.stroke(); }
-    }
-    ctx.lineCap = 'butt';
-    // Líneas de orilla (continuas) y de carril (discontinuas, gastadas) con reflectantes.
+    // Líneas de orilla (continuas) y de carril (discontinuas); de noche, con reflectantes.
     const edgeTop = L.far + roadH * 0.045, edgeBot = L.near - roadH * 0.04;
     ctx.fillStyle = 'rgba(242,194,48,' + (0.62 + Lt.night * 0.3).toFixed(3) + ')'; ctx.fillRect(0, edgeTop - 1.4 * k, L.W, 2.8 * k);   // V106 línea amarilla de orilla
     ctx.fillStyle = paint + (0.6 + Lt.night * 0.32).toFixed(3) + ')'; ctx.fillRect(0, edgeBot - 1.3 * k, L.W, 2.6 * k);
@@ -689,16 +617,12 @@ const aoF = cachedGrad(ctx,0,L.far,0,L.far+roadH*0.05,[[0,'rgba(0,0,0,0.25)'],[1
       for (let x = Math.floor(x1 / per) * per; x < x2; x += per) {
         const X = L.sx(x), n = Math.round(x / per);
         if (X > L.W + 10 || X + (dash + tail * 2.4) * k < -10) continue;
-        // Cada raya con su propio desgaste: unas más blancas, otras lavadas, alguna con la pintura descarapelada.
-        const wear = hs(n, b > 0.5 ? 61 : 62), fade = 0.62 + 0.38 * hs(n, b > 0.5 ? 63 : 64);
-        ctx.fillStyle = paint + ((0.84 - blurA * 0.2) * fade).toFixed(3) + ')'; ctx.fillRect(X, y - th / 2, (dash + tail) * k, th);
-        if (blurA > 0.05) { ctx.fillStyle = paint + 0.18 * blurA * fade + ')'; ctx.fillRect(X + (dash + tail) * k, y - th / 2, tail * 1.4 * k, th); }
-        if (wear < 0.34) { ctx.fillStyle = chip; ctx.fillRect(X + (0.1 + wear * 2.2) * dash * k, y - th / 2 + (wear < 0.17 ? 0 : th * 0.45), (3 + wear * 14) * k, th * 0.55); }
-        if ((n & 1) === 0) {
+        ctx.fillStyle = paint + (0.86 - blurA * 0.2).toFixed(3) + ')'; ctx.fillRect(X, y - th / 2, (dash + tail) * k, th);
+        if (blurA > 0.05) { ctx.fillStyle = paint + (0.18 * blurA).toFixed(3) + ')'; ctx.fillRect(X + (dash + tail) * k, y - th / 2, tail * 1.4 * k, th); }
+        if (night > 0.3 && (n & 1) === 0) {
           const cx = X - 35 * k;
-          const lit = night > 0.3, cw = (lit ? 7 : 4.5) * k, ch = (lit ? 3.2 : 2.2) * k;
-          ctx.fillStyle = lit ? '#fff4c4' : 'rgba(214,210,196,0.5)'; ctx.fillRect(cx, y - ch / 2, cw, ch);
-          if (night > 0.05 && cx > -20 && cx < L.W + 20) addGlow(cx + 3.5 * k, y, 10 * k, 4 * k, [255, 232, 160], 0.5 * night);
+          ctx.fillStyle = '#fff4c4'; ctx.fillRect(cx, y - 1.6 * k, 7 * k, 3.2 * k);
+          if (cx > -20 && cx < L.W + 20) addGlow(cx + 3.5 * k, y, 10 * k, 4 * k, [255, 232, 160], 0.5 * night);
         }
       }
     }
@@ -733,8 +657,10 @@ const aoF = cachedGrad(ctx,0,L.far,0,L.far+roadH*0.05,[[0,'rgba(0,0,0,0.25)'],[1
   };
   for (const key in PROPS) { const P = PROPS[key]; if (P.m) P.u = P.m * 38 / P.ph; }   // una vez, al cargar
   const propCache = new Map();
+  /** Escalón de tamaño (25 % entre uno y otro, hacia arriba): con el zoom se reusa el mismo dibujo, solo escalado. */
+  const pxStep = (px) => Math.pow(1.25, Math.ceil(Math.log(Math.max(0.05, px)) / Math.log(1.25) - 0.001));
   function propSprite(type, variant, px, dark, blurPx) {
-    const key = type + '|' + variant + '|' + Math.round(px * 40) + '|' + dark + '|' + blurPx;
+    const key = type + '|' + variant + '|' + Math.round(px * 1000) + '|' + dark + '|' + blurPx;
     let s = propCache.get(key);
     if (s !== undefined) return s;
     const P = PROPS[type], pad = 4 + Math.ceil(blurPx * 3);
@@ -1050,34 +976,11 @@ const aoF = cachedGrad(ctx,0,L.far,0,L.far+roadH*0.05,[[0,'rgba(0,0,0,0.25)'],[1
     if (x < W + 50) ctx.rect(x, top, W + 50 - x, bottom - top);
     ctx.clip();
   }
-  /* Mancha de sombra de follaje (una vez): racimos suaves con huecos de luz entre las hojas. */
-  let leafS = null;
-  function leafSprite() {
-    if (leafS !== null) return leafS;
-    leafS = newCanvas(320, 128);
-    if (leafS) {
-      const g = leafS.getContext('2d'), R = prng(909);
-      // Sombra un poco azulada (la ilumina el cielo): copa de orilla suave, hojas de borde definido y claros de sol.
-      const blob = (x, y, r, a, hard) => {
-        const gr = g.createRadialGradient(x, y, 0, x, y, r);
-        gr.addColorStop(0, 'rgba(8,14,34,' + a + ')'); gr.addColorStop(hard ? 0.82 : 0.55, 'rgba(8,14,34,' + a * (hard ? 0.9 : 0.55) + ')'); gr.addColorStop(1, 'rgba(8,14,34,0)');
-        g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, r, r * 0.58, R() * 3, 0, 7); g.fill();
-      };
-      for (let i = 0; i < 12; i++) { const a = R() * Math.PI * 2, rr = Math.sqrt(R()); blob(160 + Math.cos(a) * rr * 96, 64 + Math.sin(a) * rr * 26, 34 + R() * 20, 0.13, false); }
-      for (let i = 0; i < 150; i++) { const a = R() * Math.PI * 2, rr = Math.pow(R(), 0.7); blob(160 + Math.cos(a) * rr * 124, 64 + Math.sin(a) * rr * 44, 3 + R() * 6.5, 0.24, true); }
-      g.globalCompositeOperation = 'destination-out';
-      for (let i = 0; i < 60; i++) {
-        const x = 46 + R() * 228, y = 24 + R() * 80, r = 1.4 + R() * 4.2;
-        g.fillStyle = 'rgba(0,0,0,' + (0.6 + R() * 0.35).toFixed(2) + ')'; g.beginPath(); g.ellipse(x, y, r, r * 0.62, 0, 0, 7); g.fill();
-      }
-    }
-    return leafS;
-  }
-  /* Colores de la banqueta por tramo (arriba, abajo): el concreto con su luz hacia la guarnición y el tinte del tramo
-     (polvo de la obra, hollín industrial, noche) ya mezclados, para pintarla en una sola capa. */
+  /* Colores de la banqueta por tramo (arriba, abajo): concreto claro con el tinte del tramo (polvo de la obra, zona
+     industrial) ya mezclado, para pintarla en una sola capa. La noche la oscurece aparte, con la luz. */
   const WALK = (() => {
-    const top = [154, 149, 140], bot = [70, 68, 63];
-    const tints = [null, null, [150, 120, 80, 0.16], [40, 40, 50, 0.18], [20, 28, 52, 0.32]];
+    const top = [205, 200, 188], bot = [158, 153, 143];
+    const tints = [null, null, [190, 160, 118, 0.16], [120, 124, 136, 0.18], null];
     const mix = (c, t) => (t ? c.map((v, i) => v * (1 - t[3]) + t[i] * t[3]) : c);
     return tints.map((t) => [css(mix(top, t)), css(mix(bot, t))]);
   })();
@@ -1097,20 +1000,9 @@ const aoF = cachedGrad(ctx,0,L.far,0,L.far+roadH*0.05,[[0,'rgba(0,0,0,0.25)'],[1
     ctx.save();
     clipHoles(ctx, holes, yC - 2, bottom, W);
     // Guarnición: canto claro y cara en sombra (amarilla en el centro, como en los panoramas).
-    ctx.fillStyle = '#b3ad9f'; ctx.fillRect(0, yC, W, 4 * k);
-    ctx.fillStyle = vgrad(ctx, yC + 4 * k, yS, '#6e6b63', '#4a4842'); ctx.fillRect(0, yC + 4 * k, W, yS - yC - 4 * k);
-    if (section <= 1) { ctx.fillStyle = 'rgba(242,194,48,0.85)'; ctx.fillRect(0, yC + 4 * k, W, Math.max(1, 3 * k)); }
-    // Bocas de tormenta en la guarnición: ranura oscura con barrotes y escurrimiento.
-    const DR = 760, faceH = yS - yC - 6 * k;
-    for (let i = Math.floor((L.x1 - 100) / DR); i <= Math.floor(L.x2 / DR); i++) {
-      if (hs(i, 231) > 0.42 || faceH < 2) continue;
-      const X = L.sx(i * DR + hs(i, 232) * 320), w = 54 * k;
-      if (X + w < -4 || X > W + 4) continue;
-      ctx.fillStyle = '#121116'; ctx.fillRect(X, yC + 5 * k, w, faceH);
-      ctx.fillStyle = 'rgba(132,128,120,0.95)'; for (let b = 1; b < 7; b++) ctx.fillRect(X + b * w / 7 - 1 * k, yC + 5 * k, 2 * k, faceH);
-      ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(X, yC + 5 * k, w, Math.max(1, 0.8 * k));
-      ctx.fillStyle = 'rgba(30,26,20,0.2)'; ctx.fillRect(X + w * 0.2, yC - 3 * k, w * 0.6, 3 * k);
-    }
+    ctx.fillStyle = '#d6d1c4'; ctx.fillRect(0, yC, W, 4 * k);
+    ctx.fillStyle = vgrad(ctx, yC + 4 * k, yS, '#8f8b81', '#76726a'); ctx.fillRect(0, yC + 4 * k, W, yS - yC - 4 * k);
+    if (section <= 1) { ctx.fillStyle = 'rgba(242,194,48,0.9)'; ctx.fillRect(0, yC + 4 * k, W, Math.max(1, 3 * k)); }
     // Banqueta: losetas en perspectiva. Cada junta va de su punto en la guarnición (f chica) a su punto abajo (f grande):
     // al avanzar, las juntas se inclinan como un piso de verdad.
     const SW = WALK[section];
@@ -1120,31 +1012,19 @@ const aoF = cachedGrad(ctx,0,L.far,0,L.far+roadH*0.05,[[0,'rgba(0,0,0,0.25)'],[1
     const nLo = Math.floor(Math.min(camRef - anchor / (k * f0), camRef - anchor / (k * f1)) / slab) - 1;
     const nHi = Math.ceil(Math.max(camRef + (W - anchor) / (k * f0), camRef + (W - anchor) / (k * f1)) / slab) + 1;
     const xAt = (u, d) => anchor + (u - camRef) * k * depthF(d);
-    // Losetas desiguales: unas repuestas (más claras), otras manchadas o hundidas (más oscuras).
+    // Losetas desiguales: unas un poco más claras, otras un poco más oscuras.
     for (let n = nLo; n < nHi; n++) {
       for (let r = 0; r < rows.length - 1; r++) {
         const v = hs(n * 13 + r, 201);
         if (v > 0.34) continue;
         const da = rows[r], db = rows[r + 1], ya = yAt(da), yb = yAt(db);
         if (ya > L.H) break;
-        ctx.fillStyle = v < 0.1 ? 'rgba(255,250,236,0.07)' : 'rgba(26,22,18,' + (0.05 + v * 0.16).toFixed(3) + ')';
+        ctx.fillStyle = v < 0.14 ? 'rgba(255,250,236,0.13)' : 'rgba(92,80,58,' + (0.03 + v * 0.1).toFixed(3) + ')';
         ctx.beginPath(); ctx.moveTo(xAt(n * slab, da), ya); ctx.lineTo(xAt(n * slab + slab, da), ya);
         ctx.lineTo(xAt(n * slab + slab, db), yb); ctx.lineTo(xAt(n * slab, db), yb); ctx.closePath(); ctx.fill();
       }
     }
-    // Chicles y manchas (las banquetas de la ciudad están llenas).
-    if (q >= 0.75) {
-      const gs = 70, lo = Math.floor((camRef - anchor / (k * f0)) / gs) - 2, hi = Math.ceil((camRef + (W - anchor) / (k * f0)) / gs) + 2;
-      for (let n = lo; n < hi; n++) {
-        if (hs(n, 211) > 0.45) continue;
-        const d = 0.03 + hs(n, 212) * 0.95, f = depthF(d), X = anchor + (n * gs + hs(n, 213) * gs - camRef) * k * f, Y = yAt(d);
-        if (X < -10 || X > W + 10 || Y > L.H + 6) continue;
-        const big = hs(n, 214) < 0.12, r = (big ? 9 + hs(n, 215) * 10 : 1.6 + hs(n, 215) * 2.2) * k * f;
-        ctx.fillStyle = big ? 'rgba(40,34,28,0.13)' : 'rgba(34,30,28,0.34)';
-        ctx.beginPath(); ctx.ellipse(X, Y, r, r * 0.42, 0, 0, 7); ctx.fill();
-      }
-    }
-    ctx.strokeStyle = 'rgba(34,32,30,0.4)'; ctx.lineWidth = Math.max(1, 1.1 * k);
+    ctx.strokeStyle = 'rgba(96,88,74,0.42)'; ctx.lineWidth = Math.max(1, 1.1 * k);
     ctx.beginPath();
     for (const d of rows) { const y = yAt(d); ctx.moveTo(0, y); ctx.lineTo(W, y); }
     for (let n = nLo; n <= nHi; n++) {
@@ -1153,7 +1033,7 @@ const aoF = cachedGrad(ctx,0,L.far,0,L.far+roadH*0.05,[[0,'rgba(0,0,0,0.25)'],[1
     }
     ctx.stroke();
     if (Lt.wet > 0.1) {
-      ctx.fillStyle = 'rgba(16,24,48,' + 0.28 * Lt.wet + ')'; ctx.fillRect(0, yS, W, bottom - yS);
+      ctx.fillStyle = 'rgba(16,24,48,' + (0.28 * Lt.wet + 0.3 * Lt.night).toFixed(3) + ')'; ctx.fillRect(0, yS, W, bottom - yS);
       ctx.fillStyle = 'rgba(160,190,240,' + 0.12 * Lt.wet + ')'; ctx.fillRect(0, yC, W, 2 * k);
     }
     // Pétalos de jacaranda en el piso (al amanecer).
@@ -1168,36 +1048,15 @@ const aoF = cachedGrad(ctx,0,L.far,0,L.far+roadH*0.05,[[0,'rgba(0,0,0,0.25)'],[1
         ctx.beginPath(); ctx.ellipse(X, Y, 3.2 * k * f, 1.5 * k * f, hs(n, 74) * 3, 0, 7); ctx.fill();
       }
     }
-    // Sombra del follaje de los árboles de este lado (fuera de cuadro): manchas suaves que se mecen. Con el sol alto
-    // caen bajo las copas; con el sol bajo se van lejos (al atardecer ya no se ven).
-    const leafA = Lt.shA * (1 - Lt.night) * clamp((0.62 - Lt.shLen) / 0.32, 0, 1);
-    const sp = leafA > 0.04 && q >= 0.75 ? leafSprite() : null;
-    if (sp) {
-      const gs = 820, lo = Math.floor((camRef - anchor / (k * f1)) / gs) - 1, hi = Math.ceil((camRef + (W - anchor) / (k * f1)) / gs) + 1;
-      ctx.save(); ctx.globalAlpha = Math.min(1, leafA * 1.35);
-      for (let n = lo; n <= hi; n++) {
-        if (hs(n, 221) > 0.62) continue;
-        const u0 = n * gs + hs(n, 225) * gs * 0.5;
-        // Una copa: tres o cuatro manchas encimadas a lo largo, a distinta profundidad.
-        for (let j = 0, nj = 3 + (hs(n, 226) < 0.5 ? 1 : 0); j < nj; j++) {
-          const m = n * 4 + j, d = 0.5 + hs(m, 222) * 0.62, f = depthF(d), u = u0 + (j - (nj - 1) / 2) * 95 + (hs(m, 223) - 0.5) * 50;
-          const w = (250 + hs(m, 224) * 150) * k * f * 0.8, h = w * 0.36, sway = Math.sin(T * 0.9 + m) * 3 * k;
-          const X = anchor + (u - camRef) * k * f + sway, Y = yAt(d);
-          if (X + w / 2 < 0 || X - w / 2 > W) continue;
-          ctx.drawImage(sp, X - w / 2, Y - h / 2, w, h);
-        }
-      }
-      ctx.restore();
-    }
     // Fila de atrás: al pie de la pantalla; lo alto se achica para no subir sobre el carril de abajo.
-    propRow(ctx, S, L, { d: 0.74, step: 290, odds: 0.72, dark: 0.08, blur: 0, salt: 81, list: 'back', top: yC + 6 * k, holes });
+    propRow(ctx, S, L, { d: 0.74, step: 290, odds: 0.72, dark: 0, blur: 0, salt: 81, list: 'back', top: yC + 6 * k, holes });
     ctx.restore();
   }
   /** Fila de enfrente: muy cerca, desenfocada y oscura (después de los vehículos). V66: con objetos a escala real
       y el depthF nuevo, d baja de 1,32 a 1,05 — si no, la base quedaba tan abajo que un tambor de 0,9 m ni asomaba;
       ahora asoma recortado por el borde inferior, como primer plano de verdad. */
   function nearRow(ctx, S, L, T) {
-    if (q < 0.6) return;
+    if (!ADORNOS || q < 0.6) return;   // V116.2: oscura y borrosa, ensuciaba el pie de la pantalla
     const holes = holesOf(S, L);
     ctx.save();
     clipHoles(ctx, holes, L.near - 2, L.H + 600, L.W);
@@ -1229,9 +1088,9 @@ const aoF = cachedGrad(ctx,0,L.far,0,L.far+roadH*0.05,[[0,'rgba(0,0,0,0.25)'],[1
       const P = PROPS[type];
       let sc = f * (P.u || 1);   // V66: tamaño real del objeto × profundidad de su fila
       if (!P.flat) sc = Math.min(sc, Math.max(0.35, (base - R.top) / (P.h * k)));
-      const spr = propSprite(type, i & 3, sc * k * ds, R.dark, R.blur);
+      const px = sc * k * ds, pq = pxStep(px), spr = propSprite(type, i & 3, pq, R.dark, R.blur);
       if (!spr) continue;
-      const w = spr.c.width / ds, h = spr.c.height / ds, pad = spr.pad / ds;
+      const e = px / pq / ds, w = spr.c.width * e, h = spr.c.height * e, pad = spr.pad * e;
       const left = X - w / 2, right = X + w / 2;
       if (right < -20 || left > W + 20) continue;
       if (R.holes.some(([a, b]) => right > a - 10 && left < b + 10)) continue;
@@ -1245,7 +1104,7 @@ const aoF = cachedGrad(ctx,0,L.far,0,L.far+roadH*0.05,[[0,'rgba(0,0,0,0.25)'],[1
   function petals(ctx, S, L, T) {
     const Lt = cur;
     if (Lt.petals < 0.05) return;
-    const k = L.k, W = L.W, H = L.H, cam = S.cam.x * k, n = Math.round(30 * Lt.petals * (q >= 0.8 ? 1 : 0.5));
+    const k = L.k, W = L.W, H = L.H, cam = S.cam.x * kFijo(L), n = Math.round(30 * Lt.petals * (q >= 0.8 ? 1 : 0.5));
     for (let i = 0; i < n; i++) {
       const sp = 0.8 + hs(i, 111) * 0.9, sz = (2.4 + hs(i, 112) * 3) * k * sp;
       const x = ((hs(i, 113) * (W + 80) - cam * 1.25 * sp - T * 36 * sp) % (W + 80) + (W + 80)) % (W + 80) - 40;
@@ -1258,7 +1117,7 @@ const aoF = cachedGrad(ctx,0,L.far,0,L.far+roadH*0.05,[[0,'rgba(0,0,0,0.25)'],[1
   function rain(ctx, S, L, T) {
     const Lt = cur;
     if (Lt.rain < 0.05) return;
-    const k = L.k, W = L.W, H = L.H, cam = S.cam.x * k;
+    const k = L.k, W = L.W, H = L.H, cam = S.cam.x * kFijo(L);
     const n = Math.round((60 + 120 * (q >= 0.8 ? 1 : 0.35)) * Lt.rain), slant = 0.28;
     ctx.save(); ctx.lineCap = 'round';
     for (const [first, a, lw, sp] of [[0, 0.2, 1, 0.75], [1, 0.32, 1.4, 1]]) {
@@ -1337,7 +1196,7 @@ const aoF = cachedGrad(ctx,0,L.far,0,L.far+roadH*0.05,[[0,'rgba(0,0,0,0.25)'],[1
     frame, light, layer, setQuality, sky, haze, farLamp, road, ground, nearRow, splashes, petals, rain, gradeEnv, grade, post,
     lightPass, uiPass, resetQueues, addGlow, addBeam, addLamp, addUI, vehicleLights,
     castShadow, spriteShadow, silhouette, contactShadow, drawGlow,
-    lightAt, KEYS, LIGHT,
+    lightAt, KEYS, KEYS_CLARO, LIGHT, setAdornos, kFijo,
     v106: { noche: 'mul #8b9cc9, vig 0.33, fog 0.24', reflejos: 'estelas de farol/neon + charcos + reflectores con wet>0.05', orilla: 'linea amarilla' },
     v110: { noche: 'mul #8b9cc9 vig 0.33 fog 0.24, estelas 0.52 charcos 0.44' },
     _force(x) { FORCE = x == null ? null : +x; }

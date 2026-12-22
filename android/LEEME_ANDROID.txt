@@ -44,7 +44,7 @@ CONSTRUIR
    - Verifica la firma y el manifiesto, incluido que no pida internet.
    - Verifica que cada archivo del juego dentro del APK mida lo mismo que lo copiado.
    - Verifica que imágenes y audio vayan sin recomprimir (el audio se lee por tramos) y la alineación.
-4. La versión (versionName y versionCode) sale de js/core/config.js: 116.1.1 → 1160101. Un APK nuevo solo se instala
+4. La versión (versionName y versionCode) sale de js/core/config.js: 116.2.0 → 1160200. Un APK nuevo solo se instala
    encima del anterior si su versión es mayor y está firmado con la misma llave.
 
 FIRMA (IMPORTANTE)
@@ -62,7 +62,7 @@ FIRMA (IMPORTANTE)
       storePassword=<clave>
       keyAlias=camion
       keyPassword=<clave>
-- Hay dos llaves: la de los APK 64.1.0 y 64.2.0 (certificado 782bb18d) y la del 116.1.1 (certificado dedcf0c5), que se
+- Hay dos llaves: la de los APK 64.1.0 y 64.2.0 (certificado 782bb18d) y la de los 116.1.1 y 116.2.0 (certificado dedcf0c5), que se
   creó porque la primera no apareció. Entre una y otra no se puede actualizar encima: ver CONTINUAR_AQUI.txt, punto 3.
 - Crear una llave nueva (solo si nunca hubo una; si ya hay APK instalados, usa la que ya existe):
       keytool -genkeypair -keystore se-me-fue-el-camion-firma.jks -storetype PKCS12 -alias camion -keyalg RSA \

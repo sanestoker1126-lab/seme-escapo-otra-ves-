@@ -170,7 +170,10 @@ test('sin respaldos de color plano silenciosos en el dibujo de fondos', () => {
   const gdl = fs.readFileSync(path.join(ROOT, 'js/app/guadalajara_scene.js'), 'utf8');
   assert(gdl.includes('processedImage'), 'GDL usa imagen propia procesada como capa principal');
   assert(gdl.includes('sin espejo'), 'GDL declara dibujo sin espejo (texto al derecho)');
-  assert(render.includes('!gdl') && render.includes('!J.gdl'), 'sin fundido espejo entre tramos GDL');
+  // V116.2: entre tramos de la ciudad hay fundido (antes, un corte recto), pero sin espejo: solo lo usan los cuatro con fondo desenfocado, donde no hay letreros.
+  assert(render.includes('recto = !!prev.gdl && (ropt.adornos || !FONDO_CALMO[prev.sc.id])')
+    && render.includes('if (!recto) fc.transform(1, 0, 0, -1, 0, 2 * a)'), 'sin fundido espejo entre tramos GDL pintados');
+  assert(/const FONDO_CALMO = \{ guadalajara: 1, centro_historico: 1, portales: 1, anden_tren_ligero: 1 \}/.test(render), 'fondo calmado solo en los cuatro tramos con pintura al centro');
   const puente = fs.readFileSync(path.join(ROOT, 'puente_grande_sobrevive.html'), 'utf8');
   assert(puente.includes('pgDrawGate') && puente.includes('pgDrawBackdrop'), 'Puente dibuja muro y puerta (V75)');
 });

@@ -848,7 +848,7 @@
       ninaLook: (v) => ({ original: 'ORIGINAL', rosa: 'ROSA' }[v] || 'ORIGINAL'),
       misiones: (v) => (v === 'opcionales' ? 'OPCIONALES' : 'OBLIGATORIAS'),
       quality: (v) => ({ '4k': '4K ULTRA', alta: 'MÁXIMA', rendimiento: 'RENDIMIENTO', auto: 'AUTOMÁTICA' }[v] || 'AUTOMÁTICA'),   // V65
-      cineFx: (v) => (v ? 'SÍ' : 'NO'), hdrBloom: (v) => (v ? 'SÍ' : 'NO'), volumetrics: (v) => (v ? 'SÍ' : 'NO'),
+      cineFx: (v) => (v ? 'SÍ' : 'NO'), hdrBloom: (v) => (v ? 'SÍ' : 'NO'), volumetrics: (v) => (v ? 'SÍ' : 'NO'), adornos: (v) => (v ? 'SÍ' : 'NO'),
       controlHints: (v) => (v ? 'SÍ' : 'NO'), steps: (v) => (v ? 'SÍ' : 'NO'), contrast: (v) => (v ? 'ALTO' : 'NORMAL')   // V63.1 / V65 · contraste (Sofevi)
     };
     function paintOpts(opt) {

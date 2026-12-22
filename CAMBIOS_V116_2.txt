@@ -1,0 +1,114 @@
+V116.2.0 · IMAGEN LIMPIA (fuera la estática y los puntos negros)
+Fecha: 22-12-2026. Rama: claude/fervent-meitner-hi18hw.
+
+Motivo, con las palabras de quien lo jugó en su teléfono con el APK 116.1.1: «Se ve muy mal i de comiensas a ver estática i
+puntos negros la verdad siento que de ve mejor la otra veecion de el enlace que te mandé primeron» (la V67 del sitio).
+Tenía razón. Se comparó pantalla por pantalla contra la V67 y se corrigió lo que salía peor. No se quitó ningún nivel, modo
+ni mejora de juego, y el progreso guardado sirve igual.
+
+1. QUÉ ERA LA «ESTÁTICA»
+   - La Calzada. La textura del asfalto se guardaba al tamaño exacto del zoom de la cámara, y ese zoom cambia al acelerar,
+     al saltar y con el nitro. Cada cambio la volvía a fabricar entera, con granos de ruido nuevos. En 240 cuadros se
+     rehízo 37 veces, a unos 74 ms cada una: se veía como televisión sin señal y además se trababa. Ahora la textura se
+     hace una vez y solo se estira. En la misma prueba, de 0 a 1 vez.
+   - Por la misma causa el fondo pintado saltaba hacia atrás (hasta 153 px) en 18 de esos 240 cuadros. Ahora en ninguno.
+   - El asfalto ya no lleva ruido por píxel, goteo de aceite, grietas, baches, chicles ni sombra de hojas.
+   - En los saltos se colaban dos franjas celestes: una entre el fondo y la calle y otra encima del cielo pintado. Ya no.
+
+2. QUÉ ERAN LOS «PUNTOS NEGROS»
+   - Zona Cero:
+       · las fachadas estaban juntas en una sola imagen y en cada orilla se colaba un renglón de la vecina: hileras de
+         puntos negros en las uniones. Ahora cada una es su propia textura;
+       · sombras, humo y charcos eran discos negros opacos. Ahora son manchas suaves y transparentes;
+       · los tinacos eran cilindros negros, y las plantas y banderines, bolas moradas y rayas negras;
+       · el 3D no tenía bordes suaves: ahora usa WebGL2 con bordes lisos. Si el teléfono no lo tiene, sigue en WebGL1.
+   - Puente Grande:
+       · las sombras y manchas de aceite eran óvalos negros de borde duro, y el humo de los coches, tres discos grises;
+       · los coches, enemigos y objetos tenían agujeritos (se borró el blanco del dibujo junto con el fondo) y motas
+         blancas en la orilla. Se rellenaron unos 22 000 píxeles de agujeros y se quitaron unas 13 000 motas en los tres
+         atlas. Pesan 10 % menos;
+       · todo se ampliaba a cuadros, sin suavizar;
+       · el mural del muro y las letras COMBO se pintaban encima del letrero PUENTE GRANDE. Ya no.
+   - Niveles: cada cristal llevaba un aro blanco con un disco oscuro, y volaban de 42 a 70 motas por toda la pantalla.
+     Los cristales vuelven a tener solo un resplandor suave, como en la V67.
+
+3. POR QUÉ LA V67 SE VEÍA MEJOR
+   - Los fondos pintados de la ciudad se reducían a 900 px y luego se estiraban hasta 3,2 veces: salían borrosos. Ahora van
+     a su tamaño real.
+   - En teléfono se dibujaba con menos píxeles que en la V67 (1490×671 contra 1632×735 en un teléfono de 4 GB). Ahora igual.
+   - Encima de esos fondos había mucho dibujado con código, con figuras planas. Pasó a una opción nueva:
+
+         Opciones → «Adornos dibujados»          NO de fábrica
+
+     Con SÍ vuelve lo de la 116 tal como estaba: los edificios de cinco pisos y la utilería grande que pidió Viridiana (V101,
+     V102 y V104), puestos y letreros de La Calzada con su amanecer, atardecer, lluvia y tormenta, las lámparas del Metro,
+     la barranca con vida, las motas que flotan, las figuras de la pista del Cross y la Tierra dibujada del espacio.
+     Nada de eso se borró. Si se quiere de fábrica, es un solo valor: adornos, en js/app/main.js.
+   - La Calzada va en día claro, con los cuatro panoramas pintados pasando toda la ruta.
+   - Entre un tramo y otro de la ciudad había un corte recto de lado a lado: ahora es un fundido.
+
+4. ZONA CERO, POR DENTRO
+   - Las piezas se dibujan juntas: de más de 1200 órdenes a la tarjeta gráfica por cuadro, a unas 35.
+   - Donde hay monumento, la calle se abre en plaza para que se vea completo.
+   - El arco del jefe va detrás del jefe (al frente tapaba a Sofía) y su barra de vida es delgada.
+   - En teléfono los marcadores van en renglones delgados. PUNTOS y ZONA salen solo si caben; MEJORA y MARCA, en
+     computadora.
+   - La calidad automática ya no sube y baja sin parar, y si el teléfono suelta la memoria de video al salir de la app, la
+     página se vuelve a armar en vez de quedarse en negro.
+
+5. TELÉFONO ACOSTADO, LO DEMÁS
+   - Niveles: «ZAPOPANPTS 10» salía pegado; ahora se separa. El recuadro del Metro L3 y Huentitán sube y ya no tapa a Sofía.
+   - La Calzada: los km/h quedaban encima de la barra de nitro.
+   - Cross: los corazones y el tiempo quedaban encima de la barra de avance.
+
+6. MEDIDAS (en Chromium sin tarjeta gráfica: sirven para comparar versiones, no para saber a cuántos cuadros va un teléfono)
+   Puntos oscuros sueltos por cada millón de píxeles, en los tramos 1 a 4 de La Calzada:
+       V67: de 1863 a 2445        116.1.1: de 4943 a 5544        116.2.0: de 1730 a 2674
+   Grano del asfalto en los mismos tramos (0 = liso):
+       V67: 0,5                   116.1.1: de 5,4 a 5,9          116.2.0: de 0,7 a 0,8
+
+   Milisegundos por cuadro, pantalla de 915×412, teléfono de 4 GB. La V67 y la 116.2.0 dibujan 1632×735; la 116.1.1,
+   1490×671. Se midió tres veces y se anota la menor. De una pasada a otra hubo diferencias de hasta el doble, así que
+   cuenta el conjunto, no un renglón suelto:
+
+       TRAMO                      V67    116.1.1    116.2.0
+       Escuela, 2               29,2       30,7       30,5
+       Guadalajara, 1           32,6       35,4       25,6
+       Guadalajara, 6           36,5       42,7       28,5
+       Guadalajara, 10          28,3       33,8       33,7
+       Guadalajara, 13          29,0       33,5       19,5
+       Submarino, 2             26,7       16,1       19,1
+       Espacio                  35,0       34,2       38,3
+       Parafalls, 2             40,3       30,0       34,1
+       Huentitán                26,5       24,1       17,5
+       La Calzada, 1            26,1       25,0       17,3
+       La Calzada, 4            28,2       31,8       17,7
+       Cross, 1                 26,5       23,5       23,3
+       Los doce juntos         364,9      360,8      305,1
+
+   En conjunto cuesta menos que las dos anteriores, con la nitidez de la V67. En la escuela, el parque y el espacio no
+   bajó.
+
+7. PRUEBAS
+   Nueva: tests/v116_2_imagen_limpia.test.js (10, sin navegador; va en npm test). Con 60 zooms distintos, el código de la
+   116.1.1 fabrica la textura del asfalto 236 veces y le echa ruido 60; el de ahora, ninguna. Sobre la 116.1.1 fallan las
+   10. Con ARBOL=<carpeta> revisa cualquier copia del juego.
+
+   Sobre esta versión ya terminada:
+   - npm test y npm run build sin fallas.
+   - Las 51 pruebas de navegador de la línea 116: 5751 comprobaciones bien, las mismas que en la 116.1.1, y ninguna falla
+     que no estuviera ya. Las que fallan son las de siempre (CAMBIOS_V116_1_1.txt, punto 4): piden el número de versión de
+     su época o cosas que la propia línea 116 cambió después.
+   - navegador_calidad_puente 46 de 46. navegador_actualizacion 5 de 5 desde la 116.1.1: los 700 archivos guardados quedan
+     idénticos y se juega sin conexión.
+   - navegador_humo 15 de 15 con los mismos archivos que lleva el APK, y otra vez con «Adornos dibujados» encendida.
+     Acepta «adornos» al final para correrla así. Se cambiaron dos cosas en ella: la luz de La Calzada ahora se espera de
+     día (con adornos, del amanecer a la noche) y el contraste de la calle se mide en cinco renglones y no en uno, que con
+     el asfalto liso puede caer entre dos carriles.
+   - tests/backgrounds.test.js y siete comprobaciones de Zona Cero se ajustaron a lo que cambió: el fundido sin espejo
+     entre tramos de la ciudad y cada fachada en su propia textura.
+
+8. LO QUE FALTA
+   - Verlo en un teléfono de verdad. Todo se revisó en Chromium imitando la pantalla de un teléfono.
+   - Lo dibujado con código se apagó, no se rehízo. Si se quiere de vuelta con la calidad de los fondos pintados, hace falta
+     arte nuevo.

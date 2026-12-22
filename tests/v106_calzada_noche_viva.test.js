@@ -18,9 +18,9 @@ ok(/Reflectores de guarnición lejana/.test(sc), 'reflectores rojo/blanco de gua
 ok(/amarilla de orilla/.test(sc), 'linea amarilla de orilla lejana');
 ok(/resplandor de Guadalajara tras la barranca/.test(sc), 'resplandor de ciudad en el horizonte');
 ok(/Lt\.wet > 0\.05/.test(sc), 'reflejos solo con piso mojado (dia intacto)');
-ok(/version: '116\.1\.1'/.test(cfg) && /v116-1-1-union-v68-1/.test(cfg), 'version 116.1.1');
-ok(html.includes('js/app/chase_scene.js?v=116.1.1') && sw.includes('js/app/chase_scene.js?v=116.1.1'),
+ok(/version: '116\.2\.0'/.test(cfg) && /v116-2-0-imagen-limpia/.test(cfg), 'version 116.2.0');
+ok(html.includes('js/app/chase_scene.js?v=116.2.0') && sw.includes('js/app/chase_scene.js?v=116.2.0'),
   'chase_scene renovado HTML<->sw');
-ok(sw.includes("CACHE_PREFIX + '116.1.1'"), 'sw cache 116.1.1');
+ok(sw.includes("CACHE_PREFIX + '116.2.0'"), 'sw cache 116.2.0');
 console.log(`v106_calzada_noche_viva: ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

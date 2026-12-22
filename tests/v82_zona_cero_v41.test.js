@@ -37,7 +37,7 @@ test('guardado separado migra intacto V40→V41 (barrio vivo no toca balance ni 
 });
 test('fachadas tapatías V78 solo colonial/casa, atlas POT 16 filas y fondos del anfitrión', () => {
   assert(z.includes('fachadas_guadalajara.webp') && z.includes('cv.height=S*4'), 'atlas2 no POT 16 filas');
-  assert(z.includes('15.-floor(id2/4.)') && z.includes('vec2(4.,16.)'), 'shader 16 filas');
+  assert(z.includes('const k=id-48,t=fuente.f.width/4') && z.includes('function losaTex(id)') && !z.includes('15.-floor(id2/4.)'), 'V116.2: cada fachada 48-63 en su propia textura, sin atlas que mezcle vecinas');
   assert(z.includes("fc.kind==='colonial'||fc.kind==='casa'") && z.includes('48+((Math.abs(row*5'), 'frente no selectivo');
   const sw = read('sw.js'), main = read('js/app/main.js'), css = read('css/v65_premium.css');
   for (const f of ['menu_centro.webp', 'entrada_arcos.webp', 'desbloqueo_minerva.webp', 'fachadas_guadalajara.webp']) {
@@ -55,13 +55,13 @@ test('puente V77 intacto y descripción del selector con barrio vivo', () => {
   assert(main.includes('e.source !== zonaFrame.contentWindow'), 'postMessage sin verificar origen');
   assert(main.includes('min-height:44px'), 'botón volver 44px');
 });
-test('versión 116.1.1 consistente HTML↔sw', () => {
-  assert(read('js/core/config.js').includes("version: '116.1.1'"), 'config');
-  assert(read('package.json').includes('"version": "116.1.1"'), 'package');
+test('versión 116.2.0 consistente HTML↔sw', () => {
+  assert(read('js/core/config.js').includes("version: '116.2.0'"), 'config');
+  assert(read('package.json').includes('"version": "116.2.0"'), 'package');
   const sw = read('sw.js'), html = read('Se_Me_Fue_El_Camion.html');
-  assert(sw.includes("CACHE_PREFIX + '116.1.1'") && sw.includes("'zona_cero.html'"), 'sw caché/zona');
+  assert(sw.includes("CACHE_PREFIX + '116.2.0'") && sw.includes("'zona_cero.html'"), 'sw caché/zona');
   for (const f of ['js/core/config.js', 'js/app/ui.js', 'js/app/main.js', 'js/core/progress.js', 'js/core/game.js', 'css/v65_premium.css']) {
-    assert(html.includes(f + '?v=116.1.1') && sw.includes(f + '?v=116.1.1'), 'desajuste ' + f);
+    assert(html.includes(f + '?v=116.2.0') && sw.includes(f + '?v=116.2.0'), 'desajuste ' + f);
   }
 });
 console.log('\nv82_zona_cero_v41: ' + (n - fail) + '/' + n);

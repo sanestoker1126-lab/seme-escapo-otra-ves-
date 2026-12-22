@@ -136,7 +136,8 @@ function resize() {
   CV.width = Math.round(W * dpr); CV.height = Math.round(H * dpr);
   CV.style.width = cssW + 'px'; CV.style.height = cssH + 'px';
   CX.setTransform(dpr, 0, 0, dpr, 0, 0);
-  CX.imageSmoothingEnabled = false;
+  /* V116.2 · Suavizado: sin él, personajes, coches y muros se ampliaban a cuadros (sierra y motas en el teléfono). */
+  CX.imageSmoothingEnabled = true;
   CX.miterLimit = 2;   // V116.1.1: el contorno de las letras sacaba púas en los ángulos agudos; las esquinas rectas no cambian
   TITLE_WORLD_CACHE = null;
   applyRotateHint(ah > aw * 1.02);
@@ -37220,6 +37221,29 @@ const APOC_WRECKS = [
   { x: 1990, y: 390, w: 146, h: 58, c: '#30363a', accent: '#98a1a0', seed: 4 },
 ];
 
+/* V116.2 · Sombras, charcos y manchas de orilla suave (una imagen por color, guardada). Eran óvalos de borde duro:
+   en el teléfono se leían como puntos negros sobre la calle. */
+const PG_SUAVES = {};
+function pgSuave(cx, cy, rx, ry, rgb, a) {
+  let c = PG_SUAVES[rgb];
+  if (!c) {
+    c = PG_SUAVES[rgb] = document.createElement('canvas'); c.width = c.height = 64;
+    const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, 'rgba(' + rgb + ',1)'); g.addColorStop(.5, 'rgba(' + rgb + ',.82)'); g.addColorStop(.78, 'rgba(' + rgb + ',.34)'); g.addColorStop(1, 'rgba(' + rgb + ',0)');
+    x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+  }
+  const antes = CX.globalAlpha; CX.globalAlpha = antes * a;
+  CX.drawImage(c, cx - rx * 1.18, cy - ry * 1.18, rx * 2.36, ry * 2.36); CX.globalAlpha = antes;
+}
+let PG_BOCANADA = null;   // humo de borde suave, dibujado una sola vez
+function pgBocanada() {
+  if (PG_BOCANADA) return PG_BOCANADA;
+  const c = PG_BOCANADA = document.createElement('canvas'); c.width = c.height = 96;
+  const x = c.getContext('2d'), g = x.createRadialGradient(48, 48, 0, 48, 48, 48);
+  g.addColorStop(0, 'rgba(66,58,62,.9)'); g.addColorStop(.45, 'rgba(66,58,62,.5)'); g.addColorStop(1, 'rgba(66,58,62,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 96, 96);
+  return c;
+}
 function drawApocalypseWrecks(sx, sy) {
   /* V75 · Coches quemados con los sprites del atlas (patrulla/troca) a escala de
      calle (~3,8 m de largo frente a los 72 px de Sofía), no trapecios con triángulo. */
@@ -37227,26 +37251,25 @@ function drawApocalypseWrecks(sx, sy) {
     const px = sx(car.x), py = sy(car.y);
     if (px < -190 || px > W + 190 || py < -110 || py > H + 110) continue;
     const pulse = .8 + Math.sin(GAME.tick * .14 + car.seed) * .12;
-    CX.fillStyle = 'rgba(0,0,0,.42)';
-    CX.beginPath(); CX.ellipse(px, py + 4, 82, 10, 0, 0, Math.PI * 2); CX.fill();
+    pgSuave(px, py + 3, 82, 10, '0,0,0', .5);
     const name = car.seed % 2 ? 'patrulla_sedan' : 'troca_cjng';
     if (!Atlas.draw('citypx', name, 0, px, py + 4, 64, car.seed % 3 === 0, .96)) {
       CX.fillStyle = car.c; CX.fillRect(px - 78, py - 44, 156, 44);
     }
     /* Llama pequeña en el cofre y humo: el peligro se lee sin tapar el coche. */
     const fx2 = px + (car.seed % 3 === 0 ? 52 : -52);
-    CX.fillStyle = 'rgba(255,140,40,.92)';
-    CX.beginPath();
-    CX.moveTo(fx2 - 9, py - 30); CX.lineTo(fx2, py - 30 - 20 * pulse);
-    CX.lineTo(fx2 + 9, py - 30); CX.lineTo(fx2, py - 40 * pulse); CX.closePath(); CX.fill();
-    CX.fillStyle = '#fff0a2';
-    CX.beginPath(); CX.arc(fx2, py - 35, 3 + pulse * 1.6, 0, Math.PI * 2); CX.fill();
-    if (ADAPTIVE.quality >= 0.66) for (let sm = 0; sm < 3; sm++) {
-      const sxm = px - 30 + sm * 17;
-      const sym = py - 66 - ((GAME.tick * (.16 + sm * .03) + car.seed * 13) % 36);
-      CX.fillStyle = 'rgba(70,60,62,.40)';
-      CX.beginPath(); CX.arc(sxm, sym, 13 + sm * 4, 0, Math.PI * 2); CX.fill();
+    /* V116.2 · Lenguas de fuego como las de la molotov y humo que nace en la llama, crece y se desvanece
+       (antes: un triángulo y tres discos grises de borde duro flotando sobre el coche). */
+    const vv = Math.sin(GAME.tick * .13 + car.seed) * 3;
+    if (ADAPTIVE.quality >= 0.66) for (let sm = 0; sm < 4; sm++) {
+      const k = ((GAME.tick * .006 + car.seed * .37 + sm * .25) % 1 + 1) % 1, r = 9 + k * 19;
+      CX.globalAlpha = Math.min(1, k * 6) * (1 - k) * .62;
+      CX.drawImage(pgBocanada(), fx2 + Math.sin(k * 4 + sm) * 5 + k * 12 - r, py - 42 - k * 50 - r, r * 2, r * 2);
     }
+    CX.globalAlpha = 1;
+    CX.fillStyle = '#ff5a14'; pgLengua(CX, fx2, py - 30, 7.5, 23 * pulse, vv);
+    CX.fillStyle = '#ffb02e'; pgLengua(CX, fx2, py - 30, 4.8, 15 * pulse, vv * .7);
+    CX.fillStyle = '#fff0b0'; pgLengua(CX, fx2, py - 30, 2.4, 8 * pulse, vv * .4);
   }
 }
 
@@ -37270,7 +37293,7 @@ function pgMakeTiles() {
     x.drawImage(img, f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]);
     x.fillStyle = 'rgba(255,176,102,0.07)'; x.fillRect(0, 0, f[2], f[3]);       // luz de anochecer
     x.fillStyle = 'rgba(196,212,238,0.07)'; x.fillRect(0, 0, f[2], f[3] * .4);
-    x.strokeStyle = 'rgba(16,16,22,0.35)'; x.lineWidth = 3; x.strokeRect(1, 1, f[2] - 2, f[3] - 2);
+    x.strokeStyle = 'rgba(16,16,22,0.35)'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, 1); x.lineTo(f[2], 1); x.moveTo(0, f[3] - 1); x.lineTo(f[2], f[3] - 1); x.stroke();   // V116.2: sin rayas verticales, el espejo ya casa
     tiles.asfalto = c;
     f = MAN.roadtex.anims.banqueta.frames[0];
     [c, x] = mk(f[2], f[3]);
@@ -37281,6 +37304,10 @@ function pgMakeTiles() {
     [c, x] = mk(f[2], f[3]);
     x.drawImage(img, f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]);
     x.fillStyle = 'rgba(255,176,102,0.10)'; x.fillRect(0, 0, f[2], f[3]);
+    x.globalCompositeOperation = 'destination-in';   // V116.2: solo quedan las franjas, sin el recuadro de asfalto alrededor
+    const gm = x.createLinearGradient(0, 0, f[2], 0);
+    for (const [k, v] of [[0, 0], [.135, 0], [.165, 1], [.85, 1], [.88, 0], [1, 0]]) gm.addColorStop(k, 'rgba(0,0,0,' + v + ')');
+    x.fillStyle = gm; x.fillRect(0, 0, f[2], f[3]);
     tiles.cruce = c;
   }
   if (Atlas.has('parallax4', 'far')) {
@@ -37405,14 +37432,9 @@ function pgDrawBackdrop(horizon, mood, progress) {
   for (let x = wOff - 640; x < W + 640; x += 640) {
     const cols111 = ['rgba(192,57,43,.5)','rgba(242,193,78,.5)','rgba(109,154,138,.5)','rgba(232,106,146,.45)'];
     for (let i = 0; i < 4; i++) { CX.fillStyle = cols111[i]; CX.fillRect(x + 40 + i * 150, wallTop + 58, 110, 10); }
-    CX.fillStyle = 'rgba(242,230,208,.55)';
-    CX.beginPath(); CX.arc(x + 180, wallTop + 38, 17, 0, Math.PI * 2); CX.fill();
-    CX.fillStyle = 'rgba(192,57,43,.55)';
-    CX.beginPath(); CX.arc(x + 180, wallTop + 38, 10, 0, Math.PI * 2); CX.fill();
-    CX.fillStyle = 'rgba(74,154,216,.45)';
-    CX.beginPath(); CX.moveTo(x + 420, wallTop + 52); CX.lineTo(x + 470, wallTop + 22); CX.lineTo(x + 520, wallTop + 52); CX.closePath(); CX.fill();
     CX.fillStyle = 'rgba(30,26,34,.35)'; CX.fillRect(x, wallTop + 96, 640, 16);
   }
+  pgDrawMuro112(horizon);
   pgDrawGate(pgGateScreenX(), horizon, progress);
   /* Banqueta frente al muro + guarnición amarilla. */
   if (tiles.banqueta) {
@@ -37424,8 +37446,7 @@ function pgDrawBackdrop(horizon, mood, progress) {
   for (const [wx, name, flip] of [[520, 'troca_cjng', false], [2180, 'patrulla_sedan', true], [2860, 'troca_cjng', true]]) {
     const px = wx - cam.x;
     if (px < -170 || px > W + 170) continue;
-    CX.fillStyle = 'rgba(0,0,0,.35)';
-    CX.beginPath(); CX.ellipse(px, horizon + 48, 78, 8, 0, 0, Math.PI * 2); CX.fill();
+    pgSuave(px, horizon + 48, 78, 8, '0,0,0', .42);
     Atlas.draw('citypx', name, 0, px, horizon + 48, 62, flip, .97);
   }
   /* Farolas de la banqueta con resplandor cacheado. */
@@ -37452,8 +37473,7 @@ function pgDrawStreetProps(sx, sy) {
   for (const [wx, name, h, wy] of PG_PROPS) {
     const px = sx(wx), py = sy(wy);
     if (px < -120 || px > W + 120 || py < -80 || py > H + 80) continue;
-    CX.fillStyle = 'rgba(0,0,0,.32)';
-    CX.beginPath(); CX.ellipse(px, py + 3, h * .55, 5, 0, 0, Math.PI * 2); CX.fill();
+    pgSuave(px, py + 3, h * .55, 5, '0,0,0', .4);
     Atlas.draw('citypx', name, 0, px, py + 3, h, false, .96);
   }
 }
@@ -37488,10 +37508,9 @@ function pgDrawFloor(gy0) {
           const wx = n * stepD + ((n * 197 + r2 * 89) % 210), wy = top + 40 + r2 * ((H - top) / 3) + ((n * 61 + r2 * 37) % 44);
           const px = wx - cam.x;
           if (r2 === 0) {
-            CX.fillStyle = 'rgba(140,180,220,0.22)'; CX.beginPath(); CX.ellipse(px, wy, 54, 10, 0, 0, Math.PI * 2); CX.fill();
-            CX.fillStyle = 'rgba(255,190,120,0.20)'; CX.beginPath(); CX.ellipse(px - 12, wy - 2, 30, 5, 0, 0, Math.PI * 2); CX.fill();
+            pgSuave(px, wy, 54, 10, '140,180,220', .24); pgSuave(px - 12, wy - 2, 30, 5, '255,190,120', .24);
           } else if (r2 === 1) {
-            CX.fillStyle = 'rgba(30,28,34,0.30)'; CX.beginPath(); CX.ellipse(px, wy, 40, 9, 0, 0, Math.PI * 2); CX.fill();
+            pgSuave(px, wy, 40, 9, '30,28,34', .22);
           } else {
             CX.fillStyle = 'rgba(220,210,190,0.55)';
             for (let dIdx = 0; dIdx < 5; dIdx++) CX.fillRect(px + ((dIdx * 29 + n * 7) % 70) - 34, wy + ((dIdx * 13) % 16) - 8, 5 + (dIdx % 3) * 3, 4);
@@ -37522,9 +37541,12 @@ function pgDrawVida102(horizon) {
     const gx = W * (i === 0 ? 0.34 : 0.66) + sweep, gy = H * 0.86;
     const g = CX.createLinearGradient(tx, ty, gx, gy);
     g.addColorStop(0, 'rgba(255,244,195,0.34)'); g.addColorStop(1, 'rgba(255,244,195,0.02)');
-    CX.fillStyle = g;
-    CX.beginPath(); CX.moveTo(tx, ty);
-    CX.lineTo(gx - W * 0.085, gy); CX.lineTo(gx + W * 0.085, gy); CX.closePath(); CX.fill();
+    CX.fillStyle = g; CX.globalAlpha = .3;   // V116.2: cuatro haces dentro de otro, para que la orilla se difumine
+    for (const an of [1, .78, .56, .34]) {
+      CX.beginPath(); CX.moveTo(tx, ty);
+      CX.lineTo(gx - W * 0.085 * an, gy); CX.lineTo(gx + W * 0.085 * an, gy); CX.closePath(); CX.fill();
+    }
+    CX.globalAlpha = 1;
     const pool = CX.createRadialGradient(gx, gy, 4, gx, gy, W * 0.09);
     pool.addColorStop(0, 'rgba(255,244,195,0.30)'); pool.addColorStop(1, 'rgba(255,244,195,0)');
     CX.fillStyle = pool;
@@ -37548,9 +37570,11 @@ function pgDrawVida102(horizon) {
     CX.globalCompositeOperation = 'lighter';
     const g = CX.createLinearGradient(hx, hy + 14, hx + 60, H * 0.9);
     g.addColorStop(0, 'rgba(255,244,195,0.30)'); g.addColorStop(1, 'rgba(255,244,195,0.02)');
-    CX.fillStyle = g;
-    CX.beginPath(); CX.moveTo(hx + 8, hy + 14);
-    CX.lineTo(hx - 6, H * 0.9); CX.lineTo(hx + 126, H * 0.9); CX.closePath(); CX.fill();
+    CX.fillStyle = g; CX.globalAlpha = .3;
+    for (const an of [1, .78, .56, .34]) {
+      CX.beginPath(); CX.moveTo(hx + 8, hy + 14);
+      CX.lineTo(hx + 60 - 66 * an, H * 0.9); CX.lineTo(hx + 60 + 66 * an, H * 0.9); CX.closePath(); CX.fill();
+    }
     CX.restore();
     CX.fillStyle = '#232a36';
     CX.beginPath(); CX.ellipse(hx, hy, 46, 17, 0, 0, Math.PI * 2); CX.fill();
@@ -37579,7 +37603,9 @@ function pgDrawVida102(horizon) {
    amanecer que crece con el progreso de los 15 minutos sin lavar la noche. Tras las entidades,
    translucido donde cruza la calle: nada tapa gameplay, HUD ni controles. */
 const PG_VIDA112 = { mural: 'agave-sol', alambre: true, garitas: 2, amanecer: true };
-function pgDrawVida112(horizon, progress) {
+/* V116.2 · El mural, el alambre y las garitas son del muro: se pintan con él y quedan detrás de la puerta, las farolas,
+   el helicóptero y los coches. Antes el grafiti y el sol caían encima del letrero PUENTE GRANDE. */
+function pgDrawMuro112(horizon) {
   if (GAME.state === 'TITLE') return;
   const wallTop = horizon - 98;
   const wOff = -(((cam.x * 0.55) % 640) + 640) % 640;
@@ -37621,6 +37647,11 @@ function pgDrawVida112(horizon, progress) {
     CX.fillStyle = 'rgba(255,226,160,.16)';
     CX.beginPath(); CX.ellipse(gx, gy + 16, 44, 22, 0, 0, Math.PI * 2); CX.fill();
   }
+  CX.restore();
+}
+function pgDrawVida112(horizon, progress) {
+  if (GAME.state === 'TITLE') return;
+  CX.save();
   // charcos de la calle reflejando reflectores y farolas
   CX.globalCompositeOperation = 'lighter';
   const firstP = Math.floor(cam.x / 380) - 1;
@@ -37670,8 +37701,7 @@ function drawAsiloProps(sx, sy) {
     const px = sx(pr.x), py = sy(pr.y);
     if (px < -120 || px > W + 120 || py < -90 || py > H + 90) continue;
     CX.save(); CX.translate(px, py);
-    CX.fillStyle = 'rgba(0,0,0,.45)';
-    CX.beginPath(); CX.ellipse(0, 4, 28, 8, 0, 0, Math.PI * 2); CX.fill();
+    pgSuave(0, 4, 28, 8, '0,0,0', .5);
     if (pr.kind === 'tomb') {
       CX.fillStyle = '#333b40'; CX.fillRect(-14, -36, 28, 36);
       CX.beginPath(); CX.arc(0, -36, 14, Math.PI, 0); CX.fill();
@@ -37824,7 +37854,7 @@ function drawWorld() {
     const px = sx(pr.x), py = sy(pr.y);
     if (px < -40 || px > W + 40 || py < -40 || py > H + 40) continue;
     CX.save(); CX.translate(px, py);
-    CX.fillStyle = 'rgba(0,0,0,0.4)'; CX.beginPath(); CX.ellipse(0, 2, 16, 5, 0, 0, Math.PI * 2); CX.fill();
+    pgSuave(0, 2, 16, 5, '0,0,0', .46);
     if (pr.kind === 'barrel') {
       const pulse = 0.55 + 0.45 * Math.sin(GAME.tick * 0.18);
       CX.fillStyle = '#b91c1c'; CX.fillRect(-11, -30, 22, 30);
@@ -37925,8 +37955,7 @@ function drawWorld() {
     for (const ap of ashParticles) {
       ap.x = (ap.x + ap.vx + W) % W;
       ap.y = (ap.y + ap.vy + H) % H;
-      CX.fillStyle = ap.ember ? 'rgba(255,126,52,0.72)' : 'rgba(205,220,215,0.34)';
-      CX.fillRect(ap.x, ap.y, ap.r, ap.r);
+      if (ap.ember) pgSuave(ap.x, ap.y, ap.r + 1.4, ap.r + 1.4, '255,126,52', .8);   // V116.2: la ceniza gris eran cuadritos sueltos, parecían estática
     }
   }
 
@@ -38081,8 +38110,7 @@ function drawPlayer(sx, sy) {
   CX.strokeStyle = 'rgba(255,214,120,0.85)'; CX.lineWidth = 2.4;
   CX.beginPath(); CX.ellipse(px, py + 3, 24, 7.5, 0, 0, Math.PI * 2); CX.stroke();
   // sombra
-  CX.fillStyle = 'rgba(0,0,0,0.42)';
-  CX.beginPath(); CX.ellipse(px, py + 2, 17, 5.5, 0, 0, Math.PI * 2); CX.fill();
+  pgSuave(px, py + 2, 18, 5.5, '0,0,0', .5);
   if (P.dashT > 0) {   // V68 · estela de la esquiva
     CX.save();
     CX.globalAlpha = 0.42;
@@ -38254,8 +38282,7 @@ function drawAlly(a, sx, sy) {
   if (px < -90 || px > W + 90 || py < -110 || py > H + 110) return;
   const h = a.size, step = Math.sin(a.animT * 0.22) * h * 0.07;
   CX.save(); CX.translate(px, py + bob);
-  CX.fillStyle = 'rgba(0,0,0,0.34)';
-  CX.beginPath(); CX.ellipse(0, 3, h * 0.30, 5, 0, 0, Math.PI * 2); CX.fill();
+  pgSuave(0, 3, h * 0.30, 5, '0,0,0', .42);
   CX.globalAlpha = 0.16 + Math.sin(GAME.tick * 0.08) * 0.04;
   CX.fillStyle = a.color;
   CX.beginPath(); CX.arc(0, -h * 0.5, h * 0.44, 0, Math.PI * 2); CX.fill();
@@ -38305,8 +38332,7 @@ function drawEnemy(e, sx, sy) {
     CX.beginPath(); CX.ellipse(px, py, e.r * (1.2 + p * 0.7), e.r * 0.55, 0, 0, Math.PI * 2); CX.stroke();
     CX.restore();
   }
-  CX.fillStyle = 'rgba(0,0,0,0.3)';
-  CX.beginPath(); CX.ellipse(px, py + 2, e.h * 0.26, 4, 0, 0, Math.PI * 2); CX.fill();
+  pgSuave(px, py + 2, e.h * 0.28, 4.4, '0,0,0', .42);
   let anim = 'walk', t = e.animT, alpha = 1;
   if (e.dieT >= 0) {
     anim = MAN[e.g] && MAN[e.g].anims.dead ? 'dead' : 'hurt';
@@ -38419,7 +38445,7 @@ function drawHUD() {
     CX.fillStyle = GAME.combo >= 5 ? '#ffcf55' : '#8fe4ff';
     CX.font = 'bold ' + Math.min(22, 13 + GAME.combo) + 'px "Courier New"';
     CX.shadowColor = CX.fillStyle; CX.shadowBlur = 10;
-    CX.fillText('COMBO x' + GAME.combo, W / 2, 106); CX.shadowBlur = 0;
+    CX.fillText('COMBO x' + GAME.combo, W / 2, 88); CX.shadowBlur = 0;   // V116.2: a 106 caía sobre el letrero de la puerta
   }
   if (GAME.hordeMessageT > 0) {
     const a = Math.min(1, GAME.hordeMessageT / 24, (180 - GAME.hordeMessageT) / 18 + 0.1);

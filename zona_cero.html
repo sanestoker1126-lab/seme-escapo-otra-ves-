@@ -21,13 +21,49 @@
 #hitmarker.crit::before,#hitmarker.crit::after{background:#ffd073;width:28px;margin-left:-14px}
 #hitmarker.kill::before,#hitmarker.kill::after{background:#ff5a3c;width:30px;height:4px;margin-left:-15px}
 </style></head><body><main class="app"><header><div><small>Guadalajara · Tlaquepaque · Tonalá · Campaña metropolitana · V52</small><h1>Calle infectada · Sofía, Zona cero</h1></div><div class="buttons"><button id="sound" class="tool">♫ Audio</button><button id="pause" class="tool">Ⅱ Pausa</button><button id="restart" class="tool">↻ Reiniciar</button><button id="cameraMode" class="tool" aria-label="Cambiar vista de cámara">📷 Media</button><button id="cameraCenter" class="tool" aria-label="Centrar cámara">◎ Centrar</button></div></header><section class="viewport" id="viewport" aria-label="Calle 3D vista desde arriba"><canvas id="game" aria-label="Muévete por la calle y observa el camino desde arriba"></canvas><div class="hud"><div class="badge">VIDA <b id="hp">3/3</b></div><div class="badge">BAJAS <b id="kills">0</b></div><div class="badge badge-score">PUNTOS <b id="score">0</b></div><div class="badge">COMBO <b id="hits">x1</b></div><div class="badge badge-upgrade">MEJORA <b id="upgradeHud">0</b></div><div class="badge">ZONA <b id="levelHud">1 · CENTRO</b></div><div class="badge wave-badge">OLEADA <b id="waveHud">0</b></div><div class="badge">OBJETIVO <b id="objectiveHud">Sobrevive</b></div><div class="badge">MUNICIÓN <span id="ammoIcon" class="item-icon"></span><b id="ammo">12/48</b></div><div class="badge">MARCA <b id="markHud">—</b></div><div class="badge"><span id="timerLabel">TIEMPO</span> <b id="timer">0:00</b></div></div><div class="elite-hud" id="eliteHud"><span id="eliteName">ÉLITE</span><div class="elite-track"><div id="eliteFill"></div></div></div><div class="toast" id="toast" role="status" aria-live="polite"></div><div class="big-banner" id="bigBanner" aria-live="polite"><div class="big-banner-title" id="bigBannerTitle"></div><div class="big-banner-sub" id="bigBannerSub"></div></div><div class="sofia-line" id="sofiaLine" role="status" aria-live="polite"><b>SOFÍA</b><span id="sofiaText"></span></div><div class="assist-indicator" id="assistIndicator">⊙ OBJETIVO</div><div class="damage-vignette" id="damageVignette"></div><div class="reticle" id="reticle" aria-hidden="true"></div><div id="hitmarker" aria-hidden="true"></div><div class="touch"><div class="stick" id="stick" aria-label="Joystick para moverte en dos direcciones"><div class="knob" id="knob"></div></div><div class="actions"><button id="crouchBtn" class="melee act" aria-label="Agacharse o levantarse: disparo más preciso y fuerte, movimiento lento">🧎<small>AGACHADA</small></button><button id="markBtn" class="melee act" aria-label="Señalar y marcar al infectado más peligroso">🎯<small>SEÑALAR</small></button><button id="jumpBtn" class="melee act" aria-label="Saltar">⬆<small>SALTO</small></button><button id="dodgeBtn" class="melee act" aria-label="Esquivar con un impulso corto">💨<small>ESQUIVA</small></button><button id="melee" class="melee" aria-label="Golpear con arma cuerpo a cuerpo">🗡️<small>ATAQUE</small></button><button id="fire" class="fire" aria-label="Mantén y arrastra para apuntar y disparar"><span id="fireKnob" class="fire-knob">FUEGO</span></button></div></div><div class="banner" id="banner"><div class="panel" id="panel"><div class="icon">🧟‍♂️</div><h2 id="title">SOFÍA · ZONA CERO — ÁREA METROPOLITANA V52</h2><p id="desc">Campaña metropolitana con un jefe al cierre de cada zona, más supervivencia, contrarreloj y solo a golpes. Tu progreso y récords se guardan aquí.</p><p class="help">Joystick: caminar · FUEGO: apuntar y disparar · 🗡️ golpe · ⬆ SALTO · 💨 ESQUIVA · 🧎 AGACHADA (alterna; más lenta, disparo más preciso y fuerte) · 🎯 SEÑALAR marca al más peligroso · WASD/J/V/R en teclado, K salto, L o Shift esquiva, C agachada y F señalar · Esc pausa · Q/E armas. Los infectados levantan los brazos antes de golpear: esquiva o salta para que fallen. Busca tortas ahogadas para curarte. Música adaptativa por zona: sube con las oleadas y respira entre ellas. Sofía se ve con sus frames 3D en el gameplay y habla con subtítulos; cambia a la procedural con 🎞️ y apaga las frases con 💬. Sofía se ve de frente, de lado, de espalda y en diagonal según hacia dónde camine o apunte, saltando, agachándose, celebrando, cayendo y señalando en todos los ángulos, con armas, ítems, municiones, balas e impactos según la superficie que golpeen. La puntería marca en turquesa al infectado al que vas a disparar y prefiere al marcado, al élite y al que está a punto de golpearte; el botón FUEGO es más grande, se arrastra para apuntar disparando y muestra la recarga en su anillo. Las fachadas y la calle tienen más detalle por zona: locales, balcones, ventanas encendidas, alcantarillas y skyline. Cada nivel tiene su estructura y sus edificios propios: plaza colonial en el Centro, naves de mercado en San Juan de Dios, avenida alta en la Calzada, hoteles de neon en Juarez, glorieta en La Minerva, casas bajas de colores en Tlaquepaque y casas-taller en Tonalá, cada zona con su ambiente sonoro; el modo libre rota la zona completa en cada oleada. Cada nivel se juega distinto: dispara a la campana del Centro, rompe puestos y tanques de gas en el Mercado, sal de las vías cuando pase el tren ligero en la Calzada, electrifica charcos rompiendo el neón en Juárez, cúrate en el anillo de la fuente de La Minerva, rompe cántaros sorpresa en Tlaquepaque y usa los hornos de alfarero en Tonalá; la pelea contra cada jefe usa su arena y los props reaccionan a sus ataques. Cada nivel esconde 3 secretos tapatíos coleccionables y un reto opcional, y al cerrarlo ganas medalla de bronce, plata u oro según tu tiempo, el daño recibido y lo que descubriste. Y el barrio está vivo en cada nivel: palomas que levantan vuelo en la plaza, vapor de birria en el Mercado, semáforo del tren ligero en la Calzada, ondas en los charcos de Juárez, chorros en la fuente de La Minerva, papel picado ondeando en Tlaquepaque y humo de hornos en Tonalá. Y los infectados son del barrio: gorra de jacaranda en el Centro, mandil de birria en el Mercado, chaleco del tren ligero en la Calzada, banda de neón en Juárez, flor de glorieta en La Minerva, papel picado en Tlaquepaque y barro en Tonalá. Y cada jefe ya tiene su propio cuerpo: el Campanero con su campana, la Patrona con su cuchillo de birria, el Maquinista con su llave, el Rey del Neón con su bastón de neón, la Guardiana con lanza y escudo, el Alfarero con su cántaro y el Señor del Cerro con su bastón de cruz y corona de barro. Y el botín también es del barrio: cada pickup lleva el anillo y el emblema de su zona —flor de jacaranda en el Centro, trompo de birria en el Mercado, boleto del tren ligero en la Calzada, foco de neón en Juárez, flor de glorieta en La Minerva, papel picado en Tlaquepaque y cántaro de barro en Tonalá. Y el transporte también es del barrio: taxis y patrullas en el Centro, pickups y vans de carga en el Mercado y Tonalá, patrullas pickup en la Calzada, SUVs negras y taxis en la noche de Juárez, sedanes claros en La Minerva y, en el andador de Tlaquepaque sin autos, su carretilla de alfarería —cada vehículo con el anillo y el emblema de su zona. Y cada jefe pelea en su arena del barrio: al aparecer se levanta el arco de entrada con su motivo —campana en el Centro, banderines en el Mercado, señal del tren en la Calzada, neón en Juárez, flor de glorieta en La Minerva, papel picado en Tlaquepaque y cántaros en Tonalá— con el óvalo de su zona en el suelo.</p><div class="audio-row"><button class="tool" id="musicToggle" aria-label="Activar o silenciar la música">🎵 Música</button><label>🎵 <input type="range" id="musicVol" min="0" max="100" value="70" aria-label="Volumen de la música"></label><label>🔊 <input type="range" id="sfxVol" min="0" max="100" value="80" aria-label="Volumen de los efectos"></label><button class="tool" id="hapticsToggle" aria-label="Activar o apagar la vibración del teléfono">📳 Vibración</button><button class="tool" id="subsToggle" aria-label="Activar o apagar las frases de Sofía">💬 Frases</button><button class="tool" id="assistToggle" aria-label="Nivel de asistencia de puntería: suave, normal o fuerte">🎯 Puntería: Normal</button><button class="tool" id="spriteToggle" aria-label="Alternar entre Sofía con frames 3D y Sofía procedural">🎞️ Sofía 3D</button></div><div class="levels" id="levelSelect" aria-label="Selector de nivel"></div><div class="banner-actions"><button class="start" id="start">ENTRAR AL CENTRO</button><button class="tool" id="retryLevel">↻ Reintentar nivel</button><button class="tool" id="menuBtn">☰ Niveles</button></div></div></div></section><footer class="controls"><div class="keyboard">WASD / flechas: moverte · J o Espacio: disparar · V: ataque · K: salto · L o Shift: esquiva · C: agachada · F: señalar · R: recargar · 1–3 o Q/E: armas · Esc: pausa · M: audio</div><div class="weapons"><button class="weapon sel" data-weapon="0">PISTOLA</button><button class="weapon" data-weapon="1">ESCOPETA</button><button class="weapon" data-weapon="2">RÁFAGA</button><button id="reload" class="weapon">↻ RECARGAR</button></div></footer></main><script>
-(()=>{'use strict';const $=id=>document.getElementById(id),canvas=$('game'),gl=canvas.getContext('webgl',{antialias:true,alpha:false});if(!gl){$('title').textContent='WebGL no disponible';$('desc').textContent='Este navegador necesita WebGL para mostrar la calle 3D. Prueba abrir el juego en un navegador compatible.';$('start').disabled=true;return}
+(()=>{'use strict';const $=id=>document.getElementById(id),canvas=$('game'),CTX={antialias:false,alpha:false,powerPreference:'high-performance'};
+// V116.2: WebGL2 da bordes lisos (MSAA) y profundidad de 24 bits; «?gl=1» obliga al respaldo WebGL1 para probarlo.
+// V116.2: si el teléfono suelta la memoria de video al salir y volver, la página se arma otra vez en vez de quedarse en negro.
+canvas.addEventListener('webglcontextlost',e=>e.preventDefault());canvas.addEventListener('webglcontextrestored',()=>location.reload());
+let gl=/[?&]gl=1\b/.test(location.search)?null:canvas.getContext('webgl2',CTX);const GL2=!!gl;if(!gl)gl=canvas.getContext('webgl',CTX);if(!gl){$('title').textContent='WebGL no disponible';$('desc').textContent='Este navegador necesita WebGL para mostrar la calle 3D. Prueba abrir el juego en un navegador compatible.';$('start').disabled=true;return}
 const V=(x=0,y=0,z=0)=>({x,y,z}),sub=(a,b)=>V(a.x-b.x,a.y-b.y,a.z-b.z),dot=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z,cross=(a,b)=>V(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x),norm=a=>{const d=Math.hypot(a.x,a.y,a.z)||1;return V(a.x/d,a.y/d,a.z/d)},mat=()=>new Float32Array(16);function perspective(o,fov,aspect,n,f){const t=1/Math.tan(fov/2),q=1/(n-f);o.fill(0);o[0]=t/aspect;o[5]=t;o[10]=(f+n)*q;o[11]=-1;o[14]=2*f*n*q;return o}function lookAt(o,e,t){const z=norm(sub(e,t));let x=norm(cross(V(0,1,0),z));if(Math.hypot(x.x,x.y,x.z)<1e-7)x=norm(cross(V(1,0,0),z));const y=cross(z,x);o[0]=x.x;o[1]=y.x;o[2]=z.x;o[3]=0;o[4]=x.y;o[5]=y.y;o[6]=z.y;o[7]=0;o[8]=x.z;o[9]=y.z;o[10]=z.z;o[11]=0;o[12]=-dot(x,e);o[13]=-dot(y,e);o[14]=-dot(z,e);o[15]=1;return o}const modelMat=mat(),viewMat=mat(),projMat=mat();function model(p,s,r=0){const c=Math.cos(r),t=Math.sin(r),o=modelMat;o[0]=c*s.x;o[1]=0;o[2]=-t*s.x;o[3]=0;o[4]=0;o[5]=s.y;o[6]=0;o[7]=0;o[8]=t*s.z;o[9]=0;o[10]=c*s.z;o[11]=0;o[12]=p.x;o[13]=p.y;o[14]=p.z;o[15]=1;return o}
-const vs='precision mediump float;attribute vec3 p,n;attribute vec2 uv;uniform mat4 M,V,P;uniform vec3 C;uniform float material;uniform vec3 uSunDir;uniform vec3 uSunCol;uniform vec3 uHemiSky;uniform vec3 uHemiGnd;uniform vec3 uFog;varying vec3 c;varying float fog;varying vec3 worldPos;varying vec2 vUv;varying vec3 vN;varying vec3 vView;void main(){vec4 world=M*vec4(p,1.);worldPos=world.xyz;vUv=uv;vec4 view=V*world;vView=view.xyz;vec3 scale2=vec3(dot(M[0].xyz,M[0].xyz),dot(M[1].xyz,M[1].xyz),dot(M[2].xyz,M[2].xyz));vec3 N=normalize(mat3(M)*(n/max(scale2,vec3(.0001))));vN=N;float sun=max(dot(N,normalize(uSunDir)),0.);vec3 hemi=mix(uHemiGnd,uHemiSky,N.y*.5+.5);vec3 viewN=normalize(mat3(V)*N);float rim=pow(1.-abs(viewN.z),3.)*.12;c=C*(hemi*.92+uSunCol*sun*.55)+rim*mix(uHemiSky,vec3(1.),.35);if(material>2.5&&material<3.5)c=C*1.75;fog=clamp((length(view.xyz)-uFog.x)/uFog.y,0.,uFog.z);gl_Position=P*view;}';
-const fs='precision mediump float;varying vec3 c;varying float fog;varying vec3 worldPos;varying vec2 vUv;varying vec3 vN;varying vec3 vView;uniform float material;uniform sampler2D atlas;uniform sampler2D atlas2;uniform float texId;uniform float texMode;uniform float texScale;uniform float detail;uniform vec3 fogColor;uniform float uWet;uniform vec3 uRefl;void main(){vec3 color=c;if(texId>-0.5){vec2 uv;float id=texId;if(texMode>2.5){if(abs(vN.y)>.65){id=4.;uv=worldPos.xz/5.;}else uv=(abs(vN.x)>abs(vN.z)?vec2(worldPos.z,worldPos.y):vec2(worldPos.x,worldPos.y))/texScale;}else if(texMode>1.5){uv=worldPos.xz/texScale;}else uv=vUv*texScale;float id2=id>15.5?id-16.:id;vec2 tile=id>15.5?vec2(mod(id2,4.),15.-floor(id2/4.)):vec2(mod(id2,4.),3.-floor(id2/4.));vec3 tex=id>15.5?texture2D(atlas2,(tile+fract(uv))/vec2(4.,16.)).rgb:texture2D(atlas,(tile+fract(uv))/4.).rgb;if(id>15.5)color=tex*(material>2.5?1.08:clamp(dot(c,vec3(.333))*1.9,.12,1.12));else color*=mix(vec3(1.),tex*1.12,detail);}float fres=pow(1.-max(dot(normalize(vN),normalize(-vView)),0.),2.);if(material>3.5)color=mix(color,uRefl,.18+.30*fres);else if(material>.5&&material<1.5){color*=1.-.38*uWet;color+=uRefl*fres*uWet*.38;}vec3 lit=pow(max(color,0.),vec3(.90));gl_FragColor=vec4(mix(lit,fogColor,fog),1.);}';
-function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}const prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));const loc={p:gl.getAttribLocation(prog,'p'),n:gl.getAttribLocation(prog,'n'),M:gl.getUniformLocation(prog,'M'),V:gl.getUniformLocation(prog,'V'),P:gl.getUniformLocation(prog,'P'),C:gl.getUniformLocation(prog,'C'),material:gl.getUniformLocation(prog,'material'),uv:gl.getAttribLocation(prog,'uv'),atlas:gl.getUniformLocation(prog,'atlas'),atlas2:gl.getUniformLocation(prog,'atlas2'),texId:gl.getUniformLocation(prog,'texId'),texMode:gl.getUniformLocation(prog,'texMode'),texScale:gl.getUniformLocation(prog,'texScale'),detail:gl.getUniformLocation(prog,'detail'),fogColor:gl.getUniformLocation(prog,'fogColor'),uSunDir:gl.getUniformLocation(prog,'uSunDir'),uSunCol:gl.getUniformLocation(prog,'uSunCol'),uHemiSky:gl.getUniformLocation(prog,'uHemiSky'),uHemiGnd:gl.getUniformLocation(prog,'uHemiGnd'),uFog:gl.getUniformLocation(prog,'uFog'),uWet:gl.getUniformLocation(prog,'uWet'),uRefl:gl.getUniformLocation(prog,'uRefl')};const meshes={};function mesh(name,positions,normals,uvs){const bp=gl.createBuffer(),bn=gl.createBuffer(),bu=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bp);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(positions),gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,bn);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(normals),gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,bu);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(uvs||positions.map(()=>0)),gl.STATIC_DRAW);meshes[name]={bp,bn,bu,count:positions.length/3}}function cube(){const p=[],n=[],u=[],faces=[[[0,0,1],[[-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5]]],[[0,0,-1],[[.5,-.5,-.5],[-.5,-.5,-.5],[-.5,.5,-.5],[.5,.5,-.5]]],[[1,0,0],[[.5,-.5,.5],[.5,-.5,-.5],[.5,.5,-.5],[.5,.5,.5]]],[[-1,0,0],[[-.5,-.5,-.5],[-.5,-.5,.5],[-.5,.5,.5],[-.5,.5,-.5]]],[[0,1,0],[[-.5,.5,.5],[.5,.5,.5],[.5,.5,-.5],[-.5,.5,-.5]]],[[0,-1,0],[[-.5,-.5,-.5],[.5,-.5,-.5],[.5,-.5,.5],[-.5,-.5,.5]]]];for(const [nn,v]of faces)for(const i of[0,1,2,0,2,3]){p.push(...v[i]);n.push(...nn);u.push([0,0,1,0,1,1,0,1][i*2],[0,0,1,0,1,1,0,1][i*2+1])}return[p,n,u]}function sphere(seg=14,rings=10){const p=[],n=[],u=[];for(let y=0;y<rings;y++)for(let x=0;x<seg;x++){const pt=(a,b)=>[Math.sin(a)*Math.cos(b),Math.cos(a),Math.sin(a)*Math.sin(b)],a=pt(y*Math.PI/rings,x*2*Math.PI/seg),b=pt((y+1)*Math.PI/rings,x*2*Math.PI/seg),c=pt((y+1)*Math.PI/rings,(x+1)*2*Math.PI/seg),d=pt(y*Math.PI/rings,(x+1)*2*Math.PI/seg);const qu=[[x/seg,y/rings],[x/seg,(y+1)/rings],[(x+1)/seg,(y+1)/rings],[(x+1)/seg,y/rings]];for(const [qi,q]of[a,d,b,d,c,b].entries()){p.push(...q);n.push(...q);u.push(...qu[[0,3,1,3,2,1][qi]])}}return[p,n,u]}function flaredSkirt(seg=28){const p=[],n=[],u=[],top=.34,bottom=.51,slope=bottom-top;for(let i=0;i<seg;i++){const a=i*2*Math.PI/seg,b=(i+1)*2*Math.PI/seg,pt=(r,t,y)=>[Math.cos(t)*r,y,Math.sin(t)*r],v0=pt(top,a,.5),v1=pt(bottom,a,-.5),v2=pt(bottom,b,-.5),v3=pt(top,b,.5);const normal=(t)=>{const l=Math.hypot(Math.cos(t),slope,Math.sin(t));return[Math.cos(t)/l,slope/l,Math.sin(t)/l]};for(const [v,t] of[[v0,a],[v2,b],[v1,a],[v0,a],[v3,b],[v2,b]]){p.push(...v);n.push(...normal(t));u.push(t/(2*Math.PI),v[1]+.5)}for(const [v,nm] of[[v0,[0,1,0]],[ [0,.5,0],[0,1,0] ],[v3,[0,1,0]],[v1,[0,-1,0]],[[0,-.5,0],[0,-1,0]],[v2,[0,-1,0]]]){p.push(...v);n.push(...nm);u.push(.5,.5)}}return[p,n,u]}let a=cube();mesh('cube',a[0],a[1],a[2]);a=sphere();mesh('sphere',a[0],a[1],a[2]);a=flaredSkirt();mesh('flared',a[0],a[1],a[2]);function torus(seg=20,tube=5){const p=[],n=[],u=[];for(let i=0;i<seg;i++)for(let j=0;j<tube;j++){const point=(u,v)=>{const ang=2*Math.PI*u/seg,pol=2*Math.PI*v/tube,rr=.5+.11*Math.cos(pol);return [rr*Math.cos(ang),.11*Math.sin(pol),rr*Math.sin(ang)]},q=[point(i,j),point(i+1,j),point(i+1,j+1),point(i,j+1)];for(const k of[0,1,2,0,2,3]){const v=q[k],nx=Math.cos(2*Math.PI*(i+(k===1||k===2?1:0))/seg)*Math.cos(2*Math.PI*(j+(k===2||k===3?1:0))/tube),nz=Math.sin(2*Math.PI*(i+(k===1||k===2?1:0))/seg)*Math.cos(2*Math.PI*(j+(k===2||k===3?1:0))/tube),ny=Math.sin(2*Math.PI*(j+(k===2||k===3?1:0))/tube);p.push(...v);n.push(nx,ny,nz);u.push((i+(k===1||k===2?1:0))/seg,(j+(k===2||k===3?1:0))/tube)}}return[p,n,u]}a=torus();mesh('ring',a[0],a[1],a[2]);
+// V116.2 · Pintado de la calle. Antes: atlas leído con fract(uv) (hileras de puntos negros en cada unión), profundidad de
+// 16 bits (parpadeo al andar), sombras y humo como discos y bolas macizas, y más de mil pintadas por cuadro.
+// Ahora: una textura por losa, piezas iguales juntas, bordes lisos (MSAA) y manchas suaves mezcladas.
+const PREC='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
+const vs='precision highp float;attribute vec3 p,n;attribute vec2 uv;attribute vec4 iA,iB,iC,iD;uniform mat4 V,P;uniform vec3 uSunDir,uSunCol,uHemiSky,uHemiGnd;varying vec4 vC,vT;varying vec3 vN,vView;void main(){float co=cos(iA.w),se=sin(iA.w);vec3 q=p*iB.xyz,w=vec3(co*q.x+se*q.z,q.y,co*q.z-se*q.x)+iA.xyz,m=n/max(abs(iB.xyz),vec3(.0001)),N=normalize(vec3(co*m.x+se*m.z,m.y,co*m.z-se*m.x));vec4 view=V*vec4(w,1.);float mat=iC.w;if(mat>4.5)N=vec3(0.,1.,0.);vN=N;vView=view.xyz;vec3 luz=mix(uHemiGnd,uHemiSky,N.y*.5+.5)*1.08+uSunCol*max(dot(N,uSunDir),0.)*.55;float pie=1.-.30*(1.-smoothstep(0.,1.8,w.y))*(1.-abs(N.y));vec3 c=iC.rgb*luz*pie;if(mat>2.5&&mat<3.5)c=iC.rgb*1.18;vec2 u;if(iD.x>2.5){if(abs(N.y)>.65)u=w.xz/iD.y-2.*floor(iA.xz/iD.y*.5);else{float a=abs(N.x)>abs(N.z)?w.z:w.x,b=abs(N.x)>abs(N.z)?iA.z:iA.x;u=vec2(a/iD.y-2.*floor(b/iD.y*.5),w.y/iD.y);}}else if(iD.x>1.5)u=w.xz/iD.y-2.*floor(iA.xz/iD.y*.5);else u=uv*iD.y;vC=vec4(c,1.);vT=vec4(u,iD.z,mat);gl_Position=P*view;}';
+const fs=PREC+'varying vec4 vC,vT;varying vec3 vN,vView;uniform sampler2D tex;uniform float uTex,uWet,detail;uniform vec3 fogColor,uRefl,uNie;void main(){vec3 col=vC.rgb;float mat=vT.w;if(uTex>.5){vec3 t=texture2D(tex,vT.xy).rgb;if(vT.z>.5)col=mat>2.5?t*1.04:t*clamp(dot(col,vec3(.3333))*1.9,.46,1.02);else col*=mix(vec3(1.),t*1.12,detail);}float d=length(vView),f=clamp(1.-dot(normalize(vN),-vView/max(d,.001)),0.,1.);f*=f;if(mat>3.5&&mat<4.5)col=mix(col,uRefl,.18+.30*f);else if(mat>.5&&mat<1.5){col*=1.-.28*uWet;col+=uRefl*f*uWet*.34;}gl_FragColor=vec4(mix(pow(max(col,vec3(0.)),vec3(.90)),fogColor,clamp((d-uNie.x)/uNie.y,0.,uNie.z)),1.);}';
+function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
+function programa(v,f,cero,atr,uni){const g=gl.createProgram();gl.attachShader(g,shader(gl.VERTEX_SHADER,v));gl.attachShader(g,shader(gl.FRAGMENT_SHADER,f));gl.bindAttribLocation(g,0,cero);gl.linkProgram(g);if(!gl.getProgramParameter(g,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(g));const l={};for(const k of atr)l[k]=gl.getAttribLocation(g,k);for(const k of uni)l[k]=gl.getUniformLocation(g,k);return[g,l]}
+const[prog,loc]=programa(vs,fs,'p',['p','n','uv','iA','iB','iC','iD'],['V','P','tex','uTex','detail','fogColor','uSunDir','uSunCol','uHemiSky','uHemiGnd','uNie','uWet','uRefl']);
+// Piezas repetidas: 16 números por pieza (sitio+giro · tamaño+alfa · color+material · textura).
+const JUNTAS=GL2?{pinta:(m,c,n)=>gl.drawArraysInstanced(m,0,c,n),paso:(l,k)=>gl.vertexAttribDivisor(l,k)}:(()=>{const x=gl.getExtension('ANGLE_instanced_arrays');return x?{pinta:(m,c,n)=>x.drawArraysInstancedANGLE(m,0,c,n),paso:(l,k)=>x.vertexAttribDivisorANGLE(l,k)}:null})();
+const pzBuf=gl.createBuffer();let pz=new Float32Array(16*3072);
+function pzCabe(n){if(pz.length<n*16)pz=new Float32Array(Math.max(n*16,pz.length*2))}
+function pzSube(n){gl.bindBuffer(gl.ARRAY_BUFFER,pzBuf);gl.bufferData(gl.ARRAY_BUFFER,pz.subarray(0,Math.max(1,n)*16),gl.DYNAMIC_DRAW)}
+function pzPinta(l,ini,n,modo,cuenta){const at=[l.iA,l.iB,l.iC,l.iD];
+ if(JUNTAS){gl.bindBuffer(gl.ARRAY_BUFFER,pzBuf);for(let k=0;k<4;k++){gl.enableVertexAttribArray(at[k]);gl.vertexAttribPointer(at[k],4,gl.FLOAT,false,64,ini*64+k*16);JUNTAS.paso(at[k],1)}JUNTAS.pinta(modo,cuenta,n)}
+ else for(let i=ini;i<ini+n;i++){for(let k=0;k<4;k++){const o=i*16+k*4;gl.vertexAttrib4f(at[k],pz[o],pz[o+1],pz[o+2],pz[o+3])}gl.drawArrays(modo,0,cuenta)}}
+function pzFin(l){if(JUNTAS)for(const a of[l.iA,l.iB,l.iC,l.iD]){JUNTAS.paso(a,0);gl.disableVertexAttribArray(a)}}
+const meshes={};function mesh(name,positions,normals,uvs){const bp=gl.createBuffer(),bn=gl.createBuffer(),bu=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bp);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(positions),gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,bn);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(normals),gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,bu);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(uvs||positions.map(()=>0)),gl.STATIC_DRAW);meshes[name]={bp,bn,bu,count:positions.length/3,i:Object.keys(meshes).length}}function cube(){const p=[],n=[],u=[],faces=[[[0,0,1],[[-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5]]],[[0,0,-1],[[.5,-.5,-.5],[-.5,-.5,-.5],[-.5,.5,-.5],[.5,.5,-.5]]],[[1,0,0],[[.5,-.5,.5],[.5,-.5,-.5],[.5,.5,-.5],[.5,.5,.5]]],[[-1,0,0],[[-.5,-.5,-.5],[-.5,-.5,.5],[-.5,.5,.5],[-.5,.5,-.5]]],[[0,1,0],[[-.5,.5,.5],[.5,.5,.5],[.5,.5,-.5],[-.5,.5,-.5]]],[[0,-1,0],[[-.5,-.5,-.5],[.5,-.5,-.5],[.5,-.5,.5],[-.5,-.5,.5]]]];for(const [nn,v]of faces)for(const i of[0,1,2,0,2,3]){p.push(...v[i]);n.push(...nn);u.push([0,0,1,0,1,1,0,1][i*2],[0,0,1,0,1,1,0,1][i*2+1])}return[p,n,u]}function sphere(seg=14,rings=10){const p=[],n=[],u=[];for(let y=0;y<rings;y++)for(let x=0;x<seg;x++){const pt=(a,b)=>[Math.sin(a)*Math.cos(b),Math.cos(a),Math.sin(a)*Math.sin(b)],a=pt(y*Math.PI/rings,x*2*Math.PI/seg),b=pt((y+1)*Math.PI/rings,x*2*Math.PI/seg),c=pt((y+1)*Math.PI/rings,(x+1)*2*Math.PI/seg),d=pt(y*Math.PI/rings,(x+1)*2*Math.PI/seg);const qu=[[x/seg,y/rings],[x/seg,(y+1)/rings],[(x+1)/seg,(y+1)/rings],[(x+1)/seg,y/rings]];for(const [qi,q]of[a,d,b,d,c,b].entries()){p.push(...q);n.push(...q);u.push(...qu[[0,3,1,3,2,1][qi]])}}return[p,n,u]}function flaredSkirt(seg=28){const p=[],n=[],u=[],top=.34,bottom=.51,slope=bottom-top;for(let i=0;i<seg;i++){const a=i*2*Math.PI/seg,b=(i+1)*2*Math.PI/seg,pt=(r,t,y)=>[Math.cos(t)*r,y,Math.sin(t)*r],v0=pt(top,a,.5),v1=pt(bottom,a,-.5),v2=pt(bottom,b,-.5),v3=pt(top,b,.5);const normal=(t)=>{const l=Math.hypot(Math.cos(t),slope,Math.sin(t));return[Math.cos(t)/l,slope/l,Math.sin(t)/l]};for(const [v,t] of[[v0,a],[v2,b],[v1,a],[v0,a],[v3,b],[v2,b]]){p.push(...v);n.push(...normal(t));u.push(t/(2*Math.PI),v[1]+.5)}for(const [v,nm] of[[v0,[0,1,0]],[ [0,.5,0],[0,1,0] ],[v3,[0,1,0]],[v1,[0,-1,0]],[[0,-.5,0],[0,-1,0]],[v2,[0,-1,0]]]){p.push(...v);n.push(...nm);u.push(.5,.5)}}return[p,n,u]}let a=cube();mesh('cube',a[0],a[1],a[2]);a=sphere();mesh('sphere',a[0],a[1],a[2]);a=flaredSkirt();mesh('flared',a[0],a[1],a[2]);function torus(seg=20,tube=5){const p=[],n=[],u=[];for(let i=0;i<seg;i++)for(let j=0;j<tube;j++){const point=(u,v)=>{const ang=2*Math.PI*u/seg,pol=2*Math.PI*v/tube,rr=.5+.11*Math.cos(pol);return [rr*Math.cos(ang),.11*Math.sin(pol),rr*Math.sin(ang)]},q=[point(i,j),point(i+1,j),point(i+1,j+1),point(i,j+1)];for(const k of[0,1,2,0,2,3]){const v=q[k],nx=Math.cos(2*Math.PI*(i+(k===1||k===2?1:0))/seg)*Math.cos(2*Math.PI*(j+(k===2||k===3?1:0))/tube),nz=Math.sin(2*Math.PI*(i+(k===1||k===2?1:0))/seg)*Math.cos(2*Math.PI*(j+(k===2||k===3?1:0))/tube),ny=Math.sin(2*Math.PI*(j+(k===2||k===3?1:0))/tube);p.push(...v);n.push(nx,ny,nz);u.push((i+(k===1||k===2?1:0))/seg,(j+(k===2||k===3?1:0))/tube)}}return[p,n,u]}a=torus();mesh('ring',a[0],a[1],a[2]);
 function cone(seg=14){const p=[],n=[],u=[];for(let i=0;i<seg;i++){const a0=i*2*Math.PI/seg,a1=(i+1)*2*Math.PI/seg,v0=[Math.cos(a0)*.5,-.5,Math.sin(a0)*.5],v1=[Math.cos(a1)*.5,-.5,Math.sin(a1)*.5],top=[0,.5,0];for(const [v,uu] of [[v0,i/seg],[v1,(i+1)/seg],[top,(i+.5)/seg]]){p.push(...v);n.push(v[0],.45,v[2]);u.push(uu,v[1]+.5)}p.push(...v0,0,-.5,0,...v1);n.push(0,-1,0,0,-1,0,0,-1,0);u.push(i/seg,0,.5,.5,(i+1)/seg,0)}return[p,n,u]}a=cone();mesh('cone',a[0],a[1],a[2]);a=cone(4);mesh('pyramid',a[0],a[1],a[2]);
 function cyl(seg=14){const p=[],n=[],u=[];for(let i=0;i<seg;i++){const a0=i*2*Math.PI/seg,a1=(i+1)*2*Math.PI/seg,c0=Math.cos(a0),s0=Math.sin(a0),c1=Math.cos(a1),s1=Math.sin(a1),quad=[[c0*.5,-.5,s0*.5],[c1*.5,-.5,s1*.5],[c1*.5,.5,s1*.5],[c0*.5,.5,s0*.5]];for(const j of [0,1,2,0,2,3]){p.push(...quad[j]);n.push(j===1||j===2?c1:c0,0,j===1||j===2?s1:s0);u.push((i+(j===1||j===2?1:0))/seg,quad[j][1]+.5)}p.push(c0*.5,.5,s0*.5,0,.5,0,c1*.5,.5,s1*.5);n.push(0,1,0,0,1,0,0,1,0);u.push(i/seg,1,.5,.5,(i+1)/seg,1);p.push(c1*.5,-.5,s1*.5,0,-.5,0,c0*.5,-.5,s0*.5);n.push(0,-1,0,0,-1,0,0,-1,0);u.push((i+1)/seg,0,.5,.5,i/seg,0)}return[p,n,u]}a=cyl();mesh('cyl',a[0],a[1],a[2]);
+// V116.2 · Techos a cuatro aguas, frontón, aro plano y toldo inclinado: antes eran una pirámide girada 45° que salía torcida
+// y un aro de tubo que se veía como una rampa.
+function caras(lista){const p=[],n=[],u=[];for(const f of lista){const[a,b,c]=f,U=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],W=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],N=[U[1]*W[2]-U[2]*W[1],U[2]*W[0]-U[0]*W[2],U[0]*W[1]-U[1]*W[0]],l=Math.hypot(...N)||1,q=f.uv||f.map(v=>[v[0]+v[2]+.5,v[1]+.5]);for(let i=2;i<f.length;i++)for(const k of[0,i-1,i]){p.push(...f[k]);n.push(N[0]/l,N[1]/l,N[2]/l);u.push(...q[k])}}return[p,n,u]}
+{const h=.5,A=[-h,-h,h],B=[h,-h,h],C=[h,-h,-h],D=[-h,-h,-h],R=[0,h,.3],T=[0,h,-.3];a=caras([[A,B,R],[B,C,T,R],[C,D,T],[D,A,R,T]]);mesh('techo',...a);
+ a=caras([[[h,-h,h],[h,-h,-h],[h,h,0]],[[-h,-h,-h],[-h,-h,h],[-h,h,0]],[[-h,-h,h],[h,-h,h],[h,h,0],[-h,h,0]],[[h,-h,-h],[-h,-h,-h],[-h,h,0],[h,h,0]]]);mesh('fronton',...a);
+ const lona=[[-h,h,-h],[-h,-.12,h],[h,-.12,h],[h,h,-h]],vuelo=[[-h,-.12,h],[-h,-h,h],[h,-h,h],[h,-.12,h]];lona.uv=[[0,1],[0,.2],[1,.2],[1,1]];vuelo.uv=[[0,.2],[0,0],[1,0],[1,.2]];
+ a=caras([lona,vuelo,[[-h,h,-h],[-h,-.12,-h],[-h,-.12,h]],[[h,h,-h],[h,-.12,h],[h,-.12,-h]]]);mesh('toldo',...a);
+ const an=[],G=44;for(let i=0;i<G;i++){const s=i/G*Math.PI*2,t=(i+1)/G*Math.PI*2,q=(r,y,w)=>[Math.cos(w)*r,y,Math.sin(w)*r];an.push([q(.5,h,s),q(.43,h,s),q(.43,h,t),q(.5,h,t)],[q(.5,-h,s),q(.5,h,s),q(.5,h,t),q(.5,-h,t)],[q(.43,h,s),q(.43,-h,s),q(.43,-h,t),q(.43,h,t)])}a=caras(an);mesh('aro',...a);
+ a=sphere(9,6);mesh('bolita',...a);
+ // Piezas de torno: perfil [radio, alto, renglón de textura] girado sobre su eje. Cántaro, campana, maceta y vidrio de farol.
+ const torno=(pf,lados)=>{const p=[],n=[],u=[],N=pf.map((q,i)=>{const o=pf[Math.max(0,i-1)],w=pf[Math.min(pf.length-1,i+1)],dx=w[0]-o[0],dy=w[1]-o[1],l=Math.hypot(dx,dy)||1;return[dy/l,-dx/l]});
+  for(let j=0;j<pf.length-1;j++)for(let i=0;i<lados;i++){const v=(k,w)=>{const q=pf[k],g=w/lados*Math.PI*2,m=N[k];p.push(Math.cos(g)*q[0],q[1],Math.sin(g)*q[0]);n.push(Math.cos(g)*m[0],m[1],Math.sin(g)*m[0]);u.push(w/lados,q[2]===undefined?q[1]+.5:q[2])};v(j,i);v(j+1,i);v(j+1,i+1);v(j,i);v(j+1,i+1);v(j,i+1)}return[p,n,u]};
+ a=torno([[0,-.5,.07],[.24,-.5,.07],[.37,-.37,.14],[.47,-.18,.32],[.5,0,.5],[.46,.16,.66],[.34,.29,.8],[.22,.36,.88],[.20,.42,.92],[.27,.5,.99],[.21,.5,.97],[.16,.42,.03],[0,.42,.01]],16);mesh('cantaro',...a);
+ a=torno([[0,-.5],[.5,-.5],[.47,-.42],[.39,-.26],[.32,0],[.29,.24],[.22,.38],[.1,.46],[0,.5]],16);mesh('campana',...a);
+ a=torno([[0,-.5,.07],[.34,-.5,.07],[.43,.22,.7],[.5,.26,.76],[.5,.5,.99],[.41,.5,.97],[.40,.38,.03],[0,.38,.01]],14);mesh('maceta',...a);
+ a=torno([[0,-.5],[.28,-.5],[.5,.5],[0,.5]],6);mesh('farol',...a)}
 const input={keys:new Set(),pressed:new Set(),stick:{id:null,x:0,y:0,anchorX:0,anchorY:0},fire:false,aim:{x:0,z:0,active:false,dragged:false},gamepadX:0,gamepadY:0};let state='menu',hudClock=0,roadCacheCell=null,time=0,score=0,kills=0,hp=3,weapon=0,ammo=[12,4,30],reserve=[48,20,120],weaponLevel=[0,0,0],meleeWeapon='bat',hitCount=0,shotCount=0,accHits=0,cool=0,reload=0,meleeCool=0,meleeAnim=0,spawnClock=.7,pickupClock=4,wave=0,waveClock=1.4,waveSpawnLeft=0,waveSpawnClock=0,toastTimer=0,sound=(()=>{try{return localStorage.getItem('sofia-zona-cero-sound')!=='0'}catch(e){return true}})(),audio,autoAim=false,combo=0,comboTimer=0,comboMax=0,hitStop=0,groanClock=2,heartClock=0,waveClearAwarded=true,aimLock=null,assistLevel=(()=>{try{const r=localStorage.getItem('sofia-zona-cero-assist');const v=r===null?1:+r;return v===0||v===2?v:1}catch(e){return 1}})(),hitmarkT=0,triggerHeld=false,lastShotYaw=0,reloadDur=0,markTarget=null,markT=0,markCool=0,hints={move:false,fire:false,reload:false,heal:false,dodge:false,mark:false,crouch:false};const player={pos:V(0,.72,0),vel:V(),yaw:0,inv:0,walk:0,jumpY:0,vy:0,air:false,dodgeT:0,dodgeCool:0,dodgeX:0,dodgeZ:1,dodgeInv:0,evaded:0,jumps:0,dodges:0,crouch:false,crouches:0,marks:0,stunT:0},zombies=[],bullets=[],props=[],streetDecals=[],effects=[],cars=[],pickups=[],carStates=new Map();
 
 // V16 campaña por zonas de Guadalajara: 5 niveles con identidad, objetivo y
@@ -179,10 +215,11 @@ function medalCalc(zi,timeSec,dmg,found,challengeDone){
 function drawSecrets(out){const bob=Math.sin(time*3)*.12;
  for(const sec of secretList()){const dz=sec.z-player.pos.z;
   if(dz>17||dz<-46)continue;
-  if(sec.found){out.push(addBox(V(sec.x,sec.y,sec.z),V(.3,.3,.3),
+  if(sec.found){if(!iconoTex)out.push(addBox(V(sec.x,sec.y,sec.z),V(.3,.3,.3),
    [.45,.42,.38],time,'sphere'));continue}
   out.push(Object.assign(addBox(V(sec.x,.05,sec.z),V(1.7,.03,1.7),
    [1,.85,.35],time*1.6,'ring'),{tag:'lampglow'}));
+  if(iconoTex){out.push(brillo(V(sec.x,sec.y+.2+bob,sec.z),2.5,2.5,[1,.80,.36],.62));icono(out,sec.zi*3+sec.i,sec.x,sec.y+.2+bob,sec.z,1.15);continue}
   out.push(Object.assign(addBox(V(sec.x,sec.y+bob,sec.z),V(.52,.52,.52),
    [1,.82,.30],time*2.2,'sphere','lampglow'),{tag:'lampglow'}));
   out.push(Object.assign(addBox(V(sec.x,sec.y+.62+bob,sec.z),V(.18,.34,.18),
@@ -217,6 +254,7 @@ function lifeTick(dt){for(const[k,v]of lifeState){
 function lifeBox(out,x,y,z,sx,sy,sz,col,yaw,mesh,glow){
  const e=addBox(V(x,y,z),V(sx,sy,sz),col,yaw||0,mesh||'cube',glow);
  e.tag='life';out.push(e);lifeDrawn++}
+function manchaViva(out,x,y,z,w,h,c,m,giro=0,a=.95,ad=0){const o=addBox(V(x,y,z),V(w,h,h),c,giro);o.m=m;o.md=1;o.a=a;o.ad=ad;out.push(o);lifeDrawn++}
 function drawLife(out){lifeDrawn=0;const zid=currentZoneId();
  const kind=(LEVEL_LIFE[zid]||{}).kind;if(!kind)return;
  const rm=quality.reducedMotion?0:1,t=time;
@@ -228,14 +266,16 @@ function drawLife(out){lifeDrawn=0;const zid=currentZoneId();
     const pz=z+(i%2)*.7-.35-(st?f*4.5:0);
     const peck=rm&&!st?Math.max(0,Math.sin(t*3.1+i*2.1+k))*.06:0;
     const flap=st&&rm?Math.sin(t*26+i)*.5:0;
+    if(iconoTex){icono(out,PALOMA+(st?2+(Math.floor(t*11+i)&1):peck>.03?1:0),px,arc+.02,pz,.78,2,(side<0)===!!(i&1)||!!st&&side>0);lifeDrawn++;continue}
     lifeBox(out,px,.16+arc+peck,pz,.30,.22,.42,[.72,.72,.76],side*.6,'sphere');
     lifeBox(out,px+side*.16,.30+arc-peck,pz-.16,.16,.16,.16,[.55,.58,.66],0,'sphere');
     if(st)lifeBox(out,px,.24+arc,pz+.08,.62,.05,.30,[.62,.64,.70],flap)}}
   else if(kind==='vapor'){const x=side*4.1;
    for(let i=0;i<2;i++){const c=rm?((t*.22+h+i/2)%1):i/2;
     lifeBox(out,x+Math.sin((c*5+k)*rm)*.22,1.15+c*1.7,z+(i-1)*.5,
-     .20+c*.34,.18+c*.28,.20+c*.34,[.93,.91,.87],0,'sphere')}
+     .20+c*.34,.18+c*.28,.20+c*.34,[.93,.91,.87],0,'sphere');out[out.length-1].tag='vaho'}
    for(let i=0;i<3;i++){const bx=side*(3.2+i*.62);
+    if(mnProg){manchaViva(out,bx,2.75+Math.sin(t*2.4+i+k)*.07*rm,z-2.2,.62,.62,[[.95,.35,.42],[1,.80,.28],[.30,.72,.88]][i],MANCHA.papel,Math.sin(t*2.4+i*1.3)*.16*rm);continue}
     lifeBox(out,bx,2.55+Math.sin(t*2.4+i+k)*.07*rm,z-2.2,.34,.42,.04,
      [[.9,.3,.25],[.95,.75,.2],[.25,.65,.8],[.45,.8,.4]][i],
      Math.sin(t*2.4+i*1.3)*.35*rm)}}
@@ -247,7 +287,8 @@ function drawLife(out){lifeDrawn=0;const zid=currentZoneId();
    lifeBox(out,x-side*.16,2.92,z,.16,.16,.16,
     ph?[.25,.95,.45]:[.10,.30,.16],0,'sphere',ph?'lampglow':undefined);
    for(let i=0;i<2;i++){const a=t*1.7*rm+i*2.1+k;
-    lifeBox(out,-side*2.4+Math.cos(a)*.8,.35+((t*.4+i/3)%1)*1.1*rm,
+    if(mnProg)manchaViva(out,-side*2.4+Math.cos(a)*.8,.35+((t*.4+i/3)%1)*1.1*rm,z+Math.sin(a)*.8,.15,.34,[.93,.68,.30],MANCHA.hoja,a*1.3);
+    else lifeBox(out,-side*2.4+Math.cos(a)*.8,.35+((t*.4+i/3)%1)*1.1*rm,
      z+Math.sin(a)*.8,.20,.04,.28,[.85,.62,.30],a)}}
   else if(kind==='ondas'){const x=side*2.3;
    for(let i=0;i<1;i++){const c=rm?((t*.55+h)%1):.5;
@@ -260,25 +301,29 @@ function drawLife(out){lifeDrawn=0;const zid=currentZoneId();
    if(c!==null&&Math.abs(c-z)<10)for(let i=0;i<8;i++){
     const a=i/8*Math.PI*2,cc=rm?((t*.8+i/8)%1):.5;
     lifeBox(out,Math.cos(a)*(.7+cc*2.2),1.1+Math.sin(cc*Math.PI)*1.9,
-     c+Math.sin(a)*(.7+cc*2.2),.17,.17,.17,[.65,.85,1],0,'sphere','lampglow')}
-   for(let i=0;i<3;i++)lifeBox(out,side*4.6,.42,z+(i-1)*2.4,.5,.5,.5,
+     c+Math.sin(a)*(.7+cc*2.2),.17,.17,.17,[.65,.85,1],0,'sphere',mnProg?'chispa':'lampglow');if(mnProg)out[out.length-1].tag='chispa'}
+   for(let i=0;i<3;i++)if(floraTex){const q=addBox(V(side*4.9,-.06,z+(i-1)*2.4),V(.85,.85,1),[.97,.90,1]);q.flora=1;q.celda=PLANTA[i%2?'jacaranda':'bugambilia']+2;q.md=2;q.a=1;q.rot=Math.sin(t*2+i+k)*.03*rm;out.push(q);lifeDrawn++}
+   else lifeBox(out,side*4.6,.42,z+(i-1)*2.4,.5,.5,.5,
     [[.9,.4,.55],[.95,.8,.3],[.6,.45,.9]][i],
     Math.sin(t*2+i+k)*.18*rm,'cone')}
   else if(kind==='papel'){if(!(k&1))for(let i=0;i<5;i++){
      const fx=-3.2+i*1.6;
-     lifeBox(out,fx,3.45-Math.abs(i-2)*.10+Math.sin(t*2.2+i*.9+k)*.09*rm,
-      z,.92,.62,.04,[[.9,.3,.4],[.95,.8,.25],[.3,.7,.85],[.5,.85,.45],
-      [.9,.55,.2],[.75,.45,.9],[.95,.45,.65]][i],
+     const cp=[[.9,.3,.4],[.95,.8,.25],[.3,.7,.85],[.5,.85,.45],
+      [.9,.55,.2],[.75,.45,.9],[.95,.45,.65]][i];
+     if(mnProg)manchaViva(out,fx,3.6-Math.abs(i-2)*.10+Math.sin(t*2.2+i*.9+k)*.09*rm,z,1.35,1.12,cp.map(v=>Math.min(1,v*1.1)),MANCHA.papel,Math.sin(t*2.2+i)*.12*rm);
+     else lifeBox(out,fx,3.45-Math.abs(i-2)*.10+Math.sin(t*2.2+i*.9+k)*.09*rm,
+      z,.92,.62,.04,cp,
       Math.sin(t*2.2+i)*.30*rm)}
    for(let i=0;i<2;i++){const c=rm?((t*.18+h+i/2)%1):i/2;
     lifeBox(out,side*3.6+Math.sin(c*6+k)*.4*rm,1.2+c*2.2,z+(i?2.8:-2.8),
-     .20,.20,.20,[1,.84,.35],t*2,'sphere','lampglow')}}
+     .20,.20,.20,[1,.84,.35],t*2,'sphere',mnProg?'chispa':'lampglow');if(mnProg)out[out.length-1].tag='chispa'}}
   else if(kind==='humo'){const x=side*4.4;
    for(let i=0;i<3;i++){const c=rm?((t*.16+h+i/3)%1):i/3;
     lifeBox(out,x+c*1.1,1.5+c*3.4,z,.26+c*.55,.24+c*.45,.26+c*.55,
-     [.62,.58,.55],0,'sphere')}
+     [.62,.58,.55],0,'sphere');out[out.length-1].tag='vaho'}
    for(let i=0;i<2;i++){const a=t*2.1*rm+i*2.1+k;
-    lifeBox(out,-side*2.6+Math.cos(a)*.7,.3+((t*.5+i/3)%1)*.9*rm,
+    if(mnProg)manchaViva(out,-side*2.6+Math.cos(a)*.7,.3+((t*.5+i/3)%1)*.9*rm,z+Math.sin(a)*.7,.14,.30,[.90,.70,.42],MANCHA.hoja,a*1.3);
+    else lifeBox(out,-side*2.6+Math.cos(a)*.7,.3+((t*.5+i/3)%1)*.9*rm,
      z+Math.sin(a)*.7,.22,.05,.22,[.78,.60,.42],a)}}}}
 const interState=new Map(),interHazards=[];
 let train={phase:'idle',t:16,side:1,z:0,cycle:0,hitPlayer:false};
@@ -464,11 +509,13 @@ function drawInteractives(out){const zid=currentZoneId();
   if(dz>17||dz<-46||!it.shootable)continue;
   const st=it.state,broken=st.broken;
   if(it.kind==='campana'){const ready=st.coolT<=0;
-   for(const sd of[-1,1])out.push(addBox(V(it.x+sd*.85,1.5,it.z),V(.34,3.0,.34),[.78,.66,.52],0,'cube','structure',[30,1,1]));
-   out.push(addBox(V(it.x,3.1,it.z),V(2.1,.32,.4),[.72,.60,.47],0,'cube','structure',[30,1,1]));
-   out.push(addBox(V(it.x,2.3,it.z),V(.95,1.05,.95),ready?[.95,.76,.30]:[.55,.50,.42],Math.sin(time*2+it.k)*.08,'cone','lampglow'));
-   out.push(addBox(V(it.x-.6,3.45,it.z),V(.22,.2,.3),[.85,.85,.88],0,'sphere'));
-   out.push(addBox(V(it.x+.55,3.45,it.z+.1),V(.22,.2,.3),[.75,.75,.80],0,'sphere'));
+   for(const sd of[-1,1])out.push(addBox(V(it.x+sd*.85,1.5,it.z),V(.34,3.0,.34),[.78,.66,.52],0,'cube','structure',[64,3,2.4]));
+   out.push(addBox(V(it.x,3.1,it.z),V(2.1,.32,.4),[.72,.60,.47],0,'cube','structure',[64,3,2.4]));
+   out.push(addBox(V(it.x,2.35,it.z),V(1.05,1.15,1.05),ready?[.98,.74,.30]:[.58,.50,.38],Math.sin(time*2+it.k)*.08,'campana'));
+   if(ready&&mnProg)out.push(brillo(V(it.x,2.3,it.z),2.6,2.6,[1,.78,.36],.30));
+   if(iconoTex){icono(out,PALOMA,it.x-.6,3.22,it.z+.1,.7,2);icono(out,PALOMA,it.x+.55,3.22,it.z+.1,.66,2,true)}
+   else{out.push(addBox(V(it.x-.6,3.45,it.z),V(.22,.2,.3),[.85,.85,.88],0,'sphere'));
+   out.push(addBox(V(it.x+.55,3.45,it.z+.1),V(.22,.2,.3),[.75,.75,.80],0,'sphere'))}
    if(ready)out.push(Object.assign(addBox(V(it.x,.06,it.z),V(2.6,.035,2.6),[1,.85,.4],time*2,'ring'),{tag:'lampglow'}))}
   else if(it.kind==='gas'){
    if(broken){out.push(addBox(V(it.x,.35,it.z),V(.8,.7,1.3),[.16,.15,.14],.5,'cube'));
@@ -482,23 +529,24 @@ function drawInteractives(out){const zid=currentZoneId();
    if(broken){out.push(addBox(V(it.x,.3,it.z),V(1.9,.5,2.6),[.55,.40,.28],.35,'cube'));
     out.push(addBox(V(it.x,.62,it.z+.4),V(2.0,.09,2.4),[.80,.38,.26],.5,'cube'))}
    else{out.push(addBox(V(it.x,.55,it.z),V(1.5,1.1,2.6),[.62,.44,.30],0,'cube',undefined,[14,1,2]));
-    out.push(addBox(V(it.x,2.15,it.z),V(2.1,.1,3.0),it.side<0?[.90,.42,.30]:[.20,.62,.58],0,'cube',undefined,[9,1,3]));
-    for(const sd of[-1,1])out.push(addBox(V(it.x+sd*.9,1.05,it.z),V(.1,2.1,.1),[.4,.3,.2],0,'cube'));
-    out.push(addBox(V(it.x,1.25,it.z-.6),V(.9,.45,1.0),[.95,.55,.15],0,'sphere'));
-    out.push(addBox(V(it.x,1.25,it.z+.6),V(.9,.45,1.0),[.85,.20,.18],0,'sphere'))}}
+    out.push(addBox(V(it.x,2.25,it.z),V(3.0,.75,2.1),[.66,.66,.66],-(it.side||1)*Math.PI/2,'toldo',undefined,[it.side<0?77:78,1,1]));
+    for(const sd of[-1,1])out.push(addBox(V(it.x-(it.side||1)*.9,1.05,it.z+sd*1.3),V(.08,2.1,.08),[.52,.42,.32],0,'cube'));
+    for(let q=0;q<12;q++)out.push(addBox(V(it.x-.42+(q%3)*.40,1.22,it.z-.9+Math.floor(q/3)*.58),V(.34,.32,.34),q<6?[.96,.60,.16]:[.86,.24,.18],0,'bolita'))}}
   else if(it.kind==='neon'){
-   out.push(addBox(V(it.x,2.6,it.z),V(.28,2.6,1.15),broken?[.16,.16,.20]:(it.side<0?[.95,.25,.75]:[.20,.80,.95]),0,'cube','lampglow'));
+   {const ne=broken?[.20,.20,.26]:(it.side<0?[.95,.25,.75]:[.20,.80,.95]),hx=it.x;out.push(addBox(V(hx,2.6,it.z),V(.18,2.5,1.5),[.10,.10,.16],0,'cube'));
+    out.push(addBox(V(hx,3.0,it.z),V(.24,.80,1.30),broken?[.4,.4,.44]:[.96,.94,.90],0,'cube','gdlsign',[currentLevel().foods[Math.abs(it.k||0)%3],1,1]));
+    for(const q of[-.78,.78])out.push(addBox(V(hx,2.6,it.z+q),V(.26,2.6,.09),ne,0,'cube','lampglow'));for(const q of[1.36,3.86])out.push(addBox(V(hx,q,it.z),V(.26,.09,1.64),ne,0,'cube','lampglow'));
+    if(!broken&&mnProg)out.push(brillo(V(hx,2.2,it.z),4.2,4.2,ne,.34))}
    out.push(addBox(V(it.x*.9,.05,it.z),V(2.6,.03,2.6),[.30,.44,.70],0,'sphere','puddle'));
    if(!broken)out.push(Object.assign(addBox(V(it.x*.82,.06,it.z),V(2.2,.03,2.2),[.35,.9,1],time*2,'ring'),{tag:'lampglow'}))}
   else if(it.kind==='cantaro'){
    if(broken){out.push(addBox(V(it.x,.16,it.z),V(1.1,.3,1.1),[.62,.38,.26],.4,'cube'));
     out.push(addBox(V(it.x+.5,.12,it.z+.4),V(.5,.22,.5),[.72,.46,.30],.9,'cube'))}
-   else{out.push(addBox(V(it.x,.72,it.z),V(1.15,1.45,1.15),[.76,.47,.29],0,'sphere',undefined,[46,1,1]));
-    out.push(addBox(V(it.x,1.52,it.z),V(.62,.3,.62),[.66,.40,.25],0,'cyl'));
-    for(let k2=-1;k2<=1;k2++)out.push(addBox(V(it.x+k2*.55,2.35-Math.abs(k2)*.12,it.z),
-     V(.42,.5,.05),[[.95,.35,.60],[.25,.75,.80],[.98,.78,.25]][k2+1],k2*.2,'cube','lampglow'))}}
+   else{out.push(addBox(V(it.x,.80,it.z),V(1.25,1.6,1.25),[.62,.62,.62],it.k||0,'cantaro',undefined,[81,1,1]));
+    for(let k2=-1;k2<=1;k2++){const o=addBox(V(it.x+k2*.62,2.35-Math.abs(k2)*.12,it.z),
+     V(.42,.5,.05),[[.95,.35,.60],[.25,.75,.80],[.98,.78,.25]][k2+1],k2*.2,'cube','lampglow');if(mnProg){o.m=MANCHA.papel;o.md=1;o.a=.97;o.rot=-k2*.12;o.scale.x=.70;o.scale.y=.64}out.push(o)}}}
   else if(it.kind==='horno'){
-   out.push(addBox(V(it.x,.85,it.z),V(1.7,1.7,1.7),broken?[.42,.38,.34]:[.72,.50,.36],0,'sphere',undefined,[46,1,1]));
+   out.push(addBox(V(it.x,.85,it.z),V(1.8,1.7,1.8),broken?[.46,.41,.36]:[.82,.56,.40],0,'sphere',undefined,[64,3,1.6]));
    out.push(addBox(V(it.x-it.side*.72,.62,it.z),V(.3,.85,.95),broken?[.2,.18,.16]:[.98,.5,.15],0,'cube','lampglow'));
    out.push(addBox(V(it.x,1.95,it.z),V(.42,.75,.42),[.58,.42,.32],0,'cyl'));
    if(!broken)out.push(Object.assign(addBox(V(it.x,.06,it.z),V(3.4,.035,3.4),
@@ -551,6 +599,8 @@ return out}catch(e){return defaultProgress()}}
 let progress=loadProgress();
 function saveProgress(){try{if(typeof localStorage!=='undefined')localStorage.setItem(PROGRESS_KEY,JSON.stringify(progress))}catch(e){}}
 function currentLevel(){return isRotMode()?FREE_LEVEL:LEVELS[levelIndex]}
+// V116.2: en teléfono el objetivo se escribe corto, para que «quedan N» siempre se lea.
+function objetivoCorto(){const t=objectiveText();return Math.min(innerWidth,innerHeight)>500?t:t.replace('Limpia ','').replace('Sobrevive ','').replace(' oleadas, vence al jefe y llega al portal',' oleadas + jefe + portal').replace(' oleadas y vence al jefe',' oleadas + jefe')}
 function objectiveText(){const lv=currentLevel();
 if(mode==='free')return'Rescate en '+Math.max(0,Math.ceil(90-time))+' s';
 if(mode==='survival'){const b=zombies.find(z=>z.boss&&!z.dead);return b?'¡JEFE! '+b.bossName:'Sobrevive · oleada '+Math.max(1,wave)+(wave%5===4?' · jefe en la siguiente':' · jefe en la '+(wave+(5-wave%5)))}
@@ -575,9 +625,9 @@ else if(mode==='melee'){progress.modes.melee.bestScore=Math.max(progress.modes.m
 saveProgress();resetFire();releaseStick();state='levelcomplete';$('banner').classList.remove('off');const last=levelIndex>=LEVELS.length-1;$('title').textContent=mode==='timeattack'?'⏱️ ¡ZONA LIMPIA CONTRA RELOJ!':mode==='melee'?'🏏 ¡ZONA LIMPIA A GOLPES!':last?'¡ÁREA METROPOLITANA LIBERADA!':'¡ZONA LIBERADA!';$('desc').textContent=lv.name+' liberada en '+Math.floor(time)+' s · '+kills+' infectados · '+score+' puntos (recompensa +'+lv.reward+', bono +'+bonus+(medalBonus?', medalla +'+medalBonus:'')+'). '+(medalRes.medal?'Medalla: '+medalRes.label:'Sin medalla esta vez')+' ('+medalRes.points+'/9 · tiempo '+medalRes.parts.tiempo+' · daño '+medalRes.parts.dano+' · descubrimiento '+medalRes.parts.descubrimiento+'). 🗝️ Secretos '+secretsFound(levelIndex)+'/3 · 🎯 Reto '+(progress.challenges[levelIndex]?'✓':'pendiente')+'. Precisión '+acc+'% · combo máx. x'+Math.max(1,comboMax)+' · vida '+hp+'/3. '+(mode==='timeattack'?'Tiempo '+Math.floor(time)+' s · te sobraron '+Math.max(0,Math.ceil(timeLeft))+' s. Récord de la zona: '+progress.modes.timeattack.best[levelIndex]+' s.':mode==='melee'?'Sin una sola bala. Récord a golpes: '+progress.modes.melee.bestScore+' pts.':last?'Completaste la campaña metropolitana y venciste a los 7 jefes: Guadalajara, Tlaquepaque y Tonalá liberados. 🗝️ Secretos totales '+totalSecrets()+'/21 · 🎯 Retos '+progress.challenges.filter(Boolean).length+'/7 · Medallas: '+progress.medals.map(m=>m?MEDAL_LABEL[m]:'—').join(' ')+'.':'Desbloqueaste: '+LEVELS[levelIndex+1].name+'.');$('start').textContent=mode!=='campaign'?'OTRA PARTIDA':last?'VOLVER A NIVELES':'SIGUIENTE · '+LEVELS[levelIndex+1].short;$('retryLevel').classList.add('show');$('menuBtn').classList.add('show');refreshMenu();musicFanfare(last);buzz([50,60,50,60,140]);playSprite('victoria',2.6);sofiaSay(last?'metropolitana':'zona_liberada',{force:true});if(medalRes.medal>=2)setTimeout(()=>sofiaSay('medalla'),900);if(prevBest>0&&score>prevBest)sofiaSay('record');hud();return true}
 function checkLevelObjective(){if(!isZoneMode()||state!=='play')return;const lv=currentLevel();if(wave<lv.waves.length||waveSpawnLeft>0)return;if(levelPhase==='portal'){if(portalZ!==null&&player.pos.z<=portalZ+1.6)completeLevel();return}if(zombies.some(z=>!z.dead))return;if(lv.objective==='portal'){levelPhase='portal';portalZ=player.pos.z-26;bigBanner('¡PORTAL ABIERTO!','Avanza 26 m al norte ↑',2200);spawnFx('anillo',0,2.2,portalZ,4.4,.8);buzz([30,50,30]);sfx('portal');sofiaSay('portal',{force:true});hud();return}completeLevel()}
 const reducedMotion=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-let artInfo=null;const quality={level:reducedMotion?1:2,particleScale:reducedMotion?.55:1.15,dprCap:reducedMotion?1.25:1.75,maxEffects:reducedMotion?110:220,reducedMotion,frameMs:16,workMs:8,adaptClock:0,goodClock:0,coolClock:0};
+let artInfo=null;const quality={level:reducedMotion?1:2,particleScale:reducedMotion?.55:1.15,dprCap:reducedMotion?1.25:1.75,maxEffects:reducedMotion?110:220,reducedMotion,frameMs:16,workMs:8,adaptClock:0,goodClock:0,coolClock:0,lentas:0,techo:0,espera:45,prueba:0,porCuadro:true};
 const effectPool=[];let ambientClock=0,stepClock=0;
-function setQuality(level){quality.level=Math.max(0,Math.min(2,level));quality.particleScale=[.45,.75,1.15][quality.level]*(quality.reducedMotion?.6:1);quality.dprCap=[1,1.35,1.75][quality.level];quality.maxEffects=[90,150,220][quality.level];quality.detail=[.55,.85,1][quality.level];quality.postLevel=quality.level;quality.bloomTaps=[0,6,12][quality.level];if(artInfo){artInfo.postLevel=quality.level;artInfo.bloomTaps=quality.bloomTaps}}setQuality(quality.level);
+function setQuality(level){quality.level=Math.max(0,Math.min(2,level));quality.particleScale=[.45,.75,1.15][quality.level]*(quality.reducedMotion?.6:1);quality.dprCap=[1.15,1.5,2][quality.level];quality.pixeles=[7e5,1.1e6,1.7e6][quality.level];quality.msaa=quality.msaaOff?0:[2,4,4][quality.level];quality.maxEffects=[90,150,220][quality.level];quality.detail=[.55,.85,1][quality.level];quality.postLevel=quality.level;quality.bloomTaps=[0,6,12][quality.level];if(artInfo){artInfo.postLevel=quality.level;artInfo.bloomTaps=quality.bloomTaps}}setQuality(quality.level);
 // V13 arte procedural: atlas de texturas 4x4 pintado en canvas (sin assets externos).
 // Integracion futura: web3dGame.setAtlasImage(imagen) sustituye este atlas por uno
 // externo (p. ej. generado) con la MISMA cuadricula 4x4 y orden de teselas:
@@ -585,7 +635,133 @@ function setQuality(level){quality.level=Math.max(0,Math.min(2,level));quality.p
 // 6 cristal,7 letrero A,8 letrero B,9 falda/toldo,10 blusa,11 cabello,12 zombi,
 // 13 piel/medias,14 cuero/madera,15 pintura vial gastada. No hace falta tocar shaders.
 artInfo={city:'Guadalajara, Tlaquepaque y Tonalá, Jalisco, México',landmarks:['Catedral','Teatro Degollado','Hospicio Cabañas','Rotonda de los Jaliscienses Ilustres','Arcos de Guadalajara','La Minerva','Mercado San Juan de Dios','El Parián de Tlaquepaque','Santuario de la Soledad','Tianguis Artesanal de Tonalá','Cerro de la Reina'],gdlTiles:32,atlasSize:quality.reducedMotion?512:1024,tiles:16,externalAtlas:false,fluxAtlas:'pendiente',fluxTiles:12,backgrounds:'fondos nuevos autorizados 7 zonas V42 WebP 1280x720',bgCount:7,proceduralTiles:[6,13,14,15],postLevel:quality.level,postOk:false,bloomTaps:0};
-let atlasTex=null;
+// V116.2 · Arte pintado por código para el suelo y las manchas suaves (sin archivos nuevos).
+// Las losas 64+ se repiten sin costura: todo lo que cruza un borde se dibuja también del otro lado.
+const PISO={cantera:64,enjarre:65,asfalto:66,azotea:67,banqueta:68,talavera:69,barro:70};
+function pintaPiso(cual){
+ const L=512,cv=document.createElement('canvas');cv.width=cv.height=L;const x=cv.getContext('2d');
+ let seed=7919*(cual+3);const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
+ const gris=(v,t=0)=>'rgb('+[v+t,v,v-t].map(k=>Math.max(0,Math.min(255,Math.round(k)))).join(',')+')';
+ const envuelve=(cx,cy,r,fn)=>{for(const ox of[-L,0,L])for(const oy of[-L,0,L]){const a=cx+ox,b=cy+oy;if(a+r<0||a-r>L||b+r<0||b-r>L)continue;fn(a,b)}};
+ const nube=(n,r0,r1,col,a)=>{for(let i=0;i<n;i++){const cx=rnd()*L,cy=rnd()*L,r=r0+rnd()*(r1-r0),al=a*(.4+rnd()*.6),c=col[(rnd()*col.length)|0];
+  envuelve(cx,cy,r,(p,q)=>{const g=x.createRadialGradient(p,q,0,p,q,r);g.addColorStop(0,'rgba('+c+','+al+')');g.addColorStop(1,'rgba('+c+',0)');x.fillStyle=g;x.fillRect(p-r,q-r,2*r,2*r)})}};
+ const losa=(px,py,w,h,r,c)=>{x.fillStyle=c;x.beginPath();const k=Math.min(r,w/2,h/2);x.moveTo(px+k,py);x.arcTo(px+w,py,px+w,py+h,k);x.arcTo(px+w,py+h,px,py+h,k);x.arcTo(px,py+h,px,py,k);x.arcTo(px,py,px+w,py,k);x.closePath();x.fill()};
+ if(cual===0||cual===4){ // cantera en hiladas (plaza) · losas de banqueta
+  const filas=cual===0?8:4,cols=cual===0?5:4,fh=L/filas,j=cual===0?3.2:3;
+  x.fillStyle=gris(cual===0?168:176,8);x.fillRect(0,0,L,L);
+  for(let f=0;f<filas;f++){const off=cual===0?(f%2)*.5:0;
+   for(let c=0;c<cols;c++){const w=L/cols,px=(c+off)*w,py=f*fh,v=214+rnd()*26,t=6+rnd()*7,s0=seed;
+    for(const ox of[0,-L]){if(px+ox+w<0||px+ox>L)continue;seed=s0;
+     losa(px+ox+j/2,py+j/2,w-j,fh-j,4,gris(v,t));
+     const g=x.createLinearGradient(0,py,0,py+fh);g.addColorStop(0,'rgba(255,255,255,.16)');g.addColorStop(.35,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(70,45,30,.13)');
+     losa(px+ox+j/2,py+j/2,w-j,fh-j,4,g)}}}
+  nube(26,26,90,['120,86,62','255,246,232','96,78,66'],.10)}
+ else if(cual===1){ // enjarre de muro: liso, con deslave apenas visible
+  x.fillStyle=gris(226,3);x.fillRect(0,0,L,L);nube(34,30,120,['255,252,244','150,122,98','190,160,130'],.13)}
+ else if(cual===2){ // asfalto liso: grano muy bajo, para que no centellee al moverse
+  x.fillStyle=gris(208,0);x.fillRect(0,0,L,L);nube(34,30,110,['255,255,255','120,120,124'],.10);
+  for(let i=0;i<5200;i++){const v=rnd();x.fillStyle=v<.5?'rgba(120,120,122,.10)':'rgba(255,255,255,.12)';const w=1.4+rnd()*1.8;x.fillRect(rnd()*L,rnd()*L,w,w)}}
+ else if(cual===3){ // azotea impermeabilizada: franjas del rollo y deslave suave
+  x.fillStyle=gris(224,2);x.fillRect(0,0,L,L);nube(24,40,130,['255,255,255','116,92,80'],.12);
+  for(let k=0;k<4;k++){const px=k*L/4;const g=x.createLinearGradient(px-7,0,px+9,0);g.addColorStop(0,'rgba(60,40,32,0)');g.addColorStop(.5,'rgba(60,40,32,.24)');g.addColorStop(.56,'rgba(255,255,255,.22)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(px-7,0,16,L);if(k===0){x.save();x.translate(L,0);x.fillStyle=g;x.fillRect(-7,0,16,L);x.restore()}}}
+ else if(cual===5){ // talavera: flor azul sobre blanco, cuatro azulejos por vuelta
+  const t=L/2;for(let f=0;f<2;f++)for(let c=0;c<2;c++){x.save();x.translate(c*t,f*t);x.fillStyle='#cfd6da';x.fillRect(0,0,t,t);losa(3,3,t-6,t-6,8,'#f6f3ea');x.translate(t/2,t/2);
+   x.fillStyle='#1f4f9c';for(let k=0;k<8;k++){x.save();x.rotate(k*Math.PI/4);x.beginPath();x.ellipse(0,-t*.21,t*.055,t*.13,0,0,7);x.fill();x.restore()}
+   x.fillStyle='#e9b53a';x.beginPath();x.arc(0,0,t*.075,0,7);x.fill();x.fillStyle='#2f77c4';for(let k=0;k<4;k++){x.save();x.rotate(k*Math.PI/2+Math.PI/4);x.beginPath();x.moveTo(-t*.10,-t*.52);x.quadraticCurveTo(0,-t*.34,t*.10,-t*.52);x.lineTo(t*.10,-t*.72);x.lineTo(-t*.10,-t*.72);x.fill();x.restore()}
+   x.restore()}}
+ else{ // tierra apisonada con paja, para el tianguis
+  x.fillStyle=gris(206,14);x.fillRect(0,0,L,L);nube(40,26,110,['255,240,214','120,84,54','150,112,78'],.16);
+  x.lineCap='round';for(let i=0;i<240;i++){const cx=rnd()*L,cy=rnd()*L,a=rnd()*6.28,w=5+rnd()*12,q=rnd();envuelve(cx,cy,w,(p,r)=>{x.strokeStyle=q<.5?'rgba(255,236,190,.28)':'rgba(110,78,48,.20)';x.lineWidth=1.6;x.beginPath();x.moveTo(p,r);x.lineTo(p+Math.cos(a)*w,r+Math.sin(a)*w);x.stroke()})}}
+ return cv}
+// Manchas suaves: 16 celdas de 256 px con margen transparente, así ninguna se corta en el borde.
+const MANCHA={sombra:0,banda:1,petalos:2,hojas:3,charco:4,petalo:5,hoja:6,humo:7,brillo:8,aro:9,tierra:10,papel:11,grieta:12,gota:13,flores:14,rejilla:15};
+function pintaManchas(){
+ const L=1024,t=256,cv=document.createElement('canvas');cv.width=cv.height=L;const x=cv.getContext('2d');
+ let seed=424243;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
+ const celda=(i,fn)=>{x.save();x.translate((i%4)*t,Math.floor(i/4)*t);x.beginPath();x.rect(2,2,t-4,t-4);x.clip();x.translate(t/2,t/2);fn();x.restore()};
+ const radial=(r,ps)=>{const g=x.createRadialGradient(0,0,0,0,0,r);for(const[p,c]of ps)g.addColorStop(p,c);x.fillStyle=g;x.fillRect(-t/2,-t/2,t,t)};
+ const w=a=>'rgba(255,255,255,'+a+')';
+ const petalo=(l,an)=>{x.beginPath();x.moveTo(0,l*.5);x.bezierCurveTo(an,l*.25,an*.9,-l*.35,0,-l*.5);x.bezierCurveTo(-an*.9,-l*.35,-an,l*.25,0,l*.5);x.fill()};
+ celda(0,()=>radial(122,[[0,w(1)],[.35,w(.92)],[.62,w(.58)],[.82,w(.2)],[1,w(0)]]));
+ celda(1,()=>{const g=x.createLinearGradient(-124,0,124,0);g.addColorStop(0,w(0));g.addColorStop(.14,w(.5));g.addColorStop(.3,w(1));g.addColorStop(.7,w(1));g.addColorStop(.86,w(.5));g.addColorStop(1,w(0));x.fillStyle=g;x.fillRect(-126,-126,252,252)});
+ const regados=(n,fn)=>{for(let i=0;i<n;i++){const r=Math.pow(rnd(),.62)*104,a=rnd()*6.283;x.save();x.translate(Math.cos(a)*r,Math.sin(a)*r);x.rotate(rnd()*6.283);const v=205+Math.round(rnd()*50);x.globalAlpha=.72+rnd()*.28;x.fillStyle='rgb('+v+','+v+','+v+')';fn();x.restore()}x.globalAlpha=1};
+ celda(2,()=>regados(74,()=>petalo(15+rnd()*9,6)));
+ celda(3,()=>regados(46,()=>petalo(22+rnd()*12,8)));
+ celda(4,()=>{const borde=k=>{x.beginPath();for(let i=0;i<=72;i++){const a=i/72*6.2832,r=k*(88+12*Math.sin(a*2+.7)+9*Math.sin(a*3+2.1)+5*Math.sin(a*5+.4));const px=Math.cos(a)*r,py=Math.sin(a)*r;i?x.lineTo(px,py):x.moveTo(px,py)}x.closePath()};
+  x.shadowColor='#fff';x.shadowBlur=9;x.fillStyle=w(.74);borde(1);x.fill();x.shadowBlur=0;x.save();borde(.98);x.clip();const g=x.createLinearGradient(-90,-100,70,100);g.addColorStop(0,w(.55));g.addColorStop(.42,w(0));g.addColorStop(.6,w(0));g.addColorStop(.72,w(.34));g.addColorStop(.8,w(0));x.fillStyle=g;x.fillRect(-126,-126,252,252);x.restore()});
+ celda(5,()=>{x.fillStyle='#fff';petalo(196,74);x.strokeStyle='rgba(150,150,150,.55)';x.lineWidth=7;x.beginPath();x.moveTo(0,82);x.lineTo(0,-54);x.stroke()});
+ celda(6,()=>{x.fillStyle='#fff';petalo(212,52);x.strokeStyle='rgba(120,120,120,.6)';x.lineWidth=6;x.beginPath();x.moveTo(0,96);x.lineTo(0,-86);x.stroke()});
+ celda(7,()=>{for(let i=0;i<15;i++){const a=rnd()*6.283,r=rnd()*52,q=40+rnd()*28;x.save();x.translate(Math.cos(a)*r,Math.sin(a)*r*.86);radial(q,[[0,w(.36)],[.55,w(.2)],[1,w(0)]]);x.restore()}});
+ celda(8,()=>radial(122,[[0,w(1)],[.12,w(.85)],[.3,w(.4)],[.6,w(.1)],[1,w(0)]]));
+ celda(9,()=>radial(122,[[0,w(0)],[.62,w(0)],[.74,w(.16)],[.81,w(.95)],[.86,w(.95)],[.93,w(.16)],[1,w(0)]]));
+ celda(10,()=>{for(let i=0;i<20;i++){const a=rnd()*6.283,r=rnd()*62,q=26+rnd()*32;x.save();x.translate(Math.cos(a)*r,Math.sin(a)*r);radial(q,[[0,w(.42)],[.6,w(.24)],[1,w(0)]]);x.restore()}});
+ celda(11,()=>{x.fillStyle=w(.97);x.beginPath();x.moveTo(-104,-96);x.lineTo(104,-96);x.lineTo(104,62);for(let i=0;i<8;i++){x.lineTo(104-i*26-13,88);x.lineTo(104-i*26-26,62)}x.closePath();x.fill();
+  x.globalCompositeOperation='destination-out';x.fillStyle='#000';const h=(px,py,r)=>{x.beginPath();x.arc(px,py,r,0,7);x.fill()};
+  for(let k=0;k<8;k++){x.save();x.translate(0,-14);x.rotate(k*Math.PI/4);x.beginPath();x.ellipse(0,-27,7,15,0,0,7);x.fill();x.restore()}h(0,-14,7);
+  for(const px of[-78,78])for(const py of[-66,-14,38]){for(let k=0;k<4;k++){x.save();x.translate(px,py);x.rotate(k*Math.PI/2);x.beginPath();x.ellipse(0,-9,4,7,0,0,7);x.fill();x.restore()}}
+  for(let k=-3;k<=3;k++){h(k*17,-78,4.2);h(k*17,48,4.2)}x.globalCompositeOperation='source-over'});
+ celda(12,()=>{x.strokeStyle=w(.9);x.lineCap='round';x.lineJoin='round';const rama=(px,py,a,l,g)=>{if(l<12||g<.8)return;x.lineWidth=g;x.beginPath();x.moveTo(px,py);for(let k=0;k<5;k++){a+=(rnd()-.5)*.9;px+=Math.cos(a)*l/5;py+=Math.sin(a)*l/5;x.lineTo(px,py)}x.stroke();rama(px,py,a+.6,l*.55,g*.7);rama(px,py,a-.7,l*.5,g*.6)};rama(-92,-58,.5,150,3.4)});
+ celda(13,()=>{const g=x.createLinearGradient(0,-118,0,118);g.addColorStop(0,w(0));g.addColorStop(.7,w(.7));g.addColorStop(1,w(0));x.fillStyle=g;x.fillRect(-9,-118,18,236)});
+ celda(14,()=>{for(let i=0;i<34;i++){const r=Math.sqrt(rnd())*92,a=rnd()*6.283;x.save();x.translate(Math.cos(a)*r,Math.sin(a)*r);x.rotate(rnd()*6);const v=212+Math.round(rnd()*43);x.fillStyle='rgb('+v+','+v+','+v+')';for(let k=0;k<5;k++){x.save();x.rotate(k*1.2566);x.beginPath();x.ellipse(0,-6.5,4.2,7,0,0,7);x.fill();x.restore()}x.fillStyle='#ffe9a8';x.beginPath();x.arc(0,0,3.4,0,7);x.fill();x.restore()}});
+ celda(15,()=>{x.fillStyle=w(.9);for(let i=-4;i<=4;i++)x.fillRect(-78,i*18-4,156,8);x.lineWidth=10;x.strokeStyle=w(.95);x.strokeRect(-88,-88,176,176)});
+ return cv}
+
+// Piezas de fachada pintadas: ventanas, aparador, cortina, puerta y toldos (71 a 80).
+const PIEZA={luz:71,apagada:72,rota:73,aparador:74,cortina:75,puerta:76,toldo:77};
+function pintaPieza(id){
+ const L=256,cv=document.createElement('canvas');cv.width=cv.height=L;const x=cv.getContext('2d');
+ let seed=1301*id+17;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
+ const caja=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h)},gv=(a,b,h,ps)=>{const g=x.createLinearGradient(0,b,0,b+h);ps.forEach(([p,c])=>g.addColorStop(p,c));return g};
+ const marco=(t)=>{caja(0,0,L,L,gv(0,0,L,[[0,'#e9d9bf'],[.5,'#d9c5a6'],[1,'#bfa684']]));x.fillStyle='rgba(255,255,255,.35)';x.fillRect(0,0,L,5);x.fillRect(0,0,5,L);x.fillStyle='rgba(70,44,28,.35)';x.fillRect(0,L-6,L,6);x.fillRect(L-6,0,6,L);
+  caja(t-5,t-5,L-2*t+10,L-2*t+10,'#4b2f1f')};
+ if(id<=73){const t=30;marco(t);const a=t+3,w=L-2*t-6;
+  const vidrio=id===71?[[0,'#ffe9b0'],[.55,'#ffcf7a'],[1,'#e79a48']]:id===72?[[0,'#7f9db0'],[.45,'#46606f'],[1,'#2b3e4a']]:[[0,'#54646e'],[1,'#232d34']];
+  caja(a,a,w,w,gv(a,a,w,vidrio));
+  if(id===71){x.fillStyle='rgba(255,246,220,.75)';for(const k of[-1,1]){x.beginPath();const o=k<0?a:a+w;x.moveTo(o,a);x.quadraticCurveTo(o-k*62,a+w*.42,o-k*22,a+w);x.lineTo(o,a+w);x.fill()}x.fillStyle='rgba(120,62,24,.30)';x.beginPath();x.ellipse(a+w*.5,a+w*.98,26,44,0,0,7);x.fill()}
+  if(id===72){x.fillStyle='rgba(235,240,240,.20)';x.beginPath();x.moveTo(a+20,a);x.lineTo(a+84,a);x.lineTo(a+18,a+w);x.lineTo(a-4+4,a+w);x.lineTo(a,a+70);x.fill();x.fillStyle='rgba(240,232,214,.34)';x.fillRect(a,a,26,w);x.fillRect(a+w-26,a,26,w)}
+  if(id===73){x.strokeStyle='rgba(222,236,240,.75)';x.lineWidth=2;for(let i=0;i<9;i++){const an=i*.7+.2;x.beginPath();x.moveTo(a+w*.62,a+w*.4);x.lineTo(a+w*.62+Math.cos(an)*w*.42,a+w*.4+Math.sin(an)*w*.42);x.stroke()}}
+  x.fillStyle='#5d3b26';x.fillRect(a+w/2-5,a,10,w);x.fillRect(a,a+w*.36,w,8);
+  if(id===73){for(const[an,py]of[[-.16,.36],[.13,.70]]){x.save();x.translate(L/2,a+w*py);x.rotate(an);caja(-w*.56,-13,w*1.12,26,'#a87c4e');x.fillStyle='rgba(60,34,16,.35)';x.fillRect(-w*.56,9,w*1.12,4);x.restore()}}
+  x.strokeStyle='#20211f';x.lineWidth=4;x.beginPath();x.moveTo(a-4,a+w*.72);x.lineTo(a+w+4,a+w*.72);x.stroke();x.lineWidth=3;for(let i=0;i<=9;i++){x.beginPath();x.moveTo(a+i*w/9,a+w*.72);x.lineTo(a+i*w/9,a+w+3);x.stroke()}}
+ else if(id===74){caja(0,0,L,L,'#5a3822');caja(12,14,152,210,gv(0,14,210,[[0,'#ffe2a0'],[.6,'#f0b45e'],[1,'#a8642c']]));
+  const cols=['#c8452e','#e9b53a','#2f8f86','#f3ead6','#7d4aa0','#4f8f3c'];for(let r=0;r<4;r++){const y=62+r*46;for(let c=0;c<9;c++){const h=16+rnd()*14;caja(18+c*16,y-h,12,h,cols[(rnd()*6)|0])}caja(12,y,152,6,'#6d4526')}
+  x.fillStyle='rgba(255,255,255,.16)';x.beginPath();x.moveTo(40,14);x.lineTo(84,14);x.lineTo(30,224);x.lineTo(12,224);x.lineTo(12,120);x.fill();
+  caja(176,14,68,228,gv(0,14,228,[[0,'#f4c678'],[1,'#7c4420']]));caja(206,14,8,228,'#4a2c1a');caja(176,120,68,7,'#4a2c1a');x.fillStyle='#e9d9a0';x.beginPath();x.arc(218,140,5,0,7);x.fill();caja(12,226,152,30,'#7a4d2c');caja(0,0,L,12,'#40261a')}
+ else if(id===75){caja(0,0,L,L,'#6b5a4c');for(let i=0;i<17;i++){const y=14+i*14.2;caja(12,y,232,14.2,gv(0,y,14.2,[[0,'#c9cec9'],[.45,'#a3aaa6'],[1,'#727a77']]))}caja(12,236,232,12,'#4c5250');caja(112,226,32,12,'#33383a');
+  x.strokeStyle='rgba(47,143,134,.55)';x.lineWidth=9;x.lineCap='round';x.beginPath();x.moveTo(52,160);x.bezierCurveTo(70,96,102,190,120,122);x.bezierCurveTo(140,80,150,180,196,116);x.stroke()}
+ else if(id===76){marco(22);caja(24,24,208,232,gv(0,24,232,[[0,'#8a5631'],[1,'#5b3419']]));for(const px of[34,134])for(const[py,h]of[[36,74],[122,58],[192,54]]){caja(px,py,88,h,'#4c2b15');caja(px+4,py+4,80,h-8,gv(0,py,h,[[0,'#9c643a'],[1,'#6f4222']]))}caja(126,24,4,232,'#2e190c');x.fillStyle='#d9b45a';for(const px of[116,140]){x.beginPath();x.arc(px,152,6,0,7);x.fill()}}
+ else if(id>80){const tal=id===82; // cántaro: renglón 0 = boca, 1 = labio
+  x.fillStyle=gv(0,0,L,tal?[[0,'#f7f3e8'],[.6,'#ece6d6'],[1,'#cfc7b4']]:[[0,'#d98a58'],[.5,'#c4703f'],[1,'#9a4f2b']]);x.fillRect(0,0,L,L);
+  const c1=tal?'#1f4f9c':'#f4e3c4',c2=tal?'#e9b53a':'#7d2f1c',c3=tal?'#2f77c4':'#2f6f78';for(const[y,h,c]of[[6,7,c2],[40,5,c1],[52,3,c3],[176,3,c3],[184,6,c1]])caja(0,y,L,h,c);
+  for(let k=0;k<4;k++){x.save();x.translate(32+k*64,114);x.fillStyle=c1;for(let j=0;j<6;j++){x.save();x.rotate(j*Math.PI/3);x.beginPath();x.ellipse(0,-17,7,13,0,0,7);x.fill();x.restore()}x.fillStyle=c2;x.beginPath();x.arc(0,0,7,0,7);x.fill();
+   x.strokeStyle=c3;x.lineWidth=4;x.lineCap='round';for(const d of[-1,1]){x.beginPath();x.moveTo(0,36);x.quadraticCurveTo(d*22,46,d*30,26);x.stroke()}x.restore()}
+  caja(0,L-13,L,13,'#2a1710')}
+ else{const c=['#c33b2c','#1f8f86','#e3a22c','#7d4aa0'][id-77]||'#c33b2c';for(let i=0;i<8;i++){caja(i*32,0,32,L,i%2?'#fbf4e4':c)}x.fillStyle=gv(0,0,L,[[0,'rgba(255,255,255,.20)'],[.5,'rgba(255,255,255,0)'],[1,'rgba(40,20,10,.22)']]);x.fillRect(0,0,L,L)}
+ return cv}
+// V116.2 · Árboles y matas: salen de la jacaranda pintada del juego (assets/calzada/parallax/jacarandas.webp).
+// El dibujo viene recortado a la derecha: la rama de la izquierda, en espejo, tapa ese corte.
+const FLORA_TONO={jacaranda:null,tabachin:[16,1.12,1.0],bugambilia:[322,1.10,.98],blanca:[44,.20,1.24],verde:[104,.62,.74]};
+function florTono(cv,tono){if(!tono)return cv;const x=cv.getContext('2d'),im=x.getImageData(0,0,cv.width,cv.height),d=im.data,[h,ks,kl]=tono;
+ for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),c=mx-mn;if(c<.06||b<g+.03||b<mx-.12)continue;
+  const l=(mx+mn)/2,s=Math.min(1,c/(1-Math.abs(2*l-1)+1e-4)*ks),L=Math.min(.97,l*kl),C=(1-Math.abs(2*L-1))*s,H=h/60,X=C*(1-Math.abs(H%2-1)),m=L-C/2;
+  const q=H<1?[C,X,0]:H<2?[X,C,0]:H<3?[0,C,X]:H<4?[0,X,C]:H<5?[X,0,C]:[C,0,X];d[i]=(q[0]+m)*255;d[i+1]=(q[1]+m)*255;d[i+2]=(q[2]+m)*255}
+ x.putImageData(im,0,0);return cv}
+// Pedazo del dibujo con la orilla desvanecida, para encimarlo sin que se note el recorte.
+function ramaSuave(img,sx,sy,sw,sh,w,h,lados){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(img,sx,sy,sw,sh,0,0,w,h);x.globalCompositeOperation='destination-in';
+ const q=(x0,y0,x1,y1)=>{const g=x.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,w,h)};
+ if(lados.includes('d'))q(w,0,w*.62,0);if(lados.includes('i'))q(0,0,w*.3,0);if(lados.includes('b'))q(0,h,0,h*.7);if(lados.includes('a'))q(0,0,0,h*.25);return cv}
+function pintaArbol(img,tono){const cv=document.createElement('canvas');cv.width=cv.height=512;const x=cv.getContext('2d'),e=.8,ox=46;
+ x.imageSmoothingQuality='high';x.drawImage(img,ox,0,512*e,512);
+ x.globalCompositeOperation='destination-out';{const g=x.createLinearGradient(ox+440*e,0,ox+486*e,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(ox+440*e,0,200,512)}x.globalCompositeOperation='source-over';
+ const r=ramaSuave(img,14,88,210,360,210*e,360*e,'dab');x.save();x.translate(ox+530*e,74*e);x.scale(-1,1);x.drawImage(r,0,0);x.restore();
+ return florTono(cv,tono)}
+function pintaMata(img,tono){const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d');x.imageSmoothingQuality='high';
+ for(const[px,py,rx,ry,c]of[[128,168,84,60,'#17452f'],[88,176,50,46,'#1d5638'],[168,176,52,46,'#1a4f34']]){x.fillStyle=c;x.beginPath();x.ellipse(px,py,rx,ry,0,0,7);x.fill()}
+ const izq=ramaSuave(img,14,4,300,440,150,220,'d'),bajo=ramaSuave(img,60,150,330,230,190,132,'diab');
+ x.save();x.translate(250,2);x.scale(-1,1);x.drawImage(izq,0,0);x.restore();x.drawImage(izq,6,2);x.drawImage(ramaSuave(img,150,4,240,330,130,180,'dib'),63,0);
+ x.drawImage(bajo,34,108);x.drawImage(bajo,30,118,100,92);x.save();x.translate(232,116);x.scale(-1,1);x.drawImage(bajo,0,0,104,96);x.restore();
+ x.globalCompositeOperation='destination-in';x.beginPath();x.ellipse(128,112,126,118,0,0,7);x.fill();
+ return florTono(cv,tono)}
 function paintAtlas(){
  const S=artInfo.atlasSize,t=S/4,cv=document.createElement('canvas');cv.width=S;cv.height=S;
  const x=cv.getContext('2d');let seed=987654321;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
@@ -615,17 +791,27 @@ function paintAtlas(){
  tile(15,()=>{base('#ece5d0');speck(1800,['#b8b2a0','#ffffff','#8f8a76','#6f6c5e'],.55,3.5);cracks(7,'#8a8570');blotch(10,['#7e7a68','#a39a80'],.22,t*.08)});
  return cv;
 }
-function uploadAtlas(source){
- if(!atlasTex)atlasTex=gl.createTexture();
- gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,atlasTex);
- gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
- gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);
- gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
- gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
- gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
- gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
- if(gl.generateMipmap)gl.generateMipmap(gl.TEXTURE_2D);
-}
+// V116.2 · Una textura por losa, con repetición propia y sin vecinas que se cuelen por la orilla.
+const losas=new Map(),ANI=gl.getExtension('EXT_texture_filter_anisotropic'),ANIX=ANI?Math.min(4,gl.getParameter(ANI.MAX_TEXTURE_MAX_ANISOTROPY_EXT)):0;
+const fuente={a:null,b:null,f:null}; // materiales (0-15), letreros (16-47) y fachadas pintadas (48-63)
+const CIELO=[23,36,22,23,7,21,7,23,0,23,30,23,22,25,27,23]; // renglones de cielo pintado sobre cada fachada: se recortan
+function olvida(a,b){for(const[id,t]of[...losas])if(id>=a&&id<=b){gl.deleteTexture(t);losas.delete(id)}}
+function lienzoLosa(id){
+ if(id>70)return pintaPieza(id);if(id>63)return pintaPiso(id-64);
+ const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d');x.imageSmoothingQuality='high';
+ if(id<16){const s=fuente.a,t=s.width/4;x.drawImage(s,(id%4)*t,Math.floor(id/4)*t,t,t,0,0,256,256)}
+ else if(id<48||!fuente.f){const s=fuente.b,t=s.width/4,k=id-16;x.drawImage(s,(k%4)*t,Math.floor(k/4)*t,t,t,0,0,256,256)}
+ else{const k=id-48,t=fuente.f.width/4,e=t/256;x.drawImage(fuente.f,(k%4)*t+9*e,Math.floor(k/4)*t+CIELO[k]*e,t-18*e,t-(CIELO[k]+2)*e,0,0,256,256)}
+ return cv}
+function subeTextura(src,{repite,espejo,pre}={}){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!!pre);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+ const w=espejo?gl.MIRRORED_REPEAT:repite?gl.REPEAT:gl.CLAMP_TO_EDGE;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,w);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(ANIX>1)gl.texParameterf(gl.TEXTURE_2D,ANI.TEXTURE_MAX_ANISOTROPY_EXT,ANIX);
+ gl.generateMipmap(gl.TEXTURE_2D);gl.activeTexture(gl.TEXTURE0);return t}
+const LOSA_REP=new Set([30,38,46]); // solo estas se repiten; letreros, fachadas y ventanas se quedan en su cuadro
+function losaTex(id){let t=losas.get(id);if(!t){t=subeTextura(lienzoLosa(id),id<16?{espejo:true}:{repite:LOSA_REP.has(id)||(id>63&&id<71)});losas.set(id,t)}return t}
+function uploadAtlas(source){fuente.a=source;olvida(0,15)}
+function uploadGdl(source){fuente.b=source;olvida(16,63)}
 uploadAtlas(paintAtlas());
 let baseAtlasImg=null,streetImg=null;
 function composeAtlas(){try{const cv=document.createElement('canvas');cv.width=cv.height=1024;const x=cv.getContext('2d');
@@ -654,7 +840,6 @@ const _fluxImg=new Image();_fluxImg.onload=()=>{setAtlasImage(_fluxImg);artInfo.
 // 20 Tortas ahogadas,21 Tejuino,22 SITEUR,23 Guadalajara Jalisco,24 Teatro Degollado,
 // 25 Catedral,26 Hospicio Cabanas,27 Rotonda,28 La Minerva,29 papel picado,
 // 30 cantera rosa,31 Jalisco/agave.
-let gdlTex=null;
 function paintGdl(){
  const S=quality.reducedMotion?512:1024,t=S/4,cv=document.createElement('canvas');cv.width=S;cv.height=S*4; // V103: 16 filas POT (12 filas NPOT de V78/V79 dejaban la textura incompleta en WebGL1: frentes y letreros negros)
  const x=cv.getContext('2d');let seed=20261215;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
@@ -711,7 +896,6 @@ function paintGdl(){
  tile(15,()=>{x.fillStyle='#14532d';x.fillRect(0,0,t,t);x.strokeStyle='#86efac';x.lineWidth=t*.028;
   for(let i=-4;i<=4;i++){x.beginPath();x.moveTo(t/2,t*.78);x.lineTo(t/2+i*t*.11,t*.78-Math.abs(4-Math.abs(i))*t*.10-t*.16);x.stroke()}
   x.fillStyle='#ffffff';x.textAlign='center';x.font='bold '+Math.round(t*.17)+'px sans-serif';x.fillText('JALISCO',t/2,t*.94)});
- return cv;
  // V103 (fachadas V78 conservadas donde encajan): frames de edificios tapatios
  // (tiles 32-47, texId 48-63) solo en frentes colonial/casa (Centro/Tlaquepaque);
  // nave/hotel/avenida/glorieta/taller conservan su identidad V37. Placeholder
@@ -722,51 +906,48 @@ function paintGdl(){
   x.fillStyle='rgba(255,220,150,.9)';x.fillRect(t*.42,t*.68,t*.16,t*.32);x.fillStyle='rgba(40,25,20,.9)';x.fillRect(t*.08,t*.60,t*.84,t*.07);});
  return cv;
 }
-function uploadGdl(source){
- if(!gdlTex)gdlTex=gl.createTexture();
- gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,gdlTex);
- gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
- gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);
- gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
- gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
- gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
- gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
- if(gl.generateMipmap)gl.generateMipmap(gl.TEXTURE_2D);
- gl.activeTexture(gl.TEXTURE0);
-}
 uploadGdl(paintGdl());
 // V103: atlas real de fachadas V78 (16 frames) sobre las filas 8-11 del atlas2 POT.
-if(typeof Image!=='undefined'){const _facImg=new Image();_facImg.onload=()=>{const cv=paintGdl(),S=cv.width,t=S/4,cx=cv.getContext('2d');cx.drawImage(_facImg,0,t*8,S,S);uploadGdl(cv);artInfo.fachadas='cargadas'};_facImg.onerror=()=>{artInfo.fachadas='fallback-procedural'};_facImg.src='assets/zona_cero/fachadas_guadalajara.webp'}
+if(typeof Image!=='undefined'){const _facImg=new Image();_facImg.onload=()=>{try{const cv=document.createElement('canvas');cv.width=cv.height=2;const cx=cv.getContext('2d');cx.drawImage(_facImg,0,0,2,2);cx.getImageData(0,0,1,1);fuente.f=_facImg;olvida(48,63);artInfo.fachadas='cargadas'}catch(e){artInfo.fachadas='fallback-procedural'}};_facImg.onerror=()=>{artInfo.fachadas='fallback-procedural'};_facImg.src='assets/zona_cero/fachadas_guadalajara.webp'}
 
 // V13 postproceso: escena a framebuffer + pasada final (grado de color, viñeta,
 // pseudo-bloom de un paso con taps sobre zonas brillantes, daño en bordes).
 const postVs='attribute vec2 p;varying vec2 vUv;void main(){vUv=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
-const postFs='precision mediump float;varying vec2 vUv;uniform sampler2D scene;uniform vec2 res;uniform float damage;uniform float level;uniform float reduced;uniform float uSat;uniform float uCon;uniform vec3 uShadow;uniform vec3 uHi;uniform float uVig;uniform float uBloom;vec3 bright(vec3 c){return max(c-vec3(.62),vec3(0.));}void main(){vec3 col=texture2D(scene,vUv).rgb;vec2 px=1./res;if(level>.5){vec3 glow=vec3(0.);float taps=0.;for(int i=0;i<12;i++){float a=float(i)*2.39996;float r=(level>1.5?5.5:3.5)*(0.55+0.45*fract(float(i)*.618));if(level<1.5&&i>=6)break;vec2 off=vec2(cos(a),sin(a))*px*r;glow+=bright(texture2D(scene,vUv+off).rgb);taps+=1.;}col+=glow/max(taps,1.)*(level>1.5?1.15:.8)*uBloom;}float lum=dot(col,vec3(.299,.587,.114));col=mix(vec3(lum),col,uSat);col=(col-.5)*uCon+.5;col+=uShadow*(1.-lum);col+=uHi*lum;float d=distance(vUv,vec2(.5,.46));col*=1.-smoothstep(.42,.86,d)*uVig;float edge=smoothstep(.30,.78,d);col=mix(col,vec3(.55,.05,.04),edge*damage*(reduced>.5?.45:.75));gl_FragColor=vec4(clamp(col,0.,1.),1.);}';
+const postFs=PREC+'varying vec2 vUv;uniform sampler2D scene;uniform vec2 res;uniform float damage;uniform float level;uniform float reduced;uniform float uSat;uniform float uCon;uniform vec3 uShadow;uniform vec3 uHi;uniform float uVig;uniform float uBloom;uniform float uLiso;vec3 bright(vec3 c){return max(c-vec3(.80),vec3(0.));}vec3 liso(vec2 u,vec2 px){vec3 k=vec3(.299,.587,.114),m=texture2D(scene,u).rgb;float a=dot(texture2D(scene,u-px).rgb,k),b=dot(texture2D(scene,u+vec2(px.x,-px.y)).rgb,k),c=dot(texture2D(scene,u+vec2(-px.x,px.y)).rgb,k),d=dot(texture2D(scene,u+px).rgb,k),e=dot(m,k),mn=min(e,min(min(a,b),min(c,d))),mx=max(e,max(max(a,b),max(c,d)));vec2 g=vec2((c+d)-(a+b),(a+c)-(b+d));g=clamp(g/(min(abs(g.x),abs(g.y))+max((a+b+c+d)*.03125,.0078)),-8.,8.)*px;vec3 A=.5*(texture2D(scene,u-g*.1667).rgb+texture2D(scene,u+g*.1667).rgb),B=A*.5+.25*(texture2D(scene,u-g*.5).rgb+texture2D(scene,u+g*.5).rgb);float l=dot(B,k);return l<mn||l>mx?A:B;}void main(){vec2 px=1./res;vec3 col=uLiso>.5?liso(vUv,px):texture2D(scene,vUv).rgb;if(level>.5){vec3 glow=vec3(0.);float taps=0.;for(int i=0;i<12;i++){float a=float(i)*2.39996;float r=(level>1.5?5.5:3.5)*(0.55+0.45*fract(float(i)*.618));if(level<1.5&&i>=6)break;vec2 off=vec2(cos(a),sin(a))*px*r;glow+=bright(texture2D(scene,vUv+off).rgb);taps+=1.;}col+=glow/max(taps,1.)*(level>1.5?1.15:.8)*uBloom;}float lum=dot(col,vec3(.299,.587,.114));col=mix(vec3(lum),col,uSat);col=(col-.5)*uCon+.5;col+=uShadow*(1.-lum);col+=uHi*lum;float d=distance(vUv,vec2(.5,.46));col*=1.-smoothstep(.42,.86,d)*uVig;float edge=smoothstep(.30,.78,d);col=mix(col,vec3(.55,.05,.04),edge*damage*(reduced>.5?.45:.75));gl_FragColor=vec4(clamp(col,0.,1.),1.);}';
 let postProg=null,postLoc={},postFbo=null,postTex=null,postDepth=null,postW=0,postH=0,quadBuf=null;
 try{
  postProg=gl.createProgram();gl.attachShader(postProg,shader(gl.VERTEX_SHADER,postVs));gl.attachShader(postProg,shader(gl.FRAGMENT_SHADER,postFs));gl.linkProgram(postProg);
  if(!gl.getProgramParameter(postProg,gl.LINK_STATUS))throw Error('post link');
- postLoc={p:gl.getAttribLocation(postProg,'p'),scene:gl.getUniformLocation(postProg,'scene'),res:gl.getUniformLocation(postProg,'res'),damage:gl.getUniformLocation(postProg,'damage'),level:gl.getUniformLocation(postProg,'level'),reduced:gl.getUniformLocation(postProg,'reduced'),uSat:gl.getUniformLocation(postProg,'uSat'),uCon:gl.getUniformLocation(postProg,'uCon'),uShadow:gl.getUniformLocation(postProg,'uShadow'),uHi:gl.getUniformLocation(postProg,'uHi'),uVig:gl.getUniformLocation(postProg,'uVig'),uBloom:gl.getUniformLocation(postProg,'uBloom')};
+ postLoc={uLiso:gl.getUniformLocation(postProg,'uLiso'),p:gl.getAttribLocation(postProg,'p'),scene:gl.getUniformLocation(postProg,'scene'),res:gl.getUniformLocation(postProg,'res'),damage:gl.getUniformLocation(postProg,'damage'),level:gl.getUniformLocation(postProg,'level'),reduced:gl.getUniformLocation(postProg,'reduced'),uSat:gl.getUniformLocation(postProg,'uSat'),uCon:gl.getUniformLocation(postProg,'uCon'),uShadow:gl.getUniformLocation(postProg,'uShadow'),uHi:gl.getUniformLocation(postProg,'uHi'),uVig:gl.getUniformLocation(postProg,'uVig'),uBloom:gl.getUniformLocation(postProg,'uBloom')};
  quadBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quadBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
  postTex=gl.createTexture();postDepth=gl.createRenderbuffer();postFbo=gl.createFramebuffer();
  artInfo.postOk=true;
 }catch(e){postProg=null;artInfo.postOk=false}
+let msFbo=null,msColor=null,msDepth=null,msN=-1;const MUESTRAS=GL2?gl.getParameter(gl.MAX_SAMPLES):0;
 function ensurePostTarget(w,h){
- if(!postProg||(w===postW&&h===postH))return artInfo.postOk;
- postW=w;postH=h;
- gl.bindTexture(gl.TEXTURE_2D,postTex);
- gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+ const n=GL2?Math.min(quality.msaa|0,MUESTRAS):0;
+ if(!postProg||(w===postW&&h===postH&&n===msN))return artInfo.postOk;
+ postW=w;postH=h;msN=n;
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,postTex);
+ gl.texImage2D(gl.TEXTURE_2D,0,GL2?gl.RGBA8:gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
- gl.bindRenderbuffer(gl.RENDERBUFFER,postDepth);
- gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,w,h);
  gl.bindFramebuffer(gl.FRAMEBUFFER,postFbo);
  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,postTex,0);
- gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,postDepth);
+ const pegado=GL2?gl.DEPTH_ATTACHMENT:gl.DEPTH_STENCIL_ATTACHMENT; // WebGL1: profundidad de 24 bits por esta vía (la de 16 parpadeaba)
+ gl.framebufferRenderbuffer(gl.FRAMEBUFFER,pegado,gl.RENDERBUFFER,null);
+ if(n<2){gl.bindRenderbuffer(gl.RENDERBUFFER,postDepth);
+  gl.renderbufferStorage(gl.RENDERBUFFER,GL2?gl.DEPTH_COMPONENT24:gl.DEPTH_STENCIL,w,h);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER,pegado,gl.RENDERBUFFER,postDepth)}
  artInfo.postOk=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
- gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ if(n>1&&artInfo.postOk){if(!msFbo){msFbo=gl.createFramebuffer();msColor=gl.createRenderbuffer();msDepth=gl.createRenderbuffer()}
+  gl.bindRenderbuffer(gl.RENDERBUFFER,msColor);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,gl.RGBA8,w,h);
+  gl.bindRenderbuffer(gl.RENDERBUFFER,msDepth);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,gl.DEPTH_COMPONENT24,w,h);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,msFbo);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,msColor);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,msDepth);
+  if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE){quality.msaaOff=true;quality.msaa=0;gl.bindFramebuffer(gl.FRAMEBUFFER,null);return ensurePostTarget(w,h)}}
+ artInfo.msaa=n;gl.bindFramebuffer(gl.FRAMEBUFFER,null);
  return artInfo.postOk;
 }
 
@@ -897,8 +1078,8 @@ function spriteSetDirExact(x,z){
  return sprite.dir}
 
 try{
- const sprVs='attribute vec2 p;uniform mat4 V,P;uniform vec3 feet;uniform vec2 size;uniform float uFlat;uniform vec4 uvRect;varying vec2 vUv;void main(){vec3 right=vec3(V[0][0],V[1][0],V[2][0]);vec3 up=vec3(V[0][1],V[1][1],V[2][1]);float h=(p.y+.5)*size.y-size.y*.05;vec3 world=uFlat>.5&&uFlat<1.5?vec3(feet.x+p.x*size.x,feet.y,feet.z-p.y*size.y):feet+right*(p.x*size.x)+up*h;vUv=vec2(mix(uvRect.x,uvRect.z,p.x+.5),mix(uvRect.y,uvRect.w,p.y+.5));gl_Position=P*V*vec4(world,1.);}';
- const sprFs='precision mediump float;varying vec2 vUv;uniform sampler2D spr;uniform vec3 tint;uniform float alpha;void main(){vec4 c=texture2D(spr,vUv);if(c.a<.02)discard;gl_FragColor=vec4(c.rgb*tint,c.a*alpha);}';
+ const sprVs='attribute vec2 p;uniform float uBias;uniform mat4 V,P;uniform vec3 feet;uniform vec2 size;uniform float uFlat;uniform vec4 uvRect;varying vec2 vUv;void main(){vec3 right=vec3(V[0][0],V[1][0],V[2][0]);vec3 up=vec3(V[0][1],V[1][1],V[2][1]);float h=(p.y+.5)*size.y-size.y*.05;vec3 world=uFlat>.5&&uFlat<1.5?vec3(feet.x+p.x*size.x,feet.y,feet.z-p.y*size.y):feet+right*(p.x*size.x)+up*h;vUv=vec2(mix(uvRect.x,uvRect.z,p.x+.5),mix(uvRect.y,uvRect.w,p.y+.5));vec4 v=V*vec4(world,1.);gl_Position=P*v;if(uBias>0.){vec4 g=P*vec4(v.xy,v.z+uBias,1.);gl_Position.z=g.z/g.w*gl_Position.w;}}';
+ const sprFs=PREC+'varying vec2 vUv;uniform sampler2D spr;uniform vec3 tint;uniform float alpha,corte;void main(){vec4 c=texture2D(spr,vUv);if(c.a<corte)discard;gl_FragColor=vec4(c.rgb*tint,c.a)*alpha;}';
  spriteProg=gl.createProgram();gl.attachShader(spriteProg,shader(gl.VERTEX_SHADER,sprVs));
  gl.attachShader(spriteProg,shader(gl.FRAGMENT_SHADER,sprFs));gl.linkProgram(spriteProg);
  if(!gl.getProgramParameter(spriteProg,gl.LINK_STATUS))throw Error('sprite link');
@@ -906,7 +1087,7 @@ try{
   P:gl.getUniformLocation(spriteProg,'P'),feet:gl.getUniformLocation(spriteProg,'feet'),
   size:gl.getUniformLocation(spriteProg,'size'),uvRect:gl.getUniformLocation(spriteProg,'uvRect'),
   spr:gl.getUniformLocation(spriteProg,'spr'),tint:gl.getUniformLocation(spriteProg,'tint'),
-  alpha:gl.getUniformLocation(spriteProg,'alpha'),flat:gl.getUniformLocation(spriteProg,'uFlat')};
+  alpha:gl.getUniformLocation(spriteProg,'alpha'),bias:gl.getUniformLocation(spriteProg,'uBias'),corte:gl.getUniformLocation(spriteProg,'corte'),flat:gl.getUniformLocation(spriteProg,'uFlat')};
  spriteQuad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,spriteQuad);
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-.5,-.5,.5,-.5,-.5,.5,.5,.5]),gl.STATIC_DRAW);
 }catch(e){spriteProg=null}
@@ -915,8 +1096,8 @@ function loadSprite(){if(typeof Image==='undefined'){sprite.failed=true;return}
  SPRITE_SRC.forEach((srcUri,idx)=>{
   const im=new Image();
   im.onload=()=>{try{const tex=gl.createTexture();gl.activeTexture(gl.TEXTURE3);
-   gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
-   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);
+   gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
@@ -1006,8 +1187,8 @@ function drawSofiaSprite(view,projection){
  if(gl.uniform2f)gl.uniform2f(spriteLoc.size,SPRITE_W*(sprite.flipScale??sprite.flip),SPRITE_H);
  if(gl.uniform4f)gl.uniform4f(spriteLoc.uvRect,u0,vBot,u1,vTop);
  if(gl.uniform3f)gl.uniform3f(spriteLoc.tint,sprite.tint[0],sprite.tint[1],sprite.tint[2]);
- gl.uniform1f(spriteLoc.alpha,sprite.alpha);
- gl.enable(gl.BLEND||0x0BE2);if(gl.blendFunc)gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+ gl.uniform1f(spriteLoc.alpha,sprite.alpha);gl.uniform1f(spriteLoc.flat,0);gl.uniform1f(spriteLoc.bias,.5);gl.uniform1f(spriteLoc.corte,.004);
+ gl.enable(gl.BLEND||0x0BE2);if(gl.blendFunc)gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
  if(gl.depthMask)gl.depthMask(false);
  gl.disable(gl.CULL_FACE);
  gl.bindBuffer(gl.ARRAY_BUFFER,spriteQuad);
@@ -1031,8 +1212,8 @@ const fxSprite={loaded:false,failed:false,draws:0,tex:null};
 function loadBillboardTex(src,obj){if(typeof Image==='undefined'){obj.failed=true;return}
  const im=new Image();
  im.onload=()=>{try{obj.tex=gl.createTexture();gl.activeTexture(gl.TEXTURE3);
-  gl.bindTexture(gl.TEXTURE_2D,obj.tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);
+  gl.bindTexture(gl.TEXTURE_2D,obj.tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
@@ -1054,8 +1235,52 @@ const vehicleSprite={loaded:false,failed:false,draws:0,tex:null};
 const propSprite={loaded:false,failed:false,draws:0,tex:null};
 const streetSprite={loaded:false,failed:false,draws:0,tex:null};
 loadBillboardTex(VEH_SRC,vehicleSprite);
-loadBillboardTex(PROP_SRC,propSprite);
-loadBillboardTex(STREET_SRC,streetSprite);
+// V116.2 · Manchas suaves: sombras, charcos, pétalos, aros, humo, brillos, árboles y calcomanías. Mezcladas, sin escribir profundidad.
+const mnVs='precision highp float;attribute vec2 p;attribute vec4 iA,iB,iC,iD;uniform mat4 V,P;uniform float uBias;varying vec4 vC;varying vec3 vU;varying float vD;void main(){float co=cos(iA.w),se=sin(iA.w);vec2 q=p*iB.xy;vec3 w;if(iB.z<.5)w=iA.xyz+vec3(co*q.x-se*q.y,0.,-co*q.y-se*q.x);else{vec3 R=vec3(V[0][0],V[1][0],V[2][0]),U=vec3(V[0][1],V[1][1],V[2][1]);w=iA.xyz+R*(co*q.x-se*q.y)+U*(se*q.x+co*q.y+(iB.z>1.5?iB.y*.5:0.));}vec4 v=V*vec4(w,1.);gl_Position=P*v;if(uBias>0.){vec4 g=P*vec4(v.xy,v.z+uBias,1.);gl_Position.z=g.z/g.w*gl_Position.w;}vC=vec4(iC.rgb,iB.w);vU=vec3(mix(iD.xy,iD.zw,p+.5),iC.w);vD=length(v.xyz);}';
+const mnFs=PREC+'varying vec4 vC;varying vec3 vU;varying float vD;uniform sampler2D tex;uniform vec3 fogColor,uNie;void main(){vec4 c=texture2D(tex,vU.xy);if(c.a<.004)discard;float f=clamp((vD-uNie.x)/uNie.y,0.,uNie.z);vec3 r=c.rgb*vC.rgb;r=vU.z>.5?r*(1.-f):mix(r,fogColor*c.a,f);gl_FragColor=vec4(r,c.a*(1.-vU.z))*vC.a;}';
+let mnProg=null,mnLoc=null,mnQuad=null,mnTex=null,calleTex=null,floraTex=null;
+try{[mnProg,mnLoc]=programa(mnVs,mnFs,'p',['p','iA','iB','iC','iD'],['V','P','uBias','tex','fogColor','uNie']);mnQuad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,mnQuad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-.5,-.5,.5,-.5,-.5,.5,.5,.5]),gl.STATIC_DRAW);mnTex=subeTextura(pintaManchas(),{pre:true})}catch(e){mnProg=null}
+const ALFA=[.40,.40,.95,.95,.55,.95,.95,.5,.9,.85,.5,.96,.6,.5,.95,.8];
+// Un aro o una bola aplastados contra el piso eran discos macizos: se pintan como mancha.
+function celdaDe(e){if(!mnProg)return -1;if(e.m>=0)return e.m;if(e.tag==='vaho'){e.md=1;e.f=2;e.a=.42;return MANCHA.humo}if(e.tag==='chispa'){e.md=1;e.f=2;e.ad=.7;return MANCHA.brillo}const y=e.pos.y,sy=e.scale.y;if(e.mesh==='ring'&&sy<.3&&y<.3){e.f=1.256;return MANCHA.aro}if(e.mesh==='sphere'&&sy<.06&&y<.12){e.f=2.5;return e.tag==='puddle'?MANCHA.charco:MANCHA.sombra}return -1}
+function pintaManchasLista(lista,tex,cols,filas,view,projection,lk,sesgo){if(!mnProg||!tex||!lista.length)return 0;const n=lista.length;pzCabe(n);const du=1/cols,dv=1/filas,mu=du*.012,mv=dv*.012;
+ for(let i=0;i<n;i++){const e=lista[i],o=i*16,c=e.color,k=e.celda,md=e.md||0,f=e.f||1,u=(k%cols)*du,v=1-(Math.floor(k/cols)+1)*dv;
+  pz[o]=e.pos.x;pz[o+1]=md?e.pos.y:Math.max(.05,e.pos.y);pz[o+2]=e.pos.z;pz[o+3]=e.rot||0;pz[o+4]=e.scale.x*f;pz[o+5]=(md?e.scale.y:e.scale.z)*f;pz[o+6]=md;pz[o+7]=e.a===undefined?ALFA[k]||.9:e.a;pz[o+8]=c[0];pz[o+9]=c[1];pz[o+10]=c[2];pz[o+11]=e.ad||0;{const r=k===1&&cols===4?dv*.14:mv;pz[o+12]=u+mu;pz[o+13]=v+r;pz[o+14]=u+du-mu;pz[o+15]=v+dv-r}if(e.voltea){const s=pz[o+12];pz[o+12]=pz[o+14];pz[o+14]=s}}
+ pzSube(n);gl.useProgram(mnProg);gl.uniformMatrix4fv(mnLoc.V,false,view);gl.uniformMatrix4fv(mnLoc.P,false,projection);gl.uniform1f(mnLoc.uBias,sesgo||0);gl.uniform3fv(mnLoc.fogColor,lk.fogCol);gl.uniform3fv(mnLoc.uNie,lk.fog);
+ gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(mnLoc.tex,1);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.disable(gl.CULL_FACE);
+ gl.bindBuffer(gl.ARRAY_BUFFER,mnQuad);gl.enableVertexAttribArray(mnLoc.p);gl.vertexAttribPointer(mnLoc.p,2,gl.FLOAT,false,0,0);pzPinta(mnLoc,0,n,gl.TRIANGLE_STRIP,4);pzFin(mnLoc);
+ gl.depthMask(true);gl.disable(gl.BLEND);gl.enable(gl.CULL_FACE);gl.activeTexture(gl.TEXTURE0);bbTex=null;bbAdd=null;return n}
+// Calcomanías de la calle: el dibujo venía con su cuadro de asfalto; aquí se queda solo la pintura, la tapa o el charco.
+function armaCalle(calle,cosas){const cv=document.createElement('canvas');cv.width=1024;cv.height=512;const x=cv.getContext('2d',{willReadFrequently:true}),e=calle.width/4,g=cosas.width/4;
+ for(let i=0;i<16;i++)x.drawImage(calle,(i%4)*e,Math.floor(i/4)*e,e,e,(i%8)*128,Math.floor(i/8)*128,128,128);
+ for(let i=0;i<8;i++)x.drawImage(cosas,(i%4)*g,Math.floor(i/4)*g,g,g,i*128,256,128,128);
+ const S=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t)};
+ for(let i=0;i<16;i++){const ox=(i%8)*128,oy=Math.floor(i/8)*128,im=x.getImageData(ox,oy,128,128),d=im.data;
+  for(let q=0;q<128;q++)for(let r=0;r<128;r++){const o=(q*128+r)*4,R=d[o],G=d[o+1],B=d[o+2],lum=.3*R+.59*G+.11*B,cx=(r-64)/64,cy=(q-64)/64,rr=Math.hypot(cx,cy),orilla=Math.min(r,q,127-r,127-q);let al=0;
+   if(i===7||i===8||i===9)al=S(112,158,lum)*S(1,4,orilla);else if(i===10)al=S(1,5,orilla);else if(i===11)al=1-S(.62,.68,Math.hypot(cx-.02,cy-.01));else if(i===12)al=S(70,120,Math.max(R,G,B))*(1-S(.62,.86,rr));else if(i===15)al=(1-S(.45,.95,rr))*.9;else al=0;
+   if(i<10&&al>0){d[o]=236;d[o+1]=232;d[o+2]=220}else if(i===11){const v=Math.min(255,46+lum*2.3);d[o]=v;d[o+1]=v*.985;d[o+2]=v*.96}d[o+3]=Math.round(al*255)}
+  x.putImageData(im,ox,oy)}
+ return cv}
+{let calle=null,cosas=null;const listo=()=>{if(calle&&cosas)try{calleTex=subeTextura(armaCalle(calle,cosas),{pre:true});streetSprite.tex=calleTex;streetSprite.loaded=true;propSprite.loaded=true}catch(e){streetSprite.failed=true}};
+ if(typeof Image!=='undefined'){const a1=new Image(),b1=new Image(),j=new Image();a1.onload=()=>{calle=a1;listo()};b1.onload=()=>{cosas=b1;listo()};a1.src=STREET_SRC;b1.src=PROP_SRC;
+  j.onload=()=>{try{const cv=document.createElement('canvas');cv.width=1024;cv.height=512;const x=cv.getContext('2d');x.imageSmoothingQuality='high';
+   ['jacaranda','tabachin','verde','bugambilia'].forEach((n,i)=>{const px=(i%2)*256,py=Math.floor(i/2)*256;x.drawImage(pintaArbol(j,FLORA_TONO[n]),px,py,256,256);x.drawImage(pintaMata(j,FLORA_TONO[n]),px+512+16,py+32,224,224)});
+   floraTex=subeTextura(cv,{pre:true});artInfo.flora='cargada';roadCacheCell=null}catch(e){artInfo.flora='error'}};
+  j.onerror=()=>{artInfo.flora='error'};j.src='assets/calzada/parallax/jacarandas.webp'}}
+// Hoja de iconos: los 21 secretos con su propio dibujo y las palomas de la plaza (antes, bolas).
+const PALOMA=21;let iconoTex=null;
+function pintaIconos(){const cv=document.createElement('canvas');cv.width=1024;cv.height=512;const x=cv.getContext('2d');x.textAlign='center';x.textBaseline='middle';x.font='88px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
+ LEVELS.forEach((lv,z)=>LEVEL_SECRETS[lv.id].forEach((d,i)=>{const k=z*3+i;x.fillStyle='#fff';x.fillText(d.icon,(k%8)*128+64,Math.floor(k/8)*128+68)}));
+ const ave=(k,fn)=>{x.save();x.translate((k%8)*128+64,Math.floor(k/8)*128+64);fn();x.restore()},ov=(a,b,w,h,r,c)=>{x.fillStyle=c;x.beginPath();x.ellipse(a,b,w,h,r,0,7);x.fill()};
+ const cuerpo=(cy)=>{x.strokeStyle='#d0705a';x.lineWidth=4;for(const p of[-4,8]){x.beginPath();x.moveTo(p,30);x.lineTo(p,52);x.stroke()}x.fillStyle='#4e5763';x.beginPath();x.moveTo(26,4);x.lineTo(56,18);x.lineTo(30,24);x.fill();ov(4,12,34,21,.18,'#a9b2bf');ov(12,10,26,14,.24,'#7d8896');ov(-26,cy,13,17,.5,'#5f7f86');ov(-31,cy-15,11,10,0,'#7d8896');x.fillStyle='#d9a45a';x.beginPath();x.moveTo(-40,cy-16);x.lineTo(-50,cy-11);x.lineTo(-39,cy-9);x.fill();ov(-34,cy-17,2.4,2.4,0,'#1c1c1c')};
+ ave(PALOMA,()=>cuerpo(-8));ave(PALOMA+1,()=>cuerpo(14));
+ for(const[k,al]of[[2,-1],[3,.55]])ave(PALOMA+k,()=>{x.fillStyle='#4e5763';x.beginPath();x.moveTo(28,2);x.lineTo(56,10);x.lineTo(30,16);x.fill();ov(2,8,32,14,0,'#a9b2bf');ov(-32,0,12,10,0,'#7d8896');x.fillStyle='#d9a45a';x.beginPath();x.moveTo(-42,-1);x.lineTo(-52,3);x.lineTo(-41,6);x.fill();x.fillStyle='#8b95a3';x.beginPath();x.moveTo(-12,4);x.quadraticCurveTo(-4,al*48,26,al*56);x.quadraticCurveTo(24,al*20,20,8);x.fill()});
+ return cv}
+if(mnProg)try{iconoTex=subeTextura(pintaIconos(),{pre:true})}catch(e){iconoTex=null}
+function icono(out,k,x,y,z,t,md=1,voltea=false){const o=addBox(V(x,y,z),V(t,t,1),[1,1,1]);o.flora=2;o.celda=k;o.md=md;o.a=1;o.voltea=voltea;out.push(o);return o}
+// Hoja de plantas: árboles 0,1,4,5 y matas dos casillas a la derecha.
+const PLANTA={jacaranda:0,tabachin:1,verde:4,bugambilia:5};
+const FLORA_ZONA={centro:['jacaranda','jacaranda','verde'],mercado:['tabachin','verde','jacaranda'],calzada:['jacaranda','verde','tabachin'],juarez:['verde','jacaranda','verde'],minerva:['jacaranda','tabachin','bugambilia'],tlaquepaque:['bugambilia','tabachin','jacaranda'],tonala:['tabachin','verde','bugambilia']};
 const VEH_NAMES=['patrulla','patrulla_torreta','taxi','compacto_rojo','sedan_azul','sedan_gris','pickup_blanca','suv_verde','compacto_amarillo','patrulla_danada','auto_quemado','sedan_danado','compacto_teal','sedan_blanco','pickup_roja','suv_negra','van_blanca','patrulla_pickup'];
 const STREET_NAMES=['asfalto','asfalto_grietas','asfalto_parches','asfalto_manchas','banqueta_cantera','banqueta_concreto','guarnicion','linea_carril','paso_peatonal','flecha','coladera','alcantarilla','charco_neon','escombros','basura_hojas','asfalto_mojado'];
 const PROP_NAMES=['cono','barrera','marcas_llanta','aceite','vidrios','carton','senal_caida','monton_escombros'];
@@ -1079,6 +1304,7 @@ const AUTO50={centro:[[0.55,0.38,0.85],'sphere'],mercado:[[0.95,0.45,0.15],'cone
 // V52 arena del jefe del barrio: color/emblema de la zona + acento y
 // motivo del jefe (campana, banderines, senal del tren, neon, flor de
 // glorieta, papel picado, cantaro).
+const luzArena=[1,.80,.46];
 const ARENA52={centro:{col:[0.55,0.38,0.85],emb:'sphere',acc:[0.92,0.84,0.78],motif:'campana'},
  mercado:{col:[0.95,0.45,0.15],emb:'cone',acc:[0.98,0.85,0.70],motif:'banderines'},
  calzada:{col:[0.98,0.80,0.15],emb:'cube',acc:[0.15,0.65,0.45],motif:'senal'},
@@ -1103,6 +1329,7 @@ function vehicleFrame(car){
  return kind}
 function drawVehicleSprites(view,projection){
  if(!vehicleSpriteActive())return false;
+ gl.useProgram(spriteProg);
  gl.uniformMatrix4fv(spriteLoc.V,false,view);
  gl.uniformMatrix4fv(spriteLoc.P,false,projection);
  const lk=zoneLook(),tint=lk.sofiaTint;
@@ -1116,29 +1343,18 @@ function drawVehicleSprites(view,projection){
    car.pos.x,-.62,car.pos.z,4.6*flip,3.67,t,1,false,2);
   vehicleSprite.draws++}
  bbCleanup();return true}
+const calcas=[];
 function drawStreetDecals(view,projection){
  if(!streetSpriteActive())return false;
- gl.uniformMatrix4fv(spriteLoc.V,false,view);
- gl.uniformMatrix4fv(spriteLoc.P,false,projection);
  const lk=zoneLook(),range=quality.level===0?36:quality.level===1?40:48; // V51: fuera de la vista tambien en baja
- const tint=[lk.sofiaTint[0]*.95,lk.sofiaTint[1]*.95,lk.sofiaTint[2]*.95];
- const sorted=streetDecals.slice().sort((a,b)=>a.z-b.z);
- gl.depthMask(false);
- for(const d of sorted){
+ const t=lk.sofiaTint,luz=lk.id==='juarez'?.62:.92,base=[t[0]*luz,t[1]*luz,t[2]*luz];calcas.length=0;
+ for(const d of streetDecals){
   const dz=d.z-player.pos.z;if(dz>17||dz<-range)continue;
-  if(quality.level===0&&d.tag!=='paso'&&d.tag!=='flecha'&&d.tag!=='coladera'&&d.tag!=='alcantarilla'&&d.tag!=='charco')continue;
-  let alpha=d.alpha,t=tint;
-  if(d.tag==='charco'){alpha=.30+.60*lk.wet;
-   if(lk.wet<.8)t=[tint[0]*.72,tint[1]*.76,tint[2]*.82]}
-  if(d.kind==='calle')drawBillboard(streetSprite.tex,d.frame,4,128,128,512,512,
-   d.x,.04,d.z,d.w,d.h,t,alpha,false,1); // V51: sobre el detalle plano, sin cortarlo
-  else if(d.kind==='prop')drawBillboard(propSprite.tex,d.frame,4,128,128,512,256,
-   d.x,.045,d.z,d.w,d.h,t,alpha,false,1);
-  else drawBillboard(propSprite.tex,d.frame,4,128,128,512,256,
-   d.x,0,d.z,d.w,d.h,t,1,false);
+  const e=d.e||(d.e={pos:V(d.x,.04,d.z),scale:V(d.w,d.h,d.h),rot:0,md:d.kind==='prop3d'?2:0,f:1,celda:d.kind==='calle'?d.frame:16+d.frame,color:base,a:1});
+  e.color=base;e.a=d.kind==='prop3d'?1:d.tag==='charco'?.25+.6*lk.wet:d.alpha;calcas.push(e);
   streetSprite.draws++}
- gl.depthMask(true);
- bbCleanup();return true}
+ calcas.sort((a,b)=>a.md-b.md||a.pos.z-b.pos.z);
+ pintaManchasLista(calcas,calleTex,8,4,view,projection,lk,.14);return true}
 let bbTex=null,bbAdd=null;
 function drawBillboard(tex,frame,cols,cellW,cellH,atlasW,atlasH,fx,fy,fz,w,h,tint,alpha,additive,flat=0){
  const col=frame%cols,row=Math.floor(frame/cols);
@@ -1151,9 +1367,9 @@ function drawBillboard(tex,frame,cols,cellW,cellH,atlasW,atlasH,fx,fy,fz,w,h,tin
  if(gl.uniform2f)gl.uniform2f(spriteLoc.size,w,h);
  if(gl.uniform4f)gl.uniform4f(spriteLoc.uvRect,u0,vBot,u1,vTop);
  if(gl.uniform3f)gl.uniform3f(spriteLoc.tint,tint[0],tint[1],tint[2]);
- gl.uniform1f(spriteLoc.alpha,alpha);if(spriteLoc.flat)gl.uniform1f(spriteLoc.flat,flat);
+ gl.uniform1f(spriteLoc.alpha,alpha);if(spriteLoc.flat)gl.uniform1f(spriteLoc.flat,flat);gl.uniform1f(spriteLoc.bias,flat>1.5?2.2:additive?1.5:.6);gl.uniform1f(spriteLoc.corte,flat>1.5?.3:.004);
  gl.enable(gl.BLEND||0x0BE2);
- if(bbAdd!==!!additive){if(gl.blendFunc)gl.blendFunc(gl.SRC_ALPHA,additive?0x0001:gl.ONE_MINUS_SRC_ALPHA);bbAdd=!!additive}
+ if(bbAdd!==!!additive){if(gl.blendFunc)gl.blendFunc(gl.ONE,additive?gl.ONE:gl.ONE_MINUS_SRC_ALPHA);bbAdd=!!additive}
  if(gl.depthMask)gl.depthMask(flat>1.5);
  gl.disable(gl.CULL_FACE);
  gl.bindBuffer(gl.ARRAY_BUFFER,spriteQuad);
@@ -1190,6 +1406,7 @@ function bossFrame(z){
 }
 function drawEnemySprites(view,projection){
  if(!enemySpriteActive())return false;
+ gl.useProgram(spriteProg);
  gl.uniformMatrix4fv(spriteLoc.V,false,view);
  gl.uniformMatrix4fv(spriteLoc.P,false,projection);
  const zt=zoneLook().zombieTint;
@@ -1243,6 +1460,7 @@ function fxTick(dt){itemTick(dt);for(let i=fxSprites.length-1;i>=0;i--){const f=
  f.t+=dt;f.y+=(f.vy||0)*dt;if(f.t>=f.dur)fxSprites.splice(i,1)}}
 function drawFxSprites(view,projection){
  if(!fxSpriteActive())return false;
+ gl.useProgram(spriteProg);
  gl.uniformMatrix4fv(spriteLoc.V,false,view);
  gl.uniformMatrix4fv(spriteLoc.P,false,projection);
  const white=[1,1,1];
@@ -1324,6 +1542,7 @@ function bbCleanup(){
  gl.activeTexture(gl.TEXTURE0);gl.useProgram(prog);bbTex=null;bbAdd=null}
 function drawPickupSprites(view,projection){
  if(!itemSpriteActive())return false;
+ gl.useProgram(spriteProg);
  gl.uniformMatrix4fv(spriteLoc.V,false,view);
  gl.uniformMatrix4fv(spriteLoc.P,false,projection);
  const white=[1,1,1];
@@ -1338,6 +1557,7 @@ function drawPickupSprites(view,projection){
  bbCleanup();return true}
 function drawItemSprites(view,projection){
  if(!itemSpriteActive())return false;
+ gl.useProgram(spriteProg);
  gl.uniformMatrix4fv(spriteLoc.V,false,view);
  gl.uniformMatrix4fv(spriteLoc.P,false,projection);
  const white=[1,1,1];
@@ -1790,7 +2010,7 @@ function setText(id,v){if(hudCache[id]!==v){hudCache[id]=v;$(id).textContent=v}}
 function hud(){refreshFireBtn();setText('hits','x'+Math.max(1,combo));{const hb=$('hits');if(hb&&hb.style){hb.style.color=combo>=5?'#ff8a5c':combo>=3?'#ffd073':'';hb.style.background=combo>0?'linear-gradient(90deg,rgba(255,170,60,.45) '+Math.round(Math.max(0,comboTimer)/3*100)+'%,rgba(0,0,0,.35) 0)':''}}setText('upgradeHud',weaponLevel[weapon]+' · '+guns[weapon].name);
 setText('waveHud',isZoneMode()?Math.min(wave,currentLevel().waves.length)+'/'+currentLevel().waves.length:String(wave));
 setText('levelHud',mode==='free'?'∞ LIBRE':mode==='survival'?'♾️ SUPERVIVENCIA':mode==='timeattack'?'⏱️ '+(levelIndex+1)+' · '+currentLevel().short:mode==='melee'?'🏏 '+(levelIndex+1)+' · '+currentLevel().short:(levelIndex+1)+' · '+currentLevel().short);
-setText('objectiveHud',objectiveText());
+setText('objectiveHud',objetivoCorto());
 setText('hp','♥'.repeat(hp)+'♡'.repeat(Math.max(0,3-hp))+' '+hp+'/3');
 $('hp').style.color=hp===3?'#d9f28b':hp===2?'#ffd073':'#ff6d59';
 setText('kills',String(kills));setText('score',String(score));
@@ -2085,15 +2305,15 @@ for(const b of bullets){if(b.resolved){b.pos.x+=b.vel.x*dt;b.pos.z+=b.vel.z*dt;b
 
 // V15 hitos de Guadalajara: geometria procedural sobre el skyline, en rotacion
 // cada 2 cuadras para que la ruta siempre tenga un referente tapatio a la vista.
-const gCantera=[.92,.84,.78],gCanteraTex=[30,1,1],gCream=[.93,.87,.73],gYellow=[.98,.74,.16],
+const gCantera=[.92,.84,.78],gCanteraTex=[64,3,4],gCream=[.93,.87,.73],gYellow=[.98,.74,.16],
  gDome=[.30,.52,.50],gDark=[.16,.15,.14],gWhite=[.96,.94,.90];
-function gProp(mesh,x,y,z,sx,sy,sz,c,tag,rot=0,tex){add({mesh,pos:V(x,y,z),scale:V(sx,sy,sz),color:c,tag,rot,tex})}
+function gProp(mesh,x,y,z,sx,sy,sz,c,tag,rot=0,tex){if(!tex&&mesh==='cube'&&sx<.13&&sy>2.5&&sy<4&&c[0]<.3){tex=[76,1,1];c=[.62,.62,.62]}add({mesh,pos:V(x,y,z),scale:V(sx,sy,sz),color:c,tag,rot,tex})}
 function gSign(side,x,y,z,w,h,tileId){gProp('cube',x,y,z,.10,h,w,gWhite,'gdlsign',0,[tileId,1,1])}
 function landmark(kind,side,z){
  const x=side*14.6,face=side*11.15;
  if(kind===0){ // Catedral: nave de cantera y torres amarillas gemelas
   gProp('cube',x,3.4,z,6.4,6.8,11,gCantera,'landmark',0,gCanteraTex);
-  gProp('pyramid',x,7.6,z,6.8,1.8,11.4,[.55,.32,.22],'landmark',Math.PI/4);
+  gProp('techo',x,7.7,z,6.8,1.8,11.4,[.68,.38,.27],'landmark',0,[67,2,3]);
   for(const dz of[-4.2,4.2]){gProp('cube',x,7.5,z+dz,2.2,15,2.2,gCantera,'landmark',0,gCanteraTex);
    gProp('cyl',x,15.9,z+dz,1.9,1.8,1.9,gCream,'landmark');
    gProp('cone',x,19.3,z+dz,2.5,5.2,2.5,gYellow,'landmark');
@@ -2106,9 +2326,9 @@ function landmark(kind,side,z){
   gProp('cube',x,3.6,z,6.2,7.2,12,gCantera,'landmark',0,gCanteraTex);
   for(let k=0;k<6;k++)gProp('cyl',face,3.4,z-5+k*2,.62,6.8,.62,gCream,'landmark');
   gProp('cube',face,7.15,z,.7,.7,12.4,gCream,'landmark');
-  gProp('pyramid',face,8.6,z,1.6,2.4,12.6,gCantera,'landmark',Math.PI/4,gCanteraTex);
+  gProp('fronton',face,8.7,z,1.6,2.4,12.6,gCantera,'landmark',0,gCanteraTex);
   gProp('sphere',face,10.15,z,.8,1.1,.8,[.85,.68,.35],'landmark');
-  for(let k=-2;k<=2;k++)gProp('cube',face-.35,1.6,z+k*2.2,.10,3.2,1.2,[.18,.14,.12],'landmark');
+  for(let k=-2;k<=2;k++)gProp('cube',face-side*.05,1.6,z+k*2.2,.10,3.2,1.2,[.18,.14,.12],'landmark');
   gSign(side,face,6.1,z,5.6,1.3,24);
  }else if(kind===2){ // Hospicio Cabanas: crujia larga y cupula central
   gProp('cube',x,2.9,z,6.6,5.8,15,gCantera,'landmark',0,gCanteraTex);
@@ -2121,7 +2341,7 @@ function landmark(kind,side,z){
   gSign(side,face,5.0,z,5.6,1.3,26);
  }else if(kind===3){ // Rotonda: anillo de columnas con urna central
   gProp('cyl',x,.35,z,10.5,.7,10.5,gCantera,'landmark',0,gCanteraTex);
-  gProp('ring',x,6.4,z,9.6,.55,9.6,gCream,'landmark');
+  gProp('aro',x,6.72,z,10.3,.6,10.3,gCream,'landmark');
   for(let k=0;k<10;k++){const a=k*Math.PI/5;
    gProp('cyl',x+Math.cos(a)*4.55,3.55,z+Math.sin(a)*4.55,.55,5.8,.55,gCream,'landmark')}
   gProp('cyl',x,1.6,z,1.7,1.9,1.7,gCantera,'landmark',0,gCanteraTex);
@@ -2129,30 +2349,29 @@ function landmark(kind,side,z){
   gProp('cone',x,4.35,z,.85,1.0,.85,[.80,.62,.34],'landmark');
   gSign(side,face,7.6,z,5.6,1.3,27);
  }else if(kind===4){ // Arcos de Guadalajara sobre la calle
-  for(const sd of[-1,1]){gProp('cube',sd*7.9,3.6,z,1.7,7.2,1.7,gCantera,'landmark',0,gCanteraTex);
-   gProp('cube',sd*7.9,7.45,z,2.1,.55,2.1,gCream,'landmark');
-   gProp('cone',sd*7.9,8.55,z,1.9,1.7,1.9,gYellow,'landmark')}
-  gProp('cube',0,7.9,z,17.6,1.15,1.5,gCantera,'landmark',0,gCanteraTex);
-  gProp('cube',0,8.75,z,8.6,.6,1.7,gCream,'landmark');
-  gProp('cube',0,7.9,z+.82,7.6,1.05,.10,gWhite,'gdlsign',0,[23,1,1]);
-  gProp('cube',0,7.9,z-.82,7.6,1.05,.10,gWhite,'gdlsign',0,[23,1,1]);
-  gProp('cube',0,6.62,z,17.6,.16,1.56,[.95,.35,.80],'lampglow');
-  gProp('cube',0,9.12,z,8.6,.14,1.76,[.25,.85,.95],'lampglow');
+  for(const sd of[-1,1]){gProp('cube',sd*6.9,2.7,z,1.3,5.4,1.3,gCantera,'landmark',0,gCanteraTex);
+   gProp('cube',sd*6.9,5.55,z,1.6,.34,1.6,gCream,'landmark');
+   gProp('cone',sd*6.9,6.35,z,1.4,1.3,1.4,gYellow,'landmark')}
+  gProp('cube',0,5.35,z,13.8,.55,.46,gCantera,'landmark',0,gCanteraTex);
+  gProp('cube',0,5.72,z,7.6,.20,.56,gCream,'landmark');
+  gProp('cube',0,4.75,z+.26,5.6,.95,.08,gWhite,'gdlsign',0,[23,1,1]);
+  if(currentZoneId()==='juarez')gProp('cube',0,5.05,z+.27,13.0,.07,.07,[.95,.35,.80],'lampglow');
+  if(currentZoneId()==='juarez')gProp('cube',0,5.66,z+.30,7.6,.07,.07,[.25,.85,.95],'lampglow');
  }
  if(kind===6){ // Mercado San Juan de Dios: arcada, toldos y letrero
   gProp('cube',x,3.8,z,6.6,7.6,14,gCantera,'landmark',0,gCanteraTex);
   gProp('cube',x,7.85,z,7.0,.5,14.4,[.62,.36,.24],'landmark');
   for(let k=-3;k<=3;k++){gProp('cyl',face,2.5,z+k*1.9,.5,5.0,.5,gCream,'landmark');
-   gProp('cube',face-.3,5.35,z+k*1.9,.9,.12,1.8,k%2?[.88,.40,.24]:[.20,.62,.58],'landmark',0,[9,1,2]);
-   gProp('cube',face+.05,1.7,z+k*1.9,.12,3.4,1.25,[.24,.16,.12],'landmark')}
+   gProp('toldo',face-side*.55,5.35,z+k*1.9,1.9,.55,1.1,[.66,.66,.66],'landmark',-side*Math.PI/2,[77+(k+4)%2,1,1]);
+   gProp('cube',face-side*.05,1.7,z+k*1.9,.12,3.4,1.25,[.24,.16,.12],'landmark')}
   gSign(side,face,6.6,z,6.2,1.5,18);
  }
  if(kind===7){ // El Parian de Tlaquepaque: portales, kiosco y letrero
   gProp('cube',x,3.2,z,6.4,6.4,14,gCantera,'landmark',0,gCanteraTex);
   gProp('cube',x,6.65,z,6.8,.5,14.4,[.62,.36,.24],'landmark');
   for(let k=-3;k<=3;k++){gProp('cyl',face,2.3,z+k*1.95,.48,4.6,.48,gCream,'landmark');
-   gProp('cube',face-.25,4.85,z+k*1.95,.85,.12,1.85,k%2?[.88,.40,.24]:[.20,.62,.58],'landmark',0,[9,1,2]);
-   gProp('cube',face+.05,1.55,z+k*1.95,.12,3.1,1.2,[.24,.16,.12],'landmark')}
+   gProp('toldo',face-side*.55,4.85,z+k*1.9,1.9,.55,1.1,[.66,.66,.66],'landmark',-side*Math.PI/2,[77+(k+4)%2,1,1]);
+   gProp('cube',face-side*.05,1.55,z+k*1.95,.12,3.1,1.2,[.24,.16,.12],'landmark')}
   gProp('cyl',side*8.6,.3,z,3.4,.6,3.4,gCantera,'landmark',0,gCanteraTex);
   for(let k=0;k<6;k++){const a=k*Math.PI/3;gProp('cyl',side*8.6+Math.cos(a)*1.45,1.9,z+Math.sin(a)*1.45,.16,3.2,.16,gCream,'landmark')}
   gProp('cone',side*8.6,4.15,z,3.6,1.5,3.6,[.55,.32,.22],'landmark');
@@ -2161,7 +2380,7 @@ function landmark(kind,side,z){
  }
  if(kind===8){ // Santuario de Nuestra Senora de la Soledad: nave, torre y cupula
   gProp('cube',x,3.6,z,6.2,7.2,11,gCantera,'landmark',0,gCanteraTex);
-  gProp('pyramid',x,8.0,z,6.6,1.8,11.4,[.55,.32,.22],'landmark',Math.PI/4);
+  gProp('techo',x,8.1,z,6.6,1.8,11.4,[.68,.38,.27],'landmark',0,[67,2,3]);
   gProp('cube',x,8.0,z-4.2,2.0,16,2.0,gCantera,'landmark',0,gCanteraTex);
   gProp('cyl',x,16.8,z-4.2,1.7,1.7,1.7,gCream,'landmark');
   gProp('cone',x,19.9,z-4.2,2.2,4.6,2.2,[.72,.44,.30],'landmark');
@@ -2175,9 +2394,9 @@ function landmark(kind,side,z){
   gProp('cube',x,3.0,z,6.6,6.0,14,[.72,.52,.38],'landmark',0,gCanteraTex);
   gProp('cube',x,6.25,z,7.0,.5,14.4,[.55,.34,.22],'landmark');
   for(let k=-3;k<=3;k++){gProp('cyl',face,2.1,z+k*1.95,.42,4.2,.42,gCream,'landmark');
-   gProp('cube',face-.3,4.45,z+k*1.95,.95,.12,1.85,k%2?[.85,.48,.22]:[.62,.36,.20],'landmark',0,[38,1,1]);
-   gProp('sphere',face-.55,.55,z+k*1.95-.45,.55,.75,.55,[.70,.42,.26],'landmark',0,[46,1,1]);
-   gProp('sphere',face-.55,.45,z+k*1.95+.45,.42,.6,.42,[.78,.50,.30],'landmark',0,[46,1,1])}
+   gProp('toldo',face-side*.55,4.45,z+k*1.9,1.9,.55,1.1,[.66,.66,.66],'landmark',-side*Math.PI/2,[77+(k+4)%2,1,1]);
+   gProp('cantaro',face-side*.75,.55,z+k*1.95-.45,.62,.9,.62,[.62,.62,.62],'landmark',0,[81,1,1]);
+   gProp('cantaro',face-side*.75,.42,z+k*1.95+.45,.5,.72,.5,[.62,.62,.62],'landmark',0,[82,1,1])}
   gSign(side,face,5.6,z,6.2,1.5,40);
  }
  if(kind===10){ // Cerro de la Reina: cerro terroso con cruz y letrero
@@ -2192,7 +2411,7 @@ function landmark(kind,side,z){
  if(kind!==4){const tileId=[25,24,26,27,23,28,18,32,33,40,41][kind],px=side*6.62;
   for(const dz of[-2.7,2.7])gProp('cyl',px,2.2,z+dz,.42,4.4,.42,gCream,'landmark');
   gProp('cube',px,4.62,z,.55,.5,6.1,gCantera,'landmark',0,gCanteraTex);
-  gProp('pyramid',px,5.35,z,.8,1.0,6.3,kind===0?gYellow:gCantera,'landmark',Math.PI/4);
+  gProp('fronton',px,5.37,z,.8,1.0,6.3,kind===0?gYellow:gCantera,'landmark');
   gProp('cube',side*5.45,3.55,z+2.75,3.7,1.32,.09,gWhite,'gdlsign',0,[tileId,1,1]);
   gProp('cube',px,.14,z,.9,.28,5.6,gCantera,'landmark',0,gCanteraTex)}
  if(kind===5){ // La Minerva: fuente, pedestal y figura con lanza
@@ -2207,7 +2426,11 @@ function landmark(kind,side,z){
   gSign(side,face,4.4,z,5.2,1.3,28);
  }
 }
-function add(o){props.push(o)}function currentZoneId(){return isRotMode()?(FREE_LEVEL.zoneId||'centro'):LEVELS[levelIndex].id}
+// V116.2: donde hay monumento, la cuadra se abre en plaza para que se vea completo; lo que iba pegado a la pared no se dibuja ahí.
+let veto=0;const VETADAS=new Set(['facade','window','door','awning','sign','gdlsign','lampglow','callejon','roof','building','deco']);
+function hitoDe(row,side){if(row%2===0)return -1;const n=(row+1)/2;if((n%2===0?-1:1)!==side)return -1;const k=currentLevel().landmarks,h=k[((n%k.length)+k.length)%k.length];return h===4?-1:h}
+function add(o){if(veto&&Math.sign(o.pos.x)===veto&&Math.abs(o.pos.x)>6.58&&VETADAS.has(o.tag))return;props.push(o)}
+function currentZoneId(){return isRotMode()?(FREE_LEVEL.zoneId||'centro'):LEVELS[levelIndex].id}
 // V36 glorieta de La Minerva: isla central cada 72 m (z=9+72k) con fuente y
 // figura; Sofía y los infectados la rodean (empuje radial que desliza, no
 // rebota) y las balas pegan en la fuente. Sin tocar spawns ni ruta.
@@ -2215,24 +2438,36 @@ function glorietaCenterNear(z){if(currentZoneId()!=='minerva')return null;return
 function pushOutGlorieta(pos,r){const c=glorietaCenterNear(pos.z);if(c===null)return false;
  const dx=pos.x,dz=pos.z-c,d=Math.hypot(dx,dz),min=2.55+r;
  if(d>=min)return false;const inv=min/(d||.001);pos.x=dx*inv;pos.z=c+dz*inv;return true}
-function rebuildRoad(){const center=Math.round(player.pos.z/18);if(roadCacheCell===center)return;roadCacheCell=center;props.length=0;streetDecals.length=0;cars.length=0;for(const [id,car] of carStates)if(Math.abs(car.pos.z-center*18)>100)carStates.delete(id);const cubeProp=(x,y,z,sx,sy,sz,c,tag,rot=0,tex)=>add({mesh:'cube',pos:V(x,y,z),scale:V(sx,sy,sz),color:c,tag,rot,tex});for(let row=center-4;row<=center+4;row++){const z=row*18;for(const side of[-1,1]){const idx=(Math.abs(row*7+(side>0?1:0)))%4,lv=currentLevel(),palette=lv.palette,roof=[[.36,.26,.21],[.27,.26,.24],[.30,.26,.23],[.22,.25,.25]],height=(lv.facade?lv.facade.h:[5.4,6.8,5.9,7.4])[idx];// V32 fachada por segmentos: cada cuadra se parte en 3 frentes con
+function rebuildRoad(){const center=Math.round(player.pos.z/18);if(roadCacheCell===center)return;roadCacheCell=center;props.length=0;streetDecals.length=0;cars.length=0;for(const [id,car] of carStates)if(Math.abs(car.pos.z-center*18)>100)carStates.delete(id);const cubeProp=(x,y,z,sx,sy,sz,c,tag,rot=0,tex)=>add({mesh:'cube',pos:V(x,y,z),scale:V(sx,sy,sz),color:c,tag,rot,tex});
+// V116.2 · Plantas, manchas y toldos: antes eran bolas moradas, tapetes y tablas.
+const zF=currentZoneId(),matas=FLORA_ZONA[zF]||FLORA_ZONA.centro,lkF=zoneLook(),kF=zF==='juarez'?.58:.97,luzF=lkF.sofiaTint.map(v=>v*kF),conFlora=!!floraTex,conManchas=!!mnProg;
+const planta=(k,x,y,zz,w,h)=>add({mesh:'cube',pos:V(x,y,zz),scale:V(w,h,1),color:luzF,tag:'tree',rot:0,flora:1,celda:k,md:2,f:1,a:1,voltea:hash1(x*3.1+zz*1.7)>.5});
+const mata=(k,x,y,zz,w)=>planta(PLANTA[k]+2,x,y,zz,w,w);
+const mancha=(m,x,zz,sx,sz,c,a,rot=0,tag='suelo46')=>{if(conManchas)add({mesh:'cube',pos:V(x,.05,zz),scale:V(sx,.01,sz),color:c,tag,rot,m,md:0,a})};
+const toldo=(sd,x,y,zz,largo,fondo,alto,k,tag='awning')=>add({mesh:'toldo',pos:V(sd*x,y,zz),scale:V(largo,alto,fondo),color:[.66,.66,.66],tag,rot:-sd*Math.PI/2,tex:[77+((k%4)+4)%4,1,1]});
+const luzFarol=zF==='juarez'||zF==='minerva'?[1,.80,.46]:[.98,.90,.72];
+const farol=(x,y,zz,t=1)=>{add({mesh:'farol',pos:V(x,y,zz),scale:V(.40*t,.52*t,.40*t),color:luzFarol,tag:'lampglow',rot:.5});add({mesh:'cone',pos:V(x,y+.40*t,zz),scale:V(.50*t,.28*t,.50*t),color:[.26,.36,.31],tag:'structure',rot:.5});add({mesh:'cyl',pos:V(x,y-.30*t,zz),scale:V(.20*t,.12*t,.20*t),color:[.17,.22,.20],tag:'structure',rot:0})};
+const farola=(x,zz,h=3.3)=>{add({mesh:'cyl',pos:V(x,h/2,zz),scale:V(.12,h,.12),color:[.17,.22,.20],tag:'structure',rot:0});add({mesh:'cyl',pos:V(x,.18,zz),scale:V(.34,.36,.34),color:[.17,.22,.20],tag:'structure',rot:0});farol(x,h+.35,zz)};
+const setos=(x,zz,largo,k='bugambilia')=>{const n=Math.max(2,Math.round(largo/1.1));for(let i=0;i<n;i++)mata(k,x,-.12,zz-largo/2+(i+.5)*largo/n,1.5)};
+const frutas=(x,y,zz,c,n=6)=>{for(let k=0;k<n;k++)add({mesh:'bolita',pos:V(x-.26+(k%3)*.26,y+(k>5?.17:0),zz-.17+Math.floor(k/3)%2*.30),scale:V(.27,.25,.27),color:c.map(v=>Math.min(1,v*(.86+hash1(k*3.3+zz+x)*.26))),tag:'facade',rot:0})};
+for(let row=center-4;row<=center+4;row++){const z=row*18;for(const side of[-1,1]){const hito=hitoDe(row,side);veto=hito>=0?side:0;if(veto){cubeProp(side*12.5,0,z,11,.07,17.9,[.80,.70,.59],'structure',0,[64,2,4])}const idx=(Math.abs(row*7+(side>0?1:0)))%4,lv=currentLevel(),palette=lv.palette,roof=[[.66,.38,.28],[.68,.63,.56],[.58,.42,.34],[.60,.59,.55]],height=(lv.facade?lv.facade.h:[5.4,6.8,5.9,7.4])[idx];// V32 fachada por segmentos: cada cuadra se parte en 3 frentes con
 // altura, paleta y textura propios (cantera/ladrillo/yeso), cornisa,
 // zocalo, pilastras, ventanas en 2 pisos con luz variada, balcon,
 // local con toldo y letrero tapatios, tinaco y antena en azotea.
 // El detalle fino va con tag 'facade' y se recorta por calidad.
 {const fc=lv.facade||LEVEL_FACADE.centro,segH=[height,height-.9+hash1(row*3.1+side)*1.4,height-.5-hash1(row*5.7-side)*1.1];
-for(let seg=0;seg<3;seg++){const sz=z-5.67+seg*5.67,sh=Math.max(3.3,segH[seg]),
+if(!veto)for(let seg=0;seg<3;seg++){const sz=z-5.67+seg*5.67,sh=Math.max(3.3,segH[seg]),
 sp=palette[(idx+seg)%4],stex=fc.tex[(idx+seg)%4],
 dep=5.4+hash1(row*4.3+seg*7.9+side*2.7)*2.4,bx=side*(7+dep/2);
-cubeProp(bx,sh/2,sz,dep,sh,5.62,sp,'building',0,[stex,2.2,3.2]);
-if(fc.kind==='colonial'||fc.kind==='casa'){const fframe=48+((Math.abs(row*5+(side>0?7:0)+seg*3+(lv.id==='tlaquepaque'?12:0)))%16);cubeProp(side*6.97,sh/2,sz,.07,sh,5.62,[.52,.52,.52],'facade',0,[fframe,1,1])}
+cubeProp(bx,sh/2,sz,dep,sh,5.62,sp,'building');cubeProp(side*7.14,sh+.34,sz,.22,.44,5.62,sp,'building');cubeProp(bx,sh+.30,sz+2.74,dep,.36,.14,sp,'building');
+if(fc.kind==='colonial'||fc.kind==='casa'){const fframe=48+((Math.abs(row*5+(side>0?7:0)+seg*3+(lv.id==='tlaquepaque'?12:0)))%16);cubeProp(side*6.97,sh/2,sz,.07,sh,5.62,[.68,.66,.62],'facade',0,[fframe,1,1])}
 cubeProp(side*7.02,sh-.12,sz,.34,.24,5.66,[.78,.70,.58],'facade');
-cubeProp(bx,sh+.07,sz,dep+.2,.15,5.66,fc.kind==='casa'?[sp[0]*.75+.18,sp[1]*.60+.10,sp[2]*.60+.08]:(fc.kind==='colonial'||fc.kind==='taller')?[.62,.36,.26]:roof[(idx+seg)%4],'roof',0,[4,2,2]);
-if(hash1(row*15.9+seg*3.3+side)>.45)cubeProp(side*9.4,sh+.17,sz-1.2,.9,.05,1.7,[.30,.28,.26],'facade',hash1(row+seg)*.8);
+cubeProp(bx,sh+.07,sz,dep+.2,.15,5.66,fc.kind==='casa'?[sp[0]*.75+.18,sp[1]*.60+.10,sp[2]*.60+.08]:(fc.kind==='colonial'||fc.kind==='taller')?[.62,.36,.26]:roof[(idx+seg)%4],'roof');
+if(hash1(row*15.9+seg*3.3+side)>.45){cubeProp(side*9.9,sh+.30,sz-1.1,1.3,.34,1.5,[.70,.64,.56],'facade');cubeProp(side*9.9,sh+.49,sz-1.1,1.1,.05,1.3,[.52,.68,.76],'facade')}
 // V37 azotea con identidad por zona
 {const rh=hash1(row*17.3+seg*5.1-side*3.7),rz=sz-1.4+rh*2.6;
  if(rh>.5){}else if(fc.kind==='colonial'||fc.kind==='casa'){ // tendedero con ropa de colores
-  if(rh<.62){cubeProp(side*8.6,sh+.95,rz,.04,.04,2.6,[.30,.28,.26],'facade');
+  if(rh<.62){cubeProp(side*8.6,sh+.95,rz,.03,.03,2.6,[.42,.38,.34],'facade');for(const e of[-1.3,1.3])cubeProp(side*8.6,sh+.55,rz+e,.06,.86,.06,[.42,.38,.34],'facade');
    for(let k=0;k<3;k++)cubeProp(side*8.6,sh+.68,rz-.85+k*.85,.05,.52,.62,[[.92,.45,.55],[.30,.70,.75],[.96,.85,.55]][k],'facade')}}
  else if(fc.kind==='nave'){ // respiraderos y tragaluces de nave de mercado
   add({mesh:'cyl',pos:V(side*9.3,sh+.42,rz),scale:V(.55,.85,.55),color:[.55,.56,.54],tag:'facade',rot:0});
@@ -2242,64 +2477,58 @@ if(hash1(row*15.9+seg*3.3+side)>.45)cubeProp(side*9.4,sh+.17,sz-1.2,.9,.05,1.7,[
   if(rh<.55)cubeProp(side*10.1,sh+.45,sz+1.1,1.6,.9,1.9,[.48,.50,.52],'facade')}
  else if(fc.kind==='glorieta'){ // jardin de azotea con flores de glorieta
   cubeProp(side*9.0,sh+.16,sz,2.6,.32,3.6,[.34,.50,.32],'facade');
-  if(rh<.7)add({mesh:'sphere',pos:V(side*9.0,sh+.42,rz),scale:V(.9,.3,1.2),color:rh<.35?[.92,.45,.62]:[.72,.52,.95],tag:'facade',rot:0})}
+  if(conFlora)for(const q of[-1.1,0,1.1])mata(q?'bugambilia':'verde',side*9.0,sh+.2,sz+q,1.5);else if(rh<.7)add({mesh:'sphere',pos:V(side*9.0,sh+.42,rz),scale:V(.9,.3,1.2),color:rh<.35?[.92,.45,.62]:[.72,.52,.95],tag:'facade',rot:0})}
  else if(fc.kind==='taller'){ // chimenea de horno y cantaros secando al sol
   add({mesh:'cyl',pos:V(side*9.6,sh+.65,rz),scale:V(.5,1.3,.5),color:[.60,.42,.32],tag:'facade',rot:0});
-  if(rh<.65)for(let k=0;k<2;k++)add({mesh:'sphere',pos:V(side*8.3,sh+.30,sz+.4+k*1.1),scale:V(.44,.6,.44),color:[.72,.44,.28],tag:'facade',rot:0,tex:[46,1,1]})}}
+  if(rh<.65)for(let k=0;k<2;k++)add({mesh:'cantaro',pos:V(side*8.3,sh+.30,sz+.4+k*1.1),scale:V(.44,.6,.44),color:[.72,.44,.28],tag:'facade',rot:0,tex:[81,1,1]})}}
 // esquina redondeada de glorieta / retranqueo con terraza en avenida y hotel
-if(fc.kind==='glorieta'&&seg<2)add({mesh:'cyl',pos:V(side*7.05,sh/2,sz+2.83),scale:V(.85,sh,.85),color:sp,tag:'facade',rot:0,tex:[30,1,3]});
+if(fc.kind==='glorieta'&&seg<2)add({mesh:'cyl',pos:V(side*7.05,sh/2,sz+2.83),scale:V(.85,sh,.85),color:sp,tag:'facade',rot:0,tex:[64,3,2.4]});
 else if(seg<2)cubeProp(side*6.94,sh/2,sz+2.83,.16,sh,.30,[.72,.63,.50],'facade');
 if((fc.kind==='avenida'||fc.kind==='hotel')&&hash1(row*8.9+seg*4.7+side)>.68){
  cubeProp(side*7.45,sh-1.55,sz,.95,.12,3.4,[.55,.52,.48],'facade');
  cubeProp(side*7.02,sh-1.12,sz,.07,.75,3.4,[.35,.38,.40],'facade')}}
 if(!(lv.facade&&(lv.facade.kind==='colonial'||lv.facade.kind==='casa')))cubeProp(side*6.95,.42,z,.14,.84,17,[.40,.34,.28],'facade');
-if(hash1(row*9.3+side*2.2)<(lv.facade&&lv.facade.kind==='casa'?.4:.65)){cubeProp(side*9.2,height+.55,z-4+hash1(row*4.9)*7,1.05,1.1,1.05,[.16,.16,.17],'facade');
-add({mesh:'cyl',pos:V(side*9.2,height+1.28,z-4+hash1(row*4.9)*7),scale:V(.95,.38,.95),color:[.20,.20,.21],tag:'facade',rot:0})}
+if(hash1(row*9.3+side*2.2)<(lv.facade&&lv.facade.kind==='casa'?.4:.65)){const tz9=z-4+hash1(row*4.9)*7;cubeProp(side*9.2,height+.22,tz9,1.15,.8,1.15,[.70,.62,.54],'facade'); // tinaco sobre su base
+add({mesh:'cyl',pos:V(side*9.2,height+1.18,tz9),scale:V(.98,1.12,.98),color:[.80,.73,.60],tag:'facade',rot:0});
+add({mesh:'cyl',pos:V(side*9.2,height+1.80,tz9),scale:V(.5,.14,.5),color:[.68,.61,.49],tag:'facade',rot:0})}
 if(hash1(row*6.1-side*3.3)<(lv.facade&&(lv.facade.kind==='avenida'||lv.facade.kind==='hotel')?.8:lv.facade&&lv.facade.kind==='casa'?.15:.5)){const az2=z-6+hash1(row*8.7)*10;
 cubeProp(side*10.6,height+1.15,az2,.05,2.3,.05,[.30,.30,.30],'facade');
 cubeProp(side*10.6,height+1.95,az2,.05,.05,1.15,[.30,.30,.30],'facade')}}
-cubeProp(side*7.76,-.04,z,1.38,.08,18.0,zoneLook().walk,'sidewalk');cubeProp(side*6.93,.09,z,.30,.18,18.0,zoneLook().curb,'curb');cubeProp(side*6.64,.012,z,.10,.024,18.0,[.65,.57,.38],'edge');
+cubeProp(side*6.47,.02,z,1.12,.09,18.0,zoneLook().walk.map(v=>Math.min(.95,v*1.5)),'sidewalk');cubeProp(side*5.86,.03,z,.14,.11,18.0,zoneLook().curb.map(v=>Math.min(.98,v*1.25)),'curb');
 for(let k=-1;k<=1;k++){if((lv.facade&&(lv.facade.kind==='colonial'||lv.facade.kind==='casa')))break;const wz=z+k*4.8;
-for(const wy of[2.35,4.15,5.95,7.75]){if(wy>height-.7)continue;
+for(const wy of[2.35,4.15,5.95,7.75]){if(wy>height-.7||wy<3.4&&(Math.abs(wz-(z-3.4+hash1(row*11.7+side*6.3)*5.5))<2.5||Math.abs(wz-(z+7))<2))continue;
 if(wy>7&&k!==0)continue;const wh=hash1(row*12.9+k*3.7+wy+side*5.1),
 lit=wh<(lv.litWin??.34),broken=wh>.86;
-cubeProp(side*6.96,wy,wz,.06,1.30,1.34,lit?[1,.76,.42]:broken?[.07,.08,.09]:[.13,.22,.24],wy>5.5?'facade':lit?'lampglow':'window');
-if(wh>.62&&wh<.8)cubeProp(side*6.90,wy,wz-.82,.05,1.24,.30,[.30,.42,.34],'facade');
+cubeProp(side*6.96,wy,wz,.08,1.52,1.50,[.66,.66,.66],lit?'lampglow':'window',0,[lit?71:broken?73:72,1,1]);
+if(wh>.62&&wh<.8){cubeProp(side*6.92,wy,wz-.92,.05,1.3,.30,[.34,.50,.42],'facade');cubeProp(side*6.92,wy,wz+.92,.05,1.3,.30,[.34,.50,.42],'facade')}
 if(wy>3&&wy<6.5&&hash1(row*7.3+k+side)<.45){
 cubeProp(side*6.68,wy-.78,wz,.52,.09,1.62,[.55,.48,.38],'facade');
-add({mesh:'sphere',pos:V(side*6.55,wy-.55,wz),scale:V(.30,.22,1.35),color:idx%2?[.92,.32,.40]:[.96,.48,.55],tag:'facade',rot:0})}}}
+if(conFlora&&!veto)mata('bugambilia',side*6.5,wy-.86,wz,1.5)}}}
 if(!(lv.facade&&(lv.facade.kind==='colonial'||lv.facade.kind==='casa'))){const shopZ=z-3.4+hash1(row*11.7+side*6.3)*5.5,
 signTile=lv.foods[Math.abs(row+ (side>0?1:0))%3],
 awningCol=[[ .85,.34,.24],[.16,.58,.55],[.92,.62,.20],[.55,.36,.78]][Math.abs(row*2+(side>0?1:0))%4];
-cubeProp(side*6.94,1.28,shopZ,.10,2.35,3.30,[.10,.16,.18],'window');
-cubeProp(side*6.88,1.28,shopZ,.06,2.35,.10,[.60,.55,.45],'facade');
-cubeProp(side*6.62,2.62,shopZ,.78,.09,3.55,awningCol,'awning',0,[9,1,2]);
-cubeProp(side*6.86,3.22,shopZ,.08,.72,3.30,[.96,.94,.90],'gdlsign',0,[signTile,1,1])}
+cubeProp(side*6.94,1.32,shopZ,.12,2.5,3.30,[.66,.66,.66],'lampglow',0,[74,1,1]);
+toldo(side,6.42,2.62,shopZ,3.6,1.05,.62,Math.abs(row*2+(side>0?1:0)));
+cubeProp(side*6.90,3.42,shopZ,.08,.80,2.6,[.96,.94,.90],'gdlsign',0,[signTile,1,1])}
 if(!(lv.facade&&(lv.facade.kind==='colonial'||lv.facade.kind==='casa'))){const fk=lv.facade?lv.facade.kind:'colonial';
  if(fk==='nave'||fk==='taller'){ // cortina de bodega / frente abierto de taller
-  cubeProp(side*6.93,1.45,z+7,.09,2.9,2.5,fk==='nave'?[.52,.54,.52]:[.20,.16,.13],'door');
-  for(let k=0;k<3;k++)cubeProp(side*6.87,.65+k*.8,z+7,.05,.09,2.5,[.38,.40,.38],'facade');
-  if(fk==='taller')for(let k=0;k<2;k++)add({mesh:'sphere',pos:V(side*6.55,.42,z+6.3+k*1.35),scale:V(.5,.84,.5),color:k?[.30,.62,.62]:[.72,.44,.28],tag:'facade',rot:0,tex:[46,1,1]})}
+  cubeProp(side*6.93,1.45,z+7,.09,2.9,2.6,[.66,.66,.66],'door',0,[fk==='nave'?75:74,1,1]);
+  if(fk==='taller')for(let k=0;k<2;k++)add({mesh:'cantaro',pos:V(side*6.55,.42,z+6.3+k*1.35),scale:V(.5,.84,.5),color:k?[.30,.62,.62]:[.72,.44,.28],tag:'facade',rot:0,tex:[81,1,1]})}
  else if(fk==='hotel'||fk==='avenida'){ // entrada de hotel/oficinas con marquesina
-  cubeProp(side*6.93,1.35,z+7,.09,2.7,2.1,[.14,.20,.26],'door');
-  cubeProp(side*6.45,2.85,z+7,1.05,.10,2.7,fk==='hotel'?(side<0?[.85,.25,.65]:[.20,.75,.90]):[.30,.48,.42],'awning');
+  cubeProp(side*6.93,1.35,z+7,.09,2.7,2.3,[.66,.66,.66],fk==='hotel'?'lampglow':'door',0,[76,1,1]);
+  cubeProp(side*6.45,2.90,z+7,1.1,.14,2.9,fk==='hotel'?(side<0?[.85,.25,.65]:[.20,.75,.90]):[.30,.48,.42],'structure');
   if(row%2===0)cubeProp(side*6.88,3.35,z+7,.07,.55,2.1,[.96,.94,.90],'gdlsign',0,[lv.plate,1,1])}
  else{ // zaguan colonial con arco y reja (centro/casa/glorieta)
-  cubeProp(side*6.93,1.30,z+7,.09,2.6,1.85,[.18,.14,.11],'door');
-  add({mesh:'sphere',pos:V(side*6.93,2.62,z+7),scale:V(.10,.62,1.85),color:[.78,.66,.52],tag:'facade',rot:0,tex:[30,1,1]});
-  for(let k=0;k<2;k++)cubeProp(side*6.86,1.15,z+6.6+k*.8,.05,2.3,.07,[.16,.16,.17],'facade')}}
+  cubeProp(side*6.93,1.40,z+7,.09,2.8,2.1,[.66,.66,.66],'door',0,[76,1,1])}}
 // cartelera/grafiti de pared con color de la zona (cuadras alternas)
-if(row%2===0&&!(lv.facade&&(lv.facade.kind==='colonial'||lv.facade.kind==='casa')))cubeProp(side*6.90,1.55,z-7.6,.06,1.5,1.7,[[.90,.35,.55],[.20,.70,.65],[.95,.70,.20],[.45,.55,.95]][Math.abs(row*3+(side>0?1:0))%4],'facade',0,[38,1,1]);
+if(row%2===0&&!(lv.facade&&(lv.facade.kind==='colonial'||lv.facade.kind==='casa')))cubeProp(side*6.94,1.55,z-7.4,.06,2.3,2.1,[.66,.66,.66],'door',0,[75,1,1]);
 // banqueta con losas, coladera y alcantarilla por cuadra
-for(let k=0;k<3;k++)cubeProp(side*7.76,.015,z-6+k*6,1.34,.03,.07,[.42,.40,.35],'facade');
 {const mz=z-5+hash1(row*14.3+side)*9;
-add({mesh:'cyl',pos:V(side*5.55,.035,mz),scale:V(.92,.07,.92),color:[.20,.20,.21],tag:'facade',rot:0});
+if(!conManchas){add({mesh:'cyl',pos:V(side*5.55,.035,mz),scale:V(.92,.07,.92),color:[.20,.20,.21],tag:'facade',rot:0});
 cubeProp(side*6.55,.045,mz+3.4,.55,.05,1.25,[.16,.16,.17],'facade');
-cubeProp(side*6.55,.075,mz+3.4,.42,.02,.9,[.38,.38,.39],'facade')}if(row%2===0){cubeProp(side*6.4,1.7,z+5,.14,3.4,.14,[.16,.18,.16],'lamp');cubeProp(side*6.4,3.45,z+5,.55,.11,.38,lv.lamps?[1,.78,.42]:[.45,.46,.44],'lamphead');if(lv.lamps)cubeProp(side*6.4,3.32,z+5,.16,.16,.16,[1,.85,.5],'lampglow')}
+cubeProp(side*6.55,.075,mz+3.4,.42,.02,.9,[.38,.38,.39],'facade')}}{const puestos=zF==='mercado'||zF==='tonala';if(row%2===0&&(!puestos||side<0))farola(side*6.3,puestos?z+8.4:z+5)}
  // V15 calle tapatia por cuadra (deco se recorta en calidad baja).
- cubeProp(side*6.80,1.52,z,.42,.09,1.85,[.80,.66,.54],'deco');
- cubeProp(side*6.72,1.72,z,.30,.20,1.65,[.24,.42,.22],'deco');
- add({mesh:'sphere',pos:V(side*6.72,1.90,z),scale:V(.30,.24,1.55),color:idx%2?[.92,.30,.38]:[.96,.45,.55],tag:'deco',rot:0});
+ if(!conFlora){cubeProp(side*6.80,1.52,z,.42,.09,1.85,[.80,.66,.54],'deco');cubeProp(side*6.72,1.72,z,.30,.20,1.65,[.24,.42,.22],'deco')}
  {const fk2=lv.facade?lv.facade.kind:'colonial';
  if(side<0&&row%2===1&&(fk2==='colonial'||fk2==='casa'||fk2==='taller'||fk2==='nave')){
   const cy=lv.facade.h[1]+.35;
@@ -2311,24 +2540,25 @@ if(lv.papel&&side<0&&row%2===0){cubeProp(0,5.05,z-4.5,12.4,.035,.035,[.25,.22,.2
   const papel=[[.95,.35,.60],[.15,.75,.70],[.98,.72,.20],[.60,.40,.95],[.35,.85,.45],[.95,.45,.25],[.95,.35,.60]];
   for(let k=0;k<7;k++){const px=-5.4+k*1.8,py=4.68-(1-(px/6)*(px/6))*.55;
    if(hash1(row*13.7+k*7.1)<.20)continue;
-   cubeProp(px,py-hash1(row*3.1+k)*.22,z-4.5,.95,.68,.03,papel[k],'deco',(hash1(row*5.3+k*2.9)-.5)*.35)}}
+   add({mesh:'cube',pos:V(px,py-.05,z-4.5),scale:V(1.55,1.25,.03),color:papel[k],tag:'deco',rot:(hash1(row*5.3+k*2.9)-.5)*.22,m:conManchas?MANCHA.papel:undefined,md:1,a:.96})}}
  if((row+(side>0?1:0))%2===0){const az=z-6.2;
-  add({mesh:'cyl',pos:V(side*6.45,.28,az),scale:V(.85,.56,.85),color:[.72,.46,.34],tag:'planter',rot:0});
-  for(let k=0;k<5;k++){const a=k*1.256;
+  add({mesh:'maceta',pos:V(side*6.45,.34,az),scale:V(.95,.68,.95),color:[.60,.60,.60],tag:'planter',rot:0,tex:[81,1,1]});
+  if(conFlora)mata(matas[(Math.abs(row)>>1)%3],side*6.45,.42,az,1.7);
+  else for(let k=0;k<5;k++){const a=k*1.256;
    add({mesh:'cone',pos:V(side*6.45+Math.cos(a)*.20,.82,az+Math.sin(a)*.20),scale:V(.30,.85,.30),color:k%2?[.30,.55,.42]:[.38,.64,.48],tag:'deco',rot:a})}}
- if(row%3===0){const tz=z-7.4,jac=lv.jacaranda?((row/3)%2+2)%2===0:((row/3)%2+2)%2!==0;
+ if(conFlora&&(row+(side>0?0:1))%2===0){const ssA=sunShadow(3.6),tx=side*(hito>=0?7.4:6.35);planta(PLANTA[matas[(Math.abs(row)>>1)%3]],tx,.04,z-7.4,4.9,4.9);if(zF!=='juarez')mancha(MANCHA.sombra,tx-side*.3+ssA.dx*.8,z-7.4+ssA.dz*.8,3.4,3.2+ssA.len*.7,lkF.shadowCol,.34,ssA.ang);mancha(MANCHA.petalos,tx-side*1.2,z-6.6,3.2,2.6,{jacaranda:[.66,.50,.90],tabachin:[.94,.42,.20],verde:[.52,.62,.30],bugambilia:[.92,.32,.56]}[matas[(Math.abs(row)>>1)%3]],.75,row)}
+ else if(!conFlora&&row%3===0){const tz=z-7.4,jac=lv.jacaranda?((row/3)%2+2)%2===0:((row/3)%2+2)%2!==0;
   add({mesh:'cyl',pos:V(side*6.45,1.35,tz),scale:V(.34,2.7,.34),color:[.36,.26,.20],tag:'tree',rot:0});
   add({mesh:'sphere',pos:V(side*6.45,3.38,tz),scale:V(1.35,1.05,1.35),color:jac?[.40,.33,.58]:[.62,.34,.22],tag:'tree',rot:0});
   add({mesh:'sphere',pos:V(side*6.15,2.92,tz+.8),scale:V(1.25,.9,1.25),color:jac?[.55,.44,.82]:[.84,.47,.25],tag:'deco',rot:0})}
  if(row%lv.stallEvery===1){const fz=z-1.2,food=lv.foods[((Math.floor(row/lv.stallEvery)%3)+3)%3];
   cubeProp(side*6.72,.52,fz,.66,1.04,2.7,[.62,.44,.30],'stall',0,[14,1,1]);
-  cubeProp(side*6.62,2.28,fz,1.05,.08,3.0,side<0?[.90,.42,.30]:[.20,.62,.58],'stall',0,[9,1,2]);
+  toldo(side,6.3,2.30,fz,3.1,1.5,.62,side<0?0:1,'stall');for(const e of[-1.4,1.4])cubeProp(side*5.65,1.05,fz+e,.07,2.1,.07,[.52,.42,.32],'stall');frutas(side*6.6,1.16,fz-.8,[.95,.62,.20]);frutas(side*6.6,1.16,fz+.1,[.86,.26,.20]);frutas(side*6.6,1.16,fz+.9,[.55,.74,.28]);
   cubeProp(side*6.05,1.85,fz+1.45,2.3,.85,.08,[.96,.94,.90],'gdlsign',0,[food,1,1]);
   cubeProp(side*6.55,.24,fz+1.75,.55,.48,.55,[.70,.52,.34],'stall',0,[14,1,1])}
  if(lv.craft&&(row+(side>0?1:0))%2===0){const cz2=z+6.4;
-  add({mesh:'sphere',pos:V(side*6.55,.52,cz2),scale:V(.62,.82,.62),color:[.72,.44,.28],tag:'deco',rot:0,tex:[46,1,1]});
-  add({mesh:'cyl',pos:V(side*6.55,1.02,cz2),scale:V(.30,.28,.30),color:[.62,.36,.22],tag:'deco',rot:0});
-  add({mesh:'sphere',pos:V(side*6.55,.38,cz2+1.15),scale:V(.48,.58,.48),color:[.80,.52,.32],tag:'deco',rot:0,tex:[38,1,1]});
+  add({mesh:'cantaro',pos:V(side*6.55,.52,cz2),scale:V(.62,.82,.62),color:[.72,.44,.28],tag:'deco',rot:0,tex:[81,1,1]});
+  add({mesh:'cantaro',pos:V(side*6.55,.38,cz2+1.15),scale:V(.48,.58,.48),color:[.80,.52,.32],tag:'deco',rot:0,tex:[82,1,1]});
   cubeProp(side*6.80,2.55,cz2-1.6,.08,1.05,2.3,[.96,.94,.90],'gdlsign',0,[lv.craftSigns[((row%4)+4)%4],1,1])}
  if(row%2===1){cubeProp(side*6.45,1.55,z+8.2,.11,3.1,.11,[.22,.24,.23],'lamp');
   cubeProp(side*5.95,3.05,z+8.2,2.6,.85,.08,[.96,.94,.90],'gdlsign',0,[lv.plate,1,1])}
@@ -2337,19 +2567,17 @@ if(lv.papel&&side<0&&row%2===0){cubeProp(0,5.05,z-4.5,12.4,.035,.035,[.25,.22,.2
   cubeProp(side*6.80,.10,z+3,.55,.20,7.5,[.16,.48,.30],'platform')}
  if(lv.marketFacade&&row%4===3&&side>0){cubeProp(5.55,4.35,z+3.4,3.6,1.35,.09,[.96,.94,.90],'gdlsign',0,[18,1,1]);
   for(let k=-1;k<=1;k++){cubeProp(6.92,1.45,z+k*2.6,.08,2.9,1.7,[.20,.15,.12],'door');
-   cubeProp(6.70,3.15,z+k*2.6,.75,.08,2.1,[.88,.40,.24],'awning',0,[9,1,2])}}
+   toldo(1,6.5,3.05,z+k*2.6,2.2,.9,.5,k+1)}}
  {const lk=zoneLook(),h1=hash1(row*17.3+side*3.7),h2=hash1(row*23.9+side*9.1),h3=hash1(row*31.7+side*5.3);
-  cubeProp(side*(5.7+h1*.7),.06,z-4+h2*7,.42,.12,.30,[.42,.38,.34],'deco',h3*2.4);
-  cubeProp(side*(5.9+h2*.6),.05,z+1+h3*6,.30,.10,.24,[.36,.32,.29],'deco',h1*2.8);
-  if(row%2===0)add({mesh:'sphere',pos:V(side*6.55,.24,z-2.5+h1*5),scale:V(.42,.48,.42),color:[.13,.14,.15],tag:'deco',rot:0});
-  else cubeProp(side*6.35,.03,z+3.5+h2*3,.85,.05,.60,[.62,.50,.34],'deco',h3*1.6);
-  add({mesh:'sphere',pos:V(side*6.45,.034,z-7.4),scale:V(1.05,.03,1.05),color:lk.shadowCol,tag:'deco',rot:0});
+  if(row%2===0){const bz=z-2.5+h1*4; // bote de basura con tapa (antes, una bola negra)
+   add({mesh:'cyl',pos:V(side*6.6,.42,bz),scale:V(.46,.84,.46),color:[.24,.42,.36],tag:'deco',rot:0});add({mesh:'cyl',pos:V(side*6.6,.88,bz),scale:V(.52,.10,.52),color:[.34,.54,.47],tag:'deco',rot:0})}
+  mancha(MANCHA.hojas,side*(5.2+h2*.8),z+1+h3*6,1.9,1.6,[.66,.58,.30],.55,h1*6);
   if(lk.wet>.8){cubeProp(side*4.55,.05,z-3+h1*5,.13,.014,2.1,side<0?[.95,.25,.75]:[.20,.80,.95],'wetstreak');
    cubeProp(side*3.6,.05,z+3+h2*4,.10,.014,1.5,side<0?[.20,.80,.95]:[1,.55,.20],'wetstreak')}}
  // V35 identidad de calle por nivel, a pie de calle y recortable por calidad.
  {const zid=isRotMode()?FREE_LEVEL.zoneId:lv.id;
   if(zid==='centro'&&row%2===0){ // bancas de cantera y macetones de plaza
-   cubeProp(side*6.55,.30,z+1.5,.55,.16,1.9,[.74,.60,.46],'deco',0,[30,1,1]);
+   cubeProp(side*6.55,.30,z+1.5,.55,.16,1.9,[.74,.60,.46],'deco',0,[64,3,2.4]);
    cubeProp(side*6.55,.12,z+.75,.5,.24,.3,[.66,.52,.40],'deco');cubeProp(side*6.55,.12,z+2.25,.5,.24,.3,[.66,.52,.40],'deco')}
   if(zid==='mercado'&&row%2===0){ // cajas y costales del mercado en la banqueta
    cubeProp(side*6.15,.30,z-3.6,.62,.60,.62,[.66,.48,.30],'deco',.3,[14,1,1]);
@@ -2364,16 +2592,16 @@ if(lv.papel&&side<0&&row%2===0){cubeProp(0,5.05,z-4.5,12.4,.035,.035,[.25,.22,.2
    cubeProp(side*6.90,3.1,z-1.5,.07,3.6,.34,side<0?[.95,.25,.75]:[.20,.80,.95],'lampglow');
    cubeProp(side*6.90,3.1,z+2.8,.07,3.6,.34,side<0?[.20,.80,.95]:[1,.55,.20],'lampglow')}
   if(zid==='minerva'&&row%2===0){ // camas de flores de la glorieta a pie de calle
-   cubeProp(side*6.45,.22,z,.95,.44,5.2,[.66,.56,.46],'deco',0,[30,1,2]);
-   for(let k=0;k<4;k++)add({mesh:'sphere',pos:V(side*6.45,.55,z-1.9+k*1.25),scale:V(.55,.34,.55),color:k%2?[.92,.45,.62]:[.72,.52,.95],tag:'deco',rot:0})}
+   cubeProp(side*6.45,.22,z,.95,.44,5.2,[.66,.56,.46],'deco',0,[64,3,2.4]);
+   if(conFlora)for(let k=0;k<4;k++)mata(k%2?'bugambilia':'jacaranda',side*6.45,.32,z-1.9+k*1.25,1.35);else for(let k=0;k<4;k++)add({mesh:'sphere',pos:V(side*6.45,.55,z-1.9+k*1.25),scale:V(.55,.34,.55),color:k%2?[.92,.45,.62]:[.72,.52,.95],tag:'deco',rot:0})}
   if(zid==='tlaquepaque'&&row%2===1){ // galeria: marcos de colores y cantaros extra
    for(let k=0;k<3;k++)cubeProp(side*6.92,1.7,z-2.4+k*2.4,.07,1.5,1.1,[[.85,.35,.30],[.20,.62,.58],[.92,.62,.20]][k],'facade');
-   add({mesh:'sphere',pos:V(side*6.35,.45,z+3.4),scale:V(.55,.9,.55),color:[.74,.42,.26],tag:'deco',rot:0,tex:[46,1,1]})}
+   add({mesh:'cantaro',pos:V(side*6.35,.45,z+3.4),scale:V(.55,.9,.55),color:[.74,.42,.26],tag:'deco',rot:0,tex:[81,1,1]})}
   if(zid==='tonala'&&row%2===0){ // toldo de tianguis sobre la banqueta y barro
-   cubeProp(side*6.45,2.75,z,.95,.08,4.6,side<0?[.85,.48,.22]:[.62,.36,.20],'awning',0,[38,1,2]);
+   for(const w of[-1.15,1.15])toldo(side,6.4,2.75,z+w,2.3,1.1,.5,side<0?2:0);
    cubeProp(side*6.05,1.35,z-2.2,.08,2.7,.08,[.45,.34,.24],'deco');
    cubeProp(side*6.05,1.35,z+2.2,.08,2.7,.08,[.45,.34,.24],'deco');
-   add({mesh:'sphere',pos:V(side*6.35,.40,z+.8),scale:V(.6,.8,.6),color:[.72,.44,.28],tag:'deco',rot:0,tex:[46,1,1]})}}
+   add({mesh:'cantaro',pos:V(side*6.35,.40,z+.8),scale:V(.6,.8,.6),color:[.72,.44,.28],tag:'deco',rot:0,tex:[81,1,1]})}}
  {const zid36=isRotMode()?FREE_LEVEL.zoneId:lv.id,carDiv=(lv.struct||LEVEL_STRUCTURE.centro).carDiv,cz36=z-3,islD=Math.abs(((cz36+9)%72+72)%72);if(carDiv<100&&(row+idx)%carDiv===0&&!(zid36==='minerva'&&Math.min(islD,72-islD)<9)){let cz=cz36;const id=row+':'+side;let car=carStates.get(id);if(!car){car={pos:V(side*5.95,0,cz),side,kind:carKindFor(row,side,zid36),zone:zid36,hp:3,maxHp:3,dead:false,flash:0,id,smokeCooldown:0};carStates.set(id,car)}else if(car.zone!==zid36){car.kind=carKindFor(row,side,zid36);car.zone=zid36}cars.push(car);}
  if(zid36==='tlaquepaque'&&row%2===0&&side===(row%4===0?1:-1)){
   const cx=side*5.75,cz2=z-3+(hash1(row*3.7)-.5)*6,A50=AUTO50.tlaquepaque;
@@ -2384,7 +2612,7 @@ if(lv.papel&&side<0&&row%2===0){cubeProp(0,5.05,z-4.5,12.4,.035,.035,[.25,.22,.2
   add({mesh:'cyl',pos:V(cx+.58,.34,cz2+.55),scale:V(.12,.68,.68),color:[.16,.15,.14],tag:'auto50',rot:0});
   cubeProp(cx-.38,.55,cz2-1.55,.06,.06,1.0,[.45,.34,.24],'auto50');
   cubeProp(cx+.38,.55,cz2-1.55,.06,.06,1.0,[.45,.34,.24],'auto50');
-  for(let k=0;k<3;k++)add({mesh:'sphere',pos:V(cx+(k-1)*.34,.98,cz2+(k%2?.42:-.38)),scale:V(.46,.62,.46),color:[.74,.42,.26],tag:'auto50',rot:0,tex:[46,1,1]});
+  for(let k=0;k<3;k++)add({mesh:'cantaro',pos:V(cx+(k-1)*.34,.98,cz2+(k%2?.42:-.38)),scale:V(.46,.62,.46),color:[.74,.42,.26],tag:'auto50',rot:0,tex:[81,1,1]});
   add({mesh:'ring',pos:V(cx,.035,cz2),scale:V(2.9,.02,2.9),color:A50[0],tag:'auto50',rot:0}); // V51 anillo pegado al suelo
   add({mesh:A50[1],pos:V(cx-side*.9,2.05,cz2),scale:V(.58,.58,.58),color:A50[0],tag:'auto50',rot:row*.7});}}}
  // V36 estructura propia por nivel, una vez por cuadra (18 m). Lo grande va
@@ -2392,41 +2620,40 @@ if(lv.papel&&side<0&&row%2===0){cubeProp(0,5.05,z-4.5,12.4,.035,.035,[.25,.22,.2
  // 'deco'/'facade' se recorta por calidad y distancia como siempre.
  if(hash1(row*1.73+.4)<.34){const sd=row%2?1:-1,zc=z+(hash1(row*2.9)-.5)*7;
   cubeProp(sd*6.92,1.5,zc,.16,3.0,2.3,[.10,.09,.10],'callejon');
-  cubeProp(sd*6.90,3.15,zc,.18,.35,2.6,[.78,.66,.52],'callejon',0,[30,1,1]);
+  cubeProp(sd*6.90,3.15,zc,.18,.35,2.6,[.78,.66,.52],'callejon',0,[64,3,2.4]);
   cubeProp(sd*6.86,2.9,zc,.1,.22,1.7,[.62,.50,.40],'callejon');
-  add({mesh:'sphere',pos:V(sd*6.78,2.15,zc),scale:V(.3,.3,.3),color:[.98,.85,.55],tag:'lampglow',rot:0});
-  cubeProp(sd*6.55,.09,zc,.7,.18,2.3,[.66,.58,.48],'callejon',0,[30,1,1])}
+  farol(sd*6.62,2.35,zc,.7);
+  cubeProp(sd*6.55,.09,zc,.7,.18,2.3,[.66,.58,.48],'callejon',0,[64,3,2.4])}
  {const zid=isRotMode()?(FREE_LEVEL.zoneId||'centro'):currentLevel().id;
   const ground=(c,tex)=>cubeProp(0,.01,z,13.2,.02,18.0,c,'structure',0,tex);
   if(zid==='centro'){ // plaza/atrio: suelo de cantera con franjas y farolas de plaza
-   ground([.78,.66,.52]);
-   for(const dz of[-6,0,6])cubeProp(0,.022,z+dz,13.2,.012,.5,[.62,.50,.40],'structure');
-   cubeProp(0,.022,z,2.2,.012,18.0,[.70,.57,.44],'structure');
-   for(const sd of[-1,1]){add({mesh:'cyl',pos:V(sd*4.9,.32,z-3),scale:V(.95,.64,.95),color:[.72,.46,.34],tag:'deco',rot:0,tex:[46,1,1]});
-    add({mesh:'sphere',pos:V(sd*4.9,.95,z-3),scale:V(.85,.7,.85),color:[.62,.50,.85],tag:'deco',rot:0});
-    cubeProp(sd*4.9,.42,z+3.5,.55,.14,2.2,[.78,.66,.52],'deco',0,[30,1,1])}
-   if(row%2===0)for(const sd of[-1,1]){cubeProp(sd*6.2,1.6,z+5,.12,3.2,.12,[.20,.24,.22],'structure');
-    add({mesh:'sphere',pos:V(sd*6.2,3.45,z+5),scale:V(.42,.42,.42),color:[.98,.90,.72],tag:'lampglow',rot:0})}}
+   ground([.84,.72,.58],[64,2,4]);
+   for(const dz of[-6,0,6])cubeProp(0,.022,z+dz,13.2,.012,.5,[.62,.50,.40],'structure',0,[64,2,4]);
+   cubeProp(0,.022,z,2.2,.012,18.0,[.72,.59,.46],'structure',0,[64,2,4]);
+   for(const sd of[-1,1]){add({mesh:'maceta',pos:V(sd*4.9,.36,z-3),scale:V(1.0,.72,1.0),color:[.60,.60,.60],tag:'deco',rot:0,tex:[81,1,1]});
+    if(conFlora)mata('jacaranda',sd*4.9,.44,z-3,1.8);else add({mesh:'sphere',pos:V(sd*4.9,.95,z-3),scale:V(.85,.7,.85),color:[.62,.50,.85],tag:'deco',rot:0});
+    cubeProp(sd*4.9,.22,z+3.5,.55,.44,2.2,[.74,.62,.50],'deco',0,[64,3,2.4])}
+   }
   else if(zid==='mercado'){ // calle de mercado: pasillo central y puestos en filas
-   ground([.72,.58,.45]);
-   cubeProp(0,.022,z,5.2,.012,18.0,[.82,.68,.52],'structure');
+   ground([.76,.63,.50],[64,2,4]);
+   cubeProp(0,.022,z,5.2,.012,18.0,[.86,.73,.57],'structure',0,[64,2,4]);
    for(const sd of[-1,1])for(const dz of[-4.6,3.6]){
     cubeProp(sd*6.15,.55,z+dz,1.1,1.1,4.4,[.62,.44,.30],'structure',0,[14,1,2]);
-    cubeProp(sd*5.95,2.55,z+dz,1.9,.09,4.8,dz<0?(sd<0?[.90,.42,.30]:[.20,.62,.58]):(sd<0?[.92,.62,.20]:[.85,.35,.55]),'structure',0,[9,1,3]);
-    for(let k=0;k<2;k++)add({mesh:'sphere',pos:V(sd*6.05,1.28,z+dz-.8+k*1.6),scale:V(.62,.42,.95),color:[[.95,.55,.15],[.85,.20,.18]][k],tag:'facade',rot:0});
+    for(const w of[-1.2,1.2])toldo(sd,5.95,w<0?2.52:2.535,z+dz+w,2.42,2.0,.8,dz<0?(sd<0?0:1):(sd<0?2:3),'structure');for(const pz of[-2.2,2.2])cubeProp(sd*5.05,1.1,z+dz+pz,.07,2.2,.07,[.52,.42,.32],'structure');
+    for(let k=0;k<4;k++)frutas(sd*5.85,1.24,z+dz-1.65+k*1.1,[[.96,.60,.16],[.86,.22,.18],[.55,.76,.26],[.98,.82,.30]][(k+(dz<0?0:2))%4],9);
     cubeProp(sd*6.35,.26,z+dz+2.55,.55,.52,.55,[.70,.52,.34],'deco',.25,[14,1,1])}}
   else if(zid==='calzada'){ // avenida: camellon central, balasto y estacion SITEUR
    for(const sd of[-1,1])cubeProp(sd*2.75,.018,z,1.9,.016,18.0,[.30,.30,.29],'structure');
-   cubeProp(0,.045,z,2.0,.09,18.0,[.66,.60,.50],'structure',0,[30,1,6]);
+   cubeProp(0,.045,z,2.0,.09,18.0,[.66,.60,.50],'structure',0,[64,3,2.4]);
    cubeProp(0,.10,z,1.7,.03,18.0,[.30,.44,.32],'structure');
    if(true){add({mesh:'cyl',pos:V(0,.30,z),scale:V(.8,.42,.8),color:[.72,.46,.34],tag:'structure',rot:0});
     for(let k=0;k<5;k++){const a=k*1.256;add({mesh:'cone',pos:V(Math.cos(a)*.18,.72,z+Math.sin(a)*.18),scale:V(.28,.8,.28),color:k%2?[.30,.55,.42]:[.38,.64,.48],tag:'deco',rot:a})}
     cubeProp(0,5.05,z,9.4,.10,.12,[.25,.32,.30],'structure')}
    if(Math.abs(row)%2===1){cubeProp(0,2.6,z,.14,5.2,.14,[.22,.30,.26],'structure');
     for(const sd of[-1,1]){cubeProp(sd*1.1,5.15,z,2.2,.09,.09,[.22,.30,.26],'structure');
-     add({mesh:'sphere',pos:V(sd*2.1,5.0,z),scale:V(.34,.34,.34),color:[.98,.90,.72],tag:'lampglow',rot:0})}}
+     farol(sd*2.1,4.72,z,.9)}}
    if(row%4===2){ // andén con techo, banca y letrero SITEUR
-    cubeProp(5.55,.09,z,2.5,.18,12,[.58,.56,.50],'structure',0,[30,1,4]);
+    cubeProp(5.55,.09,z,2.5,.18,12,[.58,.56,.50],'structure',0,[64,3,2.4]);
     cubeProp(6.25,3.35,z,1.9,.12,9.5,[.20,.42,.30],'structure');
     for(const dz of[-5,0,5])cubeProp(6.55,1.65,z+dz,.12,3.3,.12,[.20,.30,.24],'structure');
     cubeProp(6.55,1.9,z,2.6,1.05,.09,[.96,.94,.90],'gdlsign',0,[22,1,1]);
@@ -2435,7 +2662,7 @@ if(lv.papel&&side<0&&row%2===0){cubeProp(0,5.05,z-4.5,12.4,.035,.035,[.25,.22,.2
     for(const dz of[-5,0,5])cubeProp(-6.55,1.65,z+dz,.12,3.3,.12,[.20,.30,.24],'structure');
     cubeProp(-6.55,1.9,z,2.6,1.05,.09,[.96,.94,.90],'gdlsign',0,[22,1,1])}}
   else if(zid==='juarez'){ // arcos de neon: suelo mojado, reflejos y gantry entre arcos
-   ground([.11,.14,.21],[0,3,4]);
+   ground([.20,.23,.32],[66,2,6]);
    for(const rx of[-4.4,-2.2,2.2,4.4])cubeProp(rx,.024,z,.16,.012,18.0,rx<0?[.80,.22,.62]:[.18,.68,.82],'lampglow');
    for(const sd of[-1,1]){cubeProp(sd*6.55,3.5,z-2.5,.95,.95,.08,[.96,.94,.90],'gdlsign',0,[currentLevel().foods[((row%3)+3)%3],1,1]);
     cubeProp(sd*6.55,2.95,z-2.5,.95,.14,.09,sd<0?[.95,.25,.75]:[.20,.80,.95],'lampglow')}
@@ -2444,38 +2671,37 @@ if(lv.papel&&side<0&&row%2===0){cubeProp(0,5.05,z-4.5,12.4,.035,.035,[.25,.22,.2
     for(let k=0;k<5;k++)cubeProp(-4.8+k*2.4,4.05,z+6,.14,1.15,.14,k%2?[.20,.80,.95]:[.95,.25,.75],'lampglow');
     cubeProp(0,5.35,z+6,4.6,.95,.09,[.96,.94,.90],'gdlsign',0,[23,1,1])}}
   else if(zid==='minerva'){ // glorieta central: isla con fuente y figura que se rodea
-   ground([.46,.42,.44],[0,3,4]);
-   for(const sd of[-1,1]){add({mesh:'sphere',pos:V(sd*6.3,.30,z-3),scale:V(.7,.35,1.7),color:[.55,.40,.72],tag:'structure',rot:0});
-    add({mesh:'sphere',pos:V(sd*6.3,.30,z+3.5),scale:V(.7,.35,1.7),color:[.92,.48,.62],tag:'structure',rot:0})}
+   ground([.52,.46,.50],[66,2,6]);
+   for(const sd of[-1,1]){if(conFlora){setos(sd*6.3,z-3.4,2.4,'jacaranda');setos(sd*6.3,z+3.7,2.4)}else{add({mesh:'sphere',pos:V(sd*6.3,.30,z-3),scale:V(.7,.35,1.7),color:[.55,.40,.72],tag:'structure',rot:0});
+    add({mesh:'sphere',pos:V(sd*6.3,.30,z+3.5),scale:V(.7,.35,1.7),color:[.92,.48,.62],tag:'structure',rot:0})}}
    if(row%4===0){const iz=z-9;
     add({mesh:'ring',pos:V(0,.035,iz),scale:V(8.8,.05,8.8),color:[.85,.80,.66],tag:'structure',rot:0});
     add({mesh:'ring',pos:V(0,.04,iz),scale:V(6.4,.05,6.4),color:[.72,.66,.54],tag:'structure',rot:0});
-    add({mesh:'cyl',pos:V(0,.28,iz),scale:V(4.9,.56,4.9),color:[.72,.62,.50],tag:'structure',rot:0,tex:[30,3,1]});
+    add({mesh:'cyl',pos:V(0,.28,iz),scale:V(4.9,.56,4.9),color:[.72,.62,.50],tag:'structure',rot:0,tex:[64,3,2.4]});
     add({mesh:'cyl',pos:V(0,.52,iz),scale:V(4.25,.16,4.25),color:[.36,.58,.66],tag:'structure',rot:0});
-    add({mesh:'cyl',pos:V(0,1.15,iz),scale:V(1.15,1.15,1.15),color:[.72,.62,.50],tag:'structure',rot:0,tex:[30,1,1]});
+    add({mesh:'cyl',pos:V(0,1.15,iz),scale:V(1.15,1.15,1.15),color:[.72,.62,.50],tag:'structure',rot:0,tex:[64,3,2.4]});
     add({mesh:'cone',pos:V(0,2.85,iz),scale:V(.95,2.3,.95),color:[.74,.62,.44],tag:'structure',rot:0});
     add({mesh:'sphere',pos:V(0,4.25,iz),scale:V(.52,.6,.52),color:[.80,.66,.48],tag:'structure',rot:0});
     cubeProp(.55,4.15,iz,.07,3.4,.07,[.85,.80,.70],'structure');
     add({mesh:'cone',pos:V(.55,6.15,iz),scale:V(.26,.55,.26),color:[.95,.75,.25],tag:'structure',rot:0});
-    for(let k=0;k<8;k++){const a=k*.785;add({mesh:'sphere',pos:V(Math.cos(a)*2.05,.68,iz+Math.sin(a)*2.05),scale:V(.40,.28,.40),color:k%2?[.92,.45,.62]:[.72,.52,.95],tag:'deco',rot:0});
+    for(let k=0;k<8;k++){const a=k*.785;if(conFlora)mata(k%2?'bugambilia':'jacaranda',Math.cos(a)*2.2,.42,iz+Math.sin(a)*2.2,.95);else add({mesh:'sphere',pos:V(Math.cos(a)*2.05,.68,iz+Math.sin(a)*2.05),scale:V(.40,.28,.40),color:k%2?[.92,.45,.62]:[.72,.52,.95],tag:'deco',rot:0});
      add({mesh:'cone',pos:V(Math.cos(a)*1.55,1.05,iz+Math.sin(a)*1.55),scale:V(.30,.95,.30),color:[.68,.84,.90],tag:'deco',rot:0})}}}
   else if(zid==='tlaquepaque'){ // andador peatonal: empedrado y portales con columnas
-   ground([.70,.57,.45]);
-   cubeProp(0,.022,z,3.4,.012,18.0,[.80,.68,.54],'structure');
-   for(const dz of[-6,0,6])cubeProp(0,.024,z+dz,13.2,.012,.4,[.60,.48,.38],'structure');
-   for(const sd of[-1,1]){cubeProp(sd*6.62,3.62,z,.5,.34,18.0,[.74,.60,.46],'facade',0,[30,1,6]);
+   ground([.76,.62,.49],[64,2,4]);
+   cubeProp(0,.022,z,3.4,.012,18.0,[.86,.74,.60],'structure',0,[64,2,4]);
+   for(const dz of[-6,0,6])cubeProp(0,.024,z+dz,13.2,.012,.4,[.62,.50,.40],'structure',0,[64,2,4]);
+   for(const sd of[-1,1]){cubeProp(sd*6.62,3.62,z,.5,.34,18.0,[.74,.60,.46],'facade',0,[64,3,2.4]);
     for(let k=0;k<6;k++)add({mesh:'cyl',pos:V(sd*6.62,1.72,z-7.5+k*3),scale:V(.34,3.45,.34),color:[.82,.72,.58],tag:'facade',rot:0});
-    if(row%2===0)cubeProp(sd*6.05,.30,z+1.5,.55,.16,1.9,[.66,.52,.40],'deco',0,[30,1,1])}}
+    if(row%2===0)cubeProp(sd*6.05,.30,z+1.5,.55,.16,1.9,[.66,.52,.40],'deco',0,[64,3,2.4])}}
   else if(zid==='tonala'){ // tianguis en filas de toldos con pasillo central
-   ground([.68,.54,.41]);
-   cubeProp(0,.022,z,4.6,.012,18.0,[.78,.64,.50],'structure');
+   ground([.80,.66,.52],[70,2,5]);
    for(const sd of[-1,1])for(const dz of[-4.6,3.6]){
-    cubeProp(sd*5.85,2.95,z+dz,2.3,.09,7.6,dz<0?(sd<0?[.85,.48,.22]:[.62,.36,.20]):(sd<0?[.20,.62,.58]:[.92,.62,.20]),'structure',0,[38,1,3]);
+    for(let w=0;w<3;w++)toldo(sd,5.85,2.86+(w%2)*.015,z+dz-2.55+w*2.55,2.57,2.1,.8,w+(sd<0?0:1)+(dz<0?0:2),'structure');
     cubeProp(sd*6.05,.50,z+dz,1.15,1.0,6.8,[.60,.44,.30],'structure',0,[14,1,3]);
-    for(const pz of[-3.4,3.4])cubeProp(sd*5.05,1.45,z+dz+pz,.08,2.9,.08,[.45,.34,.24],'facade');
-    for(let k=0;k<2;k++)add({mesh:'sphere',pos:V(sd*6.0,1.22,z+dz-1.6+k*3.2),scale:V(.5,.62,.5),color:[[.72,.44,.28],[.30,.62,.62]][k],tag:'facade',rot:0,tex:[46,1,1]})}}}
- for(let q=-1;q<=1;q++){const zz=z+q*5;cubeProp((q%2)*2.6,.006,zz,1.25,.012,.14,[.23,.24,.22],'asphalt');cubeProp((q%2)*2.6+.7,.008,zz+.25,.8,.015,.08,[.20,.22,.21],'crack',.27)}
- {const h1=hash1(row*41.3),h2=hash1(row*53.7);cubeProp(-3+h1*6,.02,z-6+h2*9,1.9,.014,.10,[.15,.14,.13],'deco',h2*2.2);
+    for(const pz of[-3.4,3.4])cubeProp(sd*5.05,1.27,z+dz+pz,.08,2.54,.08,[.45,.34,.24],'facade');
+    for(let k=0;k<6;k++)add({mesh:'cantaro',pos:V(sd*(5.75+(k%2)*.35),1.30+(k%3)*.04,z+dz-2.8+k*1.1),scale:V(.46,.6+(k%3)*.08,.46),color:[.62,.62,.62],tag:'facade',rot:k,tex:[81+k%2,1,1]})}}}
+ for(let q=-1;q<=1;q++){const zz=z+q*5;if(conManchas)continue;cubeProp((q%2)*2.6,.006,zz,1.25,.012,.14,[.23,.24,.22],'asphalt');cubeProp((q%2)*2.6+.7,.008,zz+.25,.8,.015,.08,[.20,.22,.21],'crack',.27)}
+ if(!conManchas){const h1=hash1(row*41.3),h2=hash1(row*53.7);cubeProp(-3+h1*6,.02,z-6+h2*9,1.9,.014,.10,[.15,.14,.13],'deco',h2*2.2);
 cubeProp(-4.2+h2*8.4,.018,z-7+h1*12,2.3,.012,1.5,[.19,.19,.18],'facade',h1*.5);
 cubeProp(-4.6+h1*9.2,.022,z-2+h2*8,.16,.014,3.4,[.13,.13,.12],'facade',(h2-.5)*.4);
   add({mesh:'sphere',pos:V(-2.5+h2*5,.022,z+2+h1*7),scale:V(1.15,.016,1.5),color:[.17,.16,.15],tag:'deco',rot:h1*3})}if(row%3===0&&(currentLevel().struct||{}).lane){for(let stripe=-2;stripe<=2;stripe++)cubeProp(stripe*2.1,.032,z+8,1.0,.025,.45,[.42,.41,.36],'crossing')}
@@ -2488,13 +2714,14 @@ cubeProp(-4.6+h1*9.2,.022,z-2+h2*8,.16,.014,3.4,[.13,.13,.12],'facade',(h2-.5)*.
  {const zid43=isRotMode()?(FREE_LEVEL.zoneId||'centro'):currentLevel().id;
   const g1=hash1(row*43.7+1.3),g2=hash1(row*57.1+4.9),g3=hash1(row*71.9+8.1);
   const flat=(x,zz,sx,sz,c,rot=0)=>cubeProp(x,.024,zz,sx,.014,sz,c,'suelo46',rot); // V51 techo .031, pegado a la losa (.02)
-  const blob=(x,zz,sx,sz,c)=>add({mesh:'sphere',pos:V(x,.026,zz),scale:V(sx,.018,sz),color:c,tag:'suelo46',rot:g3*3});
+  const blob=(x,zz,sx,sz,c)=>conManchas?mancha(MANCHA.petalos,x,zz,sx*1.7,sz*2.1,c.map(v=>Math.min(1,v*1.12)),.85,g3*3+zz):add({mesh:'sphere',pos:V(x,.026,zz),scale:V(sx,.018,sz),color:c,tag:'suelo46',rot:g3*3});
   if(zid43==='centro'){ // petalos de jacaranda acumulados y medallon de cantera
    for(let k=0;k<4;k++)blob(-3.4+g1*6.8+(k%2)*1.1-0.55,z-6+k*3.6+g2*1.6,1.6,1.1,k%2?[.55,.42,.80]:[.68,.52,.90]);
-   add({mesh:'ring',pos:V(g2<.5?-2.6:2.6,.03,z+3.5),scale:V(1.7,.02,1.7),color:[.80,.66,.48],tag:'suelo46',rot:0});
-   flat(-1.5+g3*3,z-1.5,1.3,.9,[.72,.58,.44],g1)}
+   if(!conManchas)add({mesh:'ring',pos:V(g2<.5?-2.6:2.6,.03,z+3.5),scale:V(1.7,.02,1.7),color:[.80,.66,.48],tag:'suelo46',rot:0});
+   if(!conManchas)flat(-1.5+g3*3,z-1.5,1.3,.9,[.72,.58,.44],g1)}
   else if(zid43==='mercado'){ // fruta derramada y papel de puesto en el pasillo
-   for(let k=0;k<5;k++)add({mesh:'sphere',pos:V(-3.2+g1*6.4+(k%3-1)*.55,.09,z-5+k*2.4),scale:V(.26,.22,.26),color:[[.95,.55,.15],[.85,.20,.18],[.55,.75,.25]][k%3],tag:'suelo46',rot:0});
+   if(conManchas){const fx=-3.4+g1*6.8,fz=z-3+g2*6;mancha(MANCHA.sombra,fx,fz,1.9,1.5,lkF.shadowCol,.30);for(let k=0;k<6;k++)add({mesh:'bolita',pos:V(fx+Math.cos(k*2.4)*(.18+k*.09),.12,fz+Math.sin(k*2.4)*(.16+k*.07)),scale:V(.26,.24,.26),color:[[.96,.60,.18],[.86,.24,.18],[.58,.76,.28]][(k>>1)%3],tag:'suelo46',rot:0})}
+   else for(let k=0;k<5;k++)add({mesh:'sphere',pos:V(-3.2+g1*6.4+(k%3-1)*.55,.09,z-5+k*2.4),scale:V(.26,.22,.26),color:[[.95,.55,.15],[.85,.20,.18],[.55,.75,.25]][k%3],tag:'suelo46',rot:0});
    flat(2.8-g2*5.6,z+2.5,1.5,1.0,[.92,.88,.78],g3*1.2);
    flat(-3.6+g3*2,z+6.5,1.1,.8,[.85,.42,.30],g1)}
   else if(zid43==='calzada'){ // cebra peatonal y pavimento tactil del camellon
@@ -2507,13 +2734,13 @@ cubeProp(-4.6+h1*9.2,.022,z-2+h2*8,.16,.014,3.4,[.13,.13,.12],'facade',(h2-.5)*.
    flat(2.2-g3*4.4,z+4.5,.9,.14,g2<.5?[.95,.25,.75]:[.20,.80,.95])}
   else if(zid43==='minerva'){ // flores caidas de la glorieta en el asfalto
    for(let k=0;k<4;k++)blob(-3.6+g2*7.2,z-6.5+k*4.1,1.45,1.0,k%2?[.92,.48,.62]:[.72,.52,.95]);
-   add({mesh:'ring',pos:V(0,.03,z+1.5),scale:V(2.3,.02,2.3),color:[.85,.80,.66],tag:'suelo46',rot:0})}
+   if(!conManchas)add({mesh:'ring',pos:V(0,.03,z+1.5),scale:V(2.3,.02,2.3),color:[.85,.80,.66],tag:'suelo46',rot:0})}
   else if(zid43==='tlaquepaque'){ // mosaico de talavera en el andador y cantaro roto
-   for(let k=0;k<4;k++)flat(-2.25+k*1.5,z-4.5,1.25,1.25,[[.20,.45,.80],[.92,.85,.70],[.85,.35,.30],[.20,.62,.58]][(k+((row%4)+4)%4)%4],.0);
+   for(let k=0;k<4;k++)cubeProp(-2.25+k*1.5,.024,z-4.5,1.32,.014,1.32,[.95,.95,.95],'suelo46',0,[69,1,1]);
    for(let k=0;k<3;k++)flat(-2.8+g1*5.6+(k-1)*.6,z+3.8+(k%2)*.7,.55,.4,[.72,.44,.28],g3*2+k)}
   else if(zid43==='tonala'){ // fragmentos de barro y huellas de carreta
    for(let k=0;k<4;k++)flat(-3.4+g3*6.8+(k%2)*.9,z-6+k*3.8,.6,.45,k%2?[.72,.44,.28]:[.62,.36,.22],g1*2+k);
-   flat(-1.35,z,.48,15,[.52,.40,.30]);flat(1.35,z,.48,15,[.52,.40,.30]);
+   if(conManchas)for(const q of[-1.35,1.35])mancha(MANCHA.banda,q,z,1.0,18,[.42,.30,.20],.24);else{flat(-1.35,z,.48,15,[.52,.40,.30]);flat(1.35,z,.48,15,[.52,.40,.30])}
    blob(3.2-g2*6.4,z+5.5,1.3,.9,[.78,.62,.46])}}
 
  // V44 esquinas con identidad por nivel: remate visible en cada limite de
@@ -2526,13 +2753,12 @@ cubeProp(-4.6+h1*9.2,.022,z-2+h2*8,.16,.014,3.4,[.13,.13,.12],'facade',(h2-.5)*.
   const c1=hash1(row*61.3+2.7),c2=hash1(row*79.7+5.1);
   for(const sd of[-1,1]){const ex=sd*6.55,ez=z+8.55;
    const curbCol={centro:[.80,.66,.48],mercado:[.90,.42,.30],calzada:[.20,.62,.58],juarez:[.95,.25,.75],minerva:[.92,.48,.62],tlaquepaque:[.20,.45,.80],tonala:[.85,.48,.22]}[zid44]||[.8,.7,.5];
-   if(zid44!=='juarez')cubeProp(ex,.03,ez,1.15,.02,1.15,curbCol,'suelo46'); // V51 guarnicion plana, no losa levantada
+   if(zid44!=='juarez')cubeProp(ex,.07,ez,1.10,.02,1.10,curbCol,'suelo46',0,[64,2,2.4]); // V51 guarnicion plana, no losa levantada
    if(sd!==(row%2===0?1:-1))continue; // esquina completa alterna lado
    if(zid44==='centro'){ // farol de esquina de cantera con placa
-    add({mesh:'cyl',pos:V(ex,1.3,ez),scale:V(.16,2.6,.16),color:[.30,.28,.26],tag:'deco',rot:0});
-    add({mesh:'sphere',pos:V(ex,2.85,ez),scale:V(.44,.44,.44),color:[.98,.90,.72],tag:'lampglow',rot:0});
-    add({mesh:'cyl',pos:V(ex,.30,ez+.85),scale:V(.7,.6,.7),color:[.72,.46,.34],tag:'deco',rot:0,tex:[46,1,1]});
-    cubeProp(ex-.28*sd,2.15,ez,.05,.5,.85,[.78,.66,.52],'deco',0,[30,1,1])}
+    farola(ex-.25*sd,ez,2.7);
+    add({mesh:'maceta',pos:V(ex,.30,ez+.85),scale:V(.7,.6,.7),color:[.72,.46,.34],tag:'deco',rot:0,tex:[81,1,1]});
+    cubeProp(ex-.28*sd,2.15,ez,.05,.5,.85,[.78,.66,.52],'deco',0,[64,3,2.4])}
    else if(zid44==='mercado'){ // poste con banderines y cajas de esquina
     cubeProp(ex,1.45,ez,.10,2.9,.10,[.45,.34,.24],'deco');
     for(let k=0;k<3;k++)cubeProp(ex,2.72-k*.34,ez-.55+k*.55,.05,.30,.48,[[.90,.42,.30],[.20,.62,.58],[.92,.62,.20]][(k+((row%3)+3)%3)%3],'deco',(c1-.5)*.4);
@@ -2545,17 +2771,16 @@ cubeProp(-4.6+h1*9.2,.022,z-2+h2*8,.16,.014,3.4,[.13,.13,.12],'facade',(h2-.5)*.
    else if(zid44==='juarez'){ // poste neon de esquina (poco: nivel denso)
     if(row%4===0)cubeProp(ex-.16*sd,2.5,ez,.06,1.7,.20,sd<0?[.95,.25,.75]:[.20,.80,.95],'lampglow')}
    else if(zid44==='minerva'){ // maceton de esquina con flores de glorieta
-    add({mesh:'cyl',pos:V(ex,.38,ez),scale:V(.95,.76,.95),color:[.74,.62,.50],tag:'deco',rot:0,tex:[30,1,1]});
-    for(let k=0;k<3;k++)add({mesh:'sphere',pos:V(ex+(k-1)*.34,.92,ez+(k%2)*.4-.2),scale:V(.46,.36,.46),color:k%2?[.72,.52,.95]:[.92,.48,.62],tag:'deco',rot:0})}
+    add({mesh:'cyl',pos:V(ex,.38,ez),scale:V(.95,.76,.95),color:[.74,.62,.50],tag:'deco',rot:0,tex:[64,3,2.4]});
+    if(conFlora)mata('bugambilia',ex,.6,ez,1.7);else for(let k=0;k<3;k++)add({mesh:'sphere',pos:V(ex+(k-1)*.34,.92,ez+(k%2)*.4-.2),scale:V(.46,.36,.46),color:k%2?[.72,.52,.95]:[.92,.48,.62],tag:'deco',rot:0})}
    else if(zid44==='tlaquepaque'){ // cantaro grande de esquina y marco de talavera
-    add({mesh:'sphere',pos:V(ex,.62,ez),scale:V(.78,1.05,.78),color:[.74,.42,.26],tag:'deco',rot:0,tex:[46,1,1]});
-    add({mesh:'cyl',pos:V(ex,1.28,ez),scale:V(.36,.34,.36),color:[.62,.36,.22],tag:'deco',rot:0});
-    cubeProp(ex,.03,ez+1.25,1.05,.02,1.05,c2<.5?[.20,.45,.80]:[.20,.62,.58],'suelo46',.78)}
+    add({mesh:'cantaro',pos:V(ex,.62,ez),scale:V(.78,1.05,.78),color:[.74,.42,.26],tag:'deco',rot:0,tex:[81,1,1]});
+    cubeProp(ex,.075,ez+1.25,1.05,.02,1.05,[.95,.95,.95],'suelo46',0,[69,1,1])}
    else if(zid44==='tonala'){ // poste de tianguis con toldo mini y barro
     cubeProp(ex,1.4,ez,.09,2.8,.09,[.45,.34,.24],'deco');
-    cubeProp(ex-.3*sd,2.78,ez,1.25,.07,1.7,sd<0?[.85,.48,.22]:[.20,.62,.58],'deco',0,[38,1,1]);
-    add({mesh:'sphere',pos:V(ex,.42,ez+.95),scale:V(.55,.72,.55),color:[.72,.44,.28],tag:'deco',rot:0,tex:[46,1,1]});
-    add({mesh:'sphere',pos:V(ex,.34,ez-1.0),scale:V(.46,.58,.46),color:[.30,.62,.62],tag:'deco',rot:0,tex:[46,1,1]})}}}
+    toldo(sd,6.2,2.72,ez,1.9,1.3,.5,sd<0?2:1,'deco');
+    add({mesh:'cantaro',pos:V(ex,.42,ez+.95),scale:V(.55,.72,.55),color:[.72,.44,.28],tag:'deco',rot:0,tex:[81,1,1]});
+    add({mesh:'cantaro',pos:V(ex,.34,ez-1.0),scale:V(.46,.58,.46),color:[.30,.62,.62],tag:'deco',rot:0,tex:[81,1,1]})}}}
 
  // V45 sombras de la calle segun la hora: los edificios proyectan una
  // banda sobre la banqueta del lado contrario al sol, ancha al amanecer
@@ -2567,32 +2792,34 @@ cubeProp(-4.6+h1*9.2,.022,z-2+h2*8,.16,.014,3.4,[.13,.13,.12],'facade',(h2-.5)*.
   if(zid45==='juarez'){for(const sd of[-1,1])
     cubeProp(sd*6.35,.02,z,.95,.014,18.0,sd<0?[.30,.10,.26]:[.08,.24,.32],'shadow45')}
   else{const cast=lk45.sunDir[0]<0?1:-1,w45=Math.max(.7,Math.min(3.4,ssB.len*.55));
-   cubeProp(-cast*6.9+cast*w45/2,.02,z,w45,.014,18.0,ssB.col,'shadow45');
-   if(zid45==='mercado'||zid45==='tonala'||zid45==='minerva'||zid45==='calzada'){
+   if(conManchas){const W=1.7*w45;mancha(MANCHA.banda,-cast*(6.95-.2*W),z,W,18.05,ssB.col,.34,0,'shadow45')}else cubeProp(-cast*6.9+cast*w45/2,.02,z,w45,.014,18.0,ssB.col,'shadow45');
+   if(conManchas?zid45==='minerva'&&row%4===0:zid45==='mercado'||zid45==='tonala'||zid45==='minerva'||zid45==='calzada'){
     const ssC=sunShadow(2.6);
     add({mesh:'sphere',pos:V(ssC.dx*1.15,.021,z+(row%2?-4.2:4.2)+ssC.dz),scale:V(2.7,.016,3.1+ssC.len),color:ssC.col,tag:'shadow45',rot:ssC.ang})}
-   if(row%2===0){const sd=row%4===0?-1:1,ssT=sunShadow(3.4);
+   if(row%2===0&&!conManchas){const sd=row%4===0?-1:1,ssT=sunShadow(3.4);
     cubeProp(sd*6.15+ssT.dx,.021,z+(sd<0?-5:5)+ssT.dz,.30,.014,1.1+ssT.len*.75,ssT.col,'shadow45',ssT.ang)}}}
 {const dh=hash1(row*97.13),dh2=hash1(row*61.7),dh3=hash1(row*33.3);
  if(row%4===0&&(currentLevel().struct||{}).lane)streetDecals.push({kind:'calle',frame:8,x:0,z:z+8,w:11.5,h:3.4,alpha:.92,tag:'paso'});
  if(row%3===1&&(currentLevel().struct||{}).lane)streetDecals.push({kind:'calle',frame:9,x:row%2?2.6:-2.6,z:z-4,w:1.6,h:3.2,alpha:.85,tag:'flecha'});
  streetDecals.push({kind:'calle',frame:10,x:dh<.5?-6.35:6.35,z:z-6+dh2*10,w:1.5,h:1.5,alpha:.95,tag:'coladera'});
  if(row%2===0)streetDecals.push({kind:'calle',frame:11,x:-3+dh2*6,z:z+2+dh3*8,w:1.3,h:1.3,alpha:.95,tag:'alcantarilla'});
- streetDecals.push({kind:'calle',frame:12,x:-3.5+dh3*7,z:z-8+dh*14,w:3.4,h:2.2,alpha:.14+zoneLook().wet*.55,tag:'charco'});
- streetDecals.push({kind:'calle',frame:[1,2,3,15][((row%4)+4)%4],x:-2.5+dh*5,z:z-5+dh2*10,w:5.2,h:5.2,alpha:.5,tag:'parche'});
- streetDecals.push({kind:'prop',frame:2+Math.floor(dh2*5)%5,x:-3.4+dh3*6.8,z:z-7+dh*13,w:2.7,h:2.7,alpha:.8,tag:'prop'});
+ // V116.2: el charco de neón solo en la noche mojada; huella de llanta y aceite, solo donde pasan coches.
+ const asf=zF==='calzada'||zF==='juarez'||zF==='minerva';
+ if(lkF.wet>.8)streetDecals.push({kind:'calle',frame:row%2?12:15,x:-3.5+dh3*7,z:z-8+dh*14,w:4.2,h:3.0,alpha:.14+zoneLook().wet*.55,tag:'charco'});
+ else if(lkF.wet>.5)mancha(MANCHA.charco,-3.5+dh3*7,z-8+dh*14,2.6,1.9,lkF.refl,.34,dh*6);
+ if(asf)mancha(MANCHA.grieta,-2.5+dh*5,z-5+dh2*10,2.8,2.8,[.10,.10,.12],.34,dh3*6);
+ streetDecals.push({kind:'prop',frame:asf?[2,5,4,5][Math.floor(dh2*4)%4]:[5,4,5][Math.floor(dh2*3)%3],x:(dh3<.5?-1:1)*(3.0+dh*1.6),z:z-7+dh*13,w:1.9,h:1.9,alpha:.9,tag:'prop'});
  if(dh>.5){const pf=dh>.82?7:dh>.68?1:0;
   streetDecals.push({kind:'prop3d',frame:pf,x:(dh2<.5?-1:1)*7.45,z:z-6+dh3*11,
-   w:pf===0?1.05:pf===1?2.3:1.9,h:pf===0?1.05:pf===1?1.35:1.5,alpha:1,tag:'prop3d'})}}}for(let row=center-4;row<=center+4;row++){const z=row*18;for(const side of[-1,1]){const sk=(currentLevel().facade||LEVEL_FACADE.centro).sky,hh=(9+((Math.abs(row*3+(side>0?2:0)))%4)*1.6)*sk[0];cubeProp(side*16.5,hh/2,z+4,7,hh,16,currentLevel().skyline,'skyline',0,[(row+ (side>0?1:0))%2?2:3,3,6.5]);
+   w:pf===0?1.05:pf===1?2.3:1.9,h:pf===0?1.05:pf===1?1.35:1.5,alpha:1,tag:'prop3d'})}}}for(let row=center-4;row<=center+4;row++){const z=row*18;for(const side of[-1,1]){const sk=(currentLevel().facade||LEVEL_FACADE.centro).sky,hh=(9+((Math.abs(row*3+(side>0?2:0)))%4)*1.6)*sk[0];const cSk=currentLevel().skyline.map(v=>Math.min(.95,v*1.7+.14)),tSk=[[.62,.40,.31],[.64,.60,.54],[.56,.46,.40]][Math.abs(row*2+(side>0?1:0))%3];if(hitoDe(row,side)<0){cubeProp(side*17.6,hh/2,z+4,7,hh,16,cSk,'skyline',0,[(row+ (side>0?1:0))%2?2:3,3,6.5]);cubeProp(side*17.6,hh+.08,z+4,7.2,.16,16.2,tSk,'roof');cubeProp(side*14.2,hh+.30,z+4,.24,.42,16.2,cSk,'building')}
 {const fh=(hh/sk[0]+4.5+hash1(row*19.7+side*4.1)*5)*sk[1];
-cubeProp(side*24.5,fh/2,z-3,8,fh,17,currentLevel().skyline,'skyline',0,[(row+(side>0?0:1))%2?3:2,3.4,7.5]);
-for(let wy=2.8;wy<fh-1.2;wy+=3.6)for(let wz2=-6;wz2<=6;wz2+=6){
-if(hash1(row*23.3+wy*3.1+wz2+side*7.7)<Math.min(.40,currentLevel().litWin??.34))
-cubeProp(side*20.44,wy,z-3+wz2,.08,.85,1.05,[1,.74,.40],'facade')}}cubeProp(side*6.88,4.35,z-5.5,.07,.85,2.6,currentLevel().neon?(side<0?[.95,.30,.22]:[.20,.75,.80]):[.78,.70,.58],'sign',0,[currentLevel().neon?(side<0?7:8):currentLevel().plate,1,1]);if(zoneLook().wet>.2){add({mesh:'sphere',pos:V(side*3.4,.035,z+2.5),scale:V(1.25,.03,1.9),color:[.10,.13,.16],tag:'puddle',rot:0});add({mesh:'sphere',pos:V(side*(2.1+hash1(row*7.9+side)*1.6),.033,z-4.5+hash1(row*11.3+side)*4),scale:V(.8,.025,1.15),color:[.10,.13,.16],tag:'puddle',rot:0})}}}for(let row=center-4;row<=center+4;row++){if(row%2!==0)continue;const n=row/2,kinds=currentLevel().landmarks,kind=kinds[((n%kinds.length)+kinds.length)%kinds.length];
+cubeProp(side*25.4,fh/2,z-3,8,fh,17,cSk,'skyline',0,[(row+(side>0?0:1))%2?3:2,3.4,7.5]);cubeProp(side*25.4,fh+.08,z-3,8.2,.16,17.2,tSk,'roof');
+}
+{veto=hitoDe(row,side)>=0?side:0;const chica=['colonial','casa'].includes((currentLevel().facade||{}).kind);cubeProp(side*6.86,chica?2.9:4.35,z-(chica?8.3:5.5),.07,chica?.62:.85,chica?1.3:2.6,currentLevel().neon?(side<0?[.95,.30,.22]:[.20,.75,.80]):[.78,.70,.58],'sign',0,[currentLevel().neon?(side<0?7:8):currentLevel().plate,1,1]);veto=0}if(zoneLook().wet>.2){add({mesh:'sphere',pos:V(side*3.4,.035,z+2.5),scale:V(1.25,.03,1.9),color:[.10,.13,.16],tag:'puddle',rot:0});add({mesh:'sphere',pos:V(side*(2.1+hash1(row*7.9+side)*1.6),.033,z-4.5+hash1(row*11.3+side)*4),scale:V(.8,.025,1.15),color:[.10,.13,.16],tag:'puddle',rot:0})}}}for(let row=center-4;row<=center+4;row++){if(row%2!==0)continue;const n=row/2,kinds=currentLevel().landmarks,kind=kinds[((n%kinds.length)+kinds.length)%kinds.length];
  landmark(kind,kind===4?1:(n%2===0?-1:1),row*18-18)}
  if((currentLevel().struct||{}).lane)for(let row=center-15;row<=center+15;row++)cubeProp(0,.026,row*5,.13,.024,2.3,[.72,.67,.46],'line')}
 const dynPool=[];let dynCursor=0;
-function addBox(p,s,color,r=0,shape='cube',tag,tex){let o=dynPool[dynCursor];if(!o){o={mesh:'cube',pos:V(),scale:V(),color:[0,0,0],rot:0,tag:undefined,tex:undefined};dynPool[dynCursor]=o}dynCursor++;o.mesh=shape;o.pos.x=p.x;o.pos.y=p.y;o.pos.z=p.z;o.scale.x=s.x;o.scale.y=s.y;o.scale.z=s.z;o.color[0]=color[0];o.color[1]=color[1];o.color[2]=color[2];o.rot=r;o.tag=tag;o.tex=tex;return o}
+function addBox(p,s,color,r=0,shape='cube',tag,tex){let o=dynPool[dynCursor];if(!o){o={mesh:'cube',pos:V(),scale:V(),color:[0,0,0],rot:0,tag:undefined,tex:undefined,m:-1,md:0,a:undefined,ad:0,f:1,celda:undefined,clave:0};dynPool[dynCursor]=o}dynCursor++;o.mesh=shape;o.pos.x=p.x;o.pos.y=p.y;o.pos.z=p.z;o.scale.x=s.x;o.scale.y=s.y;o.scale.z=s.z;o.color[0]=color[0];o.color[1]=color[1];o.color[2]=color[2];o.rot=r;o.tag=tag;o.tex=tex;o.m=-1;o.md=0;o.a=undefined;o.ad=0;o.f=1;o.celda=undefined;o.clave=0;o.flora=0;o.voltea=false;return o}
 function part(out,base,yaw,x,y,z,s,color,shape='cube',extra=0,tex){const sn=Math.sin(yaw),cs=Math.cos(yaw);out.push(addBox(V(base.x+x*cs+z*sn,y,base.z-x*sn+z*cs),s,color,yaw+extra,shape,undefined,tex))}
 function playerModels(out){
 const b=player.pos,yaw=player.yaw,move=Math.min(1,Math.hypot(player.vel.x,player.vel.z)/5.8),phase=player.walk;
@@ -2680,8 +2907,9 @@ out.push(addBox(V(b.x-.62*sc,1.42*sc,b.z),V(.42,.3,.5),bt,yaw,'cube','lampglow')
 out.push(addBox(V(b.x+.62*sc,1.42*sc,b.z),V(.42,.3,.5),bt,yaw,'cube','lampglow'));
 out.push(addBox(V(b.x+Math.sin(yaw)*.42*sc,1.05*sc,b.z+Math.cos(yaw)*.42*sc),V(.3,.3,.14),[1,.85,.3],yaw,'sphere','lampglow'))}
 if(!z.boss&&!z.dead){const Z47={centro:[[0.55,0.38,0.85],[0.92,0.84,0.78]],mercado:[[0.95,0.45,0.15],[0.98,0.85,0.70]],calzada:[[0.98,0.80,0.15],[0.15,0.65,0.45]],juarez:[[0.95,0.30,0.80],[0.25,0.85,0.95]],minerva:[[0.85,0.45,0.95],[0.98,0.75,0.30]],tlaquepaque:[[0.90,0.30,0.45],[0.20,0.75,0.70]],tonala:[[0.78,0.42,0.24],[0.95,0.80,0.55]]}[currentZoneId()]||[[.8,.8,.8],[.6,.6,.6]];
-out.push(Object.assign(addBox(V(b.x,1.60*sc-sink,b.z),V(.46*sc,.13*sc,.46*sc),Z47[0],yaw,'sphere'),{tag:'zona47'}));
-if(quality.level>0)out.push(Object.assign(addBox(V(b.x+Math.sin(yaw)*.34*sc,1.04*sc-sink,b.z+Math.cos(yaw)*.34*sc),V(.34*sc,.40*sc,.10*sc),Z47[1],yaw,'cube'),{tag:'zona47'}))}
+if(enemySpriteActive()&&mnProg)out.push(Object.assign(addBox(V(b.x,.05,b.z),V(.80*sc,.03,.80*sc),Z47[0],0,'ring'),{tag:'zona47',a:.5}));
+else out.push(Object.assign(addBox(V(b.x,1.60*sc-sink,b.z),V(.46*sc,.13*sc,.46*sc),Z47[0],yaw,'sphere'),{tag:'zona47'}));
+if(quality.level>0&&!(enemySpriteActive()&&mnProg))out.push(Object.assign(addBox(V(b.x+Math.sin(yaw)*.34*sc,1.04*sc-sink,b.z+Math.cos(yaw)*.34*sc),V(.34*sc,.40*sc,.10*sc),Z47[1],yaw,'cube'),{tag:'zona47'}))}
 if(enemySpriteActive()){if(z.elite&&!z.dead){const pulse=1+Math.sin(time*6)*.10;out.push(addBox(V(b.x,.06,b.z),V(.85*sc*pulse,.03,.85*sc*pulse),[1,.45,.15],time*1.8,'ring'))}if((z.type==='brute'||z.type==='giant')&&!z.dead){const frac=Math.max(0,z.hp/(z.maxHp||z.hp));out.push(addBox(V(b.x,1.74*sc,b.z),V(.80*sc,.07,.10),[.12,.12,.12]));out.push(addBox(V(b.x-(1-frac)*.37*sc,1.76*sc,b.z),V(.74*frac*sc,.06,.12),(z.type==='giant'?[.95,.23,.15]:[.98,.59,.18]),0,'cube'))}continue}
 const brute=z.type==='brute',giant=z.type==='giant',runner=z.type==='runner',zt=zoneLook().zombieTint,seed=z.seed||0,vary=.88+seed*.24,shirt=[[0.36,0.40,0.30],[0.42,0.34,0.26],[0.30,0.36,0.40],[0.45,0.38,0.28]][Math.floor(seed*4)%4],body=giant?V(1.02,1.30,.74):brute?V(.76,.90,.54):runner?V(.42,.58,.32):V(.50,.64,.36),skin=z.flash>0?[.98,.82,.56]:tintMul(giant?[.47,.25,.20]:brute?[.38,.39,.29]:runner?[.42,.54,.31]:shirt.map(c=>c*vary),zt);
 part(out,b,yaw,0,.78*sc-sink,0,body,z.flash>0||wind?[1,.55,.30]:skin,'cube',0,[12,1,1]);
@@ -2702,7 +2930,7 @@ out.push(addBox(V(b.x,1.74*sc,b.z),V(.80*sc,.07,.10),[.12,.12,.12]));
 out.push(addBox(V(b.x-(1-frac)*.37*sc,1.76*sc,b.z),V(.74*frac*sc,.06,.12),giant?[.95,.23,.15]:[.98,.59,.18],0,'cube'));}
 }}
 const scene=[];
-const tagTex={road:[0,2,3],building:[2,3,4.5],skyline:[3,3,6.5],roof:[4,2,5],sidewalk:[1,2,2],curb:[15,2,2],edge:[15,1,1],line:[15,1,1],crossing:[15,1,1],window:[6,1,1],door:[14,1,1],awning:[9,1,2],sign:[7,1,1],puddle:[-1,1,1],asphalt:[0,2,3],crack:[0,2,3]};
+const tagTex={road:[66,2,6],building:[65,3,5],skyline:[3,3,6.5],roof:[67,2,5],sidewalk:[68,2,2.8],window:[72,1,1],door:[76,1,1],awning:[77,1,1],sign:[7,1,1],asphalt:[66,2,6],crack:[66,2,6]};
 // V52 arena y entrada del jefe del barrio: ovalo y medallon en el suelo,
 // arco de entrada al sur con emblema/motivo del jefe, postes laterales
 // y anillo de zona bajo el jefe. Crece en .9 s al nacer el jefe y se
@@ -2727,21 +2955,24 @@ function drawBossArena52(out){
  A(V(0,.025,cz),V(9.8*g,.05,20*g),cfg.col,0,'ring'); // dentro de la calle, no bajo los techos
  A(V(0,.03,cz),V(7.4*g,.05,15.5*g),cfg.acc,0,'ring');
  A(V(0,.04,cz),V(2.7*g,.035,2.7*g),cfg.acc,0,'sphere');
- // arco de entrada al sur, hacia Sofia: pilares, viga, placa y emblema
- const az=cz+9.5,ah=3.6*g;
+ // V116.2: el arco con viga, placa y remate va al fondo, detrás del jefe; al frente tapaba a Sofía cuando lo cruzaba.
+ // La entrada sur queda con dos pilares bajos junto a la banqueta.
+ const az=cz-9.5,ah=3.6*g,fz=cz+9.5;
+ const cima=cfg.motif==='campana'?['campana',[.90,.66,.30],null,.62,.70]:cfg.motif==='cantaro'?['cantaro',[.66,.66,.66],[81,1,1],.62,.80]:cfg.motif==='papel'?['cantaro',[.66,.66,.66],[82,1,1],.62,.80]:['farol',luzArena,null,.52,.66];
  for(const sd of[-1,1]){
-  A(V(sd*3.2,ah/2,az),V(.56,ah,.56),cfg.acc,0,'cube',[30,1,1]);
+  A(V(sd*4.35,.62*g,fz),V(.46,1.24*g,.46),cfg.acc,0,'cube',[64,3,2.4]);
+  A(V(sd*4.35,1.30*g,fz),V(.66,.14*g,.66),cfg.col);
+  A(V(sd*4.35,(1.37+cima[4]/2)*g,fz),V(cima[3]*g,cima[4]*g,cima[3]*g),cima[1],0,cima[0],cima[2]||undefined)}
+ for(const sd of[-1,1]){
+  A(V(sd*3.2,ah/2,az),V(.56,ah,.56),cfg.acc,0,'cube',[64,3,2.4]);
   A(V(sd*3.2,ah+.18*g,az),V(.9,.36*g,.9),cfg.col);}
  A(V(0,ah+.55*g,az),V(7.6*g,.6*g,.6),cfg.col);
  A(V(0,ah+.55*g,az+.34),V(3.4*g,.82*g,.12),cfg.acc);
- A(V(0,ah-.6*g,az),V(1.1*g,1.1*g,1.1*g),cfg.col,quality.reducedMotion?0:time*1.2,cfg.emb);
+ A(V(0,ah+1.22*g,az),V(.72*g,.72*g,.72*g),cfg.col,quality.reducedMotion?0:time*1.2,cfg.emb);
  // motivo del jefe colgando de la viga / en los pilares
  const papel=[[.95,.35,.60],[.15,.75,.70],[.98,.72,.20],[.60,.40,.95],[.35,.85,.45]];
  if(cfg.motif==='campana'){ // campana de bronce con badajo
-  A(V(-1.9,ah-.5*g,az),V(.72*g,.85*g,.72*g),[.78,.55,.25],0,'cone');
-  A(V(1.9,ah-.5*g,az),V(.72*g,.85*g,.72*g),[.78,.55,.25],0,'cone');
-  A(V(-1.9,ah-1.05*g,az),V(.24*g,.24*g,.24*g),[.55,.38,.18],0,'sphere');
-  A(V(1.9,ah-1.05*g,az),V(.24*g,.24*g,.24*g),[.55,.38,.18],0,'sphere')}
+  for(const bx of[-1.7,0,1.7])A(V(bx,ah-(bx?.42:.58)*g,az),V((bx?.8:1.1)*g,(bx?.9:1.25)*g,(bx?.8:1.1)*g),[.90,.66,.30],quality.reducedMotion?0:Math.sin(time*2+bx)*.08,'campana')}
  else if(cfg.motif==='banderines'||cfg.motif==='papel'){
   for(let k=0;k<5;k++){const fx=-3.2+k*1.6;
    A(V(fx,ah-.28*g,az),V(.95*g,.62*g,.05),papel[k],(k%2?.16:-.16))}}
@@ -2754,34 +2985,58 @@ function drawBossArena52(out){
    A(V(Math.cos(a)*.95*g,ah-.55*g+Math.sin(a)*.95*g,az),V(.52*g,.52*g,.30),k%2?cfg.acc:[.92,.45,.62],a,'sphere')}}
  else if(cfg.motif==='cantaro'){
   for(const sd of[-1,1]){
-   A(V(sd*1.9,ah-.62*g,az),V(.78*g,1.0*g,.78*g),[.74,.42,.26],0,'sphere',[46,1,1]);
-   A(V(sd*1.9,ah-.02*g,az),V(.36*g,.34*g,.36*g),[.62,.36,.22],0,'cyl')}}
+   A(V(sd*1.7,ah-.45*g,az),V(.92*g,1.15*g,.92*g),[.66,.66,.66],0,'cantaro',[sd<0?81:82,1,1])}}
  // postes laterales del limite, en la banqueta, sin bloquear
  for(const sd of[-1,1])for(const pz of[-5,5]){
-  A(V(sd*6.25,.55*g,cz+pz),V(.34,1.1*g,.34),cfg.acc,0,'cube',[30,1,1]);
-  A(V(sd*6.25,1.28*g,cz+pz),V(.46*g,.46*g,.46*g),cfg.col,pz,cfg.emb)}
+  A(V(sd*6.25,.55*g,cz+pz),V(.34,1.1*g,.34),cfg.acc,0,'cube',[64,3,2.4]);
+  A(V(sd*6.25,(1.1+cima[4]*.42)*g,cz+pz),V(cima[3]*.84*g,cima[4]*.84*g,cima[3]*.84*g),cima[1],0,cima[0],cima[2]||undefined)}
  return out.filter(e=>e.tag==='arena52').length}
 function texFor(e){return e.tex||tagTex[e.tag]||null}
+// V116.2 · Reparte la escena en piezas macizas (juntas por malla y textura), manchas de suelo, plantas y manchas de aire.
+const MATERIAL={road:1,building:2,skyline:2,lampglow:3,lamphead:3,sign:3,gdlsign:3,wetstreak:3,puddle:4};
+const gruposPz=new Map(),ordenPz=[],manSuelo=[],manAire=[],manFlora=[],manIcono=[],deFondo=(a,b)=>a.pos.z-b.pos.z;
+function reparte(){manSuelo.length=manAire.length=manFlora.length=manIcono.length=0;for(const g of ordenPz)g.l.length=0;let n=0;
+ for(const e of scene){if(e.flora){(e.flora>1?manIcono:manFlora).push(e);continue}
+  let k=e.celda;if(k===undefined)k=e.celda=celdaDe(e);if(k>=0){(e.md?manAire:manSuelo).push(e);continue}
+  let c=e.clave;if(!c){const t=texFor(e);c=e.clave=meshes[e.mesh||'cube'].i*128+(t?t[0]:-1)+1}
+  let g=gruposPz.get(c);if(!g){g={c,m:meshes[e.mesh||'cube'],id:c%128-1,l:[],ini:0};gruposPz.set(c,g);ordenPz.push(g);ordenPz.sort((a,b)=>a.c-b.c)}g.l.push(e);n++}
+ pzCabe(n);let i=0;for(const g of ordenPz){g.ini=i;const arte=g.id>15&&(g.id<64||g.id>70)?1:0;for(const e of g.l){const o=i*16,p=e.pos,s=e.scale,c=e.color,t=texFor(e);
+  pz[o]=p.x;pz[o+1]=p.y;pz[o+2]=p.z;pz[o+3]=e.rot||0;pz[o+4]=s.x;pz[o+5]=s.y;pz[o+6]=s.z;pz[o+7]=1;pz[o+8]=c[0];pz[o+9]=c[1];pz[o+10]=c[2];pz[o+11]=MATERIAL[e.tag]||(s.y<.13&&s.x>.12?5:0);pz[o+12]=t?t[1]:0;pz[o+13]=t?t[2]:1;pz[o+14]=arte;pz[o+15]=0;i++}}
+ return n}
+function pintaPiezas(view,projection,lk,n){const sd=lk.sunDir,l=Math.hypot(sd[0],sd[1],sd[2])||1;gl.useProgram(prog);gl.uniform1i(loc.tex,0);gl.uniform1f(loc.detail,quality.detail);gl.uniformMatrix4fv(loc.V,false,view);gl.uniformMatrix4fv(loc.P,false,projection);
+ gl.uniform3f(loc.uSunDir,sd[0]/l,sd[1]/l,sd[2]/l);gl.uniform3fv(loc.uSunCol,lk.sunCol);gl.uniform3fv(loc.uHemiSky,lk.hemiSky);gl.uniform3fv(loc.uHemiGnd,lk.hemiGnd);gl.uniform3fv(loc.fogColor,lk.fogCol);gl.uniform3fv(loc.uNie,lk.fog);gl.uniform3fv(loc.uRefl,lk.refl);gl.uniform1f(loc.uWet,lk.wet);
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,losaTex(65));pzSube(n);let m=null;for(const g of ordenPz){if(!g.l.length)continue;
+  if(g.m!==m){m=g.m;for(const[b,a,t]of[[m.bp,loc.p,3],[m.bn,loc.n,3],[m.bu,loc.uv,2]]){gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,t,gl.FLOAT,false,0,0)}}
+  if(g.id<0)gl.uniform1f(loc.uTex,0);else{const t=losaTex(g.id);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1f(loc.uTex,1)}
+  pzPinta(loc,g.ini,g.l.length,gl.TRIANGLES,m.count);artInfo.pintadas++}
+ pzFin(loc);gl.disableVertexAttribArray(loc.n);gl.disableVertexAttribArray(loc.uv)}
+// Cada partícula con su mancha: [celda, ancho, alto, alfa, suma de luz].
+const PARTICULA={ring:[9,1.256,1.256,.85,.5],smoke:[7,2.6,2.6,.42,0],dust:[10,2.8,2.8,.34,0],ambient:[8,2,2,.34,.6],petal:[5,3,4,.95,0],rain:[13,.16,1.6,.42,0],sparks:[8,1.6,4.2,1,.9],tracer:[8,1.6,4.6,.9,.9],ember:[8,1.8,2.8,1,.9],explosion:[8,4,4,.95,.7],debris:[10,1.7,1.7,.7,0],death:[7,3,3,.5,0],impact:[8,2.4,2.4,.9,.7]};
+function particula(e){const q=PARTICULA[e.kind]||PARTICULA.impact,s=e.size,anillo=e.kind==='ring';let giro=0;
+ if(q[2]>q[1]*1.4&&!anillo&&e.kind!=='petal'){const h=camera.height,d=camera.distance+camera.lookAhead,l=Math.hypot(h,d)||1;giro=Math.atan2(-e.vel.x,e.vel.y*d/l-e.vel.z*h/l)}
+ else if(e.kind==='petal'||e.kind==='smoke'||e.kind==='death')giro=e.spin*.35;
+ const o=addBox(e.pos,V(s*q[1],s*q[2],s*q[2]),e.color,giro);o.m=q[0];o.md=anillo?0:1;o.ad=q[4];o.a=q[3]*Math.min(1,e.life/(e.max||1)*1.8);return o}
+function brillo(p,w,h,c,a,md=1,ad=.85){const o=addBox(p,V(w,h,h),c);o.m=MANCHA.brillo;o.md=md;o.a=a;o.ad=ad;return o}
 function render(){dynCursor=0;scene.length=0;
-const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,quality.dprCap),ww=Math.max(1,Math.round(r.width*d)),hh=Math.max(1,Math.round(r.height*d));
+const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,quality.dprCap,Math.max(.8,Math.sqrt(quality.pixeles/Math.max(1,r.width*r.height)))),ww=Math.max(1,Math.round(r.width*d)),hh=Math.max(1,Math.round(r.height*d));
 if(canvas.width!==ww||canvas.height!==hh){canvas.width=ww;canvas.height=hh;gl.viewport(0,0,ww,hh)}
-const usePost=ensurePostTarget(ww,hh);if(usePost)gl.bindFramebuffer(gl.FRAMEBUFFER,postFbo);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);const zlook=zoneLook(),_sky=zlook.sky;gl.clearColor(_sky[0],_sky[1],_sky[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);applyBackgroundDom();drawBackground(ww,hh);gl.useProgram(prog);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,atlasTex);gl.uniform1i(loc.atlas,0);gl.uniform1f(loc.detail,quality.detail);if(gl.uniform3fv){gl.uniform3fv(loc.fogColor,zlook.fogCol);gl.uniform3fv(loc.uSunDir,zlook.sunDir);gl.uniform3fv(loc.uSunCol,zlook.sunCol);gl.uniform3fv(loc.uHemiSky,zlook.hemiSky);gl.uniform3fv(loc.uHemiGnd,zlook.hemiGnd);gl.uniform3fv(loc.uFog,zlook.fog);gl.uniform3fv(loc.uRefl,zlook.refl)}
-gl.uniform1f(loc.uWet,zlook.wet);
+const usePost=ensurePostTarget(ww,hh);if(usePost)gl.bindFramebuffer(gl.FRAMEBUFFER,msN>1?msFbo:postFbo);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);const zlook=zoneLook(),_sky=zlook.sky;gl.clearColor(_sky[0],_sky[1],_sky[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);applyBackgroundDom();drawBackground(ww,hh);
 // V28 sacudida tipo trauma: amplitud cuadrática acotada (~0.16 m), frecuencia
 // suave y cero con reduced-motion; el retroceso empuja la cámara hacia atrás
 // del apuntado en vez de vibrar al azar con cada tiro de ráfaga.
 const tr=quality.reducedMotion?0:Math.min(1,shake),tr2=tr*tr;
 const shX=tr2*(.16*Math.sin(time*47)+.07*Math.sin(time*83+1.7));
 const shZ=tr2*(.16*Math.cos(time*39)+.07*Math.cos(time*71+.6));
-const look=V(camera.x,0,camera.z-camera.lookAhead),eye=V(camera.x+shX-kick*.35*Math.sin(player.yaw),camera.height,camera.z+camera.distance+shZ-kick*.35*Math.cos(player.yaw)),view=lookAt(viewMat,eye,look),projection=perspective(projMat,Math.PI/3,ww/hh,.5,170);
-gl.uniformMatrix4fv(loc.V,false,view);gl.uniformMatrix4fv(loc.P,false,projection);
-scene.push(Object.assign(addBox(V(0,-.275,player.pos.z),V(14,.55,110),zlook.road),{tag:'road'}),addBox(V(-10,-.65,player.pos.z),V(6,.35,110),zlook.walk),addBox(V(10,-.65,player.pos.z),V(6,.35,110),zlook.walk));
+const look=V(camera.x,0,camera.z-camera.lookAhead),eye=V(camera.x+shX-kick*.35*Math.sin(player.yaw),camera.height,camera.z+camera.distance+shZ-kick*.35*Math.cos(player.yaw)),view=lookAt(viewMat,eye,look),projection=perspective(projMat,Math.PI/3,ww/hh,1,130);
+scene.push(Object.assign(addBox(V(0,-.275,player.pos.z),V(14,.55,110),tintMul(zlook.road,[1.25,1.25,1.25])),{tag:'road'}),addBox(V(-17,-.2,player.pos.z),V(20,.35,110),zlook.walk,0,'cube','sidewalk'),addBox(V(17,-.2,player.pos.z),V(20,.35,110),zlook.walk,0,'cube','sidewalk'));
 if(zlook.id!==lastLookId){lastLookId=zlook.id;roadCacheCell=null}
 rebuildRoad();
-for(const e of props){const dz=e.pos.z-player.pos.z;if(dz>=17||dz<=-50)continue;
+const lejos=quality.level===0?32:42; // V116.2: las piezas van juntas, ya no hace falta que la calle aparezca de golpe a media pantalla
+for(const e of props){const dz=e.pos.z-player.pos.z;if(dz>=21||dz<=-46)continue;
+ if(e.mesh==='farol'&&dz>-40)scene.push(brillo(e.pos,2.6,2.6,[1,.74,.40],zlook.id==='juarez'?.60:zlook.id==='minerva'?.42:.16));
  if(streetSpriteActive()&&(e.tag==='puddle'||e.tag==='crossing'||e.tag==='asphalt'||e.tag==='crack'))continue;
  if(streetSpriteActive()&&(e.tag==='deco'||e.tag==='facade')&&e.pos.y<0.1)continue;
- const juarezC=currentZoneId()==='juarez';
+ 
  // V51 piso pegado y continuo: el detalle plano del suelo se ve hasta
  // 36 m en toda calidad (la camara ve suelo hasta ~32 m; antes se
  // cortaba a 17/13/8 m y aparecia de golpe a media pantalla, y al
@@ -2789,21 +3044,22 @@ for(const e of props){const dz=e.pos.z-player.pos.z;if(dz>=17||dz<=-50)continue;
  // (deco/facade/emblema) aparece lejos, tras techos y HUD.
  if((e.tag==='suelo46'||e.tag==='shadow45')&&dz<-36)continue;
  if(e.tag==='auto50'&&(dz<-(e.pos.y<0.12?36:quality.level===0?21:quality.level===1?24:27)||(quality.level===0&&e.pos.y>1.4)))continue;
- if(e.tag==='deco'&&dz<-(quality.level===0?17:quality.level===1?21:24))continue;
- if((e.tag==='facade'||e.tag==='callejon')&&dz<-(quality.level===0?17:quality.level===1?21:24))continue;
- if(quality.level===2&&e.tag==='skyline'&&dz<-40)continue;
- if(quality.level===2&&(e.tag==='sign'||e.tag==='gdlsign')&&dz<-32)continue;
- scene.push(e)}if(isZoneMode()&&levelPhase==='portal'&&portalZ!==null){for(const sd of[-1,1])scene.push(addBox(V(sd*3.4,2.6,portalZ),V(.55,5.2,.55),[.92,.84,.78],0,'cube','portal',[30,1,1]));scene.push(addBox(V(0,5.45,portalZ),V(7.4,.7,.6),[.98,.74,.16],0,'cube','portal'));scene.push(addBox(V(0,4.55,portalZ),V(4.6,1.0,.10),[.96,.94,.90],0,'cube','portal',[23,1,1]));scene.push(addBox(V(0,.06,portalZ),V(6.4,.12,1.6),[.35,.95,.55],0,'cube','portal'));scene.push(addBox(V(0,2.6,portalZ),V(6.2,5.0,.08),[.45,.95,.75],0,'cube','portalglow'));scene.push(addBox(V(0,7.5,portalZ),V(.5,15,.5),[.45,.95,.75],0,'cube','lampglow'));const pp=1+Math.sin(time*5)*.15;scene.push(addBox(V(0,.07,portalZ),V(3.4*pp,.04,3.4*pp),[.35,.95,.55],time*2,'ring','lampglow'))}
+ if(e.tag==='deco'&&dz<-lejos)continue;
+ if((e.tag==='facade'||e.tag==='callejon')&&dz<-lejos)continue;
+ if(e.tag==='window'&&e.pos.y>5.5&&dz<-lejos)continue;
+ 
+ 
+ scene.push(e)}if(isZoneMode()&&levelPhase==='portal'&&portalZ!==null){for(const sd of[-1,1])scene.push(addBox(V(sd*3.4,2.6,portalZ),V(.55,5.2,.55),[.92,.84,.78],0,'cube','portal',[64,3,2.4]));scene.push(addBox(V(0,5.45,portalZ),V(7.4,.7,.6),[.98,.74,.16],0,'cube','portal'));scene.push(addBox(V(0,4.55,portalZ),V(4.6,1.0,.10),[.96,.94,.90],0,'cube','portal',[23,1,1]));scene.push(addBox(V(0,.06,portalZ),V(6.4,.12,1.6),[.35,.95,.55],0,'cube','portal'));if(mnProg){scene.push(brillo(V(0,2.4,portalZ),9,8,[.40,.95,.72],.75));scene.push(brillo(V(0,0,portalZ),2.4,16,[.45,.95,.75],.6,2))}else{scene.push(addBox(V(0,2.6,portalZ),V(6.2,5.0,.08),[.45,.95,.75],0,'cube','portalglow'));scene.push(addBox(V(0,7.5,portalZ),V(.5,15,.5),[.45,.95,.75],0,'cube','lampglow'))}const pp=1+Math.sin(time*5)*.15;scene.push(addBox(V(0,.07,portalZ),V(3.4*pp,.04,3.4*pp),[.35,.95,.55],time*2,'ring','lampglow'))}
 for(const car of cars){const cdz=car.pos.z-player.pos.z;if(cdz>17||cdz<-46)continue;
 {const A50=AUTO50[currentZoneId()]||AUTO50.centro;
- scene.push(Object.assign(addBox(V(car.pos.x,.04,car.pos.z),V(3.7,.02,3.7),A50[0],0,'ring','lampglow'),{tag:'auto50'})); // V51
- if(quality.level>0&&!car.dead)scene.push(Object.assign(addBox(V(car.pos.x-Math.sign(car.pos.x)*1.35,2.25+Math.sin(time*2.4+car.pos.z)*.06,car.pos.z),V(.62,.62,.62),A50[0],time*1.6+car.pos.z,A50[1],'lampglow'),{tag:'auto50'}));}
+ scene.push(Object.assign(addBox(V(car.pos.x,.04,car.pos.z),V(3.7,.02,3.7),A50[0],0,'ring','lampglow'),{tag:'auto50',a:.34})); // V51
+ if(quality.level>0&&!car.dead&&!vehicleSpriteActive())scene.push(Object.assign(addBox(V(car.pos.x-Math.sign(car.pos.x)*1.35,2.25+Math.sin(time*2.4+car.pos.z)*.06,car.pos.z),V(.62,.62,.62),A50[0],time*1.6+car.pos.z,A50[1],'lampglow'),{tag:'auto50'}));}
 if(vehicleSpriteActive()){
  {const ss45=sunShadow(1.4);scene.push(addBox(V(car.pos.x+ss45.dx,.04,car.pos.z+ss45.dz),V(1.15,.03,2.0+ss45.len*.5),ss45.col,ss45.ang,'sphere'))};
  if(!car.dead&&(car.kind===0||car.kind===17)){
   const ph=quality.reducedMotion?0:Math.floor(time/0.7)%2;
   const glow=quality.reducedMotion?[.22,.12,.34]:ph?[.10,.16,.62]:[.58,.09,.09];
-  scene.push(Object.assign(addBox(V(car.pos.x,.045,car.pos.z),V(3.6,.02,3.6),glow,0,'ring'),{tag:'lampglow'}))}
+  scene.push(mnProg?brillo(V(car.pos.x,.06,car.pos.z+.6),8,7,glow,.9,0):Object.assign(addBox(V(car.pos.x,.045,car.pos.z),V(3.6,.02,3.6),glow,0,'ring'),{tag:'lampglow'}))}
  if(car.dead&&car.smokeCooldown<=0){emit(V(car.pos.x,.7,car.pos.z),1,[.2,.2,.2],'smoke');car.smokeCooldown=.22}
  continue}
 if(!car.dead){const burnt=hash1(car.pos.z*1.37+car.side*7.7)<.34,col=car.flash>0?[1,.72,.32]:burnt?[.17,.15,.14]:car.side<0?[.48,.18,.13]:[.14,.30,.38],glass=burnt?[.09,.11,.12]:[.35,.48,.55];
@@ -2817,10 +3073,10 @@ for(const wx of[-.80,.80])for(const wz of[-1.45,1.45]){scene.push(addBox(V(car.p
 }else{scene.push(addBox(V(car.pos.x,.22,car.pos.z),V(2.0,.38,4.5),[.16,.15,.14],.08,'cube',undefined,[5,1,1]));
 if(car.smokeCooldown<=0){emit(V(car.pos.x,.7,car.pos.z),1,[.2,.2,.2],'smoke');car.smokeCooldown=.22}}}
 for(const p of pickups){const pdz=p.pos.z-player.pos.z;if(pdz>17||pdz<-38)continue;if(p.life<5&&Math.floor(time*6)%2)continue;
-const y=.48+Math.sin(p.spin*2)*.10,c=p.kind==='health'?[1,.42,.45]:p.kind==='ammo'?[.35,.72,1]:p.kind==='knife'?[.9,.9,.72]:p.kind==='bat'?[.72,.43,.20]:p.kind==='weapon'?[1,.48,.20]:[.55,1,.38];scene.push(addBox(V(p.pos.x,.045,p.pos.z),V(.92,.035,.92),c,p.spin,'ring','lampglow'));scene.push(addBox(V(p.pos.x,.82,p.pos.z),V(.10,1.5,.10),c,0,'cube','lampglow'));
+const y=.48+Math.sin(p.spin*2)*.10,c=p.kind==='health'?[1,.42,.45]:p.kind==='ammo'?[.35,.72,1]:p.kind==='knife'?[.9,.9,.72]:p.kind==='bat'?[.72,.43,.20]:p.kind==='weapon'?[1,.48,.20]:[.55,1,.38];scene.push(addBox(V(p.pos.x,.045,p.pos.z),V(.92,.035,.92),c,p.spin,'ring','lampglow'));if(mnProg&&itemSpriteActive()){scene.push(brillo(V(p.pos.x,.55,p.pos.z),2.1,2.1,c,.55));const h=addBox(V(p.pos.x,.05,p.pos.z),V(1.7,2.7,1),c);h.m=MANCHA.gota;h.md=2;h.a=.55;h.ad=.8;scene.push(h)}else scene.push(addBox(V(p.pos.x,.82,p.pos.z),V(.10,1.5,.10),c,0,'cube','lampglow'));
 const P48={centro:[[0.55,0.38,0.85],'sphere'],mercado:[[0.95,0.45,0.15],'cone'],calzada:[[0.98,0.80,0.15],'cube'],juarez:[[0.95,0.30,0.80],'cone'],minerva:[[0.85,0.45,0.95],'sphere'],tlaquepaque:[[0.90,0.30,0.45],'cube'],tonala:[[0.78,0.42,0.24],'sphere']}[currentZoneId()]||[[.8,.8,.8],'sphere'];
 scene.push(Object.assign(addBox(V(p.pos.x,.03,p.pos.z),V(1.38,.03,1.38),P48[0],-p.spin,'ring','lampglow'),{tag:'pickup48'}));
-if(quality.level>0)scene.push(Object.assign(addBox(V(p.pos.x,1.72+Math.sin(time*3+p.spin)*.07,p.pos.z),V(.40,.40,.40),P48[0],time*2.2+p.spin,P48[1],'lampglow'),{tag:'pickup48'}));if(itemSpriteActive()){}else if(p.kind==='health'){scene.push(addBox(V(p.pos.x,y,p.pos.z),V(.62,.44,.62),[.96,.94,.90],p.spin));scene.push(addBox(V(p.pos.x,y+.24,p.pos.z),V(.42,.06,.14),[.85,.10,.14],p.spin));scene.push(addBox(V(p.pos.x,y+.24,p.pos.z),V(.14,.06,.42),[.85,.10,.14],p.spin))}else if(p.kind==='weapon'){scene.push(addBox(V(p.pos.x,y,p.pos.z),V(.64,.22,.3),c,p.spin));scene.push(addBox(V(p.pos.x,y+.02,p.pos.z+.24),V(.68,.09,.13),[.76,.74,.62],p.spin));scene.push(addBox(V(p.pos.x,y-.16,p.pos.z-.08),V(.18,.26,.18),[.26,.25,.20],p.spin))}
+if(quality.level>0&&!itemSpriteActive())scene.push(Object.assign(addBox(V(p.pos.x,1.72+Math.sin(time*3+p.spin)*.07,p.pos.z),V(.40,.40,.40),P48[0],time*2.2+p.spin,P48[1],'lampglow'),{tag:'pickup48'}));if(itemSpriteActive()){}else if(p.kind==='health'){scene.push(addBox(V(p.pos.x,y,p.pos.z),V(.62,.44,.62),[.96,.94,.90],p.spin));scene.push(addBox(V(p.pos.x,y+.24,p.pos.z),V(.42,.06,.14),[.85,.10,.14],p.spin));scene.push(addBox(V(p.pos.x,y+.24,p.pos.z),V(.14,.06,.42),[.85,.10,.14],p.spin))}else if(p.kind==='weapon'){scene.push(addBox(V(p.pos.x,y,p.pos.z),V(.64,.22,.3),c,p.spin));scene.push(addBox(V(p.pos.x,y+.02,p.pos.z+.24),V(.68,.09,.13),[.76,.74,.62],p.spin));scene.push(addBox(V(p.pos.x,y-.16,p.pos.z-.08),V(.18,.26,.18),[.26,.25,.20],p.spin))}
 else if(p.kind==='ammo'){scene.push(addBox(V(p.pos.x,y,p.pos.z),V(.55,.48,.48),c,p.spin));for(let k=-1;k<=1;k++)scene.push(addBox(V(p.pos.x+k*.13,y+.27,p.pos.z),V(.07,.18,.08),[.9,.75,.35],p.spin))}
 else if(p.kind==='knife'){scene.push(addBox(V(p.pos.x,y,p.pos.z),V(.19,.13,.72),c,p.spin));scene.push(addBox(V(p.pos.x,y,p.pos.z-.40),V(.42,.12,.09),[.32,.20,.12],p.spin))}
 else if(p.kind==='bat'){scene.push(addBox(V(p.pos.x,y,p.pos.z),V(.20,.20,.86),c,p.spin));scene.push(addBox(V(p.pos.x,y,p.pos.z-.48),V(.26,.24,.14),[.40,.25,.14],p.spin))}
@@ -2840,23 +3096,23 @@ for(const off of(spread?[-spread,spread]:[0])){
 for(let i=1;i<=4;i++){const t=guideLen*i/4,gy=player.yaw+off;
 scene.push(addBox(V(player.pos.x+Math.sin(gy)*t,.06,player.pos.z+Math.cos(gy)*t),V(.13,.03,.13),[.22,.95,.85],gy,'ring','lampglow'))}}}
 if(flash>0&&state==='play'){const fa=Math.min(1,flash/.12),fx=player.pos.x+Math.sin(player.yaw)*1.15,fz=player.pos.z+Math.cos(player.yaw)*1.15;
- scene.push(Object.assign(addBox(V(fx,.10,fz),V(1.9*fa+.4,.03,1.9*fa+.4),[1,.72,.34],0,'ring'),{tag:'flashglow'}));
- scene.push(Object.assign(addBox(V(fx,.85,fz),V(.34*fa+.08,.34*fa+.08,.34*fa+.08),[1,.80,.42],0,'sphere'),{tag:'flashglow'}))}
+ scene.push(Object.assign(addBox(V(fx,.10,fz),V(1.9*fa+.4,.03,1.9*fa+.4),[1,.72,.34],0,'ring'),{tag:'flashglow',ad:.8}));
+ if(mnProg)scene.push(brillo(V(fx,.85,fz),3.2*fa,3.2*fa,[1,.78,.42],.7));else scene.push(Object.assign(addBox(V(fx,.85,fz),V(.34*fa+.08,.34*fa+.08,.34*fa+.08),[1,.80,.42],0,'sphere'),{tag:'flashglow'}))}
 for(const e of effects){const edz=e.pos.z-player.pos.z;if(edz>17||edz<-46)continue;
 const fade=Math.max(.25,Math.min(1,e.life/(e.max||1)*1.6));
+if(mnProg){scene.push(particula(e));continue}
 scene.push(addBox(e.pos,e.kind==='ring'?V(e.size,.10,e.size):e.kind==='rain'?V(.018,e.size,.018):e.kind==='sparks'||e.kind==='tracer'||e.kind==='ember'?V(e.size*.5,e.size*.5,e.size*2.4):V(e.size*fade,e.size*fade,e.size*fade),e.color,e.kind==='ring'||e.kind==='rain'?0:Math.atan2(e.vel.x,e.vel.z),e.kind==='ring'?'ring':e.kind==='smoke'||e.kind==='dust'||e.kind==='ambient'||e.kind==='petal'?'sphere':'cube',e.kind==='smoke'||e.kind==='dust'||e.kind==='ambient'||e.kind==='petal'||e.kind==='rain'?undefined:'lampglow'))}
 if(flash>0&&!spriteActive()){const f=player.yaw;scene.push(addBox(V(player.pos.x+Math.sin(f)*.95,.95,player.pos.z+Math.cos(f)*.95),V(.30,.30,.30),[1,.82,.32],f,'sphere','lampglow'))}
 for(const b of bullets)scene.push(addBox(V(b.pos.x,.92,b.pos.z),V(.13,.13,.46),b.color,Math.atan2(b.vel.x,b.vel.z),'sphere','lampglow'));
-gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,atlasTex);gl.uniform1i(loc.atlas,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,gdlTex);gl.uniform1i(loc.atlas2,1);gl.activeTexture(gl.TEXTURE0);
-for(const meshName in meshes){const m=meshes[meshName];let lastMat=-1,lastTex=-2,lastMode=-1,lastScale=-1;
-gl.bindBuffer(gl.ARRAY_BUFFER,m.bp);gl.enableVertexAttribArray(loc.p);gl.vertexAttribPointer(loc.p,3,gl.FLOAT,false,0,0);
-gl.bindBuffer(gl.ARRAY_BUFFER,m.bn);gl.enableVertexAttribArray(loc.n);gl.vertexAttribPointer(loc.n,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,m.bu);gl.enableVertexAttribArray(loc.uv);gl.vertexAttribPointer(loc.uv,2,gl.FLOAT,false,0,0);
-for(const e of scene){if((e.mesh||'cube')!==meshName)continue;
-gl.uniformMatrix4fv(loc.M,false,model(e.pos,e.scale,e.rot||0));gl.uniform3fv(loc.C,e.color);
-const matId=e.tag==='road'?1:e.tag==='building'||e.tag==='skyline'?2:e.tag==='lampglow'||e.tag==='lamphead'||e.tag==='sign'||e.tag==='gdlsign'||e.tag==='wetstreak'?3:e.tag==='puddle'?4:0;if(matId!==lastMat){lastMat=matId;gl.uniform1f(loc.material,matId)}const tx=texFor(e),txId=tx?tx[0]:-1,txMode=tx?tx[1]:0,txScale=tx?tx[2]:1;if(txId!==lastTex){lastTex=txId;gl.uniform1f(loc.texId,txId)}if(txMode!==lastMode){lastMode=txMode;gl.uniform1f(loc.texMode,txMode)}if(txScale!==lastScale){lastScale=txScale;gl.uniform1f(loc.texScale,txScale)}
-gl.drawArrays(gl.TRIANGLES,0,m.count)}}
- drawStreetDecals(view,projection);drawVehicleSprites(view,projection);drawEnemySprites(view,projection); drawPickupSprites(view,projection); drawSofiaSprite(view,projection); drawFxSprites(view,projection); drawItemSprites(view,projection);
- if(usePost){gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.useProgram(postProg);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,postTex);gl.uniform1i(postLoc.scene,0);gl.uniform2f(postLoc.res,ww,hh);gl.uniform1f(postLoc.damage,Math.min(1,Math.max(hitPulse,hp===1?.35:0)));gl.uniform1f(postLoc.level,quality.postLevel);gl.uniform1f(postLoc.reduced,quality.reducedMotion?1:0);
+artInfo.pintadas=0;pintaPiezas(view,projection,zlook,reparte());
+drawStreetDecals(view,projection);
+pintaManchasLista(manSuelo,mnTex,4,4,view,projection,zlook,.12);
+pintaManchasLista(manFlora.sort(deFondo),floraTex,4,2,view,projection,zlook,2.4);
+pintaManchasLista(manIcono.sort(deFondo),iconoTex,8,4,view,projection,zlook,.9);
+ drawVehicleSprites(view,projection);drawEnemySprites(view,projection); drawPickupSprites(view,projection); drawSofiaSprite(view,projection); drawFxSprites(view,projection); drawItemSprites(view,projection);
+pintaManchasLista(manAire.sort(deFondo),mnTex,4,4,view,projection,zlook,.7);
+ if(usePost&&msN>1){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,msFbo);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,postFbo);gl.blitFramebuffer(0,0,ww,hh,0,0,ww,hh,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER,[gl.COLOR_ATTACHMENT0,gl.DEPTH_ATTACHMENT])}
+ if(usePost){gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.useProgram(postProg);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,postTex);gl.uniform1i(postLoc.scene,0);gl.uniform2f(postLoc.res,ww,hh);gl.uniform1f(postLoc.damage,Math.min(1,Math.max(hitPulse,hp===1?.35:0)));gl.uniform1f(postLoc.level,quality.postLevel);gl.uniform1f(postLoc.uLiso,msN>1?0:1);gl.uniform1f(postLoc.reduced,quality.reducedMotion?1:0);
 gl.uniform1f(postLoc.uSat,zlook.grade.sat);gl.uniform1f(postLoc.uCon,zlook.grade.con);gl.uniform1f(postLoc.uVig,zlook.grade.vig);gl.uniform1f(postLoc.uBloom,zlook.grade.bloom);
 if(gl.uniform3fv){gl.uniform3fv(postLoc.uShadow,zlook.grade.shadow);gl.uniform3fv(postLoc.uHi,zlook.grade.hi)}gl.bindBuffer(gl.ARRAY_BUFFER,quadBuf);gl.enableVertexAttribArray(postLoc.p);gl.vertexAttribPointer(postLoc.p,2,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE)}
 }
@@ -2864,14 +3120,21 @@ function adaptQuality(rawDt,workMs){
  if(!(rawDt>0&&rawDt<.25))return quality.level;
  quality.frameMs=quality.frameMs*.92+rawDt*1000*.08;
  quality.workMs=quality.workMs*.90+workMs*.10;
- quality.adaptClock+=rawDt;quality.coolClock=Math.max(0,quality.coolClock-rawDt);
+ quality.adaptClock+=rawDt;quality.coolClock=Math.max(0,quality.coolClock-rawDt);quality.techo=Math.max(0,quality.techo-rawDt);
  if(quality.adaptClock<2)return quality.level;
  quality.adaptClock=0;
  if(quality.coolClock>0)return quality.level;
  const maxLevel=quality.reducedMotion?1:2;
- if(quality.level>0&&(quality.workMs>15||(quality.frameMs>40&&quality.workMs>10))){
-  setQuality(quality.level-1);quality.coolClock=6;quality.goodClock=0}
- else if(quality.level<maxLevel&&quality.workMs<8&&quality.frameMs<24){
+ // V116.2: con las piezas dibujadas juntas el código casi no pesa; lo que atora a un teléfono es la tarjeta gráfica y eso
+ // solo se nota en el tiempo entre cuadros. Dos lecturas lentas seguidas bajan un nivel. Si al bajar no mejora (pantalla a
+ // 30 Hz, ahorro de batería) se regresa y ya no se baja por ese motivo. Tras una bajada, volver a subir espera cada vez más.
+ if(quality.prueba){const antes=quality.prueba;quality.prueba=0;
+  if(quality.frameMs>antes*.88&&quality.workMs<=15&&quality.level<maxLevel){quality.porCuadro=false;quality.lentas=0;setQuality(quality.level+1);quality.coolClock=6;return quality.level}}
+ quality.lentas=quality.porCuadro&&quality.frameMs>27?quality.lentas+1:0;
+ if(quality.level>0&&(quality.workMs>15||quality.lentas>=2)){
+  if(quality.workMs<=15)quality.prueba=quality.frameMs;
+  setQuality(quality.level-1);quality.coolClock=6;quality.goodClock=0;quality.lentas=0;quality.techo=quality.espera;quality.espera=Math.min(600,quality.espera*2)}
+ else if(quality.level<maxLevel&&quality.techo<=0&&quality.workMs<8&&quality.frameMs<24){
   quality.goodClock+=2;
   if(quality.goodClock>=6){setQuality(quality.level+1);quality.coolClock=8;quality.goodClock=0}}
  else quality.goodClock=0;
@@ -2927,7 +3190,39 @@ html.integrada-v113 header .buttons{flex-wrap:nowrap;margin-left:auto}}
   .controls .weapons{flex:1 1 auto;flex-wrap:nowrap;gap:4px;justify-content:flex-start}
   .controls .weapon{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px}
   .weapon .item-icon{width:26px;height:17px;margin-right:0}
+  /* V116.2 · Marcadores en un renglón delgado y aviso de mira abajo: antes eran dos renglones, y el aviso quedaba encima
+     de los infectados que venían llegando. */
+  .hud{flex-wrap:nowrap;gap:3px;top:4px;left:5px;right:5px}
+  .badge{flex:0 0 auto;display:flex;align-items:center;gap:3px;min-width:0;padding:1px 6px;font-size:8.6px;line-height:16px;letter-spacing:0;border-radius:8px;backdrop-filter:none}
+  .badge-upgrade,.badge:nth-child(10){display:none}
+  .badge:nth-child(8){flex:0 1 auto}
+  .badge:nth-child(8) b{overflow:hidden;text-overflow:ellipsis}
+  .badge:first-child b{min-width:0}
+  .badge #ammoIcon{width:18px;height:14px;margin:0}
+  .assist-indicator{top:auto;bottom:10px;padding:3px 10px}
+  .elite-hud,.elite-hud.boss{top:26px;width:min(300px,42%);padding:1px 10px 4px;font-size:9px;letter-spacing:.03em;border-radius:9px}
+  .elite-hud .elite-track,.elite-hud.boss .elite-track{height:5px;margin-top:1px}
+  .actions .act{padding:0}
+  .actions .act small{font-size:7.4px;letter-spacing:0}
 }
+@media (orientation:landscape) and (max-height:500px) and (max-width:830px){.badge-score,.badge:nth-child(6){display:none}}
+/* V116.2 · Teléfono parado: los marcadores en renglones delgados (eran tres bloques grandes sobre la calle) y el aviso de mira
+   arriba de la palanca (quedaba sobre la cabeza de Sofía). */
+@media (orientation:portrait) and (max-width:700px){
+  .hud{gap:4px;top:6px;left:6px;right:6px;justify-content:center}
+  .badge{flex:0 0 auto!important;display:flex;align-items:center;gap:4px;min-width:0;padding:1px 7px;font-size:9.6px;line-height:18px;letter-spacing:0;border-radius:9px;backdrop-filter:none}
+  .badge-upgrade,.badge-score,.badge:nth-child(6),.badge:nth-child(10){display:none}
+  .badge:nth-child(8){order:3}
+  .badge:nth-child(9){order:2}
+  .badge b{display:inline;margin:0}
+  .badge #ammoIcon{width:18px;height:14px;margin:0}
+  .elite-hud,.elite-hud.boss{top:54px;width:min(330px,82%);padding:2px 10px 5px;font-size:10px;letter-spacing:.03em}
+  .elite-hud .elite-track,.elite-hud.boss .elite-track{height:6px;margin-top:2px}
+  .assist-indicator{top:auto;bottom:122px;left:12px;transform:none;padding:3px 10px;font-size:11px}
+  .actions .act{padding:0}
+  .actions .act small{font-size:7.8px;letter-spacing:0}
+}
+@media (orientation:portrait) and (max-width:399px){.badge{padding:1px 6px;font-size:9px}.elite-hud,.elite-hud.boss{top:76px}}
 @media (orientation:landscape) and (max-height:500px) and (min-width:900px){
   .app{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr)}
   header,.controls{display:contents}

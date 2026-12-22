@@ -34,21 +34,21 @@ test('frames de edificios: atlas 16 fachadas integrado en la calle', () => {
   const z = read('zona_cero.html');
   assert(z.includes('fachadas_guadalajara.webp'), 'carga atlas fachadas');
   assert(z.includes('cv.height=S*4'), 'atlas2 16 filas POT (V80)');
-  assert(z.includes('15.-floor(id2/4.)') && z.includes('vec2(4.,16.)'), 'shader 16 filas');
+  assert(z.includes('const k=id-48,t=fuente.f.width/4') && z.includes('function losaTex(id)') && !z.includes('15.-floor(id2/4.)'), 'V116.2: cada fachada 48-63 en su propia textura, sin atlas que mezcle vecinas');
   assert(z.includes("'facade'") && z.includes('48+((Math.abs(row*5'), 'frentes por edificio texId 48-63');
   assert(fs.existsSync(path.join(ROOT, 'assets/zona_cero/fachadas_guadalajara.webp')), 'archivo atlas');
   const size = fs.statSync(path.join(ROOT, 'assets/zona_cero/fachadas_guadalajara.webp')).size;
   assert(size > 50000 && size < 600000, 'peso atlas ' + size);
   assert(read('sw.js').includes('assets/zona_cero/fachadas_guadalajara.webp'), 'precache');
 });
-test('versión 116.1.1 consistente HTML↔sw', () => {
-  assert(read('js/core/config.js').includes("version: '116.1.1'"), 'config');
-  assert(read('package.json').includes('"version": "116.1.1"'), 'package');
+test('versión 116.2.0 consistente HTML↔sw', () => {
+  assert(read('js/core/config.js').includes("version: '116.2.0'"), 'config');
+  assert(read('package.json').includes('"version": "116.2.0"'), 'package');
   const sw = read('sw.js'), html = read('Se_Me_Fue_El_Camion.html');
-  assert(sw.includes("CACHE_PREFIX + '116.1.1'"), 'sw cache');
+  assert(sw.includes("CACHE_PREFIX + '116.2.0'"), 'sw cache');
   for (const f of ['js/app/main.js', 'js/app/ui.js', 'css/v65_premium.css']) {
-    assert(html.includes(f + '?v=116.1.1'), 'html ' + f);
-    assert(sw.includes(f + '?v=116.1.1'), 'sw ' + f);
+    assert(html.includes(f + '?v=116.2.0'), 'html ' + f);
+    assert(sw.includes(f + '?v=116.2.0'), 'sw ' + f);
   }
 });
 console.log('\nv78_pulido: ' + (n - fail) + '/' + n);

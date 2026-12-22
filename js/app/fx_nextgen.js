@@ -915,22 +915,22 @@
       // Cono de faro delantero sobre la calzada (gradiente en espacio unitario)
       const bIdx = P.boostT > 0 ? 1 : 0;
       if (!_fxGrads.chaseCone[bIdx]) {
-        const cg = ctx.createLinearGradient(30, -24, 340, 12);
-        cg.addColorStop(0, bIdx ? 'rgba(130, 240, 255, 0.34)' : 'rgba(255, 242, 185, 0.26)');
-        cg.addColorStop(1, 'rgba(255, 242, 185, 0)');
+        const cg = ctx.createLinearGradient(0, 0, 300, 0), tono = bIdx ? 'rgba(130, 240, 255, ' : 'rgba(255, 242, 185, ';
+        for (const [o, a] of [[0, 0.13], [0.35, 0.06], [1, 0]]) cg.addColorStop(o, tono + a + ')');
         _fxGrads.chaseCone[bIdx] = cg;
       }
+      // V116.2 · El haz nace en el faro de la moto (antes empezaba separado de ella) y abre con tres conos encimados: la
+      // orilla se ve suave en vez de un trapecio gris. De día apenas se nota; de noche ya lo pone vehicleLights.
+      const u = NS.Chase ? NS.Chase.TUNE.busLen / 145 : 0.54, night = NS.ChaseScene ? NS.ChaseScene.light().night : 0;
       ctx.save();
-      ctx.translate(px, py);
-      ctx.scale(L.k, L.k);
+      ctx.translate(px, py + 8 * L.k * L.laneS(P.ly));
+      ctx.scale(L.k * L.laneS(P.ly), L.k * L.laneS(P.ly));
+      ctx.translate(43 * u, -65 * u);
+      ctx.globalAlpha = 1 - 0.5 * Math.min(1, night);
       ctx.fillStyle = _fxGrads.chaseCone[bIdx];
-      ctx.beginPath();
-      ctx.moveTo(28, -26);
-      ctx.lineTo(340, -58);
-      ctx.lineTo(340, 24);
-      ctx.lineTo(28, -8);
-      ctx.closePath();
-      ctx.fill();
+      for (const e of [1, 0.68, 0.38]) {
+        ctx.beginPath(); ctx.moveTo(0, -2.5); ctx.lineTo(300, -30 * e + 4); ctx.lineTo(300, 44 * e + 4); ctx.lineTo(0, 2.5); ctx.closePath(); ctx.fill();
+      }
       ctx.restore();
 
       // Halo de escape con Nitro y destellos especulares en el asfalto

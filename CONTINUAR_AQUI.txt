@@ -1,7 +1,18 @@
-CÓMO SEGUIR EN OTRO CHAT · estado al 22-12-2026 (versión 116.1.1)
+CÓMO SEGUIR EN OTRO CHAT · estado al 22-12-2026 (versión 116.2.0)
 
 1. DÓNDE ESTÁ EL TRABAJO
-- La V116.1.1 (22-12-2026) es el repaso de la unión, en la misma rama: Puente Grande (vida de enemigos, golpes, nitidez y
+- La V116.2.0 (22-12-2026) corrige cómo se ve, en la rama claude/fervent-meitner-hi18hw. Quien probó el APK 116.1.1 dijo
+  que salían estática y puntos negros y que se veía mejor la V67 del sitio; tenía razón. Causas, arreglos y medidas:
+  CAMBIOS_V116_2.txt. La rama principal sigue en la 116.1.1.
+  · Regla que queda: con fondo pintado, encima no va nada plano dibujado con código. Lo que había (edificios de la V101 y
+    V104, utilería de la V102, puestos, clima, motas) está en Opciones → «Adornos dibujados», en NO de fábrica. La opción
+    es adornos en js/app/main.js y llega a render.js, chase_render.js, chase_scene.js, motocross_render.js,
+    guadalajara_scene.js y depth_layers.js.
+  · Lo que se guarda hecho (texturas) nunca debe depender de L.k en La Calzada: lleva el zoom de la cámara. Se usa
+    kFijo(L), en js/app/chase_scene.js. Lo cuida tests/v116_2_imagen_limpia.test.js.
+  · Zona Cero: cada fachada (48 a 63) y cada losa del piso es su propia textura; no volver a juntarlas en una imagen.
+    Con ?gl=1 se prueba el respaldo WebGL1.
+- La V116.1.1 (22-12-2026) fue el repaso de la unión, en la misma rama: Puente Grande (vida de enemigos, golpes, nitidez y
   dibujos), calidad gráfica automática y actualización sin dibujos viejos. Qué, por qué y medidas: CAMBIOS_V116_1_1.txt.
   · Dificultad de Puente Grande: las tablas WAVES, WAVES_ASH y la vida de los jefes en ETYPES. Los valores de antes están
     escritos en el comentario de WAVES. Si se cambia la puntería o el daño de las armas, hay que volver a medir.
@@ -24,7 +35,7 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 22-12-2026 (versión 116.1.1)
   de mejora NO se genera APK ni zip web de itch ni se actualiza el kit de publicación;
   eso se hace una sola vez al final, cuando ella diga que el juego está terminado.
   No prometas APK/itch de la versión en curso.
-  El APK de la 116.1.1 es la excepción: se pidió expresamente el 22-12-2026.
+  Los APK 116.1.1 y 116.2.0 son la excepción: el primero se pidió expresamente el 22-12-2026 y el segundo lo corrige.
 - Lo de esta rama hasta la V68.1.0 (sigue valiendo, salvo donde dice V116.1):
 - La V68.0.0 junta las tres versiones que había. Está en la rama claude/fervent-meitner-hi18hw, en este orden:
   · ff4f6ae: la V64.5.0 de la rama principal (Zona Cero, rivales de Cross con arte, HUD móvil);
@@ -457,6 +468,8 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 22-12-2026 (versión 116.1.1)
   · node tests/parafalls_boss.test.js (10)
   · node tests/combate_v67.test.js (11): desvío, contraataque y patada bloqueada
   · node tests/chase.test.js (18: escala, rozones, cadena, takedowns, tráfico vivo, cámara)
+  · node tests/v116_2_imagen_limpia.test.js (10: que el asfalto no se vuelva a fabricar con el zoom ni lleve ruido, que
+    el fondo no resbale y que los adornos vengan apagados). Con ARBOL=<carpeta> revisa otra copia del juego;
   · node tests/qa_cdp.js [carpeta] (Chromium por CDP sin Playwright ni puertos: juega Calzada,
     Guadalajara, Metro y Cross y guarda capturas; exige la política WebGL que el propio script crea).
   · los 51 qa_*.js de la línea 116 buscan Chromium en /opt/meta-chromium. En otro equipo se corren con el adaptador:
@@ -478,6 +491,7 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 22-12-2026 (versión 116.1.1)
   versión anterior, actualiza, compara byte por byte lo guardado para jugar sin conexión y abre el juego sin red. Hay que
   correrla cada vez que se toque sw.js o se cambie un dibujo sin cambiarle el nombre.
 - Con Chromium: node tests/navegador_humo.js. Son 15 comprobaciones y aquí tardó 8,5 min (507 s).
+  · Con «adornos» al final (node tests/navegador_humo.js adornos) recorre lo mismo con «Adornos dibujados» encendida.
   · Recorre todos los tramos, juega el Metro L3 a lo bruto, las 3 pistas de Cross y los 5 tramos de La Calzada (también
     con calidad baja y con el dibujo de antes).
   · Revisa que la patada desvíe un proyectil en el juego real.
@@ -513,17 +527,19 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 22-12-2026 (versión 116.1.1)
   y detonateBarrel(). update(1) es un cuadro de 1/60 s. Ojo: mientras GAME.hitStop > 0, update() no avanza.
 
 3. APK DE ANDROID (android/LEEME_ANDROID.txt)
-- Último APK construido: SeMeFueElCamion-v116.1.1.apk (22-12-2026), pedido expresamente en este chat. Trae el juego
-  completo de la V116.1.1. Pesa 96,8 MB, versionCode 1160101 y su certificado empieza con dedcf0c5.
+- Último APK construido: SeMeFueElCamion-v116.2.0.apk (22-12-2026), que corrige la imagen del 116.1.1. versionCode 1160200,
+  firmado con la misma llave (certificado dedcf0c5): se instala encima del 116.1.1 y conserva la partida.
+  Su tamaño y su SHA-256 se anotan aquí al terminar de construirlo.
+- El anterior: SeMeFueElCamion-v116.1.1.apk (22-12-2026), pedido expresamente en este chat. versionCode 1160101.
   SHA-256: d3d6e4bd9fcdbe64b78e99fcb564579048c2331a2a9cf03a87bfb02a03a2d435
 - OJO, SON DOS LLAVES DE FIRMA. Ninguna está en el repositorio, a propósito (el .gitignore de la raíz las ignora):
   · la de los APK 64.1.0 y 64.2.0 (certificado 782bb18d): se-me-fue-el-camion-firma.jks y
     CLAVE_DE_FIRMA_se-me-fue-el-camion.txt. No estaba en este chat ni en los zips que llegaron;
-  · la del APK 116.1.1 (certificado dedcf0c5), creada el 22-12-2026: se-me-fue-el-camion-firma-2026-12.jks y
+  · la de los APK 116.1.1 y 116.2.0 (certificado dedcf0c5), creada el 22-12-2026: se-me-fue-el-camion-firma-2026-12.jks y
     CLAVE_DE_FIRMA_se-me-fue-el-camion-2026-12.txt, entregadas juntas en LLAVE_DE_FIRMA_2026-12.zip.
-  Android solo instala un APK encima de otro si los dos llevan LA MISMA llave. Por eso el 116.1.1 no entra encima de un
+  Android solo instala un APK encima de otro si los dos llevan LA MISMA llave. Por eso los 116.x no entran encima de un
   64.x: hay que exportar la partida, desinstalar el viejo, instalar el nuevo e importar. Si aparece la llave anterior,
-  se puede volver a firmar el 116.1.1 con ella y sí entra encima de los 64.x (pero ya no encima del firmado con la
+  se puede volver a firmar el 116.2.0 con ella y sí entra encima de los 64.x (pero ya no encima del firmado con la
   nueva). Para la versión siguiente hay que subir al chat la llave del APK que esté instalado.
 - La partida exportada de la 64.2.0 entra completa en la 116.1.1 (probado con todos sus campos llenos). Exportar NO
   incluye lo de Puente Grande (récords y mejoras permanentes), lo de Zona Cero ni las opciones: van en otras claves.
@@ -535,14 +551,17 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 22-12-2026 (versión 116.1.1)
   rutas fijas «assets/…» del código quedan dentro.
 
 4. PREGUNTAS QUE SIGUEN SIN RESPUESTA
-- ¿Subir la 116.1.1 a seme-escapo-otra-ves.ai.studio, que estaba en la 67.0.0?
+- ¿Subir la 116.2.0 a seme-escapo-otra-ves.ai.studio, que estaba en la 67.0.0?
+- ¿Avanzar la rama principal a la 116.2.0? (La 116.1.1 se autorizó; esta falta.)
+- ¿«Adornos dibujados» se queda en NO de fábrica? Parte de eso lo pidió Viridiana (V101, V102 y V104).
 - ¿Subir la línea 116 a Sofevi-toxic? Llegó en zips; desde aquí solo se subió esta unión.
-- ¿Aparece la llave de firma de los APK 64.x? Con ella, el 116.1.1 se instalaría encima sin desinstalar.
+- ¿Aparece la llave de firma de los APK 64.x? Con ella, el 116.2.0 se instalaría encima sin desinstalar.
 - ¿Que «Exportar partida» incluya también Puente Grande y Zona Cero?
 - ¿Cambiar a Sofía por el arte nuevo del zip?
 - ¿Pasar los atlas a WebP para bajar unos 10 MB del APK?
 
 5. FALTA PROBAR / YA SE SABE
+- V116.2: falta verla en un teléfono real. Se comparó con la V67 en Chromium, imitando la pantalla de un teléfono.
 - V116.1:
   · no se ha jugado en un teléfono real; solo en Chromium, emulando teléfonos;
   · Zona Cero en horizontal se midió de 640×360 a 932×430. En un teléfono real las letras del sistema cambian los

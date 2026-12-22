@@ -317,7 +317,8 @@
   const CIVIL_COLORS = ['#c23b3b', '#3a6fc4', '#e4e4e4', '#7b4fb3', '#2f8f6a', '#d98a2b', '#6b6f78'];
 
   function init(el) { canvas = el; ctx = canvas.getContext('2d'); }
-  function setOptions(o) { if(o&&o.calm!=null)calmOpt=!!o.calm; if(o&&o.contrast!=null)contrastOpt=!!o.contrast; if (o && o.shake != null) shakeMul = calmOpt?0:o.shake; if (o && Number.isFinite(o.fx)) fxQ = Math.max(0.5, Math.min(1, o.fx)); if (o && Number.isFinite(o.zoomMul)) zoomMul = Math.max(0.7, Math.min(1.25, o.zoomMul)); }
+  let adornos = false;   // V116.2 · Opciones · «Adornos dibujados» (puestos y letreros de la banqueta, clima, barranca)
+  function setOptions(o) { if(o&&o.adornos!=null){adornos=!!o.adornos;if(NS.ChaseScene)NS.ChaseScene.setAdornos(adornos);} if(o&&o.calm!=null)calmOpt=!!o.calm; if(o&&o.contrast!=null)contrastOpt=!!o.contrast; if (o && o.shake != null) shakeMul = calmOpt?0:o.shake; if (o && Number.isFinite(o.fx)) fxQ = Math.max(0.5, Math.min(1, o.fx)); if (o && Number.isFinite(o.zoomMul)) zoomMul = Math.max(0.7, Math.min(1.25, o.zoomMul)); }
 
   /* ---------- Cámara V66.1: cerca de Sofía, escala intacta ---------- */
   /* El zoom es solo de cámara: multiplica k (px por unidad del mundo) igual para Sofía, coches, tráiler,
@@ -527,27 +528,48 @@
     cardCache[id] = c.toDataURL ? c.toDataURL('image/png') : null;
     return cardCache[id];
   }
+  /* V116.2 · Cielo de arriba. Al saltar, el fondo baja y encima quedaba una franja celeste lisa de orilla recta. Esta tira
+     continúa los primeros renglones del panorama, en espejo, y los funde con el azul del cielo. Se hace una vez por imagen. */
+  const AZUL = '32,136,251', cielos = new Map();
+  function cieloDe(im) {
+    if (cielos.has(im)) return cielos.get(im);
+    const iw = im.naturalWidth, c = iw ? document.createElement('canvas') : null;   // el panorama de la barranca (lienzo) trae otro cielo
+    if (c) {
+      c.width = iw >> 1; c.height = 64;
+      const x = c.getContext('2d'), g = x.createLinearGradient(0, 64, 0, 0);
+      x.save(); x.translate(0, 64); x.scale(1, -1); x.drawImage(im, 0, 0, iw, 30, 0, 0, c.width, 64); x.restore();
+      g.addColorStop(0, 'rgba(' + AZUL + ',0)'); g.addColorStop(0.4, 'rgba(' + AZUL + ',0.45)'); g.addColorStop(1, 'rgb(' + AZUL + ')');
+      x.fillStyle = g; x.fillRect(0, 0, c.width, 64);
+    }
+    cielos.set(im, c); return c;
+  }
+  /** im: una imagen o una función que da la imagen de cada repetición n (así se alternan los panoramas). */
   function drawPano(im, L, pos, alpha) {
     if (!im) return;
+    const imOf = typeof im === 'function' ? im : null;
     const sc = L.far / PANO.curb, tw = PANO.w * sc, step = tw * (1 - PANO.overlap), ov = tw * PANO.overlap;
-    const first = Math.floor(pos / step) - 1;
-    const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
+    const first = Math.floor(pos / step) - 1, baja = ctx.getTransform().f > 0.5, eh = L.far * 0.16;   // baja: se ve por encima del panorama
     for (let n = first; n * step - pos < L.W + tw; n++) {
       const x = n * step - pos;
       if (x + tw < 0) continue;
+      if (imOf) im = imOf(n);
+      const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
       const slices = 8, sw = ov / slices, srcW = iw * (sw / tw), srcH = PANO.curb * (ih / 821);
+      const cielo = baja ? cieloDe(im) : null, e = cielo ? cielo.width / iw : 0;
       for (let i = 0; i < slices; i++) {
         ctx.globalAlpha = alpha * (i + 1) / (slices + 1);
+        if (cielo) ctx.drawImage(cielo, i * srcW * e, 0, srcW * e, 64, x + i * sw, -eh, sw + 0.5, eh + 1);
         ctx.drawImage(im, i * srcW, 0, srcW, srcH, x + i * sw, 0, sw + 0.5, L.far);
       }
       ctx.globalAlpha = alpha;
       const sx = iw * (ov / tw);
+      if (cielo) ctx.drawImage(cielo, sx * e, 0, cielo.width - sx * e, 64, x + ov, -eh, tw - ov + 0.5, eh + 1);
       ctx.drawImage(im, sx, 0, iw - sx, srcH, x + ov, 0, tw - ov + 0.5, L.far);
     }
     ctx.globalAlpha = 1;
   }
   function backdrop(S, L) {
-    const sky = cachedGrad(0, -L.H, 0, L.far, [[0, '#2f7fe0'], [1, '#8cc8ff']]);
+    const sky = cachedGrad(0, -L.H, 0, L.far, [[0, '#1c70de'], [L.H / (L.H + L.far), 'rgb(' + AZUL + ')'], [1, '#8cc8ff']]);
     ctx.fillStyle = sky; ctx.fillRect(0, -L.H, L.W, L.far + L.H + 30);
     const SEC = (NS.Chase && NS.Chase.SECTIONS) || [];
     const secIdx = Math.max(0, Math.min(SEC.length - 1, S.section | 0));
@@ -558,13 +580,21 @@
       const im = img(src);
       return ok(im) ? im : barrancaPanorama();   // respaldo completo, nunca cielo plano
     };
-    const posFor = (i) => Math.max(0, (S.cam.x + 150 - (SEC[i] ? SEC[i].x : 0))) * L.k * PANO.parallax;
+    // V116.2 · El avance usa la escala sin zoom: con L.k, al acelerar o saltar el fondo se iba hasta 153 px hacia atrás.
+    const kp = (NS.ChaseScene ? NS.ChaseScene.kFijo(L) : L.k) * PANO.parallax;
+    if (!adornos) {
+      // De fábrica, los cuatro panoramas pintados van pasando toda la ruta, como en la V67: hay variedad y ninguno se
+      // repite tres veces en la misma pantalla.
+      drawPano((n) => { const f = img(FONDOS[((n % 4) + 4) % 4]); return ok(f) ? f : panoFor(secIdx); }, L, (S.cam.x + 150) * kp, 1);
+      return;
+    }
+    const posFor = (i) => Math.max(0, (S.cam.x + 150 - (SEC[i] ? SEC[i].x : 0))) * kp;
     drawPano(panoFor(secIdx), L, posFor(secIdx), 1);
     // Fundido al panorama del tramo siguiente cerca de la frontera (sin corte ni repetición).
     const next = SEC[secIdx + 1];
     if (next) {
       const dist = next.x - (S.cam.x + 150);
-      if (dist < 1600) drawPano(panoFor(secIdx + 1), L, Math.max(0, -dist) * L.k * PANO.parallax, Math.max(0, Math.min(1, 1 - dist / 1600)));
+      if (dist < 1600) drawPano(panoFor(secIdx + 1), L, Math.max(0, -dist) * kp, Math.max(0, Math.min(1, 1 - dist / 1600)));
     }
   }
 
@@ -1837,7 +1867,7 @@ const fg = cachedGrad(0,near+14*k,0,H,[[0,'#1b1c25'],[1,'#0c0d12']]);
     ctx.save();
     // Panel izquierdo: carrocería, nitro, cadena y gatas. V66: crece solo cuando hay cadena (×2 o más).
     const chain = S.chain && S.chain.n >= 2 ? S.chain : null;
-    const pw = 188 * k, ph = (chain ? 118 : 88) * k;
+    const pw = 188 * k, ph = (chain ? 124 : 97) * k;
     ctx.fillStyle = 'rgba(12,20,34,0.82)'; rr(pad, top, pw, ph, 10 * k); ctx.fill();
     ctx.strokeStyle = 'rgba(170,200,230,0.3)'; ctx.lineWidth = 1; ctx.stroke();
     const so = img(SOFIA);
@@ -1860,20 +1890,20 @@ const fg = cachedGrad(0,near+14*k,0,H,[[0,'#1b1c25'],[1,'#0c0d12']]);
     const costX = pad + (54 + 124 * costF) * k;
     ctx.fillRect(costX - 1, top + 48.5 * k, 2, 14 * k);
     ctx.beginPath(); ctx.moveTo(costX - 3.5 * k, top + 44 * k); ctx.lineTo(costX + 3.5 * k, top + 44 * k); ctx.lineTo(costX, top + 48.5 * k); ctx.closePath(); ctx.fill();
-    let rowY = 64;
+    let rowY = 74;   // V116.2: a 64 los km/h quedaban encima de la barra de nitro
     if (chain) {
       const mult = Number.isFinite(chain.mult) ? chain.mult : chain.n;
       const flashAge = T - CHAIN_FX.flashT;
       ctx.fillStyle = flashAge >= 0 && flashAge < 0.3 ? '#ffffff' : '#ffb040';
       ctx.font = '900 ' + Math.round(11 * k) + 'px system-ui,sans-serif';
-      ctx.fillText('CADENA ×' + mult + ' · ' + chain.n, pad + 8 * k, top + 72 * k);
+      ctx.fillText('CADENA ×' + mult + ' · ' + chain.n, pad + 8 * k, top + 76 * k);
       const best = Math.max(chain.best || 0, (S.stats && S.stats.chainBest) || 0);
-      if (best > mult) { ctx.fillStyle = '#9aa6b5'; ctx.textAlign = 'right'; ctx.fillText('MEJOR ×' + best, pad + pw - 8 * k, top + 72 * k); ctx.textAlign = 'left'; }
-      ctx.fillStyle = 'rgba(255,255,255,0.15)'; rr(pad + 8 * k, top + 76 * k, pw - 16 * k, 6 * k, 3 * k); ctx.fill();
+      if (best > mult) { ctx.fillStyle = '#9aa6b5'; ctx.textAlign = 'right'; ctx.fillText('MEJOR ×' + best, pad + pw - 8 * k, top + 76 * k); ctx.textAlign = 'left'; }
+      ctx.fillStyle = 'rgba(255,255,255,0.15)'; rr(pad + 8 * k, top + 80 * k, pw - 16 * k, 6 * k, 3 * k); ctx.fill();
       const cf = Math.max(0, Math.min(1, (chain.t || 0) / (TU.chainTime || 4.5)));
       ctx.fillStyle = cf < 0.25 && Math.floor(T * 8) % 2 ? '#ff5a5a' : '#ffb040';
-      if (cf > 0) { rr(pad + 8 * k, top + 76 * k, (pw - 16 * k) * cf, 6 * k, 3 * k); ctx.fill(); }
-      rowY = 94;
+      if (cf > 0) { rr(pad + 8 * k, top + 80 * k, (pw - 16 * k) * cf, 6 * k, 3 * k); ctx.fill(); }
+      rowY = 98;
     }
     ctx.fillStyle = '#ffffff'; ctx.font = '800 ' + Math.round(10 * k) + 'px system-ui,sans-serif';
     const kmh = Math.round(NS.Chase.SCALE && NS.Chase.SCALE.kmh ? NS.Chase.SCALE.kmh(P.v) : P.v * 0.095);   // V66: km/h reales (nitro ≈ 106)
@@ -1923,6 +1953,7 @@ const fg = cachedGrad(0,near+14*k,0,H,[[0,'#1b1c25'],[1,'#0c0d12']]);
      y mirador de la barranca en el acto del tráiler. Grande, animado y con letrero: se ve jugando. */
   const VIDA102 = { actos: 5, props: ['tejuino', 'operativo', 'grua', 'zopilotes', 'mirador_barranca'] };
   function drawVida102(S, L, T) {
+    if (!adornos) return;   // V116.2: puestos y letreros planos sobre el panorama pintado, solo si se piden en Opciones
     const act = Math.max(0, Math.min(4, S.section | 0));
     const kind = VIDA102.props[act];
     const k = L.k, step = 700;   // vista ~727 u: con 1500 el prop quedaba fuera de cuadro en algunos actos (verificado en captura)
@@ -2081,6 +2112,9 @@ const fg = cachedGrad(0,near+14*k,0,H,[[0,'#1b1c25'],[1,'#0c0d12']]);
     drawVida102(S, L, T);   // V102: prop protagonista por acto en la banqueta lejana
     if (SC) SC.haze(ctx, L);
     ctx.restore();
+    // V116.2: en los saltos el fondo sube menos que la calle; el hueco entre los dos se rellena con asfalto (antes se
+    // colaba una franja celeste a media pantalla).
+    if (camY > 0) { ctx.fillStyle = '#4b4a56'; ctx.fillRect(0, L.far + camY * 0.6 - 0.5, L.W, camY * 0.4 + 3); }
     vfxStep(S, frameDt);
     ctx.save(); ctx.translate(0, camY);
     // V58.8.30 golpe de cámara (aterrizar, despegar, encender el nitro), centrado en Sofía.

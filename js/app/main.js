@@ -48,6 +48,7 @@
     misiones: ['obligatorias', 'opcionales'],   // V58.8.24: contratos de tramo (js/core/contracts.js)
     quality: ['4k', 'auto', 'alta', 'rendimiento'],   // V65: modo 4K UHD + resolución fija o adaptativa
     cineFx: [true, false], hdrBloom: [true, false], volumetrics: [true, false],
+    adornos: [false, true],   // V116.2: puestos, letreros, edificios y clima dibujados con código, encima de los fondos pintados
     controlHints: [true, false], steps: [true, false], contrast: [false, true]   // V63.1 / V65: cine, HDR bloom, rayos, avisos, pasos · contraste (línea Sofevi)
   };
   const readOpt = (k, def) => {
@@ -69,7 +70,7 @@
     ninaLook: readOpt('ninaLook', 'original'),
     misiones: readOpt('misiones', 'obligatorias'),
     quality: readOpt('quality', (typeof navigator !== 'undefined' && (navigator.maxTouchPoints || 0) > 0) ? 'auto' : '4k'),
-    cineFx: readOpt('cineFx', true), hdrBloom: readOpt('hdrBloom', true), volumetrics: readOpt('volumetrics', true),
+    cineFx: readOpt('cineFx', true), hdrBloom: readOpt('hdrBloom', true), volumetrics: readOpt('volumetrics', true), adornos: readOpt('adornos', false),
     controlHints: readOpt('controlHints', true), steps: readOpt('steps', true), contrast: readOpt('contrast', false)
   };
   // V116.1.1 · El 4K de fábrica (computadora) no lo eligió nadie: si el equipo no lo sostiene, pasa solo a AUTOMÁTICA
@@ -417,10 +418,11 @@
       cine: opt.cineFx,
       grade: opt.cineFx && highFx,
       bloom: opt.hdrBloom && highFx,
-      volumetrics: opt.volumetrics && highFx
+      volumetrics: opt.volumetrics && highFx,
+      adornos: !!opt.adornos
     });
-    if (CR) CR.setOptions({ shake: shakeMul, calm: isCalm, contrast: !!opt.contrast, zoomMul: { cerca: 1.12, normal: 1, lejos: 0.82 }[opt.zoom] || 1, fx: opt.quality === 'rendimiento' ? 0.7 : 1 });   // V66.1: la opción ZOOM también manda en La Calzada
-    if (MXR) MXR.setOptions({ shake: shakeMul, calm: isCalm, contrast: !!opt.contrast, fx: opt.quality === 'rendimiento' ? 0.7 : 1 });
+    if (CR) CR.setOptions({ adornos: !!opt.adornos, shake: shakeMul, calm: isCalm, contrast: !!opt.contrast, zoomMul: { cerca: 1.12, normal: 1, lejos: 0.82 }[opt.zoom] || 1, fx: opt.quality === 'rendimiento' ? 0.7 : 1 });   // V66.1: la opción ZOOM también manda en La Calzada
+    if (MXR) MXR.setOptions({ adornos: !!opt.adornos, shake: shakeMul, calm: isCalm, contrast: !!opt.contrast, fx: opt.quality === 'rendimiento' ? 0.7 : 1 });
     if (cross && cross.setFxQuality) cross.setFxQuality(quality, isCalm);
     if (NS.ToxiPlayer && NS.ToxiPlayer.setLook) NS.ToxiPlayer.setLook(opt.ninaLook);
     const zf = { cerca: 0.86, normal: 1, lejos: 1.2 }[opt.zoom] || 1;

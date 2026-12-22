@@ -479,10 +479,12 @@
   function processedImage(im, src, zone) {
     if (!im || !im.naturalWidth) return null;
     const key = src + '|' + (zone.apagon ? 'a' : zone.plazaViva ? 'p' : zone.zapopanViva ? 'z' : zone.centroViva ? 'c' : zone.night ? 'n' : 'd');   // V90 apagón / V91 plaza / V92 Zapopan procesan aparte
-    if (imgCache.has(key)) return imgCache.get(key);
+    if (imgCache.has(key)) { const hit = imgCache.get(key); imgCache.delete(key); imgCache.set(key, hit); return hit; }
     let out = null;
     if (doc && doc.createElement) {
-      const scale = Math.min(1, 900 / im.naturalWidth);
+      // V116.2 · A su tamaño real (tope 4,6 Mpx). Antes se reducía a 900 px de ancho y luego se estiraba hasta 3,2 veces:
+      // los fondos pintados de toda la ciudad salían borrosos.
+      const scale = Math.min(1, Math.sqrt(4600000 / (im.naturalWidth * im.naturalHeight)));
       const cv = doc.createElement('canvas');
       cv.width = Math.max(2, Math.round(im.naturalWidth * scale));
       cv.height = Math.max(2, Math.round(im.naturalHeight * scale));
@@ -540,7 +542,8 @@
         out = cv;
       }
     }
-    if (imgCache.size > 18) imgCache.clear();
+    // A lo más tres fondos procesados a la vez (el de aquí y los vecinos): a tamaño real pesan 6–18 MB cada uno.
+    while (imgCache.size > 2) imgCache.delete(imgCache.keys().next().value);
     imgCache.set(key, out);
     return out;
   }
@@ -668,6 +671,7 @@
      con halo y cono, un tubo con parpadeo sutil (congelado en calma), reflejo en el
      piso pulido y señalética L3 cada tanto (texto al derecho, sin tapar la ruta). */
   function drawMetroLights(ctx, o, clip, top, vw, vh, alpha, q) {
+    if (o.adornos === false) return;   // V116.2: la estación pintada ya trae sus lámparas; tubos y letreros planos van solo si se piden
     const calm = !!o.calm || !!(REDUCED && REDUCED.matches);
     const T = calm ? 0 : (o.t || 0);
     const off = ((o.camCx * 0.5) % 300 + 300) % 300;
@@ -704,6 +708,7 @@
      entre los árboles y brillo ondulante del lago al pie. Determinista, sin tapar la ruta;
      en calma las luciérnagas quedan fijas y el lago no ondula. */
   function drawBarrancaViva(ctx, o, clip, top, vw, vh, alpha, q) {
+    if (o.adornos === false) return;   // V116.2: con el fondo pintado a la vista, lo dibujado va solo si se pide en Opciones
     const calm = !!o.calm || !!(REDUCED && REDUCED.matches);
     const T = calm ? 0 : (o.t || 0);
     const n = q >= 0.72 ? 26 : q >= 0.62 ? 16 : 8;
@@ -835,6 +840,7 @@
      Todo tras la ruta, en paralaje lento, sin prometer piso. Calidad baja: solo ventanas
      y faroles fijos; modo calma / reducir movimiento: pulso congelado. */
   function drawColoniasViva(ctx, o, clip, top, vw, vh, alpha, q) {
+    if (o.adornos === false) return;   // V116.2: con el fondo pintado a la vista, lo dibujado va solo si se pide en Opciones
     const calm = !!o.calm || !!(REDUCED && REDUCED.matches);
     const T = calm ? 0 : (o.t || 0);
     const horizon = top + vh * 0.66;                            // banda de casas lejanas
@@ -922,6 +928,7 @@
      prometer piso: todo tras la ruta, en paralaje lento. Calidad baja: solo faroles fijos;
      modo calma / reducir movimiento: pulso y pétalos congelados. */
   function drawPlazaViva(ctx, o, clip, top, vw, vh, alpha, q) {
+    if (o.adornos === false) return;   // V116.2: con el fondo pintado a la vista, lo dibujado va solo si se pide en Opciones
     const calm = !!o.calm || !!(REDUCED && REDUCED.matches);
     const T = calm ? 0 : (o.t || 0);
     const horizon = top + vh * 0.84;                           // V95 pie de faroles/bancas tras la ruta
@@ -1066,6 +1073,7 @@
      el anochecer ni prometer piso: todo tras la ruta, en paralaje lento. Calidad baja:
      solo Arcos y faroles fijos; modo calma / reducir movimiento: pulso y papel quietos. */
   function drawZapopanViva(ctx, o, clip, top, vw, vh, alpha, q) {
+    if (o.adornos === false) return;   // V116.2: con el fondo pintado a la vista, lo dibujado va solo si se pide en Opciones
     const calm = !!o.calm || !!(REDUCED && REDUCED.matches);
     const T = calm ? 0 : (o.t || 0);
     const horizon = top + vh * 0.82;                           // pie de Arcos/faroles/bancas tras la ruta
@@ -1210,11 +1218,15 @@
         const dy = top - focusY + (prog - 0.5) * slackY * 0.30;
         const dx = o.camCx - coverW / 2 + clamp(-o.camCx * 0.03, -slackX * 0.6, slackX * 0.6);
         ctx.globalAlpha = alpha;
+        // V116.2: casi a tamaño real (0,7 a 1,6) el bicúbico no se distingue y cuesta el triple; igual que blitCrop en render.js.
+        const esc = Math.abs(ctx.getTransform().a) * coverW / iw, q0 = ctx.imageSmoothingQuality;
+        if (esc > 0.7 && esc < 1.6) ctx.imageSmoothingQuality = 'low';
         ctx.drawImage(own, dx, Math.min(top, Math.max(top - slackY, dy)), coverW, drawH);
+        ctx.imageSmoothingQuality = q0;
         /* V100: fuera el velo interior y el hito procedural fantasma sobre la imagen propia
            (duplicaba el lugar verdadero que ya trae la foto); el velo único que queda es
            bandVeil de render.js y el hito procedural solo vive en el respaldo sin imagen. */
-        if (o.sc.id === 'plaza_jacarandas' && prog > 0.55 && q >= 0.62) {
+        if (o.adornos !== false && o.sc.id === 'plaza_jacarandas' && prog > 0.55 && q >= 0.62) {
           /* V72: la Ruta 6 preside la arena de la plaza, esperando con las luces encendidas. */
           const bw = clamp(vw * 0.34, 210, 340), bh = bw * 0.34;
           const bx = clamp(o.camCx + vw * 0.20, clip.x1 + 8, Math.max(clip.x1 + 8, clip.x2 - bw - 8));
@@ -1262,7 +1274,7 @@
       if (zone.barrancaViva && own) drawBarrancaViva(ctx, o, clip, top, vw, vh, alpha, q);   // V116 luciérnagas y lago vivo
       // V73 franja de suelo desvanecida y solo al pie (antes permanente = piso falso);
       // en el Metro no va: la pared lateral ya cierra el fondo.
-      if (!zone.tunnel) {
+      if (!zone.tunnel && !(own && o.adornos === false)) {   // V116.2: con el fondo pintado completo, el pie es el de la pintura; la franja plana se leía como piso falso con borde recto
         /* V95: en las zonas vivas de noche (Colonias/Plaza/Zapopan) la franja de suelo
            iba a alfa 0,34 en la entrada y el pie quedaba banda casi negra (Plaza entrada
            pie lum 34,6, 69 % oscuro: la causa de seguir siendo lo peor tras la V91).

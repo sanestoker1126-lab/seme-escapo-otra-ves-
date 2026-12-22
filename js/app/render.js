@@ -148,7 +148,7 @@
 
   let canvas, ctx, dpr = 1, cw = 1, ch = 1, debug = false, qScale = 1;
   // V50 / V65: opciones visuales y pipeline 4K UHD (+ calma y contraste de la línea Sofevi).
-  const ropt = { shake: 1, landingRing: true, ninaLook: 'original', quality: 'auto', bloom: true, volumetrics: true, calm: false, contrast: false };
+  const ropt = { shake: 1, landingRing: true, ninaLook: 'original', quality: 'auto', bloom: true, volumetrics: true, calm: false, contrast: false, adornos: false };
   function setOptions(o) {
     Object.assign(ropt, o || {});
     if (NS.NextGenFX && NS.NextGenFX.setOptions) NS.NextGenFX.setOptions(ropt);
@@ -191,8 +191,9 @@
       // V67 (línea Sofevi): presupuesto de píxeles también en escritorio retina (antes sin tope: 2.5× en 4K).
       // MÁXIMA conserva el supersampling 1.5× de la V65 en escritorio, dentro de ese presupuesto.
       const mem = root.navigator.deviceMemory || 4;
-      const pixels = touch ? (mem > 4 ? 2000000 : 1000000) : (mem > 4 ? 3500000 : 2000000);
-      const density = Math.min(2, Math.sqrt(pixels / (vw * vh)));
+      // V116.2 · Teléfono con la nitidez de la V67 (2,6 y 1,2 Mpx, tope 2,2): con 2 y 1 Mpx salía más borroso que el sitio.
+      const pixels = touch ? (mem > 4 ? 2600000 : 1200000) : (mem > 4 ? 3500000 : 2000000);
+      const density = Math.min(touch ? 2.2 : 2, Math.sqrt(pixels / (vw * vh)));
       const want = touch ? nativeDpr : Math.max(nativeDpr, ropt.quality === 'alta' ? 1.5 : 1);
       dpr = Math.max(touch ? .65 : .55, Math.min(want, density) * qScale); // V68: escritorio también reduce píxeles
     }
@@ -962,6 +963,9 @@
     for (let y = c.y1; y < c.y2; y += 320) for (let x = c.x1; x < c.x2; x += 512) ctx.drawImage(spr, x, y);
     ctx.restore();
   }
+  /* V116.2 · Tramos que llevan su dibujo pintado al centro (y el andén): a los lados y en la arena va el fondo calmado de
+     la V67. La V116 ponía detrás la misma pintura ampliada, con repisas y balcones del tamaño de las de verdad. */
+  const FONDO_CALMO = { guadalajara: 1, centro_historico: 1, portales: 1, anden_tren_ligero: 1 };
   function bandArt(sc, band, layers, camCx, camCy, gdl) {
     // V116.1: `art.byScene` queda en true si la escena de Guadalajara (GdlScene) dibujó la franja; entonces no hay
     // capas del paquete debajo y el horizonte de la V68.1 (medido sobre esas capas) no se dibuja.
@@ -971,7 +975,7 @@
          especiales) la escena procedural sustituye la imagen única oscura. El panel pintado y su overlay
          de los 3 PRO se siguen dibujando encima en drawSceneBands; el metro devuelve false y conserva su
          arte. `ctx` se lee al invocar: en el fundido de unión es el lienzo del reflejo, como antes. */
-      if (gdl && NS.GdlScene && NS.GdlScene.drawBand(ctx, { sc, band, clips: cs, camCx, camCy, view: gdl.view, t: gdl.t, q: qScale, alpha: k, calm: !!ropt.calm, zoneId: gdl.zoneId, image: sc.file && ready(image(sc.file)) ? image(sc.file) : null, imageSrc: sc.file })) { art.byScene = true; return; }   // V90 calma congela el pulso de faroles de Colonias
+      if (gdl && !(FONDO_CALMO[sc.id] && !ropt.adornos) && NS.GdlScene && NS.GdlScene.drawBand(ctx, { sc, band, clips: cs, camCx, camCy, view: gdl.view, t: gdl.t, q: qScale, alpha: k, calm: !!ropt.calm, adornos: !!ropt.adornos, zoneId: gdl.zoneId, image: sc.file && ready(image(sc.file)) ? image(sc.file) : null, imageSrc: sc.file })) { art.byScene = true; return; }   // V90 calma congela el pulso de faroles de Colonias
       let drawn = false;
       if (layers) {
         // Modo ligero: si el bucle ya bajó la resolución (equipo lento), todo el fondo es un solo plano fundido.
@@ -1007,28 +1011,32 @@
     if (y2 - y1 < 1 || x2 - x1 < 1 || typeof document === 'undefined') return;
     const m = ctx.getTransform();
     const dx1 = Math.floor(m.a * x1 + m.e), dx2 = Math.ceil(m.a * x2 + m.e), dy1 = Math.floor(m.d * y1 + m.f), dy2 = Math.ceil(m.d * y2 + m.f);
-    const w = dx2 - dx1, h = dy2 - dy1, R = 0.5, w2 = Math.ceil(w * R), h2 = Math.ceil(h * R);
+    const w = dx2 - dx1, h = dy2 - dy1, R = 0.5, w2 = Math.ceil(w * R), h2 = Math.ceil(h * R), recto = !!prev.gdl && (ropt.adornos || !FONDO_CALMO[prev.sc.id]);
     if (w < 2 || h < 2) return;
     if (!fadeCv) { fadeCv = document.createElement('canvas'); fadeCx = fadeCv.getContext('2d'); }
     if (fadeCv.width < w2 || fadeCv.height < h2) { fadeCv.width = Math.max(fadeCv.width, w2); fadeCv.height = Math.max(fadeCv.height, h2); }
     const fc = fadeCx, toFade = () => fc.setTransform(m.a * R, m.b * R, m.c * R, m.d * R, (m.e - dx1) * R, (m.f - dy1) * R);
     fc.setTransform(1, 0, 0, 1, 0, 0); fc.globalCompositeOperation = 'source-over'; fc.globalAlpha = 1; fc.clearRect(0, 0, w2, h2);
     toFade();
-    fc.imageSmoothingEnabled = true; fc.imageSmoothingQuality = ctx.imageSmoothingQuality;
-    fc.transform(1, 0, 0, -1, 0, 2 * a);   // espejo sobre la línea de unión: lo de arriba aparece abajo
-    const src = [{ x1, x2, y1: 2 * a - y2, y2: 2 * a - y1 }];
+    fc.imageSmoothingEnabled = true; fc.imageSmoothingQuality = 'low';
+    // V116.2: los fondos de la ciudad van anclados a la pantalla y simplemente siguen hacia abajo, sin espejo.
+    if (!recto) fc.transform(1, 0, 0, -1, 0, 2 * a);   // espejo sobre la línea de unión: lo de arriba aparece abajo
+    const src = [recto ? { x1, x2, y1, y2 } : { x1, x2, y1: 2 * a - y2, y2: 2 * a - y1 }];
     const main = ctx; ctx = fc;
     try { prev.art(src); bandVeil(prev.sc, src, 1, prev.gdl); } finally { ctx = main; }
     toFade();
     // Opacidad ≈ (1 − t)^1,5: casi opaca en la unión y cae rápido (no parece un espejo).
     const g = fc.createLinearGradient(0, a, 0, a + F);
-    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.25, 'rgba(0,0,0,0.65)'); g.addColorStop(0.5, 'rgba(0,0,0,0.35)');
-    g.addColorStop(0.75, 'rgba(0,0,0,0.125)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    if (recto) { for (let i = 0; i <= 8; i++) { const t = i / 8; g.addColorStop(t, 'rgba(0,0,0,' + (1 - t * t * (3 - 2 * t)).toFixed(3) + ')'); } }
+    else {
+      g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.25, 'rgba(0,0,0,0.65)'); g.addColorStop(0.5, 'rgba(0,0,0,0.35)');
+      g.addColorStop(0.75, 'rgba(0,0,0,0.125)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    }
     fc.globalCompositeOperation = 'destination-in'; fc.fillStyle = g; fc.fillRect(x1, y1, x2 - x1, y2 - y1);
     fc.globalCompositeOperation = 'source-over';
     // V59.2.0: se amplía al píxel más cercano (entre save y restore). Con el bilineal costaba el doble en un equipo sin
     // aceleración (+5 ms contra +2,5 ms por cuadro con la unión a la vista) y en el reflejo que se desvanece no se nota.
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = false;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = recto; ctx.imageSmoothingQuality = 'low';
     ctx.drawImage(fadeCv, 0, 0, w2, h2, dx1, dy1, w, h);
     ctx.restore();
   }
@@ -1208,11 +1216,13 @@
         if (painted) featherBand = { paint, y1: clip.y1, y2: clip.y2 };
         // Unión con la franja de arriba (cambio de arte entre tramos o entre mitades).
         if (a > y1 || i > 0) {
-          const fade = Math.min(110, (b - a) * 0.2);
+          const fade = gdl ? Math.min(240, (b - a) * 0.35) : Math.min(110, (b - a) * 0.2);
           if (a + fade > V.y1 && a < V.y2) {
             // V59.1.0: fundido con la de arriba, salvo bajo el dibujo trazado (su borde lo suaviza la sombra).
-            const blend = !!(prev && !prev.painted && Math.abs(prev.y2 - a) < 0.5 && qScale >= 0.85 && !gdl);   // V71: en Guadalajara el espejo sangraba el tramo vecino
-            if (blend) bandCrossfade(prev, a, Math.min(110, (b - a) * 0.2), clip);
+            // V71 lo quitó en Guadalajara porque el espejo sangraba el tramo vecino, y quedó un corte recto de lado a lado;
+            // V116.2: ahí va sin espejo, más largo y también con la calidad baja del teléfono.
+            const blend = !!(prev && !prev.painted && Math.abs(prev.y2 - a) < 0.5 && (gdl || qScale >= 0.85));
+            if (blend) bandCrossfade(prev, a, fade, clip);
             const g = ctx.createLinearGradient(0, a, 0, a + fade);
             // V66: en Guadalajara la sombra de unión es cálida y ligera (la hora dorada no se apaga al cambiar de tramo).
             if (gdl && sc.id !== 'metro') { g.addColorStop(0, blend ? 'rgba(74,36,32,0.16)' : 'rgba(74,36,32,0.3)'); g.addColorStop(1, 'rgba(74,36,32,0)'); }
@@ -1277,7 +1287,7 @@
     if (Math.abs(top - a) > 1 || a + fade <= V.y1 || a >= V.y2) return;
     const x1 = Math.max(V.x1, sc.x0), x2 = Math.min(V.x2, sc.x0 + sc.drawW);
     if (x2 <= x1) return;
-    const blend = !!(prev && !prev.painted && Math.abs(prev.y2 - a) < 0.5 && !J.gdl);   // V71: sin espejo sobre el panel
+    const blend = !!(prev && !prev.painted && Math.abs(prev.y2 - a) < 0.5);   // V116.2: en la ciudad, fundido sin espejo
     if (blend) bandCrossfade(prev, a, fade, { x1, x2, y1: Math.max(V.y1, a), y2: Math.min(V.y2, a + fade) });
     const g = ctx.createLinearGradient(0, a, 0, a + fade);
     if (J.gdl) { g.addColorStop(0, blend ? 'rgba(74,36,32,0.16)' : 'rgba(74,36,32,0.3)'); g.addColorStop(1, 'rgba(74,36,32,0)'); }
@@ -1293,7 +1303,7 @@
   function topHaze(y, V, gdl) {
     const a = y - 26, b = y + TOP_HAZE;
     if (b < V.y1 || a > V.y2) return;
-    const rgb = gdl ? '247,196,137' : HAZE_RGB;   // V66: bruma dorada sobre el panel PRO, no morada
+    const rgb = gdl && ropt.adornos ? '247,196,137' : HAZE_RGB;   // V66: bruma dorada con la escena dibujada; V116.2: morada con el cielo morado, como en la V67 (dorada se veía como una raya naranja)
     const g = ctx.createLinearGradient(0, a, 0, b), k = 26 / (b - a);
     g.addColorStop(0, 'rgba(' + rgb + ',0)');
     g.addColorStop(k, 'rgba(' + rgb + ',1)');
@@ -3428,7 +3438,7 @@
   function drawPlatforms(G, V) {
     const T = G.world.t;
     // V66 · Guadalajara: cuerpos de anclaje bajo cada plataforma (primera pasada, antes de las superficies).
-    if (['guadalajara', 'huentitan', 'metro_l3'].includes(G.missionId) && !G.room && NS.GdlScene) NS.GdlScene.drawPlatformBodies(ctx, G, V, qScale);
+    if (ropt.adornos && ['guadalajara', 'huentitan', 'metro_l3'].includes(G.missionId) && !G.room && NS.GdlScene) NS.GdlScene.drawPlatformBodies(ctx, G, V, qScale);   // V116.2: solo con «Adornos dibujados»
     for (const p of G.world.platforms) {
       if (p.y < V.y1 - 30 || p.y > V.y2 + 30 || p.x2 < V.x1 || p.x1 > V.x2) continue;
       const sc = p.scene >= 0 ? G.world.scenes[p.scene] : null;
@@ -3530,7 +3540,7 @@
         // nunca sobre la vía (ahí el filo prometería piso seguro donde pasa el tren).
         if ((p.metro && !['anden', 'ledge', 'catwalk'].includes(p.metro)) || p.region !== 'main' || p.kind === 'bounce' || p.kind === 'pigeon') continue;
         if (p.y < V.y1 - 10 || p.y > V.y2 + 10 || p.x2 < V.x1 || p.x1 > V.x2) continue;
-        fillRect(p.x1, p.y - 1, p.x2 - p.x1, 3, '#fff2d8', 0.92);
+        fillRect(p.x1, p.y - 1, p.x2 - p.x1, ropt.adornos ? 3 : 2, '#fff2d8', ropt.adornos ? 0.92 : 0.5);   // V116.2: brillo fino, no raya blanca
       }
     }
     /* V84 · Filo claro pisable en la Escuela (como V72 en Guadalajara): las cornisas estan
@@ -3541,9 +3551,29 @@
       for (const p of G.world.platforms) {
         if (p.region !== 'main' || !p.hidden || p.kind === 'bounce' || p.kind === 'pigeon' || p.kind === 'moving') continue;
         if (p.y < V.y1 - 10 || p.y > V.y2 + 10 || p.x2 < V.x1 || p.x1 > V.x2) continue;
-        if (p.drop) { for (let x = p.x1; x < p.x2 - 8; x += 26) fillRect(x, p.y - 1, Math.min(16, p.x2 - x), 3, '#bfe8d8', 0.85); }
-        else fillRect(p.x1, p.y - 1, p.x2 - p.x1, 3, '#ffe9c4', 0.88);
+        /* V116.2 · La raya clara de 3 px iba de lado a lado del patio ya pintado, como renglón de cuaderno. Ahora es un
+           brillo fino que solo se enciende cerca de Sofía (donde hace falta saber qué se pisa) y se desvanece a los lados. */
+        if (ropt.adornos) {
+          if (p.drop) { for (let x = p.x1; x < p.x2 - 8; x += 26) fillRect(x, p.y - 1, Math.min(16, p.x2 - x), 3, '#bfe8d8', 0.85); }
+          else fillRect(p.x1, p.y - 1, p.x2 - p.x1, 3, '#ffe9c4', 0.88);
+        } else walkGlow(p, G.P);
       }
+    }
+  }
+
+  /* V116.2 · Brillo de apoyo: tramo del borde que se pisa, centrado en Sofía. Mide 300 u a cada lado y se apaga con la
+     distancia vertical (0 a 260 u). El segmentado verde sigue marcando el tablón que se atraviesa con BAJAR. */
+  const WALK_R = 300, WALK_DY = 260;
+  function walkGlow(p, P) {
+    if (!P) return;
+    const dy = Math.abs(p.y - (P.y + (P.h || 54) / 2));
+    if (dy > WALK_DY || P.x < p.x1 - WALK_R || P.x > p.x2 + WALK_R) return;
+    const a = 0.62 * (1 - dy / WALK_DY), x1 = Math.max(p.x1, P.x - WALK_R), x2 = Math.min(p.x2, P.x + WALK_R);
+    if (x2 - x1 < 2) return;
+    const paso = p.drop ? 26 : 20, ancho = p.drop ? 16 : 20, col = p.drop ? '#bfe8d8' : '#ffe9c4';
+    for (let x = p.x1 + Math.floor((x1 - p.x1) / paso) * paso; x < x2; x += paso) {
+      const e = 1 - Math.abs(x + ancho / 2 - P.x) / WALK_R;
+      if (e > 0.02) fillRect(x, p.y - 1, Math.min(ancho, p.x2 - x), 2, col, a * e);
     }
   }
 
@@ -5235,7 +5265,7 @@
     // En el teléfono, bajo el recuadro de Vida Tapatía va en una sola tira (conteo y barra delgada): ocupa menos pantalla.
     const mini = compact && !!gdl;
     const bw = compact ? Math.min(W - 28, 196) : 228, bh = mini ? 24 : compact ? 42 : 46; // V114
-    const bx = Math.round((W - bw) / 2), by = gdl ? gdl.by + gdl.bh + 6 : compact ? topBoxY(true) : 12;
+    const bx = Math.round((W - bw) / 2), by = gdl ? gdl.by + gdl.bh + 6 : compact && Hcss > W ? topBoxY(true) : 12;   // V116.2: acostado cabe arriba, entre los dos recuadros; abajo tapaba a Sofía
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (isB) {
@@ -6517,11 +6547,11 @@ const glowAt = (x, y, r, rgb, a) => drawHalo(x,y,r,rgb,a*alpha);
 
   /* V67 · Halo cálido + anillo claro tras cada coleccionable: en mundos azules/oscuros (submarino, espacial,
      metro) el cristal ya no se confunde con el fondo ni con las luces del suelo. */
+  /* V116.2 · Solo un resplandor suave (degradado), como en la V67. El aro blanco con disco oscuro de la V67.1 convertía
+     cada cristal en un botón redondo y, con quince en pantalla, tapaba el dibujo. */
   function pickupHalo(x, y, r, T, phase) {
     const pulse = 0.5 + 0.5 * Math.sin(T * 4 + (phase || 0));
-    circle(x, y, r + 7 + pulse * 2, '#ffe9a8', 0.16 + pulse * 0.08);
-    ring(x, y, r + 4, r + 4, '#ffffff', 0.5 + pulse * 0.3, 1.6);
-    circle(x, y, r * 0.72, '#0a1420', 0.28);
+    drawHalo(x, y, r + 11 + pulse * 3, '255,233,168', 0.5 + pulse * 0.16);
   }
   function drawPickups(G, V, T) {
     for (const p of G.world.pickups) {
@@ -6529,7 +6559,7 @@ const glowAt = (x, y, r, rgb, a) => drawHalo(x,y,r,rgb,a*alpha);
       if (p.type === 'gem') {
         const k = 1 + Math.sin(T * 5 + p.phase) * 0.13;
         const marine=G.world.scenes[G.tramo]?.theme==='submarino' && G.world.waters.some(z=>z.sea&&p.y>z.y&&p.y<z.y2&&p.x>=z.x1&&p.x<=z.x2);
-        pickupHalo(p.x, p.y, 15 * k, T, p.phase);
+        if (qScale < .75) pickupHalo(p.x, p.y, 13 * k, T, p.phase);   // con calidad normal el resplandor lo pone drawPickupFinish
         if(marine&&drawAbyssObject(0,p.x,p.y,27*k))continue;
         if(drawPickupPro('gem',p.x,p.y,29*k))continue;
         circle(p.x, p.y, 18 * k, '#d9ff65', 0.12);
@@ -6563,8 +6593,9 @@ const glowAt = (x, y, r, rgb, a) => drawHalo(x,y,r,rgb,a*alpha);
   /* V67 · Etiqueta con fondo oscuro: LUNA/MORITA/¡CUIDADO! se leen sobre cualquier fondo y no se pisan. */
   function pillLabel(txt, x, y, color, size) {
     ctx.font = '900 ' + (size || 7) + 'px system-ui,-apple-system,Segoe UI,sans-serif';
-    const w = ctx.measureText(txt).width + 10;
-    fillRR(x - w / 2, y - (size || 7) - 3, w, (size || 7) + 6, 5, '#0a1420', 0.82);
+    // V116.2: contorno oscuro en las letras en vez de una caja casi negra (se lee igual y no tapa el dibujo).
+    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(10,20,32,0.82)'; ctx.lineWidth = (size || 7) * 0.42; ctx.strokeText(txt, x, y); ctx.restore();
     text(txt, x, y, size || 7, color, 'center', 900);
   }
   function bang(x, y, T) {
@@ -8342,7 +8373,8 @@ const glowAt = (x, y, r, rgb, a) => drawHalo(x,y,r,rgb,a*alpha);
     const calm = !!ropt.calm || !!(REDUCED && REDUCED.matches);
     const dt = premiumT < 0 ? 0 : Math.max(0, Math.min(0.05, T - premiumT));
     premiumT = T;
-    const count = Math.round(cfg.n * (qScale < 0.7 ? 0.4 : qScale < 0.85 ? 0.7 : 1));
+    // V116.2: las 42–70 motas que volaban por toda la pantalla (también encima de Sofía) van solo con «Adornos dibujados».
+    const count = ropt.adornos ? Math.round(cfg.n * (qScale < 0.7 ? 0.4 : qScale < 0.85 ? 0.7 : 1)) : 0;
     const P = G.P, camVx = P ? P.vx : 0;
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
     for (let i = 0; i < count; i++) {
@@ -8919,7 +8951,7 @@ const glowAt = (x, y, r, rgb, a) => drawHalo(x,y,r,rgb,a*alpha);
     }
   }
   function drawVida102(G, V, T) {
-    if (!G.world || G.room) return;
+    if (!ropt.adornos || !G.world || G.room) return;   // V116.2: utilería dibujada con código, solo con «Adornos dibujados»
     const sc = G.world.scenes[G.tramo];
     if (!sc) return;
     const kind = (G.missionId === 'huentitan' && VIDA102.props.huentitan)
@@ -9058,7 +9090,7 @@ drawHalo(p.x,p.y,rad,hexRgb(a[2]),.55+pulse*.18);
     if (!G.room) { if (depth) drawCracks(G, V, T); else drawBackdrop(G, V); drawStreet(G, V, T); drawToxiAtmosphere(G, V, T); }
     if (s25 && !G.room) drawSchoolDepth(G, V, T);
     // V60.3: capas de profundidad lejanas (planetas y asteroides, corrientes y peces, bruma, pájaros): depth_layers.js.
-    const DL = NS.DepthLayers, dlo = { q: qScale, off: ropt.depthFx === false, calm: !!ropt.calm };   // V89: calma congela el pulso de balizas lunares
+    const DL = NS.DepthLayers, dlo = { q: qScale, off: ropt.depthFx === false, calm: !!ropt.calm, adornos: !!ropt.adornos };   // V89: calma congela el pulso de balizas lunares
     if (DL) DL.draw(ctx, G, V, T, 'back', dlo);
     drawGdlSigns(G, V);   // V68.1: letreros de Tlaquepaque y la Barranca de Huentitán (V116.1: sin los de la Línea 3)
     drawWorldFinish(G,V);
@@ -9077,7 +9109,7 @@ drawHalo(p.x,p.y,rad,hexRgb(a[2]),.55+pulse*.18);
     drawEspacialDynamics(G, V, T);
     drawEscuelaPosada(G, V, T);
     drawGuadalajaraTapatio(G, V, T);
-    if (NS.GdlScene) NS.GdlScene.drawForeground(ctx, G, T, qScale);   // V71: papel/jacaranda también en Huentitán
+    if (ropt.adornos && NS.GdlScene) NS.GdlScene.drawForeground(ctx, G, T, qScale);   // V71: papel/jacaranda también en Huentitán
     drawSubmarinoAbisal(G, V, T);
     drawHuentitanMetro(G, V, T);
     drawPlatformFinish(G,V);

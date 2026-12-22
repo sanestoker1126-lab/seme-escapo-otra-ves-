@@ -24,6 +24,6 @@ ok(/function sofiaSay\(ev,opts\)\{opts=opts\|\|\{\};if\(state==='play'\)return f
 ok(/#banner,#card,#bubble,#bossCard,#bossDown\{display:none!important\}/.test(css1) &&
    /\.big-banner\{display:none!important\}/.test(zc),
   'avisos grandes de la V105 siguen fuera');
-ok(/version: '116\.1\.1'/.test(cfg), 'version 116.1.1');
+ok(/version: '116\.2\.0'/.test(cfg), 'version 116.2.0');
 console.log(`v107_sin_pill_slim: ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);
