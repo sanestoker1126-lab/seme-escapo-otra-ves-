@@ -529,7 +529,9 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 22-12-2026 (versión 116.2.0)
 3. APK DE ANDROID (android/LEEME_ANDROID.txt)
 - Último APK construido: SeMeFueElCamion-v116.2.0.apk (22-12-2026), que corrige la imagen del 116.1.1. versionCode 1160200,
   firmado con la misma llave (certificado dedcf0c5): se instala encima del 116.1.1 y conserva la partida.
-  Su tamaño y su SHA-256 se anotan aquí al terminar de construirlo.
+  101,932,770 bytes (97.2 MB). SHA-256: acb7cb3d896fe38a63f69a33d787950bf84bb79cced2540d7315e99e34a83325
+  Construido del commit e0d5ff6 y revisado por dentro con lo que lleva: botón ATRÁS y menús 11/11, niveles 3/3, partida de la
+  116.1.1 conservada al actualizar y recorrido del juego 17/17 sin fallas. Todo en Chromium: falta en un teléfono real.
 - El anterior: SeMeFueElCamion-v116.1.1.apk (22-12-2026), pedido expresamente en este chat. versionCode 1160101.
   SHA-256: d3d6e4bd9fcdbe64b78e99fcb564579048c2331a2a9cf03a87bfb02a03a2d435
 - OJO, SON DOS LLAVES DE FIRMA. Ninguna está en el repositorio, a propósito (el .gitignore de la raíz las ignora):
