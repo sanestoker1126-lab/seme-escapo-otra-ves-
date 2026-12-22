@@ -1,6 +1,10 @@
-CÓMO SEGUIR EN OTRO CHAT · estado al 22-12-2026 (versión 116.1.0)
+CÓMO SEGUIR EN OTRO CHAT · estado al 22-12-2026 (versión 116.1.1)
 
 1. DÓNDE ESTÁ EL TRABAJO
+- La V116.1.1 (22-12-2026) es el repaso de la unión, en la misma rama: Puente Grande (vida de enemigos, golpes, nitidez y
+  dibujos), calidad gráfica automática y actualización sin dibujos viejos. Qué, por qué y medidas: CAMBIOS_V116_1_1.txt.
+  · Dificultad de Puente Grande: las tablas WAVES, WAVES_ASH y la vida de los jefes en ETYPES. Los valores de antes están
+    escritos en el comentario de WAVES. Si se cambia la puntería o el daño de las armas, hay que volver a medir.
 - La V116.1.0 (22-12-2026) junta las dos líneas en una sola versión. Está en la rama claude/fervent-meitner-hi18hw
   como un merge con dos padres:
   · c9d38c5: la V68.1.0 de esta rama (Guadalajara reconocible);
@@ -454,7 +458,9 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 22-12-2026 (versión 116.1.0)
   · node tests/chase.test.js (18: escala, rozones, cadena, takedowns, tráfico vivo, cámara)
   · node tests/qa_cdp.js [carpeta] (Chromium por CDP sin Playwright ni puertos: juega Calzada,
     Guadalajara, Metro y Cross y guarda capturas; exige la política WebGL que el propio script crea).
-    Los qa_*_cdp.js de la línea 116 buscan Chromium en /opt/meta-chromium: en el chat de la V116.1 no se corrieron
+  · los 51 qa_*.js de la línea 116 buscan Chromium en /opt/meta-chromium. En otro equipo se corren con el adaptador:
+    node -r ./tests/qa_aqui.cjs tests/qa_v110_cdp.js <carpeta de capturas> (o QA_CHROME=/ruta/al/chrome). Varios traen
+    comprobaciones de su época que ya fallaban en la V116.0.0: CAMBIOS_V116_1_1.txt dice cuáles;
   · node tests/level_geometry.test.js (21: alcanzabilidad, paradas, anti-plantilla, arenas, población)
   · node tests/qa_v69_cdp.js [carpeta] (Chromium CDP V69: cada mejora, escritorio+teléfono)
   · node tests/motocross.smoke.test.mjs (Cross: geometría, desafíos, checkpoints y victoria)
@@ -465,6 +471,11 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 22-12-2026 (versión 116.1.0)
   · npm test: contratos de TypeScript, Cross, Zona Cero (5) y combate (11);
   · npm run build: la versión empaquetada en dist/, que no se versiona.
   Para jugar no hace falta npm.
+- Con Chromium, rápida (medio minuto): node tests/navegador_calidad_puente.js. Son 46 comprobaciones de calidad gráfica,
+  Puente Grande y el menú. Provoca la lentitud a propósito, así que no depende del equipo.
+- Con Chromium: node tests/navegador_actualizacion.js [carpeta de una versión anterior]. En menos de un minuto instala una
+  versión anterior, actualiza, compara byte por byte lo guardado para jugar sin conexión y abre el juego sin red. Hay que
+  correrla cada vez que se toque sw.js o se cambie un dibujo sin cambiarle el nombre.
 - Con Chromium: node tests/navegador_humo.js. Son 15 comprobaciones y aquí tardó 8,5 min (507 s).
   · Recorre todos los tramos, juega el Metro L3 a lo bruto, las 3 pistas de Cross y los 5 tramos de La Calzada (también
     con calidad baja y con el dibujo de antes).
@@ -512,14 +523,14 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 22-12-2026 (versión 116.1.0)
 - Último APK construido: SeMeFueElCamion-v64.2.0.apk. Pesa 91,6 MB y su certificado empieza con 782bb18d.
   SHA-256: e16298171597201d36719e42a6ba1a602709dda940d849763f8ead098e2b44c9
   No trae nada de lo que llegó después: desafíos de Cross, La Calzada nueva, Zona Cero, lo de la 68 ni lo de la 116.
-  El siguiente sería el 116.1.0, con versionCode 1160100.
+  El siguiente sería el 116.1.1, con versionCode 1160101.
 - python3 android/construir_apk.py --solo-preparar copia el juego a android/app/src/main/assets/www sin compilar. Esa
   carpeta no se versiona. Con la 116.1.0 copió 806 archivos (101,1 MB; deja fuera 35 sin uso, 52,6 MB), y las 348
   rutas fijas «assets/…» del código quedan dentro.
 
 4. PREGUNTAS QUE SIGUEN SIN RESPUESTA
-- ¿Avanzar la rama principal (feature/guadalajara-ruta6-typescript-contracts) a la V116.1.0?
-- ¿Subir la 116.1.0 a seme-escapo-otra-ves.ai.studio, que estaba en la 67.0.0?
+- ¿Avanzar la rama principal (feature/guadalajara-ruta6-typescript-contracts) a la V116.1.1?
+- ¿Subir la 116.1.1 a seme-escapo-otra-ves.ai.studio, que estaba en la 67.0.0?
 - ¿Subir la línea 116 a Sofevi-toxic? Llegó en zips; desde aquí solo se subió esta unión.
 - APK: por la regla de Viridiana, solo al final. Hacen falta la llave y el SDK.
 - ¿Cambiar a Sofía por el arte nuevo del zip?
@@ -530,8 +541,8 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 22-12-2026 (versión 116.1.0)
   · no se ha jugado en un teléfono real; solo en Chromium, emulando teléfonos;
   · Zona Cero en horizontal se midió de 640×360 a 932×430. En un teléfono real las letras del sistema cambian los
     anchos: con 900 px de ancho, el renglón de armas y herramientas queda con 17 px de holgura;
-  · Puente Grande junta los objetos de la V114 con las cajas de vida y los barriles de la V68: no se volvió a
-    balancear;
+  · Puente Grande se volvió a balancear en la V116.1.1 con partidas simuladas. Falta que lo jueguen personas: si se
+    siente muy duro o muy fácil, se ajusta en las tablas WAVES y WAVES_ASH;
   · los jefes con menos vida de la V116 (barranca, gdl_noche y tlaquepaque) se tomaron tal cual;
   · si se quiere recuperar el horizonte de la V68.1, hay que medirlo de nuevo sobre las imágenes de la 116.
 - Nada de la V67 ni la Zona Cero acomodada se ha jugado en un teléfono real; solo en Chromium, emulando teléfonos.

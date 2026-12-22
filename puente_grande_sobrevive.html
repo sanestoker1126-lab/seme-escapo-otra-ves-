@@ -9,7 +9,7 @@
   * { margin:0; padding:0; box-sizing:border-box; }
   html,body { width:100%; height:100%; background:#0a0710; overflow:hidden; touch-action:none;
     font-family:'Cascadia Mono','JetBrains Mono',ui-monospace,'Courier New',monospace; }
-  #game { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:block; width:100vw; height:100vh; image-rendering:pixelated; background:#0a0710; }
+  #game { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:block; width:100vw; height:100vh; background:#0a0710; }
   /* V62 · Vertical: el juego se juega en horizontal. Aviso a pantalla completa, sin deformar el lienzo. */
   #rotate-hint { display:none; position:fixed; inset:0; z-index:40; align-items:center; justify-content:center; flex-direction:column; gap:18px;
     padding:28px 22px calc(28px + env(safe-area-inset-bottom)); text-align:center; color:#f4efe3;
@@ -93,12 +93,15 @@ function pgHudBoxes() {
 }
 const PG_PARAMS = new URLSearchParams(location.search);
 const PG_QA = PG_PARAMS.has('qa');
-const PG_OPTS=(()=>{const pick=(k,list,d)=>list.includes(PG_PARAMS.get(k))?PG_PARAMS.get(k):d;const num=(k,d)=>{const n=+PG_PARAMS.get(k);return Number.isFinite(n)?Math.max(0,Math.min(100,n)):d;};const reduced=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);const shake=pick('shake',['normal','suave','no'],'normal');return{dificultad:pick('dificultad',['facil','normal','dificil'],null),shake,botones:pick('botones',['chico','normal','grande'],'normal'),zurdos:PG_PARAMS.get('zurdos')==='1',texto:pick('texto',['normal','grande'],'normal'),musica:num('musica',100),efectos:num('efectos',100),vib:PG_PARAMS.get('vib')!=='0',calm:PG_PARAMS.get('calm')==='1'||shake==='no'||reduced,contraste:PG_PARAMS.get('contraste')==='1'};})();
+const PG_OPTS=(()=>{const pick=(k,list,d)=>list.includes(PG_PARAMS.get(k))?PG_PARAMS.get(k):d;const num=(k,d)=>{const n=+PG_PARAMS.get(k);return Number.isFinite(n)?Math.max(0,Math.min(100,n)):d;};const reduced=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);const shake=pick('shake',['normal','suave','no'],'normal');return{dificultad:pick('dificultad',['facil','normal','dificil'],null),shake,botones:pick('botones',['chico','normal','grande'],'normal'),zurdos:PG_PARAMS.get('zurdos')==='1',texto:pick('texto',['normal','grande'],'normal'),musica:num('musica',100),efectos:num('efectos',100),vib:PG_PARAMS.get('vib')!=='0',calm:PG_PARAMS.get('calm')==='1'||shake==='no'||reduced,contraste:PG_PARAMS.get('contraste')==='1',calidad:pick('calidad',['auto','alta','rendimiento'],'auto')};})();
 const PG_SHAKE=PG_OPTS.calm?0:PG_OPTS.shake==='suave'?0.45:1;
 function pgVibrate(p){if(PG_OPTS.vib&&navigator.vibrate)try{navigator.vibrate(p);}catch(_){}}
 function pgApplyDomOptions(){document.body.classList.toggle('lefty',PG_OPTS.zurdos);document.body.classList.toggle('contrast',PG_OPTS.contraste);document.body.style.setProperty('--pg-ctl',String({chico:.84,normal:1,grande:Math.min(1.2,Math.max(.84,innerWidth/430))}[PG_OPTS.botones]));document.body.style.setProperty('--pg-text',PG_OPTS.texto==='grande'?'1.25':'1');}
 window.addEventListener('resize',pgApplyDomOptions);
-const ADAPTIVE = { enabled: PG_QA, metrics: PG_QA && (PG_PARAMS.has('metrics') || PG_PARAMS.has('stress')), stressUntil: 0, stressMs: 0, ema: 16.667, frame: 16.667, fps: 60, quality: 1, slow: 0, fast: 0, cooldown: 0, last: 0, history: [], overlay: null };
+/* V116.1.1 · La calidad automática por fin trabaja para quien juega: solo se encendía con ?qa=1, y en un teléfono lento
+   Puente Grande se quedaba lento sin remedio. Sigue la opción «Calidad gráfica» del juego: automática se ajusta sola,
+   MÁXIMA y el 4K elegido no se tocan, y RENDIMIENTO queda fijo en 0,7. */
+const ADAPTIVE = { enabled: PG_OPTS.calidad === 'auto', metrics: PG_QA && (PG_PARAMS.has('metrics') || PG_PARAMS.has('stress')), stressUntil: 0, stressMs: 0, ema: 16.667, frame: 16.667, fps: 60, quality: PG_OPTS.calidad === 'rendimiento' ? 0.7 : 1, slow: 0, fast: 0, cooldown: 0, hold: 0, last: 0, history: [], overlay: null };
 const ROT = { on: false, autoPaused: false };
 function applyRotateHint(on) {
   const hint = document.getElementById('rotate-hint');
@@ -120,7 +123,6 @@ function applyRotateHint(on) {
   }
 }
 function resize() {
-  const dpr = Math.min(window.devicePixelRatio || 1, 4) * ADAPTIVE.quality;
   const aw = window.innerWidth, ah = window.innerHeight;
   // V62 · El mundo mantiene 4:3 (960 × 720). Antes, en vertical, el lienzo 960×720 se estiraba a 412×915 y el HUD
   // quedaba ilegible. Ahora el lienzo conserva su proporción y se centra (barras negras); en vertical se pide girar.
@@ -128,10 +130,14 @@ function resize() {
   const aspect = W / H;
   let cssW = aw, cssH = aw / aspect;
   if (cssH > ah) { cssH = ah; cssW = ah * aspect; }
+  /* V116.1.1 · El lienzo se crea del tamaño que ocupa en la pantalla, no del tamaño del mundo (960 de ancho): en un
+     monitor Full HD se dibujaba a 960×540 y se estiraba al doble, con las letras a cuadros. */
+  const dpr = Math.max(1, Math.min(4, (window.devicePixelRatio || 1) * cssW / W)) * ADAPTIVE.quality;
   CV.width = Math.round(W * dpr); CV.height = Math.round(H * dpr);
   CV.style.width = cssW + 'px'; CV.style.height = cssH + 'px';
   CX.setTransform(dpr, 0, 0, dpr, 0, 0);
   CX.imageSmoothingEnabled = false;
+  CX.miterLimit = 2;   // V116.1.1: el contorno de las letras sacaba púas en los ángulos agudos; las esquinas rectas no cambian
   TITLE_WORLD_CACHE = null;
   applyRotateHint(ah > aw * 1.02);
 }
@@ -149,9 +155,12 @@ function startStress(durationMs=2500, spikeMs=35) { if (!PG_QA) return {ok:false
 function stopStress() { ADAPTIVE.stressUntil=0; ADAPTIVE.stressMs=0; return pgMetrics(performance.now()); }
 function adaptBridge(ts, elapsed) {
   const ms=Math.max(.1,Math.min(250,elapsed)); ADAPTIVE.frame=ms; ADAPTIVE.ema+=(ms-ADAPTIVE.ema)*.08; ADAPTIVE.fps=1000/Math.max(1,ADAPTIVE.ema);
-  if (!ADAPTIVE.enabled || ts < ADAPTIVE.cooldown) return;
-  if (ADAPTIVE.ema>18) { ADAPTIVE.slow++; ADAPTIVE.fast=0; } else if (ADAPTIVE.ema<13) { ADAPTIVE.fast++; ADAPTIVE.slow=0; } else { ADAPTIVE.slow=0; ADAPTIVE.fast=0; }
-  const before=ADAPTIVE.quality; if (ADAPTIVE.slow>=10 && ADAPTIVE.quality>.64) { ADAPTIVE.quality=Math.max(.64,ADAPTIVE.quality-.08); ADAPTIVE.slow=0; ADAPTIVE.cooldown=ts+5000; resize(); } else if (ADAPTIVE.fast>=90 && ADAPTIVE.quality<1) { ADAPTIVE.quality=Math.min(1,ADAPTIVE.quality+.04); ADAPTIVE.fast=0; ADAPTIVE.cooldown=ts+7000; resize(); }
+  if (!ADAPTIVE.enabled || GAME.state !== 'PLAY') return;
+  // Mismos umbrales que js/app/main.js: a 60 Hz el cuadro dura 16,7 ms, así que pedir menos de 13 impedía recuperar la calidad.
+  if (ADAPTIVE.ema>19.5) { ADAPTIVE.slow++; ADAPTIVE.fast=0; } else if (ADAPTIVE.ema<17.4) { ADAPTIVE.fast++; ADAPTIVE.slow=0; } else { ADAPTIVE.slow=0; ADAPTIVE.fast=0; }
+  const before=ADAPTIVE.quality; if (ts < ADAPTIVE.cooldown) return;
+  if (ADAPTIVE.slow>=10 && ADAPTIVE.quality>.64) { ADAPTIVE.quality=Math.max(.64,ADAPTIVE.quality-.08); ADAPTIVE.slow=0; ADAPTIVE.cooldown=ts+2500; ADAPTIVE.hold=ts+6000; resize(); }
+  else if (ADAPTIVE.fast>=120 && ADAPTIVE.quality<1 && ts>=ADAPTIVE.hold) { ADAPTIVE.quality=Math.min(1,ADAPTIVE.quality+.04); ADAPTIVE.fast=0; ADAPTIVE.cooldown=ts+5000; resize(); }
   if (before!==ADAPTIVE.quality) { ADAPTIVE.history.push({t:Math.round(ts),from:before,to:ADAPTIVE.quality,ema:Math.round(ADAPTIVE.ema*100)/100}); if(ADAPTIVE.history.length>40) ADAPTIVE.history.shift(); TITLE_WORLD_CACHE=null; }
 }
 function validateStressTest() { return {ok:ADAPTIVE.history.length>0,quality:ADAPTIVE.quality,history:ADAPTIVE.history.slice(-20),metrics:pgMetrics(performance.now())}; }
@@ -185,7 +194,7 @@ window.PUENTE_QA = PG_QA ? {vida112: { mural: 'agave-sol', alambre: true, garita
  get vida102(){return PG_VIDA102;}, get history(){return ADAPTIVE.history.slice();},get quality(){return ADAPTIVE.quality;}} : null;
 
 // ── ATLAS ────────────────────────────────────────────────────────────────────
-const MAN = {"player":{"img":"atlas_nina_inline","anims":{"idle":{"frames":[[0,0,240,240],[240,0,240,240],[480,0,240,240],[720,0,240,240]],"fps":5,"loop":true},"walk":{"frames":[[0,240,240,240],[240,240,240,240],[480,240,240,240],[720,240,240,240]],"fps":11,"loop":true},"run":{"frames":[[0,480,240,240],[240,480,240,240],[480,480,240,240],[720,480,240,240]],"fps":14,"loop":true},"fast_run":{"frames":[[0,720,240,240],[240,720,240,240],[480,720,240,240],[720,720,240,240]],"fps":16,"loop":true},"jump":{"frames":[[960,0,240,240],[1200,0,240,240],[1440,0,240,240],[1680,0,240,240]],"fps":12,"loop":false},"fall":{"frames":[[960,240,240,240],[1200,240,240,240],[1440,240,240,240],[1680,240,240,240]],"fps":9,"loop":true},"dash":{"frames":[[960,480,240,240],[1200,480,240,240],[1440,480,240,240],[1680,480,240,240]],"fps":14,"loop":true},"climb_wallslide":{"frames":[[960,720,240,240],[1200,720,240,240],[1440,720,240,240],[1680,720,240,240]],"fps":8,"loop":true},"punch":{"frames":[[0,960,240,240],[240,960,240,240],[480,960,240,240],[720,960,240,240]],"fps":18,"loop":false},"kick":{"frames":[[0,1200,240,240],[240,1200,240,240],[480,1200,240,240],[720,1200,240,240]],"fps":18,"loop":false},"combo":{"frames":[[0,1440,240,240],[240,1440,240,240],[480,1440,240,240],[720,1440,240,240]],"fps":18,"loop":false},"shoot":{"frames":[[0,1680,240,240],[240,1680,240,240],[480,1680,240,240],[720,1680,240,240]],"fps":16,"loop":true},"hurt":{"frames":[[960,960,240,240],[1200,960,240,240],[1440,960,240,240],[1680,960,240,240]],"fps":12,"loop":false},"defeated":{"frames":[[960,1200,240,240],[1200,1200,240,240],[1440,1200,240,240],[1680,1200,240,240]],"fps":8,"loop":false},"recovery":{"frames":[[960,1440,240,240],[1200,1440,240,240],[1440,1440,240,240],[1680,1440,240,240]],"fps":8,"loop":false},"crouch":{"frames":[[960,1680,240,240],[1200,1680,240,240],[1440,1680,240,240],[1680,1680,240,240]],"fps":8,"loop":true},"wallslide":{"frames":[[960,720,240,240],[1200,720,240,240],[1440,720,240,240],[1680,720,240,240]],"fps":8,"loop":true},"climb":{"frames":[[960,720,240,240],[1200,720,240,240],[1440,720,240,240],[1680,720,240,240]],"fps":8,"loop":true},"attack":{"frames":[[0,960,240,240],[240,960,240,240],[480,960,240,240],[720,960,240,240]],"fps":18,"loop":false},"pound":{"frames":[[0,1440,240,240],[240,1440,240,240],[480,1440,240,240],[720,1440,240,240]],"fps":12,"loop":false},"dead":{"frames":[[960,1200,240,240],[1200,1200,240,240],[1440,1200,240,240],[1680,1200,240,240]],"fps":8,"loop":false}}},"cjng":{"img":"atlas_enem2","anims":{"idle":{"frames":[[245,154,71,104],[318,154,71,104],[391,154,71,104],[464,154,73,104],[539,154,71,104]],"fps":6,"loop":true},"walk":{"frames":[[612,154,69,104],[683,154,74,104],[759,154,74,104],[835,154,73,104],[910,154,63,104],[2,306,82,104],[86,306,64,104],[152,306,86,104]],"fps":10,"loop":true},"run":{"frames":[[240,306,100,104],[342,306,99,104],[443,306,90,104],[535,306,77,104],[108,836,104,102],[214,941,104,94],[614,306,85,104]],"fps":14,"loop":true},"shoot":{"frames":[[701,306,100,104],[638,1124,104,43],[744,941,104,83]],"fps":12,"loop":true},"hurt":{"frames":[[108,941,104,95],[870,730,78,103],[2,836,104,103],[803,306,80,104]],"fps":10,"loop":false},"dead":{"frames":[[638,1039,104,67],[320,1124,104,53],[2,1189,104,42],[744,1124,104,43]],"fps":7,"loop":false}}},"muni":{"img":"atlas_enem2","anims":{"idle":{"frames":[[885,306,62,104],[949,306,61,104],[2,412,62,104],[66,412,62,104],[130,412,63,104]],"fps":6,"loop":true},"walk":{"frames":[[195,412,67,104],[264,412,65,104],[331,412,67,104],[400,412,67,104],[469,412,67,104],[538,412,70,104],[610,412,66,104],[678,412,66,104]],"fps":10,"loop":true},"run":{"frames":[[746,412,76,104],[824,412,84,104],[910,412,83,104],[2,518,84,104],[88,518,83,104],[173,518,72,104],[247,518,75,104],[324,518,77,104]],"fps":14,"loop":true},"shoot":{"frames":[[403,518,95,104],[850,941,103,83],[2,1039,104,83],[500,518,97,104]],"fps":12,"loop":true},"hurt":{"frames":[[599,518,76,104],[677,518,82,104],[761,518,82,104],[638,836,104,99]],"fps":10,"loop":false},"dead":{"frames":[[532,1124,104,51],[850,1124,104,43],[108,1189,104,39],[214,1189,104,39],[320,1189,104,29]],"fps":7,"loop":false}}},"band":{"img":"atlas_enem2","anims":{"idle":{"frames":[[845,518,97,104],[2,624,87,104]],"fps":6,"loop":true},"walk":{"frames":[[214,836,104,102],[850,836,104,96]],"fps":10,"loop":true},"shoot":{"frames":[[850,1039,104,63],[2,1124,104,63]],"fps":12,"loop":true},"hurt":{"frames":[[320,836,104,102]],"fps":10,"loop":false},"dead":{"frames":[[426,1189,104,26]],"fps":7,"loop":false},"run":{"frames":[[91,624,104,104]],"fps":14,"loop":true}}},"parca":{"img":"atlas_enem2","anims":{"idle":{"frames":[[532,941,104,92],[197,624,89,104],[288,624,71,104],[361,624,68,104]],"fps":6,"loop":true},"walk":{"frames":[[431,624,52,104],[320,941,104,94],[426,941,104,94],[426,836,104,100]],"fps":10,"loop":true},"attack":{"frames":[[108,1124,104,62],[532,1039,104,70],[214,1124,104,57],[320,1039,104,72]],"fps":12,"loop":false},"cast":{"frames":[[485,624,64,104],[2,941,104,96],[551,624,99,104],[652,624,94,104]],"fps":10,"loop":true},"hurt":{"frames":[[744,836,104,99],[532,836,104,100],[638,941,104,89],[744,1039,104,67]],"fps":10,"loop":false},"dead":{"frames":[[108,1039,104,76],[426,1039,104,72],[214,1039,104,74],[426,1124,104,52]],"fps":7,"loop":false}}},"cerdo":{"img":"atlas_enem2","anims":{"idle":{"frames":[[748,624,76,104],[826,624,74,104],[902,624,64,104],[2,730,80,104],[84,730,74,104]],"fps":6,"loop":true},"walk":{"frames":[[160,730,96,104],[258,730,66,104],[326,730,84,104]],"fps":10,"loop":true}}},"rata":{"img":"atlas_enem2","anims":{"idle":{"frames":[[412,730,56,104],[470,730,54,104],[526,730,56,104],[584,730,53,104]],"fps":6,"loop":true},"walk":{"frames":[[639,730,56,104],[697,730,58,104],[757,730,55,104],[814,730,54,104]],"fps":10,"loop":true}}},"troca":{"img":"atlas_enem2","anims":{"idle":{"frames":[[2,2,87,150],[91,2,90,150],[183,2,126,150],[311,2,95,150]],"fps":6,"loop":true},"shoot":{"frames":[[408,2,80,150],[490,2,89,150],[581,2,80,150],[663,2,81,150]],"fps":12,"loop":true},"wreck":{"frames":[[746,2,86,150],[834,2,86,150],[2,154,107,150],[111,154,132,138]],"fps":1,"loop":true}}},"citypx":{"img":"atlas_city2","anims":{"tinaco":{"frames":[[2,2,163,200]],"fps":1,"loop":true},"aire_ac":{"frames":[[589,204,200,163]],"fps":1,"loop":true},"antena":{"frames":[[167,2,165,200]],"fps":1,"loop":true},"ventila":{"frames":[[334,2,139,200]],"fps":1,"loop":true},"puerta_azotea":{"frames":[[475,2,59,200]],"fps":1,"loop":true},"escalera_metal":{"frames":[[406,204,181,179]],"fps":1,"loop":true},"muro_bloque":{"frames":[[116,1114,200,106]],"fps":1,"loop":true},"cono":{"frames":[[755,2,124,193]],"fps":1,"loop":true},"valla_policia":{"frames":[[506,395,200,132]],"fps":1,"loop":true},"block_cemento":{"frames":[[2,395,200,141]],"fps":1,"loop":true},"tambo":{"frames":[[536,2,133,200]],"fps":1,"loop":true},"basura":{"frames":[[708,395,200,132]],"fps":1,"loop":true},"caja_madera":{"frames":[[2,204,200,189]],"fps":1,"loop":true},"cofre":{"frames":[[204,204,200,180]],"fps":1,"loop":true},"reja_alambre":{"frames":[[791,204,200,143]],"fps":1,"loop":true},"poste_luz":{"frames":[[671,2,82,200]],"fps":1,"loop":true},"patrulla_sedan":{"frames":[[2,538,300,118]],"fps":1,"loop":true},"troca_cjng":{"frames":[[204,395,300,140]],"fps":1,"loop":true}}},"fed":{"img":"atlas_city2","anims":{"idle":{"frames":[[304,538,56,112],[362,538,57,112],[421,538,56,112],[479,538,56,112]],"fps":5,"loop":true},"walk":{"frames":[[537,538,64,112],[603,538,72,112],[677,538,79,112],[758,538,77,112],[428,1000,75,111],[837,538,78,112]],"fps":10,"loop":true},"attack":{"frames":[[917,538,73,112],[2,1326,112,91],[116,1225,112,97]],"fps":14,"loop":false},"shoot":{"frames":[[344,1326,112,89],[2,658,109,112],[113,658,103,112]],"fps":12,"loop":true},"block":{"frames":[[218,658,80,112],[505,1000,92,111]],"fps":4,"loop":true},"jump":{"frames":[[300,658,86,112]],"fps":8,"loop":false},"hurt":{"frames":[[388,658,85,112],[686,1225,112,95]],"fps":10,"loop":false},"dead":{"frames":[[800,1326,112,76],[800,1419,112,27]],"fps":7,"loop":false}}},"diablo":{"img":"atlas_city2","anims":{"idle":{"frames":[[475,658,57,112],[534,658,57,112],[593,658,64,112],[659,658,56,112]],"fps":5,"loop":true},"walk":{"frames":[[717,658,84,112],[803,658,79,112],[884,658,82,112]],"fps":10,"loop":true},"attack":{"frames":[[2,772,110,112],[545,1114,112,104],[230,1225,112,97],[2,1225,112,99]],"fps":14,"loop":false},"kick":{"frames":[[599,1000,111,111],[114,772,111,112]],"fps":14,"loop":false},"hurt":{"frames":[[227,772,92,112],[321,772,96,112]],"fps":10,"loop":false},"block":{"frames":[[2,1114,112,109],[419,772,90,112]],"fps":4,"loop":true},"jump":{"frames":[[511,772,94,112],[607,772,92,112]],"fps":8,"loop":false},"cast":{"frames":[[701,772,106,112],[2,1419,112,72],[116,1419,112,68],[344,1419,112,55]],"fps":10,"loop":true}}},"biker":{"img":"atlas_city2","anims":{"idle":{"frames":[[809,772,56,112],[867,772,58,112],[927,772,57,112],[2,886,55,112]],"fps":5,"loop":true},"walk":{"frames":[[59,886,73,112],[134,886,69,112],[205,886,70,112]],"fps":10,"loop":true},"attack":{"frames":[[277,886,86,112],[800,1225,112,95],[458,1225,112,96],[773,1114,112,100]],"fps":14,"loop":false},"kick":{"frames":[[365,886,99,112],[466,886,95,112]],"fps":14,"loop":false},"jump":{"frames":[[563,886,85,112],[344,1225,112,97]],"fps":8,"loop":false},"hurt":{"frames":[[650,886,84,112],[736,886,95,112]],"fps":10,"loop":false},"shoot":{"frames":[[458,1326,112,85],[572,1326,112,83]],"fps":12,"loop":true},"cast":{"frames":[[318,1114,112,105],[230,1419,112,58]],"fps":10,"loop":true}}},"mach":{"img":"atlas_city2","anims":{"idle":{"frames":[[833,886,51,112],[886,886,51,112],[939,886,48,112],[2,1000,55,112]],"fps":5,"loop":true},"walk":{"frames":[[712,1000,73,111],[787,1000,84,111]],"fps":10,"loop":true},"attack":{"frames":[[59,1000,80,112],[116,1326,112,91],[887,1114,112,100],[432,1114,111,105]],"fps":14,"loop":false},"shoot":{"frames":[[230,1326,112,91],[572,1225,112,96]],"fps":12,"loop":true},"jump":{"frames":[[141,1000,100,112],[686,1326,112,80]],"fps":8,"loop":false},"hurt":{"frames":[[243,1000,70,112],[659,1114,112,102]],"fps":10,"loop":false},"dead":{"frames":[[873,1000,100,111],[458,1419,112,52],[315,1000,111,112],[572,1419,112,50],[686,1419,112,31],[2,1493,112,25]],"fps":7,"loop":false}}},"parallax4":{"img":"atlas_parallax4","anims":{"far":{"frames":[[0,0,1280,588]],"fps":1,"loop":true},"mid":{"frames":[[0,590,1280,449]],"fps":1,"loop":true},"street":{"frames":[[0,1041,1280,563]],"fps":1,"loop":true}}},"roadtex":{"img":"atlas_road","anims":{"banqueta":{"frames":[[0,0,736,205]],"fps":1,"loop":true},"asfalto":{"frames":[[0,207,372,327]],"fps":1,"loop":true},"cruce":{"frames":[[0,536,148,327]],"fps":1,"loop":true}}},"props2":{"img":"atlas_props2","anims":{"semaforo_full":{"frames":[[2,2,115,340]],"fps":1,"loop":true},"torre_fuego":{"frames":[[119,2,150,340]],"fps":1,"loop":true},"poste_senales":{"frames":[[271,2,196,340]],"fps":1,"loop":true},"poste_senales_b":{"frames":[[469,2,129,340]],"fps":1,"loop":true},"rascacielos":{"frames":[[600,2,76,340]],"fps":1,"loop":true},"explosion_hongo":{"frames":[[678,2,340,328]],"fps":1,"loop":true},"explosion_naranja":{"frames":[[2,344,340,323]],"fps":1,"loop":true},"pemex_totem":{"frames":[[344,344,181,310]],"fps":1,"loop":true},"fachada_balcones":{"frames":[[527,344,340,249]],"fps":1,"loop":true},"explosion_escombro":{"frames":[[2,669,273,229]],"fps":1,"loop":true},"pemex_techo":{"frames":[[277,669,340,228]],"fps":1,"loop":true},"luces_patrulla":{"frames":[[619,669,340,191]],"fps":1,"loop":true},"casa_a":{"frames":[[2,900,63,152]],"fps":1,"loop":true},"casa_b":{"frames":[[67,900,70,143]],"fps":1,"loop":true},"ladrillo_rojo":{"frames":[[139,900,140,140]],"fps":1,"loop":true},"oxxo_tienda":{"frames":[[281,900,340,138]],"fps":1,"loop":true},"ladrillo_oscuro":{"frames":[[623,900,136,136]],"fps":1,"loop":true},"ladrillo_tile":{"frames":[[761,900,128,128]],"fps":1,"loop":true},"ladrillo_tile_oscuro":{"frames":[[891,900,128,128]],"fps":1,"loop":true},"muro_piedra":{"frames":[[2,1054,340,45]],"fps":1,"loop":true}}},"powers":{"img":"atlas_powers","anims":{"dash_burst":{"frames":[[2,2,332,119],[336,2,80,148],[418,2,75,148],[495,2,207,151]],"fps":16,"loop":false},"vortex":{"frames":[[704,2,258,148],[2,155,250,117]],"fps":10,"loop":true},"blue_pillar":{"frames":[[254,155,79,149]],"fps":8,"loop":false},"fireball":{"frames":[[335,155,48,44],[385,155,56,63]],"fps":12,"loop":true},"fire_tornado":{"frames":[[443,155,57,46],[502,155,55,62],[559,155,34,68],[595,155,49,69]],"fps":12,"loop":true},"fire_throw":{"frames":[[646,155,44,69],[692,155,52,68]],"fps":10,"loop":false},"fire_pillar":{"frames":[[746,155,39,68],[787,155,48,68]],"fps":8,"loop":true}}}};
+const MAN = {"player":{"img":"atlas_nina_inline","anims":{"idle":{"frames":[[0,0,240,240],[240,0,240,240],[480,0,240,240],[720,0,240,240]],"fps":5,"loop":true},"walk":{"frames":[[0,240,240,240],[240,240,240,240],[480,240,240,240],[720,240,240,240]],"fps":11,"loop":true},"run":{"frames":[[0,480,240,240],[240,480,240,240],[480,480,240,240],[720,480,240,240]],"fps":14,"loop":true},"fast_run":{"frames":[[0,720,240,240],[240,720,240,240],[480,720,240,240],[720,720,240,240]],"fps":16,"loop":true},"jump":{"frames":[[960,0,240,240],[1200,0,240,240],[1440,0,240,240],[1680,0,240,240]],"fps":12,"loop":false},"fall":{"frames":[[960,240,240,240],[1200,240,240,240],[1440,240,240,240],[1680,240,240,240]],"fps":9,"loop":true},"dash":{"frames":[[960,480,240,240],[1200,480,240,240],[1440,480,240,240],[1680,480,240,240]],"fps":14,"loop":true},"climb_wallslide":{"frames":[[960,720,240,240],[1200,720,240,240],[1440,720,240,240],[1680,720,240,240]],"fps":8,"loop":true},"punch":{"frames":[[0,960,240,240],[240,960,240,240],[480,960,240,240],[720,960,240,240]],"fps":18,"loop":false},"kick":{"frames":[[0,1200,240,240],[240,1200,240,240],[480,1200,240,240],[720,1200,240,240]],"fps":18,"loop":false},"combo":{"frames":[[0,1440,240,240],[240,1440,240,240],[480,1440,240,240],[720,1440,240,240]],"fps":18,"loop":false},"shoot":{"frames":[[0,1680,240,240],[240,1680,240,240],[480,1680,240,240],[720,1680,240,240]],"fps":16,"loop":true},"hurt":{"frames":[[960,960,240,240],[1200,960,240,240],[1440,960,240,240],[1680,960,240,240]],"fps":12,"loop":false},"defeated":{"frames":[[960,1200,240,240],[1200,1200,240,240],[1440,1200,240,240],[1680,1200,240,240]],"fps":8,"loop":false},"recovery":{"frames":[[960,1440,240,240],[1200,1440,240,240],[1440,1440,240,240],[1680,1440,240,240]],"fps":8,"loop":false},"crouch":{"frames":[[960,1680,240,240],[1200,1680,240,240],[1440,1680,240,240],[1680,1680,240,240]],"fps":8,"loop":true},"wallslide":{"frames":[[960,720,240,240],[1200,720,240,240],[1440,720,240,240],[1680,720,240,240]],"fps":8,"loop":true},"climb":{"frames":[[960,720,240,240],[1200,720,240,240],[1440,720,240,240],[1680,720,240,240]],"fps":8,"loop":true},"attack":{"frames":[[0,960,240,240],[240,960,240,240],[480,960,240,240],[720,960,240,240]],"fps":18,"loop":false},"pound":{"frames":[[0,1440,240,240],[240,1440,240,240],[480,1440,240,240],[720,1440,240,240]],"fps":12,"loop":false},"dead":{"frames":[[960,1200,240,240],[1200,1200,240,240],[1440,1200,240,240],[1680,1200,240,240]],"fps":8,"loop":false}}},"cjng":{"img":"atlas_enem2","anims":{"idle":{"frames":[[245,154,71,104],[318,154,71,104],[391,154,71,104],[464,154,73,104],[539,154,71,104]],"fps":6,"loop":true},"walk":{"frames":[[612,154,69,104],[683,154,74,104],[759,154,74,104],[835,154,73,104],[910,154,63,104],[86,306,64,104]],"fps":10,"loop":true},"run":{"frames":[[240,306,100,104],[342,306,99,104],[443,306,90,104],[535,306,77,104],[108,836,104,102],[214,941,104,94],[614,306,85,104]],"fps":14,"loop":true},"shoot":{"frames":[[701,306,100,104],[638,1124,104,43],[744,941,104,83]],"fps":12,"loop":true},"hurt":{"frames":[[870,730,78,103],[803,306,80,104]],"fps":10,"loop":false},"dead":{"frames":[[638,1039,104,67],[320,1124,104,53],[2,1189,104,42],[744,1124,104,43]],"fps":7,"loop":false}}},"muni":{"img":"atlas_enem2","anims":{"idle":{"frames":[[885,306,62,104],[949,306,61,104],[2,412,62,104],[66,412,62,104],[130,412,63,104]],"fps":6,"loop":true},"walk":{"frames":[[195,412,67,104],[264,412,65,104],[331,412,67,104],[400,412,67,104],[469,412,67,104],[610,412,66,104],[678,412,66,104]],"fps":10,"loop":true},"run":{"frames":[[746,412,76,104],[824,412,84,104],[910,412,83,104],[2,518,84,104],[88,518,83,104],[173,518,72,104],[247,518,75,104],[324,518,77,104]],"fps":14,"loop":true},"shoot":{"frames":[[403,518,95,104],[850,941,103,83],[2,1039,104,83],[500,518,97,104]],"fps":12,"loop":true},"hurt":{"frames":[[599,518,76,104],[677,518,82,104],[761,518,82,104],[638,836,104,99]],"fps":10,"loop":false},"dead":{"frames":[[532,1124,104,51],[850,1124,104,43],[108,1189,104,39],[214,1189,104,39],[320,1189,104,29]],"fps":7,"loop":false}}},"band":{"img":"atlas_enem2","anims":{"idle":{"frames":[[845,518,97,104],[2,624,87,104]],"fps":6,"loop":true},"walk":{"frames":[[214,836,104,102],[850,836,104,96]],"fps":10,"loop":true},"shoot":{"frames":[[850,1039,104,63],[2,1124,104,63]],"fps":12,"loop":true},"hurt":{"frames":[[320,836,104,102]],"fps":10,"loop":false},"dead":{"frames":[[426,1189,104,26]],"fps":7,"loop":false},"run":{"frames":[[91,624,104,104]],"fps":14,"loop":true}}},"parca":{"img":"atlas_enem2","anims":{"idle":{"frames":[[532,941,104,92],[197,624,89,104],[288,624,71,104],[361,624,68,104]],"fps":6,"loop":true},"walk":{"frames":[[320,941,104,94],[426,941,104,94],[426,836,104,100]],"fps":10,"loop":true},"attack":{"frames":[[108,1124,104,62],[532,1039,104,70],[214,1124,104,57],[320,1039,104,72]],"fps":12,"loop":false},"cast":{"frames":[[485,624,64,104],[2,941,104,96],[551,624,99,104],[652,624,94,104]],"fps":10,"loop":true},"hurt":{"frames":[[744,836,104,99],[532,836,104,100],[638,941,104,89]],"fps":10,"loop":false},"dead":{"frames":[[108,1039,104,76],[426,1039,104,72],[214,1039,104,74],[426,1124,104,52]],"fps":7,"loop":false}}},"cerdo":{"img":"atlas_enem2","anims":{"idle":{"frames":[[748,624,76,104],[826,624,74,104],[902,624,64,104],[2,730,80,104],[84,730,74,104]],"fps":6,"loop":true},"walk":{"frames":[[160,730,96,104],[258,730,66,104],[326,730,84,104]],"fps":10,"loop":true}}},"rata":{"img":"atlas_enem2","anims":{"idle":{"frames":[[412,730,56,104],[470,730,54,104],[526,730,56,104],[584,730,53,104]],"fps":6,"loop":true},"walk":{"frames":[[639,730,56,104],[697,730,58,104],[757,730,55,104],[814,730,54,104]],"fps":10,"loop":true}}},"troca":{"img":"atlas_enem2","anims":{"idle":{"frames":[[2,2,87,150],[91,2,90,150],[183,2,126,150],[311,2,95,150]],"fps":6,"loop":true},"shoot":{"frames":[[408,2,80,150],[490,2,89,150],[581,2,80,150],[663,2,81,150]],"fps":12,"loop":true},"wreck":{"frames":[[746,2,86,150],[834,2,86,150],[2,154,107,150],[111,154,132,138]],"fps":1,"loop":true}}},"citypx":{"img":"atlas_city2","anims":{"tinaco":{"frames":[[2,2,163,200]],"fps":1,"loop":true},"aire_ac":{"frames":[[589,204,200,163]],"fps":1,"loop":true},"antena":{"frames":[[167,2,165,200]],"fps":1,"loop":true},"ventila":{"frames":[[334,2,139,200]],"fps":1,"loop":true},"puerta_azotea":{"frames":[[475,2,59,200]],"fps":1,"loop":true},"escalera_metal":{"frames":[[406,204,181,179]],"fps":1,"loop":true},"muro_bloque":{"frames":[[116,1114,200,106]],"fps":1,"loop":true},"cono":{"frames":[[755,2,124,193]],"fps":1,"loop":true},"valla_policia":{"frames":[[506,395,200,132]],"fps":1,"loop":true},"block_cemento":{"frames":[[2,395,200,141]],"fps":1,"loop":true},"tambo":{"frames":[[536,2,133,200]],"fps":1,"loop":true},"basura":{"frames":[[708,395,200,132]],"fps":1,"loop":true},"caja_madera":{"frames":[[2,204,200,189]],"fps":1,"loop":true},"cofre":{"frames":[[204,204,200,180]],"fps":1,"loop":true},"reja_alambre":{"frames":[[791,204,200,143]],"fps":1,"loop":true},"poste_luz":{"frames":[[671,2,82,200]],"fps":1,"loop":true},"patrulla_sedan":{"frames":[[2,538,300,118]],"fps":1,"loop":true},"troca_cjng":{"frames":[[204,395,300,140]],"fps":1,"loop":true}}},"fed":{"img":"atlas_city2","anims":{"idle":{"frames":[[304,538,56,112],[362,538,57,112],[421,538,56,112],[479,538,56,112]],"fps":5,"loop":true},"walk":{"frames":[[537,538,64,112],[603,538,72,112],[677,538,79,112],[758,538,77,112],[428,1000,75,111],[837,538,78,112]],"fps":10,"loop":true},"attack":{"frames":[[917,538,73,112],[2,1326,112,91],[116,1225,112,97]],"fps":14,"loop":false},"shoot":{"frames":[[344,1326,112,89],[2,658,109,112],[113,658,103,112]],"fps":12,"loop":true},"block":{"frames":[[218,658,80,112],[505,1000,92,111]],"fps":4,"loop":true},"jump":{"frames":[[300,658,86,112]],"fps":8,"loop":false},"hurt":{"frames":[[388,658,85,112],[686,1225,112,95]],"fps":10,"loop":false},"dead":{"frames":[[800,1326,112,76],[800,1419,112,27]],"fps":7,"loop":false}}},"diablo":{"img":"atlas_city2","anims":{"idle":{"frames":[[475,658,57,112],[534,658,57,112],[593,658,64,112],[659,658,56,112]],"fps":5,"loop":true},"walk":{"frames":[[717,658,84,112],[803,658,79,112],[884,658,82,112]],"fps":10,"loop":true},"attack":{"frames":[[2,772,110,112],[545,1114,112,104],[230,1225,112,97],[2,1225,112,99]],"fps":14,"loop":false},"kick":{"frames":[[599,1000,111,111],[114,772,111,112]],"fps":14,"loop":false},"hurt":{"frames":[[227,772,92,112],[321,772,96,112]],"fps":10,"loop":false},"block":{"frames":[[2,1114,112,109],[419,772,90,112]],"fps":4,"loop":true},"jump":{"frames":[[511,772,94,112],[607,772,92,112]],"fps":8,"loop":false},"cast":{"frames":[[701,772,106,112],[2,1419,112,72],[116,1419,112,68],[344,1419,112,55]],"fps":10,"loop":true}}},"biker":{"img":"atlas_city2","anims":{"idle":{"frames":[[809,772,56,112],[867,772,58,112],[927,772,57,112],[2,886,55,112]],"fps":5,"loop":true},"walk":{"frames":[[59,886,73,112],[134,886,69,112],[205,886,70,112]],"fps":10,"loop":true},"attack":{"frames":[[277,886,86,112],[800,1225,112,95],[458,1225,112,96],[773,1114,112,100]],"fps":14,"loop":false},"kick":{"frames":[[365,886,99,112],[466,886,95,112]],"fps":14,"loop":false},"jump":{"frames":[[563,886,85,112],[344,1225,112,97]],"fps":8,"loop":false},"hurt":{"frames":[[650,886,84,112],[736,886,95,112]],"fps":10,"loop":false},"shoot":{"frames":[[458,1326,112,85],[572,1326,112,83]],"fps":12,"loop":true},"cast":{"frames":[[318,1114,112,105],[230,1419,112,58]],"fps":10,"loop":true}}},"mach":{"img":"atlas_city2","anims":{"idle":{"frames":[[833,886,51,112],[886,886,51,112],[939,886,48,112],[2,1000,55,112]],"fps":5,"loop":true},"walk":{"frames":[[712,1000,73,111],[787,1000,84,111]],"fps":10,"loop":true},"attack":{"frames":[[59,1000,80,112],[116,1326,112,91],[887,1114,112,100],[432,1114,111,105]],"fps":14,"loop":false},"shoot":{"frames":[[230,1326,112,91],[572,1225,112,96]],"fps":12,"loop":true},"jump":{"frames":[[141,1000,100,112],[686,1326,112,80]],"fps":8,"loop":false},"hurt":{"frames":[[243,1000,70,112],[659,1114,112,102]],"fps":10,"loop":false},"dead":{"frames":[[873,1000,100,111],[458,1419,112,52],[315,1000,111,112],[572,1419,112,50],[686,1419,112,31],[2,1493,112,25]],"fps":7,"loop":false}}},"parallax4":{"img":"atlas_parallax4","anims":{"far":{"frames":[[0,0,1280,588]],"fps":1,"loop":true},"mid":{"frames":[[0,590,1280,449]],"fps":1,"loop":true},"street":{"frames":[[0,1041,1280,563]],"fps":1,"loop":true}}},"roadtex":{"img":"atlas_road","anims":{"banqueta":{"frames":[[0,0,736,205]],"fps":1,"loop":true},"asfalto":{"frames":[[0,207,372,327]],"fps":1,"loop":true},"cruce":{"frames":[[0,536,148,327]],"fps":1,"loop":true}}},"props2":{"img":"atlas_props2","anims":{"semaforo_full":{"frames":[[2,2,115,340]],"fps":1,"loop":true},"torre_fuego":{"frames":[[119,2,150,340]],"fps":1,"loop":true},"poste_senales":{"frames":[[271,2,196,340]],"fps":1,"loop":true},"poste_senales_b":{"frames":[[469,2,129,340]],"fps":1,"loop":true},"rascacielos":{"frames":[[600,2,76,340]],"fps":1,"loop":true},"explosion_hongo":{"frames":[[678,2,340,328]],"fps":1,"loop":true},"explosion_naranja":{"frames":[[2,344,340,323]],"fps":1,"loop":true},"pemex_totem":{"frames":[[344,344,181,310]],"fps":1,"loop":true},"fachada_balcones":{"frames":[[527,344,340,249]],"fps":1,"loop":true},"explosion_escombro":{"frames":[[2,669,273,229]],"fps":1,"loop":true},"pemex_techo":{"frames":[[277,669,340,228]],"fps":1,"loop":true},"luces_patrulla":{"frames":[[619,669,340,191]],"fps":1,"loop":true},"casa_a":{"frames":[[2,900,63,152]],"fps":1,"loop":true},"casa_b":{"frames":[[67,900,70,143]],"fps":1,"loop":true},"ladrillo_rojo":{"frames":[[139,900,140,140]],"fps":1,"loop":true},"oxxo_tienda":{"frames":[[281,900,340,138]],"fps":1,"loop":true},"ladrillo_oscuro":{"frames":[[623,900,136,136]],"fps":1,"loop":true},"ladrillo_tile":{"frames":[[761,900,128,128]],"fps":1,"loop":true},"ladrillo_tile_oscuro":{"frames":[[891,900,128,128]],"fps":1,"loop":true},"muro_piedra":{"frames":[[2,1054,340,45]],"fps":1,"loop":true}}},"powers":{"img":"atlas_powers","anims":{"dash_burst":{"frames":[[2,2,332,119],[336,2,80,148],[418,2,75,148],[495,2,207,151]],"fps":16,"loop":false},"vortex":{"frames":[[704,2,258,148],[2,155,250,117]],"fps":10,"loop":true},"blue_pillar":{"frames":[[254,155,79,149]],"fps":8,"loop":false},"fireball":{"frames":[[335,155,48,44],[385,155,56,63]],"fps":12,"loop":true},"fire_tornado":{"frames":[[443,155,57,46],[502,155,55,62],[559,155,34,68],[595,155,49,69]],"fps":12,"loop":true},"fire_throw":{"frames":[[646,155,44,69],[692,155,52,68]],"fps":10,"loop":false},"fire_pillar":{"frames":[[746,155,39,68],[787,155,48,68]],"fps":8,"loop":true}}}};
 const PATHS = {
   atlas_player2:  'assets/puente_grande/player/atlas_player.webp',
   atlas_enem2:    'assets/puente_grande/enemies/atlas_enem2.webp',
@@ -35852,6 +35861,27 @@ const Atlas = {
     CX.drawImage(this.img[MAN[g].img], f[0], f[1], f[2], f[3], cx - w / 2, by - h, w, h);
     CX.restore();
     return true;
+  },
+  /* V116.1.1 · Destello con la figura del cuadro (antes un rectángulo encerraba a Sofía y a cada enemigo golpeado).
+     La silueta de cada cuadro se hace una vez y se guarda. */
+  siluetas: new Map(),
+  flash(g, a, t, cx, by, h, flip, color, alpha) {
+    if (!this.has(g, a)) return false;
+    const f = this.frame(g, a, t), clave = MAN[g].img + f + color;
+    let m = this.siluetas.get(clave);
+    if (!m) {
+      m = document.createElement('canvas'); m.width = f[2]; m.height = f[3];
+      const x = m.getContext('2d');
+      x.drawImage(this.img[MAN[g].img], f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]);
+      x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, f[2], f[3]);
+      this.siluetas.set(clave, m);
+    }
+    const w = f[2] * h / f[3];
+    CX.save(); CX.globalCompositeOperation = 'lighter'; CX.globalAlpha = alpha;
+    if (flip) { CX.translate(cx, 0); CX.scale(-1, 1); CX.translate(-cx, 0); }
+    CX.drawImage(m, cx - w / 2, by - h, w, h);
+    CX.restore();
+    return true;
   }
 };
 Atlas.load();
@@ -36216,7 +36246,7 @@ function resetPlayer() {
     hp: 100, maxHp: 100, speed: 2.6, dmgMul: 1, area: 1, magnet: 90, coinMul: 1,
     xp: 0, lvl: 1, xpNeed: 6,
     face: 1, animT: 0, moving: false, hurtT: 0, shootT: 0, shootAnimT: 0, aimA: 0, shieldT: 0, ammoT: 0, meleeT: 0, meleeCd: 0, meleeAnimT: 0, meleeType: 'punch', iframes: 0,
-    dashT: 0, dashCd: 0, regen: 0, regenT: 0,
+    dashT: 0, dashCd: 0, dashId: 0, regen: 0, regenT: 0,
     weapons: {}, passives: {},
   });
   P.weapons.pistola = 1;
@@ -36225,20 +36255,20 @@ resetPlayer();   // ← inicializar desde el arranque (el titulo tambien dibuja 
 
 // ── ARMAS Y MEJORAS (el corazon del survivors-like) ──────────────────────────
 const WEAPONS = {
-  pistola:  { name: 'Pistola',          desc: 'Dispara al enemigo mas cercano',      max: 5, cd: l => 46 - l * 5,  icon: '🔫' },
+  pistola:  { name: 'Pistola',          desc: 'Dispara al enemigo más cercano',      max: 5, cd: l => 46 - l * 5,  icon: '🔫' },
   escopeta: { name: 'Escopeta',         desc: 'Abanico de perdigones',               max: 5, cd: l => 92 - l * 8,  icon: '💥' },
   machete:  { name: 'Espada',           desc: 'Espada orbital (toca = corta)',       max: 5, cd: () => 1,          icon: '🗡️' },
-  molotov:  { name: 'Molotov',          desc: 'Botella en area que arde',            max: 5, cd: l => 150 - l * 12,icon: '🍾' },
+  molotov:  { name: 'Molotov',          desc: 'Botella en área que arde',            max: 5, cd: l => 150 - l * 12,icon: '🍾' },
   fuego:    { name: 'Poder de Fuego',   desc: 'Bolas de fuego del cristal',          max: 5, cd: l => 80 - l * 8,  icon: '🔥' },
-  parca:    { name: 'Calavera Maldita', desc: 'Craneo que rebota entre enemigos',    max: 5, cd: l => 120 - l * 10,icon: '💀' },
+  parca:    { name: 'Calavera Maldita', desc: 'Cráneo que rebota entre enemigos',    max: 5, cd: l => 120 - l * 10,icon: '💀' },
 };
 const PASSIVES = {
   botas:   { name: 'Botas de Obra',   desc: '+12% velocidad',        max: 4, icon: '🥾', fx: () => P.speed *= 1.12 },
-  chaleco: { name: 'Chaleco Tactico', desc: '+25 vida maxima',       max: 4, icon: '🦺', fx: () => { P.maxHp += 25; P.hp += 25; } },
-  cadena:  { name: 'Cadena de Oro',   desc: '+15% dano',             max: 4, icon: '📿', fx: () => P.dmgMul *= 1.15 },
-  iman:    { name: 'Iman de Yonke',   desc: '+45% rango de recogida',max: 3, icon: '🧲', fx: () => P.magnet *= 1.45 },
+  chaleco: { name: 'Chaleco Táctico', desc: '+25 vida máxima',       max: 4, icon: '🦺', fx: () => { P.maxHp += 25; P.hp += 25; } },
+  cadena:  { name: 'Cadena de Oro',   desc: '+15% daño',             max: 4, icon: '📿', fx: () => P.dmgMul *= 1.15 },
+  iman:    { name: 'Imán de Yonke',   desc: '+45% rango de recogida',max: 3, icon: '🧲', fx: () => P.magnet *= 1.45 },
   tacos:   { name: 'Tacos de Barbacoa',desc: 'Regenera 1 vida/3s',   max: 3, icon: '🌮', fx: () => P.regen += 1 },
-  cohetes: { name: 'Polvora Extra',   desc: '+20% area de efecto',   max: 3, icon: '🧨', fx: () => P.area *= 1.2 },
+  cohetes: { name: 'Pólvora Extra',   desc: '+20% área de efecto',   max: 3, icon: '🧨', fx: () => P.area *= 1.2 },
 };
 let wcd = {};   // cooldowns por arma
 function upgradePool() {
@@ -36329,40 +36359,46 @@ function updateAllies(dt) {
 }
 
 
-// tabla de oleadas: [minuto, tipos, ritmo de spawn (frames), hp x, cantidad max]
+// tabla de oleadas: [segundo, tipos, ritmo de spawn (frames), hp x, cantidad max]
+/* V116.1.1 · La vida (hpx, y la de los jefes) se subió para que la horda vuelva a llegar a Sofía. Las tablas eran de cuando
+   casi ningún tiro pegaba: la rejilla medía a cada enemigo como un punto en sus pies y, de 48 tiros a un blanco quieto,
+   acertaban 6 de la pistola. La V114 lo arregló (48 de 48) sin tocar la vida, y la Calle en Normal se ganaba sin moverse.
+   Se midió con partidas simuladas de 15 minutos: CAMBIOS_V116_1_1.txt. El primer minuto sigue siendo una bala, una rata.
+   Valores de antes · Calle: 1, 1.1, 1.25, 1.45, 1.7, 2, 1.9, 2.2, 2.6 · Asilo: 1, 1.12, 1.28, 1.5, 1.75, 2.05, 2.45, 2.95,
+   3.5 · Jefes: 700, 1600, 3200 y 5200; en el Asilo, 760, 1700, 3400 y 5400. */
 const WAVES = [
-  { t: 0,   types: ['rata'],                          rate: 55, hpx: 1.0, cap: 22 },
-  { t: 60,  types: ['rata', 'band'],                  rate: 45, hpx: 1.1, cap: 32 },
-  { t: 120, types: ['band', 'muni'],                  rate: 38, hpx: 1.25, cap: 42 },
-  { t: 200, types: ['muni', 'cjng'],                  rate: 32, hpx: 1.45, cap: 52 },
-  { t: 300, types: ['cjng', 'mach', 'band'],          rate: 26, hpx: 1.7, cap: 62 },
-  { t: 420, types: ['mach', 'fed', 'cjng', 'dron'],               rate: 21, hpx: 2.0, cap: 74 },
-  { t: 540, types: ['fed', 'biker', 'cjng', 'bruto'],             rate: 20, hpx: 1.9, cap: 76 },   // V69 acantilado oleada 7 suavizado
-  { t: 660, types: ['biker', 'fed', 'diablo_e', 'dron', 'bruto'],  rate: 17, hpx: 2.2, cap: 84 },
-  { t: 780, types: ['diablo_e', 'biker', 'cerdo_e', 'dron', 'bruto'], rate: 15, hpx: 2.6, cap: 90 },
+  { t: 0,   types: ['rata'],                          rate: 55, hpx: 1.15, cap: 22 },
+  { t: 60,  types: ['rata', 'band'],                  rate: 45, hpx: 2.2, cap: 32 },
+  { t: 120, types: ['band', 'muni'],                  rate: 38, hpx: 4.4, cap: 42 },
+  { t: 200, types: ['muni', 'cjng'],                  rate: 32, hpx: 7, cap: 52 },
+  { t: 300, types: ['cjng', 'mach', 'band'],          rate: 26, hpx: 9.5, cap: 62 },
+  { t: 420, types: ['mach', 'fed', 'cjng', 'dron'],               rate: 21, hpx: 10.8, cap: 74 },
+  { t: 540, types: ['fed', 'biker', 'cjng', 'bruto'],             rate: 20, hpx: 8.7, cap: 76 },   // V69 acantilado oleada 7 suavizado
+  { t: 660, types: ['biker', 'fed', 'diablo_e', 'dron', 'bruto'],  rate: 17, hpx: 7.5, cap: 84 },
+  { t: 780, types: ['diablo_e', 'biker', 'cerdo_e', 'dron', 'bruto'], rate: 15, hpx: 6.5, cap: 90 },
 ];
 const BOSSES = [
-  { t: 240, kind: 'cerdo',  hp: 700,  name: 'EL CERDO NARCO' },
-  { t: 480, kind: 'parca',  hp: 1600, name: 'LA PARCA' },
-  { t: 720, kind: 'diablo', hp: 3200, name: 'EL DIABLO' },
-  { t: 840, kind: 'verdugo', hp: 5200, name: 'EL VERDUGO DEL PUENTE' },
+  { t: 240, kind: 'cerdo',  hp: 1120,  name: 'EL CERDO NARCO' },
+  { t: 480, kind: 'parca',  hp: 2560, name: 'LA PARCA' },
+  { t: 720, kind: 'diablo', hp: 5120, name: 'EL DIABLO' },
+  { t: 840, kind: 'verdugo', hp: 7800, name: 'EL VERDUGO DEL PUENTE' },
 ];
 const WAVES_ASH = [
-  { t: 0,   types: ['zombi_cam'],                                         rate: 48, hpx: 1.0, cap: 26 },
-  { t: 60,  types: ['zombi_cam', 'zombi_corr'],                           rate: 40, hpx: 1.12, cap: 36 },
-  { t: 120, types: ['zombi_cam', 'zombi_corr', 'zombi_escup'],            rate: 34, hpx: 1.28, cap: 46 },
-  { t: 200, types: ['zombi_corr', 'zombi_escup', 'zombi_enfermero'],      rate: 29, hpx: 1.5, cap: 56 },
-  { t: 300, types: ['zombi_enfermero', 'zombi_escup', 'zombi_corr'],      rate: 24, hpx: 1.75, cap: 66 },
-  { t: 420, types: ['zombi_enfermero', 'zombi_abom', 'zombi_escup'],      rate: 20, hpx: 2.05, cap: 76 },
-  { t: 540, types: ['zombi_abom', 'zombi_enfermero', 'zombi_corr'],       rate: 17, hpx: 2.45, cap: 86 },
-  { t: 660, types: ['zombi_abom', 'zombi_escup', 'zombi_enfermero'],      rate: 15, hpx: 2.95, cap: 94 },
-  { t: 780, types: ['zombi_abom', 'zombi_enfermero', 'zombi_corr', 'zombi_escup'], rate: 13, hpx: 3.5, cap: 102 },
+  { t: 0,   types: ['zombi_cam'],                                         rate: 48, hpx: 1.15, cap: 26 },
+  { t: 60,  types: ['zombi_cam', 'zombi_corr'],                           rate: 40, hpx: 1.7, cap: 36 },
+  { t: 120, types: ['zombi_cam', 'zombi_corr', 'zombi_escup'],            rate: 34, hpx: 2.7, cap: 46 },
+  { t: 200, types: ['zombi_corr', 'zombi_escup', 'zombi_enfermero'],      rate: 29, hpx: 4.35, cap: 56 },
+  { t: 300, types: ['zombi_enfermero', 'zombi_escup', 'zombi_corr'],      rate: 24, hpx: 6.8, cap: 66 },
+  { t: 420, types: ['zombi_enfermero', 'zombi_abom', 'zombi_escup'],      rate: 20, hpx: 8.6, cap: 76 },
+  { t: 540, types: ['zombi_abom', 'zombi_enfermero', 'zombi_corr'],       rate: 17, hpx: 8.8, cap: 86 },
+  { t: 660, types: ['zombi_abom', 'zombi_escup', 'zombi_enfermero'],      rate: 15, hpx: 8.4, cap: 94 },
+  { t: 780, types: ['zombi_abom', 'zombi_enfermero', 'zombi_corr', 'zombi_escup'], rate: 13, hpx: 9.5, cap: 102 },
 ];
 const BOSSES_ASH = [
-  { t: 240, kind: 'el_carnicero',   hp: 760,  name: 'EL CARNICERO DEL PABELLÓN' },
-  { t: 480, kind: 'madre_asilo',    hp: 1700, name: 'SOR CENIZA DEL ASILO' },
-  { t: 720, kind: 'el_nigromante',  hp: 3400, name: 'EL NIGROMANTE DEL NECRONOMICÓN' },
-  { t: 840, kind: 'rey_ceniza',     hp: 5400, name: 'EL REY DE LAS CENIZAS · ASH' },
+  { t: 240, kind: 'el_carnicero',   hp: 1216,  name: 'EL CARNICERO DEL PABELLÓN' },
+  { t: 480, kind: 'madre_asilo',    hp: 2720, name: 'SOR CENIZA DEL ASILO' },
+  { t: 720, kind: 'el_nigromante',  hp: 5440, name: 'EL NIGROMANTE DEL NECRONOMICÓN' },
+  { t: 840, kind: 'rey_ceniza',     hp: 8640, name: 'EL REY DE LAS CENIZAS · ASH' },
 ];
 const activeWaves = () => GAME.mode === 'ash' ? WAVES_ASH : WAVES;
 const activeBosses = () => GAME.mode === 'ash' ? BOSSES_ASH : BOSSES;
@@ -36388,14 +36424,14 @@ const ETYPES = {
   zombi_enfermero: { g: 'zombi_enfermero', hp: 62,  spd: 1.05, dmg: 15, h: 68, r: 19, score: 7,  xp: 3 },
   zombi_abom:      { g: 'zombi_abom',      hp: 155, spd: 0.72, dmg: 22, h: 88, r: 23, score: 14, xp: 5 },
   // jefes
-  cerdo:    { g: 'rata',  hp: 700, spd: 0.95, dmg: 22, h: 118, r: 33, score: 100, xp: 30, boss: true },
-  parca:    { g: 'parca',  hp: 1600,spd: 1.15, dmg: 26, h: 128, r: 36, score: 250, xp: 50, boss: true },
-  diablo:   { g: 'diablo', hp: 3200,spd: 1.25, dmg: 32, h: 138, r: 39, score: 500, xp: 80, boss: true },
-  verdugo:  { g: 'verdugo',hp: 5200,spd: 1.05, dmg: 42, h: 156, r: 44, score: 1200,xp: 140,boss: true },
-  el_carnicero:  { g: 'el_carnicero',  hp: 760,  spd: 1.02, dmg: 22, h: 122, r: 34, score: 120, xp: 34, boss: true },
-  madre_asilo:   { g: 'madre_asilo',   hp: 1700, spd: 1.18, dmg: 27, h: 132, r: 37, score: 260, xp: 54, boss: true },
-  el_nigromante: { g: 'el_nigromante', hp: 3400, spd: 1.22, dmg: 32, h: 142, r: 40, score: 520, xp: 85, boss: true },
-  rey_ceniza:    { g: 'rey_ceniza',    hp: 5400, spd: 1.10, dmg: 42, h: 158, r: 45, score: 1400,xp: 160,boss: true },
+  cerdo:    { g: 'rata',  hp: 1120, spd: 0.95, dmg: 22, h: 118, r: 33, score: 100, xp: 30, boss: true },
+  parca:    { g: 'parca',  hp: 2560,spd: 1.15, dmg: 26, h: 128, r: 36, score: 250, xp: 50, boss: true },
+  diablo:   { g: 'diablo', hp: 5120,spd: 1.25, dmg: 32, h: 138, r: 39, score: 500, xp: 80, boss: true },
+  verdugo:  { g: 'verdugo',hp: 7800,spd: 1.05, dmg: 42, h: 156, r: 44, score: 1200,xp: 140,boss: true },
+  el_carnicero:  { g: 'el_carnicero',  hp: 1216,  spd: 1.02, dmg: 22, h: 122, r: 34, score: 120, xp: 34, boss: true },
+  madre_asilo:   { g: 'madre_asilo',   hp: 2720, spd: 1.18, dmg: 27, h: 132, r: 37, score: 260, xp: 54, boss: true },
+  el_nigromante: { g: 'el_nigromante', hp: 5440, spd: 1.22, dmg: 32, h: 142, r: 40, score: 520, xp: 85, boss: true },
+  rey_ceniza:    { g: 'rey_ceniza',    hp: 8640, spd: 1.10, dmg: 42, h: 158, r: 45, score: 1400,xp: 160,boss: true },
 };
 function spawnEnemy(kind, hpx, forceBoss) {
   const d = ETYPES[kind], diff=getDifficulty();
@@ -36552,9 +36588,9 @@ function update(dt) {
     P.y += (dy / dm) * P.speed * 2.5 * dt;
     P.moving = true;
     for (const e of enemies) {
-      if (e.dieT >= 0 || e._dashHit === GAME.tick) continue;
+      if (e.dieT >= 0 || e._dashHit === P.dashId) continue;   // V116.1.1: un golpe por esquiva a cada enemigo (antes, uno por cuadro: 10)
       if (Math.hypot(e.x - P.x, e.y - P.y) < e.r + 36) {
-        e._dashHit = GAME.tick;
+        e._dashHit = P.dashId;
         damageEnemy(e, Math.round((14 + P.lvl * 2) * P.dmgMul), false);
       }
     }
@@ -36662,7 +36698,10 @@ function update(dt) {
   for (const s of enemyShots) {
     s.x += s.vx * dt; s.y += s.vy * dt; s.t += dt;
     if (P.iframes <= 0 && Math.hypot(s.x - P.x, s.y - (P.y - 22)) < s.r + P.r * 0.85) {
-      s.dead = true; P.hp -= s.dmg; P.hurtT = 12; P.iframes = 36;
+      s.dead = true;
+      if (P.shieldT > 0) { P.shieldT = 0; P.iframes = 50; AC.sfx('level');   // V116.1.1: el escudo de la V114 también para escupitajos
+        pops.push({ x: P.x, y: P.y - 72, txt: '¡ESCUDO!', c: '#8fe4ff', t: 0, dur: 55, big: true }); continue; }
+      P.hp -= s.dmg; P.hurtT = 12; P.iframes = 36;
       GAME.shake = 5; AC.sfx('hurt');
       pops.push({ x: P.x, y: P.y - 60, txt: '-' + s.dmg, c: '#84ff4d', t: 0, dur: 45 });
       if (P.hp <= 0) { endRun(false); return; }
@@ -36699,18 +36738,25 @@ function update(dt) {
     // La cuadrícula filtra candidatos; segmentCircleHit conserva la prueba exacta.
     enemyGrid.forEachProjectileHit({ prevX, prevY:prevY + (b.h || 0), x:b.x, y:b.y + (b.h || 0), r:b.r || 6 }, e => {
       if (e.dieT >= 0) return;
+      /* V116.1.1 · Un proyectil golpea una vez a cada enemigo. Las balas que atraviesan pegaban en cada cuadro que pasaban
+         dentro del cuerpo (hasta 8 golpes de una sola bala) y la calavera gastaba todos sus rebotes en el primero. */
+      if (b.tocados && b.tocados.has(e)) return;
+      if (b.pierce || b.kind === 'parca') (b.tocados = b.tocados || new Set()).add(e);
       const sparkColor = b.kind === 'ally' ? (b.color || '#9ff') : b.kind === 'parca' ? '#e77bff' : b.kind === 'fireball' ? '#ff7438' : '#ffd75a';
       spawnImpactSparks(b.x, b.y + (b.h || 0), sparkColor, b.kind === 'fireball' ? 10 : 7);
       if (b.kind === 'bala') { GAME.shake = Math.max(GAME.shake, 0.8); GAME.hitStop = Math.max(GAME.hitStop, 0.45); }
       if (b.kind === 'ally') { GAME.shake = Math.max(GAME.shake, 0.35); }
       damageEnemy(e, b.dmg, b.kind === 'parca');
       if (b.kind === 'parca') {
-        b.bounces--; e._skullMark = GAME.tick;
+        b.bounces--;
         if (b.bounces <= 0) { b.dead = true; return false; }
-        let best = null, bd = 1e9;
-        enemyGrid.queryRadius(b.x, b.y, 420, o => { if (o.dieT >= 0 || o._skullMark === GAME.tick) return; const d2=Math.hypot(o.x-b.x,o.y-b.y); if(d2<bd){bd=d2;best=o;} });
-        if (best && bd < 420) { const m2 = bd || 1; b.vx = (best.x - b.x) / m2 * 6.5; b.vy = (best.y - b.y) / m2 * 6.5; }
-        else b.dead = true;
+        // Salta al más cercano que no haya tocado; si ya tocó a todos, vuelve a empezar con cualquiera que no sea este.
+        const otro = () => { let best = null, bd = 420; enemyGrid.queryRadius(b.x, b.y, 420, o => { if (o.dieT >= 0 || b.tocados.has(o)) return;
+          const d = Math.hypot(o.x - b.x, o.y - o.h * 0.48 - b.y); if (d < bd) { bd = d; best = o; } }); return best; };
+        let sigue = otro(); if (!sigue) { b.tocados = new Set([e]); sigue = otro(); }
+        if (!sigue) { b.dead = true; return false; }
+        const ax = sigue.x - b.x, ay = sigue.y - sigue.h * 0.48 - b.y, am = Math.hypot(ax, ay) || 1;
+        b.vx = ax / am * 6.5; b.vy = ay / am * 6.5; return false;
       } else if (!b.pierce) { b.dead = true; return false; }
     });
     if (b.t > (b.life || 120) || b.x < -60 || b.x > ARENA.w + 60 || b.y < -60 || b.y > ARENA.h + 80) b.dead = true;
@@ -36804,7 +36850,7 @@ function update(dt) {
       else if (pk.kind === 'escudo') { P.shieldT = 1200;
         pops.push({ x: P.x, y: P.y - 78, txt: '🛡 ESCUDO LISTO', c: '#8fe4ff', t: 0, dur: 80, big: true }); }
       else if (pk.kind === 'municion') { P.ammoT = 720;
-        pops.push({ x: P.x, y: P.y - 78, txt: '🔫 MUNICION: CADENCIA +60%', c: '#ffd24a', t: 0, dur: 80, big: true }); }
+        pops.push({ x: P.x, y: P.y - 78, txt: '🔫 MUNICIÓN: CADENCIA +60%', c: '#ffd24a', t: 0, dur: 80, big: true }); }
       else { GAME.coins += 5; P.xp += 3;
         pops.push({ x: P.x, y: P.y - 78, txt: '◆ CRISTAL +5 MONEDAS +3 XP', c: '#37d6ff', t: 0, dur: 80, big: true }); }
       spawnLightBurst(P.x, P.y - 30, '#ffe9b0', 44);
@@ -36869,7 +36915,7 @@ function update(dt) {
 let pgKickHintDone = false;
 function performDash() {
   if (GAME.state !== 'PLAY' || P.dashCd > 0) return false;
-  P.dashT = 10;
+  P.dashT = 10; P.dashId++;
   P.dashCd = 65;
   P.iframes = Math.max(P.iframes, 22);
   AC.sfx('dash');
@@ -37751,9 +37797,7 @@ function drawWorld() {
     CX.fillStyle = rg;
     CX.beginPath(); CX.ellipse(px, py, b.rad, b.rad * 0.5, 0, 0, Math.PI * 2); CX.fill();
     CX.restore();
-    if (Atlas.has('powers', 'fire_tornado') && GAME.tick % 3 === 0) {
-      Atlas.draw('powers', 'fire_tornado', b.t + b.x, px + (Math.random()*b.rad*1.2 - b.rad*0.6), py + 8, 40, false, 0.8);
-    }
+    pgFuegoCharco(px, py, b);
   }
 
   // ── monedas ──
@@ -37798,7 +37842,7 @@ function drawWorld() {
 
   // ── objetos recogibles V114: anillo, icono y nombre, sin tapar el juego ──
   const PKDEF = { torta: ['🌮', 'TORTA', '#7dff9a'], escudo: ['🛡', 'ESCUDO', '#8fe4ff'],
-    municion: ['🔫', 'MUNICION', '#ffd24a'], cristal: ['◆', 'CRISTAL', '#37d6ff'] };
+    municion: ['🔫', 'MUNICIÓN', '#ffd24a'], cristal: ['◆', 'CRISTAL', '#37d6ff'] };
   for (const pk of pickups) {
     const px = sx(pk.x), py = sy(pk.y) + Math.sin(GAME.tick * 0.14 + pk.phase) * 3;
     if (px < -50 || px > W + 50 || py < -50 || py > H + 50) continue;
@@ -37899,9 +37943,7 @@ function drawWorld() {
       if (b.ally === 'viridiana') { CX.strokeStyle = '#fff'; CX.lineWidth = 1; CX.beginPath(); CX.arc(0, 0, 9 + Math.sin(GAME.tick * .2) * 2, 0, Math.PI * 2); CX.stroke(); }
       CX.restore(); continue;
     }
-    if (b.kind === 'fireball' && Atlas.has('powers', 'fireball')) {
-      Atlas.draw('powers', 'fireball', b.t, px, py + 14, 26, b.vx < 0, 1); continue;
-    }
+    if (b.kind === 'fireball') { pgBolaFuego(px, py, Math.atan2(sy(b.y + b.vy) - py, b.vx), b.t); continue; }
     if (b.kind === 'parca') {
       CX.save(); CX.translate(px, py);
       CX.shadowColor = '#ff44ff'; CX.shadowBlur = 10;
@@ -37990,6 +38032,46 @@ function drawWorld() {
   }
 }
 
+/* V116.1.1 · Fuego dibujado aquí. En el atlas, «fireball» y «fire_tornado» son un soldado recortado de una hoja de
+   personajes: con Poder de Fuego Sofía lanzaba soldaditos y la molotov los hacía parpadear dentro del charco. */
+function pgLengua(c, x, y, w, h, vaiven) {   // lengua de fuego con la base en (x, y)
+  c.beginPath(); c.moveTo(x - w, y);
+  c.quadraticCurveTo(x - w * 1.2, y - h * 0.45, x + vaiven, y - h);
+  c.quadraticCurveTo(x + w * 1.2, y - h * 0.45, x + w, y);
+  c.quadraticCurveTo(x, y + w * 0.7, x - w, y); c.fill();
+}
+let PG_BOLAS = null;   // tres cuadros de la bola, a 4 puntos por unidad: vuela hacia la derecha con la cola atrás
+function pgBolaFuego(px, py, angulo, t) {
+  if (!PG_BOLAS) PG_BOLAS = [0, 1, 2].map(k => {
+    const c = document.createElement('canvas'); c.width = 224; c.height = 128;
+    const x = c.getContext('2d'); x.scale(4, 4); x.translate(40, 16);
+    const g = x.createRadialGradient(0, 0, 2, 0, 0, 15);
+    g.addColorStop(0, 'rgba(255,170,60,.75)'); g.addColorStop(0.5, 'rgba(255,96,20,.32)'); g.addColorStop(1, 'rgba(255,60,0,0)');
+    x.fillStyle = g; x.beginPath(); x.arc(0, 0, 15, 0, Math.PI * 2); x.fill();
+    x.rotate(-Math.PI / 2);   // las lenguas salen hacia atrás del vuelo
+    x.fillStyle = '#ff5a14'; pgLengua(x, 0, 0, 8.5, 30 + k * 3, (k - 1) * 4);
+    x.fillStyle = '#ff9a24'; pgLengua(x, 0, 0, 6.4, 20 + (2 - k) * 3, (1 - k) * 3);
+    x.fillStyle = '#ffd25a'; pgLengua(x, 0, 0, 4.4, 12 + k * 2, (k - 1) * 2);
+    x.fillStyle = '#fff6d0'; x.beginPath(); x.arc(0, -0.5, 3.6, 0, Math.PI * 2); x.fill();
+    return c;
+  });
+  CX.save(); CX.translate(px, py); CX.rotate(angulo); CX.imageSmoothingEnabled = true;
+  CX.drawImage(PG_BOLAS[(t / 4 | 0) % 3], -40, -16, 56, 32); CX.restore();
+}
+function pgFuegoCharco(px, py, b) {
+  const n = 7, fin = Math.max(0, Math.min(1, (b.dur - b.t) / 24));
+  CX.save(); CX.globalAlpha = 0.85 * fin;
+  for (let i = 0; i < n; i++) {   // de atrás hacia adelante, para que las lenguas cercanas tapen a las lejanas
+    const lado = (i * 0.618 + b.x * 0.013) % 1 * 2 - 1, y = (i + 0.5) / n * 2 - 1;
+    const x = px + lado * b.rad * 0.72 * Math.sqrt(1 - y * y), base = py + y * b.rad * 0.36;
+    const vivo = 0.62 + 0.38 * Math.sin(GAME.tick * 0.23 + i * 1.9), v = Math.sin(GAME.tick * 0.13 + i * 2.3) * 4;
+    const h = (15 + b.rad * 0.2) * vivo, w = 4.5 + b.rad * 0.04;
+    CX.fillStyle = '#ff5a14'; pgLengua(CX, x, base, w, h, v);
+    CX.fillStyle = '#ffb02e'; pgLengua(CX, x, base, w * 0.62, h * 0.66, v * 0.7);
+    CX.fillStyle = '#fff0b0'; pgLengua(CX, x, base, w * 0.3, h * 0.34, v * 0.4);
+  }
+  CX.restore();
+}
 function drawPlayer(sx, sy) {
   const px = sx(P.x), py = sy(P.y);
   // V71 · Contraste de Sofía entre la horda: halo cálido y anillo en el suelo (siempre visible).
@@ -38053,8 +38135,9 @@ function drawPlayer(sx, sy) {
     CX.fillRect(0, -2.5, 15, 5); CX.fillRect(2, 2, 4, 7); CX.restore();
   }
   if (P.hurtT > 0) {
-    CX.save(); CX.globalCompositeOperation = 'lighter'; CX.globalAlpha = 0.3;
-    CX.fillStyle = '#ff4444'; CX.fillRect(px - 16, py - 56, 32, 56); CX.restore();
+    CX.imageSmoothingEnabled = true;
+    Atlas.flash('player', anim, animTime, px, py, PG_SOFIA_H, P.face < 0, '#ff4444', 0.42 * alpha);
+    CX.imageSmoothingEnabled = previousSmoothing;
   }
 }
 function drawCustomEnemy(e, px, py, h, alpha) {
@@ -38248,8 +38331,8 @@ function drawEnemy(e, sx, sy) {
     CX.globalAlpha = 1;
   }
   if (e.hitT > 0 && e.dieT < 0) {
-    CX.save(); CX.globalCompositeOperation = 'lighter'; CX.globalAlpha = 0.45;
-    CX.fillStyle = '#fff'; CX.fillRect(px - e.h*0.3, py - hh, e.h*0.6, hh); CX.restore();
+    if (!customEnemy) Atlas.flash(e.g, anim, t, px, py, hh, e.face < 0, '#fff', 0.45);
+    else { CX.save(); CX.globalCompositeOperation = 'lighter'; drawCustomEnemy(e, px, py, hh, 0.8); CX.restore(); }
   }
   // barra de vida (solo danados y jefes)
   if (e.dieT < 0 && (e.boss || e.hp < e.maxHp)) {
@@ -38296,12 +38379,18 @@ function drawHUD() {
   const dashPct = P.dashCd <= 0 ? 1 : Math.max(0, 1 - P.dashCd / 65);
   CX.fillStyle = 'rgba(6,8,16,.72)'; CX.fillRect(B.vida.x, B.vida.y + B.vida.h + 1, B.vida.w, 4);
   CX.fillStyle = dashPct >= 1 ? '#37d6ff' : '#4a7a92'; CX.fillRect(B.vida.x, B.vida.y + B.vida.h + 1, B.vida.w * dashPct, 4);
-  /* Armas equipadas con nombre y nivel (se encoge la fuente si hay muchas). */
-  const armas = Object.keys(P.weapons).map(k => WEAPONS[k].icon + ' ' + WEAPONS[k].name + ' ' + P.weapons[k]);
-  const pasivas = Object.keys(P.passives).map(k => PASSIVES[k].icon + ' ' + PASSIVES[k].name);
-  const lineaArmas = armas.concat(pasivas).join('  ·  ') || 'Sin armas';
-  let fs = 11; CX.font = 'bold ' + fs + 'px "Courier New"';
-  while (CX.measureText(lineaArmas).width > B.armas.w && fs > 8) { fs--; CX.font = 'bold ' + fs + 'px "Courier New"'; }
+  /* Armas equipadas con nombre y nivel. V116.1.1: si no caben en su caja (con muchas se encimaban con COMBO, HORDA y
+     ALIADOS), las mejoras quedan en su icono; si aún no caben, también las armas, con su nivel. */
+  const armas = Object.keys(P.weapons), pasivas = Object.keys(P.passives), iconos = pasivas.map(k => PASSIVES[k].icon).join('');
+  const conNombre = armas.map(k => WEAPONS[k].icon + ' ' + WEAPONS[k].name + ' ' + P.weapons[k]);
+  let lineaArmas = 'Sin armas', fs = 11;
+  for (const linea of [conNombre.concat(pasivas.map(k => PASSIVES[k].icon + ' ' + PASSIVES[k].name)).join('  ·  '),
+    conNombre.concat(iconos || []).join('  ·  '), armas.map(k => WEAPONS[k].icon + P.weapons[k]).concat(iconos || []).join('  ')]) {
+    if (!linea) break;
+    lineaArmas = linea; fs = 12;
+    do { fs--; CX.font = 'bold ' + fs + 'px "Courier New"'; } while (CX.measureText(linea).width > B.armas.w && fs > 9);
+    if (CX.measureText(linea).width <= B.armas.w) break;
+  }
   txt(lineaArmas, B.armas.x, B.armas.y + 14, 'bold ' + fs + 'px "Courier New"', '#ffe9b0');
   /* Aliados con nombre y horda de llegada (el desbloqueo no cambia). */
   const corto = { stoker: 'Stoker', viridiana: 'Viridiana', nino_piedras: 'Niño' };
@@ -38491,8 +38580,8 @@ function drawTitle() {
   }
   /* Sofía grande a la derecha, con resplandor, sin tapar botones. */
   const tiles = pgMakeTiles();
-  CX.drawImage(tiles.glow, W * 0.885 - 78, H * 0.80 - 118, 156, 156);
-  Atlas.draw('player', 'idle', GAME.tick, W * 0.885, H * 0.80, 118, false, 1);
+  CX.drawImage(tiles.glow, W * 0.925 - 78, H * 0.80 - 118, 156, 156);
+  Atlas.draw('player', 'idle', GAME.tick, W * 0.925, H * 0.80, 118, false, 1);
   CX.globalAlpha = 0.72 + 0.28 * (0.5 + 0.5 * Math.sin(GAME.tick * 0.1));
   titulo('— TOCA PARA EMPEZAR —', H * 0.655, 'bold 19px "Courier New"', '#ffd24a');
   CX.globalAlpha = 1;
@@ -38560,7 +38649,7 @@ function drawOver() {
     CX.fillText(isAsh ? '¡ASILO PURGADO!' : '¡SOBREVIVISTE!', W / 2, H * 0.36);
     CX.shadowBlur = 0;
     CX.fillStyle = '#fff'; CX.font = '15px "Courier New"';
-    CX.fillText(isAsh ? 'la noche del asilo cayó ante tu sierra y boomstick' : 'el fugitivo vivio para contarla', W / 2, H * 0.44);
+    CX.fillText(isAsh ? 'la noche del asilo cayó ante tu sierra y boomstick' : 'Sofía vivió para contarla', W / 2, H * 0.44);
   } else {
     CX.shadowColor = '#ff3344'; CX.shadowBlur = 20;
     CX.fillStyle = '#ff3344'; CX.font = 'bold 44px Impact, "Courier New"';
@@ -38580,7 +38669,7 @@ function drawOver() {
   CX.fillStyle='#ffd24a'; CX.font='bold 12px "Courier New"';
   CX.fillText('dificultad: '+DIFFICULTIES[GAME.difficulty].label,W/2,H*0.72);
   CX.fillStyle = '#ffd24a'; CX.font = 'bold 16px "Courier New"';
-  CX.fillText('— toca para volver al menu —', W / 2, H * 0.79);
+  CX.fillText('— toca para volver al menú —', W / 2, H * 0.79);
 }
 
 // ── LOOP PRINCIPAL (timestep fijo) ───────────────────────────────────────────
@@ -38594,8 +38683,8 @@ function loop(ts) {
   while (acc >= 16.667) { update(1); acc -= 16.667; }
   if (GAME.state === 'TITLE' || GAME.state === 'OVER') GAME.tick++;
   pgBusyStress(ts);
+  adaptBridge(ts, elapsed);   // V116.1.1: antes de dibujar; cambiar el tamaño del lienzo lo borra y se veía un cuadro negro
   draw();
-  adaptBridge(ts, elapsed);
   pgUpdateMetrics(ts);
 }
 pgApplyDomOptions(); updateMusicButton(AC.musicOn);

@@ -1,0 +1,118 @@
+V116.1.1 · REPASO DESPUÉS DE UNIR (Puente Grande, calidad gráfica y actualización)
+Fecha: 22-12-2026. Rama: claude/fervent-meitner-hi18hw.
+
+Motivo: «Continua». La V116.1.0 dejó anotado lo que faltaba: correr las pruebas de navegador de la línea 116, balancear
+Puente Grande y revisar el rendimiento. Al hacerlo salieron errores que no se veían en las pruebas rápidas. Aquí se
+corrigen. No se quitó ni se agregó ningún nivel o modo, y el progreso guardado sirve igual.
+
+1. PUENTE GRANDE: GOLPES Y VIDA
+   - La esquiva golpeaba al mismo enemigo en cada cuadro: 10 golpes por esquiva (160 de daño en nivel 1). Ahora es un
+     golpe por esquiva a cada enemigo (16 en nivel 1, 54 en nivel 20), como dice su texto.
+   - Un proyectil golpea una sola vez a cada enemigo. Antes, con el arma en nivel 5:
+       · la bala de pistola que atraviesa pegaba hasta 8 veces al mismo;
+       · la bola de fuego que atraviesa, hasta 16 veces;
+       · la Calavera Maldita gastaba sus 7 rebotes en el primer enemigo. Ahora salta a otro: 5 enemigos en fila reciben
+         un golpe cada uno, y solo entonces repite.
+   - El escudo de la V114 también para los escupitajos. Solo paraba los golpes de cuerpo.
+   - Vida de los enemigos (tablas WAVES, WAVES_ASH y la vida de los 8 jefes).
+       · Por qué: la Calle en Normal, y hasta en Difícil, se ganaba SIN MOVERSE. Venía de la V114, que corrigió la
+         puntería: antes la rejilla de choques medía a cada enemigo como un punto en sus pies y, de 48 tiros a un blanco
+         quieto, acertaban 6 de la pistola, 6 de la calavera, 4 a 6 bolas de fuego y 22 de la escopeta. Con la V114
+         aciertan 48, 48, 36 y 48. Ese arreglo está bien y se queda; lo que faltaba era que la vida de los enemigos
+         siguiera pensada para armas que casi no pegaban.
+       · Qué: la vida sube con las hordas y cada horda trae más que la anterior. El primer minuto no cambia para quien
+         juega: una bala por rata y dos por zombi. Los jefes tienen 1,6 veces la vida de antes (el Verdugo, 1,5) y caen
+         en un tiempo parecido al del juego original.
+       · Las hordas, sus tiempos, sus tipos, el daño, la velocidad y las dificultades no se tocaron. Los valores de
+         antes quedaron escritos en el comentario de la tabla, por si se quieren de vuelta.
+       · Cómo se midió: partidas completas simuladas de 15 minutos, con el mismo jugador automático en todas las
+         versiones. «Normal» se mueve y se equivoca 18 de cada 100 veces; «torpe» 28; «lento» 35 y reacciona cada medio
+         segundo; «quieto» no da un paso (dispara solo y golpea al que se le acerca). Un jugador automático no es una
+         persona: sirve para comparar versiones, no para saber qué tan difícil le parecerá a alguien. Falta jugarlo.
+       · Resultados: partidas ganadas y vida que pierde Sofía por minuto. Si las pierde, cuánto dura (mediana):
+
+           CALLE               original (V98)       V116                 V116.1.1
+           quieto · Fácil      3 de 4 · 39          4 de 4 · 10          2 de 4 · 30
+           quieto · Normal     1 de 8 · 2,7 min     3 de 3 · 13          0 de 6 · 2,4 min
+           quieto · Difícil    0 de 3 · 2,0 min     3 de 3 · 7           0 de 3 · 2,2 min
+           torpe · Normal      3 de 3 · 63          3 de 3 · 0,5         4 de 4 · 42
+           lento · Normal      3 de 3 · 105         3 de 3 · 4           4 de 4 · 50
+           lento · Difícil     1 de 4 · 2,5 min     3 de 3 · 3           4 de 4 · 100
+           normal · Normal     3 de 3 · 27          3 de 3 · 0           4 de 4 · 11
+           normal · Difícil    3 de 3 · 49          3 de 3 · 0,3         4 de 4 · 40
+
+           ASILO               original (V68.1)     V116.1.0 (*)         V116.1.1
+           quieto · Normal     0 de 3 · 2,5 min     0 de 3 · 2,4 min     0 de 3 · 2,6 min
+           torpe · Normal      3 de 3 · 68          3 de 3 · 3           4 de 4 · 49
+           normal · Difícil    6 de 6 · 56          6 de 6 · 1           4 de 4 · 46
+           lento · Difícil     0 de 6 · 4,5 min     6 de 6 · 7           4 de 4 · 160
+           (*) con la esquiva ya corregida, que en estas partidas casi no influye (menos de 1 % del daño).
+
+       · En claro: a quien se mueve le va un poco mejor que en el original y quien se queda quieto vuelve a perder. Lo que
+         sí cambia: un enemigo común aguanta de 1 a 3 segundos desde el primer golpe; en el original eran de 0,6 a 1,4,
+         pero la mayoría de los tiros no le daba. Un jefe cae en unos 9 segundos.
+
+2. PUENTE GRANDE: CÓMO SE VE
+   - Se dibuja al tamaño de la pantalla. En un monitor Full HD el lienzo era de 960×540 y se estiraba al doble, con las
+     letras a cuadros; ahora es de 1920×1080. Se quitó image-rendering:pixelated.
+   - Calidad automática para todos: solo funcionaba con ?qa=1, así que en un teléfono lento se quedaba lento. Sigue la
+     opción «Calidad gráfica» del juego: AUTOMÁTICA se ajusta sola, RENDIMIENTO queda en 0,7, y MÁXIMA y el 4K que
+     alguien eligió no se tocan.
+   - El destello al recibir un golpe era un rectángulo de luz alrededor del enemigo o de Sofía. Ahora se ilumina su
+     silueta.
+   - El fuego es fuego. En el atlas, «fireball» y «fire_tornado» son un soldado recortado: con Poder de Fuego Sofía
+     lanzaba soldaditos y la molotov los hacía parpadear en el charco. Ahora la bola y las llamas se dibujan por código.
+   - atlas_enem2.webp (la Calle): los enemigos tenían agujeros y se veía la calle a través de ellos. Se rellenaron y pesa
+     menos (de 555 a 390 KB).
+   - Siete cuadros de animación mal recortados, fuera: cjng (dos al caminar y dos al recibir golpe), muni (uno) y La Parca
+     (dos).
+   - La lista de armas del HUD se cortaba con muchas armas. Ahora prueba con nombres completos, luego con iconos en los
+     pasivos y luego solo iconos con su nivel, hasta que quepa.
+   - Portada: Sofía ya no pisa «esquiva Espacio». Textos con acentos (más, área, cráneo, táctico, máxima, daño, imán,
+     pólvora, munición) y letras sin púas en los ángulos agudos.
+
+3. EL RESTO DEL JUEGO
+   - 4K de fábrica: en computadora el juego empieza en 4K sin que nadie lo elija, y si el equipo no podía, se quedaba
+     lento. Si pasa 3 segundos seguidos por debajo de 45 cuadros por segundo, baja solo a AUTOMÁTICA y lo recuerda, sin
+     aviso sobre el juego (V107). El 4K elegido a mano en Opciones no se toca.
+   - Cada ajuste automático de calidad enseñaba un cuadro negro: se cambiaba el tamaño del lienzo (y eso lo borra) después
+     de dibujar. Ahora se ajusta antes, en los niveles, La Calzada y el Cross.
+   - Resplandor (bloom): cada luz se suma en su sitio, en vez de mezclar un lienzo del tamaño de toda la pantalla. Se ve
+     prácticamente igual (diferencia media menor a 0,2 de 255 en 6 escenas) y cuesta menos. Medido sin GPU, en 5 escenas
+     en 4K: de 1849 a 1388 ms en total (25 % menos). En 10 escenas de teléfono: de 624 a 499 ms (la V116 daba 444).
+   - El fondo del menú quedaba vacío hasta 1,2 s al girar el teléfono o cambiar el tamaño de la ventana. Se repinta
+     enseguida.
+   - Actualizar el juego: con un servidor que no manda Cache-Control (como el de INICIAR_JUEGO), el service worker podía
+     guardar la copia vieja de una imagen que el navegador ya tenía, y la versión nueva se quedaba con dibujos viejos.
+     Ahora, al instalarse, pregunta al servidor por cada archivo; si no cambió, no se vuelve a descargar.
+   - Versión 116.1.1 en config.js, package.json, sw.js, las etiquetas ?v= y las pruebas que la fijan.
+     js/app/puente_grande_bridge.js pasa de ?v=68.0.0 a 116.1.1 porque cambió.
+
+4. PRUEBAS
+   Nuevas en esta versión:
+   - tests/v116_1_1_puente_y_calidad.test.js (19, sin navegador; va en npm test): esquiva, escudo, un golpe por
+     proyectil, cada horda trae más que la anterior, tablas de jefes, caché y calidad.
+   - tests/navegador_calidad_puente.js (46, medio minuto): lo mismo jugando de verdad en Chromium, más los dibujos, el
+     cuadro negro, el 4K de fábrica y el menú al girar la pantalla.
+   - tests/navegador_actualizacion.js (5, menos de un minuto): instala una versión anterior, actualiza, compara byte por
+     byte los 700 archivos guardados y abre el juego y Puente Grande sin conexión. Pasó desde la 116.1.0 y desde la
+     68.1.0. Sin el arreglo del service worker falla justo en atlas_enem2.webp.
+   - tests/qa_aqui.cjs: adaptador para correr las qa_*.js de la línea 116 en cualquier equipo.
+
+   Las 51 pruebas de navegador de la línea 116, que la V116.1.0 dejó pendientes, ya corrieron:
+   - 5751 comprobaciones bien y ninguna falla que la V116.0.0 no tuviera ya.
+   - 21 pruebas pasan completas. 13 fallan solo porque exigen el número de versión de su época (100.0.0, 88.0.0…).
+   - 17 piden además cosas que la propia línea 116 cambió después, y fallan en los mismos puntos sobre la V116.0.0:
+     cross_sin_banner, v76, v80, v81, v82, v85, v86, v87, v88, v90, v91, v92, v95, v97, v98, v99 y v108. Por ejemplo, el
+     aviso con el nombre de la zona (la V107 quitó los avisos) o los hitos a media luz de los niveles de Guadalajara.
+   - Así se quedan: son el registro de cada versión. qa_v76 necesita unos 8 minutos sin tarjeta gráfica.
+
+   Sobre esta versión ya terminada: npm test y npm run build sin fallas; navegador_calidad_puente 46 de 46;
+   navegador_actualizacion 5 de 5; navegador_humo 15 de 15 (los 26 tramos, el Metro L3, las 3 pistas de Cross, los 5
+   tramos de La Calzada, la patada y Zona Cero; tardó 20 minutos con otras pruebas a la vez).
+
+5. LO QUE FALTA
+   - Que lo jueguen personas, en un teléfono y en una computadora de verdad. Todo se midió en Chromium sin tarjeta
+     gráfica: sirve para comparar versiones, no para decir a cuántos cuadros por segundo corre en un equipo.
+   - No se generó APK (regla de Viridiana: hasta el final).
+

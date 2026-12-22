@@ -142,21 +142,21 @@ test('snapshot V72: contratos, retos, presupuestos, jefes y backgrounds intactos
   assert(JSON.stringify(got) === JSON.stringify(EXPECTED), 'snapshot difiere:\n' + JSON.stringify(got));
 });
 
-test('versión 116.1.0 consistente y HTML↔sw sin desajustes (V75)', () => {
-  assert(C.version === '116.1.0', 'config ' + C.version);
-  assert(read('package.json').includes('"version": "116.1.0"'), 'package');
-  assert(read('package-lock.json').includes('"version": "116.1.0"'), 'lock');
+test('versión 116.1.1 consistente y HTML↔sw sin desajustes (V75)', () => {
+  assert(C.version === '116.1.1', 'config ' + C.version);
+  assert(read('package.json').includes('"version": "116.1.1"'), 'package');
+  assert(read('package-lock.json').includes('"version": "116.1.1"'), 'lock');
   const sw = read('sw.js'), html = read('Se_Me_Fue_El_Camion.html');
-  assert(sw.includes("CACHE_PREFIX + '116.1.0'"), 'sw cache');
+  assert(sw.includes("CACHE_PREFIX + '116.1.1'"), 'sw cache');
   const h = Object.fromEntries([...html.matchAll(/(js\/[^"?]+|css\/[^"?]+)\?v=([^"]+)/g)].map((m) => [m[1], m[2]]));
   const code = sw.match(/const CODE=\[(.*?)\];/)[1];
   const s = Object.fromEntries([...code.matchAll(/"([^"?]+)\?v=([^"]+)"/g)].map((m) => [m[1], m[2]]));
   const bad = Object.keys(h).filter((k) => k in s && h[k] !== s[k]);
   assert(bad.length === 0, 'desajustes ?v=: ' + bad.join(','));
   /* V75 toca config y levels; guadalajara_scene conserva su ?v= de V74. */
-  assert(h['js/core/config.js'] === '116.1.0', 'config ?v=' + h['js/core/config.js']);
-  assert(h['js/core/levels.js'] === '116.1.0', 'levels ?v=' + h['js/core/levels.js']);   // V116.1: levels.js cambia en la unión
-  assert(h['js/app/guadalajara_scene.js'] === '116.1.0', 'gdl ?v=' + h['js/app/guadalajara_scene.js']);
+  assert(h['js/core/config.js'] === '116.1.1', 'config ?v=' + h['js/core/config.js']);
+  assert(h['js/core/levels.js'] === '116.1.1', 'levels ?v=' + h['js/core/levels.js']);   // V116.1: levels.js cambia en la unión
+  assert(h['js/app/guadalajara_scene.js'] === '116.1.1', 'gdl ?v=' + h['js/app/guadalajara_scene.js']);
 });
 
 let fail = 0;

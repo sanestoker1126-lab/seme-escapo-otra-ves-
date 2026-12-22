@@ -38,31 +38,6 @@
     marciano: '#b6ff5a', guardian_rey: '#7fe6ff'
   };
 
-  /* ---------- Búferes reutilizables de Bloom (cero GC por fotograma) ---------- */
-  let bloomC = null, bloomCtx = null, blurC = null, blurCtx = null;
-  let bW = 0, bH = 0;
-
-  function ensureBloomBuffers(cw, ch) {
-    // Escala a ~1/4 de resolución (hasta 480x270 en 1080p o 640x360 en 4K) para bloom ultra sedoso y rápido.
-    const maxDim = 560;
-    const scale = Math.min(0.25, maxDim / Math.max(1, cw, ch));
-    const nw = Math.max(48, Math.round(cw * scale));
-    const nh = Math.max(48, Math.round(ch * scale));
-    if (!bloomC) {
-      bloomC = document.createElement('canvas');
-      bloomCtx = bloomC.getContext('2d', { alpha: true });
-      blurC = document.createElement('canvas');
-      blurCtx = blurC.getContext('2d', { alpha: true });
-    }
-    if (bW !== nw || bH !== nh) {
-      bW = nw; bH = nh;
-      bloomC.width = nw; bloomC.height = nh;
-      blurC.width = Math.max(24, Math.round(nw * 0.5));
-      blurC.height = Math.max(24, Math.round(nh * 0.5));
-    }
-    return scale;
-  }
-
   const glowSprites = new Map();
   function glowStamp(color) {
     if (glowSprites.has(color)) return glowSprites.get(color);
@@ -762,7 +737,6 @@
     const activeBio = BIOMES[scTheme] || bio;
     const P = G.P;
     const k = Math.hypot(WM.a, WM.b) || 1;
-    const toScreen = (wx, wy) => [WM.a * wx + WM.c * wy + WM.e, WM.b * wx + WM.d * wy + WM.f];
 
     syncFxGradCtx(ctx);
     // 1) Rayos volumétricos y motas atmosféricas
@@ -829,73 +803,57 @@
       ctx.restore();
     }
 
-    // 2) Bloom HDR en tiempo real (búfer downsampleado + mezcla aditiva)
+    // 2) Resplandor (bloom) de Sofía, cristales, poderes, proyectiles, jefes y puntos de control
+    /* V116.1.1 · Cada luz se suma directo en su sitio. Antes todas se pintaban en un lienzo a 1/4 de resolución, se
+       suavizaban y ese lienzo se sumaba a la pantalla ENTERA: por 10–30 luces pequeñas se mezclaban 8,3 millones de
+       píxeles en 4K (1 millón en teléfono), casi todos vacíos; era el efecto más caro del juego. Las luces ya son
+       degradados suaves, así que el suavizado no añadía nada. `1.85 - 0.6 * a` da la intensidad que salía de aquella
+       mezcla (el suavizado al 85 % encima del original). */
     if (opts.bloom && qScale >= 0.72) {
-      const bScale = ensureBloomBuffers(cw, ch);
-      const bx = bloomCtx;
-      bx.setTransform(1, 0, 0, 1, 0, 0);
-      bx.clearRect(0, 0, bW, bH);
-      bx.globalCompositeOperation = 'lighter';
+      const mix = opts.quality === '4k' ? 0.62 : 0.52;
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'medium';
+      const light = (wx, wy, r, color, a) => glowDot(ctx, WM.a * wx + WM.c * wy + WM.e, WM.b * wx + WM.d * wy + WM.f, r * k, color, a * mix * (1.85 - 0.6 * a));
 
       // Jugadora (aura activa / jetpack / linterna)
-      const [px, py] = toScreen(P.x, P.y - 4);
       const pRad = (P.supernova || P.hyperBlox || P.fiestaTapatia || P.mareaPoseidon) ? 74 : (P.dashT > 0 || P.jetpack) ? 58 : 34;
       const pCol = P.supernova ? '#ffe266' : P.hyperBlox ? '#ffd35a' : P.fiestaTapatia ? '#d29bff' : P.mareaPoseidon ? '#5be2ff' : (P.dashT > 0 || P.jetpack) ? '#63f2ff' : '#ffd89a';
-      const pAlpha = (P.dashT > 0 || P.supernova || P.hyperBlox || P.jetpack) ? 0.52 : 0.16;
-      glowDot(bx, px * bScale, py * bScale, pRad * k * bScale, pCol, pAlpha);
+      light(P.x, P.y - 4, pRad, pCol, (P.dashT > 0 || P.supernova || P.hyperBlox || P.jetpack) ? 0.52 : 0.16);
 
       // Cristales, poderes, llaves e ítems visibles (máx. 28 para mantener 60fps sólidos en 4K)
       let litCount = 0;
       for (const pk of G.world.pickups || []) {
         if (pk.got || pk.x < V.x1 - 30 || pk.x > V.x2 + 30 || pk.y < V.y1 - 30 || pk.y > V.y2 + 30) continue;
         if (litCount++ >= 28) break;
-        const [gx, gy] = toScreen(pk.x, pk.y);
         const col = pk.type === 'gem' ? activeBio.gem
           : pk.type === 'key' || pk.type === 'item' ? '#ffe066'
           : pk.power === 'shield' ? '#6befff'
           : pk.power === 'magnet' ? '#ff82e2' : '#ff7b89';
-        const rad = pk.type === 'item' ? 48 : pk.type === 'gem' ? 28 : 38;
-        glowDot(bx, gx * bScale, gy * bScale, rad * k * bScale, col, pk.type === 'gem' ? 0.34 : 0.46);
+        light(pk.x, pk.y, pk.type === 'item' ? 48 : pk.type === 'gem' ? 28 : 38, col, pk.type === 'gem' ? 0.34 : 0.46);
       }
 
       // Proyectiles brillantes
       for (const sh of G.world.shots || []) {
         if (sh.x < V.x1 - 30 || sh.x > V.x2 + 30 || sh.y < V.y1 - 30 || sh.y > V.y2 + 30) continue;
-        const [sx, sy] = toScreen(sh.x, sh.y);
         const col = sh.reflected ? '#7ef5ff' : sh.kind === 'tide' ? '#8ef5ff' : sh.skin === 'robot_centinela' ? '#ff4a5a' : sh.skin === 'emperador_marciano' ? '#ff62eb' : sh.kind === 'plasma' ? '#c89eff' : '#ffb85a';
-        glowDot(bx, sx * bScale, sy * bScale, (sh.reflected ? 40 : 32) * k * bScale, col, sh.reflected ? 0.62 : 0.48);
+        light(sh.x, sh.y, sh.reflected ? 40 : 32, col, sh.reflected ? 0.62 : 0.48);
       }
 
       // Jefes activos
       for (const f of G.world.foes || []) {
         if (f.dead || !f.isBoss || (f.region && G.region && f.region !== G.region) || f.x < V.x1 - 80 || f.x > V.x2 + 80 || f.y < V.y1 - 80 || f.y > V.y2 + 80) continue;
-        const [fx, fy] = toScreen(f.x, f.y - (f.h || 40) * 0.45);
         const rage = f.enraged || f.state === 'windup' || f.state === 'aim';
-        glowDot(bx, fx * bScale, fy * bScale, ((f.w || 54) * 1.45) * k * bScale, BOSS_GLOW[f.kind] || '#ffd35a', rage ? 0.55 : 0.32);
+        light(f.x, f.y - (f.h || 40) * 0.45, (f.w || 54) * 1.45, BOSS_GLOW[f.kind] || '#ffd35a', rage ? 0.55 : 0.32);
       }
 
       // Checkpoints y portales
       for (const cp of G.world.checkpoints || []) {
         if (cp.x < V.x1 - 40 || cp.x > V.x2 + 40 || cp.y < V.y1 - 40 || cp.y > V.y2 + 40) continue;
-        const [cx, cy] = toScreen(cp.x, cp.y - 22);
-        glowDot(bx, cx * bScale, cy * bScale, 42 * k * bScale, cp.on ? '#7effb2' : '#ffd86b', cp.on ? 0.4 : 0.2);
+        light(cp.x, cp.y - 22, 42, cp.on ? '#7effb2' : '#ffd86b', cp.on ? 0.4 : 0.2);
       }
-
-      // Doble pasada de suavizado por downscale-upscale (sin ctx.filter, compatible 100% Safari/WebKit/Chromium)
-      blurCtx.clearRect(0, 0, blurC.width, blurC.height);
-      blurCtx.drawImage(bloomC, 0, 0, blurC.width, blurC.height);
-      bx.globalCompositeOperation = 'source-over';
-      bx.globalAlpha = 0.85;
-      bx.drawImage(blurC, 0, 0, bW, bH);
-      bx.globalAlpha = 1;
-
-      ctx.save();
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = opts.quality === '4k' ? 0.62 : 0.52;
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(bloomC, 0, 0, cw, ch);
       ctx.restore();
     }
 

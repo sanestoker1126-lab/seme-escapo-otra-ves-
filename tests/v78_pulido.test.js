@@ -41,14 +41,14 @@ test('frames de edificios: atlas 16 fachadas integrado en la calle', () => {
   assert(size > 50000 && size < 600000, 'peso atlas ' + size);
   assert(read('sw.js').includes('assets/zona_cero/fachadas_guadalajara.webp'), 'precache');
 });
-test('versión 116.1.0 consistente HTML↔sw', () => {
-  assert(read('js/core/config.js').includes("version: '116.1.0'"), 'config');
-  assert(read('package.json').includes('"version": "116.1.0"'), 'package');
+test('versión 116.1.1 consistente HTML↔sw', () => {
+  assert(read('js/core/config.js').includes("version: '116.1.1'"), 'config');
+  assert(read('package.json').includes('"version": "116.1.1"'), 'package');
   const sw = read('sw.js'), html = read('Se_Me_Fue_El_Camion.html');
-  assert(sw.includes("CACHE_PREFIX + '116.1.0'"), 'sw cache');
+  assert(sw.includes("CACHE_PREFIX + '116.1.1'"), 'sw cache');
   for (const f of ['js/app/main.js', 'js/app/ui.js', 'css/v65_premium.css']) {
-    assert(html.includes(f + '?v=116.1.0'), 'html ' + f);
-    assert(sw.includes(f + '?v=116.1.0'), 'sw ' + f);
+    assert(html.includes(f + '?v=116.1.1'), 'html ' + f);
+    assert(sw.includes(f + '?v=116.1.1'), 'sw ' + f);
   }
 });
 console.log('\nv78_pulido: ' + (n - fail) + '/' + n);

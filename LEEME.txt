@@ -1,4 +1,4 @@
-¡SE ME FUE EL CAMIÓN! · versión 116.1.0 · UNA SOLA VERSIÓN (68.1 + 116)
+¡SE ME FUE EL CAMIÓN! · versión 116.1.1 · UNA SOLA VERSIÓN (68.1 + 116)
 
 CÓMO JUGAR
 - En la computadora: abre una terminal en esta carpeta y escribe
@@ -16,6 +16,22 @@ CÓMO JUGAR
 - Una vez abierto con conexión, el juego queda guardado y se puede jugar sin internet.
   El juego guarda todo (progreso, récords, mejoras y logros) en este navegador y este dispositivo. La app de Android
   guarda aparte: para pasar tu partida usa Opciones → Exportar en un lado e Importar en el otro.
+
+QUÉ HAY DE NUEVO EN V116.1.1 · PUENTE GRANDE Y CALIDAD GRÁFICA
+- Puente Grande: Sobrevive
+  · vuelve a ser un reto: la Calle se podía ganar sin moverse. Los enemigos y los jefes aguantan más conforme pasan los
+    minutos; el primer minuto sigue igual de amable. Quien se mueve y sube sus armas lo gana;
+  · se ve nítido: en una pantalla Full HD se dibujaba a la mitad y se estiraba;
+  · la esquiva y cada bala golpean una vez a cada enemigo, la Calavera Maldita rebota entre varios y el escudo también
+    para los escupitajos;
+  · los enemigos ya no se ven con agujeros, las bolas de fuego y la molotov son fuego (eran soldaditos) y al recibir un
+    golpe se ilumina la figura, no un cuadro.
+- Calidad gráfica
+  · en computadora, si el equipo no puede con el 4K con el que empieza el juego, baja solo a AUTOMÁTICA. El 4K que
+    eliges tú en Opciones se respeta;
+  · la calidad automática también funciona en Puente Grande, y ya no enseña un cuadro negro al ajustarse.
+- Al actualizar el juego ya no se quedan dibujos viejos guardados.
+- Detalle y medidas: CAMBIOS_V116_1_1.txt.
 
 QUÉ HAY DE NUEVO EN V116.1.0 · UNA SOLA VERSIÓN
 - Junta las dos versiones que se hacían por separado: la 68.1.0 de este repositorio y la 116.0.0 de la línea de

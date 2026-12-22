@@ -72,6 +72,9 @@
     cineFx: readOpt('cineFx', true), hdrBloom: readOpt('hdrBloom', true), volumetrics: readOpt('volumetrics', true),
     controlHints: readOpt('controlHints', true), steps: readOpt('steps', true), contrast: readOpt('contrast', false)
   };
+  // V116.1.1 · El 4K de fábrica (computadora) no lo eligió nadie: si el equipo no lo sostiene, pasa solo a AUTOMÁTICA
+  // (ver adaptQuality). En cuanto el jugador toca «Calidad gráfica», su elección manda y ya no se cambia sola.
+  let uhdFactory = opt.quality === '4k' && store.get('camion-opt-quality', null) === null, uhdSlowMs = 0;
   const contractMode = () => (opt.misiones === 'opcionales' ? 'opcional' : true);
   if (!C.difficulty[opt.difficulty]) opt.difficulty = 'normal';
   Object.defineProperty(opt, 'music', { get: () => opt.musicVol > 0, enumerable: false });
@@ -459,6 +462,7 @@
     const cur = opt[k], i = list.indexOf(cur);
     const next = list[(i + 1) % list.length];
     opt[k] = next;
+    if (k === 'quality') uhdFactory = false;
     if (k === 'difficulty') { store.set('camion-opt-diff', next); G.difficulty = next; }
     else store.set('camion-opt-' + k, typeof next === 'boolean' ? (next ? '1' : '0') : String(next));
     if (k === 'musicVol') { if (opt.music && (G.state === 'playing' || G.state === 'transition')) audio.start(); else if (!opt.music) audio.stop(); }
@@ -620,7 +624,7 @@
     if (mission === 'puente_grande') {
       input.releaseAll(); ui.clearOverlays(); audio.stop();
       survive = true;
-      if (NS.IntegratedSurvive) { NS.IntegratedSurvive.skipArrival = !opt.cinematics || store.get('camion-puente-grande-arrival', '0') === '1'; NS.IntegratedSurvive.options = { dificultad: opt.difficulty, shake: opt.shake, botones: opt.ctlSize, zurdos: opt.lefty?1:0, texto: opt.textSize, musica: opt.musicVol, efectos: opt.sfxVol, vib: opt.vib?1:0, calm: calm()?1:0, contraste: opt.contrast?1:0 }; }
+      if (NS.IntegratedSurvive) { NS.IntegratedSurvive.skipArrival = !opt.cinematics || store.get('camion-puente-grande-arrival', '0') === '1'; NS.IntegratedSurvive.options = { dificultad: opt.difficulty, shake: opt.shake, botones: opt.ctlSize, zurdos: opt.lefty?1:0, texto: opt.textSize, musica: opt.musicVol, efectos: opt.sfxVol, vib: opt.vib?1:0, calm: calm()?1:0, contraste: opt.contrast?1:0, calidad: opt.quality === 'rendimiento' ? 'rendimiento' : opt.quality === 'auto' || uhdFactory ? 'auto' : 'alta' }; }
       if (opt.cinematics && store.get('camion-puente-grande-arrival', '0') !== '1') store.set('camion-puente-grande-arrival', '1');
       if (NS.IntegratedSurvive) NS.IntegratedSurvive.open();
       return;
@@ -1184,9 +1188,11 @@
         }
         ui.tick(real);
         tickFps(real);
+        // V116.1.1 · La calidad se ajusta ANTES de dibujar (aquí, en la Calzada y en los niveles): cambiar el tamaño del
+        // lienzo lo borra, y al hacerlo después del dibujo cada ajuste automático enseñaba un cuadro negro.
+        if (!MANUAL && cross.state === 'playing') adaptQuality(frameElapsed, now);
         const lerpOn = !!(interp && !MANUAL && cross && interp.applyCross(cross, acc / DT));
         try { MXR.draw(cross, animT); } finally { if (lerpOn) interp.restore(); }
-        if (!MANUAL && cross.state === 'playing') adaptQuality(frameElapsed, now);
         noteFrameOk();
         root.requestAnimationFrame(frame);
         return;
@@ -1213,11 +1219,11 @@
         }
         ui.tick(real);
         tickFps(real);
+        // V58.8.30: la Calzada también adapta la resolución y recorta sus efectos en equipos lentos (antes salía antes
+        // de llegar al ajuste de abajo y nunca se adaptaba). V116.1.1: antes de dibujar.
+        if (!MANUAL && chase.state === 'playing') adaptQuality(frameElapsed, now);
         const lerpOn = !!(interp && !MANUAL && chase && interp.applyChase(chase, acc / DT));
         try { CR.draw(chase, animT); } finally { if (lerpOn) interp.restore(); }
-        // V58.8.30: la Calzada también adapta la resolución y recorta sus efectos en equipos lentos (antes salía antes
-        // de llegar al ajuste de abajo y nunca se adaptaba).
-        if (!MANUAL && chase.state === 'playing') adaptQuality(frameElapsed, now);
         noteFrameOk();
         root.requestAnimationFrame(frame);
         return;
@@ -1265,6 +1271,7 @@
       updatePerfOverlay(now);
       hudT -= real;
       if (hudT <= 0) { ui.hud(G); hudT = 0.1; }
+      if (!MANUAL && G.state === 'playing') adaptQuality(frameElapsed, now);   // V116.1.1: antes de dibujar
       if (G.state !== 'menu' || (!titleOn && now - lastMenuPaint >= 1200)) {
         // V60: posiciones y reloj de animación en el punto intermedio entre los dos últimos pasos (ver js/core/interp.js).
         // El reloj solo se corre hacia atrás si la simulación avanzó (en pausa o en un panel se dibuja tal cual).
@@ -1273,7 +1280,6 @@
         try { R.draw(G, lerpOn ? animT - (1 - a) * DT : animT); } finally { if (lerpOn) interp.restore(); }
         lastMenuPaint = now;
       }
-      if (!MANUAL && G.state === 'playing') adaptQuality(frameElapsed, now);
       noteFrameOk();
     } catch (err) {
       noteError(err, now);
@@ -1292,6 +1298,18 @@
       if (CR && CR.setOptions) CR.setOptions({ fx: quality });
       if (MXR && MXR.setOptions) MXR.setOptions({ fx: quality });
       if (cross && cross.setFxQuality) cross.setFxQuality(quality, calm());
+    }
+    // V116.1.1 · 3 s seguidos por debajo de 45 FPS con el 4K de fábrica: no es un tropiezo de carga, es que no alcanza.
+    // Se guarda, para no repetir esos segundos lentos cada vez que se abre el juego. Sin aviso sobre el juego (V107).
+    if (uhdFactory && opt.quality === '4k') {
+      uhdSlowMs = PERF.ema > 22 ? uhdSlowMs + ms : 0;
+      if (uhdSlowMs > 3000) {
+        uhdFactory = false; opt.quality = 'auto'; store.set('camion-opt-quality', 'auto');
+        PERF.history.push({ t: Math.round(now), from: '4k', to: 'auto', ema: Math.round(PERF.ema * 100) / 100 });
+        PERF.slow = 0; PERF.fast = 0; PERF.cooldown = now + 1500;
+        applyOptions(); ui.paintOpts(opt);
+      }
+      return;
     }
     if (opt.quality !== 'auto') return;   // V62 · calidad fija elegida en Opciones: no se toca sola
     // V65: a 60 Hz el fotograma dura 16,7 ms por vsync; exigir EMA < 13 para subir calidad hacía imposible
@@ -1324,6 +1342,7 @@
     const vw = root.innerWidth || 0, vh = root.innerHeight || 0;
     lastViewW = vw; lastViewH = vh;
     R.resize(); G.setView(vw, vh); if (landing) landing.shot.setView(vw, vh);
+    lastMenuPaint = -Infinity;   // V116.1.1: cambiar el tamaño borra el lienzo y el menú tardaba hasta 1,2 s en repintar su fondo
     // Cross/Calzada: avisar del nuevo viewport si su núcleo/render expone setView
     // (guardas: no se depende de que ya exista).
     if (cross && typeof cross.setView === 'function') cross.setView(vw, vh);

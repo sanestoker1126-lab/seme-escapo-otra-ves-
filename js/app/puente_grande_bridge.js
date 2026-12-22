@@ -5,7 +5,7 @@
   const frame = () => document.getElementById('surviveFrame');
   let settled = false;
   let skipArrival = false; let options = null;
-  function query(){ const q=new URLSearchParams({integrado:'1'}); const o=options||{}; const map={dificultad:['facil','normal','dificil'],shake:['normal','suave','no'],botones:['chico','normal','grande'],texto:['normal','grande']}; for(const k in map) if(map[k].includes(o[k])) q.set(k,o[k]); for(const k of ['zurdos','vib','calm','contraste']) if(o[k]!=null) q.set(k,o[k]?'1':'0'); for(const k of ['musica','efectos']) if(Number.isFinite(+o[k])) q.set(k,String(Math.max(0,Math.min(100,Math.round(+o[k]))))); return q.toString(); }
+  function query(){ const q=new URLSearchParams({integrado:'1'}); const o=options||{}; const map={dificultad:['facil','normal','dificil'],shake:['normal','suave','no'],botones:['chico','normal','grande'],texto:['normal','grande'],calidad:['auto','alta','rendimiento']}; for(const k in map) if(map[k].includes(o[k])) q.set(k,o[k]); for(const k of ['zurdos','vib','calm','contraste']) if(o[k]!=null) q.set(k,o[k]?'1':'0'); for(const k of ['musica','efectos']) if(Number.isFinite(+o[k])) q.set(k,String(Math.max(0,Math.min(100,Math.round(+o[k]))))); return q.toString(); }
   const callbacks = { onVictory: null, onGameover: null, onReady: null, onClose: null };
 
   function playArrival(done) {
