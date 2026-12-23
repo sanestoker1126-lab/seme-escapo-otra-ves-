@@ -1,0 +1,24 @@
+$ node tools/golpes_nuevos_test.mjs 
+OK    abajo + P = Puño agachado (moves c_punch)
+OK    caja de daño baja durante el golpe agachado (alto 96)
+OK    abajo + K = Patada baja y le entra al que se cubre DE PIE (vida 300 -> 288)
+OK    la Patada baja se cubre agachado (vida 300 -> 300)
+OK    El Aedillo pegado: adelante + P = Gancho (moves close_punch)
+OK    El Aedillo lejos: adelante + P = puño fuerte (moves heavy_punch)
+OK    Gasu (su Gancho no alcanza): adelante + P = puño fuerte (moves heavy_punch)
+OK    Omar: el Gancho conecta pegado (vida 300 -> 282)
+OK    Joven: caminar atrás usa su arte (walk_back)
+OK    Joven: guardia de pie (guard_stand)
+OK    Joven: guardia agachado al bajar la palanca (crouch_guard)
+OK    Tobi (sin ese arte): caminar atrás = walk, guardia = crouch_guard (como antes)
+OK    Joven golpeado agachado usa su arte hurt_crouch (vida 300 -> 287)
+OK    carrera: el clip avanza (DASH, run, t 1 -> 7)
+OK    paso atrás con su arte y animado (backdash, t 5)
+OK    Personaje nuevo (1 carga): ↓↙← + P, P, P = seq_1 → seq_2 → seq_3
+OK    la 1.ª etapa cobra 1 carga y las demás nada (barra tras seq_1: 0, al final: 22)
+OK    sin barra el comando no saca la secuencia (moves punch)
+OK    sus 3 etapas usan su propio arte (atk_seq1..3)
+OK    determinismo (misma entrada = mismo MatchState)
+TODO OK
+
+EXIT=0 · 0.1 s

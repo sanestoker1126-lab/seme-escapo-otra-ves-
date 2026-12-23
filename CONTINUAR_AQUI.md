@@ -81,7 +81,7 @@ Todo lo nuevo se genera con herramientas repetibles (`--check` comprueba sin esc
 Reglas del motor (`engine/pg_sim.js`, claves en `data/config.json` → `timing` y `hit`, cada una explicada en su `_doc`): Especial y Súper se
 guardan 40 cuadros; atacar suelta la guardia; `specialByButton` elige un especial que llegue; el oculto sale por comando o botón con la
 barra llena; `nearX` y `airFloor` ajustan las cajas. La CPU (`engine/pg_ai.js`) mueve los pies en pasos sostenidos, corre a propósito y
-guarda cargas para lanzar (`ai.levels.*.far/know/run/hop`, `ai.range`).
+guarda cargas para lanzar (`ai.levels.*.far/know/run/hop/leap`, `ai.range`).
 - Equilibrio: `node tools/equilibrio.mjs` (torneo) y `--calibrar todos --semillas 3 --limite 1.25` (con 1 semilla el ajuste persigue el
   azar: 80 peleas por luchador se mueven ±11 puntos). Dificultad: `qa/runs/2026-12-22b/equilibrio.mjs`.
 - Pruebas: `npm run test:distancia`, `test:distancia-navegador`, `test:pantallas`. Mutantes: `qa/runs/2026-12-22c/mutar_distancia.py`.

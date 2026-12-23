@@ -104,6 +104,17 @@
     else if (mem.mvX){ var PS = global.PGSim; if (PS && PS.wouldDash && PS.wouldDash(me, mem.mvX * towards, match.cfg)) return; snap.x = mem.mvX * towards; }
     mem.mvT--;
   }
+  // SALTO PARA ENTRAR (2026-12-23): UNA decisión por acercamiento, al llegar a la distancia desde la que un salto cae encima del rival
+  // (range.jumpIn), no un sorteo por cuadro. Al quitarle el temblor cruza esa franja en un cuarto de segundo y con el sorteo por cuadro
+  // casi dejó de saltar (en Fácil, de 3 saltos por ronda a 0.2). ab: con qué botón pega en el aire, también decidido una vez.
+  function leapIn(mem, T, RG, dist, towards, snap){
+    var J = RG.jumpIn; if (!J || !T.leap) return false;
+    if (mem.ji > 0) mem.ji--;
+    if (dist > J[1] + 30) mem.ji = 0;
+    if (mem.ji > 0 || dist < J[0] || dist > J[1]) return false;
+    mem.ji = 150; if (PGRng.next(mem) >= T.leap) return false;
+    snap.upPress = true; snap.x = towards; mem.ab = PGRng.next(mem) < 0.5; return true;
+  }
   // ¿ya hay un proyectil suyo en pantalla? (el simulador admite uno a la vez: otro comando saldría como golpe normal)
   function shotOut(match, me){ var P = match.projectiles || []; for (var i = 0; i < P.length; i++) if (P[i].owner === me.side) return true; return false; }
   // lo menos que cuesta uno de sus especiales (para no "pulsar Especial" sin barra)
@@ -169,6 +180,7 @@
     for (k in T) o[k] = T[k];
     for (i = 0; i < STYLE_MULT.length; i++){ k = STYLE_MULT[i]; if (m[k] != null && o[k] != null) o[k] = o[k] * m[k]; }
     if (o.react > 0.95) o.react = 0.95;
+    if (m.jump != null && o.leap != null) o.leap = Math.min(0.9, o.leap * m.jump);
     if (m.punish != null) o.punish = (T.punish != null ? T.punish : (level >= 3 ? 0.24 : 0.08)) * m.punish;
     if (m.minGap) o.minGap = (T.minGap || 0) + m.minGap;
     o.keep = m.keep || 0; o.patience = m.patience || 0; o.low = m.low || 0; o.heavy = m.heavy || 0; o.thr = m.throw || 0;
@@ -288,11 +300,12 @@
     // CORRIENDO: mantiene la palanca hasta tener al rival a distancia de golpe; frena si le atacan. Antes la soltaba aquí mismo: la carrera
     // moría en un cuadro, volvía a tocar adelante (otra vez doble toque) y se quedaba temblando en el sitio, sin avanzar ni pegar. En la
     // 10.ª entrega, en Fácil, el 19 % del tiempo frente a un rival quieto, con rachas de 11 s (qa/runs/2026-12-22c/cpu_pies.txt)
-    if (me.state === "DASH"){ if (!inRange && !(closeIsh && oppAttacking && r < T.react)) snap.x = towards; return snap; }
+    if (me.state === "DASH"){ if (leapIn(mem, T, RG, dist, towards, snap)) return snap;
+      if (!inRange && !(closeIsh && oppAttacking && r < T.react)) snap.x = towards; return snap; }
     // --- continuar salto iniciado: patada aérea al acercarse ---
     if (!me.grounded){
       snap.x = (dist > RG.airApproach) ? towards : 0;
-      if (!me.airAtkUsed && dist < RG.airKick && r < 0.4) snap.kickPress = true;
+      if (!me.airAtkUsed && dist < RG.airKick && r < 0.4) snap[mem.ab ? "punchPress" : "kickPress"] = true;
       return snap;
     }
 
@@ -377,6 +390,7 @@
     if (!inRange){
       // entra corriendo desde lejos, a propósito (T.run, por nivel y estilo: los de presión sí, los que esperan no)
       if (T.run && dist > RG.runMin && r > 1 - T.run && LIBRE[me.state]){ startPlan(mem, RUN, "corre"); runPlan(mem, snap, me, towards); return snap; }
+      if (LIBRE[me.state] && leapIn(mem, T, RG, dist, towards, snap)) return snap;
       // mantener presión; salto ocasional para entrar
       if (closeIsh && r < T.jump){ snap.upPress = true; snap.x = towards; return snap; }
       // A DISTANCIA: con un arrojadizo, una carga y ninguno suyo en pantalla, lo lanza desde lejos. Probabilidad propia del nivel (zone,

@@ -1,0 +1,106 @@
+$ node tools/distancia_test.mjs 
+=== A) QUIÉN LANZA Y CON QUÉ DIBUJO ===
+OK    30 de 41 luchadores tienen ataque a distancia (antes 16); sin arte para ello: 11
+OK    todo proyectil tiene su dibujo en la librería (ninguno es solo una mancha de luz)
+OK    solo pasan por encima de un rival agachado los dos tiros altos que ya había: cartel, tatuado
+OK    los 3 trajes oscuros lanzan la bola de su propio dibujo (fxAlias): chimuelo_oscuro_bola, gasu_harlequin_oscuro_bola, luchador_v2_oscuro_bola
+OK    tools/sofi_ataques.py --check: OK: arte y datos al día
+OK    tools/soltar_proyectiles.py --check: OK: proyectiles, hojas y datos al día
+OK    tools/sofi_vestia_extra.py --check: OK: atlas y datos al día
+OK    tools/golpes_salto.py --check: sin cambios
+OK    tools/alcance_especiales.py --check: 24 movimientos · sin cambios
+
+=== B) EL BOTÓN ESPECIAL SIEMPRE HACE ALGO ===
+OK    a 400 px los 30 que saben lanzar, lanzan y pegan con solo el botón
+OK    a 90 px conecta el botón Especial de los 41
+OK    con carga nunca se queda quieto (150, 300 y 600 px)
+OK    con un rival al que no se puede agarrar (se está levantando) Especial saca otro ataque, no una llave que falla (los 41)
+OK    pegados (50 px) el proyectil también pega: nace en el rival, no detrás (29 luchadores)
+
+=== C) NINGUNA PULSACIÓN SE PIERDE Y LA BOLA NO SE CANCELA SOLA ===
+OK    Especial y Súper apretados durante el propio golpe salen siempre: 0 perdidos de 984
+OK    volver a apretar no cancela la bola antes de que salga: 0 de 420
+OK    de cerca, la bola que pega sigue a la 2.ª etapa (tiro_libre > seq_2)
+OK    de lejos, dos toques a Especial con dos cargas = dos bolas (2), no un golpe al aire (tiro_libre)
+OK    un Súper que lanza sale aunque la bola anterior siga en pantalla (antes se iban las cargas y no salía nada): morado.super, pocheche_tijeras.super, gordo.taco_infernal, sofi.furia_vestia
+OK    quien lanza queda libre a los 26 cuadros o menos de soltar la bola (antes 56)
+OK    con su bola en camino y el rival lejos, Especial espera: no gasta la carga en un golpe al aire (barra 100)
+OK    tras un puño que conecta, Especial encadena en los 41 y Súper en 40 (el puño de Peleadora no lo permite en sus datos)
+OK    Súper elige el que llega: El Fanta, super de cerca y taco_infernal de lejos
+OK    los 87 especiales que avanzan recorren lo mismo con respuesta rápida que con preparación (± 4 px)
+OK    ↓↘→ y ↓↙← sacan lo suyo aunque vengas caminando, cubriéndote o repitiendo (745 casos)
+OK    ganchos, medias lunas y llaves siguen saliendo con su comando (199 casos)
+OK    agacharse a cubrirse, caminar y pegar no gasta cargas (1804 casos)
+OK    golpe mixto (La Bichota: palma + niebla): de lejos no repite la palma al aire (libre 19 cuadros después de soltarla; antes 59) y pegada conserva su ráfaga (24 de daño)
+
+=== D) AVISO SIN CARGA (solo a quien juega) ===
+OK    sin barra, Especial avisa "nocharge" y Súper "nosuper"
+OK    la CPU no saca ese letrero
+OK    no tapa un letrero reciente
+OK    con carga no avisa
+OK    el marcador tiene texto para los dos avisos
+OK    botones táctiles según la barra (0, 99, 100, 200, 299, 300): sin sin sin | sin sin sin | con sin con | con con con | con con con | con+ocu con+ocu con
+OK    con la barra llena dicen «oculto», que es lo que sueltan
+OK    si el personaje no tiene oculto en su forma actual, no lo prometen
+OK    lo que anuncian el marcador y los botones con la barra llena es lo que sale, en los 41 (Sofi solo tiene oculto en Modo Vestía)
+OK    cubierto y sin carga, apretar Especial o Súper no quita la guardia (los 41)
+
+=== E) SOFI ===
+OK    forma normal: lanza la estrella (21 de daño a 400 px)
+OK    Modo Vestía: garra voladora (21)
+OK    Modo Vestía, Súper: columna (50)
+OK    transformada usa sus propias listas; lo que no trae (el oculto) sigue igual
+OK    quien no trae listas de transformación usa las de siempre
+
+=== F) LA CPU TAMBIÉN LANZA (Normal), SIN VOLVER AL ABUSO DE ANTES ===
+OK    proyectiles de la CPU por ronda: 0.95 (mínimo 0.4; en la entrega anterior 0.05)
+OK    especiales de la CPU por ronda: 1.91 (entre 1.3 y 3; cuando el usuario pidió la barra eran 3.97)
+OK    a 420 px y con una carga, la CPU Normal lanza pronto: la mitad de los 30 en 0.6 s o menos (máximo 2 s)
+OK    con una carga guardada para lanzar, se separa antes de tirar: a 192 px (empezó a 90)
+OK    con su bola en pantalla no intenta lanzar otra (61 tiros, 0 de más)
+OK    Sofi de la CPU en Modo Vestía usa sus ataques nuevos: onda_garras, garra_voladora, remolino_carmesi, embestida_bestial, seq_2
+OK    si pega de lejos con la bola, no la encadena con un golpe que no llega
+OK    ni a media distancia, cuando la bola pega y todavía puede encadenar (30 luchadores, 15 encadenados)
+OK    la CPU no gasta cargas en especiales que no llegan (205 especiales a 7 distancias, los 41)
+
+=== G) GOLPES DE SALTO: ANTES CASI NO PEGABAN ===
+OK    los 41 (y Sofi en Modo Vestía) pegan saltando con los dos botones, a un rival de pie y a uno agachado
+OK    a su mejor distancia conectan en el 91 % de los momentos del salto
+OK    es por esas dos reglas: el puño de Tobi contra un agachado pasa de 0 % a 71 %
+OK    quien trae un solo golpe de salto (Warriza Wasa y La Sofi) lo saca con cualquiera de los dos botones
+
+=== H) LA CPU NO SE QUEDA PARADA, CASTIGA SIN CARGA Y SABE HASTA DÓNDE LLEGA ===
+OK    estilo contra (8 luchadores) en Normal: parado el 7 % del tiempo (10.ª entrega: 30 %), racha más larga 0.4 s
+OK    estilo distancia (7 luchadores) en Normal: parado el 7 % del tiempo (10.ª entrega: 18 %), racha más larga 0.6 s
+OK    la CPU entra saltando: en Fácil 1.0 saltos por luchador y ronda, y el 70 % pega (21 peleas)
+OK    sin carga también castiga, con sus golpes, al rival que falla: 33 de 33; con el castigo apagado, 0
+OK    la CPU difícil no tira golpes que no llegan (18895 golpes de pie, 4 distancias, los 41)
+OK    en Fácil todavía se equivoca de distancia (109 patadas cortas de El Gordo Chanclas en 600 decisiones): deja huecos a quien empieza
+
+=== I) ESPECIAL RESPONDE EN CUALQUIER SITUACIÓN (en la 10.ª entrega, en 12 de estas 19 no hacía nada) ===
+OK    el botón Especial sale en las 19 situaciones con los 41 (779 casos)
+OK    con GUARD sostenido también salen Puño, Patada y Súper (antes ninguno, en ninguno)
+OK    sin carga, sigue cubierto y sale el aviso
+OK    sin apretar nada, GUARD sigue cubriendo
+
+=== J) EL COMANDO DEL OCULTO SALE CON LA BARRA LLENA (antes daba un especial o una patada: pedía modo MAX, y MAX gasta una carga) ===
+OK    ↓↘→↓↘→ con las 3 cargas suelta el oculto y las gasta: 41 de 41
+OK    con 2 cargas no sale (cuesta 3)
+OK    La Sofi en forma normal: ese comando es su Modo Vestía, no el oculto
+
+=== K) TODO ESPECIAL LLEGA AL RIVAL (el «Pisotón» de El Patrón no conectaba a ninguna distancia) ===
+OK    los 243 especiales y súpers pegan por comando a 100 px, y los ganchos a 78 (la distancia de un puño)
+OK    ninguno de los 427 golpes atraviesa a un rival pegado (46-88 px); sin la regla, 11: wasirris.tackle, valentina_niebla.paso_fantasma, valentina_niebla.tackle, garravas.fireball…
+
+=== L) LA CPU NO TIEMBLA, CORRE A PROPÓSITO Y ELIGE LO QUE LLEGA ===
+OK    Fácil: tiembla en el sitio el 0.0 % del tiempo (los 41, 3 distancias)
+OK    Normal: tiembla en el sitio el 0.0 % del tiempo (los 41, 3 distancias)
+OK    Difícil: tiembla en el sitio el 0.0 % del tiempo (los 41, 3 distancias)
+OK    wouldDash avisa si otra pulsación sería carrera: sí tras un toque, no hacia el otro lado, no pasados 12 cuadros
+OK    la CPU corre a propósito, de lejos (83 carreras en 41 peleas; solo 4 desde menos de 230 px, al cruzarse; antes de arreglarlo, 146 de 231)
+OK    sus especiales de cuerpo llegan: 81 % tocan al rival y 5 % empieza fuera de alcance (157 especiales)
+OK    ante una bola decide UNA vez si se cubre (0.3 cambios por bola, 181 bolas)
+
+TODO OK — ataques a distancia y botón Especial
+
+EXIT=0 · 20.8 s

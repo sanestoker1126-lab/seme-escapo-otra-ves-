@@ -19,15 +19,15 @@ $ node conteo2.mjs entrega10 0 3 3 todos
 
 $ node conteo2.mjs entrega11 0 1 3 todos
 — entrega11/ CPU nivel 1 
-30 con proyectil            544 rondas de 23 s · esp 0.30 · súp 0.03 · ocu 0.01 · PROY 0.21 (de lejos 0.03) · gana 0 %
-11 sin proyectil            198 rondas de 23 s · esp 0.09 · súp 0.00 · ocu 0.01 · PROY 0.00 (de lejos 0.00) · gana 0 %
+30 con proyectil            543 rondas de 24 s · esp 0.33 · súp 0.03 · ocu 0.00 · PROY 0.22 (de lejos 0.06) · gana 0 %
+11 sin proyectil            199 rondas de 23 s · esp 0.20 · súp 0.00 · ocu 0.01 · PROY 0.00 (de lejos 0.00) · gana 0 %
 
 $ node conteo2.mjs entrega11 0 2 3 todos
 — entrega11/ CPU nivel 2 
-30 con proyectil            679 rondas de 33 s · esp 2.18 · súp 0.05 · ocu 0.00 · PROY 0.97 (de lejos 0.08) · gana 30 %
-11 sin proyectil            242 rondas de 31 s · esp 2.04 · súp 0.02 · ocu 0.00 · PROY 0.00 (de lejos 0.00) · gana 36 %
+30 con proyectil            679 rondas de 33 s · esp 2.08 · súp 0.04 · ocu 0.00 · PROY 0.97 (de lejos 0.09) · gana 24 %
+11 sin proyectil            248 rondas de 32 s · esp 2.13 · súp 0.03 · ocu 0.00 · PROY 0.00 (de lejos 0.00) · gana 35 %
 
 $ node conteo2.mjs entrega11 0 3 3 todos
 — entrega11/ CPU nivel 3 
-30 con proyectil            571 rondas de 27 s · esp 1.28 · súp 0.15 · ocu 0.33 · PROY 0.72 (de lejos 0.07) · gana 98 %
-11 sin proyectil            215 rondas de 26 s · esp 1.20 · súp 0.11 · ocu 0.32 · PROY 0.00 (de lejos 0.00) · gana 99 %
+30 con proyectil            576 rondas de 27 s · esp 1.25 · súp 0.14 · ocu 0.34 · PROY 0.72 (de lejos 0.07) · gana 97 %
+11 sin proyectil            211 rondas de 26 s · esp 1.32 · súp 0.10 · ocu 0.34 · PROY 0.00 (de lejos 0.00) · gana 98 %

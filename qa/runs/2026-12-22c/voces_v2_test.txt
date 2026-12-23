@@ -1,0 +1,52 @@
+$ node tools/voces_v2_test.mjs 
+OK    los 8 personajes con voz v2 usan su banco con las 11 categorías de frase en disco y en el índice
+OK    las 3 voces asignadas por el diseño (el_dengue, marta_tere, el_aedillo) llevan "TODO: VERIFICAR"
+OK    data/sonidos_ataque.json: sus 17 muestras existen en assets/audio/golpes_v2/ y en el índice
+OK    sonidos de ataque propios para los mismos 8 personajes que tienen voz v2 (8)
+OK    el_prisionero vs el_patron: termina (marcador 0-2), no toca el match y la huella es la misma con y sin audio (9b6a36d33b53)
+OK    el_prisionero vs el_patron: cada uno habla solo con su banco (v2_el_prisionero 30, v2_el_patron 22)
+OK    el_prisionero vs el_patron: los dos gritan al atacar y al recibir (el_prisionero {"fuerte":11,"dolor":13,"dolor_f":3,"esp":1,"ko":1,"derrota":1} · el_patron {"dolor":8,"dolor_f":3,"fuerte":6,"super":1,"esp":2,"burla":1,"victoria":1})
+OK    el_prisionero vs el_patron: el_prisionero dice su derrota y el_patron su victoria al terminar (1 / 1; la victoria empieza 0.25 s después de que el perdedor calla)
+OK    el_prisionero vs el_patron: el_patron se burla al activar el Modo MAX (1 de 1 activaciones)
+OK    el_prisionero vs el_patron: espaciado de las frases respetado (fuerte 2 s, esp 2.5 s, dolor_f 8 s, burla 15 s)
+OK    el_prisionero vs el_patron: ninguna frase larga cortada por algo menos importante
+OK    el_prisionero vs el_patron: frases sin microvariación de tono (velocidad 1)
+OK    gasu_harlequin vs luchador_v2: termina (marcador 0-2), no toca el match y la huella es la misma con y sin audio (eb0b6e291359)
+OK    gasu_harlequin vs luchador_v2: cada uno habla solo con su banco (v2_el_verde 30, v2_el_de_la_chaqueta 29)
+OK    gasu_harlequin vs luchador_v2: los dos gritan al atacar y al recibir (gasu_harlequin {"dolor_f":4,"fuerte":10,"dolor":10,"esp":3,"ko":1,"burla":1,"derrota":1} · luchador_v2 {"dolor":15,"fuerte":9,"dolor_f":1,"esp":3,"victoria":1})
+OK    gasu_harlequin vs luchador_v2: gasu_harlequin dice su derrota y luchador_v2 su victoria al terminar (1 / 1; la victoria empieza 0.25 s después de que el perdedor calla)
+OK    gasu_harlequin vs luchador_v2: gasu_harlequin se burla al activar el Modo MAX (1 de 1 activaciones)
+OK    gasu_harlequin vs luchador_v2: espaciado de las frases respetado (fuerte 2 s, esp 2.5 s, dolor_f 8 s, burla 15 s)
+OK    gasu_harlequin vs luchador_v2: ninguna frase larga cortada por algo menos importante
+OK    gasu_harlequin vs luchador_v2: frases sin microvariación de tono (velocidad 1)
+OK    chimuelo vs el_dengue: termina (marcador 0-2), no toca el match y la huella es la misma con y sin audio (fed95a5baa7a)
+OK    chimuelo vs el_dengue: cada uno habla solo con su banco (v2_el_naranja 33, v2_el_limpiador 36)
+OK    chimuelo vs el_dengue: los dos gritan al atacar y al recibir (chimuelo {"dolor_f":5,"fuerte":8,"dolor":15,"ko":1,"esp":3,"derrota":1} · el_dengue {"fuerte":16,"dolor_f":6,"dolor":10,"esp":2,"super":1,"victoria":1})
+OK    chimuelo vs el_dengue: chimuelo dice su derrota y el_dengue su victoria al terminar (1 / 1; la victoria empieza 0.25 s después de que el perdedor calla)
+OK    chimuelo vs el_dengue: espaciado de las frases respetado (fuerte 2 s, esp 2.5 s, dolor_f 8 s, burla 15 s)
+OK    chimuelo vs el_dengue: ninguna frase larga cortada por algo menos importante
+OK    chimuelo vs el_dengue: frases sin microvariación de tono (velocidad 1)
+OK    marta_tere vs el_aedillo: termina (marcador 2-1), no toca el match y la huella es la misma con y sin audio (d2f7728f7b7e)
+OK    marta_tere vs el_aedillo: cada uno habla solo con su banco (v2_la_santa_muerte 45, v2_el_de_las_vendas 44)
+OK    marta_tere vs el_aedillo: los dos gritan al atacar y al recibir (marta_tere {"fuerte":23,"dolor":11,"esp":3,"dolor_f":4,"burla":1,"ko":1,"super":1,"victoria":1} · el_aedillo {"dolor":25,"dolor_f":6,"fuerte":8,"esp":3,"ko":1,"derrota":1})
+OK    marta_tere vs el_aedillo: el_aedillo dice su derrota y marta_tere su victoria al terminar (1 / 1; la victoria empieza 0.25 s después de que el perdedor calla)
+OK    marta_tere vs el_aedillo: marta_tere se burla al activar el Modo MAX (1 de 1 activaciones)
+OK    marta_tere vs el_aedillo: espaciado de las frases respetado (fuerte 2 s, esp 2.5 s, dolor_f 8 s, burla 15 s)
+OK    marta_tere vs el_aedillo: ninguna frase larga cortada por algo menos importante
+OK    marta_tere vs el_aedillo: frases sin microvariación de tono (velocidad 1)
+OK    la prioridad de frase larga actuó (51 voces retenidas para no cortar una frase)
+OK    sonidos de ataque propios en las 4 peleas: {"aire":483,"guardia":179,"golpe":288,"especial":24,"proyectil":13,"ko":9} · {"whiff_puno":316,"bloqueo":91,"golpe_ligero":49,"golpe_fuerte":54,"codazo":22,"whiff_patada":167,"patada":93,"impacto_guardia":88,"golpe_medio":60,"especial":24,"proyectil":13,"explosion_especial":3,"ko":9,"rodillazo":7}
+OK    tiempo agotado (semilla 21, 2-0): el perdedor dice su derrota sin K.O. (1) y el ganador su victoria (1)
+OK    regla de muestra por golpe en 13 casos (codazo, rodillazo, patada, escalones por daño, remate, súper, guardia, lanzamiento, personaje sin sonidos)
+OK    eventos sin chispa con el sonido del atacante (6 casos: súper, Modo MAX, agarre, proyectil, especial, K.O.)
+OK    los mismos eventos de personajes sin sonidos propios (tobi, calavera) suenan como antes
+OK    selección: El Patrón dice su frase (voces/v2_el_patron/seleccion_1.mp3)
+OK    VS: Tobi no tiene frase de presentación, la dice el rival (voces/v2_el_prisionero/intro_1.mp3) y corta la anterior
+OK    VS sin frases de presentación (tobi, calavera): calla
+OK    "Round 1" apaga la frase de presentación que aún sonaba (empezó 786.07 s, dura 3.74 s, se apaga en 789.46)
+OK    cero peticiones a archivos inexistentes (167 peticiones)
+OK    consola limpia
+
+TODO OK
+
+EXIT=0 · 10.5 s

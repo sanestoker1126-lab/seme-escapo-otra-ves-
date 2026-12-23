@@ -1,4 +1,4 @@
-# Estado del proyecto · 2026-12-22b (10.ª entrega)
+# Estado del proyecto · 2026-12-22c (11.ª entrega)
 
 Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Android `versionName 2026.12.15b`
 (`versionCode 4`). Entrada del juego: `game.html` (`index.html` es una copia idéntica para AI Studio).
@@ -31,7 +31,16 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
   nocturno en bucle en `patio_verde` y `penal_puente_grande`. Interruptores, escenarios y volumen del ambiente en
   `data/sonidos_extra.json`. Con esto se usan los 27 efectos del paquete. Arreglado de paso: el saturador de impactos
   dejaba −41.5 dB de componente continua en la salida aunque no sonara nada (ahora 0 exacto).
-- **Barra de 3 cargas (6.ª entrega del 2026-12-21, cambia el combate a petición del usuario):** la barra solo se llena
+- **Ataques a distancia y botón Especial (11.ª entrega, a petición):** 30 de 41 luchadores lanzan (antes 16); los 11 sin arte para
+  ello no lanzan nada. Especial y Súper responden en todas las situaciones medidas, también con GUARD puesta (atacar suelta la
+  guardia, como en KOF), encadenan tras un puño y eligen un ataque que llegue; sin carga, los botones se apagan y sale un aviso.
+  ↓↘→ caminando ya no se confunde con el gancho; el Oculto sale por su comando con la barra llena. 21 golpes que se quedaban
+  cortos dan un paso; ninguno atraviesa a un rival pegado; los golpes de salto se sostienen y bajan a la rodilla.
+- **CPU (11.ª entrega):** ya no tiembla en el sitio, corre y entra saltando a propósito, usa lo que alcanza y lanza de lejos. Daños recalibrados
+  (`balance.chars`) y `tools/equilibrio.mjs` para volver a medirlos.
+- **Pantallas de teléfono (11.ª entrega):** «Pelear» se alcanza en todas las pantallas con el teléfono acostado; 24 pantallas
+  revisadas en 6 tamaños (`tools/pantallas_navegador.mjs`).
+- **Barra de 3 cargas (6.ª entrega del 2026-12-21, cambia el combate a petición del usuario; se llena 50 % más rápido desde la 11.ª):** la barra solo se llena
   al conectar golpes y agarres (tope 3 cargas); Especial cuesta 1 carga, Súper 2, Oculto 3 (por la lista de `inputs`
   en la que está cada golpe); con las 3 llenas, Especial o Súper sueltan el Oculto. MAX y cancelar la guardia, 1 carga.
   La barra pasa al round siguiente. El botón Súper solo lanza el primer súper que alcance. La CPU usa las mismas reglas
@@ -44,7 +53,7 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
 - **Sin tirón a 80 % y dibujo al mismo ritmo (8.ª entrega, solo dibujo):** con velocidad < 100 % se dibuja entre el paso
   anterior y el actual (luchadores, proyectiles y cámara; la simulación recupera sus valores exactos antes de seguir), y
   partículas, resorte de cámara y efectos de pantalla corren a la velocidad del combate (`timeK`). A 100 %, todo igual.
-- **Reto Bluetooth entre versiones (8.ª entrega):** protocolo `VERSION = 3` (la barra de 3 cargas cambió la simulación y
+- **Reto Bluetooth entre versiones (8.ª entrega; protocolo 4 desde la 11.ª):** protocolo `VERSION = 3` (la barra de 3 cargas cambió la simulación y
   seguía en 2); aviso de versión distinta **visible en la sala** (antes solo en consola); el anfitrión manda 100 % si el
   otro teléfono no tiene «Velocidad del combate».
 - **Respuesta de los golpes (10.ª entrega, a petición):** los golpes de quien juega salen al apretar (sin la preparación
@@ -65,9 +74,16 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
   - Números en `data/config.json` → `render.quality`; detalle en `docs/CHANGELOG.md`. No son gráficos de consola: eso
     pide arte nuevo.
 
-## Pruebas (salida real en `qa/runs/2026-12-22b/`; 9.ª entrega en `qa/runs/2026-12-22/`; 8.ª entrega en `qa/runs/2026-12-21d/`; 7.ª entrega en `qa/runs/2026-12-21c/`; 6.ª en `qa/runs/2026-12-21b/`; anteriores en `qa/runs/2026-12-21/`, `…20d/`, `…20c/`, `…20b/` y `qa/runs/2026-12-20/`)
+## Pruebas (salida real en `qa/runs/2026-12-22c/`; 10.ª entrega en `qa/runs/2026-12-22b/`; 9.ª entrega en `qa/runs/2026-12-22/`; 8.ª entrega en `qa/runs/2026-12-21d/`; 7.ª entrega en `qa/runs/2026-12-21c/`; 6.ª en `qa/runs/2026-12-21b/`; anteriores en `qa/runs/2026-12-21/`, `…20d/`, `…20c/`, `…20b/` y `qa/runs/2026-12-20/`)
 | Suite | Resultado |
 |---|---|
+| `distancia_test` (nueva, 11.ª entrega: el motor real con los 41) | OK · quién lanza y que la bola llega; Especial/Súper en pleno golpe, en el aire, en guardia y con la bola en camino; ↓↘→ caminando y cubriéndose; Oculto por comando; alcance de especiales y súpers; golpes de salto; zonas muertas; la CPU lanza, corre y entra saltando |
+| `mutar_distancia.py` (11.ª entrega) | OK · **53 de 53** errores metidos a propósito son detectados (50 en Node y 3 en Chromium) por la prueba que toca, y sin errores todo pasa (`mutantes_distancia.txt`) |
+| `distancia_navegador` (nueva, Chromium real, teléfono 844×390) | OK · con toques de verdad: ESP lanza la bola, sale el aviso sin carga, el botón se apaga, ESP con GUARD puesta, «oculto» con la barra llena, pantalla Comandos |
+| `pantallas_navegador` (nueva, Chromium real) | OK · 24 pantallas en 6 tamaños sin botones fuera, tapados ni letreros encimados; «Pelear» funciona tocando en 3 pantallas × 2 tamaños. Contra la 10.ª **falla** en los 6 tamaños (`pantallas_en_la_10a.txt`), o sea que sí ve el defecto |
+| `vestia_test` (ampliada en la 11.ª) | OK · Modo Vestía: cinco ataques propios, lista de comandos por forma, estrella en la forma normal |
+| Equilibrio, 41 × 41 en Difícil con peleas no usadas en el ajuste (`equilibrio.txt`) | 3 de 41 fuera de 40–60 % de victorias (Regente 61.3, Don Garravas 60.6, Wasirris 38.1); la 10.ª, medida igual, 29 de 41 (3.1–99.4) |
+| `correr_todo --completo --navegador` (25 suites + 6 en Chromium, 11.ª entrega) | OK · las 31 pasan (`qa/runs/2026-12-22c/RESUMEN.txt`; `navegador_humo` 186 s, `estilos_test` completo 136 s) |
 | `respuesta_test` (nueva, 10.ª entrega: los 41 luchadores con el motor real, quién cuenta como persona, orden de un cuadro con el código real del bucle, Automática con teléfonos sintéticos, migración de opciones, precarga, medidor, CPU compensada) | OK · 102 comprobaciones |
 | `respuesta_navegador` (nueva, Chromium real) | OK · Automática en una pelea, escena y dibujo en el mismo cuadro 91 de 91, nada que subir en el primer golpe de cada tipo, medidor, opciones, memoria estable en 5 peleas, relevo y revancha de Equipos |
 | `vestia_test` (ampliada: media vida, interrupciones, ronda 2, daño, golpes aéreos con chispa y sonido, reglas de antes, 12 peleas CPU, equipos, datos contra la hoja) | OK · 35 comprobaciones (antes 9) |
@@ -153,16 +169,17 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
    teléfono). Solo se tiene una a la vez, así que cada cambio de pista la vuelve a bajar y decodificar: medido en Chromium
    en este contenedor (4 núcleos), 120-180 ms por pista; en teléfono **no medido**. Mientras carga no suena música.
 
-14. **Barra de 3 cargas sin jugar (6.ª entrega).** `gainHitMul` 0.8 se eligió midiendo peleas CPU contra CPU, no jugando:
+14. **Barra de 3 cargas sin jugar (6.ª entrega; desde la 11.ª `gainHitMul` 1.2).** Se eligió midiendo peleas CPU contra CPU, no jugando:
    puede llenarse muy lento o muy rápido en manos de una persona. `TODO: VERIFICAR` jugando.
 15. **Más rounds por tiempo:** con los especiales pagados, los rounds que no terminan en K.O. subieron de 8.0 % a 10.5 %
    (CPU contra CPU).
-16. **Estilo «Media distancia» de la CPU** ahora pelea a la misma distancia que «Equilibrado» (97.8 contra 97.9 px). Al
+16. **Estilo «Media distancia» de la CPU** (medido en la 6.ª entrega; en la 11.ª cambió su juego de pies) pelea a la misma distancia que «Equilibrado» (97.8 contra 97.9 px). Al
    subirle la distancia ganaba solo 2-8 % de las peleas, contra 17 % ahora (antes de la barra: 27 %). Queda así.
 17. **El ahorro de la CPU difícil** (guarda barra en la mitad de los rounds para llegar al Oculto) es una regla de diseño
    mía, no del usuario; sin ella la CPU no juntaba nunca 2 cargas.
 18. **Modo Vestía:** desde la 10.ª entrega sale solo y gratis a media vida (lo pidió el usuario). El comando sigue y pide 2 cargas
-   (regla «Súper 2»); eso el usuario no lo decidió explícitamente.
+   (regla «Súper 2»); eso el usuario no lo decidió explícitamente. Desde la 11.ª, al transformarse sola gana 1 carga:
+   se aparta de «la barra solo se llena pegando» (`autoTransform.charges: 0` lo quita).
 19. **«Bajos» de resplandores elegido midiendo capturas**: en el remate del Oculto el destello blanco todavía tapa parte
    del rival (bajó, no desapareció). Si molesta: «Mínimos». `TODO: VERIFICAR` en el teléfono.
 
@@ -175,7 +192,7 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
 21. **Rondas más largas en tiempo real:** al 80 %, los 99 del reloj duran 124 s.
 22. **Reto Bluetooth con versiones distintas (actualizado en la 8.ª entrega):** el anfitrión nuevo ya manda 100 % si el
    invitado no anuncia la opción, y un anfitrión viejo no manda velocidad (el invitado nuevo usa 100 %): el ritmo queda
-   parejo en todas las combinaciones de versiones. Pero **la simulación de las APK anteriores a la 6.ª entrega es otra** (barra de 3
+   parejo en todas las combinaciones de versiones. **Desde la 11.ª, con otra versión la sala no arranca** (la simulación es otra). Pero **la simulación de las APK anteriores a la 6.ª entrega es otra** (barra de 3
    cargas): con ellas la pelea se desincroniza; ahora la sala lo avisa (protocolo 3 contra 2). Falso aviso: las APK de la
    6.ª y 7.ª entrega simulan igual que esta pero dicen protocolo 2, así que contra ellas también sale el aviso (y si
    el anfitrión es el nuevo, se juega a 100 %). Probado con dos pestañas del navegador, **no con dos teléfonos**: instalar la misma APK en los dos.
@@ -201,6 +218,13 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
 30. **Una «Alta» elegida a mano en la 9.ª entrega pasa una vez a Automática:** no se distingue de la de fábrica. Se vuelve a elegir en Opciones.
 31. **Golpes nuevos de Sofi:** qué dibujo es cada golpe, sus daños (12 y 14) y sus tiempos son diseño mío con los valores del resto del reparto.
    Como rival normal es más dura que antes (IA media le gana 28 %, antes 40 %). `TODO: VERIFICAR` jugando.
+32. **La 11.ª no se jugó en un teléfono ni la probó una persona.** Medido con el motor y en Chromium con un teléfono simulado.
+33. **Atacar suelta la guardia (11.ª).** Quien machaque golpes mientras se cubre deja de estar cubierto. Es la regla de KOF.
+34. **Equilibrio con la CPU jugando los dos lados.** Un luchador que la CPU usa mal puede quedar fuerte en manos de una persona, y al
+   revés. Cambios grandes de daño por golpe contra la 10.ª: Wasita, Warriza y Cachorro pegan menos; Don Garravas, Mateo y Tobi, más.
+35. **Tiempos, daños y nombres de los golpes nuevos son de diseño** (`TODO: VERIFICAR jugando`), y el cometa de Semillas es el de la
+   librería recoloreado.
+36. **Un toque → de hasta 6 cuadros antes de ↓↘→ saca el gancho.** Es la lectura de KOF; si estorba, `timing.cmdTapFrames`.
 
 ## Correcciones a la auditoría de AI Studio (`docs/AUDIT_INITIAL_AI_STUDIO.md`)
 - Dice 12 provisionales: en `data/roster.json` son 13 (`don_garras`, `warriza_wasa`, `wasita`, `el_aedillo`,

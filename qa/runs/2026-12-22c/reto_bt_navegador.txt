@@ -1,0 +1,36 @@
+$ node tools/reto_bt_navegador.mjs 
+=== 1) MISMA VERSIÓN: manda la velocidad del anfitrión ===
+OK    sala sin avisos (misma versión, los dos con la opción)
+  anfitrión: velocidad 0.9 (cfg "90"), 215 pasos en 4 s · invitado: 0.9 (cfg "90"), 211 pasos
+OK    los dos juegan a 90 % (la del anfitrión; el invitado tenía 100 % guardado)
+OK    los dos con suavizado (velocidad < 100 %)
+OK    la pelea avanza en los dos al mismo ritmo (215 / 211 pasos en 4 s; 90 % ≈ 216)
+OK    sin desincronización (huellas iguales)
+
+=== 2) INVITADO DE UNA VERSIÓN SIN LA OPCIÓN ===
+OK    la sala del anfitrión lo avisa: «Su versión no tiene «Velocidad del combate»: este reto va a 100 %.»
+  anfitrión: velocidad 1 (cfg "100"), 238 pasos · invitado: 1, 233 pasos
+OK    el anfitrión (con 80 % guardado) manda 100 % y los dos juegan a 100 %
+OK    a 100 % sin suavizado: dibujo como siempre
+OK    sin desincronización y a ritmo completo (100 % ≈ 240; 80 % daría ≈ 192) (238 / 233 pasos en 4 s)
+
+=== 3) PROTOCOLO DISTINTO (APK anterior a la barra de 3 cargas) ===
+OK    aviso visible: «Tu rival tiene otra versión del juego (2; la tuya: 4) y sus golpes no son los mismos: el reto no puede empezar. Instalen la misma APK en los dos teléfonos.»
+OK    con versiones distintas el reto no empieza
+OK    al conectar de nuevo con la misma versión, el aviso desaparece y se puede jugar
+
+=== 4) SOFI A MEDIA VIDA, MISMA VERSIÓN ===
+OK    sala sin avisos
+OK    se transforma en los dos teléfonos en el mismo paso (51 / 51; vida a 45 % en el 1)
+OK    los dos con respuesta rápida de los golpes
+OK    sin desincronización (huellas iguales)
+
+=== 5) SOFI CONTRA LA VERSIÓN ANTERIOR ===
+OK    la sala lo avisa: «El otro teléfono tiene una versión anterior: en este reto los golpes salen con preparación y Sofi no se transforma sola.»
+OK    reglas de antes en los dos: no se transforma sola y los golpes salen con preparación
+OK    sin desincronización
+OK    consola sin errores (0)
+
+TODO OK — Reto Bluetooth entre versiones (dos pestañas)
+
+EXIT=0 · 62.7 s

@@ -1,0 +1,35 @@
+$ node tools/special_flurry_test.mjs 
+=== 1) COBERTURA GLOBAL EN LOS 41 PERSONAJES JUGABLES ===
+OK    roster jugable auditado: 41/41 personajes
+OK    cobertura specialFlurry: 364/364 movimientos elegibles (special=127, seq=123, super=38, hidden=39, proj=37)
+OK    exclusiones limpias: normales=265, grabs=52, transform=1 (0 fugas)
+INFO  movimientos legacy sin mv.frames omitidos intencionalmente (2): personaje_08.flying_special, el_paisa_sistem.super
+
+=== 2) COMPARATIVA FLURRY OFF vs ON EN SIMULACIÓN REAL 60 HZ ===
+OK    Especial estándar (tobi.fireball): hits 1->3, dur 40->80f (2.00x), dmg 28->29 (104%), drop=false, oob=false
+OK    Especial launcher (tobi.uppercut): hits 1->3, dur 39->78f (2.00x), dmg 29->29 (100%), drop=false, oob=false
+OK      tobi.uppercut: launcher diferido al golpe final (premLaunch=false, finalLaunched=true)
+OK    Especial knockdown (diego_cancha.tackle): hits 1->3, dur 45->83f (1.84x), dmg 14->15 (107%), drop=false, oob=false
+OK      diego_cancha.tackle: knockdown diferido al golpe final (premDown=false, finalDown=true)
+OK    Secuencia etapa 1 (tobi.seq_1): hits 1->2, dur 34->68f (2.00x), dmg 18->18 (100%), drop=false, oob=false
+OK    Súper estándar (tobi.super): hits 1->5, dur 29->74f (2.55x), dmg 62->61 (98%), drop=false, oob=false
+OK    Súper Toker (diego_cancha.tiempo_extra): hits 1->5, dur 29->70f (2.41x), dmg 59->59 (100%), drop=false, oob=false
+OK    Oculto MAX (tobi.dm_oculto): hits 1->8, dur 32->77f (2.41x), dmg 20->86 (430%), drop=false, oob=false
+
+=== 3) PROYECTILES ESPECIALES Y SÚPERS MULTIGOLPE ===
+OK    Proyectil especial (personaje_08.fireball): hits 1->3, combo 1->3, dmg 14->17 (121%)
+OK    Proyectil súper (morado.super): hits 3->6, combo 3->6, dmg 54->58 (107%)
+
+=== 4) BLOQUEO DE RÁFAGA (GUARDIA Y BLOCKSTRING) ===
+OK    tobi.super bloqueado: blockHits 1->5, unblocked=0, guardLost 28->30, guardCrushed=false
+
+=== 5) BARRIDO DE SEGURIDAD EN LOS 41 PERSONAJES (SIN OOB NI DROPS EN SÚPER) ===
+OK    índices de sprite dentro de rango en 40/40 súpers probados (0 OOB, sin arte inventado)
+OK    súpers multigolpe conectan en 40/40 personajes
+
+=== 6) DETERMINISMO ESTRICTO (SHA-1 IDÉNTICO) ===
+OK    determinismo exacto: super=29270e57312c==29270e57312c, oculto=d1b99f7b30bb==d1b99f7b30bb
+
+TODO OK — ráfagas multigolpe y doble duración validadas
+
+EXIT=0 · 0.4 s

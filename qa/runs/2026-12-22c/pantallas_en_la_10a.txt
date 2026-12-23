@@ -1,0 +1,22 @@
+$ node tools/pantallas_navegador.mjs --raiz entrega10   (la 10.ª tal como se entregó: tiene que FALLAR)
+FALLA 640×360: 24 pantallas sin botones fuera, cortados ni tapados y sin letreros encimados → Menú: Ver Película FUERA de la pantalla · Menú: VSPelea rápidaTobi vs  FUERA de la pantalla · Menú: Reto Bluetooth2 teléfo FUERA de la pantalla · Menú: Entrenamientoventaja a FUERA de la pantalla · Menú: Opcionesaudio · partid FUERA de la pantalla · Equipos: 1 TAPADO por pg-tagp · y 13 más
+FALLA 740×360: 24 pantallas sin botones fuera, cortados ni tapados y sin letreros encimados → Arcade: Volver FUERA de la pantalla · Arcade: Al azar FUERA de la pantalla · Arcade: Traje FUERA de la pantalla · Arcade: Cinemática FUERA de la pantalla · Arcade: Pelear FUERA de la pantalla · Entrenamiento: Cinemática FUERA de la pantalla · y 17 más
+FALLA 844×390: 24 pantallas sin botones fuera, cortados ni tapados y sin letreros encimados → Arcade: Traje FUERA de la pantalla · Arcade: Cinemática FUERA de la pantalla · Arcade: Pelear FUERA de la pantalla · Entrenamiento: Pelear FUERA de la pantalla · Equipos: Carretera al atardecer FUERA de la pantalla · Equipos: Patio del penal FUERA de la pantalla · y 11 más
+FALLA 915×412: 24 pantallas sin botones fuera, cortados ni tapados y sin letreros encimados → Arcade: Cinemática FUERA de la pantalla · Arcade: Pelear FUERA de la pantalla · Equipos: Carretera al atardecer FUERA de la pantalla · Equipos: Patio del penal FUERA de la pantalla · Equipos: Mercado nocturno FUERA de la pantalla · Equipos: Pemex — Guadalajara FUERA de la pantalla · y 9 más
+FALLA 1280×720: 24 pantallas sin botones fuera, cortados ni tapados y sin letreros encimados → Arcade: «PROVISIONAL» ENCIMADO con «Warriza Wasa» · Arcade: «PROVISIONAL» ENCIMADO con «El Aedillo» · Arcade: «CEFERESO» ENCIMADO con «1P» · Arcade: «PROVISIONAL» ENCIMADO con «El Gordo Tacos» · Arcade: «PROVISIONAL» ENCIMADO con «Joven elegante» · Arcade: «PROVISIONAL» ENCIMADO con «Personaje nuevo» · y 23 más
+FALLA 390×844: 24 pantallas sin botones fuera, cortados ni tapados y sin letreros encimados → Menú: «Pelea rápida» ENCIMADO con «¡A pelear!» · Arcade: «CEFERESO» ENCIMADO con «1P» · Versus: «CEFERESO» ENCIMADO con «1P» · Entrenamiento: «CEFERESO» ENCIMADO con «1P» · Torneo: «CEFERESO» ENCIMADO con «1P» · Opciones: audio: Teclas FUERA de la pantalla · y 9 más
+FALLA Arcade a 844×390: tocar «Pelear» empieza (botón en 1028,355)
+FALLA Entrenamiento a 844×390: tocar «Pelear» empieza (botón en 854,362)
+FALLA Equipos a 844×390: tocar «Pelear» empieza (botón en 2384,360)
+FALLA Arcade a 740×360: tocar «Pelear» empieza (botón en 1026,325)
+FALLA Entrenamiento a 740×360: tocar «Pelear» empieza (botón en 852,332)
+FALLA Equipos a 740×360: tocar «Pelear» empieza (botón en 2381,330)
+FALLA combate de campaña ganado: queda marcado «Siguiente combate»
+FALLA campaña completa: queda marcado «Ver final»
+FALLA Comandos en el teléfono: P, K, ESP, SÚP, GUARD, ROD (no las teclas)
+FALLA con los botones tipo arcade dice A, B, C y D
+FALLA excepción en la prueba: page.evaluate: TypeError: PGFrontend.moveLabel is not a function
+    at real (eval at evaluate (:311:30), <anonymous>:7:150)
+    at eval (eval at evaluate (:311:30), <anonymous>:8:85)
+    at async <anonymous>:337:30
+    at tools/pantallas_navegador.mjs:138:30

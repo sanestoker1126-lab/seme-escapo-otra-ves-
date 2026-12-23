@@ -1,0 +1,19 @@
+$ node tools/chispa_sonido_test.mjs 
+OK    muestras de golpe cargadas desde audio-index.json antes de pelear
+OK    21 peleas IA vs IA terminadas (41 luchadores, 113884 pasos, 4.9 s)
+OK    1786 pasos con daño: todos con chispa de golpe en el mismo paso
+OK    pasos con daño: todos con evento de sonido de golpe
+OK    2757 chispas {"block":975,"light":160,"head":1401,"launch":46,"super":154,"grab":3,"heavy":18}: todas con su sonido en el mismo paso
+OK    todo sonido de golpe tiene su chispa en el mismo paso (agarres al agarrar y activaciones de súper aparte)
+OK    chispas dibujables: 1782 con sprite de fx_library {"hit_ligero":160,"hit_fuerte":1525,"hit_corte":46,"azul_explosion":13,"esp_valentina_niebla_impacto":6,"impacto_tierra":4,"violeta_estallido":8,"esp_cartel_impacto":4,"carmesi_estallido":2,"esp_bigotes_impacto":4,"explosion_fuego":4,"tijeras_impacto":2,"warriza_wasa_fx_burst":2,"vestia_garras":2} + 975 destellos procedurales (bloqueo/choque)
+OK    cada evento de golpe suena con su muestra real: eventos {"block":975,"light":163,"head":1443,"heavy":53,"super":171,"crush":1} · muestras genéricas {"light":144,"heavy":40,"head":1224,"block":811,"crush":1} · propias del atacante {"light":19,"heavy":13,"head":219,"block":164,"crush":0}
+OK    las muestras de golpe empiezan en el instante del golpe (sin retraso)
+OK    cada golpe suena con la muestra de SU atacante: 243 golpes de gasu_harlequin, luchador_v2, el_aedillo, marta_tere, chimuelo, el_dengue, el_prisionero, el_patron con la suya, 1350 de los demás con la genérica (0 con la genérica porque la suya aún no cargaba)
+OK    muestras propias solo de personajes de data/sonidos_ataque.json que están peleando (930: {"whiff_puno":304,"rodillazo":10,"whiff_patada":144,"patada":87,"golpe_fuerte":52,"golpe_medio":58,"especial":21,"agarre":3,"bloqueo":97,"ko":12,"impacto_guardia":67,"proyectil":15,"explosion_especial":3,"golpe_ligero":39,"codazo":18})
+INFO  impactos de súper sin muestra (solo sintetizador; los personajes con sonidos propios sí la tienen): 135 · agarres (evento "heavy" sin chispa al agarrar, como en KOF): 32
+OK    cero peticiones a archivos inexistentes (269 peticiones)
+OK    consola limpia
+
+TODO OK
+
+EXIT=0 · 5.0 s

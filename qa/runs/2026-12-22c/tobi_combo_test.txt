@@ -1,0 +1,20 @@
+$ node tools/tobi_combo_test.mjs 
+OK    Tobi neutral de menos a más: ligero +5.0 < fuerte +9.0 < especial +10.4 < súper +14.0
+OK    Tobi neutral más lento que global en todos los niveles (5.0/9.0/10.4/14.0 vs 3.0/6.0/8.4/12.0)
+OK    todos los golpes de Tobi (13/13) frenan en 1-3 y aceleran a partir del 4º golpe (tras conectar 3)
+OK    Normal -> Normal (2 golpes sin acelerar): punch(+4) -> kick(+3) | hits=2, dmg=33, drop=false
+OK    Normal -> Fuerte (2 golpes sin acelerar): punch(+4) -> heavy_punch(+3) | hits=2, dmg=38, drop=false
+OK    Normal -> Especial (2 golpes sin acelerar): punch(+4) -> fireball(+3) | hits=4, dmg=45, drop=false
+OK    Normal -> Súper (2 golpes sin acelerar): punch(+4) -> super(+3) | hits=6, dmg=78, drop=false
+OK    Cadena 3 golpes (todos sin acelerar): punch(+4) -> kick(+3) -> heavy_punch(+1) | hits=3, dmg=58, drop=false
+OK    4 golpes: 1-3 pausados, 4º (fireball) acelera: punch(+4) -> kick(+3) -> heavy_punch(+1) -> fireball(-2) | hits=6, dmg=90, drop=false
+OK    5 golpes: 1-3 pausados, 4º y 5º aceleran en aumento: punch(+4) -> kick(+3) -> heavy_punch(+1) -> heavy_kick(-1) -> fireball(-3) | hits=7, dmg=117, drop=false
+OK    Rekka 6 pasos (seq_1->seq_2->seq_3): acelera tras golpe 3: punch(+4) -> kick(+3) -> heavy_punch(+1) -> seq_1(-1) -> seq_2(-2) -> seq_3(-3) | hits=9, dmg=106, drop=false
+OK    MAX Cancel 7 pasos (Especial -> Súper): conecta y acelera: punch(+4) -> kick(+3) -> heavy_punch(+1) -> seq_1(-1) -> seq_2(-2) -> seq_3(-3) -> super(-3) | hits=11, dmg=149, drop=false
+OK    Ruta Patada Voladora -> seq_2 -> seq_3 (cancelFrames explícitos): punch(+4) -> heavy_punch(+3) -> flying_special(+1) -> seq_2(-1) -> seq_3(-2) | hits=8, dmg=86, drop=false
+OK    Ruta Barrida Sísmica -> seq_2 -> seq_3 (cancelFrames explícitos): punch(+4) -> kick(+3) -> seismic(+1) -> seq_2(-1) -> seq_3(-2) | hits=8, dmg=80, drop=false
+OK    Cancelación en bloqueo sin acelerar: punch(+4) -> heavy_punch(+3)
+OK    Determinismo combo MAX 7 pasos (SHA-1 eddd75601968)
+TODO OK
+
+EXIT=0 · 0.3 s

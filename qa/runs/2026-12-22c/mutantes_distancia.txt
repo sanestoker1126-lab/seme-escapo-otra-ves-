@@ -1,0 +1,57 @@
+sin mutar: pasan distancia_test, sequence_audio_test
+con GUARD puesta no sale ningún golpe (como en la 10.ª)        detectado      el botón Especial sale en las 19 situaciones con los 41 (779 casos): 123 no, p. ej. personaje_08 GUARD de pie: guardia; wasirris GUARD de pie: g
+con GUARD puesta solo salen los normales                       detectado      el botón Especial sale en las 19 situaciones con los 41 (779 casos): 123 no, p. ej. personaje_08 GUARD de pie: guardia; wasirris GUARD de pie: g
+si el golpe no puede salir, pierde la guardia                  detectado      cubierto y sin carga, apretar Especial o Súper no quita la guardia (los 41): 82, p. ej. personaje_08 BLOCK > IDLE; personaje_08 BLOCK > IDLE; wa
+soltar GUARD y pegar pierde el golpe                           detectado      el botón Especial sale en las 19 situaciones con los 41 (779 casos): 82 no, p. ej. personaje_08 GUARD de pie: guardia; wasirris GUARD de pie: gu
+Especial apretado en un golpe se pierde                        detectado      Especial y Súper apretados durante el propio golpe salen siempre: 642 perdidos de 984 (personaje_08, wasirris, valentina_niebla, diego_cancha, t
+Especial apretado en la rodada se pierde                       detectado      el botón Especial sale en las 19 situaciones con los 41 (779 casos): 41 no, p. ej. personaje_08 rodada: nada; wasirris rodada: nada; valentina_n
+Especial apretado en el salto atrás se pierde                  detectado      el botón Especial sale en las 19 situaciones con los 41 (779 casos): 41 no, p. ej. personaje_08 salto atrás: nada; wasirris salto atrás: nada; v
+Especial no encadena tras un puño                              detectado      tras un puño que conecta, Especial encadena en los 0 y Súper en 40 (el puño de Peleadora no lo permite en sus datos): fallan personaje_08, wasir
+Súper no encadena tras un puño                                 detectado      tras un puño que conecta, Especial encadena en los 41 y Súper en 0 (el puño de Peleadora no lo permite en sus datos)
+de lejos sale el primer especial aunque no llegue              detectado      a 400 px los 30 que saben lanzar, lanzan y pegan con solo el botón: fallan valentina_niebla, cochibomba, cartel, tatuado, morado_urbano, bigotes
+de lejos una llave que no agarra                               detectado      con un rival al que no se puede agarrar (se está levantando) Especial saca otro ataque, no una llave que falla (los 41): nada con wasirris, vale
+con la bola en camino gasta otra carga al aire                 detectado      de lejos, dos toques a Especial con dos cargas = dos bolas (1), no un golpe al aire (tiro_libre > tackle)
+Súper siempre el primero de la lista                           detectado      un Súper que lanza sale aunque la bola anterior siga en pantalla (antes se iban las cargas y no salía nada): morado.super, pocheche_tijeras.supe
+sin carga no avisa                                             detectado      sin barra, Especial avisa "" y Súper ""
+la CPU también saca el aviso                                   detectado      la CPU no saca ese letrero
+el aviso tapa un letrero reciente                              detectado      no tapa un letrero reciente
+el oculto por comando pide modo MAX                            detectado      ↓↘→↓↘→ con las 3 cargas suelta el oculto y las gasta: 0 de 41 (no: personaje_08, wasirris, valentina_niebla, diego_cancha, tobi, semillas, cochi
+Sofi transformada conserva sus ataques de antes                detectado      un Súper que lanza sale aunque la bola anterior siga en pantalla (antes se iban las cargas y no salía nada): morado.super, pocheche_tijeras.supe
+apretar dos veces cancela la bola antes de salir               detectado      volver a apretar no cancela la bola antes de que salga: 6 de 420 → personaje_08(p1), personaje_08(p3), personaje_08(p5), personaje_08(p8), perso
+de lejos, el segundo toque pega al aire                        detectado      de lejos, dos toques a Especial con dos cargas = dos bolas (1), no un golpe al aire (tiro_libre > seq_2)
+un súper que lanza espera a la bola anterior                   detectado      un Súper que lanza sale aunque la bola anterior siga en pantalla (antes se iban las cargas y no salía nada): morado.null, pocheche_tijeras.null,
+pegados, la bola nace detrás del rival                         detectado      pegados (50 px) el proyectil también pega: nace en el rival, no detrás (29 luchadores): fallan wasirris, bigotes, pocheche, gasu_harlequin, luch
+quien lanza se queda congelado                                 detectado      de lejos, dos toques a Especial con dos cargas = dos bolas (1), no un golpe al aire (tiro_libre)
+la palma con niebla se repite al aire                          detectado      a 90 px conecta el botón Especial de los 41: fallan valentina_niebla, tobi, cochibomba, mateo, nadia, garravas, cadena, cartel, mecanico, tatuad
+la respuesta rápida recorta el avance                          detectado      los 87 especiales que avanzan recorren lo mismo con respuesta rápida que con preparación (± 4 px): personaje_08.seq_1 -24, wasirris.tackle -34, 
+caminar y ↓↘→ da el gancho                                     detectado      ↓↘→ y ↓↙← sacan lo suyo aunque vengas caminando, cubriéndote o repitiendo (745 casos): fallan personaje_08.fireball caminando → → uppercut; pers
+repetir ↓↘→ da el gancho                                       detectado      ↓↘→ y ↓↙← sacan lo suyo aunque vengas caminando, cubriéndote o repitiendo (745 casos): fallan personaje_08.fireball dos veces → uppercut; diego_
+→↓↘ caminando deja de dar el gancho                            detectado      ganchos, medias lunas y llaves siguen saliendo con su comando (199 casos): fallan personaje_08.uppercut caminando y ↓↘ → fireball; diego_cancha.
+la media luna completa se cambia por otra cosa                 detectado      ganchos, medias lunas y llaves siguen saliendo con su comando (199 casos): fallan valentina_niebla.seq_1 caminando → especial_palma_niebla; coch
+↙ y ← sin comando gasta una carga                              detectado      agacharse a cubrirse, caminar y pegar no gasta cargas (1804 casos): fallan 156, p. ej. personaje_08 ↙ y ←+p; personaje_08 ↙ y ←+p; personaje_08 
+mantener ↙ cuenta como comando                                 detectado      agacharse a cubrirse, caminar y pegar no gasta cargas (1804 casos): fallan 134, p. ej. personaje_08 ↘ rápido+p; personaje_08 ↘ rápido+p; persona
+agachado un rato + golpe da un especial                        detectado      agacharse a cubrirse, caminar y pegar no gasta cargas (1804 casos): fallan 290, p. ej. personaje_08 ↓ y ↙+p; personaje_08 ↓ y ↙+p; personaje_08 
+el golpe de salto no se sostiene                               detectado      a su mejor distancia conectan en el 52 % de los momentos del salto (los más bajos: wasirris:0.29, valentina_niebla:0.14, diego_cancha:0.21, tobi
+el golpe de salto pasa por encima                              detectado      los 41 (y Sofi en Modo Vestía) pegan saltando con los dos botones, a un rival de pie y a uno agachado: nunca conectan wasirris p↓, valentina_nie
+los golpes atraviesan a un rival pegado                        detectado      los 243 especiales y súpers pegan por comando a 100 px, y los ganchos a 78 (la distancia de un puño): no llegan wasirris.tackle, valentina_niebl
+con un solo golpe aéreo, el otro botón no hace nada            detectado      los 41 (y Sofi en Modo Vestía) pegan saltando con los dos botones, a un rival de pie y a uno agachado: nunca conectan warriza_wasa k, warriza_wa
+la CPU tiembla: la carrera muere en un cuadro                  detectado      Difícil: tiembla en el sitio el 0.0 % del tiempo (los 41, 3 distancias)
+la CPU corre sin querer                                        detectado      la CPU corre a propósito, de lejos (244 carreras en 41 peleas; solo 164 desde menos de 230 px, al cruzarse; antes de arreglarlo, 146 de 231)
+la CPU casi no salta                                           detectado      la CPU entra saltando: en Fácil 0.3 saltos por luchador y ronda, y el 64 % pega (21 peleas)
+decide en cada cuadro si se cubre de la bola                   detectado      ante una bola decide UNA vez si se cubre (8.1 cambios por bola, 168 bolas)
+sin carga no castiga                                           detectado      sin carga también castiga, con sus golpes, al rival que falla: 0 de 33 (no: personaje_08, wasirris, valentina_niebla, diego_cancha, tobi, cochib
+tira golpes que no llegan                                      detectado      la CPU difícil no tira golpes que no llegan (18891 golpes de pie, 4 distancias, los 41): 504, p. ej. mateo kick a 91 (llega a 90); mateo kick a 
+gasta la carga en especiales que no llegan                     detectado      la CPU no gasta cargas en especiales que no llegan (203 especiales a 7 distancias, los 41): 3, p. ej. regente fireball a 125; el_patron proyecti
+intenta lanzar con su bola en pantalla                         detectado      con su bola en pantalla no intenta lanzar otra (87 tiros, 27 de más)
+no se separa para lanzar                                       detectado      proyectiles de la CPU por ronda: 0.17 (mínimo 0.4; en la entrega anterior 0.05)
+tras pegar con la bola sigue con algo que no llega             detectado      ni a media distancia, cuando la bola pega y todavía puede encadenar (30 luchadores, 22 encadenados): cartel especial_rafaga > seq_2 a 300; carte
+la CPU casi no lanza                                           detectado      proyectiles de la CPU por ronda: 0.17 (mínimo 0.4; en la entrega anterior 0.05)
+los botones no se apagan sin carga                             detectado      botones táctiles según la barra (0, 99, 100, 200, 299, 300):    |    | con  con | con con con | con con con | con+ocu con+ocu con
+prometen el oculto a quien no lo tiene                         detectado      si el personaje no tiene oculto en su forma actual, no lo prometen
+la garra voladora suena a energía                              detectado      Modo Vestía (sofi.garra_voladora): hits=2, isVestia=true, flavor=blade
+el proyectil llega sin dibujo a la pelea                       detectado      30 luchadores y 3 trajes lanzan con el botón Especial y su bola se dibuja (8 s) → personaje_08 {"arte":0,"mancha":1} | wasirris {"arte":0,"manch
+«Pelear» vuelve a quedar fuera de la pantalla                  detectado      640×360: 24 pantallas sin botones fuera, cortados ni tapados y sin letreros encimados → Arcade: ‹ TAPADO por pgb ghost pg-sec · Arcade: › FUERA 
+la pestaña Teclas vuelve a salirse                             detectado      390×844: 24 pantallas sin botones fuera, cortados ni tapados y sin letreros encimados → Opciones: audio: Teclas FUERA de la pantalla · Opciones:
+
+53 de 53 detectados
+rc=0

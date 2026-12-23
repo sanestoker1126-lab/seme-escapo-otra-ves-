@@ -1,0 +1,9 @@
+$ node saltos_cpu.mjs entrega10
+nivel 1: por luchador y ronda 1.98 saltos, 1.88 golpes de salto (conectan 34 %), especiales 0.5; ronda 90 s; sin saltar 4 de 41
+nivel 2: por luchador y ronda 3.17 saltos, 2.99 golpes de salto (conectan 25 %), especiales 1.7; ronda 67 s; sin saltar 2 de 41
+nivel 3: por luchador y ronda 3.98 saltos, 3.84 golpes de salto (conectan 30 %), especiales 1.0; ronda 53 s; sin saltar 0 de 41
+
+$ node saltos_cpu.mjs entrega11
+nivel 1: por luchador y ronda 0.99 saltos, 0.90 golpes de salto (conectan 81 %), especiales 0.8; ronda 41 s; sin saltar 10 de 41
+nivel 2: por luchador y ronda 1.68 saltos, 1.57 golpes de salto (conectan 61 %), especiales 2.7; ronda 42 s; sin saltar 1 de 41
+nivel 3: por luchador y ronda 2.28 saltos, 2.23 golpes de salto (conectan 62 %), especiales 1.6; ronda 39 s; sin saltar 1 de 41

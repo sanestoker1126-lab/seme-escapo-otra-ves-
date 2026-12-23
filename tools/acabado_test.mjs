@@ -306,7 +306,7 @@ console.log("\n=== I) HUELLA DE LA SIMULACIÓN (12 combates CPU contra CPU compl
 {
   // Medida el 2026-12-22 con el commit 5f33293 (8.ª entrega, antes de esta) y con este código: iguales. Si cambias la
   // simulación A PROPÓSITO (daños, tiempos, IA), actualiza HUELLA con: node tools/acabado_test.mjs --huella
-  const HUELLA = "3da7025b183717c96a90ecf95a703724d7f038a2";   // 11.ª entrega (2026-12-22c): el combate cambió a propósito
+  const HUELLA = "b0b598585236f60e64e6f254ff69057ba577a535";   // 11.ª entrega (2026-12-22c): el combate cambió a propósito
   const hfx = J("data/hidden_particle_fx.json");
   const sb = { console: { log(){}, info(){}, warn(){}, error: console.error }, Math, Object, Array, Number, String, Boolean, JSON, Date };
   sb.window = sb; sb.self = sb; vm.createContext(sb);

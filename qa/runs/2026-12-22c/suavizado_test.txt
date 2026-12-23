@@ -1,0 +1,54 @@
+$ node tools/suavizado_test.mjs 
+=== A) CONFIGURACIÓN ===
+OK    data/config.json gameSpeed.smooth = true (suavizado encendido de fábrica)
+OK    el _doc explica timeK, el suavizado, el 100 % contra versiones sin la opción y conserva TODO: VERIFICAR
+OK    la ayuda de la opción ya no dice «todo va igual de pausado» (no era exacto): dice qué sí y qué no
+
+=== B) FUNCIONES DE SUAVIZADO (código real de engine/pg_game.js) ===
+OK    pg_game.js define LERP_MAX y lerpNew/lerpBegin/lerpCommit/lerpApply/lerpRestore
+OK    LERP_MAX = 64 px por paso
+OK    a = 0.5 dibuja a la mitad: J1 105, J2 598.45, cámara 481/1.02, proyectil 204 (6 valores; los que no se movieron no se tocan)
+OK    un proyectil que nació en este paso se dibuja donde está (no se inventa de dónde venía)
+OK    lerpRestore devuelve TODO exacto (mismos bits; sin redondeos de la mezcla)
+OK    a = 0 dibuja el paso anterior
+OK    a > 1 se recorta a 1 (nunca adelanta a la simulación)
+OK    a inválido (NaN) = 0
+OK    otra partida (reinicio) = no se mezcla nada
+OK    un valor cambiado fuera del paso no se mezcla (se dibuja donde está)
+OK    un salto de 65 px en un paso (teletransporte/acomodo) no se mezcla
+OK    64 px sí se mezcla (límite incluido)
+OK    si el paso cambió de ronda, no se mezcla (posiciones de arranque)
+OK    paso fallido en red: el búfer activo sigue intacto (doble búfer)
+
+=== C) PELEA COMPLETA SUAVIZADA = PELEA NORMAL (simulación real) ===
+OK    el suavizado sí actuó: 3484 de 3651 pasos dibujaron posiciones mezcladas
+OK    cada valor mezclado quedó ENTRE el paso anterior y el actual (nunca fuera)
+OK    misma pelea con y sin suavizado: 122 cortes de estado completos (luchadores, proyectiles, cámara, FX) idénticos; 3651 pasos (pelea terminada)
+OK    control: si NO se restaurara, la pelea cambiaría (la prueba sí detecta una restauración faltante)
+
+=== D) BUCLE DEL JUEGO (engine/pg_game.js) ===
+OK    suavizado solo con velocidad < 100 % (a 100 % el dibujo es el de siempre) y apagable con gameSpeed.smooth = false
+OK    cada partida empieza con búferes nuevos
+OK    orden: guardar «anterior» → paso → (solo si el paso ocurrió) intercambiar y guardar «actual»
+OK    dibujo con a = tiempo acumulado ÷ paso, y restauración en finally (aunque el render falle)
+OK    checkOver() corre después de restaurar (lee la simulación verdadera)
+OK    el renderizador recibe timeK = velocidad del combate
+
+=== E) RELOJ DEL DIBUJO (renderizador real) ===
+OK    a 80 % partículas/director/cámara/pantalla reciben dt = 0.800 / 0.800 / 0.800 / 0.800 (antes 1.000)
+OK    sin timeK (100 %) dt = 1.000: igual que antes
+OK    a 90 % dt = 0.900
+OK    timeK inválido (0, -1, "x") = 1; se recorta a [0.5, 1] (0.2 → 0.5, 3 → 1): 1, 1, 1, 0.5, 1
+OK    el tope de dt [0.5, 2] se aplica ANTES de escalar (un cuadro perdido no acelera nada)
+
+=== F) RETO BLUETOOTH ENTRE VERSIONES (código) ===
+OK    protocolo 4 (los ataques a distancia y el botón Especial de 2026-12-22c cambian la simulación)
+OK    este teléfono anuncia sp:1 y qk:1 en todos sus pick, ready y hi
+OK    lo del otro teléfono se lee de cada pick/ready/hi (una versión vieja no lo manda)
+OK    el anfitrión manda las reglas nuevas solo si el invitado las conoce
+OK    el anfitrión manda 100 % si el invitado no tiene la opción
+OK    versiones distintas: aviso VISIBLE en la sala (antes solo iba a la consola)
+
+TODO OK — suavizado, reloj del dibujo y velocidad en el Reto Bluetooth
+
+EXIT=0 · 0.5 s

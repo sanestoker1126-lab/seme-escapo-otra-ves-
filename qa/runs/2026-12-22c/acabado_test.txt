@@ -1,0 +1,134 @@
+$ node tools/acabado_test.mjs 
+=== A) CONFIGURACIÓN (data/config.json render.quality = valores de engine/pg_quality.js) ===
+OK    render.quality existe y el nivel de fábrica es «auto» (hasta la 9.ª era «alta»)
+OK    escalones iguales en config y código: [{"res":2,"rim":true},{"res":1.5,"rim":true},{"res":1.5,"rim":false},{"res":1,"rim":false}]
+OK    niveles auto/alta/media/ahorro iguales en config y código
+OK    governor igual en config y código
+OK    rim igual en config y código
+OK    sil igual en config y código
+OK    el _doc conserva TODO: VERIFICAR (cuadros/s y gusto en teléfono real)
+OK    un config.json sin render.quality (versión vieja) da exactamente lo mismo
+OK    un número del config gana; un valor que no es número se ignora
+OK    los 11 escenarios traen «ambient» medido de su imagen (#rrggbb) y su _ambientDoc
+OK    tools/luz_luchadores_fondos.py --check: «OK: ambient al día» (el tono guardado = el medido de las imágenes)
+
+=== B) ESCALONES SEGÚN LA PANTALLA ===
+OK    teléfono de densidad 2.75: 2+luz 1.5+luz 1.5 1
+OK    densidad 3 y 2: lo mismo (tope 2: más no se nota en 2D y cuesta mucho más)
+OK    densidad 1.5: sin escalones repetidos (1.5+luz 1.5 1)
+OK    monitor de densidad 1: 1+luz 1 (nunca por debajo de 1)
+OK    densidad inválida = 1
+OK    arranque en 2.75: alta 0 (2 + luz) · media 2 (1.5) · ahorro 3 (1)
+OK    arranque en densidad 1: alta con luz · media y ahorro sin luz
+OK    nivel guardado inválido = el de fábrica (auto)
+OK    sombra de silueta: alta y media sí, ahorro no
+OK    cada escalón cuesta igual o menos que el anterior
+
+=== C) RED DE SEGURIDAD (tiempos de cuadro sintéticos) ===
+OK    teléfono que aguanta (60 cuadros/s, 2 min): no toca nada
+OK    pantalla de 120 Hz a 120 cuadros/s: no toca nada
+OK    gráfica débil (22/40/45/60 por escalón): baja hasta el que aguanta: prueba 1 | ayudó 1 | prueba 2 | ayudó 2 | prueba 3 | se queda 3
+OK    gráfica media (45 → 58): baja UN escalón y se queda: prueba 1 | se queda 1
+OK    tope de 30 por ahorro de batería: prueba los 3, ninguno mejora, REGRESA a 0: prueba 1 | prueba 2 | prueba 3 | regresa 0
+OK    ya bloqueada: aunque siga lenta no vuelve a probar
+OK    cuello en el procesador (40 → 42.5 al bajar, menos de ×1.12): regresa a 0: prueba 1 | prueba 2 | prueba 3 | regresa 0
+OK    un especial pesado de 3 s a 35 cuadros/s: no baja nada
+OK    un especial de 3 s cada 20 s durante 3 min: no baja nada
+OK    7 s seguidos a 35 cuadros/s: sí prueba un escalón (lentitud sostenida): prueba 1 | ayudó 1
+OK    cuadros de 16.7/33.3 ms (sincronía vertical, ≈46 cuadros/s): detecta la lentitud: prueba 1 | se queda 1
+OK    una pausa de 120 ms cada 50 cuadros (recolector de basura; cae en cada ventana): no baja
+OK    pausas de 400 ms cada 10 cuadros (pestaña oculta, el sistema): se ignoran
+OK    los primeros 700 ms no cuentan (arranque, cambio de escalón)
+OK    cuadros de 1 ms (dos rAF juntos) se ignoran
+OK    ahorro (último escalón) = apagada · «locked» se respeta · índice fuera de rango se recorta
+OK    si la pelea acaba a media prueba, lo comprobado sigue siendo el escalón 0
+OK    nunca sube sola: aunque después vaya rápido se queda en el escalón que aguantó
+OK    la ventana no crece sin límite (se vacía en cada medición)
+
+=== D) LO APRENDIDO SE GUARDA EN EL TELÉFONO (localStorage) ===
+OK    remember escribe en «pg_gfx_red_v1»
+OK    registro: {"v":1,"level":"alta","dpr":2.75,"n":4,"step":3,"mode":"watch","t":1797897600000}
+OK    mismo nivel y pantalla: se usa
+OK    otro nivel: no se usa
+OK    otra densidad de pantalla: no se usa
+OK    caduca a los 7 días del último cambio (vuelve a probar)
+OK    fecha guardada en el futuro (reloj cambiado): no se usa
+OK    otra escalera (config cambiada): no se usa
+OK    «bloqueada» también se recuerda (tope de 30: no repite la prueba cada arranque)
+OK    un modo raro se guarda como «watch»
+OK    forget borra y cuenta el reinicio
+OK    registro roto: se ignora sin error
+OK    escalón que ya no existe: no se usa
+OK    almacenamiento que falla (WebView sin localStorage, lleno): null / false y nunca lanza error
+
+=== E) CONEXIÓN EN pg_game.js (código real en vm), OPCIONES Y DIAGNÓSTICO ===
+OK    pg_game.js define gfxBootRes/gfxStore/gfxSetup/gfxRes/gfxState/gfxStep/gfxSync
+OK    primera pelea en Alta (densidad 2.75): lienzo ×2, luz y silueta, sin nada recordado
+OK    PGQuality.state para ?diag=1: calidad gráfica: alta · dibujo ×2 · luz sí · red watch · escalón 0/3 (nuevo)
+OK    un minuto a 60 cuadros/s: no escribe nada en el teléfono (ni cada cuadro)
+OK    teléfono débil: baja a ×1 sin luz y lo guarda ({"v":1,"level":"alta","dpr":2.75,"n":4,"step":3,"mode":"watch","t":1798004164281})
+OK    escribe solo al cambiar lo comprobado (3 veces) y cambia el lienzo solo cuando cambia la resolución (2 → 1.5 → 1)
+OK    estado: calidad gráfica: alta · dibujo ×1 · luz no · red off · escalón 3/3 (nuevo) · prueba 2 (40) → ayudó 2 (45) → prueba 3 (45) → se queda 3 (60)
+OK    siguiente pelea de la sesión: sigue en ×1 y conserva el registro (6 pasos)
+OK    al volver a abrir el juego: arranca ya en ×1 sin luz (recordado), sin repetir la prueba ni reescribir
+OK    tocar otra vez «Alta» en Opciones (forget): la siguiente pelea vuelve a probar desde ×2
+OK    Ahorro: ×1, sin luz, sin silueta y la red apagada
+OK    tope de 30: regresa a ×2 con luz, y al reabrir ya no vuelve a probar (bloqueada recordada)
+OK    monitor de densidad 1: el lienzo no se toca
+OK    resolución del arranque (menús): alta ×2 · media ×1.5 · ahorro ×1
+OK    app.init con resolution: gfxBootRes() y autoDensity (antes: siempre 1, imagen estirada)
+OK    cada pelea: gfxSetup antes de crear el renderizador, que recibe gfx
+OK    el bucle mide el cuadro real (now − anterior) y no mide en pausa ni en la pantalla de resultado
+OK    el diagnóstico dice la luz que DE VERDAD quedó (si la gráfica no compila el sombreador: no)
+OK    Opciones › Pantalla: «Calidad gráfica» Automática/Alta/Media/Ahorro con ayuda que dice qué hace (y que Ahorro no es exactamente «como antes»)
+OK    tocar un nivel olvida lo aprendido (aunque sea el mismo nivel: el botón avisa en cada toque)
+OK    el selector llama al tocar CUALQUIER botón, también el ya marcado
+OK    pg_store.js: de fábrica «auto»
+OK    game.html carga pg_quality.js antes de pg_render.js
+OK    index.html carga pg_quality.js antes de pg_render.js
+OK    ?diag=1 muestra la calidad gráfica (nivel, ×resolución, luz, red y su registro)
+
+=== F) LUZ DE ESCENARIO (rimFor) Y SOMBREADOR ===
+OK    rimFor escribe en el objeto que recibe (sin basura por cuadro)
+OK    lámpara arriba a la izquierda: dirección unitaria hacia ella
+OK    color = el de la lámpara
+OK    al caminar entre dos lámparas la dirección cambia suave (salto máximo 0.009 cada 2 px)
+OK    sin lámparas: luz tenue desde arriba (k·minK)
+OK    ambiente azul nocturno: solo tiñe (≤ 10 %): 0.931, 0.949, 1.000
+OK    sin ambiente medido: neutro
+OK    lámpara cerca más fuerte que lejos (0.340 > 0.153), dentro de [k·minK, k]
+OK    luz discreta (k 0.34, arriba 0.07, 1.5 px): con 0.42/0.16/2.2 se veía como contorno
+OK    pg_render.js define el sombreador RIM_FRAG
+OK    usa uInputPixel (uInputSize tiene otra precisión en el vértice: Chromium no enlazaba el programa)
+OK    borde = c.a − alfa hacia la lámpara (con «1 − a» se encendía todo el contorno)
+OK    la alfa no cambia y el color no pasa de la alfa (premultiplicado)
+OK    la luz baja hacia los pies solo si la lámpara está arriba
+OK    la autoprueba compila las fuentes YA PROCESADAS por PixiJS (las que de verdad usa)
+OK    si la gráfica no lo acepta: aviso y luz apagada (los luchadores nunca quedan invisibles)
+OK    los filtros dibujan a la resolución del lienzo (con 1 de fábrica, un filtro emborronaba lo que tocaba)
+
+=== G) RENDERIZADOR REAL CON PIXI SIMULADO (silueta, luz y degradados sin lienzo 2D) ===
+OK    sin gfx (como en las demás pruebas): ni silueta ni luz
+OK    gfx.rim pedida pero sin PIXI.Filter (gráfica sin soporte): luz apagada, sin error
+OK    silueta: el cuadro vivo del luchador, volteado hacia el frente, 26 % de alto y opacidad 0.34
+OK    capas: fondo (0) < sombras del piso: silueta y mancha (1) < reflejo del piso mojado (2) < aura (3): las sombras no apagan el reflejo
+OK    con la lámpara a la izquierda la luz viene de la izquierda (dx -0.63, -0.87)
+OK    y la silueta se inclina hacia el otro lado (0.47, 0.66 ≤ 0.75)
+OK    al saltar se desvanece (35 px: 0.170) y a 70 px ya no se ve
+OK    Ahorro: sin silueta
+OK    sin lienzo 2D (o en Node) las barras caen a blanco liso, como antes, sin error
+OK    construir y dibujar con y sin gfx no lanza error
+OK    destroy() con y sin filtros no lanza error
+
+=== H) MARCADOR CON RELIEVE ===
+OK    las barras con relieve usan la textura de degradado (sin lienzo 2D: blanco liso como antes)
+OK    vida, daño reciente y poder con relieve; colores iguales que antes
+OK    las texturas de degradado y de mancha se crean una sola vez
+OK    la mancha suave conserva el tamaño de la elipse de antes (34 × 10.2) con el borde degradado
+
+=== I) HUELLA DE LA SIMULACIÓN (12 combates CPU contra CPU completos) ===
+OK    huella b0b598585236f60e… = la guardada (12 combates): la calidad gráfica no toca la simulación
+
+TODO OK — calidad gráfica (nitidez, red de seguridad con memoria, luz de escenario, sombras y marcador) sin tocar la simulación
+
+EXIT=0 · 2.1 s

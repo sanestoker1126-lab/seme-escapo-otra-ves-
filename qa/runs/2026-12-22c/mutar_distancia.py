@@ -53,6 +53,7 @@ M = [  # archivo, nombre, (de, a), prueba que lo debe detectar
  # --- CPU
  ("ai", "la CPU tiembla: la carrera muere en un cuadro", ("if (!inRange && !(closeIsh && oppAttacking && r < T.react)) snap.x = towards; return snap; }", "return snap; }"), D),
  ("ai", "la CPU corre sin querer", ("PS.wouldDash(me, s.x, match.cfg)) s.x = 0;", "false) s.x = 0;"), D),
+ ("ai", "la CPU casi no salta", ("if (mem.ji > 0 || dist < J[0] || dist > J[1]) return false;", "return false;"), D),
  ("ai", "decide en cada cuadro si se cubre de la bola", ("if (!mem.pj) mem.pj =", "mem.pj ="), D),
  ("ai", "sin carga no castiga", [("if (fp && dist < heavyReach(defs) + 20){", "if (false){"), ("if (inRange){ snap.punchPress = true; mem.cool = CL.punch; return snap; }\n    }", "}")], D),
  ("ai", "tira golpes que no llegan", ("dist <= mine.reach || PGRng.next(mem) >= (T.know || 0))", "true)"), D),

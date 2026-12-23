@@ -8,8 +8,8 @@ $ node tools/equilibrio.mjs --raiz entrega10 --desde 60 --semillas 2
 fuera de 40-60 %: wasita 99.4, personaje_08 87.5, pocheche_tijeras 85.6, don_garras 84.4, warriza_wasa 84.4, regente 78.1, negrito_nito 78.1, mecanico 76.9, diego_cancha 74.4, personaje_complementario 66.3, wasirris 65.3, tatuado 65, el_paisa_sistem 65, peleadora 63.1, el_prisionero 38.8, el_aedillo 37.8, el_patron 37.8, cochibomba 36.3, tobi 34.4, luchador_v2 30.6, morado 28.1, chimuelo 23.4, garravas 23.1, semillas 15, el_dengue 15, cadena 9.4, joven_kof 9.4, marta_tere 9.1, mateo 3.1
 
 $ node tools/equilibrio.mjs --raiz entrega11 --desde 60 --semillas 2
-— entrega11/ nivel 3: 3280 peleas en 37 s · de 37.5 a 61.3 % · fuera de 40-60 %: 2 de 41 · por ronda: esp 0.98 súp 0.07 ocu 0.23 proy 0.43
-fuera de 40-60 %: calavera 61.3, wasirris 37.5
+— entrega11/ nivel 3: 3280 peleas en 31 s · de 38.1 a 61.3 % · fuera de 40-60 %: 3 de 41 · por ronda: esp 0.98 súp 0.07 ocu 0.22 proy 0.42
+fuera de 40-60 %: regente 61.3, garravas 60.6, wasirris 38.1
 
 # Dificultad: un jugador simulado (la IA con respuesta rápida) contra la CPU, parejas espejo, 96 peleas por casilla (qa/runs/2026-12-22b/equilibrio.mjs CARPETA nivelJ nivelCPU 8 1). J1 n1 = novato, n2 = medio, n3 = bueno; CPU n1 = Fácil, n2 = Normal, n3 = Difícil.
 # IA contra IA: compara versiones, no predice a una persona.
@@ -23,9 +23,9 @@ J1 n3 vs CPU n2 → gana J1 91 % (87/96, empates 0) · ataques CPU/min 31.6
 J1 n3 vs CPU n3 → gana J1 71 % (68/96, empates 0) · ataques CPU/min 47.0
 
 entrega11:
-J1 n1 vs CPU n1 → gana J1 80 % (77/96, empates 0) · ataques CPU/min 35.0
-J1 n1 vs CPU n2 → gana J1 1 % (1/96, empates 0) · ataques CPU/min 56.6
-J1 n2 vs CPU n2 → gana J1 64 % (61/96, empates 0) · ataques CPU/min 47.6
-J1 n2 vs CPU n3 → gana J1 14 % (13/96, empates 0) · ataques CPU/min 55.4
-J1 n3 vs CPU n2 → gana J1 100 % (96/96, empates 0) · ataques CPU/min 38.0
-J1 n3 vs CPU n3 → gana J1 84 % (81/96, empates 0) · ataques CPU/min 48.8
+J1 n1 vs CPU n1 → gana J1 80 % (77/96, empates 0) · ataques CPU/min 35.4
+J1 n1 vs CPU n2 → gana J1 0 % (0/96, empates 0) · ataques CPU/min 57.3
+J1 n2 vs CPU n2 → gana J1 52 % (50/96, empates 0) · ataques CPU/min 47.9
+J1 n2 vs CPU n3 → gana J1 13 % (12/96, empates 0) · ataques CPU/min 55.5
+J1 n3 vs CPU n2 → gana J1 100 % (96/96, empates 0) · ataques CPU/min 39.9
+J1 n3 vs CPU n3 → gana J1 84 % (81/96, empates 0) · ataques CPU/min 48.6

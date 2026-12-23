@@ -35,24 +35,37 @@ nivel 2 · rival quieto: tiembla 0.0 % del tiempo, racha 0.0 s (), luchadores co
 nivel 3 · rival quieto: tiembla 0.0 % del tiempo, racha 0.0 s (), luchadores con racha > 0.5 s: 0/41 · CPU contra CPU: 0.0 %, racha 0.0 s (), peleas con racha > 1 s: 0/41
 
 $ node pies.mjs entrega11
-nivel 1: por ronda → entra a correr 0.0 · pasos atrás 0.5 · saltos 0.2 · golpes 10.6 · daño 71.8 · cambios de palanca por s 2.7 (27 % duran 1 cuadro) · en guardia 1.4 % · corriendo 0.0 %
-nivel 2: por ronda → entra a correr 0.3 · pasos atrás 1.4 · saltos 1.0 · golpes 21.4 · daño 227.3 · cambios de palanca por s 4.6 (45 % duran 1 cuadro) · en guardia 4.0 % · corriendo 0.2 %
-nivel 3: por ronda → entra a correr 0.6 · pasos atrás 1.3 · saltos 1.4 · golpes 18.4 · daño 284.0 · cambios de palanca por s 6.4 (52 % duran 1 cuadro) · en guardia 4.5 % · corriendo 0.4 %
+nivel 1: por ronda → entra a correr 0.0 · pasos atrás 0.4 · saltos 0.9 · golpes 9.5 · daño 74.0 · cambios de palanca por s 2.6 (26 % duran 1 cuadro) · en guardia 1.5 % · corriendo 0.0 %
+nivel 2: por ronda → entra a correr 0.3 · pasos atrás 1.4 · saltos 1.6 · golpes 21.1 · daño 233.8 · cambios de palanca por s 4.8 (47 % duran 1 cuadro) · en guardia 4.0 % · corriendo 0.2 %
+nivel 3: por ronda → entra a correr 0.5 · pasos atrás 1.5 · saltos 2.3 · golpes 18.5 · daño 282.9 · cambios de palanca por s 6.1 (52 % duran 1 cuadro) · en guardia 4.8 % · corriendo 0.3 %
 
 $ node quieta.mjs entrega11   (CPU Difícil frente a una persona simulada, por estilo)
-contra       parado 8 % racha 0.7 s gana 25 % (24 peleas)
+contra       parado 8 % racha 0.5 s gana 29 % (24 peleas)
 distancia    parado 8 % racha 0.6 s gana 33 % (21 peleas)
-presion      parado 8 % racha 0.7 s gana 41 % (27 peleas)
-potencia     parado 9 % racha 0.8 s gana 19 % (21 peleas)
-equilibrado  parado 8 % racha 0.9 s gana 27 % (15 peleas)
-velocidad    parado 8 % racha 0.7 s gana 33 % (9 peleas)
-caos         parado 7 % racha 0.5 s gana 33 % (6 peleas)
+presion      parado 8 % racha 1.1 s gana 41 % (27 peleas)
+potencia     parado 9 % racha 0.5 s gana 33 % (21 peleas)
+equilibrado  parado 8 % racha 0.7 s gana 33 % (15 peleas)
+velocidad    parado 7 % racha 0.6 s gana 0 % (9 peleas)
+caos         parado 7 % racha 0.4 s gana 0 % (6 peleas)
 
 $ node carreras.mjs entrega11 1   (de dónde sale cada carrera: A = accidental, T/p/B = plan)
-1 · A A A A A ·p Tp ·p T A A ·p Tp
+carreras 0 desde lejos 0 de cerca por estilo {}
 
 $ node carreras.mjs entrega11 2   (de dónde sale cada carrera: A = accidental, T/p/B = plan)
-1 ·B ·B ·B A A A A A A A A ·B ·B Ap
+carreras 58 desde lejos 49 de cerca por estilo {"distancia":3,"presion":1,"contra":2,"velocidad":3}
+1 · · A A A · · · · · · · · Ap
+1 A A A A A A A A A A ·p Ap ·p A
+1 · · ·B ·B A ·B ·B ·B ·B ·B ·B ·B ·B Ap
+1 ·B ·B ·B ·B ·B A A A A A A · A T
+1 T A · · · · · · · · · T T Ap
+1 ·B ·B ·B ·B ·B ·B A A A A A T T Ap
+1 · · · · A · A A A A A A A T
+1 A A A A ·B ·B ·B ·B ·B ·B A A T Ap
+1 · · · · · AP · · · · · A · T
 
 $ node carreras.mjs entrega11 3   (de dónde sale cada carrera: A = accidental, T/p/B = plan)
-1 T · · · · AP · · · · · A · T
+carreras 83 desde lejos 79 de cerca por estilo {"velocidad":2,"distancia":1,"potencia":1}
+1 · · · · · AP ·B ·B ·B ·B ·B ·B A T
+1 · AP · · · · · · · · A · · T
+1 · · · · AP · · · · · · · A T
+1 ·B ·B ·B AP ·B ·B ·B ·B ·B ·B A A A T

@@ -2,6 +2,102 @@
 
 Formato: lo más reciente arriba. Solo se anota lo comprobado con archivos o pruebas; lo no verificado lleva `TODO: VERIFICAR`.
 
+## 2026-12-22c (11.ª entrega) · Ataques a distancia, el botón Especial siempre responde y la CPU deja de temblar
+
+Pedidos: «No arroja ataques a distancia i tampoco realista ataques especiales» y «Continua mejorando el juego en sus totalidad».
+
+Lo medí en los 41 luchadores antes de tocar nada, contra la 10.ª tal como se entregó. Era cierto, y por muchas causas a la vez.
+Los resultados y los programas que los miden están en `qa/runs/2026-12-22c/`.
+
+### 1. Por qué no salían los especiales
+| Qué pasaba | 10.ª | 11.ª | Evidencia |
+|---|---|---|---|
+| **Con GUARD sostenida no salía ningún golpe** (ni puño, ni patada, ni Especial, ni Súper). En el teléfono GUARD está pegado a P y ESP | 0 de 41 | 41 de 41 | `guardia_botones.txt` |
+| Situaciones en las que el botón Especial responde (de pie, agachado, saltando, en la rodada, levantándote, bloqueando, en pleno golpe…) | 7 de 19 | **19 de 19** | `botones_situacion.txt` |
+| Especial o Súper apretados durante tu propio golpe se perdían | 65 % | 0 % | `distancia_test` C |
+| Especial no encadenaba después de un puño que conecta | 0 de 41 | 41 (Súper 40) | `distancia_test` C |
+| ↓↘→ viniendo de caminar o de cubrirte sacaba otra cosa (el gancho) | 47 de 144 | 0 de 145 | `lector_comandos.txt` |
+| Cubrirte agachado (↙) y pegar gastaba una carga sin querer | los 41 | ninguno | `lector_agachado.txt` |
+| El Oculto por su comando con la barra llena, como dice la pantalla Comandos | 0 de 41 | 41 de 41 | `oculto_comando.txt` |
+| Sin carga no pasaba nada y tampoco se explicaba | — | letrero y botón apagado | `distancia_test` D |
+
+- **Un golpe apretado mientras te cubres suelta la guardia y ataca**, como en KOF. Si no puede salir (sin carga), sigues cubierto.
+- Especial y Súper se guardan 40 cuadros si los aprietas en pleno golpe, en el aire, en la rodada o en el paso atrás
+  (`timing.specialHoldFrames`); un golpe normal dura más que los 8 cuadros de antes.
+- Especial elige solo: de cerca el primero de la lista; de lejos, uno que llegue. Una llave no sale si no agarra. Con tu bola en
+  camino no gasta otra carga al aire.
+- Los botones ESP y SÚP se ven apagados si no alcanza la carga, y dicen «oculto» cuando lo sueltan. Aviso arriba:
+  «Sin carga: conecta golpes» / «Súper: te falta carga».
+- En la pantalla **Comandos** del teléfono se lee qué botón tocar, no teclas de teclado, y avisa que ESP funciona solo.
+
+### 2. Ataques a distancia
+- **25 de 41 no tenían ninguno; ahora los tienen 30 de 41.** Trece ya traían la bola (o la media luna) dibujada y nunca la soltaban:
+  Gasu, Omar Harfucho, El Aedillo, Marta Tere, Chimuelo, El Dengue, El Prisionero, Diego, Wasirris, Warriza Wasa, Wasita, La
+  Tapia y Don Garras (este, con un golpe nuevo, «Zarpa volante», nombre provisional).
+  Pegado al rival, el proyectil nace en él y también le pega (antes nacía detrás y se perdía).
+- **La Sofi** lanza una estrella en su forma normal y, en **Modo Vestía**, cinco ataques propios: garra voladora, embestida,
+  onda de garras, remolino y un súper de columna. Con cuadros que ya estaban en su paquete (`sources/sofi_vestia_2026-11-08/`);
+  no dibujé ninguno nuevo.
+- Quien lanza queda libre a los 26 cuadros de soltar la bola (antes 56) y puede volver a moverse.
+- El súper de El Pinto, Pocheche Tijeras y El Fanta con su propia bola en pantalla gastaba 2 cargas y no lanzaba nada. Corregido.
+- **11 siguen sin ataque a distancia** porque no hay arte para eso y no lo inventé: Tobi, Mateo, El Armandito, Don Garravas, El
+  Gordo Chanclas, El Mecánico, Negrito Nito, El Paisa Sistem, El Gordo Tacos, Peleadora y El Patrón.
+
+### 3. Golpes que no llegaban o atravesaban al rival
+- **21 especiales, súpers y ganchos se quedaban cortos** (el «Pisotón» de El Patrón no conectaba a ninguna distancia; el «Pisoteo»
+  de El Prisionero, solo a 56 px). Ahora dan un paso al pegar (`tools/alcance_especiales.py`). El daño no cambia.
+- **11 golpes atravesaban a un rival pegado** (17 en la 10.ª): su caja empezaba más allá del cuerpo. Ahora toda caja empieza en el
+  cuerpo de quien pega (`hit.nearX`); el alcance máximo es el mismo (`zonas_muertas.txt`).
+- **Golpes de salto:** se sostienen pegando y bajan hasta la rodilla. Momentos del salto en que conectan, en promedio de los 41:
+  patada a un rival de pie 34 → 62 % y a uno agachado 20 → 59 %; puño 21 → 56 % y 11 → 48 %. En la 10.ª, 14 luchadores no
+  tocaban nunca a un agachado con el puño aéreo; ahora ninguno (`salto.txt`).
+- La respuesta rápida de la 10.ª (tus golpes salen al apretar) recortaba hasta 50 px el avance de los especiales. Devuelto: ≤ 2 px.
+
+### 4. La CPU
+- **Temblaba en el sitio.** Sorteaba la dirección en cada cuadro y la carrera moría al siguiente. Contra un rival quieto, Fácil
+  pasaba así el 19 % del tiempo; ahora 0 % en los tres niveles (`cpu_pies.txt`). Decide con pasos sostenidos y corre a propósito.
+- **Lanza proyectiles** (casi nunca lo hacía) y guarda cargas para lanzar de lejos: quien tiene con qué lanzaba 0.05 por ronda en Normal; ahora 0.97 (`lejos.txt`).
+- **Entra saltando** a propósito (una decisión por acercamiento, `ai.levels.*.leap`). Al quitarle el temblor casi había dejado de
+  saltar: lo detectó la prueba en Chromium antes de entregar. Saltos por minuto y luchador en Fácil / Normal / Difícil: 1.3 / 2.8 /
+  4.5 en la 10.ª y 1.4 / 2.4 / 3.5 ahora, y el golpe pega el doble de veces.
+- Elige golpes que alcanzan y no gasta la carga en especiales que no llegan. Contragolpe y Media distancia pasaban parados el
+  30 % y el 18 % de la pelea frente a una persona; ahora 8 %.
+- Las cargas se llenan 50 % más rápido para todos (`meter.gainHitMul` 0.8 → 1.2), muy por debajo de los 3.97 especiales por ronda
+  de cuando pediste la barra (CPU en Normal: 1.2 → 2.1 por ronda).
+
+### 5. Pantallas en el teléfono
+- **«Pelear» quedaba fuera de la pantalla** con el teléfono acostado en Arcade, Entrenamiento y Equipos (ya pasaba en la 10.ª).
+  Corregido y probado con toques reales en 6 tamaños (`tools/pantallas_navegador.mjs`, 24 pantallas).
+- Títulos, tarjetas y pestañas que se salían o se encimaban en vertical.
+
+### 6. Equilibrio y dificultad
+- Daños recalibrados con CPU contra CPU en Difícil (`balance.chars`, `equilibrio.txt`): con peleas nuevas, no usadas en el ajuste, quedan **3 de 41** fuera
+  de 40–60 % de victorias por poco (Regente 61 %, Don Garravas 61 %, Wasirris 38 %). La 10.ª, medida igual, dejaba **29** (Mateo 3 %, Wasita 99 %): el
+  equilibrio viejo era de antes de la barra de cargas y no lo había vuelto a medir. Más daño que antes: Don Garravas, Mateo,
+  Tobi; menos: Wasita, Warriza, Cachorro
+- **Las rondas CPU contra CPU duran menos**: Fácil 90 → 41 s, Normal 67 → 42 s, Difícil 53 → 39 s (`saltos_cpu.txt`): ya no pierde tiempo temblando.
+- Dificultad contra la CPU, un jugador simulado de la 10.ª → ahora: novato contra Fácil gana 81 → 80 %; medio contra
+  Normal 61 → 52 % y contra Difícil 18 → 13 %; bueno contra Normal 91 → 100 % y contra Difícil 71 → 84 %. El salto de Fácil a
+  Normal para un novato (80 % → 0 %) sigue siendo enorme, como en la 10.ª
+- Reto Bluetooth: protocolo 4. Los dos teléfonos necesitan esta misma APK; si no, la sala no arranca y lo dice.
+
+### Comprobado
+- 31 de 31 suites (25 en Node y 6 en Chromium real), con `estilos_test` completo: `qa/runs/2026-12-22c/RESUMEN.txt`.
+- 53 errores metidos a propósito, 53 detectados: `mutantes_distancia.txt`. En una ronda anterior 14 «detectados» lo eran por un choque de
+  archivos temporales; se repitió bien y 4 que se escapaban tienen ahora su comprobación.
+- La prueba de pantallas **falla** con la 10.ª, como tiene que ser: `pantallas_en_la_10a.txt`.
+- La prueba en Chromium pescó dos cosas antes de entregar: la CPU casi había dejado de saltar (corregido) y una comprobación mía de la
+  pantalla Comandos estaba vieja (era la prueba, no el juego).
+
+### No comprobado / autocrítica
+- **No lo probé en un teléfono real.** Todo es Chromium y simulación.
+- El equilibrio es CPU contra CPU: 3 de 41 fuera de rango. Una persona puede sentirlo distinto.
+- La regla «golpe durante la guardia = suelta la guardia» es como KOF, pero quien machaque botones mientras se cubre va a comerse
+  golpes que antes bloqueaba.
+- Los números y nombres nuevos de Sofi son provisionales (`TODO: VERIFICAR jugando`). Al transformarse sola gana 1 carga: se
+  aparta de «solo se llena pegando» (`autoTransform.charges: 0` lo quita).
+- El cometa de Semillas es el de la librería recoloreado, no arte propio.
+
 ## 2026-12-22b (10.ª entrega) · Los golpes responden al apretar y Sofi entra sola al Modo Vestía a media vida
 
 Pedidos: «Ahora se sienten muy tardados en responder los golpes» y «También vas a agregar a Sofía modo vestía, busca en

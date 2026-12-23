@@ -2,7 +2,7 @@
    `sha256sum -c MANIFEST_SHA256.txt`).
    Uso:  node tools/manifest.mjs           -> reescribe MANIFEST_SHA256.txt con todos los archivos del proyecto
          node tools/manifest.mjs --check   -> compara: archivos que faltan, que cambiaron y que no están listados
-   Quedan fuera (igual que en .gitignore): .git/, node_modules/, dist/, cachés y salidas de Gradle (.gradle/, build/),
+   Quedan fuera (igual que en .gitignore): .git/, node_modules/, dist/, cachés de Python (__pycache__/), cachés y salidas de Gradle (.gradle/, build/),
    local.properties, APK/AAB, debug.keystore de la máquina y el propio MANIFEST_SHA256.txt. */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = 'MANIFEST_SHA256.txt';
-const SKIP_DIR = new Set(['.git', 'node_modules', 'dist', '.gradle', 'build']);
+const SKIP_DIR = new Set(['.git', 'node_modules', 'dist', '.gradle', 'build', '__pycache__']);
 const SKIP_FILE = (rel) => rel === OUT || rel === 'local.properties' || rel === 'debug.keystore' ||
   /\.(apk|aab|log)$/i.test(rel) || /(^|\/)\.DS_Store$/.test(rel);
 

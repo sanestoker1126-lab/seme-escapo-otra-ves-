@@ -27,6 +27,7 @@ from PIL import Image, ImageDraw
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+sys.dont_write_bytecode = True
 import sofi_vestia_extra as X  # noqa: E402
 
 TOOL = "tools/sofi_ataques.py"
