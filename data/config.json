@@ -43,21 +43,26 @@
     "backdashDur": 22,
     "backdashInvuln": 6,
     "inputBufferFrames": 8,
+    "specialHoldFrames": 40,
     "motionWindow": 14,
+    "cmdTapFrames": 6,
+    "cmdGapFrames": 3,
+    "cmdDipFrames": 10,
+    "airHold": 14,
     "doubleTapWindow": 12,
     "maxDur": 360,
     "simulWindow": 3,
-    "_doc": "simulWindow: frames de tolerancia para dos botones 'a la vez' (Puño+Patada rodada/recuperación, Puño+Especial MAX). Spec §4.4: 2–3. Si el primer botón ya arrancó un golpe normal, dentro de esta ventana se convierte en la acción de dos botones. inputBufferFrames: una pulsación hecha mientras el luchador no puede actuar (recuperación, bloqueo, aturdimiento, aterrizaje) se guarda este número de frames y sale en el primer frame en que sí puede (spec §4.4: 8–10). Antes este valor existía pero el motor no lo usaba: los botones solo contaban el frame exacto en que se pulsaban. prejump: frames en el suelo antes de despegar (KOF tiene pre-salto); si se suelta ARRIBA dentro de ellos el salto es CORTO (hop, physics.jumpShort). Valor de DISEÑO, TODO: VERIFICAR jugando. winPoseDelay: frames del K.O. tras los que el ganador hace su pose de victoria (estado WIN). extraRounds: rondas extra permitidas si hay empates (máximo de rondas = 2·roundsToWin − 1 + extraRounds); si al final siguen iguales, la pelea es empate. koFreeze: frames de la secuencia de K.O. (sin contar el congelamiento del golpe final, hit.koHitstop): letrero de la causa (K.O. / Tiempo / Doble K.O.) durante winPoseDelay, luego 'Perfecto' perfectFrames si el ganador no recibió daño, luego el resultado (Ronda para X / Gana X / Empate) mientras posa. Antes 90 (1,5 s): la pose de victoria casi no se veía. Valor de DISEÑO.",
+    "_doc": "simulWindow: frames de tolerancia para dos botones 'a la vez' (Puño+Patada rodada/recuperación, Puño+Especial MAX). Spec §4.4: 2–3. Si el primer botón ya arrancó un golpe normal, dentro de esta ventana se convierte en la acción de dos botones. inputBufferFrames: una pulsación hecha mientras el luchador no puede actuar (recuperación, bloqueo, aturdimiento, aterrizaje) se guarda este número de frames y sale en el primer frame en que sí puede (spec §4.4: 8–10). Antes este valor existía pero el motor no lo usaba: los botones solo contaban el frame exacto en que se pulsaban. specialHoldFrames (2026-12-22c): lo mismo para Especial y Súper apretados durante el propio golpe o en el aire, que esperan más (40 frames) porque un golpe normal dura más que inputBufferFrames y el 65 % de esas pulsaciones se perdía; también en la rodada y en el paso atrás. prejump: frames en el suelo antes de despegar (KOF tiene pre-salto); si se suelta ARRIBA dentro de ellos el salto es CORTO (hop, physics.jumpShort). Valor de DISEÑO, TODO: VERIFICAR jugando. winPoseDelay: frames del K.O. tras los que el ganador hace su pose de victoria (estado WIN). extraRounds: rondas extra permitidas si hay empates (máximo de rondas = 2·roundsToWin − 1 + extraRounds); si al final siguen iguales, la pelea es empate. koFreeze: frames de la secuencia de K.O. (sin contar el congelamiento del golpe final, hit.koHitstop): letrero de la causa (K.O. / Tiempo / Doble K.O.) durante winPoseDelay, luego 'Perfecto' perfectFrames si el ganador no recibió daño, luego el resultado (Ronda para X / Gana X / Empate) mientras posa. Antes 90 (1,5 s): la pose de victoria casi no se veía. Valor de DISEÑO. cmdTapFrames / cmdGapFrames (2026-12-22c): lector de comandos. La dirección que venía sostenida de antes (caminar →, cubrirse ←) solo cuenta como primer paso de un comando si fue un toque de hasta cmdTapFrames cuadros, a no más de cmdGapFrames del ↓. Antes ↓↘→ viniendo de caminar se leía como →↓↘ y salía el gancho en 47 de 144 comandos (qa/runs/2026-12-22c/lector_comandos.txt); un toque corto → antes de ↓↘→ sigue dando el gancho, como en KOF. cmdDipFrames: si llevas más que esto agachado, el golpe no se lee como comando con ↓; antes ↙ sostenido (guardia baja) + golpe gastaba una carga en los 41. airHold: cuadros que el golpe de salto se sostiene pegando (antes 2-3).",
     "prejump": 4,
     "winPoseDelay": 40,
     "extraRounds": 1,
     "perfectFrames": 34
   },
   "meter": {
-    "_doc": "BARRA DE PODER EN 3 CARGAS (2026-12-21, decisión del usuario): guarda hasta 3 cargas de 'stock' puntos (max = 3 × stock) y SOLO se llena al conectar golpes y agarres (gainBlock 0; los proyectiles nunca dieron barra). cost: lo que cuesta cada movimiento según su lista en los datos del personaje: especial (inputs.specials, también llaves de comando) 1 carga, súper (inputs.supers) 2, oculto (inputs.hidden) 3; las etapas 2.ª y 3.ª de un especial secuencial no cuestan. hiddenOnFull: con la barra llena el botón Especial o Súper suelta el oculto (gasta las 3) en lugar del especial / súper normal. maxCost: el MAX (Puño+Especial) cuesta 1 carga. carryRounds: en 1 contra 1 las cargas pasan a la ronda siguiente (KOF; en Equipos lo decide team.carryMeter). gainHitMul: barra por golpe conectado = daño base × gainHitMul; valor de DISEÑO ajustado midiendo combates CPU contra CPU (qa/runs/2026-12-21b/barra_cargas.txt), TODO: VERIFICAR jugando. gainWhiff y maxModeDrain no los usa el motor.",
+    "_doc": "BARRA DE PODER EN 3 CARGAS (2026-12-21, decisión del usuario): guarda hasta 3 cargas de 'stock' puntos (max = 3 × stock) y SOLO se llena al conectar golpes y agarres (gainBlock 0; los proyectiles nunca dieron barra). cost: lo que cuesta cada movimiento según su lista en los datos del personaje: especial (inputs.specials, también llaves de comando) 1 carga, súper (inputs.supers) 2, oculto (inputs.hidden) 3; las etapas 2.ª y 3.ª de un especial secuencial no cuestan. hiddenOnFull: con la barra llena el botón Especial o Súper suelta el oculto (gasta las 3) en lugar del especial / súper normal. maxCost: el MAX (Puño+Especial) cuesta 1 carga. carryRounds: en 1 contra 1 las cargas pasan a la ronda siguiente (KOF; en Equipos lo decide team.carryMeter). gainHitMul: barra por golpe conectado = daño base × gainHitMul; valor de DISEÑO ajustado midiendo combates CPU contra CPU, TODO: VERIFICAR jugando. 0.8 hasta el 2026-12-22b (qa/runs/2026-12-21b/barra_cargas.txt); 1.2 desde el 2026-12-22c, cuando el usuario avisó de que no se lanzaban ataques a distancia ni especiales (qa/runs/2026-12-22c/lejos.txt): sigue muy por debajo de los 3.97 especiales por ronda de cuando pidió la barra. gainWhiff y maxModeDrain no los usa el motor.",
     "max": 300,
     "stock": 100,
-    "gainHitMul": 0.8,
+    "gainHitMul": 1.2,
     "gainBlock": 0,
     "gainWhiff": 0,
     "maxModeDrain": 0.4,
@@ -165,7 +170,7 @@
     }
   },
   "hit": {
-    "_doc": "Resolución de impactos (antes eran números escritos en pg_sim.js). Desde BUILD-14 el motor RESPETA lo declarado en cada move: daño = damage del move (regionDamage.enabled=false; antes multiplicaba ×1.3 todo golpe con caja alta —todos los puños y proyectiles— y ×0.9 las patadas bajas, así que el daño real no coincidía con el que se ve en Comandos) y hitstop = hitstop del move (useMoveHitstop=true; antes se ignoraba y se usaba la tabla por tipo). Para volver al comportamiento anterior: regionDamage.enabled=true y useMoveHitstop=false. La tabla hitstop/shake/flashColor por tipo sigue usándose para temblor, destello y para moves sin hitstop. cancelOnContact=true: un golpe solo se cancela en otro (normal→especial→súper) si CONECTÓ (golpe o guardia), como en KOF; al aire no se cancela. koHitstop: congelamiento del golpe final (K.O.), más largo que cualquier golpe: el impacto que gana la ronda se SIENTE (pilar Peso). koFlash: destello blanco de pantalla en el golpe final (0..1; se apaga con cinematic.flashDecay).",
+    "_doc": "Resolución de impactos (antes eran números escritos en pg_sim.js). Desde BUILD-14 el motor RESPETA lo declarado en cada move: daño = damage del move (regionDamage.enabled=false; antes multiplicaba ×1.3 todo golpe con caja alta —todos los puños y proyectiles— y ×0.9 las patadas bajas, así que el daño real no coincidía con el que se ve en Comandos) y hitstop = hitstop del move (useMoveHitstop=true; antes se ignoraba y se usaba la tabla por tipo). Para volver al comportamiento anterior: regionDamage.enabled=true y useMoveHitstop=false. La tabla hitstop/shake/flashColor por tipo sigue usándose para temblor, destello y para moves sin hitstop. cancelOnContact=true: un golpe solo se cancela en otro (normal→especial→súper) si CONECTÓ (golpe o guardia), como en KOF; al aire no se cancela. koHitstop: congelamiento del golpe final (K.O.), más largo que cualquier golpe: el impacto que gana la ronda se SIENTE (pilar Peso). koFlash: destello blanco de pantalla en el golpe final (0..1; se apaga con cinematic.flashDecay). airFloor (2026-12-22c): la caja de un golpe de salto baja al menos hasta esta altura respecto a los pies de quien pega (−56: la rodilla); antes muchos pasaban por encima (qa/runs/2026-12-22c/salto.txt). nearX (2026-12-22c): ninguna caja empieza más lejos que esto del centro de quien pega; 11 golpes (17 en la 10.ª) empezaban más allá de un rival pegado y lo atravesaban (qa/runs/2026-12-22c/zonas_muertas.txt). El alcance máximo no cambia. Valores de DISEÑO, TODO: VERIFICAR jugando.",
     "region": {
       "headY": -78,
       "chestY": -45
@@ -190,6 +195,8 @@
       "light": 3
     },
     "heavyDamage": 20,
+    "airFloor": -56,
+    "nearX": 30,
     "flashAdd": 0.3,
     "flashColor": {
       "head": "255,60,60",
@@ -263,7 +270,8 @@
     "refillIdle": 45
   },
   "ai": {
-    "_doc": "IA por niveles (engine/pg_ai.js). levels: probabilidades por frame (react=reaccionar a ataque/proyectil, aggro=atacar en rango, special, jump, spaceBack=retroceder) y minGap (px). range: distancias en px de la arena. cool: frames de espera tras cada acción. Valores de DISEÑO, antes escritos en el código. mash: probabilidad por frame de machacar estando MAREADO (el simulador acepta como mucho una pulsación útil cada stun.mashGap frames).",
+    "_doc": "IA por niveles (engine/pg_ai.js). levels: probabilidades por frame (react=reaccionar a ataque/proyectil, aggro=atacar en rango, special, jump, spaceBack=retroceder) y minGap (px). range: distancias en px de la arena. cool: frames de espera tras cada acción. Valores de DISEÑO, antes escritos en el código. mash: probabilidad por frame de machacar estando MAREADO (el simulador acepta como mucho una pulsación útil cada stun.mashGap frames). 2026-12-22c: range.reachMin / reachMax / reachSlack: el golpe normal se tira a la distancia que de verdad alcanza el golpe (PGSim.reachOf menos reachSlack), entre reachMin y reachMax; antes todos a 92 px, y a varios no les llegaba. range.runMin: desde cuántos px puede entrar corriendo. levels.run: probabilidad por frame de esa carrera (Fácil no corre). levels.know: probabilidad por decisión de elegir solo golpes y especiales que alcanzan. levels.hop: cuánto usa el paso atrás cuando está pegada (menos en Difícil). Los pies se deciden en pasos sostenidos de 13 a 22 cuadros: antes se sorteaban en cada cuadro y la CPU temblaba en el sitio (qa/runs/2026-12-22c/cpu_pies.txt).",
+    "_docLejos": "2026-12-22c, ATAQUES A DISTANCIA. zone: probabilidad por frame de lanzar cuando el rival está más lejos que range.zoning y hay carga. far: probabilidad de GUARDAR para lanzar de lejos la carga que se acaba de ganar (se decide una vez por carga): mientras la guarda no la gasta de cerca, da un paso atrás si tiene sitio y la suelta en cuanto hay distancia; si en 5 s no pudo, la usa en lo que sea. Solo la IA: quien juega gasta sus cargas cuando quiere. Valores de DISEÑO medidos en qa/runs/2026-12-22c/lejos.txt; TODO: VERIFICAR jugando.",
     "levels": {
       "1": {
         "react": 0.14,
@@ -275,7 +283,12 @@
         "mash": 0.04,
         "combo": 0.06,
         "maxUse": 0,
-        "punish": 0
+        "punish": 0,
+        "zone": 0.006,
+        "far": 0.35,
+        "know": 0.35,
+        "run": 0,
+        "hop": 6
       },
       "2": {
         "react": 0.3,
@@ -287,7 +300,12 @@
         "mash": 0.09,
         "combo": 0.28,
         "maxUse": 0,
-        "punish": 0.08
+        "punish": 0.08,
+        "zone": 0.018,
+        "far": 0.5,
+        "know": 0.75,
+        "run": 0.012,
+        "hop": 4
       },
       "3": {
         "react": 0.52,
@@ -299,11 +317,19 @@
         "mash": 0.16,
         "combo": 0.55,
         "maxUse": 0.018,
-        "punish": 0.24
+        "punish": 0.24,
+        "zone": 0.035,
+        "far": 0.5,
+        "know": 1,
+        "run": 0.02,
+        "hop": 3
       }
     },
     "range": {
       "inRange": 92,
+      "reachMin": 80,
+      "reachMax": 92,
+      "reachSlack": 8, "runMin": 230,
       "close": 130,
       "airKick": 120,
       "airApproach": 40,
@@ -324,12 +350,12 @@
     "_docCombo": "combo: probabilidad de confirmar un golpe que conectó y cancelarlo (a especial; en difícil también a súper y, en MAX, a oculto). maxUse: probabilidad por decisión de activar MAX con media barra (solo difícil). Valores de DISEÑO: TODO: VERIFICAR jugando.",
     "_docNiveles2026_11_19": "Niveles suavizados a pedido del usuario ('está muy difícil'), medidos con tools/qa_20261106/dificultad.cjs: un jugador 'intermedio' (la IA con los valores que tenía la CPU normal) gana ~72 % contra la normal y ~23 % contra la difícil; el 'novato' (IA nivel 1) ~48 % contra la fácil. punish = probabilidad (× react) de castigar un golpe fallado. DISEÑO: TODO: VERIFICAR jugando.",
     "vsHuman": {
-      "_doc": "2026-12-22 COMPENSACIÓN por la respuesta rápida del jugador (tempo.human): sus golpes ya no esperan la preparación larga y los de la CPU sí; sin compensar, a igual nivel el jugador simulado pasaba de ganar ~50 % a 83-90 %. Factores sobre react (cubrirse) y aggro (atacar) del nivel, SOLO contra un rival con respuesta rápida; los golpes de la CPU no salen más rápido. Elegidos para que la CPU quede parecida a antes y nunca bastante más difícil (el usuario pidió suavizarla en noviembre). Victorias del jugador, parejas espejo, 96 peleas por casilla (qa/runs/2026-12-22b/equilibrio.txt): medio (IA nivel 2) contra Normal 56 % -> 61 %, contra Difícil 8 % -> 18 %; bueno (nivel 3) contra Normal 92 % -> 91 %, contra Difícil 50 % -> 71 %; novato (nivel 1) contra Fácil 50 % -> 81 % (Fácil no se compensa) y contra Normal 3 % -> 0 % (ya la perdía casi siempre). Es IA contra IA, no personas. DISEÑO: TODO: VERIFICAR jugando.",
+      "_doc": "2026-12-22 COMPENSACIÓN por la respuesta rápida del jugador (tempo.human): sus golpes ya no esperan la preparación larga y los de la CPU sí; sin compensar, a igual nivel el jugador simulado pasaba de ganar ~50 % a 83-90 %. Factores sobre react (cubrirse) y aggro (atacar) del nivel, SOLO contra un rival con respuesta rápida; los golpes de la CPU no salen más rápido. Elegidos para que la CPU quede parecida a antes y nunca bastante más difícil (el usuario pidió suavizarla en noviembre). Victorias del jugador, parejas espejo, 96 peleas por casilla (qa/runs/2026-12-22b/equilibrio.txt): medio (IA nivel 2) contra Normal 56 % -> 61 %, contra Difícil 8 % -> 18 %; bueno (nivel 3) contra Normal 92 % -> 91 %, contra Difícil 50 % -> 71 %; novato (nivel 1) contra Fácil 50 % -> 81 % (Fácil no se compensa) y contra Normal 3 % -> 0 % (ya la perdía casi siempre). Es IA contra IA, no personas. DISEÑO: TODO: VERIFICAR jugando. 2026-12-22c (11.ª entrega): con la nueva IA (pies sostenidos, alcance real, proyectiles) y el equilibrio recalibrado, Difícil bajó de {react 1.25, aggro 2.2} a {1.0, 1.6}; Normal no cambió. Mismas parejas espejo, 96 peleas por casilla, 10.ª -> 11.ª (qa/runs/2026-12-22c/equilibrio.txt): medio contra Normal 61 -> 64 %, contra Difícil 18 -> 14 %; bueno contra Normal 91 -> 100 %, contra Difícil 71 -> 84 %; novato contra Fácil 81 -> 80 %, contra Normal 0 -> 1 %.",
       "2": { "react": 1.3, "aggro": 1.8 },
-      "3": { "react": 1.25, "aggro": 2.2 }
+      "3": { "react": 1.0, "aggro": 1.6 }
     },
     "styles": {
-      "_doc": "ESTILOS DE PELEA de la CPU (engine/pg_ai.js). Cada estilo multiplica los valores del nivel (react, aggro, special, jump, spaceBack, combo, punish, mash) y agrega: minGap (px que se suman a la distancia mínima), keep (distancia en px que prefiere guardar; 0 = siempre se acerca), patience (frames que espera guardando distancia antes de entrar), low (probabilidad relativa de barrida/golpe bajo agachado), heavy (de golpe fuerte adelante+P), throw (probabilidad por frame de agarre pegado), block (multiplica la guardia por defecto), dance (multiplica el vaivén), cool (multiplica la espera entre golpes normales). Media distancia solo tira su golpe largo cuando el rival viene entrando y ya lo alcanza. Solo cambia CÓMO decide la CPU: no cambia daño, cajas ni tiempos de nadie. Valores de DISEÑO, TODO: VERIFICAR jugando.",
+      "_doc": "ESTILOS DE PELEA de la CPU (engine/pg_ai.js). Cada estilo multiplica los valores del nivel (react, aggro, special, jump, spaceBack, combo, punish, mash) y agrega: minGap (px que se suman a la distancia mínima), keep (distancia en px que prefiere guardar; 0 = siempre se acerca), patience (frames que espera guardando distancia antes de entrar; desde 2026-12-22c espera con juego de pies, entrando y saliendo, y no plantada: 150 y 110 bajaron a 55 porque Contragolpe pasaba el 30 % de la pelea parado frente a una persona y Media distancia el 18 %; ahora 8 %), punish (multiplica el castigo al rival que falló o al que le bloqueó; sin carga castiga con su golpe fuerte), low (probabilidad relativa de barrida/golpe bajo agachado), heavy (de golpe fuerte adelante+P), throw (probabilidad por frame de agarre pegado), block (multiplica la guardia por defecto), dance (multiplica el vaivén), cool (multiplica la espera entre golpes normales), run (multiplica la carrera de entrada; 0 = nunca corre; 2026-12-22c), zone y far (multiplican lanzar y guardar para lanzar). Media distancia solo tira su golpe largo cuando el rival viene entrando y ya lo alcanza. Solo cambia CÓMO decide la CPU: no cambia daño, cajas ni tiempos de nadie. Valores de DISEÑO, TODO: VERIFICAR jugando.",
       "equilibrado": {
         "label": "Equilibrado",
         "desc": "Sin preferencia marcada: mezcla todo.",
@@ -339,7 +365,7 @@
         "label": "Presión",
         "desc": "Se pega al rival y no lo deja respirar: ataca más, retrocede poco.",
         "mods": {
-          "aggro": 1.25,
+          "aggro": 1.15,
           "special": 1.1,
           "spaceBack": 0.4,
           "jump": 1.2,
@@ -348,44 +374,48 @@
           "low": 0.35,
           "throw": 0.012,
           "dance": 0.6,
-          "cool": 0.85
-        }
+          "cool": 0.85,
+          "far": 0.6,
+          "run": 2}
       },
       "contra": {
         "label": "Contragolpe",
         "desc": "Espera el error: se cubre más, reacciona y castiga.",
         "mods": {
-          "aggro": 0.6,
+          "aggro": 1,
           "react": 1.35,
-          "punish": 2.2,
-          "spaceBack": 1.5,
+          "punish": 6,
+          "spaceBack": 1.2,
           "block": 1.7,
           "jump": 0.5,
           "keep": 118,
-          "patience": 150,
+          "patience": 55,
           "low": 0.15,
-          "cool": 1.2
-        }
+          "cool": 1.2,
+          "far": 1.3,
+          "run": 0}
       },
       "distancia": {
         "label": "Media distancia",
         "desc": "Guarda la distancia de su golpe largo y su arrojadizo; deja que el rival entre.",
         "mods": {
-          "aggro": 0.9,
+          "aggro": 1.1,
           "special": 1.3,
-          "spaceBack": 1.7,
+          "spaceBack": 1.4,
           "jump": 0.6,
           "keep": 135,
-          "patience": 110,
+          "patience": 55,
           "heavy": 1.6,
-          "low": 0.2
-        }
+          "low": 0.2,
+          "zone": 1.5,
+          "far": 1.5,
+          "run": 0}
       },
       "potencia": {
         "label": "Potencia",
         "desc": "Pocos golpes pero pesados: golpe fuerte, barrida y agarre.",
         "mods": {
-          "aggro": 0.85,
+          "aggro": 1.05,
           "spaceBack": 0.7,
           "jump": 0.5,
           "heavy": 2.2,
@@ -393,33 +423,33 @@
           "throw": 0.02,
           "block": 1.2,
           "dance": 0.6,
-          "cool": 1.15
-        }
+          "cool": 1,
+          "run": 0.6}
       },
       "velocidad": {
         "label": "Velocidad",
         "desc": "Ráfagas cortas y saltos; encadena más.",
         "mods": {
-          "aggro": 1.15,
+          "aggro": 1.05,
           "combo": 1.3,
-          "jump": 1.7,
+          "jump": 1.4,
           "spaceBack": 0.8,
           "dance": 1.5,
           "low": 0.2,
-          "cool": 0.9
-        }
+          "cool": 0.9,
+          "run": 2.5}
       },
       "caos": {
         "label": "Impredecible",
         "desc": "Mezcla arriba/abajo, saltos y agarres sin patrón.",
         "mods": {
-          "aggro": 1.15,
+          "aggro": 1.25,
           "special": 1.25,
-          "jump": 2.2,
+          "jump": 1.5,
           "low": 0.5,
           "throw": 0.015,
-          "dance": 1.8
-        }
+          "dance": 1.2,
+          "run": 1.5}
       }
     },
     "fighterStyle": {
@@ -617,7 +647,7 @@
     "_doc": "EQUIPOS (KOF): size = integrantes por equipo. Al caer uno entra el siguiente; el que gana se queda con la vida que le quedó MÁS una recuperación = vida máxima × recoverMax × (tiempo que sobró / tiempo de ronda). carryMeter: la barra de poder pasa al siguiente integrante (la barra es del equipo). Empate por tiempo o doble K.O.: caen los dos. Gana el equipo que deje al otro sin luchadores; si los dos se quedan sin luchadores a la vez, empate. recoverMax es valor de DISEÑO (TODO: VERIFICAR la fórmula exacta de KOF 2002)."
   },
   "balance": {
-    "_doc": "EQUILIBRIO (engine/pg_sim.js: charPow/charBal/moveCap). chars = 'poder' m de cada personaje: pega ×√m y recibe ÷√m (en un intercambio la proporción es m_A/m_B; así los números por golpe quedan normales). Compensa kits con poco alcance o pocos movimientos. superMax/hiddenMax = tope de daño TOTAL de un súper / súper oculto. Calibrado con tools/qa_20261106/calibrar_balance.cjs (torneos CPU contra CPU, nivel 3): es una aproximación con la IA, no con humanos. DISEÑO: TODO: VERIFICAR jugando.",
+    "_doc": "EQUILIBRIO (engine/pg_sim.js: charPow/charBal/moveCap). chars = 'poder' m de cada personaje: pega ×√m y recibe ÷√m (en un intercambio la proporción es m_A/m_B; así los números por golpe quedan normales). Compensa kits con poco alcance o pocos movimientos. superMax/hiddenMax = tope de daño TOTAL de un súper / súper oculto. Calibrado con tools/equilibrio.mjs (torneos CPU contra CPU, nivel 3; sustituye a tools/qa_20261106/calibrar_balance.cjs, que no viene en esta edición): es una aproximación con la IA, no con humanos. Recalibrado el 2026-12-22c, después de los ataques a distancia y la nueva IA: resultados y comparación con la 10.ª en qa/runs/2026-12-22c/equilibrio.txt. DISEÑO: TODO: VERIFICAR jugando.",
     "_docGarravas2026_12_03": "Don Garravas (arte final, tools/build_garravas_final.py) ganaba 67 % con 0.893; bajado a 0.82 -> 56 % (antes del arte nuevo: 64 %). balance_roster.cjs nivel 3.",
     "_docJoven2026_12_03": "Joven elegante (joven_kof, tools/build_joven_kof.py): sin ajuste (1.0) ganaba 64 % con 1 semilla. Con 3 semillas (balance_roster.cjs . 3 3, 198 peleas suyas, mismas semillas): 0.85 -> 49 %, 0.86 -> 52 %, 0.87 -> 52 %, 0.88 -> 54 %, 0.90 -> 58 %, 0.93 -> 63 %. Elegido 0.86. OJO: con 1 semilla (66 peleas) el mismo 0.86 da 38 % y 0.93 da 50 %; para decidir, usar 3 semillas.",
     "_docMaestro2026_12_11": "Personaje nuevo (personaje_maestro, tools/build_personaje_maestro.py): sin ajuste (1.0) gana 41 % (3 semillas, nivel 3, 204 peleas suyas con las mismas semillas que balance_roster.cjs . 3 3): 1.05 -> 47 %, 1.06 -> 48 %, 1.07 -> 49.8 %, 1.08 -> 50.2 %, 1.09 -> 53 %, 1.10 -> 54 %, 1.15 -> 58 %, 1.20 -> 65 %. Elegido 1.08. Semillas con 1.494 queda en 55 % con el roster de hoy (sin cambio).",
@@ -628,45 +658,47 @@
     "superMax": 60,
     "hiddenMax": 72,
     "chars": {
-      "bigotes": 0.646,
-      "cadena": 0.659,
-      "calavera": 0.84,
-      "carmesi": 0.748,
-      "cartel": 1.097,
-      "chimuelo": 1.23,
-      "cochibomba": 0.819,
-      "diego_cancha": 1.465,
-      "don_garras": 1.77,
-      "el_aedillo": 1.13,
-      "el_dengue": 0.74,
-      "el_paisa_sistem": 1.175,
-      "garravas": 0.82,
-      "gasu_harlequin": 1.22,
-      "gordo": 0.697,
-      "joven_kof": 0.86,
-      "luchador_v2": 0.83,
-      "marta_tere": 0.68,
-      "mateo": 0.682,
-      "mecanico": 0.954,
-      "morado": 0.665,
-      "morado_urbano": 0.75,
-      "nadia": 1.128,
-      "negrito_nito": 0.751,
-      "peleadora": 1.16,
-      "personaje_08": 0.858,
-      "personaje_complementario": 1.392,
-      "personaje_maestro": 1.08,
-      "pocheche": 0.775,
-      "pocheche_tijeras": 1.004,
-      "regente": 1.448,
-      "semillas": 1.494,
-      "sofi": 0.867,
-      "tatuado": 1.036,
-      "tobi": 0.918,
-      "valentina_niebla": 1.042,
-      "warriza_wasa": 2.197,
-      "wasirris": 1.009,
-      "wasita": 1.964
+      "bigotes": 0.636,
+      "cadena": 1.063,
+      "calavera": 1.003,
+      "carmesi": 0.756,
+      "cartel": 0.863,
+      "chimuelo": 1.068,
+      "cochibomba": 1.007,
+      "diego_cancha": 1.163,
+      "don_garras": 1.147,
+      "el_aedillo": 1.277,
+      "el_dengue": 0.823,
+      "el_paisa_sistem": 1.192,
+      "el_patron": 1.408,
+      "el_prisionero": 1.352,
+      "garravas": 1.527,
+      "gasu_harlequin": 0.894,
+      "gordo": 0.73,
+      "joven_kof": 1.208,
+      "luchador_v2": 1.23,
+      "marta_tere": 0.926,
+      "mateo": 1.199,
+      "mecanico": 0.766,
+      "morado": 1.032,
+      "morado_urbano": 1.164,
+      "nadia": 0.717,
+      "negrito_nito": 0.521,
+      "peleadora": 1.254,
+      "personaje_08": 0.52,
+      "personaje_complementario": 1.328,
+      "personaje_maestro": 1.309,
+      "pocheche": 0.808,
+      "pocheche_tijeras": 0.733,
+      "regente": 0.926,
+      "semillas": 1.939,
+      "sofi": 0.997,
+      "tatuado": 1.042,
+      "tobi": 1.542,
+      "valentina_niebla": 0.694,
+      "warriza_wasa": 0.971,
+      "wasirris": 0.817,
+      "wasita": 0.657
     }
   },
   "comboRamp": {
@@ -691,10 +723,10 @@
     }
   },
   "specialFlurry": {
-    "_doc": "2026-12-18 (ráfaga multigolpe y doble duración en especiales, secuencias, súpers y ocultos MAX): extiende la fase activa para ~2x duración total usando solo cuadros existentes, suma impactos rítmicos y reparte el daño total equilibradamente (remate final con derribo/hitstop completo). Arranque y recuperación intactos. DISEÑO: TODO: VERIFICAR jugando en Android.",
+    "_doc": "2026-12-18 (ráfaga multigolpe y doble duración en especiales, secuencias, súpers y ocultos MAX): extiende la fase activa para ~2x duración total usando solo cuadros existentes, suma impactos rítmicos y reparte el daño total equilibradamente (remate final con derribo/hitstop completo). Arranque y recuperación intactos. special.shotActive (2026-12-22c): cuadros activos de un especial que SOLO lanza; la bola conserva sus golpes, pero quien la lanza ya no se queda congelado (de 70 a unos 36 cuadros en total). 0 o ausente = se estira como los demás. DISEÑO: TODO: VERIFICAR jugando en Android.",
     "enabled": true,
     "durationMul": 2.0,
-    "special": { "minHits": 3, "addHits": 2, "maxHits": 5, "maxActive": 44, "projMinHits": 2 },
+    "special": { "minHits": 3, "addHits": 2, "maxHits": 5, "maxActive": 44, "projMinHits": 2, "shotActive": 8 },
     "seq":     { "1": 2, "2": 4, "3": 4, "maxActive": 38 },
     "super":   { "minHits": 5, "mulHits": 2, "maxHits": 8, "maxActive": 50, "projMinHits": 3 },
     "hidden":  { "minHits": 7, "mulHits": 2, "maxHits": 10, "maxActive": 60, "projMinHits": 4 },

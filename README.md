@@ -41,6 +41,10 @@ Proyecto web **Node.js sin dependencias externas** (Node ≥ 20):
 | `npm run test:respuesta` | Respuesta de los golpes: los 41 luchadores pegan en el paso exacto de sus datos cuando los maneja una persona, el dibujo sale en el mismo cuadro, calidad Automática con teléfonos sintéticos, precarga de imágenes, medidor y CPU compensada |
 | `npm run test:respuesta-navegador` | Lo mismo en Chromium real: pelea completa, opciones, medidor, memoria de video en 5 peleas seguidas, relevo y revancha de Equipos |
 | `npm run test:retobt` | Reto Bluetooth en Chromium con dos pestañas (`?net=test`): velocidad del anfitrión, 100 % contra una versión sin la opción, aviso visible de versión distinta, Sofi a media vida en los dos teléfonos y contra una versión anterior, sin desincronizar |
+| `npm run test:distancia` | Ataques a distancia y botón Especial (11.ª entrega): los 41 responden en 19 situaciones (también con GUARD puesta), lector de comandos, oculto por comando, alcance y cajas de cada especial, golpes de salto, CPU que lanza y no tiembla, avisos de carga |
+| `npm run test:distancia-navegador` | Lo mismo en Chromium real con un teléfono simulado: proyectiles con su dibujo, botones apagados sin carga, aviso en pantalla y la pantalla Comandos |
+| `npm run test:pantallas` | Las 24 pantallas del juego en 6 tamaños de teléfono, vertical y acostado: nada fuera de la pantalla ni encimado, y «Pelear» se alcanza con el dedo |
+| `npm run equilibrio` | Torneo CPU contra CPU de los 41 y, con `-- --calibrar todos`, ajuste de `balance.chars` (imprime los valores; no escribe `config.json`) |
 | `npm run musica` / `musica:check` | Regenera / comprueba la música (`tools/build_musica.py`: `sources/audio_usuario/music_*.ogg` → `assets/audio/music_*.mp3` + `data/music.json`) |
 | `npm run audio` / `audio:check` | Regenera / comprueba `assets/audio/audio-index.json` y `data/offline_assets.json` (el audio completo: `tools/build_audio.py`, ver `docs/LICENCIAS_AUDIO.md`) |
 | `npm run test:todo` | Todas las suites de `tools/` en Node, con resumen (`--navegador` añade Chromium real) |

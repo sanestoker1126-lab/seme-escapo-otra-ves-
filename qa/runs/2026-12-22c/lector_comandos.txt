@@ -1,0 +1,25 @@
+# mando.mjs — entrega10 = la 10.ª (commit fcfb558), entrega11 = esta
+
+$ node mando.mjs entrega10 
+quieto                                 (1 pasos por dirección) sale lo pedido 144 de 144 | nada 0 | {}
+quieto                                 (3 pasos por dirección) sale lo pedido 144 de 144 | nada 0 | {}
+caminando → 3 pasos                    (1 pasos por dirección) sale lo pedido 97 de 144 | nada 0 | {"otro especial":47}
+caminando → 3 pasos                    (3 pasos por dirección) sale lo pedido 97 de 144 | nada 0 | {"otro especial":47}
+caminando → 20 pasos                   (1 pasos por dirección) sale lo pedido 97 de 144 | nada 0 | {"otro especial":47}
+caminando → 20 pasos                   (3 pasos por dirección) sale lo pedido 97 de 144 | nada 0 | {"otro especial":47}
+caminando / cubriéndose ← 3 pasos      (1 pasos por dirección) sale lo pedido 124 de 144 | nada 20 | {}
+caminando / cubriéndose ← 3 pasos      (3 pasos por dirección) sale lo pedido 144 de 144 | nada 0 | {}
+caminando / cubriéndose ← 20 pasos     (1 pasos por dirección) sale lo pedido 124 de 144 | nada 20 | {}
+caminando / cubriéndose ← 20 pasos     (3 pasos por dirección) sale lo pedido 144 de 144 | nada 0 | {}
+
+$ node mando.mjs entrega11 
+quieto                                 (1 pasos por dirección) sale lo pedido 145 de 145 | nada 0 | {}
+quieto                                 (3 pasos por dirección) sale lo pedido 145 de 145 | nada 0 | {}
+caminando → 3 pasos                    (1 pasos por dirección) sale lo pedido 97 de 145 | nada 0 | {"otro especial":48}
+caminando → 3 pasos                    (3 pasos por dirección) sale lo pedido 97 de 145 | nada 0 | {"otro especial":48}
+caminando → 20 pasos                   (1 pasos por dirección) sale lo pedido 145 de 145 | nada 0 | {}
+caminando → 20 pasos                   (3 pasos por dirección) sale lo pedido 145 de 145 | nada 0 | {}
+caminando / cubriéndose ← 3 pasos      (1 pasos por dirección) sale lo pedido 145 de 145 | nada 0 | {}
+caminando / cubriéndose ← 3 pasos      (3 pasos por dirección) sale lo pedido 145 de 145 | nada 0 | {}
+caminando / cubriéndose ← 20 pasos     (1 pasos por dirección) sale lo pedido 145 de 145 | nada 0 | {}
+caminando / cubriéndose ← 20 pasos     (3 pasos por dirección) sale lo pedido 145 de 145 | nada 0 | {}

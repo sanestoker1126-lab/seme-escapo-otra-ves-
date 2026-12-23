@@ -1,0 +1,45 @@
+# matriz.mjs — entrega10 = la 10.ª (commit fcfb558), entrega11 = esta
+
+$ node matriz.mjs entrega10 
+entrega10
+   quieto                             Especial 38/41 (0–0 pasos) no: wasirris,valentina_niebla,diego_cancha | Puño 41/41 (0–0 pasos)
+   caminando adelante                 Especial 38/41 (0–0 pasos) no: wasirris,valentina_niebla,diego_cancha | Puño 41/41 (0–0 pasos)
+   caminando atrás                    Especial 38/41 (0–0 pasos) no: wasirris,valentina_niebla,diego_cancha | Puño 41/41 (0–0 pasos)
+   agachado                           Especial 38/41 (0–0 pasos) no: wasirris,valentina_niebla,diego_cancha | Puño 41/41 (0–0 pasos)
+   GUARD de pie                       Especial 0/41                       | Puño 0/41
+   GUARD agachado                     Especial 0/41                       | Puño 0/41
+   corriendo                          Especial 38/41 (2–2 pasos) no: wasirris,valentina_niebla,diego_cancha | Puño 41/41 (2–2 pasos)
+   salto atrás (doble toque)          Especial 0/41                       | Puño 0/41
+   rodada (P+K)                       Especial 0/41                       | Puño 0/41
+   antes de despegar                  Especial 0/41                       | Puño 35/41 (3–3 pasos) no: warriza_wasa,sofi,personaje_complementario,joven_kof,personaje_maestro,peleadora
+   subiendo (salto)                   Especial 0/41                       | Puño 35/41 (0–0 pasos) no: warriza_wasa,sofi,personaje_complementario,joven_kof,personaje_maestro,peleadora
+   cayendo (salto)                    Especial 0/41                       | Puño 35/41 (0–0 pasos) no: warriza_wasa,sofi,personaje_complementario,joven_kof,personaje_maestro,peleadora
+   durante su puño                    Especial 0/41                       | Puño 0/41
+   durante su patada fuerte           Especial 0/41                       | Puño 0/41
+   durante golpe agachado             Especial 0/41                       | Puño 0/41
+   en el golpe aéreo                  Especial 12/35 (1–1 pasos)          | Puño 12/35 (1–1 pasos)
+   recibiendo un golpe                Especial 38/41 (6–6 pasos) no: wasirris,valentina_niebla,diego_cancha | Puño 41/41 (6–6 pasos)
+   cubriendo un golpe (GUARD sigue)   Especial 0/41                       | Puño 0/41
+   levantándose                       Especial 38/41 (6–6 pasos) no: wasirris,valentina_niebla,diego_cancha | Puño 41/41 (6–6 pasos)
+
+$ node matriz.mjs entrega11 
+entrega11
+   quieto                             Especial 41/41 (0–0 pasos)          | Puño 41/41 (0–0 pasos)
+   caminando adelante                 Especial 41/41 (0–0 pasos)          | Puño 41/41 (0–0 pasos)
+   caminando atrás                    Especial 41/41 (0–0 pasos)          | Puño 41/41 (0–0 pasos)
+   agachado                           Especial 41/41 (0–0 pasos)          | Puño 41/41 (0–0 pasos)
+   GUARD de pie                       Especial 41/41 (0–0 pasos)          | Puño 41/41 (0–0 pasos)
+   GUARD agachado                     Especial 41/41 (0–0 pasos)          | Puño 41/41 (0–0 pasos)
+   corriendo                          Especial 41/41 (2–2 pasos)          | Puño 41/41 (2–2 pasos)
+   salto atrás (doble toque)          Especial 41/41 (18–18 pasos)        | Puño 0/41
+   rodada (P+K)                       Especial 41/41 (19–19 pasos)        | Puño 0/41
+   antes de despegar                  Especial 41/41 (28–28 pasos)        | Puño 41/41 (3–3 pasos)
+   subiendo (salto)                   Especial 41/41 (26–29 pasos)        | Puño 41/41 (0–0 pasos)
+   cayendo (salto)                    Especial 41/41 (8–11 pasos)         | Puño 41/41 (0–0 pasos)
+   durante su puño                    Especial 41/41 (5–21 pasos)         | Puño 0/41
+   durante su patada fuerte           Especial 41/41 (6–20 pasos)         | Puño 0/41
+   durante golpe agachado             Especial 41/41 (8–27 pasos)         | Puño 0/41
+   en el golpe aéreo                  Especial 41/41 (1–17 pasos)         | Puño 12/41 (1–1 pasos)
+   recibiendo un golpe                Especial 41/41 (6–6 pasos)          | Puño 41/41 (6–6 pasos)
+   cubriendo un golpe (GUARD sigue)   Especial 41/41 (7–7 pasos)          | Puño 41/41 (7–7 pasos)
+   levantándose                       Especial 41/41 (6–6 pasos)          | Puño 41/41 (6–6 pasos)

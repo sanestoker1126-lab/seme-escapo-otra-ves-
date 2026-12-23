@@ -369,6 +369,11 @@ button{font-family:inherit}
   transition:transform .06s,box-shadow .06s,background .06s}
 .pgtouch .pg-btn b{font:800 calc(19px*var(--tk))/1 var(--f-disp);letter-spacing:.02em;text-shadow:0 1px 0 #000}
 .pgtouch .pg-btn small{font:600 calc(7.5px*var(--tk))/1 var(--f-ui);text-transform:uppercase;letter-spacing:.02em;opacity:.7;margin-top:2px}
+/* 2026-12-22c: ESP / SÚP / MAX avisan si alcanza la barra. Sin carga: apagado (se puede pulsar igual). Con carga: aro claro, sin resplandor. */
+.pgtouch .pg-btn.sin{--c:#5d6976;opacity:calc(var(--ta)*.5)}
+.pgtouch .pg-btn.con{box-shadow:0 0 0 1px #000a,0 0 0 calc(3px*var(--tk)) #fff1c4,0 4px 10px #000b,inset 0 -4px 0 #0006}
+.pgtouch .pg-btn.ocu{--c:#ffd75e}
+.pgtouch .pg-btn.ocu small{opacity:1;color:#ffe9a8}
 .pgtouch .pg-btn.on{opacity:1;transform:translate(-50%,-50%) scale(.92);background:radial-gradient(circle at 50% 40%,#fff6 0,var(--c) 70%);color:#0d0d0d;
   box-shadow:0 0 0 1px #000a,0 0 18px var(--c),inset 0 3px 0 #0004}
 .pgtouch .pg-btn.on small{opacity:.85}
@@ -596,7 +601,7 @@ button{font-family:inherit}
   #ui .pg-menu3 .pg-m3-quick{padding:8px 10px}
   .pg-m3-qmug{width:32px;height:38px}
 }
-@media (max-width:680px){
+@media (max-width:680px) and (min-height:441px){
   .pg-m3{grid-template-columns:1fr;grid-template-areas:"brand" "quick" "grid" "desc"}
   .pg-m3-grid{grid-template-columns:repeat(2,1fr)}
   #ui .pg-menu3 .pg-m3-tile{min-height:82px}
@@ -736,8 +741,9 @@ button{font-family:inherit}
 #ui .pg-card .pg-card-top i,#ui .pg-card .pg-card-top em{font-style:normal;overflow:hidden;text-overflow:clip}
 #ui .pg-card .pg-card-top em{font-variant-numeric:tabular-nums;color:#ffd27d}
 
-#ui .pg-card .pg-card-stamp{position:absolute;z-index:4;top:20%;right:-3px;padding:2px 5px;transform:rotate(-10deg);border:1.5px solid currentColor;border-radius:3px;
-  font:800 7.5px/1 var(--f-ui);letter-spacing:.12em;background:#06080ce6}
+/* el sello va DENTRO de la placa y se apoya encima de ella: con un % de la carta tapaba el nombre según el tamaño de pantalla */
+#ui .pg-card .pg-card-stamp{position:absolute;z-index:4;right:0;bottom:calc(100% + 3px);padding:1px 4px;border:1.5px solid currentColor;border-radius:3px;
+  font:800 6.5px/1.1 var(--f-ui);letter-spacing:.08em;background:#06100bdd}
 #ui .pg-card .pg-card-stamp.pg-prov{color:#4be395}
 #ui .pg-card .pg-card-stamp.pg-secret{color:#ff5f8a}
 
@@ -757,7 +763,9 @@ button{font-family:inherit}
 #ui .pg-card.pick1.pick2{border-color:#fff}
 #ui .pg-card .pg-mk{position:absolute;z-index:5;top:0;left:0;border-radius:0 0 5px 0;padding:2px 6px;font:900 9.5px/1.1 var(--f-ui);letter-spacing:.06em;box-shadow:0 2px 6px #000c}
 #ui .pg-card .pg-mk.a{background:var(--alarma);color:#fff}
-#ui .pg-card .pg-mk.b{background:var(--sodio-2);color:#140e04}
+#ui .pg-card .pg-mk.b{left:auto;right:0;border-radius:0 0 0 5px;background:var(--sodio-2);color:#140e04}
+/* la marca 1P / 2P ocupa el sitio del letrero que tiene debajo (se pone la primera de la carta para poder decirlo aquí) */
+#ui .pg-card .pg-mk.a~.pg-card-top i,#ui .pg-card .pg-mk.b~.pg-card-top em{visibility:hidden}
 #ui .pg-card.pg-err .pg-card-face{background:repeating-linear-gradient(45deg,#2a1216 0 6px,#140a0c 6px 12px)}
 #ui .pg-sel .pg-cell.rnd{width:var(--cw)!important;height:var(--ch)!important;border-radius:7px;border:1px dashed var(--sodio);background:radial-gradient(circle,#241519,#080a0f 72%);color:var(--sodio-2);font-size:28px}
 
@@ -816,8 +824,7 @@ button{font-family:inherit}
   #ui .pg-card .pg-card-face{top:11px;bottom:32%}
   #ui .pg-sel .pg-bar{padding:4px 8px;gap:4px 8px;flex-wrap:nowrap}
   #ui .pg-sel .pgb{min-height:28px;padding:0 8px;font-size:11px}
-  #ui .pg-sel #s-go{min-height:30px;font-size:14px;min-width:92px}
-  #ui .pg-sel #s-cmds{display:none}
+  #ui .pg-sel .pgb.prim,#ui .pg-sel #s-go{min-height:34px;font-size:15px;min-width:96px}
   #ui .pg-sel .pg-vsmark{font-size:34px}
 }
 @media (prefers-reduced-motion:reduce){ #ui .pg-card,#ui .pg-card .pg-card-face,.pg-sel .pg-file.pg-swap .pg-booth,.pg-sel .pg-file.pg-swap .pg-dossier{transition:none;animation:none} }
@@ -860,7 +867,7 @@ button{font-family:inherit}
 #ui .pg-card .pg-card-trajes{position:absolute;z-index:4;right:3px;top:16px;padding:2px 5px;border-radius:3px;background:#3b1d5e;border:1px solid #c084fc;color:#f1e6ff;font:900 7.5px/1 var(--f-ui);letter-spacing:.08em;box-shadow:0 2px 5px #000b}
 
 /* barra inferior: en angosto se parte en filas y PELEAR va primero y ancho */
-@media (max-width:700px){
+@media (max-width:700px) and (orientation:portrait){
   #ui .pg-sel .pg-bar{flex-wrap:wrap}
   #ui .pg-sel .pg-bar .pg-field.pg-stagecyc{flex:1 1 100%;justify-content:space-between}
   #ui .pg-sel .pg-cyc{flex:1 1 auto;justify-content:flex-end}
@@ -869,6 +876,8 @@ button{font-family:inherit}
   .pg-sel .pg-bar-actions .pgb{flex:1 1 calc(33% - 6px);min-width:0;padding:0 6px}
   #ui .pg-sel #s-go{order:-1;flex:1 1 100%;min-height:42px;font-size:19px}
   #ui .pg-sel #s-traje{display:none}   /* en parado el traje va en la ficha */
+}
+@media (max-width:700px){
   /* fichas 1P/2P: una columna con la figura completa y el nombre encima */
   #ui .pg-sel .pg-file,#ui .pg-sel .pg-file.p2{grid-template-columns:1fr;grid-template-rows:1fr}
   #ui .pg-sel .pg-file.p2 .pg-booth{order:0}
@@ -905,9 +914,7 @@ button{font-family:inherit}
 #ui .pg-card.pg-anim-on .pg-card-anim{opacity:1}
 #ui .pg-card.pg-anim-on .pg-card-face{opacity:0;transition:opacity .25s}
 #ui .pg-card.pg-anim-on.pg-center .pg-card-anim{filter:drop-shadow(0 0 6px #e5a93b55)}
-/* el sello ya no tapa al luchador animado: pequeño, recto, sobre la placa del nombre */
-#ui .pg-card.pg-anim-on .pg-card-stamp{top:auto;bottom:calc(24% + 2px);right:3px;transform:none;font-size:6.5px;padding:1px 4px;background:#06100bdd;letter-spacing:.08em}
-#ui .pg-card.pg-anim-on .pg-card-stamp.pg-secret{background:#1a0710dd}
+#ui .pg-card .pg-card-stamp.pg-secret{background:#1a0710dd}
 #ui .pg-card.pg-anim-on .pg-card-trajes{top:18px}
 /* menú: Pelea rápida con los dos rivales animados (cuadros reales) */
 #ui .pg-menu3 .pg-m3-qmug{position:relative;width:58px;height:78px;overflow:hidden;background-color:#0a0d12}
@@ -916,3 +923,97 @@ button{font-family:inherit}
 #ui .pg-menu3 .pg-m3-qmug.q2.pg-anim-on{background:radial-gradient(90% 60% at 50% 100%,#e5a93b33,transparent 70%),repeating-linear-gradient(0deg,transparent 0 11px,#ffffff0d 11px 12px),#0a0d12}
 #ui .pg-menu3 .pg-m3-qmug.pg-anim-on .pg-m3-qanim{opacity:1}
 @media (max-height:440px){ #ui .pg-menu3 .pg-m3-qmug{width:46px;height:60px} }
+
+/* ===== 2026-12-22c · la barra de selección siempre cabe (P._fitBar, engine/pg_frontend.js) ===== */
+/* el nombre del escenario cede su ancho antes de empujar los botones */
+.pg-cyc-n{min-width:0;font-weight:inherit;overflow:hidden;text-overflow:ellipsis}
+.pg-cyc-v .pg-swatch,#ui .pg-sel .pg-cyc-v small{flex:0 0 auto}
+@media (max-height:440px){
+  #ui .pg-sel .pg-bar .pg-field.pg-stagecyc,#ui .pg-sel .pg-cyc{min-width:0}
+  #ui .pg-sel .pg-cyc-v{min-width:118px}
+}
+/* sin ancho suficiente: fuera las etiquetas y los botones secundarios suben a la fila del archivo */
+.pg-tight .pg-flab,.pg-tight .pg-roster-head small{display:none}
+.pg-tight .pg-rh-tools{gap:6px;margin-left:auto}
+#ui .pg-sel .pg-tight .pg-rh-tools .pgb{min-height:28px;padding:0 10px;font-size:11px}
+#ui .pg-sel .pg-tight #s-traje{display:none}                 /* el traje se cambia en la ficha */
+#ui .pg-sel .pg-tight .pg-bar .pg-field.pg-stagecyc{flex:1 1 0}
+#ui .pg-sel .pg-tight .pg-cyc{flex:1 1 auto;justify-content:center}
+#ui .pg-sel .pg-tight2 .pg-bar{flex-wrap:wrap}
+#ui .pg-sel .pg-tight2 .pg-bar .pg-field.pg-stagecyc{flex:1 1 200px;min-width:200px}
+/* con el dedo: botones de alto suficiente */
+@media (pointer:coarse){
+  .pg-rh-btn{height:30px;min-width:34px}
+  #ui .pg-sel .pg-seg>button{min-height:34px}
+  #ui .pg-sel .pg-cyc-b,#ui .pg-sel .pgb{min-height:34px}
+  #ui .pg-sel .pgb.prim,#ui .pg-sel #s-go{min-height:38px}
+}
+#ui .pg-sel .pg-bar .pg-seg>button{white-space:nowrap}       /* «1 contra 1» en una línea: si no cabe, actúa la barra ajustada */
+
+/* ===== 2026-12-22c · COMANDOS en el teléfono acostado: a la izquierda el luchador y los botones, a la derecha la lista completa ===== */
+@media (max-height:440px) and (min-width:560px){
+  .pg-cmd .pg-head{display:none}
+  .pg-cmd .pg-main{display:grid;grid-template-columns:minmax(206px,.62fr) minmax(0,1.6fr);grid-template-rows:auto minmax(0,1fr) auto;gap:8px 16px}
+  .pg-cmd-who{grid-column:1;gap:8px}
+  .pg-cmd-who>div{flex:1 1 auto;min-width:0}
+  .pg-cmd-who .pg-name{font-size:19px!important;line-height:1.05}
+  .pg-cmd-who .pg-mug{width:40px;height:40px;flex:0 0 auto}
+  .pg-cmd-who .pgb{min-height:38px;min-width:38px;padding:0}
+  .pg-cmd .pg-sys{grid-column:1;overflow-y:auto;min-height:0;align-content:flex-start;gap:5px 10px;font-size:11.5px;scrollbar-width:thin}
+  .pg-cmd-table{grid-column:2;grid-row:1/-1;max-width:none;padding-right:4px;scrollbar-width:thin}
+  .pg-cmd .pg-main>.pg-row{grid-column:1;grid-row:3;margin:0}
+  .pg-cmd .pg-main>.pg-row .pgb{flex:1 1 auto;min-height:38px}
+  .pg-cmd-row{padding:6px 8px;gap:8px}
+  .pg-cmd-row.head{position:sticky;top:0;z-index:1;background:#0d131b;padding-top:2px;padding-bottom:4px}
+  .pg-cmd-row.grp{padding-top:9px}
+}
+
+/* menú acostado y angosto: el lema en un renglón y los dos nombres de la pelea rápida completos */
+@media (max-height:440px){
+  .pg-m3-kicker{white-space:nowrap;letter-spacing:.2em;font-size:9px}
+  #ui .pg-menu3 .pg-m3-quick{grid-template-areas:"mugs txt" "names names" "go go";row-gap:6px}
+  #ui .pg-menu3 .pg-m3-qt{display:contents}
+  .pg-m3-qt b{grid-area:txt} #ui .pg-menu3 .pg-m3-qt small{grid-area:names;max-width:none;text-align:center}
+}
+.pg-cmd-tag{display:inline-block;white-space:nowrap;margin:1px 2px 1px 0}
+
+/* VS acostado: la barra de carga va al pie, por debajo de los nombres (antes cruzaba el «Estilo» y los pies) */
+@media (max-height:440px){
+  .pg-vs-half{padding-bottom:40px}
+  .pg-vs-foot{bottom:7px;flex-direction:row;gap:10px;width:min(560px,86vw)}
+  .pg-vs-msg{white-space:nowrap;font-size:11.5px}
+}
+
+/* ===== 2026-12-22c · FINAL DE CAMPAÑA y CRÉDITOS: el texto a la izquierda; a la derecha los créditos y, debajo, los botones ===== */
+/* (los tres bloques iban en una sola fila: en el teléfono el relato quedaba cortado y los botones en tres renglones) */
+.pg-ending .pg-ending-main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(210px,.8fr);grid-template-rows:auto auto;align-content:center;gap:clamp(12px,3vh,30px) clamp(18px,4vw,52px);max-width:1160px}
+.pg-credits .pg-ending-main{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+.pg-ending-main .pg-ending-copy{grid-column:1;grid-row:1/-1;align-self:center}
+.pg-ending-main .pg-ending-credit,.pg-ending-main .pg-credit-list{grid-column:2;grid-row:1;align-self:end}
+.pg-ending-main .pg-row{grid-column:2;grid-row:2;align-self:start;margin:0}
+.pg-ending-main .pg-row .pgb{white-space:nowrap}
+@media (max-width:620px) and (orientation:portrait){
+  .pg-ending .pg-ending-main,.pg-credits .pg-ending-main{display:flex;flex-direction:column;justify-content:flex-start;overflow-y:auto}
+}
+@media (max-height:440px){
+  .pg-ending .pg-ending-main{padding:6px 12px;gap:10px 22px}
+  .pg-ending-copy{padding-left:14px}
+  .pg-ending-copy h2{font-size:27px;margin:4px 0 6px}
+  .pg-ending-copy p{font-size:12.5px;line-height:1.38;margin:6px 0}
+  .pg-ending-quote{font-size:18px!important;margin-top:9px!important}
+  .pg-ending-credit b{font-size:20px} .pg-ending-credit span{font-size:12px} .pg-ending-credit small{margin-top:3px;font-size:9.5px}
+  .pg-credit-list{font-size:12.5px;gap:5px 14px;grid-template-columns:minmax(96px,.5fr) minmax(0,1.5fr)}
+  /* resultados: caben el título, las cifras y los botones sin montarse en la cabecera */
+  .pg-res-body{gap:9px} .pg-res-win{font-size:30px}
+  .pg-res-body .pgb{min-height:36px}
+}
+/* Opciones con el teléfono parado: las cinco pestañas caben («Teclas» quedaba fuera) */
+@media (max-width:480px){ .pg-tabs{gap:0} .pg-tab{flex:1 1 auto;padding-left:6px!important;padding-right:6px!important;font-size:14px} }
+/* menú con el teléfono parado: el botón va debajo (tapaba «Pelea rápida») */
+@media (max-width:480px) and (min-height:441px){
+  #ui .pg-menu3 .pg-m3-quick{grid-template-columns:auto 1fr;grid-template-areas:"mugs txt" "go go";row-gap:9px}
+  #ui .pg-menu3 .pg-m3-qmugs{grid-area:mugs} #ui .pg-menu3 .pg-m3-qt{grid-area:txt} #ui .pg-menu3 .pg-m3-go{grid-area:go;text-align:center}
+  #ui .pg-menu3 .pg-m3-qt small{white-space:normal}
+}
+/* Equipos en un teléfono acostado y pequeño: los tres retratos pisaban el apodo */
+@media (max-width:700px) and (max-height:440px){ #ui .pg-tsel .pg-alias{display:none} }

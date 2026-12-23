@@ -63,7 +63,8 @@ r = libre(null, (m, paso) => { vida(m.fighters[0], HALF); m.fighters[0].hp += 1;
 ok(!r.f.transformed && !r.log.moves.length, `con más de la mitad de la vida (${r.f.hp}/${r.f.maxHp}) no se transforma`);
 r = libre(null, (m, paso, log) => { const f = m.fighters[0]; vida(f, HALF); f.meter = 0; paso(); log.start = f.move; log.inv = f.invuln; log.t0 = m.tick; for (let i = 0; i < 260; i++) paso(); });
 ok(r.log.start === "modo_vestia" && r.log.inv === V.invulnFrames, `a la mitad exacta (${r.f.hp}/${r.f.maxHp}) arranca sola en el primer paso libre, invencible ${r.log.inv} pasos`);
-ok(r.f.transformed && r.f.meter === 0 && r.log.moves.join() === "modo_vestia", `queda transformada, sin gastar barra (barra ${r.f.meter}) y una sola vez`);
+const PREMIO = (def("sofi").autoTransform.charges || 0) * cfg.meter.stock;   // 2026-12-22c: al transformarse sola gana cargas (autoTransform.charges) para usar ya sus ataques nuevos
+ok(r.f.transformed && PREMIO === 100 && r.f.meter === PREMIO && r.log.moves.join() === "modo_vestia", `queda transformada, sin gastar barra, con ${PREMIO / 100} carga de regalo (barra ${r.f.meter}) y una sola vez`);
 ok(!r.log.ev.includes("angelic") && r.log.ev.filter(e => e === "super").length === 1 && r.log.ev.includes("vestia"), `presentación propia: súper + rugido, sin coro del Arcano (${[...new Set(r.log.ev)].join(",")})`);
 { const freeze = V.cinematic.freeze, esperado = V.transformFrame * STEP; const d = r.log.tr - r.log.t0 - freeze;
   ok(Math.abs(d - esperado) <= 2, `cambia en el cuadro ${V.transformFrame} del dibujo: ${d} pasos tras la pausa (esperado ${esperado} ± 2)`); }
@@ -90,7 +91,7 @@ const garras = (opts) => { let dmg = 0; libre(opts, (m, paso) => { const [f, o] 
 // 7 · golpes aéreos
 const aereo = (boton, tr, opts, dist = 110, espera = 24) => libre(opts || null, (m, paso, log) => { const [f, o] = m.fighters; f.transformed = tr; o.x = f.x + dist; const h0 = o.hp; paso({ upPress: true, up: true, x: 1 }); for (let i = 0; i < espera; i++) paso({ up: true, x: 1 });
   for (let i = 0; i < 40 && !f.grounded; i++){ const n = log.ev.length, h = o.hp; paso(i === 0 ? { [boton]: true } : {}); if (o.hp < h && !log.golpe) log.golpe = { ev: log.ev.slice(n), fx: m.fx.filter(x => x.t === "hit" && x.life > 0).map(x => x.kind) }; } log.dmg = h0 - o.hp; });
-{ const p = aereo("punchPress", true), k = aereo("kickPress", true), n = aereo("kickPress", false);
+{ const p = aereo("punchPress", true), k = aereo("kickPress", true), n = aereo("kickPress", false), np = aereo("punchPress", false);
   ok(p.log.moves[0] === "j_punch" && k.log.moves[0] === "j_kick", `en Modo Vestía pega en el aire (${p.log.moves[0]}, ${k.log.moves[0]})`);
   ok(k.log.dmg > 0, `la patada voladora conecta al caer sobre el rival (daño ${k.log.dmg})`);
   const z = [80, 110, 140].flatMap(d => [18, 22, 26, 30].map(e => aereo("punchPress", true, null, d, e))).find(r => r.log.dmg > 0);
@@ -98,11 +99,12 @@ const aereo = (boton, tr, opts, dist = 110, espera = 24) => libre(opts || null, 
   // chispa con dibujo y sonido en el MISMO paso del golpe (el sonido de cada tipo lo reproduce tools/chispa_sonido_test.mjs)
   const spark = J("data/fx_library.json").hitsparks, SND = ["light", "heavy", "head"];
   for (const [n, g] of [["zarpazo", z && z.log.golpe], ["patada", k.log.golpe]]) ok(g && g.fx.some(x => spark[x] && spark[x].anim) && g.ev.some(e => SND.includes(e)), `${n}: chispa (${g && g.fx.join()}) y sonido (${g && g.ev.join()}) en el paso del golpe`);
-  ok(!n.log.moves.length, "en su forma normal sigue sin golpes aéreos (no hay cuadros)"); }
+  // 2026-12-22c: en su forma normal pega en el aire con su propio dibujo de salto (tools/golpes_salto.py); los del modo, nunca
+  ok([n, np].every(r => r.log.moves[0] === "j_salto" && r.log.moves.every(m => m === "j_salto")), `en su forma normal su golpe de salto es el propio con los dos botones (${np.log.moves}, ${n.log.moves}); los del Modo Vestía no salen`); }
 // 8 · reglas de antes (Reto contra un teléfono viejo)
 r = libre({ vestiaAuto: false }, (m, paso) => { vida(m.fighters[0], 0.3); for (let i = 0; i < 200; i++) paso(); });
 ok(!r.f.transformed && !r.log.moves.length, "vestiaAuto:false -> no se transforma sola");
-ok(!aereo("kickPress", true, { vestiaAuto: false }).log.moves.length, "vestiaAuto:false -> sin golpes aéreos");
+ok(aereo("kickPress", true, { vestiaAuto: false }).log.moves.every(m => m === "j_salto"), "vestiaAuto:false -> en el aire, ninguno de los golpes del Modo Vestía");
 r = libre({ vestiaAuto: false }, (m, paso, log) => { const f = m.fighters[0]; f.meter = 200; for (const s of QCF2K) { paso({ x: s.x ? f.facing : 0, down: !!s.down, kickPress: !!s.kickPress }); paso(); } log.t0 = m.tick; for (let i = 0; i < 300; i++){ paso(); if (f.transformed && log.fin == null) log.fin = f.move; } });
 ok(r.f.transformed && r.log.fin === null, "vestiaAuto:false -> con el comando queda transformada al TERMINAR el golpe, como antes");
 // 9 · peleas completas de la CPU
@@ -123,5 +125,5 @@ ok(r.f.transformed && r.log.fin === null, "vestiaAuto:false -> con el comando qu
   ok(w === A.columns * A.cell.w && h === A.rows * A.cell.h && crypto.createHash("sha256").update(b).digest("hex") === A.sha256, `hoja ${w}×${h} = ${A.columns}×${A.rows} celdas y su SHA-256 es el de los datos`);
   const cv = Object.entries(c.clips).filter(([, x]) => x.atlas === "vestia_real"), max = Math.max(...cv.flatMap(([, x]) => x.frames));
   ok(max < A.columns * A.rows && ["guard_stand_vestia", "dizzy_vestia", "atk_airp_vestia", "atk_airk_vestia"].every(k => c.clips[k]), `${cv.length} clips de Modo Vestía; el cuadro mayor (${max}) cabe en la hoja`);
-  ok(c.autoTransform.hpBelow === 0.5 && c.autoTransform.move === "modo_vestia" && c.inputs.airVestia.punch === "j_punch" && c.inputs.airVestia.kick === "j_kick" && !Object.keys(c.inputs.air).length, "datos: media vida (0.5), golpes aéreos solo en airVestia"); }
+  ok(c.autoTransform.hpBelow === 0.5 && c.autoTransform.move === "modo_vestia" && c.inputs.airVestia.punch === "j_punch" && c.inputs.airVestia.kick === "j_kick" && JSON.stringify(c.inputs.air) === '{"punch":"j_salto"}', "datos: media vida (0.5); los golpes aéreos del modo, solo en airVestia"); }
 console.log(fails ? `FALLAS: ${fails}` : "TODO OK"); process.exit(fails ? 1 : 0);

@@ -584,6 +584,18 @@
       ],
       "_entrega": "2026-11-15",
       "_doc": "Entrega 2026-11-15. 0: inicia erguido, puño cerca del pecho y mirada firme. 1: lleva la mano enguantada a la sien para activar la lectura. 2: baja el centro de gravedad y abre la palma hacia delante. 3: inclina el torso y prepara el avance explosivo. 4: arranca con un dash bajo, impulsándose desde la pierna trasera. 5: continúa el avance con piernas alternadas y torso inclinado. 6: planta el pie delantero y carga el peso hacia la palma. 7: extiende la palma para el contacto. 8: primer contacto de la palma; índice sugerido de impacto. 9: completa el seguimiento del golpe con el brazo extendido. 10: retira el brazo y recupera una guardia compacta. 11: estabiliza el torso y centra la guardia. 12: desacelera el avance con una postura más abierta. 13: da un paso de recuperación y vuelve a erguirse. 14: recompone la chaqueta y alinea el cuerpo. 15: sostiene la pose final estable, lista para volver a neutral."
+    },
+    "lanza": {
+      "atlas": "base",
+      "fps": 12,
+      "loop": false,
+      "frames": [
+        73,
+        76,
+        75,
+        75
+      ],
+      "_doc": "lanza su proyectil: tools/soltar_proyectiles.py"
     }
   },
   "inputs": {
@@ -980,120 +992,69 @@
       ]
     },
     "pulso_analitico": {
-      "clip": "special_punch_1",
+      "name": "Pulso Analítico",
+      "nameSrc": "char.json",
+      "seqNext": "seq_2",
+      "clip": "lanza",
+      "frames": {
+        "startup": 10,
+        "active": 2,
+        "recovery": 16
+      },
+      "activeIdx": [
+        2,
+        2
+      ],
+      "hitFrames": [],
+      "spawnFrame": 2,
+      "spawns": {
+        "speed": 8,
+        "life": 86,
+        "offsetX": 96,
+        "offsetY": -99,
+        "hitbox": {
+          "w": 56,
+          "h": 32
+        },
+        "damage": 20,
+        "hitstun": 17,
+        "blockstun": 12,
+        "hitstop": 8,
+        "pushHit": 5,
+        "pushBlock": 3,
+        "chipDamage": 2,
+        "guardType": "high",
+        "kind": "energy",
+        "anim": "azul_proyectil",
+        "animH": 42,
+        "hitAnim": "azul_explosion"
+      },
+      "guardType": "high",
+      "damage": 0,
+      "hitstun": 17,
+      "blockstun": 12,
+      "hitstop": 8,
+      "pushHit": 5,
+      "pushBlock": 3,
+      "pushY": 0,
       "special": true,
       "meterCost": 0,
-      "hitFrames": [
+      "noTaunt": true,
+      "cancelFrames": [
+        11,
+        22
+      ],
+      "cancelWindow": [
         2,
-        3,
-        4
+        3
       ],
       "cancelInto": [
         "sentencia_firme",
         "seq_2",
         "sentencia_firme_ex"
       ],
-      "hitbox": {
-        "x": 64,
-        "y": -140,
-        "w": 110,
-        "h": 54
-      },
-      "guardType": "high",
-      "damage": 17,
-      "chipDamage": 4,
-      "hitstun": 20,
-      "blockstun": 8,
-      "hitstop": 10,
-      "pushHit": 6,
-      "pushBlock": 3,
-      "pushY": -10,
-      "invuln": true,
-      "invulnFrames": 3,
-      "cinematic": {
-        "kind": "special",
-        "zoom": 1.4,
-        "freeze": 14,
-        "dur": 40
-      },
-      "_doc": "Especial firma (0 barra). Startup con i-frames cortos; cancelable a super",
-      "name": "Pulso Analítico",
-      "nameSrc": "char.json",
-      "hitAnim": "azul_explosion",
-      "fx": [
-        {
-          "at": 4,
-          "anim": "azul_chispas",
-          "x": 80,
-          "y": -110,
-          "life": 10,
-          "attach": true,
-          "scale": 0.8
-        }
-      ],
-      "launcher": true,
-      "_tune": "2026-11-07: habilita juggle (sistema KOF 2002). El gancho ascendente lanza al rival (launcher+pushY); el súper lo remata en el aire en modo MAX. Medido con tools/qa_20261106/juggle_roster.cjs. DISEÑO, TODO: VERIFICAR jugando.",
-      "frames": {
-        "startup": 4,
-        "active": 4,
-        "recovery": 22
-      },
-      "activeIdx": [
-        2,
-        4
-      ],
-      "cancelFrames": [
-        5,
-        10
-      ],
-      "_clipTiming": {
-        "hitFrames": [
-          2,
-          3,
-          4
-        ],
-        "hitstun": 20,
-        "blockstun": 14,
-        "cancelWindow": [
-          2,
-          5
-        ],
-        "damage": 17,
-        "_keys": [
-          "clip",
-          "special",
-          "meterCost",
-          "hitFrames",
-          "cancelWindow",
-          "cancelInto",
-          "hitbox",
-          "guardType",
-          "damage",
-          "chipDamage",
-          "hitstun",
-          "blockstun",
-          "hitstop",
-          "pushHit",
-          "pushBlock",
-          "pushY",
-          "invuln",
-          "invulnFrames",
-          "cinematic",
-          "_doc",
-          "name",
-          "nameSrc",
-          "hitAnim",
-          "fx",
-          "launcher",
-          "_tune"
-        ]
-      },
-      "_timing": "tools/build_frame_data.py clase especial_lanzador (data/frame_data.json). DISEÑO: TODO VERIFICAR jugando",
-      "seqNext": "seq_2",
-      "cancelWindow": [
-        2,
-        4
-      ]
+      "_antes": "hasta el 2026-12-22b: golpe de cerca, caja {\"x\": 64, \"y\": -140, \"w\": 110, \"h\": 54}, daño 17, clip special_punch_1",
+      "_doc": "Pulso Analítico: enciende la mano (cuadro 76), empuja la palma (75) y sale el proyectil azul de su mismo juego de efectos (azul_proyectil, sin usar hasta hoy). tools/soltar_proyectiles.py. Tiempos, daño y velocidad: DISEÑO. TODO: VERIFICAR jugando."
     },
     "sentencia_firme": {
       "super": true,

@@ -1,0 +1,26 @@
+# muertas.mjs — entrega10 = la 10.ª (commit fcfb558), entrega11 = esta
+
+$ node muertas.mjs entrega10 
+entrega10 473 golpes · 17 con zona muerta (fallan de cerca y pegan más lejos), o que nunca pegan
+{"especial":12,"normal":5}
+especial  Wasirris "El Analista"   qcb+K   tackle                 «Embate Bajo» pega 100–280 px; falla en 9 de cerca · caja x 70…190 y -90…-30 adv 7
+especial  La Bichota               qcb+K   tackle                 «» pega 100–280 px; falla en 9 de cerca · caja x 70…190 y -90…-30 adv 7
+especial  Personaje nuevo          qcf+P   bola_energia           «Bola de energía» pega 100–280 px; falla en 9 de cerca · caja x undefined…NaN y undefined…NaN adv 0
+especial  Don Garravas             qcb+P   seq_1                  «Secuencia I» pega 82–214 px; falla en 6 de cerca · caja x 60…100 y -121…-53 adv 6
+especial  Joven elegante           qcf+P   bola_electrica         «Bola eléctrica» pega 76–280 px; falla en 5 de cerca · caja x undefined…NaN y undefined…NaN adv 0
+normal    Warriza Wasa             K       kick                   «Rodillazo» pega 70–124 px; falla en 4 de cerca · caja x 89…107 y -97…-79 adv 0
+especial  El Rabaneli              qcb+P   especial_tijeras       «Tijeras voladoras» pega 64–280 px; falla en 3 de cerca · caja x undefined…NaN y undefined…NaN adv 0
+especial  Bigotes                  qcb+P   especial_mostacho      «Onda del mostacho» pega 58–280 px; falla en 2 de cerca · caja x undefined…NaN y undefined…NaN adv 0
+normal    Omar Harfucho            →K      heavy_kick             «Patada fuerte» pega 58–148 px; falla en 2 de cerca · caja x 78…130 y -154…-106 adv 0
+normal    El Fanta                 P       punch                  «Puño» pega 58–112 px; falla en 2 de cerca · caja x 75…93 y -99…-81 adv 0
+especial  Wasirris "El Analista"   qcf+P   pulso_analitico        «Pulso Analítico» pega 52–202 px; falla en 1 de cerca · caja x 64…174 y -140…-86 adv 0
+especial  La Bichota               qcf+P   paso_fantasma          «» pega 52–208 px; falla en 1 de cerca · caja x 64…174 y -140…-86 adv 0
+especial  Diego "La Cancha"        qcf+P   tiro_libre             «» pega 52–208 px; falla en 1 de cerca · caja x 64…174 y -140…-86 adv 0
+especial  Don Garravas             qcf+P   fireball               «Aliento de Fuego» pega 52–124 px; falla en 1 de cerca · caja x 60…90 y -139…-71 adv 0
+especial  Don Garravas             qcf+K   flying_special         «Patada Voladora» pega 52–148 px; falla en 1 de cerca · caja x 60…115 y -142…-63 adv 0
+normal    Wasita                   K       kick                   «Rodillazo» pega 52–106 px; falla en 1 de cerca · caja x 69…87 y -115…-97 adv 0
+normal    Chimuelo                 →K      heavy_kick             «Patada fuerte» pega 52–142 px; falla en 1 de cerca · caja x 69…122 y -117…-80 adv 0
+
+$ node muertas.mjs entrega11 
+entrega11 476 golpes · 0 con zona muerta (fallan de cerca y pegan más lejos), o que nunca pegan
+{}

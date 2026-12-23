@@ -1,0 +1,39 @@
+# guardia_botones.mjs — entrega10 = la 10.ª (commit fcfb558), entrega11 = esta
+
+$ node guardia_botones.mjs entrega10 
+entrega10
+   GUARD sostenido + Puño                     {"NO SALE, sigue en guardia":41}
+   GUARD + ABAJO sostenidos + Puño            {"NO SALE, sigue en guardia":41}
+   suelta GUARD en el mismo paso + Puño       {"sale en 1":41}
+   GUARD sostenido, SIN carga + Puño          {"NO SALE, sigue en guardia":41}
+   GUARD sostenido + Patada                   {"NO SALE, sigue en guardia":41}
+   GUARD + ABAJO sostenidos + Patada          {"NO SALE, sigue en guardia":41}
+   suelta GUARD en el mismo paso + Patada     {"sale en 1":41}
+   GUARD sostenido, SIN carga + Patada        {"NO SALE, sigue en guardia":41}
+   GUARD sostenido + Especial                 {"NO SALE, sigue en guardia":41}
+   GUARD + ABAJO sostenidos + Especial        {"NO SALE, sigue en guardia":41}
+   suelta GUARD en el mismo paso + Especial   {"sale en 1":38,"NO SALE, PIERDE la guardia":3}
+   GUARD sostenido, SIN carga + Especial      {"NO SALE, sigue en guardia":41}
+   GUARD sostenido + Súper                    {"NO SALE, sigue en guardia":41}
+   GUARD + ABAJO sostenidos + Súper           {"NO SALE, sigue en guardia":41}
+   suelta GUARD en el mismo paso + Súper      {"sale en 1":41}
+   GUARD sostenido, SIN carga + Súper         {"NO SALE, sigue en guardia":41}
+
+$ node guardia_botones.mjs entrega11 
+entrega11
+   GUARD sostenido + Puño                     {"sale en 0":41}
+   GUARD + ABAJO sostenidos + Puño            {"sale en 0":41}
+   suelta GUARD en el mismo paso + Puño       {"sale en 0":41}
+   GUARD sostenido, SIN carga + Puño          {"sale en 0":41}
+   GUARD sostenido + Patada                   {"sale en 0":41}
+   GUARD + ABAJO sostenidos + Patada          {"sale en 0":41}
+   suelta GUARD en el mismo paso + Patada     {"sale en 0":41}
+   GUARD sostenido, SIN carga + Patada        {"sale en 0":41}
+   GUARD sostenido + Especial                 {"sale en 0":41}
+   GUARD + ABAJO sostenidos + Especial        {"sale en 0":41}
+   suelta GUARD en el mismo paso + Especial   {"sale en 0":41}
+   GUARD sostenido, SIN carga + Especial      {"NO SALE (con aviso), sigue en guardia":41}
+   GUARD sostenido + Súper                    {"sale en 0":41}
+   GUARD + ABAJO sostenidos + Súper           {"sale en 0":41}
+   suelta GUARD en el mismo paso + Súper      {"sale en 0":41}
+   GUARD sostenido, SIN carga + Súper         {"NO SALE (con aviso), sigue en guardia":41}

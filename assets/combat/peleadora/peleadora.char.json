@@ -1006,7 +1006,9 @@
         "h": 70
       },
       "_measure": "tools/build_peleadora.py: caja medida del sprite en atk_palm[3, 5] (modo '') + 4 px",
-      "_timing": "tools/build_peleadora.py: clase especial; daño y empuje = DISEÑO (TODO: VERIFICAR jugando)"
+      "_timing": "tools/build_peleadora.py: clase especial; daño y empuje = DISEÑO (TODO: VERIFICAR jugando)",
+      "advance": 0.75,
+      "_advance": "tools/alcance_especiales.py: su dibujo es corto y no avanzaba, no llegaba al rival. DISEÑO, TODO: VERIFICAR jugando."
     },
     "gancho_ascendente": {
       "frames": {
@@ -1048,7 +1050,9 @@
         "h": 107
       },
       "_measure": "tools/build_peleadora.py: caja medida del sprite en atk_upper[3, 5] (modo 'alto') + 4 px",
-      "_timing": "tools/build_peleadora.py: clase especial_lanzador; daño y empuje = DISEÑO (TODO: VERIFICAR jugando)"
+      "_timing": "tools/build_peleadora.py: clase especial_lanzador; daño y empuje = DISEÑO (TODO: VERIFICAR jugando)",
+      "advance": 0.75,
+      "_advance": "tools/alcance_especiales.py: su dibujo es corto y no avanzaba, no llegaba al rival. DISEÑO, TODO: VERIFICAR jugando."
     },
     "embestida": {
       "frames": {

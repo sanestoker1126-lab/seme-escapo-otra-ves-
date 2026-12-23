@@ -711,7 +711,9 @@
       "cancelWindow": [
         1,
         5
-      ]
+      ],
+      "advance": 0.75,
+      "_advance": "tools/alcance_especiales.py: su dibujo es corto y no avanzaba, no llegaba al rival. DISEÑO, TODO: VERIFICAR jugando."
     },
     "super": {
       "frames": {
@@ -751,7 +753,9 @@
         "w": 73,
         "h": 155
       },
-      "_measure": "tools/build_personaje_complementario.py: caja medida del sprite en atk_super[6, 8] + 4 px; tiempos/daño = DISEÑO (TODO: VERIFICAR jugando)"
+      "_measure": "tools/build_personaje_complementario.py: caja medida del sprite en atk_super[6, 8] + 4 px; tiempos/daño = DISEÑO (TODO: VERIFICAR jugando)",
+      "advance": 0.75,
+      "_advance": "tools/alcance_especiales.py: su dibujo es corto y no avanzaba, no llegaba al rival. DISEÑO, TODO: VERIFICAR jugando."
     },
     "heavy_punch": {
       "clip": "atk_light",

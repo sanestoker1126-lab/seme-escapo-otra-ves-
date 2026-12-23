@@ -77,13 +77,35 @@ llena) y pasa de un round al siguiente.
   Modo MAX (Golpe + Especial) .................. 1 carga
   Cancelar guardia (Golpe + Patada bloqueando) . 1 carga
 Con las 3 cargas llenas, Especial o Súper sueltan el Arcano Oculto
-(gasta las 3). En una secuencia de 3 golpes, Especial sigue la
-secuencia y solo Súper suelta el Oculto.
+(gasta las 3); también su comando, el que sale en Comandos. En una
+secuencia de 3 golpes, Especial sigue la secuencia y solo Súper suelta
+el Oculto.
+
+ESPECIALES Y ATAQUES A DISTANCIA
+No hace falta saberse los comandos: con 1 carga, el botón Especial
+solo ya saca un ataque.
+  De lejos: lanza su proyectil (lo tienen 30 de los 41; los demás
+  sacan el que más avance).
+  De cerca: el que alcance al rival.
+Se puede apretar en cualquier momento: durante otro golpe, saltando,
+rodando o con Guardia puesta; si no puede salir en ese instante, sale
+en cuanto puede. Solo cabe un proyectil tuyo en pantalla a la vez.
+Sin carga no sale y arriba aparece «Sin carga: conecta golpes». En el
+teléfono, Especial, Súper y MAX se ven apagados cuando no te alcanza y
+con un aro claro cuando sí.
+Los comandos de cada quien están en Pausa > Comandos.
+
+GUARDIA: mantén el botón para cubrirte (con Abajo, de los golpes
+bajos). Si aprietas un golpe con la Guardia puesta, sale el golpe.
+Guardia + Golpe pegado al rival = agarre (los que lo tienen).
+
+GOLPES EN EL AIRE: salta y Golpe o Patada, al caer sobre el rival.
 
 Sofi: al quedarle la mitad de la vida entra SOLA y gratis al Modo
 Vestía (una vez por ronda). ¿Antes? Con 2 cargas: abajo,
-abajo-adelante, adelante (dos veces) + Patada. En Modo Vestía
-también pega en el aire (salta y Golpe o Patada).
+abajo-adelante, adelante (dos veces) + Patada. Al transformarse sola
+gana 1 carga y cambian sus ataques: lanza la Garra voladora (de
+lejos, Especial). En forma normal lanza su estrella.
 
 ¿Mucho brillo en los especiales? Opciones > Pantalla > Resplandores
 (Normales / Bajos / Mínimos). De fábrica: Bajos.

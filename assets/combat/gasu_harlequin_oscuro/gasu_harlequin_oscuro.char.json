@@ -128,6 +128,21 @@
       },
       "source": "tools/integrar_ligero_20261214.py: lámina el_verde de sources/entregas_2026-12-14/Ligero_parte_2.zip (cuadros de la entrega 2026-12-14), guardia a 118 px como el atlas original.",
       "sha256": "fb029a59c7dc3a7ee711f040d683bb86ef0158472be54ecffd783f5d39b9743d"
+    },
+    "lanza": {
+      "file": "gasu_harlequin_oscuro_lanza.png",
+      "columns": 3,
+      "rows": 1,
+      "cell": {
+        "w": 170,
+        "h": 125
+      },
+      "anchor": {
+        "x": 0.288235,
+        "y": 0.976
+      },
+      "sha256": "f9c0a234d17969241b6d231a6e9f0b59321592b8cea3a383503a97f5fd1f9158",
+      "source": "cuadros de gasu_harlequin_oscuro_aabbc_especiales.png copiados; en el que suelta, sin la bola; tools/soltar_proyectiles.py"
     }
   },
   "_hitbox_status": "TODO_VERIFICAR — clips/estados MEDIDOS del manifest de referencia; hitboxes, daño y timings son DISEÑO inicial (ajustar jugando en Android).",
@@ -877,6 +892,18 @@
         60
       ],
       "_doc": "Consolidación (injerto 2026-12-13): bucle de mareo con cuadros existentes de recibir golpe / guardia."
+    },
+    "lanza": {
+      "atlas": "lanza",
+      "fps": 12,
+      "loop": false,
+      "frames": [
+        0,
+        1,
+        2,
+        2
+      ],
+      "_doc": "lanza su proyectil: tools/soltar_proyectiles.py"
     }
   },
   "inputs": {
@@ -1178,43 +1205,66 @@
       "nameSrc": "generico"
     },
     "proyectil_fuego": {
+      "name": "Proyectil de fuego",
+      "nameSrc": "entrega Aabbc.zip (nombre del JSON de la animación); comando = el que ya usaba esa ranura (TODO: VERIFICAR con el usuario)",
+      "clip": "lanza",
       "frames": {
-        "startup": 8,
-        "active": 3,
+        "startup": 10,
+        "active": 2,
         "recovery": 16
       },
-      "damage": 22,
-      "hitstop": 9,
-      "pushHit": 6,
-      "pushBlock": 4,
-      "special": true,
-      "meterCost": 0,
-      "cancelInto": [
-        "impacto_final"
-      ],
-      "blockstun": 13,
-      "hitstun": 20,
-      "cancelFrames": [
-        9,
-        13
-      ],
-      "pushY": 0,
-      "clip": "aabbc_especial1",
       "activeIdx": [
         2,
         2
       ],
-      "guardType": "high",
-      "name": "Proyectil de fuego",
-      "nameSrc": "entrega Aabbc.zip (nombre del JSON de la animación); comando = el que ya usaba esa ranura (TODO: VERIFICAR con el usuario)",
-      "hitbox": {
-        "x": 43,
-        "y": -94,
-        "w": 99,
-        "h": 60
+      "hitFrames": [],
+      "spawnFrame": 2,
+      "spawns": {
+        "speed": 8,
+        "life": 86,
+        "offsetX": 112,
+        "offsetY": -66,
+        "hitbox": {
+          "w": 48,
+          "h": 30
+        },
+        "damage": 20,
+        "hitstun": 17,
+        "blockstun": 12,
+        "hitstop": 8,
+        "pushHit": 5,
+        "pushBlock": 3,
+        "chipDamage": 2,
+        "guardType": "high",
+        "kind": "energy",
+        "anim": "gasu_harlequin_bola",
+        "animH": 34,
+        "hitAnim": "explosion_fuego"
       },
-      "_measure": "tools/integrar_aabbc_20261212.py: caja medida del sprite en aabbc_especial1[2] = cuadro 66 de peleador_verde (modo 'fx') + 4 px",
-      "_timing": "tools/integrar_aabbc_20261212.py: clase especial; daño y empuje = DISEÑO (TODO: VERIFICAR jugando)"
+      "guardType": "high",
+      "damage": 0,
+      "hitstun": 17,
+      "blockstun": 12,
+      "hitstop": 8,
+      "pushHit": 5,
+      "pushBlock": 3,
+      "pushY": 0,
+      "special": true,
+      "meterCost": 0,
+      "noTaunt": true,
+      "cancelFrames": [
+        11,
+        22
+      ],
+      "cancelWindow": [
+        2,
+        3
+      ],
+      "cancelInto": [
+        "impacto_final"
+      ],
+      "_antes": "hasta el 2026-12-22b: golpe de cerca, caja {\"x\": 43, \"y\": -94, \"w\": 99, \"h\": 60}, daño 22, clip aabbc_especial1",
+      "_doc": "La bola que ya estaba dibujada en la mano SALE VOLANDO (antes se quedaba pegada al brazo). tools/soltar_proyectiles.py. Tiempos, daño y velocidad: DISEÑO. TODO: VERIFICAR jugando."
     },
     "ascendente_fuego": {
       "frames": {
@@ -1256,7 +1306,9 @@
         "h": 88
       },
       "_measure": "tools/integrar_aabbc_20261212.py: caja medida del sprite en aabbc_especial2[2] = cuadro 62 de peleador_verde (modo 'alto') + 4 px",
-      "_timing": "tools/integrar_aabbc_20261212.py: clase especial_lanzador; daño y empuje = DISEÑO (TODO: VERIFICAR jugando)"
+      "_timing": "tools/integrar_aabbc_20261212.py: clase especial_lanzador; daño y empuje = DISEÑO (TODO: VERIFICAR jugando)",
+      "advance": 1,
+      "_advance": "tools/alcance_especiales.py: su dibujo es corto y no avanzaba, no llegaba al rival. DISEÑO, TODO: VERIFICAR jugando."
     },
     "barrida": {
       "frames": {
@@ -2376,5 +2428,8 @@
     "de": "gasu_harlequin",
     "_doc": "SOLO VISUAL: mismo id, golpes, cajas, tiempos y número de cuadros por clip que gasu_harlequin.char.json (tools/integrar_ligero_20261214.py). Arte: lámina el_verde de la entrega 2026-12-14 (sources/entregas_2026-12-14/Ligero_parte_2.zip, sha256 c9e23ab4ec59ced96476e9c178618e6886bb1e8b3694eeb4773d3209ec415c76)."
   },
-  "_generated": "GENERADO por tools/integrar_ligero_20261214.py desde assets/combat/gasu_harlequin/gasu_harlequin.char.json: no editar a mano (se regenera si cambia el personaje)."
+  "_generated": "GENERADO por tools/integrar_ligero_20261214.py desde assets/combat/gasu_harlequin/gasu_harlequin.char.json: no editar a mano (se regenera si cambia el personaje).",
+  "fxAlias": {
+    "gasu_harlequin_bola": "gasu_harlequin_oscuro_bola"
+  }
 }

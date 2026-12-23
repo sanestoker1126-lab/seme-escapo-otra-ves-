@@ -1,0 +1,19 @@
+# oculto_cmd.mjs — entrega10 = la 10.ª (commit fcfb558), entrega11 = esta
+
+$ node oculto_cmd.mjs entrega10 
+entrega10
+   barra 100 {"especial":26,"golpe normal":15}
+   barra 100 + MAX {"especial":26,"golpe normal":15}
+   barra 200 {"especial":24,"golpe normal":15,"súper":2}
+   barra 200 + MAX {"especial":24,"golpe normal":15,"súper":2}
+   barra 300 {"especial":24,"golpe normal":15,"súper":2}
+   barra 300 + MAX {"OCULTO":40,"súper":1}
+
+$ node oculto_cmd.mjs entrega11 
+entrega11
+   barra 100 {"especial":26,"golpe normal":15}
+   barra 100 + MAX {"especial":26,"golpe normal":15}
+   barra 200 {"especial":24,"golpe normal":15,"súper":2}
+   barra 200 + MAX {"especial":24,"golpe normal":15,"súper":2}
+   barra 300 {"OCULTO":40,"súper":1}
+   barra 300 + MAX {"OCULTO":40,"súper":1}

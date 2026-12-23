@@ -621,6 +621,18 @@
       ],
       "_entrega": "2026-11-15",
       "_doc": "Entrega 2026-11-15. 0: recibe el impacto y arquea el torso hacia atrás. 1: pierde el equilibrio, brazos abiertos y rodillas flexionadas. 2: se pliega hacia delante y extiende los brazos hacia el suelo. 3: cae sobre una rodilla y se apoya con una mano. 4: vuelca lateralmente desde la posición arrodillada. 5: hombro y cadera llegan al suelo; piernas recogidas. 6: queda de lado, apoyado en el antebrazo. 7: se asienta en pose final de K.O. tendido de lado."
+    },
+    "lanza": {
+      "atlas": "base",
+      "fps": 12,
+      "loop": false,
+      "frames": [
+        72,
+        73,
+        74,
+        72
+      ],
+      "_doc": "lanza su proyectil: tools/soltar_proyectiles.py"
     }
   },
   "inputs": {
@@ -906,98 +918,66 @@
       ]
     },
     "tiro_libre": {
-      "clip": "special_punch_1",
+      "seqNext": "seq_2",
+      "clip": "lanza",
+      "frames": {
+        "startup": 10,
+        "active": 2,
+        "recovery": 16
+      },
+      "activeIdx": [
+        2,
+        2
+      ],
+      "hitFrames": [],
+      "spawnFrame": 2,
+      "spawns": {
+        "speed": 8,
+        "life": 86,
+        "offsetX": 55,
+        "offsetY": -90,
+        "hitbox": {
+          "w": 32,
+          "h": 32
+        },
+        "damage": 20,
+        "hitstun": 17,
+        "blockstun": 12,
+        "hitstop": 8,
+        "pushHit": 5,
+        "pushBlock": 3,
+        "chipDamage": 2,
+        "guardType": "high",
+        "kind": "energy",
+        "anim": "diego_cancha_balon",
+        "animH": 36
+      },
+      "guardType": "high",
+      "damage": 0,
+      "hitstun": 17,
+      "blockstun": 12,
+      "hitstop": 8,
+      "pushHit": 5,
+      "pushBlock": 3,
+      "pushY": 0,
       "special": true,
       "meterCost": 0,
-      "hitFrames": [
+      "noTaunt": true,
+      "cancelFrames": [
+        11,
+        22
+      ],
+      "cancelWindow": [
         2,
-        3,
-        4
+        3
       ],
       "cancelInto": [
         "tiempo_extra",
         "seq_2",
         "tiempo_extra_ex"
       ],
-      "hitbox": {
-        "x": 64,
-        "y": -140,
-        "w": 110,
-        "h": 54
-      },
-      "guardType": "high",
-      "damage": 17,
-      "chipDamage": 4,
-      "hitstun": 22,
-      "blockstun": 8,
-      "hitstop": 10,
-      "pushHit": 6,
-      "pushBlock": 3,
-      "pushY": -2,
-      "invuln": true,
-      "invulnFrames": 3,
-      "cinematic": {
-        "kind": "special",
-        "zoom": 1.4,
-        "freeze": 14,
-        "dur": 40
-      },
-      "_doc": "Especial firma (0 barra). Startup con i-frames cortos; cancelable a super",
-      "frames": {
-        "startup": 4,
-        "active": 4,
-        "recovery": 22
-      },
-      "activeIdx": [
-        2,
-        4
-      ],
-      "cancelFrames": [
-        5,
-        10
-      ],
-      "_clipTiming": {
-        "hitFrames": [
-          2,
-          3,
-          4
-        ],
-        "hitstun": 20,
-        "blockstun": 14,
-        "cancelWindow": [
-          2,
-          5
-        ],
-        "damage": 17,
-        "_keys": [
-          "clip",
-          "special",
-          "meterCost",
-          "hitFrames",
-          "cancelWindow",
-          "cancelInto",
-          "hitbox",
-          "guardType",
-          "damage",
-          "chipDamage",
-          "hitstun",
-          "blockstun",
-          "hitstop",
-          "pushHit",
-          "pushBlock",
-          "pushY",
-          "invuln",
-          "invulnFrames",
-          "cinematic",
-          "_doc"
-        ]
-      },
-      "_timing": "tools/build_frame_data.py clase especial_lanzador (data/frame_data.json). DISEÑO: TODO VERIFICAR jugando",
-      "seqNext": "seq_2",
-      "cancelWindow": [
-        2,
-        4
-      ]
+      "_antes": "hasta el 2026-12-22b: golpe de cerca, caja {\"x\": 64, \"y\": -140, \"w\": 110, \"h\": 54}, daño 17, clip special_punch_1",
+      "_doc": "Tiro libre de basquetbol: el balón que el cuadro 73 dibuja en el aire sale de la mano en el 74. tools/soltar_proyectiles.py. Tiempos, daño y velocidad: DISEÑO. TODO: VERIFICAR jugando."
     },
     "tiempo_extra": {
       "super": true,
@@ -1262,7 +1242,9 @@
       "cancelWindow": [
         1,
         2
-      ]
+      ],
+      "advance": 0.75,
+      "_advance": "tools/alcance_especiales.py: su dibujo es corto y no avanzaba, no llegaba al rival. DISEÑO, TODO: VERIFICAR jugando."
     },
     "heavy_kick": {
       "clip": "melee_kick",

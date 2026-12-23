@@ -6486,6 +6486,538 @@
      86
     ]
    }
+  },
+  "sofi_ataques_fx": {
+   "image": "assets/fx/sofi_ataques_fx.webp",
+   "runtime": true,
+   "size": [
+    1024,
+    642
+   ],
+   "source": "estrella: assets/combat/sofi/sofi_atlas.png, cuadro 52 (arte del usuario); lo demás: diez efectos de POCHECHE_FX_PURPURA_CARMESI (sources/sofi_vestia_2026-11-08/, mismo ZIP que el Modo Vestía)",
+   "owner": "sofi",
+   "confidence": "CONFIRMADO",
+   "evidence": "Los trae el propio arte de Sofi. Recortados y escalados por tools/sofi_ataques.py; nada dibujado de nuevo.",
+   "frames": {
+    "estrella_0": [
+     2,
+     413,
+     130,
+     130,
+     1.0,
+     130,
+     130
+    ],
+    "estrella_1": [
+     134,
+     413,
+     130,
+     130,
+     1.0,
+     130,
+     130
+    ],
+    "estrella_2": [
+     266,
+     413,
+     130,
+     130,
+     1.0,
+     130,
+     130
+    ],
+    "estrella_3": [
+     398,
+     413,
+     130,
+     130,
+     1.0,
+     130,
+     130
+    ],
+    "estrella_4": [
+     530,
+     413,
+     130,
+     130,
+     1.0,
+     130,
+     130
+    ],
+    "f16": [
+     662,
+     413,
+     236,
+     100,
+     1.0,
+     236,
+     100
+    ],
+    "f18": [
+     2,
+     545,
+     236,
+     95,
+     1.0,
+     236,
+     95
+    ],
+    "f19": [
+     240,
+     240,
+     236,
+     141,
+     1.0,
+     236,
+     141
+    ],
+    "f20": [
+     478,
+     240,
+     236,
+     141,
+     1.0,
+     236,
+     141
+    ],
+    "f39": [
+     716,
+     240,
+     236,
+     139,
+     1.0,
+     236,
+     139
+    ],
+    "f40": [
+     2,
+     240,
+     236,
+     171,
+     1.0,
+     236,
+     171
+    ],
+    "f41": [
+     589,
+     2,
+     236,
+     191,
+     1.0,
+     236,
+     191
+    ],
+    "f35": [
+     2,
+     2,
+     187,
+     236,
+     1.0,
+     187,
+     236
+    ],
+    "f36": [
+     191,
+     2,
+     178,
+     236,
+     1.0,
+     178,
+     236
+    ],
+    "f37": [
+     371,
+     2,
+     216,
+     236,
+     1.0,
+     216,
+     236
+    ]
+   }
+  },
+  "proyectiles_arte": {
+   "image": "assets/fx/proyectiles_arte.webp",
+   "runtime": true,
+   "size": [
+    512,
+    607
+   ],
+   "source": "recortes de los cuadros de cada luchador (assets/combat/<id>/), arte del usuario; tools/soltar_proyectiles.py",
+   "owner": "varios",
+   "confidence": "CONFIRMADO",
+   "evidence": "Cada bola es la que su propio dibujo lleva en la mano. Nada dibujado de nuevo; lo que tapaba la mano se completa con la misma bola girada.",
+   "frames": {
+    "gasu_harlequin_bola_0": [
+     456,
+     528,
+     44,
+     29,
+     1.0,
+     44,
+     29
+    ],
+    "gasu_harlequin_bola_1": [
+     2,
+     576,
+     44,
+     29,
+     1.0,
+     44,
+     29
+    ],
+    "gasu_harlequin_oscuro_bola_0": [
+     146,
+     528,
+     54,
+     36,
+     1.0,
+     54,
+     36
+    ],
+    "gasu_harlequin_oscuro_bola_1": [
+     202,
+     528,
+     54,
+     36,
+     1.0,
+     54,
+     36
+    ],
+    "luchador_v2_bola_0": [
+     258,
+     528,
+     42,
+     33,
+     1.0,
+     42,
+     33
+    ],
+    "luchador_v2_bola_1": [
+     302,
+     528,
+     42,
+     33,
+     1.0,
+     42,
+     33
+    ],
+    "luchador_v2_oscuro_bola_0": [
+     147,
+     387,
+     68,
+     68,
+     1.0,
+     68,
+     68
+    ],
+    "luchador_v2_oscuro_bola_1": [
+     217,
+     387,
+     68,
+     68,
+     1.0,
+     68,
+     68
+    ],
+    "luchador_v2_oscuro_bola_2": [
+     287,
+     387,
+     68,
+     68,
+     1.0,
+     68,
+     68
+    ],
+    "luchador_v2_oscuro_bola_3": [
+     357,
+     387,
+     68,
+     68,
+     1.0,
+     68,
+     68
+    ],
+    "el_aedillo_bola_0": [
+     38,
+     310,
+     97,
+     74,
+     1.0,
+     97,
+     74
+    ],
+    "el_aedillo_bola_1": [
+     137,
+     310,
+     97,
+     74,
+     1.0,
+     97,
+     74
+    ],
+    "marta_tere_bola_0": [
+     94,
+     2,
+     102,
+     102,
+     1.0,
+     102,
+     102
+    ],
+    "marta_tere_bola_1": [
+     198,
+     2,
+     102,
+     102,
+     1.0,
+     102,
+     102
+    ],
+    "marta_tere_bola_2": [
+     302,
+     2,
+     102,
+     102,
+     1.0,
+     102,
+     102
+    ],
+    "marta_tere_bola_3": [
+     406,
+     2,
+     102,
+     102,
+     1.0,
+     102,
+     102
+    ],
+    "marta_tere_bola_4": [
+     2,
+     121,
+     102,
+     102,
+     1.0,
+     102,
+     102
+    ],
+    "marta_tere_bola_5": [
+     106,
+     121,
+     102,
+     102,
+     1.0,
+     102,
+     102
+    ],
+    "marta_tere_bola_6": [
+     210,
+     121,
+     102,
+     102,
+     1.0,
+     102,
+     102
+    ],
+    "marta_tere_bola_7": [
+     314,
+     121,
+     102,
+     102,
+     1.0,
+     102,
+     102
+    ],
+    "chimuelo_bola_0": [
+     171,
+     458,
+     80,
+     50,
+     1.0,
+     80,
+     50
+    ],
+    "chimuelo_bola_1": [
+     253,
+     458,
+     80,
+     50,
+     1.0,
+     80,
+     50
+    ],
+    "chimuelo_oscuro_bola_0": [
+     346,
+     528,
+     53,
+     30,
+     1.0,
+     53,
+     30
+    ],
+    "chimuelo_oscuro_bola_1": [
+     401,
+     528,
+     53,
+     30,
+     1.0,
+     53,
+     30
+    ],
+    "el_dengue_bola_0": [
+     335,
+     458,
+     45,
+     48,
+     1.0,
+     45,
+     48
+    ],
+    "el_dengue_bola_1": [
+     382,
+     458,
+     45,
+     48,
+     1.0,
+     45,
+     48
+    ],
+    "el_prisionero_bola_0": [
+     177,
+     225,
+     76,
+     76,
+     1.0,
+     76,
+     76
+    ],
+    "el_prisionero_bola_1": [
+     255,
+     225,
+     76,
+     76,
+     1.0,
+     76,
+     76
+    ],
+    "el_prisionero_bola_2": [
+     333,
+     225,
+     76,
+     76,
+     1.0,
+     76,
+     76
+    ],
+    "el_prisionero_bola_3": [
+     411,
+     225,
+     76,
+     76,
+     1.0,
+     76,
+     76
+    ],
+    "diego_cancha_balon_0": [
+     429,
+     458,
+     46,
+     46,
+     1.0,
+     46,
+     46
+    ],
+    "diego_cancha_balon_1": [
+     2,
+     528,
+     46,
+     46,
+     1.0,
+     46,
+     46
+    ],
+    "diego_cancha_balon_2": [
+     50,
+     528,
+     46,
+     46,
+     1.0,
+     46,
+     46
+    ],
+    "diego_cancha_balon_3": [
+     98,
+     528,
+     46,
+     46,
+     1.0,
+     46,
+     46
+    ],
+    "calavera_media_luna_0": [
+     2,
+     2,
+     90,
+     117,
+     1.0,
+     90,
+     117
+    ],
+    "personaje_08_onda_0": [
+     139,
+     458,
+     30,
+     52,
+     1.0,
+     30,
+     52
+    ],
+    "personaje_08_hoja_0": [
+     2,
+     310,
+     34,
+     75,
+     1.0,
+     34,
+     75
+    ],
+    "semillas_cometa_0": [
+     2,
+     225,
+     173,
+     83,
+     1.0,
+     173,
+     83
+    ],
+    "semillas_cometa_1": [
+     236,
+     310,
+     168,
+     73,
+     1.0,
+     168,
+     73
+    ],
+    "semillas_cometa_2": [
+     2,
+     387,
+     143,
+     69,
+     1.0,
+     143,
+     69
+    ],
+    "semillas_cometa_3": [
+     2,
+     458,
+     135,
+     68,
+     1.0,
+     135,
+     68
+    ]
+   }
   }
  },
  "anims": {
@@ -9355,6 +9887,808 @@
    ],
    "use": "proyectil",
    "h": 64
+  },
+  "sofi_estrella": {
+   "lib": "sofi_ataques_fx",
+   "frames": [
+    "estrella_0",
+    "estrella_1",
+    "estrella_2",
+    "estrella_3",
+    "estrella_4"
+   ],
+   "fps": 20,
+   "loop": true,
+   "h": 42,
+   "scales": [
+    0.38182,
+    0.38182,
+    0.38182,
+    0.38182,
+    0.38182
+   ],
+   "anchors": [
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "use": "proyectil",
+   "glow": "#ff6fc4"
+  },
+  "vestia_garra_voladora": {
+   "lib": "sofi_ataques_fx",
+   "frames": [
+    "f16"
+   ],
+   "fps": 12,
+   "loop": true,
+   "scales": [
+    0.5
+   ],
+   "anchors": [
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "use": "proyectil",
+   "h": 50,
+   "glow": "#ff3f8f"
+  },
+  "vestia_onda_garras": {
+   "lib": "sofi_ataques_fx",
+   "frames": [
+    "f18",
+    "f19",
+    "f20",
+    "f19"
+   ],
+   "fps": 14,
+   "loop": true,
+   "scales": [
+    0.3409,
+    0.39601,
+    0.55319,
+    0.39601
+   ],
+   "anchors": [
+    [
+     0.5,
+     1.0
+    ],
+    [
+     0.5,
+     1.0
+    ],
+    [
+     0.5,
+     1.0
+    ],
+    [
+     0.5,
+     1.0
+    ]
+   ],
+   "use": "proyectil_suelo",
+   "h": 78,
+   "glow": "#ff3f8f"
+  },
+  "vestia_remolino": {
+   "lib": "sofi_ataques_fx",
+   "frames": [
+    "f39",
+    "f40",
+    "f41",
+    "f40"
+   ],
+   "fps": 14,
+   "loop": true,
+   "scales": [
+    0.74526,
+    0.66727,
+    0.67016,
+    0.66727
+   ],
+   "anchors": [
+    [
+     0.5,
+     1.0
+    ],
+    [
+     0.5,
+     1.0
+    ],
+    [
+     0.5,
+     1.0
+    ],
+    [
+     0.5,
+     1.0
+    ]
+   ],
+   "use": "proyectil_suelo",
+   "h": 128,
+   "glow": "#d04bff"
+  },
+  "vestia_columna": {
+   "lib": "sofi_ataques_fx",
+   "frames": [
+    "f35",
+    "f36",
+    "f37",
+    "f36"
+   ],
+   "fps": 14,
+   "loop": true,
+   "scales": [
+    0.74279,
+    0.78112,
+    0.80508,
+    0.78112
+   ],
+   "anchors": [
+    [
+     0.5,
+     1.0
+    ],
+    [
+     0.5,
+     1.0
+    ],
+    [
+     0.5,
+     1.0
+    ],
+    [
+     0.5,
+     1.0
+    ]
+   ],
+   "use": "proyectil_suelo",
+   "h": 190,
+   "glow": "#d04bff"
+  },
+  "gasu_harlequin_bola": {
+   "lib": "proyectiles_arte",
+   "frames": [
+    "gasu_harlequin_bola_0",
+    "gasu_harlequin_bola_1"
+   ],
+   "fps": 14,
+   "loop": true,
+   "h": 34,
+   "scales": [
+    1.17241,
+    1.17241
+   ],
+   "anchors": [
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "use": "proyectil",
+   "glow": "#ff8a1f"
+  },
+  "gasu_harlequin_oscuro_bola": {
+   "lib": "proyectiles_arte",
+   "frames": [
+    "gasu_harlequin_oscuro_bola_0",
+    "gasu_harlequin_oscuro_bola_1"
+   ],
+   "fps": 14,
+   "loop": true,
+   "h": 34,
+   "scales": [
+    0.91892,
+    0.91892
+   ],
+   "anchors": [
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "use": "proyectil",
+   "glow": "#3fe07a"
+  },
+  "luchador_v2_bola": {
+   "lib": "proyectiles_arte",
+   "frames": [
+    "luchador_v2_bola_0",
+    "luchador_v2_bola_1"
+   ],
+   "fps": 14,
+   "loop": true,
+   "h": 36,
+   "scales": [
+    1.09091,
+    1.09091
+   ],
+   "anchors": [
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "use": "proyectil",
+   "glow": "#ff9a1f"
+  },
+  "luchador_v2_oscuro_bola": {
+   "lib": "proyectiles_arte",
+   "frames": [
+    "luchador_v2_oscuro_bola_0",
+    "luchador_v2_oscuro_bola_1",
+    "luchador_v2_oscuro_bola_2",
+    "luchador_v2_oscuro_bola_3"
+   ],
+   "fps": 10,
+   "loop": true,
+   "h": 36,
+   "scales": [
+    0.83721,
+    0.83721,
+    0.83721,
+    0.83721
+   ],
+   "anchors": [
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "use": "proyectil",
+   "glow": "#9a6bff"
+  },
+  "el_aedillo_bola": {
+   "lib": "proyectiles_arte",
+   "frames": [
+    "el_aedillo_bola_0",
+    "el_aedillo_bola_1"
+   ],
+   "fps": 14,
+   "loop": true,
+   "h": 46,
+   "scales": [
+    0.62162,
+    0.62162
+   ],
+   "anchors": [
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "use": "proyectil",
+   "glow": "#ff9a1f"
+  },
+  "marta_tere_bola": {
+   "lib": "proyectiles_arte",
+   "frames": [
+    "marta_tere_bola_0",
+    "marta_tere_bola_1",
+    "marta_tere_bola_2",
+    "marta_tere_bola_3",
+    "marta_tere_bola_4",
+    "marta_tere_bola_5",
+    "marta_tere_bola_6",
+    "marta_tere_bola_7"
+   ],
+   "fps": 18,
+   "loop": true,
+   "h": 44,
+   "scales": [
+    0.55,
+    0.55,
+    0.55,
+    0.55,
+    0.55,
+    0.55,
+    0.55,
+    0.55
+   ],
+   "anchors": [
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "use": "proyectil",
+   "glow": "#e0407f"
+  },
+  "chimuelo_bola": {
+   "lib": "proyectiles_arte",
+   "frames": [
+    "chimuelo_bola_0",
+    "chimuelo_bola_1"
+   ],
+   "fps": 14,
+   "loop": true,
+   "h": 37,
+   "scales": [
+    0.74,
+    0.74
+   ],
+   "anchors": [
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "use": "proyectil",
+   "glow": "#ff9a1f"
+  },
+  "chimuelo_oscuro_bola": {
+   "lib": "proyectiles_arte",
+   "frames": [
+    "chimuelo_oscuro_bola_0",
+    "chimuelo_oscuro_bola_1"
+   ],
+   "fps": 14,
+   "loop": true,
+   "h": 37,
+   "scales": [
+    1.19355,
+    1.19355
+   ],
+   "anchors": [
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "use": "proyectil",
+   "glow": "#ff9a1f"
+  },
+  "el_dengue_bola": {
+   "lib": "proyectiles_arte",
+   "frames": [
+    "el_dengue_bola_0",
+    "el_dengue_bola_1"
+   ],
+   "fps": 14,
+   "loop": true,
+   "h": 38,
+   "scales": [
+    0.79167,
+    0.79167
+   ],
+   "anchors": [
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "use": "proyectil",
+   "glow": "#4fb4ff"
+  },
+  "el_prisionero_bola": {
+   "lib": "proyectiles_arte",
+   "frames": [
+    "el_prisionero_bola_0",
+    "el_prisionero_bola_1",
+    "el_prisionero_bola_2",
+    "el_prisionero_bola_3"
+   ],
+   "fps": 10,
+   "loop": true,
+   "h": 42,
+   "scales": [
+    0.84,
+    0.84,
+    0.84,
+    0.84
+   ],
+   "anchors": [
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "use": "proyectil",
+   "glow": "#2fd08a"
+  },
+  "diego_cancha_balon": {
+   "lib": "proyectiles_arte",
+   "frames": [
+    "diego_cancha_balon_0",
+    "diego_cancha_balon_1",
+    "diego_cancha_balon_2",
+    "diego_cancha_balon_3"
+   ],
+   "fps": 10,
+   "loop": true,
+   "h": 36,
+   "scales": [
+    0.87805,
+    0.87805,
+    0.87805,
+    0.87805
+   ],
+   "anchors": [
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "use": "proyectil",
+   "glow": "#c07bff"
+  },
+  "calavera_media_luna": {
+   "lib": "proyectiles_arte",
+   "frames": [
+    "calavera_media_luna_0",
+    "calavera_media_luna_0",
+    "calavera_media_luna_0",
+    "calavera_media_luna_0"
+   ],
+   "fps": 12,
+   "loop": true,
+   "h": 118,
+   "scales": [
+    1.00855,
+    1.04889,
+    1.00855,
+    0.96821
+   ],
+   "anchors": [
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "use": "proyectil",
+   "glow": "#ff3f6f"
+  },
+  "warriza_wasa_anillo": {
+   "lib": "warriza_wasa_fx",
+   "frames": [
+    "f4",
+    "f4",
+    "f4",
+    "f4"
+   ],
+   "fps": 12,
+   "loop": true,
+   "h": 60,
+   "scales": [
+    0.25641,
+    0.26667,
+    0.25641,
+    0.24615
+   ],
+   "anchors": [
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "use": "proyectil",
+   "glow": "#ffc04a"
+  },
+  "don_garras_zarpa": {
+   "lib": "don_garras_fx",
+   "frames": [
+    "f1",
+    "f1",
+    "f1",
+    "f1"
+   ],
+   "fps": 12,
+   "loop": true,
+   "h": 84,
+   "scales": [
+    0.6,
+    0.624,
+    0.6,
+    0.576
+   ],
+   "anchors": [
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "use": "proyectil",
+   "glow": "#ffb040"
+  },
+  "wasita_aspa": {
+   "lib": "wasita_fx",
+   "frames": [
+    "f4",
+    "f4",
+    "f4",
+    "f4"
+   ],
+   "fps": 12,
+   "loop": true,
+   "h": 66,
+   "scales": [
+    0.3587,
+    0.37304,
+    0.3587,
+    0.34435
+   ],
+   "anchors": [
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "use": "proyectil",
+   "glow": "#ffc04a"
+  },
+  "personaje_08_onda": {
+   "lib": "proyectiles_arte",
+   "frames": [
+    "personaje_08_onda_0",
+    "personaje_08_onda_0",
+    "personaje_08_onda_0",
+    "personaje_08_onda_0"
+   ],
+   "fps": 12,
+   "loop": true,
+   "h": 60,
+   "scales": [
+    1.15385,
+    1.2,
+    1.15385,
+    1.10769
+   ],
+   "anchors": [
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "use": "proyectil",
+   "glow": "#5b9bff"
+  },
+  "personaje_08_hoja": {
+   "lib": "proyectiles_arte",
+   "frames": [
+    "personaje_08_hoja_0",
+    "personaje_08_hoja_0",
+    "personaje_08_hoja_0",
+    "personaje_08_hoja_0"
+   ],
+   "fps": 12,
+   "loop": true,
+   "h": 64,
+   "scales": [
+    0.85333,
+    0.88747,
+    0.85333,
+    0.8192
+   ],
+   "anchors": [
+    [
+     0.5,
+     0.78
+    ],
+    [
+     0.5,
+     0.78
+    ],
+    [
+     0.5,
+     0.78
+    ],
+    [
+     0.5,
+     0.78
+    ]
+   ],
+   "use": "proyectil",
+   "glow": "#5b9bff"
+  },
+  "semillas_cometa": {
+   "lib": "proyectiles_arte",
+   "frames": [
+    "semillas_cometa_0",
+    "semillas_cometa_1",
+    "semillas_cometa_2",
+    "semillas_cometa_3"
+   ],
+   "fps": 20,
+   "loop": true,
+   "h": 48,
+   "scales": [
+    0.57831,
+    0.57831,
+    0.57831,
+    0.57831
+   ],
+   "anchors": [
+    [
+     0.6098,
+     0.5
+    ],
+    [
+     0.5982,
+     0.5
+    ],
+    [
+     0.528,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "use": "proyectil",
+   "glow": "#ff8a1f"
   }
  },
  "hitsparks": {

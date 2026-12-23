@@ -148,6 +148,8 @@
       }
       R = radius(); rest();
       if (!preview) {
+        PGTouch._cb = {}; PGTouch._cs = -1;                   // botones que avisan de la carga (ver charge)
+        btns.forEach(function (b) { if (b.dataset.act === "special" || b.dataset.act === "super" || b.dataset.act === "max") PGTouch._cb[b.dataset.act] = b; });
         var relayout = function () { requestAnimationFrame(function () { requestAnimationFrame(function () { if (sid === null) rest(); insets(); }); }); };
         window.addEventListener("resize", relayout); window.addEventListener("orientationchange", relayout);
         PGTouch._winOff = function () { window.removeEventListener("resize", relayout); window.removeEventListener("orientationchange", relayout); };
@@ -155,7 +157,28 @@
       }
       return { insets: insets };
     },
-    insets: function () { return PGTouch.last || { l: 0, r: 0 }; }
+    insets: function () { return PGTouch.last || { l: 0, r: 0 }; },
+    // ¿van los controles en pantalla? (Opciones: Automático = solo con pantalla táctil / Siempre / Ocultos). Una sola regla para el juego y los menús
+    wanted: function () {
+      var p = pref("touchPad", "auto"), coarse = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+      return p === "on" || (p !== "off" && coarse);
+    },
+    // letrero que lleva ahora mismo cada botón (Opciones › Controles): los menús enseñan ESTOS, no las teclas (2026-12-22c)
+    labels: function () { return LABELS[pref("touchLayout", "classic") === "arcade" ? "arcade" : "classic"]; },
+    // CARGA (2026-12-22c): Especial, Súper y MAX se ven APAGADOS cuando la barra no alcanza y con un aro claro cuando sí; con la
+    // barra llena, Especial y Súper dicen "oculto" (es lo que sueltan, si el personaje lo tiene en su forma actual). Siguen pulsándose igual: solo avisa. La llama el bucle del
+    // juego en cada cuadro; solo toca la página cuando cambia algo. M = config.meter · ocu = PGSim.hiddenReady (ahora saldría el oculto).
+    charge: function (meter, M, ocu) {
+      var b = PGTouch._cb; if (!b || !M || !M.cost) return;
+      var full = !!ocu, c = (meter >= M.cost.special ? 1 : 0) | (meter >= M.cost.super ? 2 : 0) | (meter >= M.maxCost ? 4 : 0) | (full ? 8 : 0);
+      if (c === PGTouch._cs) return; PGTouch._cs = c;
+      [["special", 1], ["super", 2], ["max", 4]].forEach(function (p) {
+        var e = b[p[0]]; if (!e) return; var ok = !!(c & p[1]), hid = full && p[0] !== "max", sm = e.querySelector("small");
+        e.classList.toggle("con", ok); e.classList.toggle("sin", !ok); e.classList.toggle("ocu", hid);
+        if (sm) sm.textContent = hid ? "oculto" : SUB[p[0]];
+        e.setAttribute("aria-label", (hid ? "oculto" : p[0] === "max" ? "max" : SUB[p[0]]) + (ok ? "" : " (sin carga)"));
+      });
+    }
   };
 
   // sector 0..7 (0 = derecha, 2 = arriba, 4 = izquierda, 6 = abajo) -> teclas mantenidas

@@ -127,6 +127,21 @@
       },
       "sha256": "e6eb3705dac40f39b36593e26a1aa0178c7218164be896265a17ae91a4789075",
       "source": "tools/integrar_tapia_20261212.py: cuadros de luchadora_calavera (Aabbc.zip, celdas 336x300) puestos encima de su cuadro del atlas base (escala y desplazamiento por coincidencia de silueta; el cuadro y la coincidencia de cada uno están en _src de sus clips). Mismo tamaño y pivote que el atlas base. El fondo blanco que la hoja no quitó (HUECOS del script) se hizo transparente."
+    },
+    "lanza": {
+      "file": "calavera_lanza.png",
+      "columns": 3,
+      "rows": 2,
+      "cell": {
+        "w": 208,
+        "h": 161
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "sha256": "24cc90dd028670649db24288b918b6637518c40cc29a69c815b9e8c7943bca0b",
+      "source": "cuadros de calavera_extra.png copiados; en el que suelta, sin la bola; tools/soltar_proyectiles.py"
     }
   },
   "_hitbox_status": "TODO_VERIFICAR — clips/estados MEDIDOS del manifest de referencia; hitboxes, daño y timings son DISEÑO inicial (ajustar jugando en Android).",
@@ -904,6 +919,19 @@
       ],
       "_entrega": "2026-12-12",
       "_doc": "tools/integrar_tapia_20261212.py: hidden_special redibujado con la hoja luchadora_calavera (Aabbc.zip); mismos cuadros, orden y fps que hidden_special."
+    },
+    "lanza": {
+      "atlas": "lanza",
+      "fps": 12,
+      "loop": false,
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "_doc": "lanza su proyectil: tools/soltar_proyectiles.py"
     }
   },
   "inputs": {
@@ -1170,90 +1198,69 @@
       "_normals": "tools/build_normals.py: frame de impacto [1] y caja medidos del sprite (altura 0.83); tiempos de data/normals.json clase aire_k"
     },
     "fireball": {
-      "clip": "calavera_zarpazo",
-      "hitFrames": [
-        2,
+      "name": "Corte Sepulcral",
+      "nameSrc": "ref:NSP",
+      "seqNext": "seq_2",
+      "clip": "lanza",
+      "frames": {
+        "startup": 10,
+        "active": 2,
+        "recovery": 16
+      },
+      "activeIdx": [
+        3,
         3
       ],
-      "hitbox": {
-        "x": 10,
-        "y": -125,
-        "w": 80,
-        "h": 100
+      "hitFrames": [],
+      "spawnFrame": 3,
+      "spawns": {
+        "speed": 8.5,
+        "life": 80,
+        "offsetX": 54,
+        "offsetY": -113,
+        "hitbox": {
+          "w": 46,
+          "h": 100
+        },
+        "damage": 20,
+        "hitstun": 17,
+        "blockstun": 12,
+        "hitstop": 8,
+        "pushHit": 5,
+        "pushBlock": 3,
+        "chipDamage": 2,
+        "guardType": "high",
+        "kind": "energy",
+        "anim": "calavera_media_luna",
+        "animH": 118
       },
       "guardType": "high",
-      "damage": 12,
-      "hitstun": 20,
-      "blockstun": 13,
-      "hitstop": 7,
+      "damage": 0,
+      "hitstun": 17,
+      "blockstun": 12,
+      "hitstop": 8,
       "pushHit": 5,
       "pushBlock": 3,
       "pushY": 0,
       "special": true,
       "meterCost": 0,
+      "noTaunt": true,
+      "cancelFrames": [
+        11,
+        22
+      ],
+      "cancelWindow": [
+        3,
+        4
+      ],
       "cancelInto": [
         "super",
         "seq_2",
         "panteon_final"
       ],
-      "name": "Corte Sepulcral",
-      "nameSrc": "ref:NSP",
-      "multiHit": true,
-      "_doc": "Doble zarpazo carmesi. TODO: VERIFICAR frame-data jugando (diseno)",
-      "frames": {
-        "startup": 8,
-        "active": 6,
-        "recovery": 16
-      },
-      "activeIdx": [
-        2,
-        3
-      ],
-      "cancelFrames": [
-        9,
-        16
-      ],
-      "_clipTiming": {
-        "hitFrames": [
-          2,
-          3
-        ],
-        "hitstun": 16,
-        "blockstun": 12,
-        "cancelWindow": [
-          3,
-          4
-        ],
-        "multiHit": true,
-        "damage": 12,
-        "_keys": [
-          "clip",
-          "hitFrames",
-          "hitbox",
-          "guardType",
-          "damage",
-          "hitstun",
-          "blockstun",
-          "hitstop",
-          "pushHit",
-          "pushBlock",
-          "pushY",
-          "special",
-          "meterCost",
-          "cancelInto",
-          "cancelWindow",
-          "name",
-          "nameSrc",
-          "multiHit",
-          "_doc"
-        ]
-      },
-      "_timing": "tools/build_frame_data.py clase especial (data/frame_data.json). DISEÑO: TODO VERIFICAR jugando",
-      "seqNext": "seq_2",
-      "cancelWindow": [
-        2,
-        4
-      ]
+      "flavor": "blade",
+      "_antes": "hasta el 2026-12-22b: golpe de cerca, caja {\"x\": 10, \"y\": -125, \"w\": 80, \"h\": 100}, daño 12, clip calavera_zarpazo",
+      "_doc": "Doble zarpazo carmesí: levanta la garra (cuadro 2) y la media luna del segundo zarpazo SALE VOLANDO (antes se quedaba en la mano). De cerca nace encima del rival: también conecta pegados. tools/soltar_proyectiles.py. Tiempos, daño y velocidad: DISEÑO. TODO: VERIFICAR jugando."
     },
     "uppercut": {
       "clip": "aabbc_atk_upper",

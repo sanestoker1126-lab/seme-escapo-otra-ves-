@@ -82,8 +82,9 @@ console.log("=== 1) INTEGRIDAD DE data/activation_taunts.json (41 PERSONAJES) ==
 console.log("\n=== 2) RESOLUCIÓN EN SIMULACIÓN 60 HZ (ESPECIAL, SÚPER, OCULTO MAX) ===");
 {
   const N = () => ({ x: 0, down: false, up: false, block: false, upPress: false, punchPress: false, kickPress: false, specialPress: false, superPress: false });
+  const mv_ = (d, n) => d.moves[n] || {};
   function inputSeqFor(dAtt, moveName) {
-    const mv = dAtt.moves[moveName], I = dAtt.inputs || {};
+    const mv = dAtt.moves[moveName], I = PGSim.inputsOf(dAtt, { transformed: !!mv_(dAtt, moveName).requiresTransformed }) || {};   // transformada: sus propias listas
     const spec = [].concat(I.hidden || [], I.supers || [], I.specials || []).find(s => s.move === moveName) || {};
     const m = spec.motion, b = spec.button || (mv.hidden ? "kick" : mv.super ? "punch" : "special");
     const btn = b === "kick" ? { kickPress: true } : b === "special" ? { specialPress: true } : b === "super" ? { superPress: true } : { punchPress: true };
@@ -98,12 +99,14 @@ console.log("\n=== 2) RESOLUCIÓN EN SIMULACIÓN 60 HZ (ESPECIAL, SÚPER, OCULTO
     return [{ specialPress: true }];
   }
 
-  let spOk = 0, supOk = 0, hidOk = 0, spActiveLeak = 0;
+  let spOk = 0, supOk = 0, hidOk = 0, spActiveLeak = 0, ntOk = 0, ntAll = 0; const ntBad = [];
   const dMateo = defOf(playable.find(c => c.id === "mateo"));
 
   for (const ch of playable) {
     const d = defOf(ch);
-    const spMove = Object.entries(d.moves).find(([, mv]) => mv.special && !mv.super && !mv.hidden && !mv.seqStage && !mv.transformsInto && mv.type !== "command_grab" && mv.frames);
+    // el primer especial con burla; si el único especial suelto trae dibujo de carga propio (Warriza y Wasita), la 1.ª etapa de su secuencia
+    const conBurla = (stage) => ([, mv]) => mv.special && !mv.super && !mv.hidden && (mv.seqStage || 0) === stage && !mv.transformsInto && mv.type !== "command_grab" && mv.frames && !mv.noTaunt;
+    const spMove = Object.entries(d.moves).find(conBurla(0)) || Object.entries(d.moves).find(conBurla(1));
     const supMove = Object.entries(d.moves).find(([, mv]) => mv.super && !mv.hidden && !mv.transformsInto && mv.type !== "command_grab");
     const hidMove = Object.entries(d.moves).find(([, mv]) => mv.hidden && !mv.transformsInto && mv.type !== "command_grab");
 
@@ -116,24 +119,28 @@ console.log("\n=== 2) RESOLUCIÓN EN SIMULACIÓN 60 HZ (ESPECIAL, SÚPER, OCULTO
       if (kind === "hidden") {
         f.maxMode = true; f.maxT = 500;
         if (d.moves[moveName].lowHpPct) f.hp = 10;
-        if (d.moves[moveName].requiresTransformed) f.transformed = true;
       }
+      if (d.moves[moveName].requiresTransformed) f.transformed = true;
       const q = inputSeqFor(d, moveName).slice();
       const seen = new Set();
-      let leak = false;
+      let leak = false, went = false;
       for (let t = 0; t < 160; t++) {
         st(q.length ? q.shift() : null);
         const pose = PGRender.resolveActivationPose(d, f, m, taunts);
+        if (f.move === moveName) went = true;
         if (pose && pose.kind === kind) seen.add(`${pose.clip}:${pose.frameIdx}`);
         if (kind === "special" && f.move === moveName && d.moves[moveName].frames && f.moveFrame > d.moves[moveName].frames.startup && pose) leak = true;
       }
-      return { count: seen.size, leak };
+      return { count: seen.size, leak, went };
     };
 
     if (spMove) { const r = runTest(spMove[0], "special"); if (r.count >= 2) spOk++; if (r.leak) spActiveLeak++; }
     if (supMove) { const r = runTest(supMove[0], "super"); if (r.count >= 2) supOk++; }
     if (hidMove) { const r = runTest(hidMove[0], "hidden"); if (r.count >= 2) hidOk++; }
+    // 2026-12-22c: los golpes con dibujo propio de carga (mv.noTaunt: la bola creciendo en la mano, la garra levantada) lo enseñan a él, no la burla
+    for (const [n, mv] of Object.entries(d.moves)) if (mv.noTaunt) { ntAll++; const r = runTest(n, mv.super ? "super" : "special"); if (r.went && r.count === 0) ntOk++; else ntBad.push(`${ch.id}.${n}`); }
   }
+  ok(ntAll >= 19 && ntOk === ntAll, `los ${ntOk}/${ntAll} golpes con dibujo de carga propio (noTaunt) lo enseñan en vez de la burla${ntBad.length ? ": fallan " + ntBad.join(", ") : ""}`);
   ok(spOk === 41 && spActiveLeak === 0, `especiales disparan animación de burla (>=2 cuadros) en ${spOk}/41 personajes y se apagan al entrar en fase activa (fugas=${spActiveLeak})`);
   ok(supOk === 41, `súpers disparan animación de alardeo (>=2 cuadros) durante superFreeze en ${supOk}/41 personajes`);
   ok(hidOk === 41, `ocultos MAX disparan animación de alardeo (>=2 cuadros) durante superFreeze en ${hidOk}/41 personajes`);

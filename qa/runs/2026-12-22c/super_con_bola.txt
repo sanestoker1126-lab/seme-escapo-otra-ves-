@@ -1,0 +1,11 @@
+# superbola.mjs — entrega10 = la 10.ª (commit fcfb558), entrega11 = esta
+
+$ node superbola.mjs entrega10 
+morado · súper super · pulsado en t73 · cargas antes 200 después 0 · bolas en total 1 · t2 fireball | t16 bola   | t73 super
+pocheche_tijeras · súper super · pulsado en t73 · cargas antes 200 después 0 · bolas en total 1 · t2 fireball | t16 bola   | t73 super
+gordo · súper taco_infernal · pulsado en t73 · cargas antes 200 después 0 · bolas en total 1 · t2 taco | t16 bola   | t73 super
+
+$ node superbola.mjs entrega11 
+morado · súper super · pulsado en t40 · cargas antes 200 después 0 · bolas en total 2 · t2 fireball | t16 bola   | t40 super | t94 bola  
+pocheche_tijeras · súper super · pulsado en t40 · cargas antes 200 después 0 · bolas en total 2 · t2 fireball | t16 bola   | t40 super | t95 bola  
+gordo · súper taco_infernal · pulsado en t40 · cargas antes 200 después 0 · bolas en total 2 · t2 taco | t16 bola   | t40 taco_infernal | t94 bola  

@@ -88,6 +88,164 @@
    "escala": 1.903225806451613,
    "escalaRef": 1.4012738853503184,
    "fondoBlanco": false
+  },
+  "claw_special_12": {
+   "recorte": [
+    53,
+    28,
+    149,
+    220
+   ],
+   "escala": 1.6176470588235294,
+   "escalaRef": 1.4012738853503184,
+   "fondoBlanco": false
+  },
+  "claw_special_16": {
+   "recorte": [
+    59,
+    28,
+    137,
+    220
+   ],
+   "escala": 1.5714285714285714,
+   "escalaRef": 1.4012738853503184,
+   "fondoBlanco": false
+  },
+  "claw_special_17": {
+   "recorte": [
+    50,
+    28,
+    156,
+    220
+   ],
+   "escala": 1.7322834645669292,
+   "escalaRef": 1.4012738853503184,
+   "fondoBlanco": false
+  },
+  "special_motion_07": {
+   "recorte": [
+    10,
+    47,
+    236,
+    201
+   ],
+   "escala": 1.1979695431472082,
+   "escalaRef": 1.1702127659574468,
+   "fondoBlanco": false
+  },
+  "special_motion_08": {
+   "recorte": [
+    52,
+    28,
+    152,
+    220
+   ],
+   "escala": 1.4864864864864864,
+   "escalaRef": 1.1702127659574468,
+   "fondoBlanco": false
+  },
+  "transform_charge_01": {
+   "recorte": [
+    65,
+    28,
+    125,
+    220
+   ],
+   "escala": 1.1764705882352942,
+   "escalaRef": 1.2359550561797752,
+   "fondoBlanco": false
+  }
+ },
+ "efectos": {
+  "fx_claw_purple_crimson_16": {
+   "recorte": [
+    10,
+    78,
+    236,
+    100
+   ],
+   "escala": 0.659217877094972
+  },
+  "fx_claw_purple_crimson_18": {
+   "recorte": [
+    10,
+    80,
+    236,
+    95
+   ],
+   "escala": 1.4131736526946108
+  },
+  "fx_claw_purple_crimson_19": {
+   "recorte": [
+    10,
+    57,
+    236,
+    141
+   ],
+   "escala": 1.2164948453608246
+  },
+  "fx_claw_purple_crimson_20": {
+   "recorte": [
+    10,
+    57,
+    236,
+    141
+   ],
+   "escala": 0.8708487084870848
+  },
+  "fx_claw_purple_crimson_35": {
+   "recorte": [
+    34,
+    10,
+    187,
+    236
+   ],
+   "escala": 1.5225806451612902
+  },
+  "fx_claw_purple_crimson_36": {
+   "recorte": [
+    39,
+    10,
+    178,
+    236
+   ],
+   "escala": 1.4478527607361964
+  },
+  "fx_claw_purple_crimson_37": {
+   "recorte": [
+    20,
+    10,
+    216,
+    236
+   ],
+   "escala": 1.4047619047619047
+  },
+  "fx_claw_purple_crimson_39": {
+   "recorte": [
+    10,
+    58,
+    236,
+    139
+   ],
+   "escala": 0.9147286821705426
+  },
+  "fx_claw_purple_crimson_40": {
+   "recorte": [
+    10,
+    42,
+    236,
+    171
+   ],
+   "escala": 1.0216450216450217
+  },
+  "fx_claw_purple_crimson_41": {
+   "recorte": [
+    10,
+    32,
+    236,
+    191
+   ],
+   "escala": 1.0172413793103448
   }
  }
 }

@@ -190,7 +190,8 @@
     // Anims referenciadas por un char.json (proyectiles, impactos, FX por frame de move).
     fxRefsOf(def){
       const out = [];
-      const add = id => { if (id && out.indexOf(id) < 0) out.push(id); };
+      const alias = def.fxAlias || {};   // un traje puede dibujar SU efecto en lugar del que nombra el golpe (los golpes son los mismos)
+      const add = id => { if (id && out.indexOf(id) < 0) out.push(id); if (id && alias[id] && out.indexOf(alias[id]) < 0) out.push(alias[id]); };
       for (const mv of Object.values(def.moves || {})){
         add(mv.hitAnim); add(mv.hitAnimVestia);   // hitAnimVestia: chispa del move cuando el luchador está transformado (Sofi)
         if (mv.spawns){ add(mv.spawns.anim); add(mv.spawns.hitAnim); }
@@ -229,7 +230,7 @@
         if (!L || L.runtime === false) continue;
         if (!pages[A.lib]) pages[A.lib] = await image(L.image);
         const src = pages[A.lib].source;
-        anims[id] = { fps:A.fps, loop:A.loop, h:A.h, scales:A.scales, anchors:A.anchors, use:A.use,
+        anims[id] = { fps:A.fps, loop:A.loop, h:A.h, scales:A.scales, anchors:A.anchors, use:A.use, glow:/^#[0-9a-f]{6}$/i.test(A.glow||'')?parseInt(A.glow.slice(1),16):null,   // glow: color del halo del proyectil
           tex: A.frames.map(fn => { const r = L.frames[fn];
             return new PIXI.Texture({ source: src, frame: new PIXI.Rectangle(r[0], r[1], r[2], r[3]) }); }) };
       }

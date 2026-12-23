@@ -1336,7 +1336,9 @@
       "cancelWindow": [
         1,
         5
-      ]
+      ],
+      "advance": 0.75,
+      "_advance": "tools/alcance_especiales.py: su dibujo es corto y no avanzaba, no llegaba al rival. DISEÑO, TODO: VERIFICAR jugando."
     },
     "super": {
       "clip": "atk_super",

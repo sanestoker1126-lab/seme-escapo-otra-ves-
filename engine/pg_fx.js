@@ -704,7 +704,8 @@
       this.phase = match.phase;
       // ---- estela luminosa de proyectiles ----
       const prs = match.projectiles || [];
-      for (let i = 0; i < prs.length; i++){ const p = prs[i], col = p.kind === "energy" ? 0x6fe8ff : p.kind === "heavy" ? 0xffa030 : 0xfff1c8;
+      for (let i = 0; i < prs.length; i++){ const p = prs[i], own = this.shotTint ? this.shotTint(p) : null,
+        col = own != null ? own : p.kind === "energy" ? 0x6fe8ff : p.kind === "heavy" ? 0xffa030 : 0xfff1c8;
         if (rnd() < 0.8 * dt) P.spawn({ tex: "glow", x: p.x - Math.sign(p.vx || 1) * (p.w || 20) * 0.4 + R(-4, 4), y: (p.ground ? G - 10 : p.y) + R(-6, 6),
           vx: -(p.vx || 0) * 0.15 + R(-0.4, 0.4), vy: R(-0.6, 0.6), drag: 0.92, life: R(12, 22), s0: R(11, 19), s1: 3, c0: col, a: 0.72 }); }
       // ---- contragolpe: anillo y destello de borde ----

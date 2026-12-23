@@ -216,6 +216,18 @@
       ],
       "loop": false,
       "_doc": "guardia -> sube con el puño (28) -> puño arriba (29) -> guardia"
+    },
+    "lanza": {
+      "atlas": "base",
+      "fps": 12,
+      "loop": false,
+      "frames": [
+        4,
+        22,
+        22,
+        4
+      ],
+      "_doc": "lanza su proyectil: tools/soltar_proyectiles.py"
     }
   },
   "inputs": {
@@ -241,6 +253,11 @@
         "motion": "qcb",
         "button": "punch",
         "move": "seq_1"
+      },
+      {
+        "motion": "qcf",
+        "button": "punch",
+        "move": "zarpa_volante"
       }
     ],
     "supers": [
@@ -291,6 +308,7 @@
       "cancelInto": [
         "heavy_punch",
         "uppercut",
+        "zarpa_volante",
         "kick",
         "heavy_kick",
         "seq_1",
@@ -336,6 +354,7 @@
       "guardType": "high",
       "cancelInto": [
         "uppercut",
+        "zarpa_volante",
         "heavy_kick",
         "seq_1",
         "super",
@@ -380,6 +399,7 @@
       "guardType": "high",
       "cancelInto": [
         "uppercut",
+        "zarpa_volante",
         "heavy_punch",
         "heavy_kick",
         "seq_1",
@@ -510,7 +530,9 @@
       "cancelWindow": [
         1,
         4
-      ]
+      ],
+      "advance": 0.75,
+      "_advance": "tools/alcance_especiales.py: su dibujo es corto y no avanzaba, no llegaba al rival. DISEÑO, TODO: VERIFICAR jugando."
     },
     "heavy_kick": {
       "clip": "atk_kick",
@@ -548,6 +570,7 @@
       ],
       "cancelInto": [
         "uppercut",
+        "zarpa_volante",
         "seq_1",
         "super",
         "dm_oculto"
@@ -820,6 +843,70 @@
         4
       ],
       "name": "Garras del Infierno Celestial"
+    },
+    "zarpa_volante": {
+      "name": "Zarpa volante",
+      "nameSrc": "descriptivo, PROVISIONAL (TODO: VERIFICAR con el usuario)",
+      "clip": "lanza",
+      "frames": {
+        "startup": 10,
+        "active": 2,
+        "recovery": 16
+      },
+      "activeIdx": [
+        1,
+        1
+      ],
+      "hitFrames": [],
+      "spawnFrame": 1,
+      "spawns": {
+        "speed": 8,
+        "life": 86,
+        "offsetX": 70,
+        "offsetY": -117,
+        "hitbox": {
+          "w": 48,
+          "h": 62
+        },
+        "damage": 20,
+        "hitstun": 17,
+        "blockstun": 12,
+        "hitstop": 8,
+        "pushHit": 5,
+        "pushBlock": 3,
+        "chipDamage": 2,
+        "guardType": "high",
+        "kind": "energy",
+        "anim": "don_garras_zarpa",
+        "animH": 84,
+        "hitAnim": "don_garras_fx_burst"
+      },
+      "guardType": "high",
+      "damage": 0,
+      "hitstun": 17,
+      "blockstun": 12,
+      "hitstop": 8,
+      "pushHit": 5,
+      "pushBlock": 3,
+      "pushY": 0,
+      "special": true,
+      "meterCost": 0,
+      "noTaunt": true,
+      "cancelFrames": [
+        11,
+        22
+      ],
+      "cancelWindow": [
+        1,
+        3
+      ],
+      "cancelInto": [
+        "super",
+        "dm_oculto"
+      ],
+      "flavor": "blade",
+      "_antes": "no existía",
+      "_doc": "GOLPE NUEVO, nombre provisional: su puño fuerte (cuadro 22) suelta la zarpa dorada de su hoja de efectos, que solo acompañaba al gancho. tools/soltar_proyectiles.py. Tiempos, daño y velocidad: DISEÑO. TODO: VERIFICAR jugando."
     }
   },
   "style": {

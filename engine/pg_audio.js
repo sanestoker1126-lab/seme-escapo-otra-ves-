@@ -707,6 +707,7 @@
 
   function classifyFlavor(mv, fx, att, attDef, proj) {
     if (fx && fx.kind === "clash") return "clash";
+    if (mv && mv.flavor) return mv.flavor;           // lo dice el propio golpe (2026-12-22c: una garra que vuela suena a garra, no a energía)
     var anim = (fx && fx.anim) ? String(fx.anim) : ((mv && mv.hitAnim) ? String(mv.hitAnim) : "");
     var name = (mv && mv.name) ? String(mv.name) : "";
     var clip = (mv && mv.clip) ? String(mv.clip) : "";

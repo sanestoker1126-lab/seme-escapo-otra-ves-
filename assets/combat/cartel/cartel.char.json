@@ -1371,7 +1371,7 @@
         "guardType": "high",
         "kind": "heavy",
         "anim": "esp_cartel_proyectil",
-        "animH": 16,
+        "animH": 26,
         "hitAnim": "esp_cartel_impacto",
         "hits": 3,
         "hitEvery": 4,

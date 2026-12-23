@@ -18,6 +18,7 @@ botas: si no, el cuerpo brincaría hacia delante al estirar la pierna.
 Asignación pose -> golpe, daños y tiempos: DISEÑO (los tiempos son los de data/normals.json, clases aire_p y aire_k). TODO: VERIFICAR jugando.
 """
 import hashlib
+import io
 import json
 import os
 import sys
@@ -217,10 +218,12 @@ def char_json(cells, atlas_sha):
                           "interrumpían después de transformarse, volvía a su forma normal). El golpe de garras de la propia transformación "
                           "conserva su daño (sin el +20 %).")
     c.pop("_autoTransformAntes", None)
+    otros = {k: v for k, v in (c.get("autoTransform") or {}).items() if k in ("charges", "_docCharges")}    # los agrega tools/sofi_ataques.py
     c["autoTransform"] = {"move": "modo_vestia", "hpBelow": 0.5,
                           "_doc": "2026-12-22 (pedido del usuario: 'la agregas a media sangre'): al quedar con la mitad de la vida o menos hace modo_vestia "
                                   "sola, sin costo de barra, una vez por ronda, en cuanto pisa el suelo y puede actuar. Ya estaba así el 2026-11-07; el "
                                   "2026-11-19 se cambió a súper con carga. El comando (2 cargas) sigue: sirve para transformarse antes. engine/pg_sim.js."}
+    c["autoTransform"].update(otros)
     dis = c.get("_secret", {}).get("disabled", {})
     for k in ("j_punch", "j_kick"):
         if k in dis:
@@ -231,9 +234,10 @@ def char_json(cells, atlas_sha):
 def main():
     check = "--check" in sys.argv
     atlas, cells = build()
-    tmp = ATLAS + ".tmp.png"
-    atlas.save(tmp, optimize=True)
-    new_sha = sha(tmp)
+    # en memoria: --check no escribe nada en el juego (dos comprobaciones a la vez se pisaban el archivo temporal, 2026-12-23)
+    buf = io.BytesIO()
+    atlas.save(buf, "PNG", optimize=True)
+    new_sha = hashlib.sha256(buf.getvalue()).hexdigest()
     same_px = Image.open(ATLAS).size == atlas.size and np.array_equal(np.array(Image.open(ATLAS).convert("RGBA")), np.array(atlas))
     c, punch, kick = char_json(cells, sha(ATLAS) if same_px else new_sha)
     text = json.dumps(c, ensure_ascii=False, indent=2)
@@ -242,12 +246,11 @@ def main():
         text += "\n"
     ok = same_px and text == raw
     if check or ok:
-        os.remove(tmp)
         print("OK: atlas y datos al día" if ok else "FALLA: atlas %s, datos %s" % ("igual" if same_px else "distinto", "iguales" if text == raw else "distintos"))
         sys.exit(0 if ok else 1)
-    if same_px:
-        os.remove(tmp)
-    else:
+    if not same_px:
+        tmp = ATLAS + ".tmp.png"
+        open(tmp, "wb").write(buf.getvalue())
         os.replace(tmp, ATLAS)
     open(CHAR, "w", encoding="utf-8").write(text)
     print("atlas %dx%d · zarpazo aéreo %s · patada voladora %s" % (atlas.width, atlas.height, punch, kick))

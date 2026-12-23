@@ -215,6 +215,18 @@
       ],
       "loop": false,
       "_doc": "guardia -> rodillazo (20) -> guardia"
+    },
+    "lanza": {
+      "atlas": "base",
+      "fps": 12,
+      "loop": false,
+      "frames": [
+        30,
+        31,
+        32,
+        4
+      ],
+      "_doc": "lanza su proyectil: tools/soltar_proyectiles.py"
     }
   },
   "inputs": {
@@ -458,57 +470,69 @@
       "_measure": "tools/build_boss_chars.py: impacto en frame(s) [23] (clip atk_airk idx 1-1); caja = extremidad fuera de la silueta de jump_mobility[0] (frame 21), altura 0.33; tiempos de data/normals.json clase aire_k"
     },
     "palma_energia": {
-      "clip": "atk_sp1",
-      "hitbox": {
-        "x": 26,
-        "y": -137,
-        "w": 34,
-        "h": 30
-      },
+      "name": "Palma de energía",
+      "nameSrc": "provisional",
+      "seqNext": "seq_2",
+      "clip": "lanza",
       "frames": {
-        "startup": 11,
-        "active": 4,
-        "recovery": 20
+        "startup": 10,
+        "active": 2,
+        "recovery": 16
       },
       "activeIdx": [
         2,
         2
       ],
-      "hitstun": 25,
-      "blockstun": 17,
-      "damage": 25,
+      "hitFrames": [],
+      "spawnFrame": 2,
+      "spawns": {
+        "speed": 8,
+        "life": 86,
+        "offsetX": 70,
+        "offsetY": -114,
+        "hitbox": {
+          "w": 44,
+          "h": 56
+        },
+        "damage": 20,
+        "hitstun": 17,
+        "blockstun": 12,
+        "hitstop": 8,
+        "pushHit": 5,
+        "pushBlock": 3,
+        "chipDamage": 2,
+        "guardType": "high",
+        "kind": "energy",
+        "anim": "wasita_aspa",
+        "animH": 66,
+        "hitAnim": "wasita_fx_burst"
+      },
+      "guardType": "high",
+      "damage": 0,
+      "hitstun": 17,
+      "blockstun": 12,
       "hitstop": 8,
       "pushHit": 5,
       "pushBlock": 3,
-      "guardType": "high",
       "pushY": 0,
       "special": true,
       "meterCost": 0,
-      "fx": [
-        {
-          "at": 2,
-          "anim": "wasita_fx_energy_loop",
-          "x": 43,
-          "y": -122,
-          "life": 16,
-          "attach": true
-        }
+      "noTaunt": true,
+      "cancelFrames": [
+        11,
+        22
       ],
-      "hitAnim": "wasita_fx_burst",
+      "cancelWindow": [
+        2,
+        3
+      ],
       "cancelInto": [
         "seq_2",
         "super",
         "dm_oculto"
       ],
-      "name": "Palma de energía",
-      "nameSrc": "provisional",
-      "_measure": "tools/build_boss_chars.py: impacto en frame(s) [32] (clip atk_sp1 idx 2-2); caja = extremidad fuera de la silueta de idle[0] (frame 4), altura 0.81; tiempos de tools/specs/bosses_spec.json specialClasses.palma (DISEÑO)",
-      "_doc": "Empuje con las dos palmas con el anillo de energía de su hoja de FX. Nombre propuesto por el arte. Daño, hitstop y empujes = 'Especial de alcance' del paquete de jefes. TODO: VERIFICAR jugando.",
-      "seqNext": "seq_2",
-      "cancelWindow": [
-        1,
-        4
-      ]
+      "_antes": "hasta el 2026-12-22b: golpe de cerca, caja {\"x\": 26, \"y\": -137, \"w\": 34, \"h\": 30}, daño 25, clip atk_sp1",
+      "_doc": "Las palmas sueltan el aspa dorada de su propia hoja de efectos (solo acompañaba a otros golpes). tools/soltar_proyectiles.py. Tiempos, daño y velocidad: DISEÑO. TODO: VERIFICAR jugando."
     },
     "heavy_punch": {
       "clip": "atk_light",

@@ -4,7 +4,8 @@
      una, porque miden ritmos y se estorbarían. --en-serie: todas de una en una.
      --completo   estilos_test sin --rapido (~2 min más)
      --navegador  incluye las pruebas en Chromium real (tools/navegador_humo.mjs, tools/reto_bt_navegador.mjs,
-                  tools/acabado_navegador.mjs y tools/respuesta_navegador.mjs; Playwright)
+                  tools/acabado_navegador.mjs, tools/respuesta_navegador.mjs, tools/distancia_navegador.mjs y
+                  tools/pantallas_navegador.mjs; Playwright)
      --guardar    escribe la salida completa de cada suite y el resumen en DIR (p. ej. qa/runs/2026-12-20);
                   con --navegador, también las capturas en DIR/capturas
    Código de salida: 0 si todas pasan (una suite "no ejecutada" por falta de herramienta no cuenta como fallo, pero se
@@ -19,7 +20,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const gi = args.indexOf('--guardar'), OUT = gi >= 0 ? path.resolve(args[gi + 1]) : null;
 const suites = [
-  ['audit', []], ['vestia_test', []], ['golpes_nuevos_test', []], ['trajes_test', []], ['tempo_test', []],
+  ['distancia_test', []], ['audit', []], ['vestia_test', []], ['golpes_nuevos_test', []], ['trajes_test', []], ['tempo_test', []],
   ['estilos_test', args.includes('--completo') ? [] : ['--rapido']],
   ['tobi_combo_test', []], ['toker_combo_test', []], ['special_flurry_test', []], ['sequence_audio_test', []],
   ['max_aura_taunts_test', []], ['cache_uncaught_test', []], ['impact_vfx_test', []], ['voces_test', []],
@@ -27,7 +28,8 @@ const suites = [
 ];
 if (args.includes('--navegador')) suites.push(['navegador_humo', OUT ? ['--capturas', path.relative(ROOT, path.join(OUT, 'capturas'))] : []], ['reto_bt_navegador', []],
   ['acabado_navegador', OUT ? ['--capturas', path.relative(ROOT, path.join(OUT, 'capturas'))] : []],
-  ['respuesta_navegador', OUT ? ['--capturas', path.relative(ROOT, path.join(OUT, 'capturas'))] : []]);
+  ['respuesta_navegador', OUT ? ['--capturas', path.relative(ROOT, path.join(OUT, 'capturas'))] : []],
+  ['distancia_navegador', OUT ? ['--capturas', path.relative(ROOT, path.join(OUT, 'capturas'))] : []], ['pantallas_navegador', []]);
 if (OUT) fs.mkdirSync(OUT, { recursive: true });
 
 const rows = []; let fails = 0;

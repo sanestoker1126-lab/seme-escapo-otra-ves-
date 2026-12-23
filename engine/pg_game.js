@@ -450,6 +450,8 @@
     if (G.meter.frame(ms, performance.now(), m.phase === "fight" && !m.hitstop && !!CAN_HIT[f.state], !!HITTING[f.state], G.p1ctl ? G.p1ctl.tapAt : 0))
       G.meterEl.textContent = G.meter.text(G.app.renderer.resolution);
   }
+  // botones táctiles Especial / Súper / MAX: ¿le alcanza la barra a quien juega en este teléfono?
+  G.padCharge = function(){ var m = G.match, s = G.mode === "net" ? G.netSide : 0, f = m && m.fighters[s]; if (f && global.PGTouch) PGTouch.charge(f.meter, m.cfg.meter, PGSim.hiddenReady(f, G.defs[s], m.cfg)); };
   // sacudida de cámara y destellos de pantalla (accesibilidad): preferencia, o "reducir movimiento" del sistema
   function shakeFactor(){
     var v = PGStore.get("shake");
@@ -537,11 +539,7 @@
   }
   // controles táctiles: Automático (solo pantallas táctiles) / Siempre / Ocultos
   // ¿se muestran los controles táctiles? (preferencia "auto" = solo con puntero grueso, p.ej. teléfonos)
-  function padWanted(){
-    var pref = PGStore.get("touchPad");
-    var coarse = !!(global.matchMedia && global.matchMedia("(pointer: coarse)").matches);
-    return pref === "on" || (pref !== "off" && coarse);
-  }
+  function padWanted(){ return !!(global.PGTouch && PGTouch.wanted()); }
   function showPad(on){ document.getElementById("pad").classList.toggle("hidden", !(on && padWanted())); applySafe(); }
   // pantalla "despejada" (por defecto): la arena va entre los controles táctiles; "inmersiva": pantalla completa con los
   // controles encima. Sin controles visibles, siempre pantalla completa.
@@ -602,6 +600,7 @@
         try { G.render.render(G.match); } finally { if (lu) lerpRestore(G.lerpA); }   // la simulación recupera sus valores EXACTOS
         G.app.render();
         if (G.meter && !G.paused) meterFrame(frameMs);
+        if (G.padCharge) G.padCharge();
       }
       checkOver();
     };

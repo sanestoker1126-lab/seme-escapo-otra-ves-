@@ -210,6 +210,27 @@
       ],
       "loop": false,
       "_doc": "guardia -> rodillazo (23) -> guardia"
+    },
+    "lanza": {
+      "atlas": "base",
+      "fps": 12,
+      "loop": false,
+      "frames": [
+        29,
+        29,
+        30,
+        16
+      ],
+      "_doc": "lanza su proyectil: tools/soltar_proyectiles.py"
+    },
+    "atk_airp": {
+      "atlas": "base",
+      "fps": 12,
+      "frames": [
+        24
+      ],
+      "loop": false,
+      "_doc": "Puñetazo de salto: su único dibujo aéreo, con el brazo estirado; entra desde la guardia."
     }
   },
   "inputs": {
@@ -217,7 +238,9 @@
       "punch": "punch",
       "kick": "kick"
     },
-    "air": {},
+    "air": {
+      "punch": "j_punch"
+    },
     "forward": {
       "punch": "heavy_punch",
       "kick": "heavy_kick"
@@ -431,57 +454,69 @@
       ]
     },
     "palma_energia": {
-      "clip": "atk_sp1",
-      "hitbox": {
-        "x": 11,
-        "y": -151,
-        "w": 54,
-        "h": 37
-      },
+      "name": "Palma de energía",
+      "nameSrc": "provisional",
+      "seqNext": "seq_2",
+      "clip": "lanza",
       "frames": {
-        "startup": 11,
-        "active": 4,
-        "recovery": 20
+        "startup": 10,
+        "active": 2,
+        "recovery": 16
       },
       "activeIdx": [
-        1,
-        1
+        2,
+        2
       ],
-      "hitstun": 25,
-      "blockstun": 17,
-      "damage": 25,
+      "hitFrames": [],
+      "spawnFrame": 2,
+      "spawns": {
+        "speed": 8,
+        "life": 86,
+        "offsetX": 70,
+        "offsetY": -116,
+        "hitbox": {
+          "w": 44,
+          "h": 56
+        },
+        "damage": 20,
+        "hitstun": 17,
+        "blockstun": 12,
+        "hitstop": 8,
+        "pushHit": 5,
+        "pushBlock": 3,
+        "chipDamage": 2,
+        "guardType": "high",
+        "kind": "energy",
+        "anim": "warriza_wasa_anillo",
+        "animH": 60,
+        "hitAnim": "warriza_wasa_fx_burst"
+      },
+      "guardType": "high",
+      "damage": 0,
+      "hitstun": 17,
+      "blockstun": 12,
       "hitstop": 8,
       "pushHit": 5,
       "pushBlock": 3,
-      "guardType": "high",
       "pushY": 0,
       "special": true,
       "meterCost": 0,
-      "fx": [
-        {
-          "at": 1,
-          "anim": "warriza_wasa_fx_energy_loop",
-          "x": 38,
-          "y": -132,
-          "life": 16,
-          "attach": true
-        }
+      "noTaunt": true,
+      "cancelFrames": [
+        11,
+        22
       ],
-      "hitAnim": "warriza_wasa_fx_burst",
+      "cancelWindow": [
+        2,
+        3
+      ],
       "cancelInto": [
         "seq_2",
         "super",
         "dm_oculto"
       ],
-      "name": "Palma de energía",
-      "nameSrc": "provisional",
-      "_measure": "tools/build_boss_chars.py: impacto en frame(s) [30] (clip atk_sp1 idx 1-1); caja = extremidad fuera de la silueta de idle[0] (frame 2), altura 0.88; tiempos de tools/specs/bosses_spec.json specialClasses.palma (DISEÑO)",
-      "_doc": "Golpe de palma de media distancia con el anillo de energía de su hoja de FX. Nombre propuesto por el arte. Daño, hitstop y empujes = 'Especial de alcance' del paquete de jefes. TODO: VERIFICAR jugando.",
-      "seqNext": "seq_2",
-      "cancelWindow": [
-        1,
-        3
-      ]
+      "_antes": "hasta el 2026-12-22b: golpe de cerca, caja {\"x\": 11, \"y\": -151, \"w\": 54, \"h\": 37}, daño 25, clip atk_sp1",
+      "_doc": "El anillo de energía que tenía pegado a la palma sale volando. tools/soltar_proyectiles.py. Tiempos, daño y velocidad: DISEÑO. TODO: VERIFICAR jugando."
     },
     "seq_1": {
       "clip": "atk_sp1",
@@ -746,6 +781,36 @@
         3
       ],
       "name": "Tormenta Warriza"
+    },
+    "j_punch": {
+      "clip": "atk_airp",
+      "hitbox": {
+        "x": 26,
+        "y": -119,
+        "w": 42,
+        "h": 25
+      },
+      "guardType": "overhead",
+      "damage": 13,
+      "hitstun": 15,
+      "blockstun": 10,
+      "hitstop": 6,
+      "pushHit": 3,
+      "pushBlock": 3,
+      "pushY": 0,
+      "air": true,
+      "name": "Puño Aéreo",
+      "nameSrc": "generico",
+      "frames": {
+        "startup": 4,
+        "active": 7,
+        "recovery": 3
+      },
+      "activeIdx": [
+        0,
+        0
+      ],
+      "_doc": "Puñetazo de salto: su único dibujo aéreo, con el brazo estirado; entra desde la guardia. Caja medida del dibujo; tiempos de data/normals.json clase aire_p. tools/golpes_salto.py. TODO: VERIFICAR jugando."
     }
   },
   "style": {

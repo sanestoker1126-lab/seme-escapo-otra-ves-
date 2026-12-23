@@ -61,6 +61,21 @@
       },
       "source": "tools/integrar_ligero_20261214.py: lámina el_naranja de sources/entregas_2026-12-14/Ligero_parte_2.zip (cuadros de la entrega 2026-12-14), guardia a 200 px como el atlas original.",
       "sha256": "2bdf50dc26962c361127cdfe6eef470f0545768c3687c6027b353000b41a5b8a"
+    },
+    "lanza": {
+      "file": "chimuelo_oscuro_lanza.png",
+      "columns": 3,
+      "rows": 1,
+      "cell": {
+        "w": 249,
+        "h": 255
+      },
+      "anchor": {
+        "x": 0.345382,
+        "y": 0.988235
+      },
+      "sha256": "f72671039255f8cd0f99308e413f3205d73194ac53e488fc4fb5bfda3c7397ee",
+      "source": "cuadros de chimuelo_oscuro_especiales.png copiados; en el que suelta, sin la bola; tools/soltar_proyectiles.py"
     }
   },
   "style": {
@@ -400,6 +415,18 @@
       "_src": [
         "18 atras"
       ]
+    },
+    "lanza": {
+      "atlas": "lanza",
+      "fps": 12,
+      "loop": false,
+      "frames": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "_doc": "lanza su proyectil: tools/soltar_proyectiles.py"
     }
   },
   "inputs": {
@@ -692,43 +719,66 @@
       "_timing": "tools/build_trio_20261212.py: clase normal:aire_k; daño y empuje = DISEÑO (TODO: VERIFICAR jugando)"
     },
     "proyectil": {
+      "name": "Proyectil",
+      "nameSrc": "nombre del golpe: JSON de la entrega (2026-12-12c); comando = el de esa ranura en El Aedillo/Gasu/Omar (TODO: VERIFICAR con el usuario)",
+      "clip": "lanza",
       "frames": {
-        "startup": 8,
-        "active": 3,
+        "startup": 10,
+        "active": 2,
         "recovery": 16
       },
-      "damage": 22,
-      "hitstop": 9,
-      "pushHit": 6,
-      "pushBlock": 4,
-      "special": true,
-      "meterCost": 0,
-      "cancelInto": [
-        "impacto_final"
-      ],
-      "blockstun": 13,
-      "hitstun": 20,
-      "cancelFrames": [
-        9,
-        13
-      ],
-      "pushY": 0,
-      "clip": "atk_especial1",
       "activeIdx": [
         2,
         2
       ],
-      "guardType": "high",
-      "name": "Proyectil",
-      "nameSrc": "nombre del golpe: JSON de la entrega (2026-12-12c); comando = el de esa ranura en El Aedillo/Gasu/Omar (TODO: VERIFICAR con el usuario)",
-      "hitbox": {
-        "x": 55,
-        "y": -117,
-        "w": 52,
-        "h": 46
+      "hitFrames": [],
+      "spawnFrame": 2,
+      "spawns": {
+        "speed": 8,
+        "life": 86,
+        "offsetX": 73,
+        "offsetY": -94,
+        "hitbox": {
+          "w": 50,
+          "h": 32
+        },
+        "damage": 20,
+        "hitstun": 17,
+        "blockstun": 12,
+        "hitstop": 8,
+        "pushHit": 5,
+        "pushBlock": 3,
+        "chipDamage": 2,
+        "guardType": "high",
+        "kind": "energy",
+        "anim": "chimuelo_bola",
+        "animH": 37,
+        "hitAnim": "explosion_fuego"
       },
-      "_measure": "tools/build_trio_20261212.py: caja medida del sprite en atk_especial1[2] = cuadro 66 (modo 'fx') + 4 px",
-      "_timing": "tools/build_trio_20261212.py: clase especial; daño y empuje = DISEÑO (TODO: VERIFICAR jugando)"
+      "guardType": "high",
+      "damage": 0,
+      "hitstun": 17,
+      "blockstun": 12,
+      "hitstop": 8,
+      "pushHit": 5,
+      "pushBlock": 3,
+      "pushY": 0,
+      "special": true,
+      "meterCost": 0,
+      "noTaunt": true,
+      "cancelFrames": [
+        11,
+        22
+      ],
+      "cancelWindow": [
+        2,
+        3
+      ],
+      "cancelInto": [
+        "impacto_final"
+      ],
+      "_antes": "hasta el 2026-12-22b: golpe de cerca, caja {\"x\": 55, \"y\": -117, \"w\": 52, \"h\": 46}, daño 22, clip atk_especial1",
+      "_doc": "La bola que ya estaba dibujada en la mano SALE VOLANDO (antes se quedaba pegada al brazo). tools/soltar_proyectiles.py. Tiempos, daño y velocidad: DISEÑO. TODO: VERIFICAR jugando."
     },
     "ascendente": {
       "frames": {
@@ -803,7 +853,9 @@
         "h": 39
       },
       "_measure": "tools/build_trio_20261212.py: caja medida del sprite en atk_2D[2] = cuadro 26 (modo '') + 4 px",
-      "_timing": "tools/build_trio_20261212.py: clase especial_bajo; daño y empuje = DISEÑO (TODO: VERIFICAR jugando)"
+      "_timing": "tools/build_trio_20261212.py: clase especial_bajo; daño y empuje = DISEÑO (TODO: VERIFICAR jugando)",
+      "advance": 0.75,
+      "_advance": "tools/alcance_especiales.py: su dibujo es corto y no avanzaba, no llegaba al rival. DISEÑO, TODO: VERIFICAR jugando."
     },
     "close_punch": {
       "frames": {
@@ -1210,5 +1262,8 @@
     "nombre": "Traje oscuro",
     "de": "chimuelo",
     "_doc": "SOLO VISUAL: mismo id, golpes, cajas, tiempos y número de cuadros por clip que chimuelo.char.json (tools/integrar_ligero_20261214.py). Arte: lámina el_naranja de la entrega 2026-12-14 (sources/entregas_2026-12-14/Ligero_parte_2.zip, sha256 c9e23ab4ec59ced96476e9c178618e6886bb1e8b3694eeb4773d3209ec415c76)."
+  },
+  "fxAlias": {
+    "chimuelo_bola": "chimuelo_oscuro_bola"
   }
 }

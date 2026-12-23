@@ -328,7 +328,8 @@ console.log("\n=== 6) PROYECTIL MULTIGOLPE Y PERFILES ACÚSTICOS (ENERGY / BLADE
   const sofi = roster.characters.find(c => c.status === "playable" && def(c.id).autoTransform);
   if (sofi) {
     const ds = def(sofi.id);
-    const sp = Object.keys(ds.moves).find(k => ds.moves[k].special && !ds.moves[k].super && !ds.moves[k].transformsInto && ds.moves[k].frames);
+    // el primer especial que SALE en ese modo (2026-12-22c: transformada tiene su propia lista, inputs.vestia; la estrella es de la forma normal)
+    const sp = PGSim.inputsOf(ds, { transformed: true }).specials.map(s => s.move).find(k => ds.moves[k].special && ds.moves[k].frames);
     const rv = runSequence(sofi.id, sp, { transformed: true });
     ok(rv.hitFrames.length >= 2 && rv.hitFrames.every(h => h.meta.isVestia && h.meta.flavor === "blade"),
       `Modo Vestía (${sofi.id}.${sp}): hits=${rv.hitFrames.length}, isVestia=true, flavor=blade`);

@@ -5,7 +5,7 @@
 // A) config · B) lerpBegin/lerpCommit/lerpApply/lerpRestore (código real de engine/pg_game.js) · C) una pelea completa
 // suavizada en cada paso termina IDÉNTICA a la normal (restauración exacta; con un control que sí la rompe) · D) el bucle
 // los usa en el orden correcto y solo con velocidad < 100 % · E) el renderizador real escala su reloj (timeK) · F) Reto
-// Bluetooth: protocolo 3, aviso visible de versión y 100 % contra una versión sin la opción.
+// Bluetooth: protocolo 4, aviso visible de versión y 100 % contra una versión sin la opción.
 // La medición del tirón en Chromium: qa/runs/2026-12-21d/suavizado_navegador.mjs; la sala Bluetooth con dos pestañas:
 // tools/reto_bt_navegador.mjs.  Uso: node tools/suavizado_test.mjs
 import fs from "node:fs";
@@ -165,7 +165,7 @@ console.log("\n=== E) RELOJ DEL DIBUJO (renderizador real) ===");
 
 console.log("\n=== F) RETO BLUETOOTH ENTRE VERSIONES (código) ===");
 {
-  ok(/var VERSION = 3;/.test(net), "protocolo 3 (la barra de 3 cargas cambió la simulación y el protocolo seguía en 2)");
+  ok(/var VERSION = 4;/.test(net), "protocolo 4 (los ataques a distancia y el botón Especial de 2026-12-22c cambian la simulación)");
   // 2026-12-22b: los mismos mensajes llevan además qk:1 (sabe simular la respuesta rápida de los golpes y a Sofi a media vida)
   ok((fe.match(/PGNet\.send\(\{ t: "pick", id: [^}]*, sp: 1, qk: 1 \}\)/g) || []).length === 3 && /PGNet\.send\(\{ t: "ready", on: L\.ready\[me\], id: L\.pick\[me\], sp: 1, qk: 1 \}\)/.test(fe) && /PGNet\.send\(\{ t: "hi", sp: 1, qk: 1 \}\)/.test(fe),
     "este teléfono anuncia sp:1 y qk:1 en todos sus pick, ready y hi");

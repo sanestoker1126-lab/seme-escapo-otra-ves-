@@ -54,6 +54,21 @@
       "sha256": "9a52a4f1f195877e767d5c7f3e052a072e1a6d51e6aca75a1cadcfc249208b3d",
       "source": "Atlas real del Modo Vestía entregado por el usuario el 2026-11-08 (ZIP con nombre equivocado POCHECHE_ATLAS_MASTER_GAME_READY, sha256 128671ee7daa8a3dc5899fef528e6f027a24153bb5c9f5d7ef10f60c2f9246ba); re-escalado/limpio por tools/build_sofi_vestia_real.py. Reemplaza al recoloreado morado provisional.",
       "extra": "Celdas 54-61: ocho cuadros del mismo paquete que no se usaban (guardia de pie, mareo y golpes aéreos); las agrega tools/sofi_vestia_extra.py desde sources/sofi_vestia_2026-11-08/."
+    },
+    "vestia_ataques": {
+      "file": "sofi_vestia_ataques.png",
+      "columns": 4,
+      "rows": 3,
+      "sha256": "d2da2430c791b435711594332226ae55ec723b2d32e86cd0f3819091a7b4200f",
+      "cell": {
+        "w": 220,
+        "h": 220
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.972727
+      },
+      "source": "Seis cuadros sin usar del paquete del Modo Vestía (sources/sofi_vestia_2026-11-08/) + seis celdas ya usadas de sofi_vestia_real.png copiadas píxel por píxel; tools/sofi_ataques.py."
     }
   },
   "clips": {
@@ -667,6 +682,88 @@
         "claw_special_13",
         "claw_special_15"
       ]
+    },
+    "vestia_garra": {
+      "atlas": "vestia_ataques",
+      "fps": 14,
+      "loop": false,
+      "frames": [
+        0,
+        6,
+        7,
+        8,
+        1
+      ],
+      "_src": [
+        "claw_special_12",
+        "claw_attack_01",
+        "claw_attack_02",
+        "claw_attack_03",
+        "claw_special_16"
+      ]
+    },
+    "vestia_embestida": {
+      "atlas": "vestia_ataques",
+      "fps": 14,
+      "loop": false,
+      "frames": [
+        4,
+        3,
+        3,
+        8,
+        7
+      ],
+      "_src": [
+        "special_motion_08",
+        "special_motion_07",
+        "special_motion_07",
+        "claw_attack_03",
+        "claw_attack_02"
+      ]
+    },
+    "vestia_onda": {
+      "atlas": "vestia_ataques",
+      "fps": 12,
+      "loop": false,
+      "frames": [
+        2,
+        10,
+        11,
+        2
+      ],
+      "_src": [
+        "claw_special_17",
+        "transform_charge_06",
+        "transform_charge_07",
+        "claw_special_17"
+      ]
+    },
+    "vestia_remolino": {
+      "atlas": "vestia_ataques",
+      "fps": 12,
+      "loop": false,
+      "frames": [
+        5,
+        9,
+        8,
+        1
+      ],
+      "_src": [
+        "transform_charge_01",
+        "claw_special_03",
+        "claw_attack_03",
+        "claw_special_16"
+      ]
+    },
+    "atk_airp": {
+      "atlas": "base",
+      "fps": 14,
+      "frames": [
+        5,
+        9
+      ],
+      "loop": false,
+      "_doc": "Forma normal: de encogida a la zancada estirada, puño por delante. En Modo Vestía, inputs.airVestia."
     }
   },
   "inputs": {
@@ -674,7 +771,9 @@
       "punch": "punch",
       "kick": "kick"
     },
-    "air": {},
+    "air": {
+      "punch": "j_salto"
+    },
     "airVestia": {
       "punch": "j_punch",
       "kick": "j_kick"
@@ -728,7 +827,53 @@
         "button": "kick",
         "move": "dm_oculto"
       }
-    ]
+    ],
+    "vestia": {
+      "specials": [
+        {
+          "motion": "qcf",
+          "button": "punch",
+          "move": "garra_voladora"
+        },
+        {
+          "motion": "qcf",
+          "button": "kick",
+          "move": "embestida_bestial"
+        },
+        {
+          "motion": "qcb",
+          "button": "punch",
+          "move": "onda_garras"
+        },
+        {
+          "motion": "qcb",
+          "button": "kick",
+          "move": "remolino_carmesi"
+        },
+        {
+          "motion": "dp",
+          "button": "punch",
+          "move": "zarpazo_vestia"
+        },
+        {
+          "motion": "dp",
+          "button": "kick",
+          "move": "embestida_cuernos"
+        },
+        {
+          "motion": "hcb",
+          "button": "punch",
+          "move": "seq_1"
+        }
+      ],
+      "supers": [
+        {
+          "motion": "qcf2",
+          "button": "punch",
+          "move": "furia_vestia"
+        }
+      ]
+    }
   },
   "moves": {
     "punch": {
@@ -770,7 +915,13 @@
         "kick",
         "heavy_kick",
         "seq_1",
-        "dm_oculto"
+        "dm_oculto",
+        "garra_voladora",
+        "embestida_bestial",
+        "onda_garras",
+        "remolino_carmesi",
+        "zarpazo_vestia",
+        "furia_vestia"
       ],
       "name": "Puño",
       "nameSrc": "generico",
@@ -818,7 +969,13 @@
         "super_festiva",
         "heavy_kick",
         "seq_1",
-        "dm_oculto"
+        "dm_oculto",
+        "garra_voladora",
+        "embestida_bestial",
+        "onda_garras",
+        "remolino_carmesi",
+        "zarpazo_vestia",
+        "furia_vestia"
       ],
       "name": "Zarpa de La Sofi",
       "nameSrc": "generico",
@@ -867,7 +1024,13 @@
         "super_festiva",
         "heavy_punch",
         "seq_1",
-        "dm_oculto"
+        "dm_oculto",
+        "garra_voladora",
+        "embestida_bestial",
+        "onda_garras",
+        "remolino_carmesi",
+        "zarpazo_vestia",
+        "furia_vestia"
       ],
       "name": "Patada alta",
       "nameSrc": "generico",
@@ -914,7 +1077,13 @@
         "giro_liston",
         "super_festiva",
         "seq_1",
-        "dm_oculto"
+        "dm_oculto",
+        "garra_voladora",
+        "embestida_bestial",
+        "onda_garras",
+        "remolino_carmesi",
+        "zarpazo_vestia",
+        "furia_vestia"
       ],
       "name": "Patada Vestía",
       "nameSrc": "generico",
@@ -927,50 +1096,65 @@
     },
     "estrella_caramelo": {
       "clip": "atk_sp2",
-      "hitbox": {
-        "x": 23,
-        "y": -110,
-        "w": 46,
-        "h": 19
-      },
       "frames": {
-        "startup": 11,
-        "active": 4,
-        "recovery": 20
+        "startup": 10,
+        "active": 2,
+        "recovery": 16
       },
       "activeIdx": [
-        2,
-        2
+        1,
+        1
       ],
-      "hitstun": 25,
-      "blockstun": 17,
-      "damage": 24,
+      "hitFrames": [],
+      "spawnFrame": 1,
+      "spawns": {
+        "speed": 8,
+        "life": 88,
+        "offsetX": 67,
+        "offsetY": -96,
+        "hitbox": {
+          "w": 34,
+          "h": 34
+        },
+        "damage": 20,
+        "hitstun": 16,
+        "blockstun": 12,
+        "hitstop": 8,
+        "pushHit": 5,
+        "pushBlock": 3,
+        "chipDamage": 2,
+        "guardType": "high",
+        "kind": "energy",
+        "anim": "sofi_estrella",
+        "animH": 42
+      },
+      "guardType": "high",
+      "damage": 0,
+      "hitstun": 16,
+      "blockstun": 12,
       "hitstop": 8,
       "pushHit": 5,
       "pushBlock": 3,
-      "guardType": "high",
       "pushY": 0,
       "special": true,
       "meterCost": 0,
+      "noTaunt": true,
       "cancelFrames": [
-        12,
-        17
+        11,
+        22
       ],
       "cancelInto": [
         "super_festiva",
-        "seq_2",
         "dm_oculto"
       ],
-      "name": "Estrella de caramelo",
-      "nameSrc": "etiqueta de la fuente (candy_star)",
-      "_measure": "tools/build_sofi.py: impacto en ['candy_star_3'] (clip atk_sp2 idx 2-2); caja = extremidad fuera de la silueta de idle[0] (idle_1), altura 0.67; tiempos de tools/specs/sofi_spec.json specialClasses.palma (DISEÑO)",
-      "_doc": "Golpe de palma con la estela rosa que trae el arte. TODO: VERIFICAR jugando.",
-      "hitAnimVestia": "vestia_zarpazo",
-      "seqNext": "seq_2",
       "cancelWindow": [
         1,
         3
-      ]
+      ],
+      "name": "Estrella de caramelo",
+      "nameSrc": "etiqueta de la fuente (candy_star)",
+      "hitAnimVestia": "vestia_zarpazo",
+      "_doc": "2026-12-22: la estrella SALE VOLANDO (antes, golpe corto de 90 px de alcance). Es la del cuadro 52, recortada; sale donde está la mano en el 53. Tiempos y daño: los de los demás proyectiles del juego (DISEÑO). tools/sofi_ataques.py. TODO: VERIFICAR jugando."
     },
     "embestida_cuernos": {
       "clip": "atk_sp1",
@@ -1012,7 +1196,8 @@
       "cancelInto": [
         "super_festiva",
         "seq_2",
-        "dm_oculto"
+        "dm_oculto",
+        "furia_vestia"
       ],
       "name": "Embestida de cuernos",
       "nameSrc": "etiqueta de la fuente (antler_charge)",
@@ -1070,7 +1255,9 @@
       "cancelWindow": [
         1,
         3
-      ]
+      ],
+      "advance": 0.75,
+      "_advance": "tools/alcance_especiales.py: su dibujo es corto y no avanzaba, no llegaba al rival. DISEÑO, TODO: VERIFICAR jugando."
     },
     "giro_liston": {
       "clip": "atk_sp4",
@@ -1118,7 +1305,9 @@
       "cancelWindow": [
         1,
         1
-      ]
+      ],
+      "advance": 0.75,
+      "_advance": "tools/alcance_especiales.py: su dibujo es corto y no avanzaba, no llegaba al rival. DISEÑO, TODO: VERIFICAR jugando."
     },
     "super_festiva": {
       "clip": "atk_super",
@@ -1161,7 +1350,13 @@
       "nameSrc": "etiqueta de la fuente (festive_super)",
       "_measure": "tools/build_sofi.py: impacto en ['festive_super_3', 'festive_super_4'] (clip atk_super idx 2-3); caja = extremidad fuera de la silueta de idle[0] (idle_1), altura 0.54; tiempos de tools/specs/sofi_spec.json specialClasses.super_festiva (DISEÑO)",
       "_doc": "Súper (qcf x2 + Puño, barra llena). Daño, invulnerabilidad y cinemática = súper de Garravas (canónico). TODO: VERIFICAR jugando.",
-      "hitAnimVestia": "vestia_estallido"
+      "hitAnimVestia": "vestia_estallido",
+      "advance": 8,
+      "advanceFrames": [
+        0,
+        1
+      ],
+      "_docAdvance": "2026-12-22: avanza mientras salta (alcance 100 -> unos 250 px): apretado a media distancia fallaba siempre. DISEÑO, tools/sofi_ataques.py. TODO: VERIFICAR jugando."
     },
     "modo_vestia": {
       "clip": "modo_vestia",
@@ -1254,7 +1449,8 @@
       "cancelInto": [
         "seq_2",
         "super_festiva",
-        "dm_oculto"
+        "dm_oculto",
+        "furia_vestia"
       ],
       "name": "Furia de La Sofi I",
       "cancelWindow": [
@@ -1309,7 +1505,8 @@
       "cancelInto": [
         "seq_3",
         "super_festiva",
-        "dm_oculto"
+        "dm_oculto",
+        "furia_vestia"
       ],
       "name": "Despertar Vestía II",
       "cancelWindow": [
@@ -1363,7 +1560,8 @@
       ],
       "cancelInto": [
         "super_festiva",
-        "dm_oculto"
+        "dm_oculto",
+        "furia_vestia"
       ],
       "name": "Condena de la Sub-Jefa III",
       "knockdown": true,
@@ -1489,6 +1687,393 @@
       ],
       "hitAnimVestia": "vestia_impacto",
       "_doc": "Solo en Modo Vestía (inputs.airVestia): pierna estirada al frente. Caja medida del dibujo; daño y aturdimiento, los de los demás luchadores; tiempos de data/normals.json clase aire_k. tools/sofi_vestia_extra.py. TODO: VERIFICAR jugando."
+    },
+    "zarpazo_vestia": {
+      "clip": "atk_sp2_vestia",
+      "hitbox": {
+        "x": 23,
+        "y": -110,
+        "w": 46,
+        "h": 19
+      },
+      "frames": {
+        "startup": 11,
+        "active": 4,
+        "recovery": 20
+      },
+      "activeIdx": [
+        2,
+        2
+      ],
+      "hitstun": 25,
+      "blockstun": 17,
+      "damage": 24,
+      "hitstop": 8,
+      "pushHit": 5,
+      "pushBlock": 3,
+      "guardType": "high",
+      "pushY": 0,
+      "special": true,
+      "meterCost": 0,
+      "cancelFrames": [
+        12,
+        17
+      ],
+      "cancelInto": [
+        "furia_vestia",
+        "seq_2",
+        "dm_oculto"
+      ],
+      "name": "Zarpazo",
+      "nameSrc": "descriptivo, PROVISIONAL (TODO: VERIFICAR con el usuario)",
+      "_measure": "tools/build_sofi.py: impacto en ['candy_star_3'] (clip atk_sp2 idx 2-2); caja = extremidad fuera de la silueta de idle[0] (idle_1), altura 0.67; tiempos de tools/specs/sofi_spec.json specialClasses.palma (DISEÑO)",
+      "_doc": "Los tiempos, la caja y el daño que tenía 'estrella_caramelo' hasta el 2026-12-22b, con su dibujo de zarpazo. tools/sofi_ataques.py.",
+      "hitAnimVestia": "vestia_zarpazo",
+      "seqNext": "seq_2",
+      "cancelWindow": [
+        1,
+        3
+      ],
+      "requiresTransformed": true
+    },
+    "garra_voladora": {
+      "clip": "vestia_garra",
+      "frames": {
+        "startup": 10,
+        "active": 2,
+        "recovery": 16
+      },
+      "activeIdx": [
+        2,
+        2
+      ],
+      "guardType": "high",
+      "damage": 0,
+      "hitstun": 18,
+      "blockstun": 12,
+      "hitstop": 8,
+      "pushHit": 5,
+      "pushBlock": 3,
+      "pushY": 0,
+      "special": true,
+      "meterCost": 0,
+      "requiresTransformed": true,
+      "noTaunt": true,
+      "flavor": "blade",
+      "name": "Garra voladora",
+      "nameSrc": "descriptivo, PROVISIONAL (TODO: VERIFICAR con el usuario)",
+      "hitFrames": [],
+      "spawnFrame": 2,
+      "cancelFrames": [
+        11,
+        22
+      ],
+      "cancelInto": [
+        "furia_vestia",
+        "dm_oculto"
+      ],
+      "spawns": {
+        "speed": 9,
+        "life": 84,
+        "offsetX": 89,
+        "offsetY": -92,
+        "hitbox": {
+          "w": 72,
+          "h": 36
+        },
+        "damage": 22,
+        "hitstun": 18,
+        "blockstun": 12,
+        "hitstop": 8,
+        "pushHit": 6,
+        "pushBlock": 3,
+        "chipDamage": 3,
+        "guardType": "high",
+        "kind": "energy",
+        "anim": "vestia_garra_voladora",
+        "animH": 50,
+        "hitAnim": "vestia_zarpazo"
+      },
+      "_doc": "Ataque a distancia: la garra con estela del paquete (efecto 16, volteado hacia delante) sale del zarpazo (cuadro claw_attack_02). tools/sofi_ataques.py. Tiempos, daño y empuje: DISEÑO. TODO: VERIFICAR jugando."
+    },
+    "embestida_bestial": {
+      "clip": "vestia_embestida",
+      "frames": {
+        "startup": 9,
+        "active": 6,
+        "recovery": 20
+      },
+      "activeIdx": [
+        2,
+        3
+      ],
+      "guardType": "high",
+      "damage": 26,
+      "hitstun": 26,
+      "blockstun": 16,
+      "hitstop": 9,
+      "pushHit": 6,
+      "pushBlock": 4,
+      "pushY": -7,
+      "special": true,
+      "meterCost": 0,
+      "requiresTransformed": true,
+      "noTaunt": true,
+      "flavor": "blade",
+      "name": "Embestida bestial",
+      "nameSrc": "descriptivo, PROVISIONAL (TODO: VERIFICAR con el usuario)",
+      "hitbox": {
+        "x": 6,
+        "y": -128,
+        "w": 76,
+        "h": 70
+      },
+      "advance": 11,
+      "advanceFrames": [
+        1,
+        2
+      ],
+      "knockdown": true,
+      "cancelFrames": [
+        10,
+        18
+      ],
+      "cancelWindow": [
+        2,
+        4
+      ],
+      "seqNext": "seq_2",
+      "cancelInto": [
+        "furia_vestia",
+        "seq_2",
+        "dm_oculto"
+      ],
+      "hitAnimVestia": "vestia_garras",
+      "_doc": "Carrera con la estela que trae el cuadro special_motion_07 y zarpazo al llegar. tools/sofi_ataques.py. Tiempos, daño y empuje: DISEÑO. TODO: VERIFICAR jugando."
+    },
+    "onda_garras": {
+      "clip": "vestia_onda",
+      "frames": {
+        "startup": 12,
+        "active": 2,
+        "recovery": 18
+      },
+      "activeIdx": [
+        1,
+        1
+      ],
+      "guardType": "low",
+      "damage": 0,
+      "hitstun": 18,
+      "blockstun": 12,
+      "hitstop": 8,
+      "pushHit": 5,
+      "pushBlock": 3,
+      "pushY": 0,
+      "special": true,
+      "meterCost": 0,
+      "requiresTransformed": true,
+      "noTaunt": true,
+      "flavor": "blade",
+      "name": "Onda de garras",
+      "nameSrc": "descriptivo, PROVISIONAL (TODO: VERIFICAR con el usuario)",
+      "hitFrames": [],
+      "spawnFrame": 1,
+      "cancelFrames": [
+        13,
+        24
+      ],
+      "cancelInto": [
+        "furia_vestia",
+        "dm_oculto"
+      ],
+      "spawns": {
+        "speed": 7,
+        "life": 76,
+        "offsetX": 95,
+        "offsetY": -22,
+        "hitbox": {
+          "w": 60,
+          "h": 44
+        },
+        "damage": 20,
+        "hitstun": 18,
+        "blockstun": 12,
+        "hitstop": 8,
+        "pushHit": 5,
+        "pushBlock": 3,
+        "chipDamage": 2,
+        "guardType": "low",
+        "kind": "energy",
+        "anim": "vestia_onda_garras",
+        "animH": 78,
+        "ground": true,
+        "hitAnim": "vestia_barrido"
+      },
+      "_doc": "Ataque a distancia BAJO: golpea el piso (transform_charge_06) y la onda corre hacia el rival (efectos 18-20). tools/sofi_ataques.py. Tiempos, daño y empuje: DISEÑO. TODO: VERIFICAR jugando."
+    },
+    "remolino_carmesi": {
+      "clip": "vestia_remolino",
+      "frames": {
+        "startup": 11,
+        "active": 2,
+        "recovery": 18
+      },
+      "activeIdx": [
+        1,
+        1
+      ],
+      "guardType": "high",
+      "damage": 0,
+      "hitstun": 18,
+      "blockstun": 12,
+      "hitstop": 8,
+      "pushHit": 5,
+      "pushBlock": 3,
+      "pushY": 0,
+      "special": true,
+      "meterCost": 0,
+      "requiresTransformed": true,
+      "noTaunt": true,
+      "flavor": "blade",
+      "name": "Remolino carmesí",
+      "nameSrc": "descriptivo, PROVISIONAL (TODO: VERIFICAR con el usuario)",
+      "hitFrames": [],
+      "spawnFrame": 1,
+      "cancelFrames": [
+        12,
+        24
+      ],
+      "cancelInto": [
+        "furia_vestia",
+        "dm_oculto"
+      ],
+      "spawns": {
+        "speed": 3.6,
+        "life": 60,
+        "offsetX": 68,
+        "offsetY": -58,
+        "hitbox": {
+          "w": 62,
+          "h": 112
+        },
+        "damage": 8,
+        "hitstun": 20,
+        "blockstun": 12,
+        "hitstop": 8,
+        "pushHit": 3,
+        "pushBlock": 2,
+        "chipDamage": 1,
+        "guardType": "high",
+        "kind": "energy",
+        "anim": "vestia_remolino",
+        "animH": 128,
+        "ground": true,
+        "hits": 3,
+        "hitEvery": 8,
+        "hitSlow": 0.35,
+        "strength": 2,
+        "hitAnim": "vestia_cruz"
+      },
+      "_doc": "Remolino lento que avanza por el piso (efectos 39-41): cubre la media distancia. tools/sofi_ataques.py. Tiempos, daño y empuje: DISEÑO. TODO: VERIFICAR jugando."
+    },
+    "furia_vestia": {
+      "clip": "atk_super_vestia",
+      "frames": {
+        "startup": 8,
+        "active": 4,
+        "recovery": 28
+      },
+      "activeIdx": [
+        2,
+        2
+      ],
+      "hitFrames": [],
+      "spawnFrame": 2,
+      "spawns": {
+        "speed": 8.5,
+        "life": 96,
+        "offsetX": 95,
+        "offsetY": -75,
+        "hitbox": {
+          "w": 74,
+          "h": 150
+        },
+        "damage": 14,
+        "hitstun": 24,
+        "blockstun": 14,
+        "hitstop": 9,
+        "pushHit": 6,
+        "pushBlock": 3,
+        "chipDamage": 2,
+        "guardType": "high",
+        "kind": "energy",
+        "anim": "vestia_columna",
+        "animH": 190,
+        "ground": true,
+        "hits": 4,
+        "hitEvery": 7,
+        "hitSlow": 0.35,
+        "launcher": true,
+        "pushY": -10,
+        "strength": 4,
+        "hitAnim": "vestia_estallido"
+      },
+      "guardType": "high",
+      "damage": 0,
+      "hitstun": 24,
+      "blockstun": 14,
+      "hitstop": 14,
+      "pushHit": 6,
+      "pushBlock": 3,
+      "pushY": 0,
+      "invuln": true,
+      "invulnFrames": 12,
+      "meterCost": 100,
+      "cinematic": {
+        "kind": "super",
+        "zoom": 1.85,
+        "freeze": 46,
+        "dur": 74
+      },
+      "super": true,
+      "cancelInto": [],
+      "requiresTransformed": true,
+      "noTaunt": true,
+      "flavor": "blade",
+      "name": "Furia de la Vestía: Columna",
+      "nameSrc": "el del súper de Sofi (super_festiva) + lo que se ve; PROVISIONAL (TODO: VERIFICAR con el usuario)",
+      "_doc": "Súper del Modo Vestía: golpea el piso (transform_charge_06/07) y la columna de energía recorre el piso (efectos 35-37). tools/sofi_ataques.py. Tiempos, daño y velocidad: DISEÑO. TODO: VERIFICAR jugando."
+    },
+    "j_salto": {
+      "clip": "atk_airp",
+      "hitbox": {
+        "x": 27,
+        "y": -80,
+        "w": 28,
+        "h": 28
+      },
+      "guardType": "overhead",
+      "damage": 12,
+      "hitstun": 15,
+      "blockstun": 10,
+      "hitstop": 6,
+      "pushHit": 3,
+      "pushBlock": 3,
+      "pushY": 0,
+      "air": true,
+      "name": "Puño Aéreo",
+      "nameSrc": "generico",
+      "frames": {
+        "startup": 4,
+        "active": 7,
+        "recovery": 3
+      },
+      "activeIdx": [
+        1,
+        1
+      ],
+      "_doc": "Forma normal: de encogida a la zancada estirada, puño por delante. En Modo Vestía, inputs.airVestia. Caja medida del dibujo; tiempos de data/normals.json clase aire_p. tools/golpes_salto.py. TODO: VERIFICAR jugando."
     }
   },
   "style": {
@@ -1627,6 +2212,8 @@
   "autoTransform": {
     "move": "modo_vestia",
     "hpBelow": 0.5,
-    "_doc": "2026-12-22 (pedido del usuario: 'la agregas a media sangre'): al quedar con la mitad de la vida o menos hace modo_vestia sola, sin costo de barra, una vez por ronda, en cuanto pisa el suelo y puede actuar. Ya estaba así el 2026-11-07; el 2026-11-19 se cambió a súper con carga. El comando (2 cargas) sigue: sirve para transformarse antes. engine/pg_sim.js."
+    "_doc": "2026-12-22 (pedido del usuario: 'la agregas a media sangre'): al quedar con la mitad de la vida o menos hace modo_vestia sola, sin costo de barra, una vez por ronda, en cuanto pisa el suelo y puede actuar. Ya estaba así el 2026-11-07; el 2026-11-19 se cambió a súper con carga. El comando (2 cargas) sigue: sirve para transformarse antes. engine/pg_sim.js.",
+    "charges": 1,
+    "_docCharges": "2026-12-22: al transformarse sola gana 1 carga (la barra solo se llena pegando, y a media vida casi nunca quedaba una: no podía usar ninguno de sus ataques nuevos). DISEÑO; con 0 no gana nada."
   }
 }

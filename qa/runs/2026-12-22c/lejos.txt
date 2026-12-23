@@ -1,0 +1,33 @@
+# Ataques a distancia y especiales de la CPU por ronda. entrega10 = la 10.ª (commit fcfb558), entrega11 = esta. Los nombres son carpetas: node SCRIPT CARPETA …
+# CPU del nivel indicado (1 Fácil, 2 Normal, 3 Difícil) contra un jugador simulado de nivel medio (IA nivel 2), 3 rivales, 3 semillas.
+# PROY = proyectiles por ronda; «de lejos» = lanzados con más de 200 px entre los dos; «gana» = gana la CPU. La barra (gainHitMul) pasó de 0.8 a 1.2.
+
+$ node conteo2.mjs entrega10 0 1 3 todos
+— entrega10/ CPU nivel 1 
+16 con proyectil            303 rondas de 50 s · esp 0.12 · súp 0.00 · ocu 0.04 · PROY 0.01 (de lejos 0.00) · gana 21 %
+25 sin proyectil            480 rondas de 53 s · esp 0.16 · súp 0.04 · ocu 0.03 · PROY 0.00 (de lejos 0.00) · gana 20 %
+
+$ node conteo2.mjs entrega10 0 2 3 todos
+— entrega10/ CPU nivel 2 
+16 con proyectil            324 rondas de 48 s · esp 1.18 · súp 0.00 · ocu 0.00 · PROY 0.05 (de lejos 0.00) · gana 53 %
+25 sin proyectil            508 rondas de 51 s · esp 1.16 · súp 0.03 · ocu 0.00 · PROY 0.00 (de lejos 0.00) · gana 58 %
+
+$ node conteo2.mjs entrega10 0 3 3 todos
+— entrega10/ CPU nivel 3 
+16 con proyectil            308 rondas de 36 s · esp 0.81 · súp 0.02 · ocu 0.08 · PROY 0.10 (de lejos 0.03) · gana 94 %
+25 sin proyectil            480 rondas de 37 s · esp 0.76 · súp 0.06 · ocu 0.03 · PROY 0.00 (de lejos 0.00) · gana 93 %
+
+$ node conteo2.mjs entrega11 0 1 3 todos
+— entrega11/ CPU nivel 1 
+30 con proyectil            544 rondas de 23 s · esp 0.30 · súp 0.03 · ocu 0.01 · PROY 0.21 (de lejos 0.03) · gana 0 %
+11 sin proyectil            198 rondas de 23 s · esp 0.09 · súp 0.00 · ocu 0.01 · PROY 0.00 (de lejos 0.00) · gana 0 %
+
+$ node conteo2.mjs entrega11 0 2 3 todos
+— entrega11/ CPU nivel 2 
+30 con proyectil            679 rondas de 33 s · esp 2.18 · súp 0.05 · ocu 0.00 · PROY 0.97 (de lejos 0.08) · gana 30 %
+11 sin proyectil            242 rondas de 31 s · esp 2.04 · súp 0.02 · ocu 0.00 · PROY 0.00 (de lejos 0.00) · gana 36 %
+
+$ node conteo2.mjs entrega11 0 3 3 todos
+— entrega11/ CPU nivel 3 
+30 con proyectil            571 rondas de 27 s · esp 1.28 · súp 0.15 · ocu 0.33 · PROY 0.72 (de lejos 0.07) · gana 98 %
+11 sin proyectil            215 rondas de 26 s · esp 1.20 · súp 0.11 · ocu 0.32 · PROY 0.00 (de lejos 0.00) · gana 99 %

@@ -35,9 +35,11 @@
     qcf2: [[0,1],[1,1],[1,0],[0,1],[1,1],[1,0]]
   };
   var BTN = { punch:"punchPress", kick:"kickPress", special:"specialPress", "super":"superPress" };
+  // listas de comandos del luchador TAL COMO ESTÁ: Sofi en Modo Vestía trae las suyas (inputs.vestia; las decide el simulador)
+  function inputsFor(defs, me){ var PS = global.PGSim; return (PS && PS.inputsOf && me && defs) ? PS.inputsOf(defs, me) : (defs && defs.inputs); }
   // entradas para arrancar el move `name` de ESTE personaje (de sus datos inputs.*); null si no tiene comando
-  function planFor(defs, name){
-    var In = defs && defs.inputs; if (!In || !name) return null;
+  function planFor(defs, name, me){
+    var In = inputsFor(defs, me); if (!In || !name) return null;
     if (defs.moves && defs.moves[name] && defs.moves[name].seqStage >= 2) return [[1,0,"punch"]];
     var g = In.grounded || {}, fw = In.forward || {}, k;
     for (k in g) if (g[k] === name) return [[0,0,k]];
@@ -47,6 +49,8 @@
       for (var i = 0; i < L.length; i++){ if (L[i].move !== name) continue;
         var M = MOTION[L[i].motion]; if (!M) return [[0,0,L[i].button]];
         var out = M.map(function(st){ return [st[0], st[1]]; }); out[out.length-1] = [out[out.length-1][0], out[out.length-1][1], L[i].button];
+        // si acaba de dar un paso, suelta la palanca unos cuadros: si no, ↓↘→ se leía como →↓↘ y salía el gancho en vez de la bola
+        if (me && (L[i].motion === "qcf" || L[i].motion === "qcb")){ var PS = global.PGSim, w = (PS && PS.cmdPause) ? PS.cmdPause(me) : 0; while (w-- > 0) out.unshift([0,0]); }
         return out; } }
     return null;
   }
@@ -64,33 +68,68 @@
   }
   // ¿le alcanza la barra? El costo lo decide el SIMULADOR (PGSim.moveCost; desde 2026-12-21: especial 1 carga, súper 2,
   // oculto 3); sin PGSim cae al meterCost del move. Además: Modo Vestía una vez; su Arcano, solo ya transformada.
-  function affordable(match, me, defs, name){ var mv = defs.moves[name]; if (!mv) return false;
+  // far = true: se pregunta para lanzar de lejos (única cosa en que gasta una carga guardada para eso; ver keepFar).
+  function affordable(match, me, defs, name, far){ var mv = defs.moves[name]; if (!mv) return false;
     var PS = global.PGSim, cost = (PS && PS.moveCost) ? PS.moveCost(defs, name, match.cfg) : (mv.meterCost || 0);
-    if (cost > 0 && saving(match, me)) return false;
+    if (cost > 0 && (saving(match, me) || (me._ai && me._ai.far && !far))) return false;
     return me.meter >= cost && !(mv.transformsInto && me.transformed) && !(mv.requiresTransformed && !me.transformed); }
-  function payable(match, me, defs, list){ return list.filter(function(n){ return affordable(match, me, defs, n); }); }
+  function payable(match, me, defs, list, far){ return list.filter(function(n){ return affordable(match, me, defs, n, far); }); }
+  // GUARDA CARGA PARA LANZAR DE LEJOS (2026-12-22c). La barra solo se llena pegando, así que la CPU gana sus cargas de cerca y las gastaba
+  // ahí mismo: con proyectil o sin él, casi nunca lanzaba. Si trae arrojadizo, cada vez que sube una carga sortea (T.far, por nivel y
+  // estilo) si la reserva: mientras tanto no la gasta en otra cosa, toma distancia (paso atrás, o caminando si el rival cayó) y lo
+  // lanza. Medido: dos luchadores pasan el 98 % del tiempo a menos de 220 px, así que esperar a estar lejos no bastaba. Sin sitio
+  // detrás, o si pasa mucho sin poder (FAR_WAIT pasos), la suelta para lo que sea. Con la barra llena manda el oculto.
+  var FAR_WAIT = 300, FAR_HOLD = 45, FAR_GAP = 150, BACK = [[0,0],[-1,0],[0,0],[-1,0]], RUN = [[0,0],[1,0],[0,0],[1,0]];
+  function keepFar(match, me, R, T, mem){
+    var M = match.cfg && match.cfg.meter; if (!M || !M.cost || !M.cost.special) return;
+    var ch = Math.floor(me.meter / M.cost.special);
+    if (!R.proj.length || ch < 1 || fullBar(match, me) || mem.ahorro){ mem.far = 0; mem.fh = 0; }
+    else if (ch > (mem.ch | 0)){ if (PGRng.next(mem) < (T.far || 0)){ mem.far = FAR_WAIT; mem.fh = 0; } }
+    else if (mem.far > 0) mem.far--;
+    mem.ch = ch;
+  }
+  // ¿queda sitio detrás para alejarse? (px hasta la pared de su lado)
+  function room(match, me, away){ var A = (match.cfg && match.cfg.arena) || {}, w = A.wall || 40; return away < 0 ? me.x - w : (A.W || 960) - w - me.x; }
+  // JUEGO DE PIES EN PASOS SOSTENIDOS (2026-12-22c): sortea UNA vez qué hacer con los pies (acercarse, alejarse, cubrirse o esperar; W =
+  // pesos de los tres primeros) y lo mantiene 13-22 cuadros. Antes la dirección se sorteaba en CADA cuadro: temblaba en el sitio, la guardia
+  // parpadeaba y los toques sueltos se leían como doble toque (carreras y pasos atrás que nadie pidió). En pleno golpe no mueve la palanca,
+  // y si apretarla ahora se leyera como doble toque espera unos cuadros (PGSim.wouldDash): para correr o saltar atrás están RUN y BACK.
+  var LIBRE = { IDLE:1, WALK_F:1, WALK_B:1, CROUCH:1, BLOCK:1 };
+  function feet(match, me, mem, snap, towards, W){
+    if (!LIBRE[me.state]){ mem.mvT = 0; return; }
+    if (!(mem.mvT > 0)){ var q = PGRng.next(mem); mem.mvT = 13 + Math.floor(PGRng.next(mem) * 7919) % 10;
+      mem.mvX = q < W[0] ? 1 : q < W[0] + W[1] ? -1 : q < W[0] + W[1] + W[2] ? 2 : 0; }
+    if (mem.mvX === -1 && room(match, me, -towards) < 12) mem.mvX = 0;      // ya está contra la pared
+    if (mem.mvX === 2) snap.block = true;
+    else if (mem.mvX){ var PS = global.PGSim; if (PS && PS.wouldDash && PS.wouldDash(me, mem.mvX * towards, match.cfg)) return; snap.x = mem.mvX * towards; }
+    mem.mvT--;
+  }
+  // ¿ya hay un proyectil suyo en pantalla? (el simulador admite uno a la vez: otro comando saldría como golpe normal)
+  function shotOut(match, me){ var P = match.projectiles || []; for (var i = 0; i < P.length; i++) if (P[i].owner === me.side) return true; return false; }
   // lo menos que cuesta uno de sus especiales (para no "pulsar Especial" sin barra)
   function minSpecialCost(match, me, defs, R){ var PS = global.PGSim, L = R.rush.concat(R.low, R.grab, R.anti, R.proj), m = Infinity;
     for (var i = 0; i < L.length; i++){ var c = (PS && PS.moveCost) ? PS.moveCost(defs, L[i], match.cfg) : ((defs.moves[L[i]] || {}).meterCost || 0); if (c < m) m = c; }
     return m; }
   // barra llena (las 3 cargas): el simulador suelta el oculto con el botón Súper o Especial
   function fullBar(match, me){ var PS = global.PGSim; return !!(PS && PS.isFullBar && PS.isFullBar(me, match.cfg)); }
-  function isHidden(defs, name){ var H = (defs.inputs && defs.inputs.hidden) || []; for (var i = 0; i < H.length; i++) if (H[i].move === name) return true; return false; }
+  function isHidden(defs, name, me){ var H = (inputsFor(defs, me) || {}).hidden || []; for (var i = 0; i < H.length; i++) if (H[i].move === name) return true; return false; }
   // plan para arrancar `name`: el oculto con la barra llena sale con el botón Súper (regla del simulador); lo demás, con su comando
   // CPU difícil (nivel 3+) AHORRADORA: en la mitad de las rondas (sorteo de su propio PRNG) no gasta cargas en especiales,
   // súpers, MAX ni rodada de guardia: las junta para soltar el oculto con la barra llena. Valor de DISEÑO (2026-12-21).
   function saving(match, me){ var M = match.cfg && match.cfg.meter; return !!(me._ai && me._ai.ahorro && M && M.cost && M.hiddenOnFull) && !fullBar(match, me); }
-  function planOf(match, me, defs, name){ return (isHidden(defs, name) && fullBar(match, me)) ? [[0,0,"super"]] : planFor(defs, name); }
+  function planOf(match, me, defs, name){ return (isHidden(defs, name, me) && fullBar(match, me)) ? [[0,0,"super"]] : planFor(defs, name, me); }
   // ¿qué cancelar tras un golpe que CONECTÓ? Según el nivel: súper (si hay barra) > oculto (en MAX) > especial.
   // Respeta las reglas del juego: especial -> súper solo en MAX (config hit.superCancel), ocultos en MAX o con la barra llena.
   function comboFollow(match, me, defs, level, r){
     var cur = defs.moves[me.move]; if (!cur || !cur.cancelInto || !cur.cancelInto.length) return null;
+    var PS = global.PGSim, gap = cur.spawns ? Math.abs(match.fighters[1 - me.side].x - me.x) : 0;       // si pegó con un proyectil, solo sigue con lo que llegue
     var scMode = (match.cfg.hit && match.cfg.hit.superCancel) || "max";
     var sup = [], hid = [], sp = [];
     var full = fullBar(match, me);
-    for (var i = 0; i < cur.cancelInto.length; i++){ var n = cur.cancelInto[i], mv = defs.moves[n]; if (!mv || !affordable(match, me, defs, n) || !planFor(defs, n)) continue;
+    for (var i = 0; i < cur.cancelInto.length; i++){ var n = cur.cancelInto[i], mv = defs.moves[n]; if (!mv || !affordable(match, me, defs, n) || !planFor(defs, n, me)) continue;
       if (mv.type === "throw" || mv.type === "command_grab") continue;
-      if (isHidden(defs, n)){ if (me.maxMode || full) hid.push(n); continue; }
+      if (gap && PS && PS.reachOf && PS.reachOf(defs, n, match.cfg) < gap) continue;
+      if (isHidden(defs, n, me)){ if (me.maxMode || full) hid.push(n); continue; }
       if (mv.super){ if (!cur.special || scMode === "always" || (scMode === "max" && me.maxMode)) sup.push(n); continue; }
       if (mv.special) sp.push(n); else if (level >= 3) sp.push(n);   // difícil también encadena normales (puño -> adelante+puño)
     }
@@ -103,10 +142,10 @@
     if (level >= 2 && sup.length && r < 0.5) return sup[0];
     return null;
   }
-  // especiales del personaje por "papel" (leído de SUS datos, no del estado rival)
-  function roles(defs){
-    if (defs._aiRoles) return defs._aiRoles;
-    var R = { proj:[], anti:[], rush:[], low:[], grab:[], supers:[], hidden:[] }, In = defs.inputs || {};
+  // especiales del personaje por "papel" (leído de SUS datos, no del estado rival). Uno por lista: normal y transformada
+  function roles(defs, me){
+    var In = inputsFor(defs, me) || {}; if (In._aiRoles) return In._aiRoles;
+    var R = { proj:[], anti:[], rush:[], low:[], grab:[], supers:[], hidden:[] };
     (In.specials || []).forEach(function(s){ var m = defs.moves[s.move]; if (!m) return;
       if (m.type === "command_grab") R.grab.push(s.move);
       else if (m.spawns) R.proj.push(s.move);
@@ -115,12 +154,12 @@
       else R.rush.push(s.move); });
     (In.supers || []).forEach(function(s){ if (defs.moves[s.move]) R.supers.push(s.move); });
     (In.hidden || []).forEach(function(s){ if (defs.moves[s.move]) R.hidden.push(s.move); });
-    try { Object.defineProperty(defs, "_aiRoles", { value: R, enumerable: false }); } catch (e) { /* datos congelados: se recalcula */ }
+    try { Object.defineProperty(In, "_aiRoles", { value: R, enumerable: false }); } catch (e) { /* datos congelados: se recalcula */ }
     return R;
   }
   // ESTILO DE PELEA del luchador (config.ai.fighterStyle + config.ai.styles): parámetros del nivel ajustados por su estilo.
   // Se arma una vez por (config, nivel, estilo) y se guarda fuera de la parte enumerable de la config (no viaja en el estado).
-  var STYLE_MULT = ["react", "aggro", "special", "jump", "spaceBack", "combo", "mash", "maxUse"];
+  var STYLE_MULT = ["react", "aggro", "special", "jump", "spaceBack", "combo", "mash", "maxUse", "zone", "far", "run"];
   function styled(AI, level, T, id){
     var FS = AI.fighterStyle, SS = AI.styles, key = FS && FS[id] && FS[id].style, st = key && SS && SS[key];
     if (!st || !st.mods) return T;
@@ -152,8 +191,47 @@
   function heavyReach(defs){ var fw = defs.inputs && defs.inputs.forward, mv = fw && fw.punch && defs.moves[fw.punch];
     return (mv && mv.hitbox) ? mv.hitbox.x + mv.hitbox.w : 0; }
   function pick(list, r){ return list.length ? list[Math.floor(r * 7919) % list.length] : null; }
+  // SUS GOLPES NORMALES DE PIE Y HASTA DÓNDE LLEGA CADA UNO (2026-12-22c), de sus datos (PGSim.reachOf). Antes la CPU pegaba a menos de
+  // 92 px con cualquiera: quien los tiene cortos fallaba casi siempre (la patada de El Gordo Chanclas llega a 77 px: acertaba 1 de cada
+  // 7). Ahora entra un poco más (range.reachMin) y usa el golpe que sí llega. A los de brazos largos NO se les alarga la distancia
+  // (range.reachMax = la de antes): medido, con 108 px Wasirris y Mateo pasaban de ganar un tercio de las peleas a casi ocho de cada diez.
+  var NORMALS = typeof WeakMap === "function" ? new WeakMap() : null;
+  function normals(match, defs){
+    var L = NORMALS && NORMALS.get(defs); if (L) return L;
+    L = { all:[], best:0 }; var PS = global.PGSim, In = defs.inputs || {}, g = In.grounded || {}, fw = In.forward || {};
+    if (PS && PS.reachOf) [["punch",0,g.punch||"punch"],["kick",0,g.kick||"kick"],["punch",1,fw.punch],["kick",1,fw.kick]].forEach(function(n){
+      if (!n[2] || !defs.moves || !defs.moves[n[2]]) return;
+      var o = { btn:n[0], fwd:n[1], reach:PS.reachOf(defs, n[2], match.cfg) }; L.all.push(o);
+      if (!n[1] && o.reach > L.best) L.best = o.reach; });
+    if (NORMALS) NORMALS.set(defs, L);
+    return L;
+  }
+  // distancia a la que se pone a pegar: la de su puño o patada más largos (menos un margen), entre los topes de config.ai.range
+  function hitRange(match, defs, RG){ var b = defs ? normals(match, defs).best : 0;
+    return (b && RG.reachMin) ? Math.max(RG.reachMin, Math.min(RG.reachMax, b - RG.reachSlack)) : RG.inRange; }
+  // el golpe elegido, si llega; si no, otro suyo que sí llegue; null = ninguno llega (toca acercarse). know: con qué frecuencia lo piensa
+  function fitting(match, defs, RG, T, mem, btn, fwd, dist){
+    var L = normals(match, defs).all, mine = null, i;
+    for (i = 0; i < L.length; i++) if (L[i].btn === btn && L[i].fwd === fwd) mine = L[i];
+    if (!mine || !RG.reachMin || dist <= mine.reach || PGRng.next(mem) >= (T.know || 0)) return mine || { btn:btn, fwd:fwd };
+    for (i = 0; i < L.length; i++) if (dist <= L[i].reach) return L[i];
+    return null;
+  }
 
+  // de sus especiales, los que LLEGAN a esa distancia (know: con qué frecuencia lo piensa). Antes elegía uno al azar: gastaba la carga en
+  // ganchos y barridas que se quedaban cortos (2026-12-22c)
+  function within(match, defs, list, dist, T, mem){ var PS = global.PGSim;
+    return (PS && PS.reachOf && PGRng.next(mem) < (T.know || 0)) ? list.filter(function(n){ return PS.reachOf(defs, n, match.cfg) >= dist; }) : list; }
+
+  // CORRE SOLO A PROPÓSITO (2026-12-22c): fuera de un comando o de los planes RUN / BACK, la dirección que se leería como doble toque espera
+  // esos cuadros. Antes, caminar con una pausa de un cuadro o volver a avanzar tras cubrirse la echaba a correr sin querer
   function decide(match, me, opp, level, defs){
+    var plan = !!(me._ai && me._ai.plan), s = think(match, me, opp, level, defs), PS = global.PGSim;
+    if (s.x && !plan && !(me._ai && me._ai.plan) && LIBRE[me.state] && !s.punchPress && !s.kickPress && !s.specialPress && !s.superPress && !s.upPress
+      && PS && PS.wouldDash && PS.wouldDash(me, s.x, match.cfg)) s.x = 0;
+    return s;
+  }
+  function think(match, me, opp, level, defs){
     var snap = blank(me.side);
     if (!match || match.phase !== "fight") return snap;   // quieto en intro/ko
     level = level || 2; var AI = (match.cfg && match.cfg.ai) || DEF_AI, T = AI.levels[level] || AI.levels[2], RG = AI.range, CL = AI.cool;
@@ -171,10 +249,11 @@
     var towards = opp.x > me.x ? 1 : -1;
     var away = -towards;
     if (runPlan(mem, snap, me, towards)) return snap;      // comando en curso (también durante la pausa de impacto)
-    var R = roles(defs), oppStun = opp.state === "HITSTUN" || opp.state === "LAUNCHED";
+    var R = roles(defs, me); keepFar(match, me, R, T, mem);
+    var oppStun = opp.state === "HITSTUN" || opp.state === "LAUNCHED";
     var comboP = T.combo != null ? T.combo : (level >= 3 ? 0.85 : level >= 2 ? 0.5 : 0.08);
     var oppAttacking = (opp.state==="ATTACK"||opp.state==="SPECIAL"||opp.state==="SUPER"||opp.state==="AIR_ATTACK");
-    var inRange = dist < RG.inRange;
+    var inRange = dist < hitRange(match, defs, RG);
     var closeIsh = dist < RG.close;
 
     // --- su golpe CONECTÓ (o lo bloquearon): CONFIRMAR y cancelar. Una decisión por golpe (mem.conf = id del golpe).
@@ -184,7 +263,7 @@
       mem.conf = me.move;
       if (oppStun && r < comboP){ var nx = comboFollow(match, me, defs, level, PGRng.next(mem)); if (nx && startPlan(mem, planOf(match, me, defs, nx), "combo")){ runPlan(mem, snap, me, towards); return snap; } }
       else if (opp.state === "BLOCKSTUN" && me.state === "ATTACK" && level >= 2 && r < comboP * 0.3){ var nb = comboFollow(match, me, defs, 2, PGRng.next(mem));
-        if (nb && !defs.moves[nb].launcher && startPlan(mem, planFor(defs, nb), "presion")){ runPlan(mem, snap, me, towards); return snap; } }
+        if (nb && !defs.moves[nb].launcher && startPlan(mem, planFor(defs, nb, me), "presion")){ runPlan(mem, snap, me, towards); return snap; } }
     }
     // --- JUGGLE: rival lanzado por MI golpe y yo libre en MAX -> rematar con súper/oculto en el aire (difícil) ---
     if (level >= 3 && opp.state === "LAUNCHED" && (me.maxMode || fullBar(match, me)) && me.grounded && (me.state === "IDLE" || me.state === "WALK_F" || me.state === "WALK_B") && dist < RG.close && r < comboP){
@@ -205,7 +284,11 @@
     }
     // --- en plena carrera o paso atrás: no hay nada que decidir (antes el paso atrás, que va en el aire, caía en la rama
     // del salto y la CPU machacaba "patada aérea" que el simulador ignora) ---
-    if (me.state === "BACKDASH" || me.state === "DASH") return snap;
+    if (me.state === "BACKDASH") return snap;
+    // CORRIENDO: mantiene la palanca hasta tener al rival a distancia de golpe; frena si le atacan. Antes la soltaba aquí mismo: la carrera
+    // moría en un cuadro, volvía a tocar adelante (otra vez doble toque) y se quedaba temblando en el sitio, sin avanzar ni pegar. En la
+    // 10.ª entrega, en Fácil, el 19 % del tiempo frente a un rival quieto, con rachas de 11 s (qa/runs/2026-12-22c/cpu_pies.txt)
+    if (me.state === "DASH"){ if (!inRange && !(closeIsh && oppAttacking && r < T.react)) snap.x = towards; return snap; }
     // --- continuar salto iniciado: patada aérea al acercarse ---
     if (!me.grounded){
       snap.x = (dist > RG.airApproach) ? towards : 0;
@@ -213,25 +296,27 @@
       return snap;
     }
 
-    // --- reacción a PROYECTIL visible que viene hacia mí: bloquear (o saltarlo en difícil, si está lejos) ---
-    var P = match.projectiles || [];
-    for (var i = 0; i < P.length; i++){ var p = P[i];
-      if (p.owner === me.side) continue;
-      var dx = me.x - p.x, coming = (dx > 0 && p.vx > 0) || (dx < 0 && p.vx < 0);
-      if (coming && Math.abs(dx) < RG.projectileReact && r < T.react){
-        if (level >= 3 && Math.abs(dx) > RG.projectileJump && r < T.react*0.35){ snap.upPress = true; snap.x = towards; return snap; }
-        snap.block = true; snap.down = (p.guardType === "low"); return snap;
-      }
+    // --- reacción a PROYECTIL visible que viene hacia mí: UNA decisión por proyectil (cubrirse, saltarlo en difícil, o no reaccionar) y la
+    // mantiene. Antes sorteaba en cada cuadro: la guardia parpadeaba, y en Difícil acababa saltando nueve de cada diez ---
+    var P = match.projectiles || [], viene = null, vd = 0;
+    for (var i = 0; i < P.length; i++){ var p = P[i], dx = me.x - p.x;
+      if (p.owner !== me.side && ((dx > 0 && p.vx > 0) || (dx < 0 && p.vx < 0)) && Math.abs(dx) < RG.projectileReact){ viene = p; vd = Math.abs(dx); break; } }
+    if (!viene) mem.pj = 0;
+    else {
+      if (!mem.pj) mem.pj = r >= T.react ? 3 : (level >= 3 && vd > RG.projectileJump && PGRng.next(mem) < 0.5) ? 2 : 1;
+      if (mem.pj === 2){ mem.pj = 1; snap.upPress = true; snap.x = towards; return snap; }
+      if (mem.pj === 1){ snap.block = true; snap.down = (viene.guardType === "low"); return snap; }
     }
 
     // --- rival tendido o levantándose: es intocable; acercarse y esperar en guardia (no gastar golpes) ---
     if (opp.state === "KNOCKDOWN" || opp.state === "WAKEUP"){
-      if (dist > RG.downApproach) snap.x = towards; else if (r < 0.5 + (level-1)*0.2) snap.block = true;
+      if (mem.far){ if (dist < RG.zoning + 40 && room(match, me, away) > 30) snap.x = away; return snap; }   // guarda carga para lanzar: aprovecha y se separa
+      if (dist > RG.downApproach) snap.x = towards; else feet(match, me, mem, snap, towards, [0, 0, 0.5 + (level-1)*0.2]);
       return snap;
     }
     // --- rival MAREADO: acercarse y castigar con lo más fuerte que tenga (súper con barra llena, si no golpe fuerte) ---
     if (opp.state === "DIZZY"){
-      if (dist > RG.inRange){ snap.x = towards; return snap; }
+      if (!inRange){ snap.x = towards; return snap; }
       if (mem.cool === 0 && r < T.react){
         var fwd = defs && defs.inputs && defs.inputs.forward;
         var sk = pick((fullBar(match, me) ? payable(match, me, defs, R.hidden) : []).concat(payable(match, me, defs, R.supers)), r);
@@ -248,11 +333,17 @@
     // (mem.oAct = el golpe rival YA tuvo su fase activa; sin eso, el arranque también tiene hitId 0 y se "castigaba" antes de tiempo)
     var oAtk = opp.state === "ATTACK" || opp.state === "SPECIAL" || opp.state === "SUPER";
     if (!oAtk) mem.oAct = null; else if (opp.hitId) mem.oAct = opp.move;
-    var whiff = oAtk && mem.oAct === opp.move && !opp.contact && !opp.hitId;
-    if (whiff && level >= 2 && dist < RG.close && mem.cool === 0 && r < T.react * (T.punish != null ? T.punish : (level >= 3 ? 0.24 : 0.08))){   // punish: data/config.json ai.levels
+    var rec = oAtk && mem.oAct === opp.move && !opp.hitId;                         // ya pegó o falló: está en su recuperación
+    // también después de CUBRIRSE (2026-12-22c): antes solo castigaba golpes al aire
+    if (rec && level >= 2 && dist < RG.close && mem.cool === 0 && r < T.react * (T.punish != null ? T.punish : (level >= 3 ? 0.24 : 0.08))){   // punish: data/config.json ai.levels
       var sups = payable(match, me, defs, R.supers).concat((me.maxMode || fullBar(match, me)) ? payable(match, me, defs, R.hidden) : []);
-      var pun = pick(sups, r) || pick(payable(match, me, defs, R.anti.concat(R.rush)), r); mem.cool = CL.special;
-      if (pun && startPlan(mem, planOf(match, me, defs, pun), "castigo")){ runPlan(mem, snap, me, towards); return snap; }
+      var pun = pick(within(match, defs, sups, dist, T, mem), r) || pick(within(match, defs, payable(match, me, defs, R.anti.concat(R.rush)), dist, T, mem), r);
+      if (pun && startPlan(mem, planOf(match, me, defs, pun), "castigo")){ runPlan(mem, snap, me, towards); mem.cool = CL.special; return snap; }
+      // SIN CARGA castiga con su golpe fuerte (o el puño, si no llega). Desde que los especiales cuestan carga (2026-12-21) esta rama casi
+      // nunca encontraba qué usar y aun así gastaba el turno: el estilo Contragolpe se había quedado sin contragolpe
+      var fp = defs && defs.inputs && defs.inputs.forward && defs.inputs.forward.punch;
+      if (fp && dist < heavyReach(defs) + 20){ snap.x = towards; snap.punchPress = true; mem.cool = CL.punch; return snap; }
+      if (inRange){ snap.punchPress = true; mem.cool = CL.punch; return snap; }
     }
     // --- defensa reactiva: decide UNA vez por ataque rival (no 60 veces/segundo, para que la guardia sea humana y ganable) ---
     if (!oppAttacking){ mem.defKey = null; mem.defAct = 0; }
@@ -272,21 +363,31 @@
     // solo contra un SALTO de verdad (antes cualquier rival "en el aire": el que yo mismo lancé o un paso atrás)
     if ((opp.state === "JUMP" || opp.state === "AIR_ATTACK") && opp.vy > -4 && dist < RG.antiAir && level >= 2 && r < T.react && mem.cool === 0){
       var aa = pick(payable(match, me, defs, R.anti), r); mem.cool = CL.special;
-      if (aa && startPlan(mem, planFor(defs, aa), "antiaereo")){ runPlan(mem, snap, me, towards); return snap; }
+      if (aa && startPlan(mem, planFor(defs, aa, me), "antiaereo")){ runPlan(mem, snap, me, towards); return snap; }
       snap.punchPress = true; return snap;
+    }
+
+    // --- con carga guardada para lanzar y el rival encima: paso atrás para tomar distancia (no si está atacando: ahí se defiende) ---
+    if (mem.far && dist < FAR_GAP && mem.cool === 0){
+      if (room(match, me, away) < 120) mem.far = 0;                                                          // contra la pared no hay a dónde: la usa en lo que sea
+      else if (!oppAttacking && r < 0.08){ startPlan(mem, BACK, "aparta"); runPlan(mem, snap, me, towards); return snap; }
     }
 
     // --- acercarse si está lejos ---
     if (!inRange){
+      // entra corriendo desde lejos, a propósito (T.run, por nivel y estilo: los de presión sí, los que esperan no)
+      if (T.run && dist > RG.runMin && r > 1 - T.run && LIBRE[me.state]){ startPlan(mem, RUN, "corre"); runPlan(mem, snap, me, towards); return snap; }
       // mantener presión; salto ocasional para entrar
       if (closeIsh && r < T.jump){ snap.upPress = true; snap.x = towards; return snap; }
-      // zonificación: a media/larga distancia lanza su arrojadizo (si su especial principal lo es)
-      var pj = (dist > RG.zoning && mem.cool === 0 && R.proj.length && !saving(match, me)) ? payable(match, me, defs, R.proj) : [];   // sin barra no hay especial (2026-12-21)
-      if (pj.length && r < T.special*0.6 && startPlan(mem, planFor(defs, pick(pj, r)), "zona")){ runPlan(mem, snap, me, towards); mem.cool = CL.zoning; return snap; }
+      // A DISTANCIA: con un arrojadizo, una carga y ninguno suyo en pantalla, lo lanza desde lejos. Probabilidad propia del nivel (zone,
+      // 2026-12-22c): antes era special × 0.6 y la CPU normal lanzaba 0.00-0.02 por ronda (qa/runs/2026-12-22c/).
+      var pj = (dist > (mem.far ? FAR_GAP : RG.zoning) && mem.cool === 0 && R.proj.length && !shotOut(match, me) && !saving(match, me)) ? payable(match, me, defs, R.proj, true) : [];
+      if (pj.length && r < (T.zone != null ? T.zone : T.special*0.6) * (mem.far ? 4 : 1) && startPlan(mem, planFor(defs, pick(pj, PGRng.next(mem)), me), "zona")){ runPlan(mem, snap, me, towards); mem.cool = CL.zoning; mem.far = 0; return snap; }
+      if (pj.length && mem.far && (mem.fh = (mem.fh | 0) + 1) < FAR_HOLD) return snap;                      // ya está lejos y con carga: se planta un momento a apuntar
       // entrada con especial que avanza (embestida) a media distancia, de vez en cuando
       // (probabilidad POR CUADRO: tiene que ser baja; antes se lanzaba desde lejos y fallaba casi siempre)
-      var ru = (level >= 2 && dist < RG.close + 10 && mem.cool === 0 && R.rush.length && !saving(match, me)) ? payable(match, me, defs, R.rush) : [];
-      if (ru.length && r < T.special*0.12 && startPlan(mem, planFor(defs, pick(ru, r)), "entrada")){ runPlan(mem, snap, me, towards); mem.cool = CL.special; return snap; }
+      var ru = (level >= 2 && dist < RG.close + 10 && mem.cool === 0 && R.rush.length && !saving(match, me)) ? within(match, defs, payable(match, me, defs, R.rush), dist, T, mem) : [];
+      if (ru.length && r < T.special*0.12 && startPlan(mem, planFor(defs, pick(ru, r), me), "entrada")){ runPlan(mem, snap, me, towards); mem.cool = CL.special; return snap; }
       // ESTILO que guarda distancia (contragolpe / media distancia): espera a que el rival entre, con paciencia limitada
       // (si nadie entra, al rato se acerca: dos CPU que esperan no se quedan quietas hasta el tiempo)
       if (T.keep && dist < T.keep + 12){
@@ -295,11 +396,13 @@
           var hr = heavyReach(defs);
           // golpe largo SOLO cuando el rival viene entrando y ya está a su alcance (su caja + media hurtbox del rival)
           var entra = opp.state === "WALK_F" || opp.state === "DASH" || opp.state === "RUN";
-          if (hr && T.heavy && entra && dist < hr + 18 && mem.cool === 0 && r < T.aggro * T.heavy){ snap.x = towards; snap.punchPress = true; mem.cool = CL.kick; return snap; }
-          if (dist < T.keep - 24 && r < 0.3) snap.x = away; else if (r < 0.05 * T.block) snap.block = true;
+          if (hr && entra && dist < hr + 18 && mem.cool === 0 && r < T.aggro * (T.heavy || 1)){ snap.x = towards; snap.punchPress = true; mem.cool = CL.kick; return snap; }
+          // espera entrando y saliendo de la distancia (2026-12-22c). Antes se quedaba plantada: estos dos estilos (15 luchadores) pasaban un
+          // tercio de la pelea parados frente al rival, con rachas de 2 s
+          var g0 = 0.05 * T.block; feet(match, me, mem, snap, towards, dist < T.keep - 24 ? [0, 0.9, g0] : dist > T.keep ? [0.9, 0, g0] : [0.45, 0.4, g0]);
           return snap;
         }
-      } else if (dist >= T.keep + 12) mem.wait = 0;
+      } else if (dist >= T.keep + 60) mem.wait = 0;                // salir un paso de su distancia no le devuelve la paciencia
       snap.x = towards;
       return snap;
     }
@@ -318,27 +421,31 @@
       // el botón Especial suelta el oculto. Sin barra no gasta el turno: sigue con sus golpes normales.
       var full2 = fullBar(match, me);
       if (r < T.special*0.45 && (full2 || (me.meter >= minSpecialCost(match, me, defs, R) && !saving(match, me)))){
-        var all = payable(match, me, defs, R.rush.concat(R.low, R.grab, R.anti.length && level >= 2 && r < T.special*0.3 ? R.anti : []));
-        var sp1 = full2 ? null : pick(all, PGRng.next(mem)); mem.cool = CL.special;
-        if (sp1 && startPlan(mem, planFor(defs, sp1), "neutral")){ runPlan(mem, snap, me, towards); return snap; }
-        snap.specialPress = true; return snap; }
+        var all = within(match, defs, payable(match, me, defs, R.rush.concat(R.low, R.grab, R.anti.length && level >= 2 && r < T.special*0.3 ? R.anti : [])), dist, T, mem);
+        if (full2 || all.length || !mem.far){                    // si lo único que tiene es la carga guardada para lanzar, no la gasta pegado
+          var sp1 = full2 ? null : pick(all, PGRng.next(mem)); mem.cool = CL.special;
+          if (sp1 && startPlan(mem, planFor(defs, sp1, me), "neutral")){ runPlan(mem, snap, me, towards); return snap; }
+          snap.specialPress = true; return snap; } }
       var In = defs && defs.inputs, cr = In && In.crouch, fw2 = In && In.forward;
-      if (r < T.special + T.aggro){
-        if (T.heavy && fw2 && fw2.punch && r2 < 0.12 * T.heavy){ snap.x = towards; mem.cool = Math.round(CL.kick * (T.cool || 1)); } else mem.cool = Math.round(CL.punch * (T.cool || 1));
-        snap.punchPress = true; return snap; }
-      if (r < T.special + T.aggro*2){ snap.kickPress = true; mem.cool = Math.round(CL.kick * (T.cool || 1));
-        if (T.low && r2 < T.low && cr && cr.kick) snap.down = true;   // patada baja agachada (su abajo+K), si la trae
-        return snap; }
-      // golpe fuerte (adelante+Puño) si el personaje lo trae en sus datos
-      if (r < T.special + T.aggro*2.5 && defs && defs.inputs && defs.inputs.forward && defs.inputs.forward.punch){ snap.x = towards; snap.punchPress = true; mem.cool = CL.kick; return snap; }
+      // qué botón toca: puño, patada (baja agachada si su estilo la pide y la trae) o el fuerte adelante+Puño si lo trae
+      var bt = null, fd = 0;
+      if (r < T.special + T.aggro){ bt = "punch"; if (T.heavy && fw2 && fw2.punch && r2 < 0.12 * T.heavy) fd = 1; }
+      else if (r < T.special + T.aggro*2){ bt = "kick"; if (T.low && r2 < T.low && cr && cr.kick) snap.down = true; }
+      else if (r < T.special + T.aggro*2.5 && fw2 && fw2.punch){ bt = "punch"; fd = 1; }
+      if (bt){
+        var go = snap.down ? { btn:bt, fwd:0 } : fitting(match, defs, RG, T, mem, bt, fd, dist);
+        if (!go){ mem.mvX = 1; mem.mvT = 13; feet(match, me, mem, snap, towards, [1, 0, 0]); return snap; }   // ninguno de sus golpes llega desde aquí: da un paso
+        if (go.fwd) snap.x = towards;
+        snap[go.btn === "kick" ? "kickPress" : "punchPress"] = true;
+        mem.cool = Math.round((go.btn === "kick" || go.fwd ? CL.kick : CL.punch) * (T.cool || 1)); return snap;
+      }
     }
 
-    // --- microespaciamiento: no quedarse pegado ---
-    if (dist < T.minGap && r < 0.20 + T.spaceBack){ snap.x = away; return snap; }
-    var dn = Math.min(0.45, 0.25 * (T.dance || 1));             // el estilo cambia cuánto "baila" y cuánto se cubre
-    if (r < dn){ snap.x = (r < dn / 2 ? towards : away); }        // bailar un poco
-    // bloquear por defecto de vez en cuando (difícil es más sólido)
-    else if (r < dn + (level-1)*0.08*(T.block || 1)){ snap.block = true; }
+    // --- mientras espera su turno: microespaciamiento (no quedarse pegado), baile y guardia, en pasos sostenidos ---
+    // el estilo cambia cuánto "baila" y cuánto se cubre; pegado se aparta, y algunas veces de un salto atrás (T.hop)
+    var dn = Math.min(0.45, 0.25 * (T.dance || 1)), pegado = dist < T.minGap, gd = (level-1)*0.08*(T.block || 1);
+    if (pegado && !(mem.mvT > 0) && r < (T.hop || 0) * T.spaceBack && room(match, me, away) > 110){ startPlan(mem, BACK, "salto atrás"); runPlan(mem, snap, me, towards); return snap; }
+    feet(match, me, mem, snap, towards, pegado ? [0, 0.20 + T.spaceBack + dn / 2, gd] : [dn / 2, dn / 2, gd]);
     return snap;
   }
 

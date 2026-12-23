@@ -1,6 +1,6 @@
 # CONTINUAR AQUÍ · Legend of Presos — El Escape de Puente Grande
 
-Estado al 2026-12-22b (10.ª entrega). Rama de GitHub: `puente-grande-leyendas-de-presos-26` (solo este juego; no comparte historia con
+Estado al 2026-12-22c (11.ª entrega). Rama de GitHub: `puente-grande-leyendas-de-presos-26` (solo este juego; no comparte historia con
 las otras ramas del repositorio, que son otro juego).
 
 ## Lee primero (en este orden, y no más)
@@ -17,7 +17,7 @@ No abras los HTML con `file://`.
 
 ## Probar
 ```bash
-npm run test:todo              # las 24 suites en Node, hasta 4 a la vez (≈25 s); con --navegador, + 4 en Chromium de una en una (≈6 min)
+npm run test:todo              # las 25 suites en Node, hasta 4 a la vez (≈30 s); con --navegador, + 6 en Chromium de una en una (≈8 min)
 node tools/correr_todo.mjs --navegador --guardar qa/runs/AAAA-MM-DD   # + Chromium real, guarda la evidencia
 npm run test:navegador         # solo la de Chromium (necesita Playwright; PG_CHROMIUM=/ruta si hace falta)
 npm run manifest:check         # integridad contra MANIFEST_SHA256.txt
@@ -55,7 +55,7 @@ Suavizado y reloj del dibujo (8.ª entrega): con velocidad < 100 % `engine/pg_ga
 actual (`lerpBegin/lerpCommit/lerpApply/lerpRestore`; solo posiciones de luchadores, proyectiles y cámara; se restauran
 exactas antes de seguir) y `engine/pg_render.js` multiplica su `dt` por `timeK` (= velocidad). Se apaga con
 `gameSpeed.smooth: false`. Pruebas: `npm run test:suavizado`; tirón medido en Chromium:
-`qa/runs/2026-12-21d/suavizado_navegador.mjs`. Reto Bluetooth: protocolo `VERSION = 3` en `engine/pg_net.js`; la sala
+`qa/runs/2026-12-21d/suavizado_navegador.mjs`. Reto Bluetooth: protocolo `VERSION = 4` en `engine/pg_net.js` (desde la 11.ª entrega: con otra versión la sala no arranca); la sala
 anuncia `sp: 1` (aplica la velocidad del anfitrión) y avisa de versiones distintas; prueba con dos pestañas:
 `npm run test:retobt`. Si vuelves a cambiar la simulación, sube `VERSION`.
 
@@ -70,6 +70,22 @@ anuncia `sp: 1` (aplica la velocidad del anfitrión) y avisa de versiones distin
 - Precarga de imágenes: `PGLoader.matchSources/warm/cool`, tope `render.warmMpx` (millones de píxeles; 0 la apaga).
 - Pruebas: `npm run test:respuesta` y `npm run test:respuesta-navegador`. Mediciones: `qa/runs/2026-12-22b/latencia.mjs`, `orden.mjs`,
   `subidas.mjs`, `toque_a_golpe.mjs`. En un teléfono: Opciones › Pantalla › Medidor de respuesta.
+
+## Ataques a distancia, botón Especial y CPU (11.ª entrega)
+Todo lo nuevo se genera con herramientas repetibles (`--check` comprueba sin escribir); no edites esos `char.json` a mano:
+- `tools/soltar_proyectiles.py`: quién lanza, desde qué cuadro y con qué dibujo (`data/fx_library.json`). 11 luchadores no tienen arte
+  de proyectil: no inventes uno, pídeselo al usuario.
+- `tools/sofi_ataques.py`: estrella de Sofi y los ataques del Modo Vestía (`inputs.vestia` = sus listas cuando está transformada).
+- `tools/alcance_especiales.py`: paso adelante (`advance`) de los 21 golpes que se quedaban cortos.
+- `tools/golpes_salto.py`: golpes de salto que se sostienen.
+Reglas del motor (`engine/pg_sim.js`, claves en `data/config.json` → `timing` y `hit`, cada una explicada en su `_doc`): Especial y Súper se
+guardan 40 cuadros; atacar suelta la guardia; `specialByButton` elige un especial que llegue; el oculto sale por comando o botón con la
+barra llena; `nearX` y `airFloor` ajustan las cajas. La CPU (`engine/pg_ai.js`) mueve los pies en pasos sostenidos, corre a propósito y
+guarda cargas para lanzar (`ai.levels.*.far/know/run/hop`, `ai.range`).
+- Equilibrio: `node tools/equilibrio.mjs` (torneo) y `--calibrar todos --semillas 3 --limite 1.25` (con 1 semilla el ajuste persigue el
+  azar: 80 peleas por luchador se mueven ±11 puntos). Dificultad: `qa/runs/2026-12-22b/equilibrio.mjs`.
+- Pruebas: `npm run test:distancia`, `test:distancia-navegador`, `test:pantallas`. Mutantes: `qa/runs/2026-12-22c/mutar_distancia.py`.
+- Al cambiar la simulación: sube `VERSION` en `engine/pg_net.js` y vuelve a sacar la huella (`node tools/acabado_test.mjs --huella`).
 
 ## Sofi, Modo Vestía (10.ª entrega)
 `assets/combat/sofi/sofi.char.json` → `autoTransform` (movimiento y a qué vida), `modo_vestia.transformFrame`, `inputs.airVestia`. Los 8

@@ -1,0 +1,45 @@
+# agachado.mjs — entrega10 = la 10.ª (commit fcfb558), entrega11 = esta
+
+$ node agachado.mjs entrega10 
+agachado cubriéndose ↙   punch  barra 100  {"especial":41,"normal":0,"nada":0} personaje_08.seq_1 wasirris.seq_1 valentina_niebla.especial_palma_niebla
+agachado cubriéndose ↙   punch  barra 0    {"especial":0,"normal":41,"nada":0} 
+agachado cubriéndose ↙   kick   barra 100  {"especial":37,"normal":4,"nada":0} personaje_08.seismic wasirris.tackle valentina_niebla.tackle
+agachado cubriéndose ↙   kick   barra 0    {"especial":0,"normal":41,"nada":0} 
+agachado ↓               punch  barra 100  {"especial":0,"normal":41,"nada":0} 
+agachado ↓               punch  barra 0    {"especial":0,"normal":41,"nada":0} 
+agachado ↓               kick   barra 100  {"especial":0,"normal":41,"nada":0} 
+agachado ↓               kick   barra 0    {"especial":0,"normal":41,"nada":0} 
+agachado hacia él ↘      punch  barra 100  {"especial":40,"normal":1,"nada":0} personaje_08.fireball wasirris.pulso_analitico valentina_niebla.paso_fantasma
+agachado hacia él ↘      punch  barra 0    {"especial":0,"normal":41,"nada":0} 
+agachado hacia él ↘      kick   barra 100  {"especial":26,"normal":15,"nada":0} personaje_08.flying_special tobi.flying_special semillas.flying_special
+agachado hacia él ↘      kick   barra 0    {"especial":0,"normal":41,"nada":0} 
+caminando →              punch  barra 100  {"especial":0,"normal":41,"nada":0} 
+caminando →              punch  barra 0    {"especial":0,"normal":41,"nada":0} 
+caminando →              kick   barra 100  {"especial":0,"normal":41,"nada":0} 
+caminando →              kick   barra 0    {"especial":0,"normal":41,"nada":0} 
+caminando ←              punch  barra 100  {"especial":0,"normal":41,"nada":0} 
+caminando ←              punch  barra 0    {"especial":0,"normal":41,"nada":0} 
+caminando ←              kick   barra 100  {"especial":0,"normal":41,"nada":0} 
+caminando ←              kick   barra 0    {"especial":0,"normal":41,"nada":0} 
+
+$ node agachado.mjs entrega11 
+agachado cubriéndose ↙   punch  barra 100  {"especial":0,"normal":41,"nada":0} 
+agachado cubriéndose ↙   punch  barra 0    {"especial":0,"normal":41,"nada":0} 
+agachado cubriéndose ↙   kick   barra 100  {"especial":0,"normal":41,"nada":0} 
+agachado cubriéndose ↙   kick   barra 0    {"especial":0,"normal":41,"nada":0} 
+agachado ↓               punch  barra 100  {"especial":0,"normal":41,"nada":0} 
+agachado ↓               punch  barra 0    {"especial":0,"normal":41,"nada":0} 
+agachado ↓               kick   barra 100  {"especial":0,"normal":41,"nada":0} 
+agachado ↓               kick   barra 0    {"especial":0,"normal":41,"nada":0} 
+agachado hacia él ↘      punch  barra 100  {"especial":0,"normal":41,"nada":0} 
+agachado hacia él ↘      punch  barra 0    {"especial":0,"normal":41,"nada":0} 
+agachado hacia él ↘      kick   barra 100  {"especial":0,"normal":41,"nada":0} 
+agachado hacia él ↘      kick   barra 0    {"especial":0,"normal":41,"nada":0} 
+caminando →              punch  barra 100  {"especial":0,"normal":41,"nada":0} 
+caminando →              punch  barra 0    {"especial":0,"normal":41,"nada":0} 
+caminando →              kick   barra 100  {"especial":0,"normal":41,"nada":0} 
+caminando →              kick   barra 0    {"especial":0,"normal":41,"nada":0} 
+caminando ←              punch  barra 100  {"especial":0,"normal":41,"nada":0} 
+caminando ←              punch  barra 0    {"especial":0,"normal":41,"nada":0} 
+caminando ←              kick   barra 100  {"especial":0,"normal":41,"nada":0} 
+caminando ←              kick   barra 0    {"especial":0,"normal":41,"nada":0} 

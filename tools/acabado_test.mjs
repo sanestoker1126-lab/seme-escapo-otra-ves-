@@ -306,7 +306,7 @@ console.log("\n=== I) HUELLA DE LA SIMULACIÓN (12 combates CPU contra CPU compl
 {
   // Medida el 2026-12-22 con el commit 5f33293 (8.ª entrega, antes de esta) y con este código: iguales. Si cambias la
   // simulación A PROPÓSITO (daños, tiempos, IA), actualiza HUELLA con: node tools/acabado_test.mjs --huella
-  const HUELLA = "5a7eaafc1426bb8c2cc8ef15f27ac2681811c589";
+  const HUELLA = "3da7025b183717c96a90ecf95a703724d7f038a2";   // 11.ª entrega (2026-12-22c): el combate cambió a propósito
   const hfx = J("data/hidden_particle_fx.json");
   const sb = { console: { log(){}, info(){}, warn(){}, error: console.error }, Math, Object, Array, Number, String, Boolean, JSON, Date };
   sb.window = sb; sb.self = sb; vm.createContext(sb);
@@ -328,7 +328,7 @@ console.log("\n=== I) HUELLA DE LA SIMULACIÓN (12 combates CPU contra CPU compl
   }
   const total = all.digest("hex");
   if (process.argv.includes("--huella")) console.log(lines.join("\n") + "\nHUELLA = " + total);
-  ok(ids.length >= 12 && total === HUELLA, `huella ${total.slice(0, 16)}… = la de la 8.ª entrega (${lines.length} combates): la calidad gráfica no toca la simulación`);
+  ok(ids.length >= 12 && total === HUELLA, `huella ${total.slice(0, 16)}… = la guardada (${lines.length} combates): la calidad gráfica no toca la simulación`);
 }
 
 console.log(fails ? `\n${fails} FALLA(S)` : "\nTODO OK — calidad gráfica (nitidez, red de seguridad con memoria, luz de escenario, sombras y marcador) sin tocar la simulación");

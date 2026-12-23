@@ -32,6 +32,10 @@
   function el(tag, cls, html){ var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function key(label){ return '<span class="pg-key">' + esc(label) + '</span>'; }
+  // CON QUÉ SE JUEGA (2026-12-22c): "mando" si hay uno conectado, "tactil" si van los botones en pantalla, "teclado" si no. Los letreros
+  // de los menús salen de ahí: en el teléfono la lista de comandos decía AD, W, J… y no los botones que se tienen delante.
+  function device(){ return (global.PGGamepad && PGGamepad.connected && PGGamepad.connected() > 0) ? "mando" : (global.PGTouch && PGTouch.wanted && PGTouch.wanted()) ? "tactil" : "teclado"; }
+  function btnName(a){ var L = device() === "tactil" ? PGTouch.labels() : BTN; return L[a] || BTN[a] || a; }
   var REDUCED = !!(global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches);
   var TOUCH = !!(global.matchMedia && global.matchMedia("(pointer: coarse)").matches);
 
@@ -215,7 +219,7 @@
     if (mv.some(function(m){ return m.type === "command_grab"; })) t.push(["grab", "Llave de comando"]);
     if (mv.some(function(m){ return m.special && m.guardType === "low"; })) t.push(["low", "Golpe bajo"]);
     if (mv.some(function(m){ return m.seqNext; })) t.push(["seq", "Secuencia 3 etapas"]);
-    if ((def.inputs.hidden || []).length) t.push(["hid", "Arcano oculto en MAX"]);
+    if ((def.inputs.hidden || []).length) t.push(["hid", "Arcano oculto con la barra llena"]);
     return t;
   }
   var TRAIT_ICON = {
@@ -236,8 +240,7 @@
     node.setAttribute("aria-label", ch.name + (pf.alias ? ", " + pf.alias : "") + (pf.reo ? ", reo " + pf.reo : "") + (badge ? ", " + badge.toLowerCase() : ""));
     node.innerHTML = '<span class="pg-card-ruler" aria-hidden="true"></span><span class="pg-card-face" aria-hidden="true"></span>' +
       '<span class="pg-card-top" aria-hidden="true"><i>CEFERESO</i><em>' + (pf.reo ? "N.º " + esc(pf.reo) : "S/N") + '</em></span>' +
-      (badge ? '<span class="pg-card-stamp ' + (ch.provisional ? "pg-prov" : "pg-secret") + '">' + esc(badge) + '</span>' : '') +
-      '<span class="pg-card-plate"><b class="pg-card-name">' + esc(ch.name) + '</b>' +
+      '<span class="pg-card-plate">' + (badge ? '<span class="pg-card-stamp ' + (ch.provisional ? "pg-prov" : "pg-secret") + '">' + esc(badge) + '</span>' : '') + '<b class="pg-card-name">' + esc(ch.name) + '</b>' +
       '<small class="pg-card-alias">' + esc(pf.alias || "sin alias") + '</small>' +
       '<span class="pg-card-traits" aria-hidden="true"></span></span>';
     setMug(node.querySelector(".pg-card-face"), ch);
@@ -253,6 +256,8 @@
   var GENERIC_MOVE = { fireball: "Proyectil", super: "Súper", tackle: "Embestida", dm_oculto: "Súper oculto" };
   function moveLabel(id, mv){
     if (mv && mv.name) return mv.name;
+    // «fireball» sin proyectil en sus datos (El Toker, Morado Urbano, Negrito Nito) es un golpe de cerca: decía «Proyectil» y no lanza nada (2026-12-22c)
+    if (id === "fireball" && mv && !mv.spawns) return "Golpe especial";
     var ex = /_ex$/.test(id), base = ex ? id.slice(0, -3) : id;
     var t = GENERIC_MOVE[base] || base.replace(/_/g, " ").replace(/^./, function(c){ return c.toUpperCase(); });
     return ex ? t + " EX" : t;
@@ -761,6 +766,9 @@
   };
   P.navFocus = function(dir){
     if (!this._foci || !this._foci.length) return;
+    // COMANDOS: la lista no tiene nada que enfocar; con teclado o mando no había forma de bajar por ella
+    var LC = this._scene === "commands" && (dir === "up" || dir === "down") && this.root.querySelector("#c-list");
+    if (LC){ var y0 = LC.scrollTop; LC.scrollTop = y0 + (dir === "down" ? 96 : -96); if (LC.scrollTop !== y0) return; }
     var cur = this._foci[this._fi]; if (!cur){ this._fi = 0; this._paintFocus(); return; }
     if (cur.tagName === "INPUT" && cur.type === "range" && (dir === "left" || dir === "right")){
       var step = (+cur.max - +cur.min) / 20 || 1; cur.value = +cur.value + (dir === "right" ? step : -step); cur.dispatchEvent(new Event("input")); return;
@@ -1355,7 +1363,7 @@
       var rows = (def.inputs.specials || []).slice(0, 3).map(function(s){ return [def.moves[s.move], s]; })
         .concat((def.inputs.supers || []).slice(0, 1).map(function(s){ return [def.moves[s.move], s, "★ "]; }));
       ul.innerHTML = rows.filter(function(r){ return r[0]; }).map(function(r){
-        return '<li><b>' + (r[2] || "") + esc(moveLabel(r[1].move, r[0])) + '</b><span class="pg-in">' + (MOTION[r[1].motion] || "") + " " + (BTN[r[1].button] || "") + '</span></li>'; }).join("");
+        return '<li><b>' + (r[2] || "") + esc(moveLabel(r[1].move, r[0])) + '</b><span class="pg-in">' + (MOTION[r[1].motion] || "") + " " + (r[1].button ? btnName(r[1].button) : "") + '</span></li>'; }).join("");
       tr.innerHTML = traitsOf(def).map(function(t){ return '<span class="pg-trait">' + traitIcon(t[0]) + t[1] + '</span>'; }).join("");
       fitDossier(box);
       if (global.ResizeObserver && !box._pgFit){ box._pgFit = new global.ResizeObserver(function(){ fitDossier(box); }); box._pgFit.observe(box); }
@@ -1435,18 +1443,20 @@
         (res.desync >= 0 ? " · se perdió la sincronía" : "") + '</small></div>'; }
     main.innerHTML = banner + '<p class="pg-netnotice" hidden aria-live="polite"></p><div class="pg-duel">' + this._fileHTML(0, me === 0 ? "1P · TÚ" : "1P") + '<div class="pg-vsmark">VS</div>' + this._fileHTML(1, me === 1 ? "2P · TÚ" : "2P") + '</div>' +
       '<div class="pg-roster-head"><b>ELIGE TU LUCHADOR</b><small>DESLIZA · TOCA PARA ELEGIR</small></div><div class="pg-cells"></div>' +
-      '<div class="pg-bar"><div class="pg-field pg-stagecyc">Escenario <div class="pg-cyc" id="s-stage">' + (me === 0 ? '<button class="pgb ghost pg-cyc-b" data-d="-1" aria-label="Escenario anterior">‹</button>' : '') +
+      '<div class="pg-bar"><div class="pg-field pg-stagecyc"><span class="pg-flab">Escenario</span> <div class="pg-cyc" id="s-stage">' + (me === 0 ? '<button class="pgb ghost pg-cyc-b" data-d="-1" aria-label="Escenario anterior">‹</button>' : '') +
       '<span class="pg-cyc-v"></span>' + (me === 0 ? '<button class="pgb ghost pg-cyc-b" data-d="1" aria-label="Escenario siguiente">›</button>' : '') + '</div></div>' +
       '<div class="pg-bar-actions"><span class="pg-netwait"></span><button class="pgb ghost" id="n-leave">Salir</button><button class="pgb prim" id="s-go">¡Listo!</button></div></div>';
     scr.appendChild(main);
     var files = main.querySelectorAll(".pg-file"), prev = [new Preview(files[0].querySelector("canvas"), { showcase: true }), new Preview(files[1].querySelector("canvas"), { flip: true, showcase: true })];
     Loop.add(function(t){ prev[0].draw(t); prev[1].draw(t); });
     var playable = this._playable(), cells = main.querySelector(".pg-cells"), wait = main.querySelector(".pg-netwait"), go = main.querySelector("#s-go"), note = main.querySelector(".pg-netnotice");
-    // aviso visible: versiones distintas (la pelea se puede desincronizar) o rival sin "Velocidad del combate" (se juega a 100 %)
+    // aviso visible: versiones distintas (2026-12-22c: además NO deja empezar; con golpes distintos la pelea se rompería seguro) o rival
+    // sin "Velocidad del combate" (se juega a 100 %)
     this._netNote = function(){ if (self._scene !== "netlobby") return; var v = self._netVer, t = "";
-      if (v) t = "Tu rival tiene otra versión del juego (" + v.theirs + "; la tuya: " + v.mine + "). Instalen la misma APK en los dos teléfonos o la pelea se puede desincronizar.";
-      if (me === 0 && L.sp[them] === false) t += (t ? " " : "") + "Su versión no tiene «Velocidad del combate»: este reto va a 100 %.";
-      if (L.qk[them] === false) t += (t ? " " : "") + "El otro teléfono tiene una versión anterior: en este reto los golpes salen con preparación y Sofi no se transforma sola.";
+      if (v) t = "Tu rival tiene otra versión del juego (" + v.theirs + "; la tuya: " + v.mine + ") y sus golpes no son los mismos: el reto no puede empezar. Instalen la misma APK en los dos teléfonos.";
+      go.disabled = !!v;
+      if (!v && me === 0 && L.sp[them] === false) t += (t ? " " : "") + "Su versión no tiene «Velocidad del combate»: este reto va a 100 %.";
+      if (!v && L.qk[them] === false) t += (t ? " " : "") + "El otro teléfono tiene una versión anterior: en este reto los golpes salen con preparación y Sofi no se transforma sola.";
       note.textContent = t; note.hidden = !t; };
     if (!L.pick[me]) L.pick[me] = (playable.find(function(c){ return c.id === self.store.get("lastP1"); }) || playable[0]).id;
     enableRosterRail(cells, null);
@@ -1457,16 +1467,16 @@
       [0, 1].forEach(function(s){ var id = L.pick[s]; if (shown[s] !== id){ shown[s] = id; var ch = id ? self._char(id) : null; prev[s].set(ch); self._fillDossier(files[s].querySelector(".pg-dossier"), ch); }
         files[s].classList.toggle("active", s === me); });
       cells.querySelectorAll(".pg-cell").forEach(function(c){ c.classList.toggle(me === 0 ? "pick1" : "pick2", c.dataset.id === L.pick[me]); });
-      var st = STAGES[L.stage] || STAGES[0]; main.querySelector("#s-stage .pg-cyc-v").innerHTML = '<i class="pg-swatch" style="background:' + st.c + '"></i>' + esc(st.n);
+      var st = STAGES[L.stage] || STAGES[0]; main.querySelector("#s-stage .pg-cyc-v").innerHTML = stageLabel(st);
       go.textContent = L.ready[me] ? "Cancelar" : "¡Listo!"; go.classList.toggle("prim", !L.ready[me]);
       wait.textContent = !L.pick[them] ? "Tu rival está eligiendo…" : L.ready[them] ? "Tu rival está listo" : L.ready[me] ? "Esperando a tu rival…" : "";
       self._netNote();
     }
     main.querySelectorAll("#s-stage .pg-cyc-b").forEach(function(b){ b.addEventListener("click", function(){ L.stage = (L.stage + (+b.dataset.d) + STAGES.length) % STAGES.length; PGNet.send({ t: "stage", i: L.stage }); self._sfx("ui"); paint(); }); });
     this._click(main, "#n-leave", function(){ self._sfx("cancel"); PGNet.close(); self._netL = null; self.title(); });
-    go.addEventListener("click", function(){ self._sfx("confirm"); L.ready[me] = !L.ready[me]; PGNet.send({ t: "ready", on: L.ready[me], id: L.pick[me], sp: 1, qk: 1 }); paint(); maybeStart(); });
+    go.addEventListener("click", function(){ if (self._netVer) return; self._sfx("confirm"); L.ready[me] = !L.ready[me]; PGNet.send({ t: "ready", on: L.ready[me], id: L.pick[me], sp: 1, qk: 1 }); paint(); maybeStart(); });
     function maybeStart(){
-      if (me !== 0 || !L.ready[0] || !L.ready[1] || !L.pick[0] || !L.pick[1]) return;
+      if (me !== 0 || self._netVer || !L.ready[0] || !L.ready[1] || !L.pick[0] || !L.pick[1]) return;
       var start = { t: "start", seed: (Math.random() * 4294967296) >>> 0, p1: L.pick[0], p2: L.pick[1], stage: L.stage,
         cfg: { roundsToWin: self.store.get("roundsToWin") || 2, roundTime: self.store.get("roundTime") || 99, gameSpeed: L.sp[1] ? (self.store.get("gameSpeed") || "80") : "100",
                quick: (L.qk[1] && self.store.get("hitResponse") !== "slow") ? 1 : 0, vestia: L.qk[1] ? 1 : 0 } };
@@ -1487,7 +1497,7 @@
     };
     PGNet.send({ t: "pick", id: L.pick[me], sp: 1, qk: 1 }); if (me === 0) PGNet.send({ t: "stage", i: L.stage }); PGNet.send({ t: "hi", sp: 1, qk: 1 });
     paint(); centerRosterCard(cells, L.pick[me], false);
-    this._armFocus("#s-go");
+    this._fitBar(main); this._armFocus("#s-go");
   };
   // pausa en red: la pelea NO se congela (el otro teléfono esperaría); se puede seguir o abandonar
   P.netPause = function(){
@@ -1508,10 +1518,10 @@
     main.innerHTML = '<div class="pg-duel">' + this._fileHTML(0, "1P") + '<div class="pg-vsmark">VS</div>' + this._fileHTML(1, cpu ? (mode === "training" ? "MANIQUÍ" : "CPU") : "2P") + '</div>' +
       '<div class="pg-roster-head"><b>ARCHIVO DE COMBATE</b><small>DESLIZA PARA EXPLORAR</small></div><div class="pg-cells" aria-label="Cartas de peleadores"></div>' +
       '<div class="pg-bar">' +
-      (arcade ? '<div class="pg-field">Formato <div class="pg-seg" id="s-arcfmt"></div></div>' : '') +
-      (cpu ? '<div class="pg-field">CPU <div class="pg-seg" id="s-diff"></div></div>' : '') +
-      '<div class="pg-field pg-stagecyc">Escenario <div class="pg-cyc" id="s-stage"><button class="pgb ghost pg-cyc-b" data-d="-1" aria-label="Escenario anterior">‹</button><span class="pg-cyc-v"></span><button class="pgb ghost pg-cyc-b" data-d="1" aria-label="Escenario siguiente">›</button></div></div>' +
-      '<div class="pg-bar-actions"><button class="pgb ghost" id="s-back">Volver</button><button class="pgb ghost" id="s-rnd" title="Luchador al azar para la ficha activa">Al azar</button><button class="pgb ghost" id="s-traje" title="Cambiar de traje (solo la ropa: golpes y tiempos iguales)" disabled>Traje</button><button class="pgb" id="s-cine" title="Ver cinemática de este luchador">Cinemática</button><button class="pgb" id="s-cmds">Comandos</button><button class="pgb prim" id="s-go" disabled>Pelear</button></div></div>';
+      (arcade ? '<div class="pg-field"><span class="pg-flab">Formato</span> <div class="pg-seg" id="s-arcfmt"></div></div>' : '') +
+      (cpu ? '<div class="pg-field"><span class="pg-flab">CPU</span> <div class="pg-seg" id="s-diff"></div></div>' : '') +
+      '<div class="pg-field pg-stagecyc"><span class="pg-flab">Escenario</span> <div class="pg-cyc" id="s-stage"><button class="pgb ghost pg-cyc-b" data-d="-1" aria-label="Escenario anterior">‹</button><span class="pg-cyc-v"></span><button class="pgb ghost pg-cyc-b" data-d="1" aria-label="Escenario siguiente">›</button></div></div>' +
+      '<div class="pg-bar-actions"><button class="pgb ghost" id="s-back">Volver</button><button class="pgb ghost pg-sec" id="s-rnd" title="Luchador al azar para la ficha activa">Al azar</button><button class="pgb ghost pg-sec" id="s-traje" title="Cambiar de traje (solo la ropa: golpes y tiempos iguales)" disabled>Traje</button><button class="pgb pg-sec" id="s-cine" title="Ver cinemática de este luchador">Cinemática</button><button class="pgb pg-sec" id="s-cmds">Comandos</button><button class="pgb prim" id="s-go" disabled>Pelear</button></div></div>';
     scr.appendChild(main); this._hints(scr, ["nav", "ok", "back"]);
     var files = main.querySelectorAll(".pg-file");
     var prev = [new Preview(files[0].querySelector("canvas"), { showcase: true }), new Preview(files[1].querySelector("canvas"), { flip: true, showcase: true })];
@@ -1544,11 +1554,7 @@
     }
     if (cpu){ this._seg(main.querySelector("#s-diff"), DIFF, this.sel.difficulty - 1, function(i){ self.sel.difficulty = i + 1; self.store.set("difficulty", i + 1); }); }
     // escenario: selector compacto ‹ nombre › (antes una fila de 10 botones que no cabía en el teléfono)
-    var cycV = main.querySelector("#s-stage .pg-cyc-v");
-    function paintStage(){ var st = STAGES[self.sel.stage]; cycV.innerHTML = '<i class="pg-swatch" style="background:' + st.c + '"></i>' + esc(st.n) + '<small>' + (self.sel.stage + 1) + '/' + STAGES.length + '</small>'; }
-    main.querySelectorAll("#s-stage .pg-cyc-b").forEach(function(b){ b.addEventListener("click", function(){
-      self.sel.stage = (self.sel.stage + (+b.dataset.d) + STAGES.length) % STAGES.length; self.store.set("stage", self.sel.stage); self._sfx("ui"); paintStage(); }); });
-    paintStage();
+    this._stageCycle(main.querySelector("#s-stage"));
     this._click(main, "#s-rnd", function(){ self._sfx("ui");
       var other = self.sel.slot === 0 ? self.sel.p2 : self.sel.p1, pool = playable.filter(function(c){ return c.id !== other; });
       var c = pool[Math.floor(Math.random() * pool.length)]; if (!c) return;
@@ -1594,8 +1600,8 @@
         var a = c.dataset.id === self.sel.p1, b = c.dataset.id === self.sel.p2;
         c.classList.toggle("pick1", a); c.classList.toggle("pick2", b);
         var mk = c.querySelectorAll(".pg-mk"); for (var k = 0; k < mk.length; k++) mk[k].remove();
-        if (a) c.insertAdjacentHTML("beforeend", '<span class="pg-mk a">1P</span>');
-        if (b) c.insertAdjacentHTML("beforeend", '<span class="pg-mk b">' + (cpu ? "CPU" : "2P") + '</span>');
+        if (a) c.insertAdjacentHTML("afterbegin", '<span class="pg-mk a">1P</span>');
+        if (b) c.insertAdjacentHTML("afterbegin", '<span class="pg-mk b">' + (cpu ? "CPU" : "2P") + '</span>');
       });
       main.querySelector("#s-go").disabled = arcade ? !self.sel.p1 : !(self.sel.p1 && self.sel.p2);
     }
@@ -1610,6 +1616,7 @@
     if (!this.sel.trajes) this.sel.trajes = [null, null];
     refresh();
     centerRosterCard(cells, self.sel.slot === 0 ? (self.sel.p1 || self.sel.p2) : (self.sel.p2 || self.sel.p1), false);
+    this._fitBar(main);
     this._armFocus(arcade ? (this.sel.p1 ? "#s-go" : ".pg-cell") : (this.sel.p1 && this.sel.p2 ? "#s-go" : ".pg-cell"));
   };
   // control segmentado reutilizable
@@ -1630,10 +1637,9 @@
     main.innerHTML = '<div class="pg-duel">' + this._fileHTML(0, "Tu Equipo") + '<div class="pg-vsmark">VS</div>' + this._fileHTML(1, "Bandas CPU") + '</div>' +
       '<div class="pg-roster-head"><b>ARCHIVO DE COMBATE</b><small>DESLIZA PARA EXPLORAR</small></div><div class="pg-cells" aria-label="Cartas de peleadores"></div>' +
       '<div class="pg-bar">' +
-      '<div class="pg-field">Formato <div class="pg-seg" id="at-fmt"></div></div>' +
-      '<div class="pg-field">Dificultad <div class="pg-seg" id="at-diff"></div></div>' +
-      '<button class="pgb" id="at-rnd">Trío al azar</button>' +
-      '<div class="pg-bar-actions"><button class="pgb ghost" id="at-back">Volver</button><button class="pgb prim" id="at-go">Empezar Arcade</button></div></div>';
+      '<div class="pg-field"><span class="pg-flab">Formato</span> <div class="pg-seg" id="at-fmt"></div></div>' +
+      '<div class="pg-field"><span class="pg-flab">Dificultad</span> <div class="pg-seg" id="at-diff"></div></div>' +
+      '<div class="pg-bar-actions"><button class="pgb ghost" id="at-back">Volver</button><button class="pgb pg-sec" id="at-rnd">Trío al azar</button><button class="pgb prim" id="at-go">Empezar Arcade</button></div></div>';
     scr.appendChild(main); this._hints(scr, ["nav", "ok", "back"]);
     var files = main.querySelectorAll(".pg-file");
     var prev = [new Preview(files[0].querySelector("canvas"), { showcase: true }), new Preview(files[1].querySelector("canvas"), { flip: true, showcase: true })];
@@ -1703,12 +1709,12 @@
         var idx = S.team1.indexOf(c.dataset.id);
         c.classList.toggle("pick1", idx >= 0);
         var mk = c.querySelectorAll(".pg-mk"); for (var k = 0; k < mk.length; k++) mk[k].remove();
-        if (idx >= 0) c.insertAdjacentHTML("beforeend", '<span class="pg-mk a">' + (idx + 1) + '</span>');
+        if (idx >= 0) c.insertAdjacentHTML("afterbegin", '<span class="pg-mk a">' + (idx + 1) + '</span>');
       });
       main.querySelector("#at-go").disabled = (S.team1.length < N);
     }
     refresh(); centerRosterCard(cells, S.team1[S.slot] || S.team1[0], false);
-    this._armFocus("#at-go");
+    this._fitBar(main); this._armFocus("#at-go");
   };
 
   P.teamSelect = function(){
@@ -1720,9 +1726,9 @@
     var main = el("div", "pg-main");
     main.innerHTML = '<div class="pg-duel">' + this._fileHTML(0, "Equipo 1P") + '<div class="pg-vsmark">VS</div>' + this._fileHTML(1, "Equipo rival") + '</div>' +
       '<div class="pg-roster-head"><b>ARCHIVO DE COMBATE</b><small>DESLIZA PARA EXPLORAR</small></div><div class="pg-cells" aria-label="Cartas de peleadores"></div>' +
-      '<div class="pg-bar"><div class="pg-field">Rival <div class="pg-seg" id="t-vs"></div></div><div class="pg-field" id="t-difff">CPU <div class="pg-seg" id="t-diff"></div></div>' +
-      '<div class="pg-field">Escenario <div class="pg-seg" id="t-stage"></div></div>' +
-      '<div class="pg-bar-actions"><button class="pgb ghost" id="t-back">Volver</button><button class="pgb ghost" id="t-order" aria-pressed="false">Orden</button><button class="pgb" id="t-cmds">Comandos</button><button class="pgb prim" id="t-go" disabled>Pelear</button></div></div>';
+      '<div class="pg-bar"><div class="pg-field"><span class="pg-flab">Rival</span> <div class="pg-seg" id="t-vs"></div></div><div class="pg-field" id="t-difff"><span class="pg-flab">CPU</span> <div class="pg-seg" id="t-diff"></div></div>' +
+      '<div class="pg-field pg-stagecyc"><span class="pg-flab">Escenario</span> <div class="pg-cyc" id="t-stage"><button class="pgb ghost pg-cyc-b" data-d="-1" aria-label="Escenario anterior">‹</button><span class="pg-cyc-v"></span><button class="pgb ghost pg-cyc-b" data-d="1" aria-label="Escenario siguiente">›</button></div></div>' +
+      '<div class="pg-bar-actions"><button class="pgb ghost" id="t-back">Volver</button><button class="pgb ghost pg-sec" id="t-order" aria-pressed="false">Orden</button><button class="pgb pg-sec" id="t-cmds">Comandos</button><button class="pgb prim" id="t-go" disabled>Pelear</button></div></div>';
     scr.appendChild(main); this._hints(scr, ["nav", "ok", "back"]);
     var files = main.querySelectorAll(".pg-file");
     // en cada ficha: los 3 lugares del equipo en orden de entrada. Normal: tocar un lugar lo quita.
@@ -1768,8 +1774,7 @@
     files.forEach(function(f){ f.addEventListener("click", function(){ S.slot = +f.dataset.slot; refresh(); }); });
     this._seg(main.querySelector("#t-vs"), ["CPU", "Jugador 2"], S.teamVs ? 1 : 0, function(i){ S.teamVs = i === 1; refresh(); });
     this._seg(main.querySelector("#t-diff"), DIFF, S.difficulty - 1, function(i){ S.difficulty = i + 1; self.store.set("difficulty", i + 1); });
-    this._seg(main.querySelector("#t-stage"), STAGES.map(function(s){ return '<i class="pg-swatch" style="background:' + s.c + '"></i>' + s.n; }), S.stage,
-      function(i){ S.stage = i; self.store.set("stage", i); });
+    this._stageCycle(main.querySelector("#t-stage"));
     this._click(main, "#t-back", function(){ self._sfx("cancel"); self.title(); });
     this._click(main, "#t-cmds", function(){ self._sfx("ui"); var T = S.slot === 0 ? S.team1 : S.team2; self.commands(T[T.length - 1] || playable[0].id, function(){ self.teamSelect(); }); });
     this._click(main, "#t-go", function(){ if (S.team1.length < N || S.team2.length < N) return; self._sfx("confirm");
@@ -1794,15 +1799,51 @@
         var a = S.team1.indexOf(c.dataset.id), b = S.team2.indexOf(c.dataset.id);
         c.classList.toggle("pick1", a >= 0); c.classList.toggle("pick2", b >= 0);
         var mk = c.querySelectorAll(".pg-mk"); for (var k = 0; k < mk.length; k++) mk[k].remove();
-        if (a >= 0) c.insertAdjacentHTML("beforeend", '<span class="pg-mk a">' + (a + 1) + '</span>');
-        if (b >= 0) c.insertAdjacentHTML("beforeend", '<span class="pg-mk b">' + (b + 1) + '</span>');
+        if (a >= 0) c.insertAdjacentHTML("afterbegin", '<span class="pg-mk a">' + (a + 1) + '</span>');
+        if (b >= 0) c.insertAdjacentHTML("afterbegin", '<span class="pg-mk b">' + (b + 1) + '</span>');
       });
       main.querySelector("#t-go").disabled = !(S.team1.length >= N && S.team2.length >= N);
     }
     refresh(); centerRosterCard(cells, (S.slot === 0 ? S.team1 : S.team2).slice(-1)[0], false);
+    this._fitBar(main);
     this._armFocus(S.team1.length >= N && S.team2.length >= N ? "#t-go" : ".pg-cell");
   };
 
+  // selector ‹ escenario › compartido por Versus, Arcade, Entrenamiento y Equipos
+  function stageLabel(st, extra){ return '<i class="pg-swatch" style="background:' + st.c + '"></i><b class="pg-cyc-n">' + esc(st.n) + '</b>' + (extra || ''); }
+  P._stageCycle = function(host){
+    var self = this, v = host.querySelector(".pg-cyc-v");
+    function paint(){ var i = self.sel.stage; v.innerHTML = stageLabel(STAGES[i], '<small>' + (i + 1) + '/' + STAGES.length + '</small>'); }
+    host.querySelectorAll(".pg-cyc-b").forEach(function(b){ b.addEventListener("click", function(){
+      self.sel.stage = (self.sel.stage + (+b.dataset.d) + STAGES.length) % STAGES.length; self.store.set("stage", self.sel.stage); self._sfx("ui"); paint(); }); });
+    paint();
+  };
+  // LA BARRA DE ABAJO SIEMPRE CABE (2026-12-22c). En un teléfono acostado (740 a 915 px de ancho) «Pelear» quedaba FUERA de la pantalla en
+  // Arcade, Entrenamiento y Equipos: con poca altura la barra no se parte en filas y la pantalla no se desliza de lado, así que esos modos
+  // no se podían empezar con el dedo. Ahora, si no alcanza el ancho: 1) se quitan las etiquetas (los controles se entienden solos) y los
+  // botones secundarios (.pg-sec) suben a la fila del archivo; 2) si aun así no cabe, la barra se parte en filas.
+  P._fitBar = function(main){
+    var bar = main.querySelector(".pg-bar"), act = bar && bar.querySelector(".pg-bar-actions"), prim = act && act.querySelector(".prim");
+    if (!prim) return;
+    var tools = main.querySelector(".pg-rh-tools"), cells = main.querySelector(".pg-cells"), before = cells && cells._pgRailCleanup;
+    var sec = Array.prototype.slice.call(act.querySelectorAll(".pg-sec"));
+    function over(){ if (bar.scrollWidth > bar.clientWidth + 1) return true;
+      var F = bar.querySelectorAll(".pg-field,.pg-cyc"); for (var i = 0; i < F.length; i++) if (F[i].scrollWidth > F[i].clientWidth + 1) return true;   // un control encogido se montaría sobre el de al lado
+      return false; }
+    function fit(){
+      if (!main.isConnected) return;
+      main.classList.remove("pg-tight", "pg-tight2");
+      sec.forEach(function(b){ if (b.parentNode !== act) act.insertBefore(b, prim); });
+      if (global.getComputedStyle(bar).flexWrap === "wrap" || !over()) return;     // cabe, o ya se parte en filas (teléfono parado, escritorio)
+      main.classList.add("pg-tight");
+      if (tools){ var first = tools.firstChild; sec.forEach(function(b){ tools.insertBefore(b, first); }); }
+      if (over()) main.classList.add("pg-tight2");
+    }
+    global.addEventListener("resize", fit);
+    if (cells) cells._pgRailCleanup = function(){ global.removeEventListener("resize", fit); if (before) before(); };   // se suelta con la pantalla
+    fit();
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(fit);          // con la letra definitiva cambia el ancho
+  };
   P._seg = function(host, labels, active, cb){
     var self = this; if (!host) return;
     labels.forEach(function(lb, i){
@@ -1820,8 +1861,8 @@
     var c1 = this._charT(team ? this.sel.team1[0] : this.sel.p1, tr[0]), c2 = this._charT(team ? this.sel.team2[0] : this.sel.p2, tr[1]);
     var scr = this._mount("vs", { cls: "pg-vs" });
     var pf1 = (c1 && c1.perfil) || {}, pf2 = (c2 && c2.perfil) || {};
-    var badge1 = 'REO #' + esc(pf1.reo || "01") + (pf1.celda ? ' · ' + esc(pf1.celda) : '');
-    var badge2 = 'REO #' + esc(pf2.reo || "02") + (pf2.celda ? ' · ' + esc(pf2.celda) : '');
+    var badge1 = 'REO ' + (pf1.reo ? '#' + esc(pf1.reo) : 'S/N') + (pf1.celda ? ' · ' + esc(pf1.celda) : '');
+    var badge2 = 'REO ' + (pf2.reo ? '#' + esc(pf2.reo) : 'S/N') + (pf2.celda ? ' · ' + esc(pf2.celda) : '');
     scr.innerHTML =
       '<div class="pg-vs-half l"><canvas></canvas><span class="pg-vs-reo">' + badge1 + '</span><h2 class="pg-vs-nm">' + esc(c1.name) + '</h2><div class="pg-vs-al">' + esc(pf1.alias || "") + '</div>' + styleTag(this._style(c1.id)) + trajeTag(c1) + '</div>' +
       '<div class="pg-vs-half r"><canvas></canvas><span class="pg-vs-reo">' + badge2 + '</span><h2 class="pg-vs-nm">' + esc(c2.name) + '</h2><div class="pg-vs-al">' + esc(pf2.alias || "") + '</div>' + styleTag(this._style(c2.id)) + trajeTag(c2) + '</div>' +
@@ -1914,6 +1955,8 @@
     var win = data.winner, wc = win >= 0 && data.ids ? this._char(data.ids[win]) : null;
     var campaign = data.campaign, campaignTitle = campaign ? (campaign.complete ? "Campaña completada" : "Combate " + (campaign.index + 1) + " de " + campaign.total) : "";
     var main = el("div", "pg-main"), TM = data.teams;
+    // si la campaña avanza, ESE es el botón principal y el que queda marcado (2026-12-22c: quedaba «Revancha» y con Enter o A se repetía el combate ganado)
+    var adv = campaign ? (campaign.complete ? "r-ending" : campaign.status === "next" ? "r-next" : "") : "";
     // por equipos las estadísticas son del EQUIPO entero (no del último que quedó en pie)
     var st = data.stats || [{}, {}], names = TM ? ["Equipo J1", data.teamVs ? "Equipo J2" : "Equipo CPU"] : (data.names || ["P1", "P2"]);
     function row(label, k, fmt){ var a = st[0][k] || 0, b = st[1][k] || 0;
@@ -1926,7 +1969,7 @@
       '<div class="pg-stat"><span class="h"></span><span class="h v">' + esc(names[0]) + '</span><span class="h v">' + esc(names[1]) + '</span>' +
       row("Daño causado", "damage") + row("Combo más largo", "maxCombo", function(v){ return v >= 2 ? v + " golpes" : "—"; })   /* 1 golpe suelto no es combo */ +
       row("Especiales y súpers", "specials") + row("Agarres conectados", "throws") + '</div>' +
-      '<div class="pg-row"><button class="pgb prim" id="r-again">' + (campaign && campaign.status === "retry" ? "Reintentar combate" : "Revancha") + '</button>' + (campaign && campaign.status === "next" ? '<button class="pgb prim" id="r-next">Siguiente combate</button>' : '') + (campaign && campaign.complete ? '<button class="pgb prim" id="r-ending">Ver final</button>' : '') + '<button class="pgb" id="r-sel">Elegir otros luchadores</button><button class="pgb ghost" id="r-title">Salir al menú</button></div></div>';
+      '<div class="pg-row">' + (adv ? '<button class="pgb prim" id="' + adv + '">' + (adv === "r-ending" ? "Ver final" : "Siguiente combate") + '</button>' : '') + '<button class="pgb' + (adv ? '' : ' prim') + '" id="r-again">' + (campaign && campaign.status === "retry" ? "Reintentar combate" : "Revancha") + '</button><button class="pgb" id="r-sel">Elegir otros luchadores</button><button class="pgb ghost" id="r-title">Salir al menú</button></div></div>';
     scr.appendChild(main); this._hints(scr, ["nav", "ok"]);
     if (TM){ var box = main.querySelector(".pg-res-teams");   // los dos equipos con quién quedó en pie (tachado = eliminado)
       TM.forEach(function(T, sd){ var row = el("div", "pg-res-team p" + (sd + 1));
@@ -1939,7 +1982,7 @@
     this._click(main, "#r-ending", function(){ self._sfx("confirm"); self.hide(); self.emit("arcadeEnding"); });
     this._click(main, "#r-sel", function(){ self._sfx("ui"); if (TM){ self.sel.mode = "team"; self.teamSelect(); } else self.select(); });
     this._click(main, "#r-title", function(){ self._sfx("cancel"); self.title(); });
-    this._armFocus("#r-again");
+    this._armFocus("#" + (adv || "r-again"));
   };
   P.campaignEnding = function(data){
     var self=this, you=this._char(data.yourId), scr=this._mount("campaignEnding", { title:"La cuenta pendiente", ctx:"ESCAPE DE PUENTE GRANDE III · ARCHIVO CERRADO", wall:true, cls:"pg-ending" });
@@ -2097,13 +2140,20 @@
     function cg(v){ var n = Math.round(v / MC.stock); return n + (n === 1 ? " carga" : " cargas"); }
     var gcTxt = (CF && CF.guardCancel && CF.guardCancel.enabled) ? ("<span>Cancelar guardia: P+K bloqueando (" + (MC ? cg(CF.guardCancel.cost) : Math.round(CF.guardCancel.cost / CF.meter.max * 100) + "% de barra") + ")</span>") : "";
     var barTxt = MC ? ("<span>Barra: se llena al conectar golpes · " + cg(MC.max) + "</span>") : "";
-    var maxTxt = "<span>Modo MAX: P+SP" + (MC ? " (" + cg(MC.maxCost) + ")" : "") + "</span>";
+    var dev = device(), tac = dev === "tactil", pad = tac ? PGTouch.labels() : null, BP = btnName("punch"), BK = btnName("kick"), BS = btnName("special"), BU = btnName("super");
+    if (gcTxt) gcTxt = gcTxt.replace("P+K", tac ? pad.roll : "P+K");
+    var maxTxt = "<span>Modo MAX: " + (tac ? pad.max : "P+SP") + (MC ? " (" + cg(MC.maxCost) + ")" : "") + "</span>";
+    // los botones que tiene delante quien juega (pantalla, mando o teclado)
+    var sys = tac ? [["Mover, ↑ saltar, ↓ agacharse", "Palanca"], ["Puño", BP], ["Patada", BK], ["Especial", BS], ["Súper", BU], ["Guardia", pad.block]]
+      : dev === "mando" ? [["Mover, ↑ saltar, ↓ agacharse", "Cruceta"], ["Puño (P)", "A"], ["Patada (K)", "B"], ["Especial (SP)", "X"], ["Súper (SÚ)", "Y"], ["Guardia", "Gatillo"]]
+      : [["Mover", keyName(km.left[0]) + keyName(km.right[0])], ["Saltar", keyName(km.up[0])], ["Agacharse", keyName(km.down[0])], ["Puño (P)", keyName(km.punch[0])],
+         ["Patada (K)", keyName(km.kick[0])], ["Especial (SP)", keyName(km.special[0])], ["Súper (SÚ)", keyName(km.super[0])], ["Guardia", keyName(km.block[0])]];
     main.innerHTML = '<div class="pg-cmd-who"><button class="pgb" id="c-prev" aria-label="Luchador anterior">◄</button><span class="pg-mug"></span>' +
       '<div><h2 class="pg-name" style="font-size:var(--t-xl)">' + esc(ch.name) + '</h2><div class="pg-alias" style="color:var(--sodio)">' + esc((ch.perfil && ch.perfil.alias) || "") + '</div></div>' +
       '<button class="pgb" id="c-next" aria-label="Luchador siguiente">►</button></div>' +
-      '<div class="pg-sys">' + [["Mover", keyName(km.left[0]) + keyName(km.right[0])], ["Saltar", keyName(km.up[0])], ["Agacharse", keyName(km.down[0])], ["Puño", keyName(km.punch[0])],
-        ["Patada", keyName(km.kick[0])], ["Especial", keyName(km.special[0])], ["Súper", keyName(km.super[0])], ["Guardia", keyName(km.block[0])]].map(function(x){ return "<span>" + key(x[1]) + " " + x[0] + "</span>"; }).join("") +
-      '<span>Dash: adelante ×2</span><span>Retroceso: atrás ×2</span><span>Súper salto: abajo → arriba</span><span>Salto corto: toca arriba</span><span>Rodada: P+K</span><span>Recuperación al caer: P+K</span><span>Agarre / escape: Guardia+P</span>' + gcTxt + barTxt + maxTxt + '<span>Mareado: machaca botones</span></div>' +
+      '<div class="pg-sys">' + sys.map(function(x){ return "<span>" + key(x[1]) + " " + x[0] + "</span>"; }).join("") +
+      '<span>Dash: adelante ×2</span><span>Retroceso: atrás ×2</span><span>Súper salto: abajo → arriba</span><span>Salto corto: toca arriba</span><span>Rodada: ' + (tac ? pad.roll : "P+K") + '</span><span>Recuperación al caer: ' + (tac ? pad.roll : "P+K") +
+      '</span><span>Agarre / escape: ' + (tac ? pad.block : "Guardia") + '+' + BP + '</span>' + gcTxt + barTxt + maxTxt + '<span>Mareado: machaca botones</span></div>' +
       '<div class="pg-cmd-table" id="c-list"><p class="pg-empty">Cargando movimientos…</p></div><div class="pg-row"><button class="pgb" id="c-back">Volver</button></div>';
     scr.appendChild(main); this._hints(scr, ["nav", "ok", "back"]);
     setMug(main.querySelector(".pg-mug"), ch);
@@ -2114,11 +2164,12 @@
     loadDef(ch).then(function(def){
       var rows = ['<div class="pg-cmd-row head"><span>Movimiento</span><span>Comando</span><span>Daño</span></div>'];
       function tag(mv){ var t = mv.spawns ? "proyectil" : mv.type === "command_grab" ? "agarre" : mv.guardType === "overhead" ? "elevado" : mv.guardType === "low" ? "bajo" :
-        mv.advance ? "avance" : (mv.invuln && mv.launcher && !mv.super) ? "antiaéreo" : (mv.multiHit ? "multigolpe" : ""); return (t ? '<i class="pg-cmd-tag">' + t + '</i>' : "") + tagTr(mv); }
+        mv.advance ? "avance" : (mv.invuln && mv.launcher && !mv.super) ? "antiaéreo" : (mv.multiHit ? "multigolpe" : ""); return (t ? ' <i class="pg-cmd-tag">' + t + '</i>' : "") + tagTr(mv); }
       // TRANSFORMACIÓN (Sofi): qué golpes solo existen ya transformada y a qué vida se transforma sola (de los datos)
       var AT = def.autoTransform, atMv = AT && def.moves[AT.move];
-      function tagTr(mv){ return mv === atMv && mv ? '<i class="pg-cmd-tag">sola y gratis al ' + Math.round(AT.hpBelow * 100) + ' % de vida</i>' :
-        mv.requiresTransformed && atMv ? '<i class="pg-cmd-tag">en ' + esc(atMv.name) + '</i>' : ""; }
+      var inMode = false;                                              // ya dentro del grupo de la transformación: la etiqueta sobra
+      function tagTr(mv){ if (inMode) return ""; return mv === atMv && mv ? ' <i class="pg-cmd-tag">sola y gratis al ' + Math.round(AT.hpBelow * 100) + ' % de vida</i>' :
+        mv.requiresTransformed && atMv ? ' <i class="pg-cmd-tag">en ' + esc(atMv.name) + '</i>' : ""; }
       // daño REAL (el de la pelea): con el equilibrio de config.balance (multiplicador del personaje y tope de súpers/ocultos)
       var BAL = (global.__PGGAME && global.__PGGAME.cfgBase && global.__PGGAME.cfgBase.balance) || null, hidSet = {};
       (def.inputs.hidden || []).forEach(function(h){ hidSet[h.move] = 1; });
@@ -2131,7 +2182,7 @@
         }
         return Math.round(raw);
       }
-      function inp(s){ return '<span class="pg-cmd-in">' + (MOTION[s.motion] ? '<span>' + MOTION[s.motion] + '</span> +' : '') + key(BTN[s.button] || s.button) + '</span>'; }
+      function inp(s){ return '<span class="pg-cmd-in">' + (MOTION[s.motion] ? '<span>' + MOTION[s.motion] + '</span> +' : '') + key(btnName(s.button)) + '</span>'; }
       function grp(t){ rows.push('<div class="pg-cmd-row grp"><span>' + t + '</span></div>'); }
       function line(s){ var mv = def.moves[s.move] || {}; rows.push('<div class="pg-cmd-row"><span class="pg-cmd-nm">' + esc(moveLabel(s.move, mv)) + tag(mv) + '</span>' + inp(s) + '<span class="pg-cmd-dm">' + dmg(mv, s.move) + '</span></div>'); }
       // NORMALES con su frame data real (arranque y ventaja en guardia salen de mv.frames / blockstun: no se escriben a mano)
@@ -2139,22 +2190,43 @@
         return '<i class="pg-cmd-fd">arranque ' + F.startup + 'f' + (adv != null ? ' · en guardia ' + (adv > 0 ? "+" : "") + adv : '') + '</i>'; }
       function nline(label, keys, mvName){ var mv = def.moves[mvName]; if (!mv) return;
         var chain = mvName.indexOf("heavy_") === 0 && ((def.moves[mvName === "heavy_punch" ? "punch" : "kick"] || {}).cancelInto || []).indexOf(mvName) >= 0;
-        rows.push('<div class="pg-cmd-row"><span class="pg-cmd-nm">' + esc(label || moveLabel(mvName, mv)) + tag(mv) + (chain ? '<i class="pg-cmd-tag">cadena</i>' : '') + fd(mv) + '</span><span class="pg-cmd-in">' + keys + '</span><span class="pg-cmd-dm">' + dmg(mv, mvName) + '</span></div>'); }
-      var fw = def.inputs.forward || {};
+        rows.push('<div class="pg-cmd-row"><span class="pg-cmd-nm">' + esc(label || moveLabel(mvName, mv)) + tag(mv) + (chain ? ' <i class="pg-cmd-tag">cadena</i>' : '') + fd(mv) + '</span><span class="pg-cmd-in">' + keys + '</span><span class="pg-cmd-dm">' + dmg(mv, mvName) + '</span></div>'); }
+      var fw = def.inputs.forward || {}, tn = esc((def.moves.modo_vestia && def.moves.modo_vestia.name) || "Transformación");
+      // LO MÁS FÁCIL: qué sale con el botón Especial solo, de cerca y de lejos. Lo contesta el mismo simulador (PGSim.specialByButton)
+      function solo(tr){ var PS = global.PGSim; if (!PS || !PS.specialByButton || !CF || !MC) return;
+        var m = PS.createMatch(1, CF), a = m.fighters[0], b = m.fighters[1], done = {}; a.meter = MC.cost.special; a.transformed = !!tr; a.x = 300;
+        [["de cerca", 60], ["de lejos", 460]].forEach(function(d){ b.x = a.x + d[1]; var n = PS.specialByButton(a, b, def, m), mv = n && def.moves[n]; if (!mv) return;
+          if (done.n === n){ done.row = done.row.replace("de cerca", "a cualquier distancia"); return; }
+          if (done.row) rows.push(done.row);
+          done = { n: n, row: '<div class="pg-cmd-row"><span class="pg-cmd-nm">' + esc(moveLabel(n, mv)) + ' <i class="pg-cmd-tag">' + d[0] + '</i>' + (mv.spawns ? ' <i class="pg-cmd-tag">proyectil</i>' : '') + '</span><span class="pg-cmd-in">' + key(BS) + '<span>solo</span></span><span class="pg-cmd-dm">' + dmg(mv, n) + '</span></div>' }; });
+        if (done.row) rows.push(done.row); }
+      function aereo(A){ if (!A) return; var up = '<span>↑</span> ', P1 = A.punch, K1 = A.kick;
+        if (P1 && K1 && P1 !== K1){ nline("Puño en el aire", up + key(BP), P1); nline("Patada en el aire", up + key(BK), K1); }
+        else if (P1 || K1) nline("Golpe en el aire", up + key(BP) + '<span>o</span>' + key(BK), P1 || K1); }        // con un solo golpe de salto sale con cualquiera de los dos botones
+      if (MC && (def.inputs.specials || []).length){ grp("Botón Especial, sin comando (" + cg(MC.cost.special) + ")"); solo(false); }
       grp("Normales");
-      nline("Puño", key(BTN.punch), "punch"); nline("Patada", key(BTN.kick), "kick");
-      if (fw.punch) nline(null, '<span>→</span> +' + key(BTN.punch), fw.punch);
-      if (fw.kick) nline(null, '<span>→</span> +' + key(BTN.kick), fw.kick);
-      nline("Puño en el aire", '<span>↑</span> ' + key(BTN.punch), "j_punch"); nline("Patada en el aire", '<span>↑</span> ' + key(BTN.kick), "j_kick");
+      nline("Puño", key(BP), "punch"); nline("Patada", key(BK), "kick");
+      if (fw.punch) nline(null, '<span>→</span> +' + key(BP), fw.punch);
+      if (fw.kick) nline(null, '<span>→</span> +' + key(BK), fw.kick);
+      aereo(def.inputs.air);
       grp(MC ? "Especiales (" + cg(MC.cost.special) + ")" : "Especiales"); (def.inputs.specials || []).forEach(line);
       if (def.moves.seq_2 || def.moves.seq_3){
         grp("Secuencia Encadenada (durante el especial inicial)");
-        if (def.moves.seq_2) rows.push('<div class="pg-cmd-row"><span class="pg-cmd-nm">' + esc(moveLabel("seq_2", def.moves.seq_2)) + '<i class="pg-cmd-tag">2ª etapa</i>' + fd(def.moves.seq_2) + '</span><span class="pg-cmd-in">En impacto: ' + key("P") + ' o ' + key("K") + '</span><span class="pg-cmd-dm">' + dmg(def.moves.seq_2) + '</span></div>');
-        if (def.moves.seq_3) rows.push('<div class="pg-cmd-row"><span class="pg-cmd-nm">' + esc(moveLabel("seq_3", def.moves.seq_3)) + '<i class="pg-cmd-tag">3ª etapa · remate</i>' + fd(def.moves.seq_3) + '</span><span class="pg-cmd-in">En 2ª etapa: ' + key("P") + ' o ' + key("K") + '</span><span class="pg-cmd-dm">' + dmg(def.moves.seq_3) + '</span></div>');
+        if (def.moves.seq_2) rows.push('<div class="pg-cmd-row"><span class="pg-cmd-nm">' + esc(moveLabel("seq_2", def.moves.seq_2)) + ' <i class="pg-cmd-tag">2ª etapa</i>' + fd(def.moves.seq_2) + '</span><span class="pg-cmd-in">En impacto: ' + key(BP) + ' o ' + key(BK) + '</span><span class="pg-cmd-dm">' + dmg(def.moves.seq_2) + '</span></div>');
+        if (def.moves.seq_3) rows.push('<div class="pg-cmd-row"><span class="pg-cmd-nm">' + esc(moveLabel("seq_3", def.moves.seq_3)) + ' <i class="pg-cmd-tag">3ª etapa · remate</i>' + fd(def.moves.seq_3) + '</span><span class="pg-cmd-in">En 2ª etapa: ' + key(BP) + ' o ' + key(BK) + '</span><span class="pg-cmd-dm">' + dmg(def.moves.seq_3) + '</span></div>');
       }
-      if ((def.inputs.supers || []).length){ grp(MC ? "Súpers (" + cg(MC.cost.super) + ")" : "Súpers (barra llena)"); def.inputs.supers.forEach(line); }
+      if ((def.inputs.supers || []).length){ grp(MC ? "Súpers (" + cg(MC.cost.super) + "; también con " + esc(BU) + " solo)" : "Súpers (barra llena)"); def.inputs.supers.forEach(line); }
       if ((def.inputs.hidden || []).length){ grp(MC && MC.hiddenOnFull ? "Arcanos Ocultos (" + cg(MC.cost.hidden) + ": con la barra llena, Especial o Súper · Luz y Coro Angelical)" : "Arcanos Ocultos (Modo MAX · Luz y Coro Angelical)"); def.inputs.hidden.forEach(line); }
-      grp("Agarres"); if (def.moves.throw) rows.push('<div class="pg-cmd-row"><span class="pg-cmd-nm">Agarre</span><span class="pg-cmd-in">' + key("Guardia") + "+" + key("P") + '</span><span class="pg-cmd-dm">' + def.moves.throw.damage + '</span></div>');
+      // listas propias de la transformación (inputs.vestia: Sofi, 2026-12-22c); lo que no traiga sigue igual que arriba
+      var IV = def.inputs.vestia;
+      if (IV){ inMode = true;
+        if (MC && (IV.specials || []).length){ grp("En " + tn + " · Botón Especial, sin comando"); solo(true); }
+        if (def.inputs.airVestia){ grp("En " + tn + " · En el aire"); aereo(def.inputs.airVestia); }
+        if ((IV.specials || []).length){ grp("En " + tn + " · Especiales" + (MC ? " (" + cg(MC.cost.special) + ")" : "")); IV.specials.forEach(line); }
+        if ((IV.supers || []).length){ grp("En " + tn + " · Súpers" + (MC ? " (" + cg(MC.cost.super) + ")" : "")); IV.supers.forEach(line); }
+        if ((IV.hidden || []).length){ grp("En " + tn + " · Arcanos Ocultos" + (MC ? " (" + cg(MC.cost.hidden) + ")" : "")); IV.hidden.forEach(line); }
+        inMode = false; }
+      grp("Agarres"); if (def.moves.throw) rows.push('<div class="pg-cmd-row"><span class="pg-cmd-nm">Agarre</span><span class="pg-cmd-in">' + key(tac ? pad.block : "Guardia") + "+" + key(BP) + '</span><span class="pg-cmd-dm">' + def.moves.throw.damage + '</span></div>');
       var host = main.querySelector("#c-list"); if (host) host.innerHTML = rows.join("");
     }).catch(function(e){ var h = main.querySelector("#c-list"); if (h) h.innerHTML = '<p class="pg-empty">' + esc(e.message) + '</p>'; });
     this._armFocus("#c-back");
@@ -2181,9 +2253,9 @@
       '</div>' +
       '<div class="pg-roster-head"><b>ARCHIVO DE COMBATE</b><small>DESLIZA PARA EXPLORAR</small></div><div class="pg-cells" aria-label="Cartas de peleadores"></div>' +
       '<div class="pg-bar">' +
-      '<div class="pg-field">Formato <div class="pg-seg" id="t-fmt"></div></div>' +
-      '<div class="pg-field">Rivales <div class="pg-seg" id="t-len"></div></div>' +
-      '<div class="pg-bar-actions"><button class="pgb ghost" id="t-back">Volver</button><button class="pgb" id="t-cine" title="Ver cinemática de este luchador">Cinemática</button><button class="pgb prim" id="t-go">Empezar torneo</button></div></div>';
+      '<div class="pg-field"><span class="pg-flab">Formato</span> <div class="pg-seg" id="t-fmt"></div></div>' +
+      '<div class="pg-field"><span class="pg-flab">Rivales</span> <div class="pg-seg" id="t-len"></div></div>' +
+      '<div class="pg-bar-actions"><button class="pgb ghost" id="t-back">Volver</button><button class="pgb pg-sec" id="t-cine" title="Ver cinemática de este luchador">Cinemática</button><button class="pgb prim" id="t-go">Empezar torneo</button></div></div>';
     scr.appendChild(main); this._hints(scr, ["nav", "ok", "back"]);
     var file = main.querySelector(".pg-file"); file.classList.add("active");
     var pv = new Preview(file.querySelector("canvas")); Loop.add(function(t){ pv.draw(t); });
@@ -2266,17 +2338,18 @@
           var idx = self._tourTeam.indexOf(c.dataset.id);
           c.classList.toggle("pick1", idx >= 0);
           var mk = c.querySelectorAll(".pg-mk"); for (var k = 0; k < mk.length; k++) mk[k].remove();
-          if (idx >= 0) c.insertAdjacentHTML("beforeend", '<span class="pg-mk a">' + (idx + 1) + '</span>');
+          if (idx >= 0) c.insertAdjacentHTML("afterbegin", '<span class="pg-mk a">' + (idx + 1) + '</span>');
         });
       } else {
         cells.querySelectorAll(".pg-cell").forEach(function(c){
           c.classList.toggle("pick1", c.dataset.id === self._tourPick);
           var mk = c.querySelectorAll(".pg-mk"); for (var k = 0; k < mk.length; k++) mk[k].remove();
-          if (c.dataset.id === self._tourPick) c.insertAdjacentHTML("beforeend", '<span class="pg-mk a">1P</span>');
+          if (c.dataset.id === self._tourPick) c.insertAdjacentHTML("afterbegin", '<span class="pg-mk a">1P</span>');
         });
       }
     }
     refresh(); centerRosterCard(cells, self._tourFmt === 1 ? self._tourTeam[self._tourTeamSlot] : self._tourPick, false);
+    this._fitBar(main);
     this._armFocus(self._tourFmt === 1 ? '#t-go' : ('.pg-cell[data-id="' + this._tourPick + '"]'));
   };
 
@@ -2357,6 +2430,6 @@
     this._armFocus("#go-retry");
   };
 
-  PGFrontend.loadDef = loadDef; PGFrontend.mugURL = mugURL; PGFrontend.keyName = keyName;
+  PGFrontend.loadDef = loadDef; PGFrontend.mugURL = mugURL; PGFrontend.keyName = keyName; PGFrontend.moveLabel = moveLabel;
   global.PGFrontend = PGFrontend;
 })(window);

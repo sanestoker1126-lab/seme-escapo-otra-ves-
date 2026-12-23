@@ -206,6 +206,7 @@ for (const [p1, p2, seed] of pairs) {
       if (B.t >= A.t + A.dur - 0.05) continue;
       const okCut = FINAL.has(B.cat) || (A.dur > 0.9 ? (PRIO[B.cat] > PRIO[A.cat] || (PAIN.has(B.cat) && !PAIN.has(A.cat))) : !FINAL.has(A.cat));
       if (!okCut) badCut.push(`${ids[s]}: ${B.cat} cortó ${A.cat} (${A.dur.toFixed(2)} s)`);
+      break;   // la primera voz que se encima es la que la calla; las siguientes ya no cortan a esta (2026-12-22c: contaba una burla callada antes por el dolor)
     }
     for (const x of L) if (Math.abs(x.rate - 1) > 1e-9) badRate.push(`${x.path} a ${x.rate}`);
   }

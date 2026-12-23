@@ -336,14 +336,21 @@
       "_doc": "tools/build_hurt_clips.py: frames de pie iniciales de damage_fall (alto>=0.72*idle)"
     },
     "dizzy": {
-      "atlas": "base",
-      "fps": 7,
+      "atlas": "poses_extra",
+      "fps": 8,
       "loop": true,
       "frames": [
-        63,
-        64
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
       ],
-      "_doc": "Consolidación: bucle de mareo tambaleante generado desde hurt; solo cuadros existentes del atlas."
+      "_entrega": "2026-12-11",
+      "_doc": "Entrega 2026-12-11. 0: Se encorva con la cabeza y los hombros vencidos, ambos brazos flojos. 1: Se tambalea hacia atrás con el pecho arriba y una mano levantada sin control. 2: Se inclina hacia delante y extiende un brazo buscando equilibrio. 3: Corrige el balance con la cabeza ladeada y la mano abierta al frente. 4: Vuelve casi erguido, con los brazos sueltos y mirada perdida. 5: Oscila al lado contrario con un brazo doblado y la muñeca caída. 6: Las rodillas ceden; se agacha con el torso pesado y los brazos colgando. 7: Recupera parcialmente la vertical con la cabeza inclinada y una mano floja."
     },
     "down": {
       "atlas": "base",
@@ -512,23 +519,6 @@
           ]
         }
       ]
-    },
-    "dizzy": {
-      "atlas": "poses_extra",
-      "fps": 8,
-      "loop": true,
-      "frames": [
-        0,
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7
-      ],
-      "_entrega": "2026-12-11",
-      "_doc": "Entrega 2026-12-11. 0: Se encorva con la cabeza y los hombros vencidos, ambos brazos flojos. 1: Se tambalea hacia atrás con el pecho arriba y una mano levantada sin control. 2: Se inclina hacia delante y extiende un brazo buscando equilibrio. 3: Corrige el balance con la cabeza ladeada y la mano abierta al frente. 4: Vuelve casi erguido, con los brazos sueltos y mirada perdida. 5: Oscila al lado contrario con un brazo doblado y la muñeca caída. 6: Las rodillas ceden; se agacha con el torso pesado y los brazos colgando. 7: Recupera parcialmente la vertical con la cabeza inclinada y una mano floja."
     },
     "ko_fall": {
       "atlas": "poses_extra",
@@ -973,7 +963,9 @@
         "pushBlock": 3,
         "chipDamage": 2,
         "guardType": "high",
-        "kind": "energy"
+        "kind": "energy",
+        "anim": "semillas_cometa",
+        "animH": 48
       },
       "_doc": "ref proyectil \"cometa\". SIN ARTE de cometa en la libreria (dibujo procedural) -> candidato: hoja s16 fila 0, sin confirmar. TODO: VERIFICAR frame-data jugando (diseno)",
       "frames": {

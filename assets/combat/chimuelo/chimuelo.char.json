@@ -58,6 +58,21 @@
         "y": 0.989691
       },
       "sha256": "73029c45c3e827d3a972f80a7d3786c7b17bc5f2c7bab3b2b527264eef30d74a"
+    },
+    "lanza": {
+      "file": "chimuelo_lanza.png",
+      "columns": 3,
+      "rows": 1,
+      "cell": {
+        "w": 281,
+        "h": 291
+      },
+      "anchor": {
+        "x": 0.409253,
+        "y": 0.989691
+      },
+      "sha256": "7094e83568c8ea1363bfe8a0e7c910015e6075e11c42bb1df410be253c7f7ae0",
+      "source": "cuadros de chimuelo_especiales.png copiados; en el que suelta, sin la bola; tools/soltar_proyectiles.py"
     }
   },
   "style": {
@@ -388,6 +403,18 @@
         0
       ],
       "_doc": "Consolidación (injerto 2026-12-13): bucle de mareo con cuadros existentes de recibir golpe / guardia."
+    },
+    "lanza": {
+      "atlas": "lanza",
+      "fps": 12,
+      "loop": false,
+      "frames": [
+        0,
+        1,
+        2,
+        2
+      ],
+      "_doc": "lanza su proyectil: tools/soltar_proyectiles.py"
     }
   },
   "inputs": {
@@ -680,43 +707,66 @@
       "_timing": "tools/build_trio_20261212.py: clase normal:aire_k; daño y empuje = DISEÑO (TODO: VERIFICAR jugando)"
     },
     "proyectil": {
+      "name": "Proyectil",
+      "nameSrc": "nombre del golpe: JSON de la entrega (2026-12-12c); comando = el de esa ranura en El Aedillo/Gasu/Omar (TODO: VERIFICAR con el usuario)",
+      "clip": "lanza",
       "frames": {
-        "startup": 8,
-        "active": 3,
+        "startup": 10,
+        "active": 2,
         "recovery": 16
       },
-      "damage": 22,
-      "hitstop": 9,
-      "pushHit": 6,
-      "pushBlock": 4,
-      "special": true,
-      "meterCost": 0,
-      "cancelInto": [
-        "impacto_final"
-      ],
-      "blockstun": 13,
-      "hitstun": 20,
-      "cancelFrames": [
-        9,
-        13
-      ],
-      "pushY": 0,
-      "clip": "atk_especial1",
       "activeIdx": [
         2,
         2
       ],
-      "guardType": "high",
-      "name": "Proyectil",
-      "nameSrc": "nombre del golpe: JSON de la entrega (2026-12-12c); comando = el de esa ranura en El Aedillo/Gasu/Omar (TODO: VERIFICAR con el usuario)",
-      "hitbox": {
-        "x": 55,
-        "y": -117,
-        "w": 52,
-        "h": 46
+      "hitFrames": [],
+      "spawnFrame": 2,
+      "spawns": {
+        "speed": 8,
+        "life": 86,
+        "offsetX": 73,
+        "offsetY": -94,
+        "hitbox": {
+          "w": 50,
+          "h": 32
+        },
+        "damage": 20,
+        "hitstun": 17,
+        "blockstun": 12,
+        "hitstop": 8,
+        "pushHit": 5,
+        "pushBlock": 3,
+        "chipDamage": 2,
+        "guardType": "high",
+        "kind": "energy",
+        "anim": "chimuelo_bola",
+        "animH": 37,
+        "hitAnim": "explosion_fuego"
       },
-      "_measure": "tools/build_trio_20261212.py: caja medida del sprite en atk_especial1[2] = cuadro 66 (modo 'fx') + 4 px",
-      "_timing": "tools/build_trio_20261212.py: clase especial; daño y empuje = DISEÑO (TODO: VERIFICAR jugando)"
+      "guardType": "high",
+      "damage": 0,
+      "hitstun": 17,
+      "blockstun": 12,
+      "hitstop": 8,
+      "pushHit": 5,
+      "pushBlock": 3,
+      "pushY": 0,
+      "special": true,
+      "meterCost": 0,
+      "noTaunt": true,
+      "cancelFrames": [
+        11,
+        22
+      ],
+      "cancelWindow": [
+        2,
+        3
+      ],
+      "cancelInto": [
+        "impacto_final"
+      ],
+      "_antes": "hasta el 2026-12-22b: golpe de cerca, caja {\"x\": 55, \"y\": -117, \"w\": 52, \"h\": 46}, daño 22, clip atk_especial1",
+      "_doc": "La bola que ya estaba dibujada en la mano SALE VOLANDO (antes se quedaba pegada al brazo). tools/soltar_proyectiles.py. Tiempos, daño y velocidad: DISEÑO. TODO: VERIFICAR jugando."
     },
     "ascendente": {
       "frames": {
@@ -791,7 +841,9 @@
         "h": 39
       },
       "_measure": "tools/build_trio_20261212.py: caja medida del sprite en atk_2D[2] = cuadro 26 (modo '') + 4 px",
-      "_timing": "tools/build_trio_20261212.py: clase especial_bajo; daño y empuje = DISEÑO (TODO: VERIFICAR jugando)"
+      "_timing": "tools/build_trio_20261212.py: clase especial_bajo; daño y empuje = DISEÑO (TODO: VERIFICAR jugando)",
+      "advance": 0.75,
+      "_advance": "tools/alcance_especiales.py: su dibujo es corto y no avanzaba, no llegaba al rival. DISEÑO, TODO: VERIFICAR jugando."
     },
     "close_punch": {
       "frames": {

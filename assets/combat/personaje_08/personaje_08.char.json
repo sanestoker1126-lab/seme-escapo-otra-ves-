@@ -1196,7 +1196,9 @@
         "damage": 22,
         "hitstun": 14,
         "pushHit": 4,
-        "kind": "energy"
+        "kind": "energy",
+        "anim": "personaje_08_onda",
+        "animH": 60
       },
       "hitbox": {
         "x": 0,
@@ -1363,7 +1365,9 @@
         "damage": 20,
         "hitstun": 16,
         "pushHit": 5,
-        "kind": "heavy"
+        "kind": "heavy",
+        "anim": "personaje_08_hoja",
+        "animH": 64
       },
       "hitbox": {
         "x": 0,

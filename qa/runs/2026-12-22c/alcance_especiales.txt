@@ -1,0 +1,92 @@
+# Hasta qué distancia conecta cada especial, súper y oculto por comando (rival de pie). entrega10 = la 10.ª (commit fcfb558), entrega11 = esta. Los nombres son carpetas: node SCRIPT CARPETA …
+# Se listan los que solo conectan a menos de 95 px; se omiten las llaves (hcfK), que solo salen si agarran.
+# «SALE en 0 de 62» (10.ª) = el oculto por comando con la barra llena no salía: ver oculto_comando.txt.
+
+$ node hasta.mjs entrega10
+298 movimientos; conectan solo a menos de 95 px: 68
+   0 px  Cachorro · hidden qcf2K dm_oculto «Juicio del Cachorro» daño 0 · SALE en 0 de 62
+   0 px  Wasirris "El Analista" · hidden qcf2K sentencia_firme_ex «Ecuación Celestial» daño 0 · SALE en 0 de 62
+   0 px  La Bichota · hidden qcf2K manto_de_niebla_ex «Juicio de la Bichota» daño 0 · SALE en 0 de 62
+   0 px  Diego "La Cancha" · hidden qcf2K tiempo_extra_ex «Estadio Celestial» daño 0 · SALE en 0 de 62
+   0 px  Tobi · hidden qcf2K dm_oculto «Luz del Escape» daño 0 · SALE en 0 de 62
+   0 px  Semillas · hidden qcf2K dm_oculto «Cometa Divino» daño 0 · SALE en 0 de 62
+   0 px  Cochi Bombis · hidden qcf2K dm_oculto «Bomba Celestial» daño 0 · SALE en 0 de 62
+   0 px  Mateo "El Alcaide" · hidden qcf2K ultimo_turno_ex «Juicio del Alcaide» daño 0 · SALE en 0 de 62
+   0 px  El Armandito · hidden qcf2K dm_oculto «Eclipse del Armandito» daño 0 · SALE en 0 de 62
+   0 px  Don Garravas · hidden qcf2K dm_oculto «Arcano Oculto» daño 0 · SALE en 0 de 62
+   0 px  Regente · hidden qcf2K estallido_fase_dos «Autoridad Suprema» daño 0 · SALE en 0 de 62
+   0 px  El Gordo Chanclas · hidden qcf2K cadena_final «Tormenta del Gordo Chanclas» daño 0 · SALE en 0 de 62
+   0 px  La Tapia · hidden qcf2K panteon_final «Ánima Celestial» daño 0 · SALE en 0 de 62
+   0 px  El Pinto · hidden qcf2K eclipse_morado «Gloria del Pinto» daño 0 · SALE en 0 de 62
+   0 px  Luisito Market · hidden qcf2K dm_oculto «Imperio Luisito Market» daño 0 · SALE en 0 de 62
+   0 px  El Bocho · hidden qcf2K dm_oculto «Revolución del Bocho» daño 0 · SALE en 0 de 62
+   0 px  El Mecánico · hidden qcf2K dm_oculto «Sobrecarga del Taller» daño 0 · SALE en 0 de 62
+   0 px  El Toker · hidden qcf2K dm_oculto «Sello Maldito del Toker» daño 0 · SALE en 0 de 62
+   0 px  Morado Urbano · hidden qcf2K dm_oculto «Obra Maestra Urbana» daño 0 · SALE en 0 de 62
+   0 px  Bigotes · hidden qcf2K dm_oculto «Leyenda de Bigotes» daño 0 · SALE en 0 de 62
+   0 px  El Rabaneli · hidden qcf2K dm_oculto «Furia Celestial Rabaneli» daño 0 · SALE en 0 de 62
+   0 px  Pocheche Tijeras · hidden qcf2K tijeras_llamas «Tijeras del Cielo» daño 0 · SALE en 0 de 62
+   0 px  Gasu Harlequin · hidden qcf2K dm_oculto «Arcano Oculto» daño 0 · SALE en 0 de 62
+   0 px  Negrito Nito · hidden qcf2K dm_oculto «Relámpago de Nito» daño 0 · SALE en 0 de 62
+   0 px  Omar Harfucho · hidden qcf2K dm_oculto «Arcano Oculto» daño 0 · SALE en 0 de 62
+   0 px  Don Garras · hidden qcf2K dm_oculto «Garras del Infierno Celestial» daño 0 · SALE en 0 de 62
+   0 px  Warriza Wasa · hidden qcf2K dm_oculto «Tormenta Warriza» daño 0 · SALE en 0 de 62
+   0 px  Wasita · hidden qcf2K dm_oculto «Destello de Wasita» daño 0 · SALE en 0 de 62
+   0 px  El Aedillo · hidden qcf2K dm_oculto «Arcano Oculto» daño 0 · SALE en 0 de 62
+   0 px  El Paisa Sistem · hidden qcf2K dm_oculto «Protocolo Celestial del Paisa» daño 0 · SALE en 0 de 62
+   0 px  El Gordo Tacos · hidden qcf2K dm_oculto «Juicio del Gordo Tacos» daño 0 · SALE en 0 de 62
+   0 px  Joven elegante · hidden qcf2K dm_oculto «Arcano Oculto» daño 0 · SALE en 0 de 62
+   0 px  Personaje nuevo · hidden qcf2K dm_oculto «Arcano Oculto» daño 0 · SALE en 0 de 62
+   0 px  Peleadora · hidden qcf2K dm_oculto «Arcano Oculto» daño 0 · SALE en 0 de 62
+   0 px  Marta Tere · hidden qcf2K dm_oculto «Arcano Oculto» daño 0 · SALE en 0 de 62
+   0 px  Chimuelo · hidden qcf2K dm_oculto «Arcano Oculto» daño 0 · SALE en 0 de 62
+   0 px  El Dengue · hidden qcf2K dm_oculto «Arcano Oculto» daño 0 · SALE en 0 de 62
+   0 px  El Prisionero · hidden qcf2K dm_oculto «Arcano Oculto» daño 0 · SALE en 0 de 62
+   0 px  El Patrón · specials qcbK barrida «Pisotón» daño 0
+   0 px  El Patrón · hidden qcf2K dm_oculto «Arcano Oculto» daño 0 · SALE en 0 de 62
+  56 px  El Prisionero · specials qcbK barrida «Pisoteo» daño 19
+  62 px  Diego "La Cancha" · specials dpP uppercut «Uppercut» daño 33
+  62 px  Gasu Harlequin · specials dpP ascendente_fuego «Ascendente de fuego» daño 30
+  62 px  Peleadora · specials dpP gancho_ascendente «Gancho ascendente» daño 29
+  68 px  Don Garras · specials dpP uppercut «Gancho ascendente» daño 36
+  74 px  El Armandito · specials dpK rodilla_ascendente «Rodilla Ascendente» daño 29
+  74 px  Omar Harfucho · specials qcbK barrida «Barrida» daño 19
+  80 px  Regente · specials dpP uppercut «Ejecución Ascendente» daño 36
+  80 px  La Sofi · specials qcbK giro_liston «Giro de listón» daño 12
+  80 px  El Paisa Sistem · specials dpP uppercut «Uppercut» daño 29
+  80 px  El Gordo Tacos · specials qcbK barrida «Barrida» daño 23
+  80 px  Chimuelo · specials dpP ascendente «Ascendente» daño 30
+  80 px  El Dengue · specials qcbK barrida «Barrida» daño 16
+  86 px  El Aedillo · specials dpP ascendente_fuego «Ascendente de fuego» daño 29
+  86 px  El Paisa Sistem · specials qcbK barrida «Barrida» daño 22
+  86 px  Personaje nuevo · specials dpP gancho_energia «Gancho de energía» daño 29
+  86 px  Personaje nuevo · specials qcbK barrida «Barrida» daño 20
+  86 px  Chimuelo · specials qcbK barrida «Barrida» daño 22
+  86 px  El Patrón · supers qcf2P impacto_final «Rodillazo final del jefe» daño 58
+  92 px  Mateo "El Alcaide" · specials qcbP tajo_descendente «Tajo Descendente» daño 25
+  92 px  Pocheche Tijeras · specials dpP uppercut «Pilar de Fuego» daño 27
+  92 px  El Fanta · specials dpP uppercut «Golpe de Patio» daño 23
+  92 px  Wasita · specials qcfP palma_energia «Palma de energía» daño 36
+  92 px  La Sofi · specials qcbP empuje_navideno «Empuje navideño» daño 26
+  92 px  El Patrón · specials qcfP proyectil «Rodilla de fuego oscuro» daño 23
+
+$ node hasta.mjs entrega11
+308 movimientos; conectan solo a menos de 95 px: 33
+  80 px  Regente · specials dpP uppercut «Ejecución Ascendente» daño 22
+  80 px  El Paisa Sistem · specials dpP uppercut «Uppercut» daño 23
+  80 px  Chimuelo · specials dpP ascendente «Ascendente» daño 22
+  86 px  El Aedillo · specials dpP ascendente_fuego «Ascendente de fuego» daño 25
+  86 px  Personaje nuevo · specials dpP gancho_energia «Gancho de energía» daño 25
+  92 px  Diego "La Cancha" · specials dpP uppercut «Uppercut» daño 23
+  92 px  Pocheche Tijeras · specials dpP uppercut «Pilar de Fuego» daño 19
+  92 px  Gasu Harlequin · specials dpP ascendente_fuego «Ascendente de fuego» daño 20
+  92 px  El Fanta · specials dpP uppercut «Golpe de Patio» daño 19
+  92 px  Peleadora · specials dpP gancho_ascendente «Gancho ascendente» daño 23
+
+# Especiales de cuerpo que la CPU Difícil tira y no llegan. En la 10.ª el motor no exponía el alcance (reachOf), por eso «sin alcance» sale 100 %: compara solo «hacen contacto».
+
+$ node corta.mjs entrega10 3
+entrega10 nivel 3 | especiales/súpers de cuerpo 267 | empezados sin alcance 267 (100.0 %) | hacen contacto 74.9 % | el_dengue.ascendente:9 sofi.embestida_cuernos:8 bigotes.seq_1:7 wasirris.pulso_analitico:6 valentina_niebla.paso_fantasma:6
+
+$ node corta.mjs entrega11 3
+entrega11 nivel 3 | especiales/súpers de cuerpo 302 | empezados sin alcance 8 (2.6 %) | hacen contacto 79.8 % | gasu_harlequin.ascendente_fuego:2 gordo.uppercut:1 el_patron.impacto_final:1 diego_cancha.uppercut:1 el_paisa_sistem.uppercut:1

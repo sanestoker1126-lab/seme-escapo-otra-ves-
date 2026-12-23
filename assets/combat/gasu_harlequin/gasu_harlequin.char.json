@@ -113,6 +113,21 @@
       },
       "sha256": "56abe93aa93ee6f5cef0ecff105c8cde01d2084aadfd4e842781da504c507c9c",
       "source": "tools/integrar_aabbc_20261212.py: cuadros de peleador_verde (Aabbc.zip, celdas 336x300) normalizados por cuadro (ESCALA) y reducidos x0.43835: guardia nueva = idle viejo (118 px del atlas). Pivote medido por cuadro (ATRAS / CABEZA / AIRE / +VUELO; el modo de cada cuadro está en _src de su clip)."
+    },
+    "lanza": {
+      "file": "gasu_harlequin_lanza.png",
+      "columns": 3,
+      "rows": 1,
+      "cell": {
+        "w": 193,
+        "h": 153
+      },
+      "anchor": {
+        "x": 0.404145,
+        "y": 0.980392
+      },
+      "sha256": "df814de8ffae1625ed3762eb84db5eb5a069808739c3043eee9cd58affd87bc5",
+      "source": "cuadros de gasu_harlequin_aabbc_especiales.png copiados; en el que suelta, sin la bola; tools/soltar_proyectiles.py"
     }
   },
   "_hitbox_status": "TODO_VERIFICAR — clips/estados MEDIDOS del manifest de referencia; hitboxes, daño y timings son DISEÑO inicial (ajustar jugando en Android).",
@@ -814,6 +829,18 @@
         60
       ],
       "_doc": "Consolidación (injerto 2026-12-13): bucle de mareo con cuadros existentes de recibir golpe / guardia."
+    },
+    "lanza": {
+      "atlas": "lanza",
+      "fps": 12,
+      "loop": false,
+      "frames": [
+        0,
+        1,
+        2,
+        2
+      ],
+      "_doc": "lanza su proyectil: tools/soltar_proyectiles.py"
     }
   },
   "inputs": {
@@ -1115,43 +1142,66 @@
       "nameSrc": "generico"
     },
     "proyectil_fuego": {
+      "name": "Proyectil de fuego",
+      "nameSrc": "entrega Aabbc.zip (nombre del JSON de la animación); comando = el que ya usaba esa ranura (TODO: VERIFICAR con el usuario)",
+      "clip": "lanza",
       "frames": {
-        "startup": 8,
-        "active": 3,
+        "startup": 10,
+        "active": 2,
         "recovery": 16
       },
-      "damage": 22,
-      "hitstop": 9,
-      "pushHit": 6,
-      "pushBlock": 4,
-      "special": true,
-      "meterCost": 0,
-      "cancelInto": [
-        "impacto_final"
-      ],
-      "blockstun": 13,
-      "hitstun": 20,
-      "cancelFrames": [
-        9,
-        13
-      ],
-      "pushY": 0,
-      "clip": "aabbc_especial1",
       "activeIdx": [
         2,
         2
       ],
-      "guardType": "high",
-      "name": "Proyectil de fuego",
-      "nameSrc": "entrega Aabbc.zip (nombre del JSON de la animación); comando = el que ya usaba esa ranura (TODO: VERIFICAR con el usuario)",
-      "hitbox": {
-        "x": 43,
-        "y": -94,
-        "w": 99,
-        "h": 60
+      "hitFrames": [],
+      "spawnFrame": 2,
+      "spawns": {
+        "speed": 8,
+        "life": 86,
+        "offsetX": 112,
+        "offsetY": -66,
+        "hitbox": {
+          "w": 48,
+          "h": 30
+        },
+        "damage": 20,
+        "hitstun": 17,
+        "blockstun": 12,
+        "hitstop": 8,
+        "pushHit": 5,
+        "pushBlock": 3,
+        "chipDamage": 2,
+        "guardType": "high",
+        "kind": "energy",
+        "anim": "gasu_harlequin_bola",
+        "animH": 34,
+        "hitAnim": "explosion_fuego"
       },
-      "_measure": "tools/integrar_aabbc_20261212.py: caja medida del sprite en aabbc_especial1[2] = cuadro 66 de peleador_verde (modo 'fx') + 4 px",
-      "_timing": "tools/integrar_aabbc_20261212.py: clase especial; daño y empuje = DISEÑO (TODO: VERIFICAR jugando)"
+      "guardType": "high",
+      "damage": 0,
+      "hitstun": 17,
+      "blockstun": 12,
+      "hitstop": 8,
+      "pushHit": 5,
+      "pushBlock": 3,
+      "pushY": 0,
+      "special": true,
+      "meterCost": 0,
+      "noTaunt": true,
+      "cancelFrames": [
+        11,
+        22
+      ],
+      "cancelWindow": [
+        2,
+        3
+      ],
+      "cancelInto": [
+        "impacto_final"
+      ],
+      "_antes": "hasta el 2026-12-22b: golpe de cerca, caja {\"x\": 43, \"y\": -94, \"w\": 99, \"h\": 60}, daño 22, clip aabbc_especial1",
+      "_doc": "La bola que ya estaba dibujada en la mano SALE VOLANDO (antes se quedaba pegada al brazo). tools/soltar_proyectiles.py. Tiempos, daño y velocidad: DISEÑO. TODO: VERIFICAR jugando."
     },
     "ascendente_fuego": {
       "frames": {
@@ -1193,7 +1243,9 @@
         "h": 88
       },
       "_measure": "tools/integrar_aabbc_20261212.py: caja medida del sprite en aabbc_especial2[2] = cuadro 62 de peleador_verde (modo 'alto') + 4 px",
-      "_timing": "tools/integrar_aabbc_20261212.py: clase especial_lanzador; daño y empuje = DISEÑO (TODO: VERIFICAR jugando)"
+      "_timing": "tools/integrar_aabbc_20261212.py: clase especial_lanzador; daño y empuje = DISEÑO (TODO: VERIFICAR jugando)",
+      "advance": 1,
+      "_advance": "tools/alcance_especiales.py: su dibujo es corto y no avanzaba, no llegaba al rival. DISEÑO, TODO: VERIFICAR jugando."
     },
     "barrida": {
       "frames": {

@@ -716,7 +716,9 @@
         "h": 68
       },
       "_measure": "tools/integrar_ligero_20261214.py: caja medida del sprite en atk_especial1[2] = cuadro 66 (modo 'fx') + 4 px",
-      "_timing": "tools/integrar_ligero_20261214.py: clase especial; daño y empuje = DISEÑO (TODO: VERIFICAR jugando)"
+      "_timing": "tools/integrar_ligero_20261214.py: clase especial; daño y empuje = DISEÑO (TODO: VERIFICAR jugando)",
+      "advance": 0.75,
+      "_advance": "tools/alcance_especiales.py: su dibujo es corto y no avanzaba, no llegaba al rival. DISEÑO, TODO: VERIFICAR jugando."
     },
     "ascendente": {
       "frames": {
@@ -791,7 +793,9 @@
         "h": 68
       },
       "_measure": "tools/integrar_ligero_20261214.py: caja medida del sprite en atk_2D[2] = cuadro 26 (modo '') + 4 px",
-      "_timing": "tools/integrar_ligero_20261214.py: clase especial_bajo; daño y empuje = DISEÑO (TODO: VERIFICAR jugando)"
+      "_timing": "tools/integrar_ligero_20261214.py: clase especial_bajo; daño y empuje = DISEÑO (TODO: VERIFICAR jugando)",
+      "advance": 1.75,
+      "_advance": "tools/alcance_especiales.py: su dibujo es corto y no avanzaba, no llegaba al rival. DISEÑO, TODO: VERIFICAR jugando."
     },
     "close_punch": {
       "frames": {
@@ -956,7 +960,9 @@
         "h": 63
       },
       "_measure": "tools/integrar_ligero_20261214.py: caja medida del sprite en atk_DM[2] = cuadro 58 (modo 'fx') + 4 px",
-      "_timing": "tools/integrar_ligero_20261214.py: clase super; daño y empuje = DISEÑO (TODO: VERIFICAR jugando)"
+      "_timing": "tools/integrar_ligero_20261214.py: clase super; daño y empuje = DISEÑO (TODO: VERIFICAR jugando)",
+      "advance": 1.25,
+      "_advance": "tools/alcance_especiales.py: su dibujo es corto y no avanzaba, no llegaba al rival. DISEÑO, TODO: VERIFICAR jugando."
     },
     "seq_1": {
       "special": true,

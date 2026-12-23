@@ -1,0 +1,15 @@
+// Hasta qué distancia (centro a centro) conecta de verdad cada especial / súper / oculto por comando, contra un rival de pie. node hasta.mjs CARPETA [limite]
+import fs from 'node:fs'; import vm from 'node:vm'; import path from 'node:path';
+const root = path.resolve(process.argv[2]) + '/', LIM = +(process.argv[3] || 95), J = (p) => JSON.parse(fs.readFileSync(root + p, 'utf8')), sb = { console, Math, Object, Array, Number, String, Boolean, JSON, Date, WeakMap, WeakSet, Map, Set }; sb.window = sb; vm.createContext(sb);
+for (const s of ['engine/pg_rng.js', 'engine/pg_cinematics.js', 'engine/pg_sim.js']) vm.runInContext(fs.readFileSync(root + s, 'utf8'), sb, { filename: s });
+const { PGSim } = sb, cfg = J('data/config.json'); if (cfg.encounter) cfg.encounter.enabled = false; const D = {}, NM = {}; for (const c of J('data/roster.json').characters) if (c.status === 'playable' && c.char) { D[c.id] = J(c.dir + c.char); NM[c.id] = c.name; }
+const CMD = { qcf: [[0, 1], [1, 1], [1, 0]], qcb: [[0, 1], [-1, 1], [-1, 0]], dp: [[1, 0], [0, 1], [1, 1]], hcb: [[1, 0], [0, 1], [-1, 1], [-1, 0]], hcf: [[-1, 0], [0, 1], [1, 1], [1, 0]], qcf2: [[0, 1], [1, 1], [1, 0], [0, 1], [1, 1], [1, 0]] };
+const N = () => ({ x: 0 }), out = [];
+for (const id of Object.keys(D)) { const d = Object.assign({}, D[id]); delete d.autoTransform; const E = [d, D.tobi]; for (const tr of [false, true]) { const I = PGSim.inputsOf ? PGSim.inputsOf(d, { transformed: tr }) : d.inputs; if (tr && !d.inputs.vestia) continue;
+  for (const g of ['specials', 'supers', 'hidden']) for (const s of I[g] || []) { const mv = d.moves[s.move]; if (!mv || !CMD[s.motion] || mv.transformsInto) continue; let max = 0, dmg = 0, salio = 0;
+    for (let q = 50; q <= 420; q += 6) { const m = PGSim.createMatch(7, cfg, { human: [true, false] }); for (let i = 0; i < 400 && m.phase !== 'fight'; i++) PGSim.step(m, E, [N(), N()]); const [a, b] = m.fighters; a.x = 200; b.x = 200 + q; a.meter = g === 'hidden' ? cfg.meter.max : g === 'supers' ? cfg.meter.cost.super : cfg.meter.cost.special; a.transformed = tr; const hp = b.hp, C = CMD[s.motion]; let mvd = false;
+      for (let i = 0; i < 150; i++) { const c = C[i], inp = c ? { x: c[0], down: !!c[1] } : N(); if (c && i === C.length - 1) inp[s.button + 'Press'] = true; PGSim.step(m, E, [inp, N()]); if (a.move === s.move || (g === 'hidden' && a.state === 'SUPER') || (mv.type === 'command_grab' && a.state === 'THROW')) mvd = true; } if (mvd) salio++; if (b.hp < hp && mvd) { max = q; if (!dmg) dmg = hp - b.hp; } }
+    out.push({ id, tr, g, mv: s.move, cmd: s.motion + s.button[0].toUpperCase(), max, dmg, salio, shot: !!mv.spawns, name: mv.name || '' }); } } }
+const cortos = out.filter((o) => o.max < LIM).sort((a, b) => a.max - b.max); console.log(`${out.length} movimientos; conectan solo a menos de ${LIM} px: ${cortos.length}`);
+for (const o of cortos) console.log(`${String(o.max).padStart(4)} px  ${NM[o.id]}${o.tr ? ' (Vestía)' : ''} · ${o.g} ${o.cmd} ${o.mv} «${o.name}» daño ${o.dmg}${o.salio < 10 ? ' · SALE en ' + o.salio + ' de 62' : ''}`);
+fs.writeFileSync(process.argv[4] || 'hasta.json', JSON.stringify(out));

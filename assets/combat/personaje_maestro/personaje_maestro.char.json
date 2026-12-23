@@ -1113,7 +1113,9 @@
         "h": 25
       },
       "_measure": "tools/build_personaje_maestro.py: caja medida del sprite en atk_sweep[4, 4] (modo 'fx') + 4 px",
-      "_timing": "tools/build_personaje_maestro.py: clase especial_bajo; daño y empuje = DISEÑO (TODO: VERIFICAR jugando)"
+      "_timing": "tools/build_personaje_maestro.py: clase especial_bajo; daño y empuje = DISEÑO (TODO: VERIFICAR jugando)",
+      "advance": 0.75,
+      "_advance": "tools/alcance_especiales.py: su dibujo es corto y no avanzaba, no llegaba al rival. DISEÑO, TODO: VERIFICAR jugando."
     },
     "super_energia": {
       "frames": {

@@ -11,8 +11,10 @@
   const NOTICE_TXT = {
     counter:"Contragolpe", crush:"Guardia rota", tech:"Recuperación", escape:"Escape",
     gc:"Cancelación de guardia", dizzy:"Mareado",
-    hidden:"¡Arcano Oculto!", seq2:"Secuencia ×2", seq3:"¡Remate ×3!", vestia:"¡Modo Vestía!"
+    hidden:"¡Arcano Oculto!", seq2:"Secuencia ×2", seq3:"¡Remate ×3!", vestia:"¡Modo Vestía!",
+    nocharge:"Sin carga: conecta golpes", nosuper:"Súper: te falta carga"      // solo a quien juega (pg_sim: match.human)
   };
+  const NOTICE_COL = { crush:0xa8d8ff, vestia:0xd98cff, nocharge:0xc3ccd8, nosuper:0xc3ccd8 };
   const BANNER_END = { ko:0, time:1, double:2, draw:3 }, BANNER_CAUSE = ["K.O.", "Tiempo", "Doble K.O.", "Tiempo"];
 
   const ATTACKING = Object.freeze({ ATTACK:1, AIR_ATTACK:1, SPECIAL:1, SUPER:1, THROW:1, MAXACT:1 });
@@ -157,6 +159,7 @@ void main(void){
       if (this.fxPart) this.fxPart.bloodPref = opts.blood || "full";   // Opciones › Sangre: full | low | off
       if (this.fxPart) this.fxPart.glowK = this.glowK;
       this.fxDir = this.fxPart ? new PGFx.Director(this.fxPart) : null;
+      if(this.fxDir) this.fxDir.shotTint = p => { const A=this._shotAnim(p); return A && A.glow!=null ? A.glow : null; };   // la estela, del color de cada proyectil
       this.fxCam = global.PGFx ? new PGFx.Camera() : null;
       this._lastNow = performance.now();
       this.trailLayer = new PIXI.Container(); // Estelas / sombras de velocidad estilo KOF (especiales, secuencias, súpers, ocultos)
@@ -550,16 +553,16 @@ void main(void){
       const prs=match.projectiles||[]; let np=0, npg=0, npl=0;
       const pTex = global.PGFx ? PGFx.textures().glow : null;
       for(let k=0;k<prs.length;k++){ const p=prs[k];
+        const A=this._shotAnim(p);
         if(pTex){
           const gl=this._poolSprite('projGlow', npl++, this.fxBack);
           gl.texture=pTex; gl.anchor.set(0.5); gl.blendMode="add";
           gl.x=p.x; gl.y=p.ground?(GROUND-18):p.y;
           const sz=Math.max(p.w||36, p.h||36)*2.4;
           gl.width=sz; gl.height=sz;
-          gl.tint=p.kind==="heavy"?0xffa030:p.kind==="energy"?0x66ddff:0xffe49c;
+          gl.tint=(A && A.glow!=null) ? A.glow : p.kind==="heavy"?0xffa030:p.kind==="energy"?0x66ddff:0xffe49c;   // el color de su propio dibujo, si lo trae
           gl.alpha=0.52*this.glowK;
         }
-        const A=p.anim && this.fxLib && this.fxLib.anims[p.anim];
         if(A){ const spr=this._poolSprite('proj', np++, this.fxLayer);
           const age=(p.life0||p.life)-p.life, n=A.tex.length, idx=Math.floor(age*A.fps/60)%n;
           const sc=A.scales[idx]*(p.h0?p.h0/A.h:1), an=A.anchors[idx];
@@ -617,6 +620,10 @@ void main(void){
       let g=arr[i]; if(!g){ g=new PIXI.Graphics(); arr[i]=g; layer.addChild(g); } g.visible=true; return g; }
     _hideFrom(key, n){ const arr=this._sp&&this._sp[key]; if(!arr) return; for(let k=n;k<arr.length;k++) arr[k].visible=false; }
     // anim de un FX: la declarada (fx.anim) o la del hitspark por TIPO (fx_library.hitsparks[kind])
+    // animación de un proyectil; un traje puede traer la de SU dibujo (fxAlias en su char.json: { anim del golpe: anim propia })
+    _shotAnim(p){ const L=this.fxLib; if(!L || !p.anim) return null;
+      const ch=this.chars[p.owner], al=ch && ch.def && ch.def.fxAlias;
+      return (al && L.anims[al[p.anim]]) || L.anims[p.anim] || null; }
     _fxAnim(fx){ const L=this.fxLib; if(!L) return null;
       if(fx.anim && L.anims[fx.anim]) return L.anims[fx.anim];
       if(fx.t==='hit'){ const hs=L.hitsparks[fx.kind]; if(hs && hs.anim && L.anims[hs.anim]) return L.anims[hs.anim]; }
@@ -946,8 +953,9 @@ void main(void){
         if(MS && !this._mDiv){ const nTot=Math.max(1,Math.round(f.maxMeter/MS)), g=new PIXI.Graphics();
           for(let s2=0;s2<2;s2++){ const x0=s2===0?L.mx0:L.mx1; for(let q=1;q<nTot;q++) g.rect(x0+L.mw*q/nTot-1,L.my,2,L.mh).fill({color:0x06080d,alpha:0.9}); }
           this.hud.addChild(g); this._mDiv=g; }
-        const mt = MS ? (f.maxMode ? (full ? "⚡ MAX · OCULTO LISTO" : "⚡ MODO MAX") :
-                         full ? "★★★ OCULTO: ESP o SÚP" : nSt>=2 ? "★★ SÚPER LISTO" : nSt>=1 ? "★ ESPECIAL / MAX" : "PODER")
+        const oc = MS && full && PGSim.hiddenReady(f, this.chars[i].def, match.cfg);   // Sofi sin transformar no lo tiene: no se anuncia
+        const mt = MS ? (f.maxMode ? (oc ? "⚡ MAX · OCULTO LISTO" : "⚡ MODO MAX") :
+                         oc ? "★★★ OCULTO: ESP o SÚP" : full ? "★★★ SÚPER LISTO" : nSt>=2 ? "★★ SÚPER LISTO" : nSt>=1 ? "★ ESPECIAL / MAX" : "PODER")
                      : (f.maxMode ? "⚡ MODO MAX · ARCANO LISTO" : (mk>=1 ? "★ SÚPER / MAX LISTO" : (mk>=0.5 ? "★ MAX LISTO (P+ESP)" : "PODER")));
         const tt=i===0?T.m0:T.m1; if(tt.text!==mt) tt.text=mt;
         this._fill(tt, f.maxMode ? 0xfff099 : MS ? (full ? 0xffc44d : nSt>=2 ? 0xf0b440 : nSt>=1 ? 0xe5a93b : 0x8c99a8)
@@ -1041,7 +1049,7 @@ void main(void){
       const N=match.notice;
       for(let i=0;i<2;i++){ const t=i===0?T.nt0:T.nt1, on = !!(N && N.side===i && NOTICE_TXT[N.kind] && match.frame-N.frame<50);
         const kind = on ? N.kind : "", fr = on ? N.frame : -1;
-        if(kind!==this._ntKind[i] || fr!==this._ntFrame[i]){ this._ntKind[i]=kind; this._ntFrame[i]=fr; t.text = on ? NOTICE_TXT[kind] : ""; this._fill(t, kind==="crush"?0xa8d8ff:kind==="vestia"?0xd98cff:0xffc76b); }
+        if(kind!==this._ntKind[i] || fr!==this._ntFrame[i]){ this._ntKind[i]=kind; this._ntFrame[i]=fr; t.text = on ? NOTICE_TXT[kind] : ""; this._fill(t, NOTICE_COL[kind]||0xffc76b); }
         t.visible=on; if(on) t.alpha=Math.min(1,(50-(match.frame-N.frame))/12); }
       // ventaja al frame (solo Entrenamiento)
       const TR=this.training;
@@ -1066,6 +1074,7 @@ void main(void){
     if(!def || !f || !match || !f.move) return null;
     const mv = def.moves && def.moves[f.move]; if(!mv) return null;
     if(mv.transformsInto || mv.type==="throw" || mv.type==="command_grab") return null;
+    if(mv.noTaunt) return null;   // 2026-12-22c: el golpe ya trae dibujada su propia preparación (la bola o la estrella en las manos): la burla la tapaba
     const defsCfg = (tauntsCfg && tauntsCfg.defaults) || {};
     const entry = tauntsCfg && tauntsCfg.characters && tauntsCfg.characters[def.id];
     let kind = null, p = 0;

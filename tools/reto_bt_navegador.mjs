@@ -3,7 +3,7 @@
 // 1) dos versiones iguales: el anfitrión (90 %) manda su velocidad, los dos juegan a 90 % y no se desincronizan.
 // 2) invitado de una versión SIN la opción (se simula quitando sp:1 de sus mensajes): la sala del anfitrión lo avisa y
 //    los dos juegan a 100 % (antes: anfitrión a 80 % y el invitado a tirones esperando).
-// 3) "hello" de protocolo 2 (APK anterior): aviso visible en la sala.
+// 3) "hello" de protocolo 2 (APK anterior): aviso visible en la sala y el reto no empieza (sus golpes no son los mismos).
 // 4) 2026-12-22b, Sofi con dos versiones iguales: se transforma sola a media vida en los DOS teléfonos, en el mismo paso, y los
 //    golpes de los dos salen con respuesta rápida; sin desincronización.
 // 5) 2026-12-22b, Sofi contra un invitado de la versión anterior (sin sp ni qk): aviso en las DOS salas y los dos simulan con
@@ -82,12 +82,15 @@ try {
     await A.evaluate(() => window.PGNet._native("line", JSON.stringify({ t: "hello", v: 2 })));
     await wait(200);
     const nA = await nota(A);
-    ok(/otra versión del juego \(2; la tuya: 3\)/.test(nA) && /Instalen la misma APK/.test(nA), `aviso visible: «${nA}»`);
+    ok(/otra versión del juego \(2; la tuya: 4\)/.test(nA) && /no puede empezar/.test(nA) && /Instalen la misma APK/.test(nA), `aviso visible: «${nA}»`);
+    // no arranca aunque los dos toquen ¡Listo!: los golpes no son los mismos y la pelea se rompería
+    await B.click('#s-go'); await A.evaluate(() => document.querySelector('#s-go').click()); await wait(700);
+    ok(await A.evaluate(() => document.querySelector('#s-go').disabled && window.__PGGAME.fe._scene === 'netlobby') && await B.evaluate(() => window.__PGGAME.fe._scene === 'netlobby'), 'con versiones distintas el reto no empieza');
     // reconectar limpia el aviso
     await A.evaluate(() => window.PGNet.close()); await B.evaluate(() => window.PGNet.close()); await wait(500);
     await A.evaluate(() => window.__PGGAME.fe.netMenu()); await B.evaluate(() => window.__PGGAME.fe.netMenu());
     await conectar(A, B);
-    ok((await nota(A)) === "", "al conectar de nuevo con la misma versión, el aviso desaparece");
+    ok((await nota(A)) === "" && await A.evaluate(() => !document.querySelector('#s-go').disabled), "al conectar de nuevo con la misma versión, el aviso desaparece y se puede jugar");
     await ctx.close(); }
 
   // Sofi (la elige el invitado) baja a 45 % de vida en el MISMO paso de los dos teléfonos (dentro de la simulación, como un golpe)

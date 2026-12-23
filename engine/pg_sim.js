@@ -54,7 +54,7 @@
       hp:hp, maxHp:hp, meter:0, maxMeter:CFG.meter.max,
       guard:CFG.guard.max, maxGuard:CFG.guard.max, guardT:0, maxMode:0,
       state:S.IDLE, stateFrame:0, clip:"idle", clipTime:0,
-      move:null, moveFrame:0, tempoT:0, tempoAdd:0, hitId:0, airAtkUsed:false,
+      move:null, moveFrame:0, tempoT:0, tempoAdd:0, rushK:1, hitId:0, airAtkUsed:false,
       hitstun:0, blockstun:0, invuln:0, juggle:0, maxT:0, grabbedBy:-1, techWin:0,
       comboCount:0, comboTimer:0, comboDamage:0,
       taken:0,               // contactos recibidos (golpe, guardia o agarre): lo lee el modo Entrenamiento (pg_training.js)
@@ -66,6 +66,9 @@
       bufP:0, bufK:0, bufS:0, bufU:0,   // BUFFER de botones: frames que le quedan a una pulsación guardada (Puño/Patada/Especial/Súper)
       bufX:0,                  // dirección horizontal que se tenía al pulsar (para que un adelante+botón guardado siga siendo 'adelante')
       jumpKind:0, jumpDir:0,   // pre-salto: 0 normal · 1 corto (hop) · 2 alto (abajo→arriba); dirección -1/0/1
+      airHeld:0,                                                             // cuadros extra que lleva sostenido el impacto de su golpe de salto (timing.airHold)
+      runX:0, runN:0, runGap:0, runRe:0, cmdDn:0, dnX:0,                   // dirección sostenida (sin bajar): lado, cuadros, cuadros suelta, ¿sale de otro comando? · cuadros que lleva abajo y su lado
+      ledX:0, ledN:0, ledGap:0, ledRe:0, ledDiag:0, ledMid:0, prsDn:0,     // lo que había justo antes del último ↓ (ver trackLead) y cuadros que llevaba abajo al pulsar Puño o Patada (0 = de pie)
       struck:{}, dirHist:[], tapHist:[]
     };
   }
@@ -145,7 +148,13 @@
     return { x:f.x-hb.w*sc/2, y:f.y-h*sc, w:hb.w*sc, h:h*sc };
   }
   function hitboxOf(f, mv){ const hb=mv.hitbox;
-    return { x: f.x + (f.facing>0?hb.x:-hb.x-hb.w), y: f.y+hb.y, w:hb.w, h:hb.h }; }
+    // GOLPE DE SALTO (hit.airFloor, 2026-12-22c): su caja baja al menos hasta la rodilla de quien pega. Medida del dibujo, la de
+    // muchos quedaba entera por encima de la cabeza del rival hasta los últimos 3-8 cuadros de la caída.
+    const lo=(f.state===S.AIR_ATTACK && CFG && CFG.hit && CFG.hit.airFloor!=null)?Math.max(hb.y+hb.h, CFG.hit.airFloor):hb.y+hb.h;
+    // LA CAJA EMPIEZA EN EL CUERPO (hit.nearX, 2026-12-22c). La que se mide del dibujo es solo la mano o el pie: en 11 golpes empezaba
+    // más allá de un rival pegado y lo atravesaba (el «Embate Bajo» no pegaba a menos de 130 px; el de Don Garravas, a menos de 112)
+    const N=CFG && CFG.hit && CFG.hit.nearX, x0=(N!=null && hb.x>N)?N:hb.x, w=hb.x+hb.w-x0;
+    return { x: f.x + (f.facing>0?x0:-x0-w), y: f.y+hb.y, w, h:lo-hb.y }; }
 
   // ---------- moves con tiempos EXPLÍCITOS (§4.3: startup / active / recovery en frames) ----------
   // mv.frames = {startup, active, recovery}; mv.activeIdx = [i0, i1] índices del clip que muestran el impacto (medidos del
@@ -183,7 +192,9 @@
     } else {
       const P=F.special||{};
       hits = noMelee ? Math.max(P.projMinHits||2, origHits+1) : Math.min(P.maxHits||5, Math.max(P.minHits||3, origHits+(P.addHits||2)));
-      maxAct = P.maxActive||32;
+      // TIRO PURO (2026-12-22c): la bola ya va sola con sus golpes; estirar el cuerpo solo dejaba congelado a quien la lanzó
+      // (70 cuadros en total, con la bola fuera desde el 14). shotActive = cuadros activos de quien solo lanza.
+      maxAct = (noMelee && P.shotActive>0) ? P.shotActive : (P.maxActive||32);
     }
     let active=0, extraActive=0;
     if(mv.frames){
@@ -296,39 +307,77 @@
   // se compacta en sitio y se recicla el objeto más viejo que sale de la ventana (DoD §8).
   function pushDir(f, inp){
     const win=CFG.timing.motionWindow, dh=f.dirHist;
+    trackLead(f, inp.x||0, !!inp.down);
     for(let i=0;i<dh.length;i++) dh[i].fr++;
     let rec=null;
     while(dh.length && (dh[0].fr>win || dh.length>=win)) rec=dh.shift();
     if(rec){ rec.x=inp.x||0; rec.down=!!inp.down; rec.fr=1; dh.push(rec); }
     else dh.push({ x:inp.x||0, down:!!inp.down, fr:1 });
   }
+  // QUÉ HUBO JUSTO ANTES DEL ↓ (2026-12-22c). Quien viene CAMINANDO hacia el rival y hace ↓↘→ no quiso hacer →↓↘: el lector lo tomaba
+  // por el gancho y la bola no salía (48 de los 145 comandos de cuarto de círculo del juego salían cambiados, también los de la CPU).
+  // Aquí se cuenta cuánto se sostuvo esa dirección, cuánto lleva suelta y si era el final de otro comando; lo usa longDoubt.
+  function trackLead(f, x, dn){
+    if(dn){
+      if(!f.cmdDn){ f.ledX=f.runN?f.runX:0; f.ledN=f.runN; f.ledGap=f.runGap; f.ledRe=f.runRe; f.ledDiag=0; f.ledMid=0; f.runN=0; f.runGap=0; }
+      if(f.cmdDn<99) f.cmdDn++;
+      if(x && x===f.ledX && !f.ledMid) f.ledDiag++; else f.ledMid=1;      // diagonal del mismo lado ANTES de pasar por abajo: media luna de verdad
+      f.dnX=x;
+    } else {
+      if(x){ if(x===f.runX && f.runN && f.runGap<=1) f.runN++; else { f.runX=x; f.runN=1; f.runRe=(f.cmdDn && f.dnX===x)?1:0; } f.runGap=0; }
+      else if(f.runN && f.runGap<99) f.runGap++;
+      f.cmdDn=0;
+    }
+  }
+  // ¿este gancho (→↓↘) o media luna es en realidad un cuarto de círculo hecho al caminar, al cubrirse o tras otro comando? La primera
+  // dirección solo cuenta como parte del comando si fue un toque (timing.cmdTapFrames) pegado al ↓ (cmdGapFrames). Con la palanca
+  // todavía en ↘ al pulsar es gancho siempre (KOF); la media luna que pasa por su diagonal también lo es siempre.
+  function longDoubt(f, motion){
+    const T=CFG.timing, tap=T.cmdTapFrames!=null?T.cmdTapFrames:6, lejos=f.ledN>tap || f.ledGap>(T.cmdGapFrames!=null?T.cmdGapFrames:3) || !!f.ledRe;
+    if(motion==='dp') return !f.prsDn && lejos;
+    if(f.ledDiag>0 && f.ledDiag<=tap) return false;
+    return lejos || f.ledX!==(motion==='hcf'?-f.facing:f.facing);
+  }
+  // cuadros que conviene soltar la palanca antes de un cuarto de círculo para que no se lea como un comando más largo (lo usa la CPU)
+  function cmdPause(f){
+    const T=CFG.timing, gap=T.cmdGapFrames!=null?T.cmdGapFrames:3;
+    return (!f.runN || f.runRe || f.runN>(T.cmdTapFrames!=null?T.cmdTapFrames:6) || f.runGap>gap) ? 0 : gap+1-f.runGap;
+  }
   // token relativo al facing
   function tok(d, facing){
     const f = d.x!==0 ? ((d.x>0)===(facing>0)?"F":"B") : "";
     return (d.down?"D":"") + f; // "", "F","B","D","DF","DB"
   }
-  function hasSeq(f, pattern){ // pattern: array de predicados sobre token
-    const toks = f.dirHist.map(d=>tok(d,f.facing));
-    let pi=0;
-    for(let i=0;i<toks.length && pi<pattern.length;i++){ if(pattern[pi](toks[i])) pi++; }
+  function hasSeq(f, pattern){ // pattern: array de predicados sobre token; dos pasos seguidos nunca son la MISMA dirección (un comando es un movimiento)
+    const dh=f.dirHist; let pi=0, prev=null;
+    for(let i=0;i<dh.length && pi<pattern.length;i++){ const t=tok(dh[i],f.facing); if(t!==prev && pattern[pi](t)){ pi++; prev=t; } }
     return pi===pattern.length;
   }
-  const isDown = t=>t.indexOf("D")>=0, isFwd=t=>t.indexOf("F")>=0, isBack=t=>t.indexOf("B")>=0, isPureFwd=t=>t==="F";
+  // MANTENER UNA DIAGONAL NO ES UN COMANDO (2026-12-22c). Bastaba ↙ sostenido (agachado cubriéndose) + Puño para que el lector lo diera
+  // por ↓↙←: en los 41 salía un especial sin pedirlo y se iba una carga; con ↘, igual, y con 2 cargas hasta el súper. Ahora el ↓ (o ↘
+  // para los que van hacia adelante) y la dirección final tienen que ser distintos, y ↙ ya no vale como ↓: es la guardia baja.
+  const isLow = t=>t==="D"||t==="DF", isLowB = t=>t==="D"||t==="DB", isD=t=>t==="D", isFwd=t=>t.indexOf("F")>=0, isBack=t=>t.indexOf("B")>=0, isPureFwd=t=>t==="F";
   function matchMotion(f, name){
-    if(name==="qcf") return hasSeq(f,[isDown, isFwd]);
-    if(name==="qcb") return hasSeq(f,[isDown, isBack]);
+    // botón antes de llegar a la dirección final (↓↘ + golpe): vale si la bajada fue rápida; tras llevar rato agachado es un golpe agachado
+    if(name!=="dp" && f.prsDn>(CFG.timing.cmdDipFrames!=null?CFG.timing.cmdDipFrames:10)) return false;
+    if(name==="qcf") return hasSeq(f,[isLow, isFwd]);
+    if(name==="qcb") return hasSeq(f,[isD, isBack]);
     // DP: el primer → tiene que ser PURO (sin abajo). Antes ↘ contaba como ese →: un ↓↘↘→ (mantener ↘ un par de cuadros,
     // lo normal con el pulgar o con palanca) se leía como →↓↘ y salía el gancho en vez del cuarto de círculo.
-    if(name==="dp")  return hasSeq(f,[isPureFwd, isDown, isFwd]);
-    if(name==="hcf") return hasSeq(f,[isBack, isDown, isFwd]);   // media luna (agarre de comando)
-    if(name==="hcb") return hasSeq(f,[isFwd, isDown, isBack]);
-    if(name==="qcf2")return hasSeq(f,[isDown,isFwd,isDown,isFwd]);
+    if(name==="dp")  return hasSeq(f,[isPureFwd, isD, isFwd]);
+    if(name==="hcf") return hasSeq(f,[isBack, isLow, isFwd]);   // media luna (agarre de comando)
+    if(name==="hcb") return hasSeq(f,[isFwd, isLowB, isBack]);
+    if(name==="qcf2")return hasSeq(f,[isLow,isFwd,isLow,isFwd]);
     return false;
   }
   function doubleTap(f, dir){ // dir "F"|"B": dos toques del mismo lado
     const w=CFG.timing.doubleTapWindow; let taps=f.tapHist.filter(t=>t.dir===dir && t.fr<=w);
     return taps.length>=2;
   }
+  // ¿apretar AHORA la palanca hacia x (-1 / 1) se leería como doble toque (carrera o paso atrás)? Lo pregunta la CPU para no salir corriendo
+  // sin querer (2026-12-22c)
+  function wouldDash(f, x){ if(!x || (f._prevX||0)===x) return false; const d=((x>0)===(f.facing>0))?"F":"B";
+    return f.tapHist.some(t=>t.dir===d && t.fr+1<=CFG.timing.doubleTapWindow); }
   function recordTap(f, inp){
     const th=f.tapHist, w=CFG.timing.doubleTapWindow; let n=0;
     for(let i=0;i<th.length;i++){ th[i].fr++; if(th[i].fr<=w) th[n++]=th[i]; }
@@ -339,10 +388,13 @@
   }
 
   // ---------- selección de acción ----------
-  function actionable(f){ return [S.IDLE,S.WALK_F,S.WALK_B,S.CROUCH].indexOf(f.state)>=0; }
+  // BLOCK también (2026-12-22c): cubrirse sin haber recibido nada no quita el control. Antes, soltar la guardia y pegar en el mismo paso
+  // perdía ese paso, y a la CPU se le perdía el contragolpe entero (al paso siguiente volvía a cubrirse)
+  function actionable(f){ return [S.IDLE,S.WALK_F,S.WALK_B,S.CROUCH,S.BLOCK].indexOf(f.state)>=0; }
   function inCancelWindow(f, defs){
     if(f.state!==S.ATTACK && f.state!==S.AIR_ATTACK && f.state!==S.SPECIAL) return false;
     const mv=defs.moves[f.move]; if(!mv) return false;
+    if(isShot(mv) && !f._spawned) return false;      // 2026-12-22c: nada cancela un proyectil ANTES de que salga
     if(CFG.hit.cancelOnContact && !f.contact && !mv.whiffCancel && !mv.seqNext) return false;
     if(mv.frames){
       const fl=flurryOf(mv, defs), A=(fl && fl.active>0)?fl.active:mv.frames.active, extra=A-mv.frames.active;
@@ -359,8 +411,12 @@
   // ESPECIALES SECUENCIALES (Rekka / Secuencia encadenada de varios movimientos):
   // Si el movimiento actual declara `seqNext` (etapa siguiente), permite encadenar al pulsar Puño, Patada o Especial
   // dentro de la ventana de cancelación (o tras hacer contacto / alcanzar la fase activa).
-  function seqCancelOf(f, defs, mv, nb, inp){
+  // Si el movimiento es un PROYECTIL (2026-12-22c): no se encadena hasta que la bola salió (Cachorro la cancelaba si se apretaba
+  // dos veces) y el botón Especial solo sigue la secuencia si la bola ya pegó con el rival al alcance; si no, se guarda para lanzar otra.
+  function seqCancelOf(f, opp, defs, mv, nb, inp){
     if(!mv || !mv.seqNext || !defs.moves[mv.seqNext]) return null;
+    if(isShot(mv)){ if(!f._spawned) return null;
+      if(!nb && !(f.contact && opp && Math.abs(opp.x-f.x)<=reachOf(defs,mv.seqNext))) return null; }
     const anyBtn = nb || inp.specialPress || f.bufS>0;
     if(!anyBtn) return null;
     const startReady = mv.frames ? (f.moveFrame >= mv.frames.startup) : (f.clipTime >= 6);
@@ -371,22 +427,100 @@
   // círculo (qcf): antes solo se priorizaba el DP y la llave de comando (hcf+K) nunca salía si el personaje tenía
   // un especial qcf+K (le pasaba a casi todo el roster). Orden: medias lunas > DP > cuartos de círculo > el resto.
   const MOTION_RANK = { hcf:0, hcb:0, dp:1, qcf:2, qcb:2 };
-  function pickSpecial(f, defs, button){
-    const specs = defs.inputs.specials||[];
+  // ENTRADAS SEGÚN EL MODO (2026-12-22c): un personaje puede traer otras listas para cuando está transformado
+  // (inputs.vestia = { specials, supers, hidden }); lo que no traiga sigue igual. ÚNICO sitio que lo decide: lo usan la
+  // simulación, la IA y las pruebas. Sin transformar (o sin inputs.vestia) devuelve inputs tal cual.
+  const MODE_INPUTS = new WeakMap();
+  function inputsOf(defs, f){
+    const In = defs && defs.inputs;
+    if(!In || !In.vestia || !f || !f.transformed) return In;
+    let M = MODE_INPUTS.get(In);
+    if(!M){ M = Object.assign({}, In, In.vestia); MODE_INPUTS.set(In, M); }
+    return M;
+  }
+  function isShot(mv){ return !!(mv && mv.spawns && !(mv.hitFrames && mv.hitFrames.length)); }   // solo lanza (no pega con el cuerpo)
+  function ownShots(f, match){ let own=0; for(let i=0;i<match.projectiles.length;i++) if(match.projectiles[i].owner===f.side) own++; return own; }
+  // CUPO: cuántos proyectiles puede soltar ahora. KOF: uno propio en pantalla (config projectile.maxPerOwner; el move puede declarar
+  // maxActive). Un SÚPER u OCULTO que lanza no espera a la bola anterior (2026-12-22c): antes se iban las cargas y no salía nada.
+  function shotsLeft(f, mv, match){ const p=mv.spawns, room=CFG.projectile.max-match.projectiles.length; if(mv.super||mv.hidden) return room;
+    const max=p.maxActive!=null ? p.maxActive : (CFG.projectile.maxPerOwner!=null ? CFG.projectile.maxPerOwner : 99);
+    return Math.min(max-ownShots(f,match), room); }
+  // cuadros del ARRANQUE (con `add` cuadros extra) en los que el golpe camina: con ellos se devuelve el alcance y se mide
+  function rushFrames(mv, clip, add){
+    const S0=mv.frames.startup, last=(mv.hitFrames&&mv.hitFrames.length)?mv.hitFrames[mv.hitFrames.length-1]:clip.frames.length-1, af=mv.advanceFrames||[0,last];
+    let n=0; for(let m=1;m<=S0+add;m++){ const idx=framePhase(mv, clip, add ? Math.max(1, Math.ceil(m*S0/(S0+add))) : m, null); if(idx>=af[0] && idx<=af[1]) n++; }
+    return n;
+  }
+  // ALCANCE de un movimiento en px de la arena, SACADO DE SUS DATOS: caja del golpe + lo que avanza hasta su último cuadro
+  // activo + medio cuerpo del rival; un proyectil llega hasta donde muere. Solo sirve para elegir qué sale con el botón.
+  // body = true: solo lo que alcanza el cuerpo (un golpe que además lanza, con su proyectil ya en pantalla)
+  const REACH_CACHE = new WeakMap(), BODY_CACHE = new WeakMap();
+  function reachOf(defs, name, body){
+    const W0=body?BODY_CACHE:REACH_CACHE; let C=W0.get(defs); if(!C){ C=Object.create(null); W0.set(defs,C); }
+    if(C[name]!=null) return C[name];
+    const mv=defs.moves && defs.moves[name], clip=mv && defs.clips[mv.clip]; let r=0;
+    if(!mv) return 0;
+    if(mv.type==='throw'||mv.type==='command_grab') r = mv.range||CFG.grab.range;
+    else if(mv.spawns && !body){ const p=mv.spawns; r = (p.offsetX||40) + (p.speed||CFG.projectile.defaultSpeed)*(p.life||CFG.projectile.defaultLife) + p.hitbox.w/2; }
+    else if(mv.hitbox && !isShot(mv)){
+      r = mv.hitbox.x + mv.hitbox.w + CFG.hurtbox.w/2;
+      if(mv.advance && clip){
+        const last=(mv.hitFrames&&mv.hitFrames.length)?mv.hitFrames[mv.hitFrames.length-1]:clip.frames.length-1, af=mv.advanceFrames||[0,last];
+        if(mv.frames){ const S0=mv.frames.startup; r+=mv.advance*rushFrames(mv,clip,tempoAddOf(name,mv,!!mv.air,defs));
+          for(let m=S0+1;m<=S0+mv.frames.active;m++){ const idx=framePhase(mv,clip,m,null); if(idx>=af[0] && idx<=af[1]) r+=mv.advance; } }
+        else for(let m=1;m<240;m++){ const idx=clipIndex(clip,m); if(idx>last || clipDone(clip,m)) break; if(idx>=af[0] && idx<=af[1]) r+=mv.advance; } }
+    }
+    return C[name]=r;
+  }
+  // BOTÓN ESPECIAL SOLO, sin comando (2026-12-22c). Antes salía siempre el PRIMER especial de la lista: si era una llave y el
+  // rival estaba lejos no salía NADA, y de lejos salía un golpe corto al aire aunque el personaje supiera lanzar algo. Ahora:
+  //   1) el primero de la lista, si alcanza al rival (una llave solo cuenta si de verdad puede agarrarlo);
+  //   2) si no alcanza, su ataque a distancia (si tiene y no hay ya uno suyo en pantalla);
+  //   3) si no tiene, el especial que llega más lejos. Con carga, el botón siempre hace algo.
+  // Con su bola todavía en pantalla y el rival fuera del alcance de todo lo demás devuelve null: no gasta la carga en un golpe al
+  // aire; la pulsación queda guardada (holdFrames) y la siguiente bola sale en cuanto la primera pega o muere.
+  // only: lista permitida (cancelInto del golpe en curso) al encadenar.
+  function specialByButton(f, opp, defs, match, only){
+    const L=inputsOf(defs,f).specials||[], dist=opp?Math.abs(opp.x-f.x):0;
+    let first=null, firstR=0, shot=null, far=null, farR=-1, wait=false;
+    for(let i=0;i<L.length;i++){ const name=L[i].move, mv=defs.moves[name];
+      if(!mv || (only && only.indexOf(name)<0) || !affordable(f,defs,name)) continue;
+      if(mv.type==='throw'||mv.type==='command_grab'){ if(!first && canGrab(f,opp,mv)){ first=name; firstR=reachOf(defs,name); } continue; }
+      const free=!mv.spawns || shotsLeft(f,mv,match)>0;                 // ¿puede lanzar otro ahora mismo?
+      if(isShot(mv) && !free){ wait=true; continue; }                   // solo lanza y ya tiene uno en pantalla: no saldría nada
+      if(mv.spawns && free && !shot) shot=name;
+      const r=reachOf(defs,name,!free); if(!first){ first=name; firstR=r; }
+      if(r>farR){ far=name; farR=r; } }
+    if(!first) return null;
+    if(dist<=firstR) return first;
+    if(!shot && wait && dist>farR) return null;
+    return shot || far || first;
+  }
+  function pickSpecial(f, defs, button, opp){
+    const specs = inputsOf(defs,f).specials||[];
     let best=null, bestRank=99;
     for(let i=0;i<specs.length;i++){ const sp=specs[i];
       if(sp.button!==button) continue;
-      const rk = MOTION_RANK[sp.motion]!=null ? MOTION_RANK[sp.motion] : 3;
+      let rk = MOTION_RANK[sp.motion]!=null ? MOTION_RANK[sp.motion] : 3;
       if(rk>=bestRank || !matchMotion(f,sp.motion) || !affordable(f,defs,sp.move)) continue;
+      // comando largo dudoso, o llave que no alcanza a agarrar: solo sale si con ese botón no hay un cuarto de círculo (2026-12-22c). La media
+      // luna COMPLETA (pasando por su diagonal) no se cambia por otra cosa: fuera de alcance sigue sin agarrar ni cobrar
+      const mv=defs.moves[sp.move], tap=CFG.timing.cmdTapFrames!=null?CFG.timing.cmdTapFrames:6;
+      if(rk<2 && (longDoubt(f,sp.motion) || (opp && mv && mv.type==='command_grab' && !(f.ledDiag>0 && f.ledDiag<=tap) && !canGrab(f,opp,mv)))){ rk+=4; if(rk>=bestRank) continue; }
       best=sp.move; bestRank=rk; }
     return best;
   }
-  function pickSuper(f, defs){
-    const L=defs.inputs.supers||[];
+  function pickSuper(f, defs, opp){
+    const L=inputsOf(defs,f).supers||[];
     let sup=L.find(s=>defs.moves[s.move] && affordable(f,defs,s.move) && (!s.motion||matchMotion(f,s.motion)));
     // botón Súper SOLO, sin comando (2026-12-21, con la barra por cargas): como el botón Especial, sale el primer súper que
     // se pueda pagar. Antes todos los súpers pedían su comando (↓↘→↓↘→) también con el botón Súper y el botón solo no hacía nada.
-    if(!sup && CFG.meter && CFG.meter.cost) sup=L.find(s=>{ const m=defs.moves[s.move]; return m && affordable(f,defs,s.move) && !(m.transformsInto && f.transformed); });
+    if(!sup && CFG.meter && CFG.meter.cost){
+      sup=L.find(s=>{ const m=defs.moves[s.move]; return m && affordable(f,defs,s.move) && !(m.transformsInto && f.transformed); });
+      // si el primero no alcanza al rival y trae otro súper que llega más lejos, sale ese (una transformación no es un ataque)
+      if(sup && opp && !defs.moves[sup.move].transformsInto){ const dist=Math.abs(opp.x-f.x); let r0=reachOf(defs,sup.move);
+        if(dist>r0) for(let i=0;i<L.length;i++){ const m=defs.moves[L[i].move]; if(!m || m.transformsInto || !affordable(f,defs,L[i].move)) continue;
+          const r=reachOf(defs,L[i].move); if(r>r0){ sup=L[i]; r0=r; } } } }
     return sup?sup.move:null;
   }
   // ---------- COSTO DE BARRA POR CARGAS (2026-12-21, decisión del usuario) ----------
@@ -398,10 +532,10 @@
   const ROLE_CACHE = new WeakMap();
   function rolesOf(defs){
     let R = ROLE_CACHE.get(defs);
-    if(!R){ R=Object.create(null); const In=(defs&&defs.inputs)||{};
-      (In.specials||[]).forEach(function(s){ R[s.move]='special'; });
-      (In.supers||[]).forEach(function(s){ R[s.move]='super'; });
-      (In.hidden||[]).forEach(function(s){ R[s.move]='hidden'; });
+    if(!R){ R=Object.create(null); const In=(defs&&defs.inputs)||{}, V=In.vestia||{};   // las listas del modo cuestan igual
+      (In.specials||[]).concat(V.specials||[]).forEach(function(s){ R[s.move]='special'; });
+      (In.supers||[]).concat(V.supers||[]).forEach(function(s){ R[s.move]='super'; });
+      (In.hidden||[]).concat(V.hidden||[]).forEach(function(s){ R[s.move]='hidden'; });
       ROLE_CACHE.set(defs,R); }
     return R;
   }
@@ -416,7 +550,7 @@
   // barra LLENA (las 3 cargas): Especial o Súper sueltan el oculto en vez del especial/súper normal (meter.hiddenOnFull)
   function fullBar(f){ const M=CFG.meter; return !!(M && M.cost && M.hiddenOnFull) && f.meter >= Math.max(1, M.cost.hidden||f.maxMeter); }
   function pickHiddenFull(f, defs){
-    const list=(defs.inputs&&defs.inputs.hidden)||[];
+    const list=(inputsOf(defs,f)||{}).hidden||[];
     for(let i=0;i<list.length;i++){ const hm=defs.moves[list[i].move];
       if(!hm || (hm.requiresTransformed && !f.transformed) || !affordable(f,defs,list[i].move)) continue;
       return list[i].move; }
@@ -425,7 +559,7 @@
   // Estilo de pelea por personaje: override de física por `defs.style` (si no, config global)
   function PH(defs, key){ return (defs && defs.style && defs.style[key]!=null) ? defs.style[key] : CFG.physics[key]; }
   function pickSuperByButton(f, defs, inp){
-    var list=(defs.inputs&&defs.inputs.supers)||[];
+    var list=(inputsOf(defs,f)||{}).supers||[];
     for(var i=0;i<list.length;i++){ var s=list[i];
       var pressed = s.button==='punch'?inp.punchPress : s.button==='kick'?inp.kickPress : s.button==='special'?inp.specialPress : false;
       if(pressed && (!s.motion||matchMotion(f,s.motion)) && defs.moves[s.move] && affordable(f,defs,s.move)) return s.move;
@@ -441,8 +575,8 @@
     if(mv.special){ const m=(CFG.hit&&CFG.hit.superCancel)||"max"; if(m==="never" || (m==="max" && !f.maxMode)) return null; }
     // barra llena: también los ocultos, y con el botón Súper o Especial (sin comando) sale el oculto. Dentro de un especial
     // SECUENCIAL (seqNext) el botón Especial sigue la secuencia (etapa siguiente) y solo Súper suelta el oculto.
-    const full = fullBar(f);
-    const groups = (f.maxMode || full) ? [defs.inputs.hidden, defs.inputs.supers] : [defs.inputs.supers];
+    const full = fullBar(f), In = inputsOf(defs,f);
+    const groups = (f.maxMode || full) ? [In.hidden, In.supers] : [In.supers];
     const btnSup = inp.superPress || f.bufU>0;
     const btnFull = full && (btnSup || (!mv.seqNext && (inp.specialPress || f.bufS>0)));
     for(let g=0; g<groups.length; g++){ const list=groups[g]||[];
@@ -453,10 +587,15 @@
         const pressed = (nb && s.button===nb) || (btnSup && g===groups.length-1);
         if(pressed && (!s.motion || matchMotion(f,s.motion))) return s.move;
       } }
+    // BOTÓN SÚPER SOLO (2026-12-22c): igual que de pie (pickSuper), también encadena sin comando. Antes, apretado justo cuando
+    // el golpe conectaba, no hacía nada: pedía ↓↘→↓↘→.
+    if(btnSup && !mv.special && CFG.meter && CFG.meter.cost){ const L=In.supers||[];
+      for(let i=0;i<L.length;i++){ const m=defs.moves[L[i].move];
+        if(m && mv.cancelInto.indexOf(L[i].move)>=0 && affordable(f,defs,L[i].move) && !(m.transformsInto && f.transformed)) return L[i].move; } }
     return null;
   }
   function pickHidden(f, defs, inp){
-    var list=(defs.inputs&&defs.inputs.hidden)||[];
+    var list=(inputsOf(defs,f)||{}).hidden||[];
     for(var i=0;i<list.length;i++){ var h=list[i];
       var pressed = h.button==='punch'?inp.punchPress : h.button==='kick'?inp.kickPress : h.button==='special'?inp.specialPress : inp.superPress;
       if(pressed && (!h.motion||matchMotion(f,h.motion))){
@@ -485,7 +624,7 @@
   }
 
   // ---------- agarres / llaves ----------
-  function tryGrab(f, opp, match, mv){
+  function canGrab(f, opp, mv){
     var command = mv && mv.type==='command_grab';
     var range = (mv&&mv.range) || CFG.grab.range;
     if(!opp || Math.abs(opp.x-f.x) > range) return false;
@@ -493,6 +632,11 @@
     var noGrab=[S.HITSTUN,S.LAUNCHED,S.THROWN,S.THROW,S.BLOCKSTUN];
     if(!command && noGrab.indexOf(opp.state)>=0) return false;          // normal: no agarra en stun/bloqueo
     if(command && [S.THROWN,S.THROW].indexOf(opp.state)>=0) return false;
+    return true;
+  }
+  function tryGrab(f, opp, match, mv){
+    if(!canGrab(f,opp,mv)) return false;
+    var command = mv && mv.type==='command_grab';
     f.state=S.THROW; f.stateFrame=0; f.clip=(mv&&mv.clip)||'front_grab'; f.clipTime=0; f.move=null; clearBuffer(f);
     f._throw={ def: mv||{}, tossed:false, minT: command?0:CFG.grab.techWindow };
     opp.state=S.THROWN; opp.stateFrame=0; opp.clip='damage_fall'; opp.clipTime=0;
@@ -537,6 +681,7 @@
     const mv=defs.moves[name]; if(!mv) return false;
     const cost = free ? 0 : costOf(defs, name);
     if(cost && f.meter<cost) return false;
+    if(isShot(mv) && shotsLeft(f,mv,match)<=0) return false;      // solo lanza y no puede soltar otro: no arranca ni cobra (la pulsación queda guardada)
     // llave de comando: es un ESPECIAL (cuesta 1 carga) y solo se cobra si agarra (sin agarre el move no arranca)
     if(mv.type==='throw'||mv.type==='command_grab'){ const ok=tryGrab(f, match.fighters[1-f.side], match, mv); if(ok && cost) f.meter-=cost; return ok; }
     const air = !f.grounded;
@@ -558,18 +703,22 @@
     // normales a golpes rápidos y fuertes. Solo el arranque; activo y recuperación iguales.
     const oppF = match.fighters[1-f.side], nCombo = (f.comboCount>0 && COMBO_STUN[oppF.state]) ? f.comboCount : 0;
     f.tempoAdd = !mv.frames ? 0 : nCombo ? comboSpeedAdd(name, mv, air, nCombo, defs) : fromAtk ? blockCancelAdd(name, mv, air, defs) : tempoAddOf(name, mv, air, defs); f.tempoT=0;
-    if(f.tempoAdd>0 && match.human && match.human[f.side]) f.tempoAdd=quickAdd(f.tempoAdd, name, mv, air, defs);
+    f.rushK=1;
+    if(f.tempoAdd>0 && match.human && match.human[f.side]){ const full=f.tempoAdd; f.tempoAdd=quickAdd(full, name, mv, air, defs);
+      // el golpe sale antes pero AVANZA LO MISMO (2026-12-22c): con el arranque recortado, los golpes que caminan perdían hasta
+      // 50 px de alcance; ahora recorren esa distancia en menos cuadros (misma distancia que con la preparación completa)
+      if(mv.advance){ const c=defs.clips[mv.clip], cut=rushFrames(mv,c,f.tempoAdd); if(cut>0) f.rushK=rushFrames(mv,c,full)/cut; } }
     f.move=name; f.moveFrame=0; f.clip=mv.clip; f.clipTime=0; f.contact=false; clearBuffer(f);
     // GOLPE DE COMANDO (adelante + botón, inputs.forward): ese "adelante" ya se usó. Se vacía el historial de direcciones
     // para que no cuente como el primer → de un DP: "→+P cancelado a ↓↘→+P" salía el DP (→ ↓ ↘) en vez del cuarto de
     // círculo (lo encontró tools/combo_check.js con Mateo). Solo golpes de comando: los especiales conservan su historial.
-    if(!air && isCommandNormal(defs,name)) f.dirHist.length=0;
+    if(!air && isCommandNormal(defs,name)){ f.dirHist.length=0; f.runN=0; }
     f.state = mv.super?S.SUPER : mv.special?S.SPECIAL : air?S.AIR_ATTACK : S.ATTACK;
     f.stateFrame=0; f.hitId=0; f.struck={}; // nuevo golpe limpia su propio registro de impactos del defensor se maneja por hitId
     f._fxIdx=-1; f._hitIdx=-1; f._spawned=false;   // FX por frame del clip (mv.fx[].at) se emiten al ENTRAR a cada índice · proyectil aún no lanzado
-    if(air) f.airAtkUsed=true;
+    if(air){ f.airAtkUsed=true; f.airHeld=0; }
     if(mv.invuln) f.invuln=Math.max(f.invuln, (mv.invulnFrames||0) + (f.tempoAdd||0));   // la invencibilidad cubre también el arranque alargado
-    if(mv.spawnOnStart) spawnProjectile(f, mv, defs, match);
+    if(mv.spawnOnStart){ spawnProjectile(f, mv, defs, match); if(mv.spawnFrame==null) f._spawned=true; }
     // ESPECIAL OCULTO (Modo MAX): Destello celestial, pilar de luz, plumas/partículas ascendentes y coro angelical
     // (una TRANSFORMACIÓN, mv.transformsInto, no es un Arcano: sin destello blanco, pilar ni coro; su estallido sale al cambiar de ropa)
     if(mv.hidden && !mv.transformsInto){
@@ -598,13 +747,8 @@
 
   // ---------- proyectiles ----------
   function spawnProjectile(f, mv, defs, match){
-    if(!mv.spawns) return;
-    if(match.projectiles.length>=CFG.projectile.max) return;
+    if(!mv.spawns || shotsLeft(f,mv,match)<=0) return;
     const p=mv.spawns;
-    // KOF: un proyectil propio en pantalla (config projectile.maxPerOwner; el move puede declarar maxActive)
-    const maxOwn = p.maxActive!=null ? p.maxActive : (CFG.projectile.maxPerOwner!=null ? CFG.projectile.maxPerOwner : 99);
-    let own=0; for(let i=0;i<match.projectiles.length;i++) if(match.projectiles[i].owner===f.side) own++;
-    if(own>=maxOwn) return;
     const fl = flurryOf(mv, defs);
     const origHits = p.hits||1;
     const newHits = (fl && fl.hits > origHits) ? fl.hits : origHits;
@@ -620,8 +764,11 @@
       pSlow = Math.min(pSlow, 0.42);
       pLife = Math.max(pLife, pLife + newHits * 6);
     }
+    // PEGADO AL RIVAL (2026-12-22c): si está más cerca que el punto de salida, el proyectil nace EN él y no detrás. Antes lo
+    // rebasaba al primer golpe y los demás se perdían (a 55 px, un súper de 61 de daño hacía 4).
+    const near=(match.fighters[1-f.side].x-f.x)*f.facing, ox=(near>0 && near<(p.offsetX||40)) ? Math.max(near, 20) : (p.offsetX||40);
     match.projectiles.push({
-      owner:f.side, x:f.x + f.facing*(p.offsetX||40), y:(p.ground? CFG.arena.ground : f.y)+(p.offsetY!=null?p.offsetY:-80),
+      owner:f.side, x:f.x + f.facing*ox, y:(p.ground? CFG.arena.ground : f.y)+(p.offsetY!=null?p.offsetY:-80),
       vx:f.facing*(p.speed||CFG.projectile.defaultSpeed), life:pLife, life0:pLife,
       w:p.hitbox.w, h:p.hitbox.h, damage:pDmg, hitstun:p.hitstun||12, blockstun:p.blockstun||10,
       hitstop:p.hitstop||6, pushHit:p.pushHit||4, pushBlock:p.pushBlock||3, guardType:p.guardType||"high",
@@ -977,15 +1124,15 @@
     // Congelamiento cinemático de SÚPER/DM: ambos quietos, la cámara/cine avanza (KOF)
     // Durante el congelamiento (súper / hitstop) NO se pierden entradas: botones al buffer y direcciones al historial.
     // Antes se descartaban: confirmar un golpe y cancelarlo (lo que se pulsa justo en el impacto) era imposible.
-    if(match.superFreeze>0){ match.superFreeze--; freezeInput(match.fighters[0],inputs[0]); freezeInput(match.fighters[1],inputs[1]); if(global.PGCinematics) PGCinematics.update(match); decayFx(match); return; }
-    if(match.hitstop>0){ match.hitstop--; freezeInput(match.fighters[0],inputs[0]); freezeInput(match.fighters[1],inputs[1]); if(global.PGCinematics) PGCinematics.update(match); decayFx(match); return; }
+    if(match.superFreeze>0){ match.superFreeze--; freezeInput(match.fighters[0],inputs[0],match); freezeInput(match.fighters[1],inputs[1],match); if(global.PGCinematics) PGCinematics.update(match); decayFx(match); return; }
+    if(match.hitstop>0){ match.hitstop--; freezeInput(match.fighters[0],inputs[0],match); freezeInput(match.fighters[1],inputs[1],match); if(global.PGCinematics) PGCinematics.update(match); decayFx(match); return; }
 
     match.frame++; if(match.timer>0) match.timer--;
     const [f0,f1]=match.fighters;
     f0.facing = f0.x<=f1.x?1:-1; f1.facing = f1.x<f0.x?1:-1;
 
     for(let i=0;i<2;i++){
-      const f=match.fighters[i], opp=match.fighters[1-i], defs=defsList[i], inp=normInput(inputs[i], f);
+      const f=match.fighters[i], opp=match.fighters[1-i], defs=defsList[i], inp=normInput(inputs[i], f, match);
       // (antes: f.comboRef=f -> referencia circular que impedía serializar MatchState; applyHit ya usa att si no hay comboRef)
       if(f.invuln>0) f.invuln--;
       f.stateFrame++;
@@ -1046,6 +1193,10 @@
         if(f.state===S.ATTACK && f.grounded && f.stateFrame<=(CFG.timing.simulWindow||0) && !mv.special && !mv.super && twoButton(f, match, inp)){ f.move=null; continue; }
         let idx, hitNow, finished;
         const fl = flurryOf(mv, defs);
+        // GOLPE DE SALTO SOSTENIDO (timing.airHold, 2026-12-22c): el brazo o la pierna se queda estirado hasta airHold cuadros más y
+        // sigue pegando mientras cae. Antes el impacto duraba 7-8 de los 34 cuadros del salto: apretar temprano era fallar siempre.
+        const hold = f.state===S.AIR_ATTACK && f.airHeld<(CFG.timing.airHold||0);
+        if(hold && mv.frames && f.moveFrame===mv.frames.startup+mv.frames.active){ f.tempoT--; f.airHeld++; }
         if(mv.frames){   // tiempos explícitos: la pose sale de la fase (startup/active/recovery), no del reloj del clip
           f.moveFrame = tempoFrame(f, mv); idx = framePhase(mv, clip, f.moveFrame, fl); finished = PH_OUT.done;
           // con hitFrames (lista de índices del clip) solo pegan esos cuadros dentro de la fase activa;
@@ -1054,18 +1205,25 @@
           if(idx<0){ f.clip=clipOf(f,"idle"); f.clipTime=0; idx=0; }
           else { f.clip=mv.clip; f.clipTime=Math.floor((idx+0.5)*60/(clip.fps||10)); }
         } else {
-          f.clipTime++; idx=clipIndex(clip,f.clipTime);
+          const lh=(hold && mv.hitFrames && mv.hitFrames.length) ? mv.hitFrames[mv.hitFrames.length-1] : -1;
+          if(lh>=0 && clipIndex(clip,f.clipTime)===lh && (clipIndex(clip,f.clipTime+1)!==lh || clipDone(clip,f.clipTime+1))) f.airHeld++; else f.clipTime++;
+          idx=clipIndex(clip,f.clipTime);
           hitNow = !!(mv.hitFrames && mv.hitFrames.indexOf(idx)>=0); finished = clipDone(clip,f.clipTime);
         }
         if(idx!==f._fxIdx){ f._fxIdx=idx; if(mv.fx) emitMoveFx(f,mv,idx,match); if(mv.hidden || (defs.hiddenParticles && defs.hiddenParticles.move===f.move)) emitHiddenParticleFx(f,defs,idx,match); }
         if(mv.advance){ const af=mv.advanceFrames||[0, mv.hitFrames&&mv.hitFrames.length?mv.hitFrames[mv.hitFrames.length-1]:clip.frames.length-1];
           if(idx>=af[0] && idx<=af[1]){
             const extraRush = fl && !fl.noMelee && mv.frames && f.moveFrame > mv.frames.startup + mv.frames.active;
-            f.vx = f.facing * (extraRush ? (Math.abs(opp.x - f.x) > 48 ? Math.min(mv.advance, 1.5) : 0.6) : mv.advance);
-          }
+            const rk = (mv.frames && f.moveFrame<=mv.frames.startup) ? (f.rushK||1) : 1;
+            f.vx = f.facing * (extraRush ? (Math.abs(opp.x - f.x) > 48 ? Math.min(mv.advance, 1.5) : 0.6) : mv.advance*rk);
+          } else if(f.rushK>1 && mv.frames && f.moveFrame===mv.frames.startup+1) f.vx/=f.rushK;   // al terminar el arranque resbala lo de siempre
         }
         // un proyectil por move. Antes se marcaba con moveFrame=-99, lo que rompía los moves con tiempos explícitos (mv.frames)
         if(mv.spawnFrame!=null && idx===mv.spawnFrame && !f._spawned){ spawnProjectile(f,mv,defs,match); f._spawned=true; }
+        // GOLPE MIXTO (cuerpo + bola, 2026-12-22c): con la bola ya fuera y el rival lejos del cuerpo, no repite el golpe al aire
+        // los demás pulsos de la ráfaga: pasa a la recuperación (de lejos, Valentina quedaba 73 cuadros golpeando a nadie)
+        if(mv.frames && mv.spawns && f._spawned && fl && !fl.noMelee && !f.contact && f.moveFrame>=mv.frames.startup+mv.frames.active && f.moveFrame<mv.frames.startup+fl.active
+           && Math.abs(opp.x-f.x)>reachOf(defs,f.move,true)+20) f.tempoT+=mv.frames.startup+fl.active-f.moveFrame;
         if(hitNow){
           // ráfaga especial (flurry): cada pulso (0..hits-1) es un impacto nuevo; multiHit clásico: cada índice de hitFrames
           const hitKey = (fl && !fl.noMelee && mv.frames) ? PH_OUT.flurryPulse : idx;
@@ -1092,8 +1250,14 @@
               canceled = tryStartMove(f,nxt,defs,match);
             }
           }
+          // BOTÓN ESPECIAL durante un golpe normal que CONECTÓ (2026-12-22c): encadena como el comando ↓↘→. Antes el botón solo
+          // valía de pie y sin hacer nada: apretado durante el golpe se perdía. Con la barra llena se guarda para el oculto.
+          if(!canceled && f.state===S.ATTACK && mv.cancelInto && (inp.specialPress || f.bufS>0) && inCancelWindow(f,defs) && !(fullBar(f) && pickHiddenFull(f,defs))){
+            const sp=specialByButton(f,opp,defs,match,mv.cancelInto);
+            if(sp) canceled = tryStartMove(f,sp,defs,match);
+          }
           if(!canceled){
-            const seq = seqCancelOf(f,defs,mv,nb,inp);
+            const seq = seqCancelOf(f,opp,defs,mv,nb,inp);
             if(seq && tryStartMove(f,seq,defs,match)) canceled = true;
           }
         }
@@ -1113,16 +1277,22 @@
       // suelo y cuando puede actuar; si estaba en hitstun/aire espera a recuperarse. Una vez por ronda (resetRound crea
       // luchadores nuevos); si ya se transformó con el comando, no se repite.
       if(f.ragePending && f.grounded && !f.transformed){
-        if(tryStartMove(f, defs.autoTransform.move, defs, match, true)){ f.ragePending=false; f.ragedUsed=true; continue; }
+        if(tryStartMove(f, defs.autoTransform.move, defs, match, true)){ f.ragePending=false; f.ragedUsed=true;
+          // cargas que gana al transformarse sola (dato autoTransform.charges; 0 = ninguna): puede usar sus ataques nuevos enseguida
+          if(defs.autoTransform.charges) f.meter=Math.min(f.maxMeter, f.meter+defs.autoTransform.charges*(CFG.meter.stock||0));
+          continue; }
       }
       applyBuffer(f, inp);
       // AGARRE normal: Guardia+Puño en corto. Solo si el personaje trae su move de agarre en datos (moves.throw): sin arte
-      // de agarre no se finge con otro clip; Guardia+Puño queda como guardia.
+      // de agarre (o si el rival está lejos) no se finge con otro clip: sale el puño.
       if(f.grounded && inp.block && inp.punchPress && defs.moves && defs.moves.throw){ if(tryGrab(f,opp,match,defs.moves.throw)) continue; }
       // MAX (Puño+Especial con barra) y rodada (Puño+Patada), con ventana de simultaneidad
       if(f.grounded && twoButton(f, match, inp)) continue;
-      // bloqueo
-      if(f.grounded && inp.block){ f.wantCrouch=inp.down; f.crouch=inp.down; setState(f,S.BLOCK); syncGuardClip(f); f.vx*=CFG.physics.friction; physics(f); advClip(f,defs); continue; }
+      // bloqueo. EL ATAQUE LE GANA A LA GUARDIA (2026-12-22c), como en KOF: aquí la guardia es un botón y, con él sostenido, Puño, Patada,
+      // Especial y Súper no hacían nada en ninguno de los 41 (ni avisaban que faltaba carga). Si el ataque no puede salir, sigue cubierto
+      if(f.grounded && inp.block){
+        if(attackButton(inp) || inp.specialPress || inp.superPress){ f.crouch=false; if(tryAttacks(f,opp,defs,match,inp)) continue; }
+        f.wantCrouch=inp.down; f.crouch=inp.down; setState(f,S.BLOCK); syncGuardClip(f); f.vx*=CFG.physics.friction; physics(f); advClip(f,defs); continue; }
       f.crouch=false;
       // dashes (solo si NO se presionó ataque/especial/súper este frame — evita comerse DP/medialuna)
       if(f.grounded && inp._xEdge && inp.x!==0 && !attackButton(inp) && !inp.specialPress && !inp.superPress && !inp.block){
@@ -1193,22 +1363,29 @@
     // OCULTO CON LA BARRA LLENA (2026-12-21, decisión del usuario): con las 3 cargas, el botón Especial o Súper suelta
     // el oculto del personaje (gasta las 3) en lugar del especial / súper normal. Con menos cargas sale lo de siempre.
     if((inp.specialPress || inp.superPress) && fullBar(f)){ const h=pickHiddenFull(f,defs); if(h && tryStartMove(f,h,defs,match)) return true; }
-    // especiales OCULTOS: en MAX, por comando (no aparecen en la lista de movimientos); cuestan lo mismo (meter.cost.hidden)
-    if(f.maxMode){ const h=pickHidden(f,defs,inp); if(h && tryStartMove(f,h,defs,match)) return true; }
+    // y por su COMANDO, el que enseña la pantalla Comandos (2026-12-22c). Antes solo se aceptaba en modo MAX, pero activar MAX gasta una
+    // carga y entonces ya no quedaban las 3 que cuesta: desde que hay cargas, ese comando daba un especial o una patada en los 41
+    if(f.maxMode || fullBar(f)){ const h=pickHidden(f,defs,inp); if(h && tryStartMove(f,h,defs,match)) return true; }
     // súper por COMANDO (botón+motion, p.ej. qcf2+Puño) — se revisa antes que los especiales simples
     { const sc=pickSuperByButton(f,defs,inp); if(sc && tryStartMove(f,sc,defs,match)) return true; }
     // súper por botón dedicado
-    if(inp.superPress){ const s=pickSuper(f,defs); if(s && tryStartMove(f,s,defs,match)) return true; }
-    // especial por botón dedicado (fallback móvil) o por comando
-    if(inp.specialPress){ const sp=(defs.inputs.specials||[]).find(x=>defs.moves[x.move] && affordable(f,defs,x.move)); if(sp && tryStartMove(f,sp.move,defs,match)) return true; }
+    if(inp.superPress){ const s=pickSuper(f,defs,opp); if(s && tryStartMove(f,s,defs,match)) return true; }
+    // especial por botón dedicado (el del teléfono): lo elige specialByButton según la distancia y lo que el personaje sepa hacer
+    if(inp.specialPress){ const sp=specialByButton(f,opp,defs,match,null); if(sp && tryStartMove(f,sp,defs,match)) return true; }
+    // AVISO: una PERSONA apretó Especial o Súper y no le alcanza la barra (letrero del HUD; antes el botón no hacía nada y no
+    // se sabía por qué). No cambia la pelea: match.notice solo se dibuja.
+    if((inp.specialPress || inp.superPress) && f.grounded && match.human && match.human[f.side] && CFG.meter && CFG.meter.cost){
+      const C=CFG.meter.cost, kind=inp.specialPress?'nocharge':'nosuper', N=match.notice;
+      if((inp.specialPress ? f.meter<(C.special||0) : f.meter<(C.super||0)) && !(N.kind && N.kind!==kind && match.frame-N.frame<30)) setNotice(match, kind, f.side); }   // no tapa un letrero reciente
     const b=attackButton(inp); if(!b) return false;
     const name=resolveButton(f,defs,b,inp,match);
     return name? tryStartMove(f,name,defs,match) : false;
   }
   function resolveButton(f, defs, button, inp, match){
     // en el aire: en Modo Vestía manda inputs.airVestia (Sofi solo trae cuadros aéreos ya transformada)
-    if(!f.grounded){ const A=(f.transformed && !(match&&match.vestiaOld) && defs.inputs.airVestia) || defs.inputs.air; return (A&&A[button]) || null; }
-    const sp=pickSpecial(f,defs,button); if(sp) return sp;
+    if(!f.grounded){ const A=(f.transformed && !(match&&match.vestiaOld) && defs.inputs.airVestia) || defs.inputs.air;
+      return (A && (A[button] || A.kick || A.punch)) || null; }   // con un solo golpe de salto, sale con cualquiera de los dos botones (2026-12-22c)
+    const sp=pickSpecial(f,defs,button,match&&match.fighters[1-f.side]); if(sp && !(isShot(defs.moves[sp]) && shotsLeft(f,defs.moves[sp],match)<=0)) return sp;   // con su proyectil todavía en pantalla no se lanza otro (KOF): sale el golpe normal y la carga no se gasta
     // 2026-12-13: golpe AGACHADO (abajo + botón), solo si el personaje trae su arte en datos (inputs.crouch)
     const cr=defs.inputs.crouch;
     if(cr && cr[button] && inp && inp.down) return cr[button];
@@ -1292,7 +1469,7 @@
 
   // un objeto de entrada REUTILIZADO por lado (antes: uno nuevo por luchador y por frame)
   const INP = [{}, {}];
-  function normInput(raw, f){
+  function normInput(raw, f, match){
     const i = raw || {}, out = INP[f.side];
     const prev = f._prevX||0; const x=i.x||0;
     out.x=x; out.down=!!i.down; out.block=!!i.block; out.upPress=!!i.upPress;
@@ -1301,19 +1478,26 @@
     out._xEdge = x!==0 && x!==prev;
     f._prevX=x;
     f.agP = out.punchPress ? 0 : Math.min(99, f.agP+1); f.agK = out.kickPress ? 0 : Math.min(99, f.agK+1); f.agS = out.specialPress ? 0 : Math.min(99, f.agS+1);
-    const N=CFG.timing.inputBufferFrames||0;
+    const N=CFG.timing.inputBufferFrames||0, NS=holdFrames(f, match);
     f.bufP = out.punchPress ? N : Math.max(0,f.bufP-1); f.bufK = out.kickPress ? N : Math.max(0,f.bufK-1);
-    f.bufS = out.specialPress ? N : Math.max(0,f.bufS-1); f.bufU = out.superPress ? N : Math.max(0,f.bufU-1);
-    if(out.punchPress || out.kickPress) f.bufX = x;
+    f.bufS = out.specialPress ? NS : Math.max(0,Math.min(f.bufS,NS)-1); f.bufU = out.superPress ? NS : Math.max(0,Math.min(f.bufU,NS)-1);
+    if(out.punchPress || out.kickPress){ f.bufX = x; f.prsDn = out.down ? f.cmdDn+1 : 0; }
     return out;
   }
+  // ESPECIAL Y SÚPER ESPERAN SU TURNO (2026-12-22c, timing.specialHoldFrames): apretados durante el propio golpe normal, en el
+  // aire, en la rodada o en el salto atrás se guardan hasta que el luchador puede actuar. Con los 8-10 cuadros de los demás botones se perdían 7 de cada 10
+  // (medido con los 41): un golpe dura más que eso. Si lo golpean o bloquea, vuelve al tiempo normal (no sale tarde).
+  // También mientras su propia bola va en camino (tras soltarla, o ya libre): la siguiente espera a que esa pegue o muera.
+  function holdFrames(f, match){ const N=CFG.timing.inputBufferFrames||0, H=CFG.timing.specialHoldFrames||0, st=f.state; if(!(H>N)) return N;
+    return (st===S.ATTACK || st===S.AIR_ATTACK || st===S.JUMP || st===S.PREJUMP || st===S.BACKDASH || st===S.ROLL || (st===S.SPECIAL && f._spawned) || (actionable(f) && ownShots(f,match)>0)) ? H : N; }
   // entrada durante un congelamiento: guarda pulsaciones (sin que el buffer caduque mientras dura) y cambios de dirección
-  function freezeInput(f, raw){
-    const i=raw||{}, N=CFG.timing.inputBufferFrames||0;
+  function freezeInput(f, raw, match){
+    const i=raw||{}, N=CFG.timing.inputBufferFrames||0, NS=holdFrames(f, match);
     if(i.punchPress){ f.bufP=N; f.agP=0; } if(i.kickPress){ f.bufK=N; f.agK=0; }
-    if(i.specialPress){ f.bufS=N; f.agS=0; } if(i.superPress) f.bufU=N;
-    if(i.punchPress || i.kickPress) f.bufX = i.x||0;
+    if(i.specialPress){ f.bufS=NS; f.agS=0; } if(i.superPress) f.bufU=NS;
+    if(i.punchPress || i.kickPress){ f.bufX = i.x||0; f.prsDn = i.down ? f.cmdDn+1 : 0; }
     const x=i.x||0, dn=!!i.down, dh=f.dirHist, last=dh[dh.length-1];
+    trackLead(f, x, dn);
     if(!last || last.x!==x || last.down!==dn){
       if(dh.length>=CFG.timing.motionWindow){ const r=dh.shift(); r.x=x; r.down=dn; r.fr=1; dh.push(r); } else dh.push({ x, down:dn, fr:1 }); }
   }
@@ -1343,8 +1527,8 @@
     "corner":{"enabled":true,"pushMul":1.0,"threshold":16},
     "audio":{"sfxVoiceCount":8},
     "physics":{"gravity":0.9,"friction":0.8,"airFriction":0.985,"walk":2.6,"run":4.6,"airMove":1.9,"jumpShort":-11.5,"jumpNormal":-15,"jumpHigh":-18.5,"backdashVX":-7.5,"backdashVY":-6,"rollSpeed":7.2},
-    "timing":{"roundTime":99,"roundsToWin":2,"roundIntro":75,"koFreeze":150,"comboReset":90,"rollDur":26,"rollInvulnStart":2,"rollInvulnEnd":16,"dashDur":18,"backdashDur":22,"backdashInvuln":6,"inputBufferFrames":8,"motionWindow":14,"doubleTapWindow":12,"maxDur":360,"simulWindow":3,"prejump":4,"winPoseDelay":40,"extraRounds":1,"perfectFrames":34},
-    "meter":{"max":300,"stock":100,"gainHitMul":0.8,"gainBlock":0,"gainWhiff":0,"maxModeDrain":0.4,"maxCost":100,"cost":{"special":100,"super":200,"hidden":300},"hiddenOnFull":true,"carryRounds":true},
+    "timing":{"roundTime":99,"roundsToWin":2,"roundIntro":75,"koFreeze":150,"comboReset":90,"rollDur":26,"rollInvulnStart":2,"rollInvulnEnd":16,"dashDur":18,"backdashDur":22,"backdashInvuln":6,"inputBufferFrames":8,"specialHoldFrames":40,"motionWindow":14,"cmdTapFrames":6,"cmdGapFrames":3,"cmdDipFrames":10,"airHold":14,"doubleTapWindow":12,"maxDur":360,"simulWindow":3,"prejump":4,"winPoseDelay":40,"extraRounds":1,"perfectFrames":34},
+    "meter":{"max":300,"stock":100,"gainHitMul":1.2,"gainBlock":0,"gainWhiff":0,"maxModeDrain":0.4,"maxCost":100,"cost":{"special":100,"super":200,"hidden":300},"hiddenOnFull":true,"carryRounds":true},
     "combo":{"decay":0.03,"juggleDecay":0.06,"minScale":0.15},
     "hurtbox":{"w":46,"h":140,"crouchH":96,"airH":112},
     "fighters":{"startX":[320,640],"hp":300,"minHp":0},
@@ -1353,7 +1537,7 @@
     "cinematic":{"freeze":46,"dur":74,"zoom":1.85,"dim":0.58,"inFrames":12,"outFrames":18,"focusAbove":150,"ease":0.15,"dimDecay":0.8,"flashDecay":0.82},
     "camera":{"follow":true,"maxZoom":1.18,"near":150,"far":430,"ease":0.1},
     "render":{"targetFrameH":180,"roundFade":18},
-    "hit":{"region":{"headY":-78,"chestY":-45},"regionDamage":{"enabled":false,"head":1.3,"chest":1.0,"legs":0.9},"useMoveHitstop":true,"hitstop":{"super":14,"head":10,"heavy":7,"light":5},"shake":{"super":12,"head":8,"heavy":6,"light":3},"heavyDamage":20,"flashAdd":0.3,"flashColor":{"head":"255,60,60","heavy":"255,140,0","light":"255,255,255"},"sparkLife":{"super":18,"normal":12,"block":10},"block":{"hitstopMul":0.5,"shake":2},"defaults":{"damage":12,"hitstun":14,"blockstun":10,"pushHit":4,"pushBlock":3,"pushY":-9,"guardDamage":8,"hitstop":5},"cancelOnContact":true,"superCancel":"max","koHitstop":28,"koFlash":0.7},
+    "hit":{"region":{"headY":-78,"chestY":-45},"regionDamage":{"enabled":false,"head":1.3,"chest":1.0,"legs":0.9},"useMoveHitstop":true,"hitstop":{"super":14,"head":10,"heavy":7,"light":5},"shake":{"super":12,"head":8,"heavy":6,"light":3},"heavyDamage":20,"airFloor":-56,"nearX":30,"flashAdd":0.3,"flashColor":{"head":"255,60,60","heavy":"255,140,0","light":"255,255,255"},"sparkLife":{"super":18,"normal":12,"block":10},"block":{"hitstopMul":0.5,"shake":2},"defaults":{"damage":12,"hitstun":14,"blockstun":10,"pushHit":4,"pushBlock":3,"pushY":-9,"guardDamage":8,"hitstop":5},"cancelOnContact":true,"superCancel":"max","koHitstop":28,"koFlash":0.7},
     "max":{"activateInvuln":12,"activateFrames":18,"throwDamageMul":1.2},
     "knockdown":{"downFrames":34,"wakeupFallback":24,"ukemiWindow":8,"techFrames":20,"techInvuln":16,"techSpeed":5.5,"hardOnThrow":true,"hardOnLauncherSuper":true,"landShake":4},
     "guard":{"max":100,"damageMul":0.5,"damageMin":4,"regenDelay":60,"regenPerFrame":0.35,"crushStun":48,"crushHitstop":12,"crushShake":8},
@@ -1373,6 +1557,14 @@
     // costo en barra de un move según su papel (especial / súper / oculto) y si la barra está llena (la IA y el HUD lo leen)
     moveCost:function(defs,name,cfg){ const c=CFG; if(cfg) CFG=cfg; try{ return costOf(defs,name); } finally { CFG=c; } },
     isFullBar:function(f,cfg){ const c=CFG; if(cfg) CFG=cfg; try{ return fullBar(f); } finally { CFG=c; } },
+    // ¿Especial / Súper soltarían AHORA el oculto? Barra llena y que lo tenga en su forma actual (Sofi solo en Modo Vestía). Marcador y botones.
+    hiddenReady:function(f,defs,cfg){ const c=CFG; if(cfg) CFG=cfg; try{ return !!(fullBar(f) && pickHiddenFull(f,defs)); } finally { CFG=c; } },
+    // listas de comandos vigentes (cambian al transformarse), alcance en px sacado de los datos y qué sale con el botón Especial
+    inputsOf, isShot,
+    wouldDash:function(f,x,cfg){ const c=CFG; if(cfg) CFG=cfg; try{ return wouldDash(f,x); } finally { CFG=c; } },
+    cmdPause:function(f,cfg){ const c=CFG; if(cfg) CFG=cfg; try{ return cmdPause(f); } finally { CFG=c; } },
+    reachOf:function(defs,name,cfg){ const c=CFG; if(cfg) CFG=cfg; try{ return reachOf(defs,name); } finally { CFG=c; } },
+    specialByButton:function(f,opp,defs,match,only){ const c=CFG; CFG=(match&&match.cfg)||c; try{ return specialByButton(f,opp,defs,match,only||null); } finally { CFG=c; } },
     clipFrameIndex:clipIndex, hurtboxOf, hitboxOf,
     get ARENA(){ const c=CFG||DEFAULTS; return {W:c.arena.W,H:c.arena.H,GROUND:c.arena.ground,WALL:c.arena.wall}; },
     hitboxActive:(f,defs)=>{ if([S.ATTACK,S.AIR_ATTACK,S.SPECIAL,S.SUPER].indexOf(f.state)<0) return null;
