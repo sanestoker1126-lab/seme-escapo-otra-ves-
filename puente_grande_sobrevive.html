@@ -85,7 +85,7 @@ const PG_QA = PG_PARAMS.has('qa');
 let MANDO = null, PG_UI = null;
 const PG_DENTRO = PG_PARAMS.get('integrado') === '1' && window.parent !== window;   // abierto dentro del juego principal
 function pgAvisa(type, mas) { if (PG_DENTRO) window.parent.postMessage({ type, ...mas }, '*'); }
-const PG_OPTS=(()=>{const pick=(k,list,d)=>list.includes(PG_PARAMS.get(k))?PG_PARAMS.get(k):d;const num=(k,d)=>{const n=+PG_PARAMS.get(k);return Number.isFinite(n)?Math.max(0,Math.min(100,n)):d;};const reduced=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);const shake=pick('shake',['normal','suave','no'],'normal');return{dificultad:pick('dificultad',['facil','normal','dificil'],null),shake,botones:pick('botones',['chico','normal','grande'],'normal'),zurdos:PG_PARAMS.get('zurdos')==='1',texto:pick('texto',['normal','grande'],'normal'),musica:num('musica',100),efectos:num('efectos',100),vib:PG_PARAMS.get('vib')!=='0',calm:PG_PARAMS.get('calm')==='1'||shake==='no'||reduced,contraste:PG_PARAMS.get('contraste')==='1',calidad:pick('calidad',['auto','alta','rendimiento'],'auto')};})();
+const PG_OPTS=(()=>{const pick=(k,list,d)=>list.includes(PG_PARAMS.get(k))?PG_PARAMS.get(k):d;const num=(k,d)=>{const v=PG_PARAMS.get(k),n=+v;return v&&Number.isFinite(n)?Math.max(0,Math.min(100,n)):d;};const reduced=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);const shake=pick('shake',['normal','suave','no'],'normal');return{dificultad:pick('dificultad',['facil','normal','dificil'],null),shake,botones:pick('botones',['chico','normal','grande'],'normal'),zurdos:PG_PARAMS.get('zurdos')==='1',texto:pick('texto',['normal','grande'],'normal'),musica:num('musica',100),efectos:num('efectos',100),vib:PG_PARAMS.get('vib')!=='0',calm:PG_PARAMS.get('calm')==='1'||shake==='no'||reduced,contraste:PG_PARAMS.get('contraste')==='1',adornos:PG_PARAMS.get('adornos')==='1',calidad:pick('calidad',['auto','alta','rendimiento'],'auto')};})();
 const PG_SHAKE=PG_OPTS.calm?0:PG_OPTS.shake==='suave'?0.45:1;
 function pgVibrate(p){if(PG_OPTS.vib&&navigator.vibrate)try{navigator.vibrate(p);}catch(_){}}
 function pgApplyDomOptions(){document.body.classList.toggle('lefty',PG_OPTS.zurdos);document.body.classList.toggle('contrast',PG_OPTS.contraste);document.body.style.setProperty('--pg-ctl',String({chico:.84,normal:1,grande:Math.min(1.2,Math.max(.84,innerWidth/430))}[PG_OPTS.botones]));document.body.style.setProperty('--pg-text',PG_OPTS.texto==='grande'?'1.25':'1');}
@@ -201,6 +201,8 @@ const PATHS = {
   atlas_powers:   'assets/puente_grande/fx/atlas_powers.webp',
   atlas_road:     'assets/puente_grande/road/atlas_road.webp',
   atlas_parallax4:'assets/puente_grande/backgrounds/atlas_parallax_calle.webp',
+  muro: 'assets/puente_grande/penal/muro.webp', fachada: 'assets/puente_grande/penal/fachada.webp', hojas: 'assets/puente_grande/penal/hojas.webp',
+  torre: 'assets/puente_grande/penal/torre.webp', cielo: 'assets/puente_grande/penal/cielo.webp', pabellon: 'assets/puente_grande/penal/pabellon.webp',
   atlas_nina_inline: 'data:image/png;base64,' + [
     "iVBORw0KGgoAAAANSUhEUgAAB4AAAAeACAYAAAAvokrGAAEAAElEQVR42uy9d7xdx3Xf+1tTdj3tVgAXHSRFCqQqVWlJoKptFduyAze5O46TZ8eJX/Ly4uTF",
     "EJzqkrhFcezETU5sWbBcZctFlojIliVRtBoFig1EB24/dbcp6/1xAYmiwQ6SADjfz4efS5xz7r777Jk1s8qstQgAAWA8eegh/74U1wwEAoFA4NkMPcJ7YZ8N",
@@ -35831,6 +35833,7 @@ const Atlas = {
   load() {
     const names = new Set();
     for (const g in MAN) names.add(MAN[g].img);
+    for (const n of ['muro', 'fachada', 'hojas', 'torre', 'cielo', 'pabellon']) names.add(n);   // V116.3: el penal pintado
     this.total = names.size;
     for (const nm of names) {
       const im = new Image();
@@ -36097,7 +36100,7 @@ function setDifficulty(id) {
   return true;
 }
 const ARENA = { w: 3200, h: 560, roadY: 130 };   // banda de calle profunda
-const cam = { x: ARENA.w / 2 - 480, y: -30 };   // V75: el menú abre frente a la puerta
+const cam = { x: ARENA.w / 2 - 480, y: 0 };   // V75: el menú abre frente a la puerta
 
 // ── JUGADOR ──────────────────────────────────────────────────────────────────
 const P = {}, PG_RECARGA = 65;   // recarga de ESQUIVA, en pasos
@@ -36187,7 +36190,7 @@ function unlockAlliesForWave() {
 function nearestEnemyFrom(x, y, maxR) {
   let best = null, bd = maxR || 620;
   for (const e of enemies) {
-    if (e.dieT >= 0) continue;
+    if (e.dieT >= 0 || pgEnElAire(e)) continue;
     const d = Math.hypot(e.x - x, e.y - y);
     if (d < bd) { bd = d; best = e; }
   }
@@ -36297,16 +36300,34 @@ const ETYPES = {
   el_nigromante: { g: 'el_nigromante', hp: 5440, spd: 1.22, dmg: 32, h: 142, r: 40, score: 520, xp: 85, boss: true },
   rey_ceniza:    { g: 'rey_ceniza',    hp: 8640, spd: 1.10, dmg: 42, h: 158, r: 45, score: 1400,xp: 160,boss: true },
 };
+/* V116.3 · Entrada de los enemigos. El anillo se recortaba a la calle y dejaba a casi la mitad de la horda apareciendo de golpe
+   dentro de la pantalla, a veces pegada a Sofía. Ahora los de arriba saltan la barda (se asoman, caen y hasta tocar el suelo ni
+   pegan ni se les pega) y los demás entran caminando desde fuera de la vista. */
+const PG_SALTO = 44;   // duración del salto, en cuadros
+const pgEnElAire = e => e.salto > 0;
+function pgEntrada(x, y, alto) {
+  const v = pgVista(), aLaVista = x > cam.x - 40 && x < cam.x + W + 40;
+  if (aLaVista && y < P.y) {   // arriba de Sofía y a la vista solo queda la barda
+    if (GAME.mode !== 'ash') for (const [cx, medio] of [[PG_GATE_X, 118], ...PG_TORRES.map(t => [t, 78])]) if (Math.abs(x - cx) < medio) x = cx + (x < cx ? -medio : medio);   // ni encima del portón ni de una torre
+    return { x: Math.max(24, Math.min(ARENA.w - 24, x)), y: 22, salto: PG_SALTO };
+  }
+  if (aLaVista) y = Math.max(y, cam.y + (H - v.pie0 + alto * 1.15) / v.f + 8);   // por abajo: la cabeza empieza bajo el borde
+  else y = Math.max(20, Math.min(ARENA.h - 20, y));
+  return { x: Math.max(-80, Math.min(ARENA.w + 80, x)), y: Math.min(y, ARENA.h + 190), salto: 0 };
+}
+function pgAterriza(e) {
+  e.salto = 0; e.pisa = 9;
+  for (let i = 0; i < Math.round((e.boss ? 9 : 4) * ADAPTIVE.quality); i++) fx.push({ kind: 'smoke', x: e.x + (Math.random() - .5) * e.h * .7, y: e.y, z: 0, vx: (Math.random() - .5) * 1.5, vy: 0, rise: .22 + Math.random() * .2, radius: 5 + Math.random() * 6, opacity: .5, t: 0, dur: 26 + Math.random() * 12 });
+  if (e.boss) { GAME.shake = Math.max(GAME.shake, 12); AC.sfx('explode'); }
+}
 function spawnEnemy(kind, hpx, forceBoss) {
   const d = ETYPES[kind], diff=getDifficulty();
-  // aparecen en el borde de la vista
+  // aparecen en un anillo alrededor de la vista
   const ang = Math.random() * Math.PI * 2;
   const R = Math.hypot(W, H) * 0.55 + 40;
-  let x = P.x + Math.cos(ang) * R, y = P.y + Math.sin(ang) * R * 0.6;
-  x = Math.max(20, Math.min(ARENA.w - 20, x));
-  y = Math.max(20, Math.min(ARENA.h - 20, y));
+  const { x, y, salto } = pgEntrada(P.x + Math.cos(ang) * R, P.y + Math.sin(ang) * R * 0.6, d.h);
   enemies.push({
-    kind, g: d.g, x, y, hp: d.hp * (forceBoss ? 1 : hpx) * diff.enemyHp, maxHp: d.hp * (forceBoss ? 1 : hpx) * diff.enemyHp,
+    kind, g: d.g, x, y, salto, hp: d.hp * (forceBoss ? 1 : hpx) * diff.enemyHp, maxHp: d.hp * (forceBoss ? 1 : hpx) * diff.enemyHp,
     spd: d.spd * diff.enemySpeed * (0.9 + Math.random() * 0.25), dmg: Math.max(1,Math.round(d.dmg * diff.enemyDmg)), h: d.h, r: d.r || d.h * 0.3,
     animT: Math.random() * 60, face: 1, hitT: 0, boss: !!d.boss, score: d.score, xp: Math.max(1,Math.round(d.xp * diff.xp)),
     hitCd: 0, dieT: -1, chargeCd: (kind === 'verdugo' || kind === 'rey_ceniza' || kind === 'el_carnicero') ? 75 : 0, chargeWindup: 0, chargeT: 0,
@@ -36390,7 +36411,7 @@ function startRun() {
   GAME.hordeMessage = '';
   GAME.hitStop = 0; GAME.shake = 0; GAME.flash = 0; GAME.state = 'PLAY';
   cam.x = Math.max(0, Math.min(ARENA.w - W, P.x - W / 2));
-  cam.y = Math.max(-40, Math.min(ARENA.h - H + 60, P.y - H * 0.58));
+  cam.y = Math.max(0, Math.min(pgVista().max, P.y - pgVista().sofia));
   spawnArenaProp('barrel', P.x + 170, P.y - 45);
   spawnArenaProp('barrel', P.x - 190, P.y + 55);
   spawnArenaProp('supply', P.x + 120, P.y + 85);
@@ -36443,7 +36464,7 @@ function update(dt) {
     P.y += P.dashY * P.speed * 2.5 * dt;
     P.moving = true;
     for (const e of enemies) {
-      if (e.dieT >= 0 || e._dashHit === P.dashId) continue;   // V116.1.1: un golpe por esquiva a cada enemigo (antes, uno por cuadro: 10)
+      if (e.dieT >= 0 || pgEnElAire(e) || e._dashHit === P.dashId) continue;   // V116.1.1: un golpe por esquiva a cada enemigo (antes, uno por cuadro: 10)
       if (Math.hypot(e.x - P.x, e.y - P.y) < e.r + 36) {
         e._dashHit = P.dashId;
         damageEnemy(e, Math.round((14 + P.lvl * 2) * P.dmgMul), false);
@@ -36473,9 +36494,9 @@ function update(dt) {
 
   // camara
   cam.x += (P.x - W / 2 - cam.x) * 0.1 * dt;
-  cam.y += (P.y - H * 0.58 - cam.y) * 0.1 * dt;
+  const vista = pgVista(); cam.y += (P.y - vista.sofia - cam.y) * 0.1 * dt;
   cam.x = Math.max(0, Math.min(ARENA.w - W, cam.x));
-  cam.y = Math.max(-40, Math.min(ARENA.h - H + 60, cam.y));
+  cam.y = Math.max(0, Math.min(vista.max, cam.y));
 
   // ── DISPARO AUTOMATICO de todas las armas equipadas ──
   for (const wk in P.weapons) {
@@ -36506,6 +36527,8 @@ function update(dt) {
   // ── ENEMIGOS ──
   for (const e of enemies) {
     if (e.dieT >= 0) { e.dieT += dt; continue; }
+    if (e.salto > 0) { e.salto -= dt; e.animT += dt; e.face = P.x > e.x ? 1 : -1; if (e.salto <= 0) pgAterriza(e); continue; }
+    if (e.pisa > 0) e.pisa -= dt;
     const dx = P.x - e.x, dy = P.y - e.y, m = Math.hypot(dx, dy) || 1;
     let enemySpeed = e.spd;
     if (e.kind === 'verdugo' || e.kind === 'rey_ceniza' || e.kind === 'el_carnicero') {
@@ -36565,10 +36588,10 @@ function update(dt) {
   // limpiar muertos y reconstruir el índice una vez por tick lógico.
   enemies = enemies.filter(e => e.dieT < 40);
   const torsoBox = e => ({ x: e.x, y: e.y - e.h * 0.48, radius: Math.max(e.r || 0, e.h * 0.34) }); // V114 caja del torso dibujado
-  enemyGrid.rebuild(enemies, torsoBox, e => e.dieT < 0);
+  enemyGrid.rebuild(enemies, torsoBox, e => e.dieT < 0 && !pgEnElAire(e));
   enemyGrid.resolveEnemySeparation(enemies, { dt, strength:0.35, radius:128 });
   // La separación mueve ligeramente las entidades; indexar de nuevo evita candidatos obsoletos.
-  enemyGrid.rebuild(enemies, torsoBox, e => e.dieT < 0);
+  enemyGrid.rebuild(enemies, torsoBox, e => e.dieT < 0 && !pgEnElAire(e));
 
   // ── BALAS ──
   for (const b of bullets) {
@@ -36581,7 +36604,7 @@ function update(dt) {
     if (b.kind === 'zona') {   // charco de fuego
       if (GAME.tick % 12 === 0) {
         for (const e of enemies) {
-          if (e.dieT >= 0) continue;
+          if (e.dieT >= 0 || pgEnElAire(e)) continue;
           if (Math.hypot(e.x - b.x, e.y - b.y) < b.rad) damageEnemy(e, b.dmg, false);
         }
       }
@@ -36624,7 +36647,7 @@ function update(dt) {
       const a = orbT * 0.065 + i * Math.PI * 2 / nOrb;
       const ox = P.x + Math.cos(a) * R, oy = P.y + Math.sin(a) * R * 0.8;
       for (const e of enemies) {
-        if (e.dieT >= 0 || e.macheteCd > 0) continue;   // V69 enfriamiento por enemigo 0,35 s (antes 144–1008 DPS)
+        if (e.dieT >= 0 || pgEnElAire(e) || e.macheteCd > 0) continue;   // V69 enfriamiento por enemigo 0,35 s (antes 144–1008 DPS)
         if (Math.hypot(e.x - ox, e.y - oy) < e.r + 16) { e.macheteCd = 21; damageEnemy(e, Math.round((4 + mLv * 2) * P.dmgMul), false); }
       }
     }
@@ -36793,7 +36816,7 @@ function pgGolpe(kind) {
     : { range: ash ? 76 : 54, cooldown: 22, active: 14, baseDamage: ash ? 16 : 12 };
 }
 const pgDista = e => Math.hypot(e.x - P.x, (e.y - P.y) * 1.15);
-function pgAlcance(kind) { const r = pgGolpe(kind).range; return enemies.some(e => e.dieT < 0 && pgDista(e) <= r + e.r); }
+function pgAlcance(kind) { const r = pgGolpe(kind).range; return enemies.some(e => e.dieT < 0 && !pgEnElAire(e) && pgDista(e) <= r + e.r); }
 function performMeleeAttack(kind) {
   if (GAME.state !== 'PLAY' || P.meleeCd > 0) return false;
   const ash = GAME.mode === 'ash', spec = pgGolpe(kind);
@@ -36803,7 +36826,7 @@ function performMeleeAttack(kind) {
   P.meleeAnimT = 0;
   P.meleeCd = spec.cooldown;
   const targets = enemies
-    .filter(e => e.dieT < 0)
+    .filter(e => e.dieT < 0 && !pgEnElAire(e))
     .map(e => ({ enemy: e, distance: pgDista(e) }))
     .filter(item => item.distance <= spec.range + item.enemy.r)
     .sort((a, b) => a.distance - b.distance);
@@ -36856,7 +36879,7 @@ function detonateBarrel(pr) {
   GAME.hitStop = Math.max(GAME.hitStop, 3);
   AC.sfx('boomstick');
   for (const e of enemies) {
-    if (e.dieT < 0 && Math.hypot(e.x - pr.x, e.y - pr.y) <= rad + e.r) damageEnemy(e, dmg, false);
+    if (e.dieT < 0 && !pgEnElAire(e) && Math.hypot(e.x - pr.x, e.y - pr.y) <= rad + e.r) damageEnemy(e, dmg, false);
   }
   for (const other of arenaProps) {
     if (!other.dead && other.kind === 'barrel' && Math.hypot(other.x - pr.x, other.y - pr.y) <= rad) detonateBarrel(other);
@@ -36917,7 +36940,7 @@ function igniteMolotov(b) {
 function nearestEnemy(maxR) {
   let best = null, bd = maxR || 620;
   for (const e of enemies) {
-    if (e.dieT >= 0) continue;
+    if (e.dieT >= 0 || pgEnElAire(e)) continue;
     const d = Math.hypot(e.x - P.x, e.y - P.y);
     if (d < bd) { bd = d; best = e; }
   }
@@ -37096,6 +37119,11 @@ function pgLuz(x, y, r, color, a) {
   }
   const antes = CX.globalAlpha; CX.globalAlpha = antes * a; CX.drawImage(c, x - r, y - r, r * 2, r * 2); CX.globalAlpha = antes;
 }
+/* Luz que cae en el piso: óvalo difuso que aclara lo que hay debajo. */
+function pgBrillo(x, y, rx, ry, color, a) {
+  pgLuz(-999, -999, 1, color, 0);   // la primera vez pinta el resplandor de ese color
+  CX.save(); CX.globalCompositeOperation = 'lighter'; CX.globalAlpha = a; CX.drawImage(PG_LUCES[color], x - rx * 1.5, y - ry * 1.5, rx * 3, ry * 3); CX.restore();
+}
 /* Letrero corto del mundo (daño, objetos): letra redonda con filo oscuro, legible sobre cualquier fondo. */
 function pgLetra(txt, x, y, px, color) {
   CX.font = '900 ' + px + 'px ' + PG_LETRA; CX.textAlign = 'center'; CX.lineJoin = 'round';
@@ -37110,13 +37138,25 @@ function pgBocanada() {
   x.fillStyle = g; x.fillRect(0, 0, 96, 96);
   return c;
 }
+/* V116.3 · Fuego de coche: cinco lenguas a destiempo sobre su resplandor (una sola, con filo, se leía como un emoji). */
+function pgFogata(x, y, k, semilla) {
+  const t = GAME.tick;
+  CX.save(); CX.globalCompositeOperation = 'lighter'; pgLuz(x, y - 8 * k, 40 * k, '#ff7a1e', .5 + .12 * Math.sin(t * .21 + semilla)); CX.restore();
+  for (const [color, ancho, alto, a] of [['#e8420c', 1, 1, .85], ['#ff8a1e', .7, .74, .92], ['#ffe08a', .38, .46, .95]]) {
+    CX.globalAlpha = a; CX.fillStyle = color;
+    for (let i = -2; i <= 2; i++) {
+      const v = Math.sin(t * (.17 + i * .013) + semilla * 2 + i * 2.1), h = (25 - Math.abs(i) * 6.5) * (.8 + .24 * v) * k * alto;
+      pgLengua(CX, x + i * 5 * k * ancho, y + Math.abs(i) * .8, 4.6 * k * ancho, h, v * 3.4 * k);
+    }
+  }
+  CX.globalAlpha = 1;
+}
 function drawApocalypseWrecks(sx, sy) {
   /* V75 · Coches quemados con los sprites del atlas (patrulla/troca) a escala de
      calle (~3,8 m de largo frente a los 72 px de Sofía), no trapecios con triángulo. */
   for (const car of APOC_WRECKS) {
     const px = sx(car.x), py = sy(car.y);
     if (px < -190 || px > W + 190 || py < -110 || py > H + 110) continue;
-    const pulse = .8 + Math.sin(GAME.tick * .14 + car.seed) * .12;
     pgSuave(px, py + 3, 82, 10, '0,0,0', .5);
     const name = car.seed % 2 ? 'patrulla_sedan' : 'troca_cjng';
     if (!Atlas.draw('citypx', name, 0, px, py + 4, 64, car.seed % 3 === 0, .96)) {
@@ -37126,91 +37166,53 @@ function drawApocalypseWrecks(sx, sy) {
     const fx2 = px + (car.seed % 3 === 0 ? 52 : -52);
     /* V116.2 · Lenguas de fuego como las de la molotov y humo que nace en la llama, crece y se desvanece
        (antes: un triángulo y tres discos grises de borde duro flotando sobre el coche). */
-    const vv = Math.sin(GAME.tick * .13 + car.seed) * 3;
     if (ADAPTIVE.quality >= 0.66) for (let sm = 0; sm < 4; sm++) {
       const k = ((GAME.tick * .006 + car.seed * .37 + sm * .25) % 1 + 1) % 1, r = 9 + k * 19;
       CX.globalAlpha = Math.min(1, k * 6) * (1 - k) * .62;
       CX.drawImage(pgBocanada(), fx2 + Math.sin(k * 4 + sm) * 5 + k * 12 - r, py - 42 - k * 50 - r, r * 2, r * 2);
     }
     CX.globalAlpha = 1;
-    CX.fillStyle = '#ff5a14'; pgLengua(CX, fx2, py - 30, 7.5, 23 * pulse, vv);
-    CX.fillStyle = '#ffb02e'; pgLengua(CX, fx2, py - 30, 4.8, 15 * pulse, vv * .7);
-    CX.fillStyle = '#fff0b0'; pgLengua(CX, fx2, py - 30, 2.4, 8 * pulse, vv * .4);
+    pgFogata(fx2, py - 30, 1, car.seed);
   }
 }
 
-/* ── V75 · Fondo de Puente Grande: calle frente a los muros al anochecer ──
-   Raíz de las barras negras: el teselado recortaba fuera del frame del atlas
-   (asfalto: cropFrac hasta 0,48 + ancho 0,78 = 1,26 del frame; a la derecha del
-   frame el atlas es negro puro al 100 %). Ahora cada recorte vive DENTRO de su
-   frame, las capas far/mid/street ya no se apilan translúcidas (era la postal
-   repetida) y el muro con su puerta es el objetivo legible, en elevación
-   lateral como la estación V72 y el Metro V73. Sin fondo GPT: el atlas basta. */
+/* ── V116.3 · Fondo de Puente Grande: el penal pintado y su calle ──
+   La V75 había armado aquí un muro de rectángulos. Ahora el muro, el portón, las torres y el cielo salen de las pinturas
+   de la rama «puente-grande-leyendas-de-presos-26» (assets/puente_grande/penal/); el asfalto, la banqueta, los postes y
+   los coches siguen saliendo del atlas, siempre con el recorte DENTRO de su frame (eso quitó las barras negras en la V75).
+   Todo lo que toca el piso avanza con el piso. Antes el muro iba a 0,55 y patinaba contra la banqueta, y como la cámara
+   bajaba más que él, la gente del fondo de la calle salía dibujada encima del muro. */
+const PG_K = .64, PG_MURO = 168 * PG_K;   // unidades por punto de la pintura · alto del muro, sin el alambre
+const pgArte = n => { const i = Atlas.img[n]; return i && i.complete && i.naturalWidth > 0 ? i : null; };
+const pgVuelta = (x, w) => ((x % w) + w) % w;
+/* La calle en pantalla: dónde cae el pie del muro (y = 0 de la arena), cuánto se acorta el fondo y hasta dónde baja la
+   cámara. En un teléfono ancho la calle no cabe completa a lo alto y la cámara la sigue; en los demás se queda quieta. */
+function pgVista() {
+  const pie0 = Math.round(H * .34) + 16, f = Math.max(.6, (H - pie0 - 14) / ARENA.h);
+  return { pie0, f, max: Math.max(0, ARENA.h + (14 - H + pie0) / f), sofia: (H * .765 - pie0) / f };
+}
 let PG_TILES = null;
-let PG_SKY = null;
 function pgMakeTiles() {
   if (PG_TILES && PG_TILES.asfalto) return PG_TILES;
   const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
-  const tiles = { asfalto: null, banqueta: null, cruce: null, skyline: null, wall: null, glow: null };
+  const tiles = { asfalto: null, banqueta: null, cruce: null, glow: null };
   if (Atlas.has('roadtex', 'asfalto')) {
     const img = Atlas.img[MAN.roadtex.img];
-    let f = MAN.roadtex.anims.asfalto.frames[0];
-    let [c, x] = mk(f[2], f[3]);
-    x.drawImage(img, f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]);
-    x.fillStyle = 'rgba(255,176,102,0.07)'; x.fillRect(0, 0, f[2], f[3]);       // luz de anochecer
-    x.fillStyle = 'rgba(196,212,238,0.07)'; x.fillRect(0, 0, f[2], f[3] * .4);
-    x.strokeStyle = 'rgba(16,16,22,0.35)'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, 1); x.lineTo(f[2], 1); x.moveTo(0, f[3] - 1); x.lineTo(f[2], f[3] - 1); x.stroke();   // V116.2: sin rayas verticales, el espejo ya casa
-    tiles.asfalto = c;
-    f = MAN.roadtex.anims.banqueta.frames[0];
-    [c, x] = mk(f[2], f[3]);
-    x.drawImage(img, f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]);
-    x.fillStyle = 'rgba(255,176,102,0.10)'; x.fillRect(0, 0, f[2], f[3]);
-    tiles.banqueta = c;
-    f = MAN.roadtex.anims.cruce.frames[0];
-    [c, x] = mk(f[2], f[3]);
-    x.drawImage(img, f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]);
-    x.fillStyle = 'rgba(255,176,102,0.10)'; x.fillRect(0, 0, f[2], f[3]);
-    x.globalCompositeOperation = 'destination-in';   // V116.2: solo quedan las franjas, sin el recuadro de asfalto alrededor
-    const gm = x.createLinearGradient(0, 0, f[2], 0);
-    for (const [k, v] of [[0, 0], [.135, 0], [.165, 1], [.85, 1], [.88, 0], [1, 0]]) gm.addColorStop(k, 'rgba(0,0,0,' + v + ')');
-    x.fillStyle = gm; x.fillRect(0, 0, f[2], f[3]);
-    tiles.cruce = c;
+    /* Recorte del atlas con el tono del anochecer; las orillas se dejan fuera (traían una raya blanca). */
+    const saca = (n, m, tono) => {
+      const f = MAN.roadtex.anims[n].frames[0], [c, x] = mk(f[2] - m * 2, f[3] - m * 2);
+      x.drawImage(img, f[0] + m, f[1] + m, c.width, c.height, 0, 0, c.width, c.height);
+      for (const t of tono) { x.fillStyle = t; x.fillRect(0, 0, c.width, c.height); }
+      return [c, x];
+    };
+    tiles.asfalto = saca('asfalto', 1, ['rgba(150,138,176,.20)'])[0];
+    tiles.banqueta = saca('banqueta', 3, ['rgba(34,28,62,.34)'])[0];
+    const [c, x] = saca('cruce', 1, ['rgba(255,176,102,.10)']);
+    x.globalCompositeOperation = 'destination-in'; x.fillStyle = '#000'; x.beginPath();   // solo quedan las franjas: el recuadro de asfalto de alrededor se notaba sobre la calle
+    for (const [a, b] of [[8, 22], [40, 53], [72, 85], [106, 119], [138, 153], [171, 183], [203, 217], [235, 248], [267, 281], [301, 315]]) x.rect(22, a - 1, 104, b - a + 1);
+    x.fill(); tiles.cruce = c;
   }
-  if (Atlas.has('parallax4', 'far')) {
-    /* Solo la franja de torres del frame far (dentro del frame), tras el muro. */
-    const f = MAN.parallax4.anims.far.frames[0];
-    const [c, x] = mk(1024, 264);
-    x.drawImage(Atlas.img[MAN.parallax4.img], f[0], f[1] + 36, f[2], 330, 0, 0, 1024, 264);
-    x.fillStyle = 'rgba(64,52,96,0.28)'; x.fillRect(0, 0, 1024, 264);
-    tiles.skyline = c;
-  }
-  { /* Muro de concreto cacheado en un mosaico de 640×132 (sin asignar por cuadro). */
-    const [c, x] = mk(640, 132);
-    const g = x.createLinearGradient(0, 0, 0, 132);
-    g.addColorStop(0, '#a08e76'); g.addColorStop(.55, '#8a7965'); g.addColorStop(1, '#6f5f4f');
-    x.fillStyle = g; x.fillRect(0, 0, 640, 132);
-    x.fillStyle = 'rgba(255,214,160,.20)'; x.fillRect(0, 0, 640, 10);
-    x.fillStyle = 'rgba(40,30,24,.35)';
-    for (let yy = 33; yy < 132; yy += 33) x.fillRect(0, yy, 640, 2);
-    for (let px = 0; px < 640; px += 160) {
-      x.fillStyle = 'rgba(52,42,34,.55)'; x.fillRect(px, 0, 12, 132);
-      x.fillStyle = 'rgba(255,220,170,.16)'; x.fillRect(px + 12, 0, 3, 132);
-      x.fillStyle = 'rgba(30,26,30,.85)'; x.fillRect(px + 70, 28, 20, 9);       // tronera
-      x.fillStyle = (px / 160) % 2 ? 'rgba(255,196,110,.85)' : 'rgba(110,84,58,.85)';
-      x.fillRect(px + 73, 30, 14, 5);
-    }
-    x.fillStyle = 'rgba(181,73,47,.50)'; x.fillRect(0, 92, 640, 9);             // franja pintada
-    x.fillStyle = 'rgba(245,238,224,.55)'; x.fillRect(0, 101, 640, 3);
-    for (let i = 0; i < 26; i++) {                                              // manchas deterministas
-      const mx = (i * 173) % 640, my = 14 + (i * 61) % 104;
-      x.fillStyle = 'rgba(48,38,30,' + (0.03 + (i % 4) * 0.015) + ')';
-      x.beginPath(); x.ellipse(mx, my, 16 + (i % 5) * 7, 6 + (i % 3) * 4, 0, 0, Math.PI * 2); x.fill();
-    }
-    x.strokeStyle = 'rgba(226,232,238,.75)'; x.lineWidth = 1.6;                 // concertina
-    for (let px = -20; px < 660; px += 26) { x.beginPath(); x.arc(px, 2, 15, Math.PI, 0); x.stroke(); }
-    tiles.wall = c;
-  }
-  { /* Resplandor de farola cacheado (antes: degradados radiales por cuadro). */
+  { /* Resplandor de lámpara guardado (antes: degradados radiales por cuadro). */
     const [c, x] = mk(128, 128);
     const g = x.createRadialGradient(64, 64, 2, 64, 64, 64);
     g.addColorStop(0, 'rgba(255,214,140,.55)'); g.addColorStop(.4, 'rgba(255,170,90,.18)'); g.addColorStop(1, 'rgba(255,170,90,0)');
@@ -37220,248 +37222,207 @@ function pgMakeTiles() {
   PG_TILES = tiles;
   return tiles;
 }
-function pgGateScreenX() { return W / 2 + (PG_GATE_X - (cam.x + W / 2)) * 0.55; }
+/* Haz de luz de orilla difusa, pintado una vez y estirado de la lámpara al piso. */
+let PG_CONO = null;
+function pgHaz(x0, y0, x1, y1, ancho, a) {
+  if (!PG_CONO) {
+    PG_CONO = document.createElement('canvas'); PG_CONO.width = 128; PG_CONO.height = 192;
+    const x = PG_CONO.getContext('2d');
+    for (let i = 1; i <= 26; i++) { x.fillStyle = 'rgba(255,240,196,.05)'; x.beginPath(); x.moveTo(62.5, 0); x.lineTo(65.5, 0); x.lineTo(64 + 64 * i / 26, 192); x.lineTo(64 - 64 * i / 26, 192); x.closePath(); x.fill(); }
+    x.globalCompositeOperation = 'destination-in';
+    const g = x.createLinearGradient(0, 0, 0, 192); g.addColorStop(0, '#000'); g.addColorStop(.55, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 128, 192);
+  }
+  CX.save(); CX.globalCompositeOperation = 'lighter'; CX.globalAlpha = a; CX.translate(x0, y0); CX.rotate(Math.atan2(y1 - y0, x1 - x0) - Math.PI / 2);
+  CX.drawImage(PG_CONO, -ancho, 0, ancho * 2, Math.hypot(x1 - x0, y1 - y0) * 1.12); CX.restore();
+}
+function pgGateScreenX() { return PG_GATE_X - cam.x; }
+/* Portón: la fachada pintada con su letrero, las dos hojas que se van corriendo con los 15 minutos y la luz de afuera. */
 function pgDrawGate(gx, horizon, progress) {
-  const base = horizon + 12, gw = 236, gh = 118;
-  if (gx < -gw || gx > W + gw) return;
-  /* Torres de vigilancia flanqueando la puerta. */
-  for (const side of [-1, 1]) {
-    const tx = gx + side * 196;
-    CX.fillStyle = '#7d6c58'; CX.fillRect(tx - 27, base - 140, 54, 140);
-    CX.fillStyle = 'rgba(255,220,170,.18)'; CX.fillRect(tx - 27, base - 140, 8, 140);
-    CX.fillStyle = '#5d4f40'; CX.fillRect(tx - 34, base - 158, 68, 22);
-    CX.fillStyle = '#2c2f38'; CX.fillRect(tx - 24, base - 134, 48, 26);
-    CX.fillStyle = 'rgba(255,206,120,.95)'; CX.fillRect(tx - 19, base - 129, 38, 15);
-    CX.fillStyle = '#ffd77d'; CX.beginPath(); CX.arc(tx, base - 164, 5, 0, Math.PI * 2); CX.fill();
+  const base = horizon + 12, y = base - 198 * PG_K, x = gx - 196 * PG_K, fachada = pgArte('fachada'), hojas = pgArte('hojas');
+  if (x > W || x + 466 * PG_K < 0) return;
+  const hx = x + 130 * PG_K, hy = y + 86 * PG_K, hw = 133 * PG_K, hh = 111 * PG_K;
+  const falta = 15 * 60 * 60 - GAME.time, abre = GAME.state === 'TITLE' ? 2 : 3 + progress * 26 + Math.max(0, 1 - falta / 480) * hw;   // en los últimos 8 segundos se abre de par en par
+  const g = CX.createLinearGradient(0, hy, 0, hy + hh); g.addColorStop(0, '#ffdf9a'); g.addColorStop(1, '#ff9d4a');
+  CX.fillStyle = g; CX.fillRect(hx, hy, hw, hh);
+  if (hojas) {
+    CX.save(); CX.beginPath(); CX.rect(hx, hy, hw, hh); CX.clip();
+    CX.drawImage(hojas, 0, 0, 68, 111, hx - abre / 2, hy, 68 * PG_K, hh); CX.drawImage(hojas, 68, 0, 65, 111, hx + 68 * PG_K + abre / 2, hy, 65 * PG_K, hh);
+    CX.restore();
   }
-  /* Marco y portón metálico; la rendija de luz crece con los 15 minutos. */
-  CX.fillStyle = '#665741'; CX.fillRect(gx - gw / 2 - 14, base - gh - 16, gw + 28, gh + 16);
-  CX.fillStyle = '#8a7965'; CX.fillRect(gx - gw / 2 - 14, base - gh - 16, gw + 28, 10);
-  const slit = 3 + progress * 30;
-  for (const side of [-1, 1]) {
-    const dx = side < 0 ? gx - gw / 2 : gx + slit / 2, dw = gw / 2 - slit / 2;
-    CX.fillStyle = '#46525c'; CX.fillRect(dx, base - gh, dw, gh);
-    CX.fillStyle = 'rgba(210,228,240,.14)'; CX.fillRect(dx, base - gh, dw, 12);
-    CX.strokeStyle = 'rgba(18,24,30,.65)'; CX.lineWidth = 2;
-    for (let i = 1; i < 4; i++) { CX.beginPath(); CX.moveTo(dx + dw * i / 4, base - gh); CX.lineTo(dx + dw * i / 4, base); CX.stroke(); }
-    CX.beginPath(); CX.moveTo(dx, base - gh * .52); CX.lineTo(dx + dw, base - gh * .52); CX.stroke();
-    CX.fillStyle = '#2e3941'; CX.fillRect(dx + (side < 0 ? dw - 16 : 4), base - gh * .55, 12, 30);
-  }
-  CX.fillStyle = 'rgba(255,224,150,.95)'; CX.fillRect(gx - slit / 2, base - gh, slit, gh);
-  /* Letrero y progreso de apertura: 15 luces, una por minuto. */
-  CX.fillStyle = '#22303c'; CX.fillRect(gx - 104, base - 52, 208, 30);
-  CX.strokeStyle = '#ffd24a'; CX.lineWidth = 2; CX.strokeRect(gx - 104, base - 52, 208, 30);
-  CX.textAlign = 'center'; CX.fillStyle = '#fff3c4'; CX.font = 'bold 19px "Courier New"';
-  CX.fillText('PUENTE GRANDE', gx, base - 31);
+  if (fachada) CX.drawImage(fachada, x, y, 466 * PG_K, 198 * PG_K); else { CX.fillStyle = '#5d5553'; CX.fillRect(x, y + 30 * PG_K, 130 * PG_K, PG_MURO); CX.fillRect(hx + hw, y + 30 * PG_K, 203 * PG_K, PG_MURO); CX.fillRect(hx, y + 30 * PG_K, hw, 56 * PG_K); }
+  if (abre > 4) pgLuz(hx + 68 * PG_K, hy + hh * .6, 26 + abre, '#ffcf7a', Math.min(.7, .2 + abre * .014));
+  /* Una luz por minuto en el dintel: verde la que ya pasó. */
   for (let i = 0; i < 15; i++) {
-    CX.fillStyle = progress * 15 > i ? '#7dffb2' : 'rgba(255,255,255,.28)';
-    CX.beginPath(); CX.arc(gx - 98 + i * 14, base - gh + 12, 4, 0, Math.PI * 2); CX.fill();
-  }
-  /* Franja de advertencia al pie del portón. */
-  for (let i = 0; i < 12; i++) {
-    CX.fillStyle = i % 2 ? '#d9a83c' : '#2c2f38';
-    CX.save(); CX.beginPath(); CX.rect(gx - gw / 2 + i * gw / 12, base - 12, gw / 12, 12); CX.clip();
-    CX.translate(gx - gw / 2 + i * gw / 12, base); CX.rotate(-0.6); CX.fillRect(-4, -16, 9, 22); CX.restore();
+    const lx = hx + hw * (i + .5) / 15, ly = y + 78 * PG_K, ya = progress * 15 > i;
+    if (ya) pgLuz(lx, ly, 6, '#7dffb2', .8);
+    CX.fillStyle = ya ? '#c9ffe0' : '#2b2a35'; CX.beginPath(); CX.arc(lx, ly, 1.5, 0, Math.PI * 2); CX.fill();
   }
 }
+/* Torres de vigilancia: en su lugar de la calle, delante del muro. */
+const PG_TORRES = [90, 740, 1400, 1853, 2400, 3130];   // entre letreros y ventanas del muro, sin taparlos
+function pgDrawTorres(horizon) {
+  const torre = pgArte('torre'); if (!torre) return;
+  for (const wx of PG_TORRES) {
+    const x = wx - cam.x; if (x < -70 || x > W + 70) continue;
+    pgSuave(x + 6, horizon + 20, 46, 7, '0,0,0', .42);
+    CX.drawImage(torre, x - 53, horizon + 18 - 334 * .45, 235 * .45, 334 * .45);
+    pgLuz(x + 2, horizon + 18 - 100, 30, '#ffd98a', .3);
+  }
+}
+/* Helicóptero de la policía: una silueta que pasa por atrás del muro; de este lado solo llega su luz. */
+let PG_HELI = null;
+function pgHeli(horizon) {
+  const t = GAME.tick / 60, ph = (t % 26) / 26;
+  return { x: -120 + ph * (W + 240), y: horizon + 12 - 198 * PG_K - 22 + Math.sin(t * 1.7) * 4, t };
+}
+function pgDrawHeli(horizon) {
+  if (!PG_VIDA102.helicoptero || GAME.state === 'TITLE') return;
+  if (!PG_HELI) PG_HELI = pgLamina(96, 34, x => {
+    const g = x.createLinearGradient(0, 8, 0, 28); g.addColorStop(0, '#4a5578'); g.addColorStop(.35, '#1d2338'); g.addColorStop(1, '#0c0f1c'); x.fillStyle = g;
+    x.beginPath(); x.moveTo(6, 13); x.lineTo(50, 14); x.quadraticCurveTo(56, 8, 68, 8.5); x.quadraticCurveTo(82, 9.5, 86, 19); x.quadraticCurveTo(84, 26, 70, 26); x.lineTo(56, 26); x.quadraticCurveTo(48, 24, 44, 18.5); x.lineTo(6, 16.4); x.closePath(); x.fill();
+    x.beginPath(); x.moveTo(3, 5); x.lineTo(8, 5); x.lineTo(13, 14); x.lineTo(6, 17); x.closePath(); x.fill();
+    x.fillStyle = 'rgba(150,196,236,.75)'; x.beginPath(); x.moveTo(72, 10.5); x.quadraticCurveTo(81, 11.5, 84, 18); x.lineTo(73, 18); x.closePath(); x.fill();
+    x.strokeStyle = '#0c0f1c'; x.lineWidth = 1.3; x.beginPath(); x.moveTo(52, 30.5); x.lineTo(80, 30.5); x.moveTo(58, 26); x.lineTo(57, 30.5); x.moveTo(72, 26); x.lineTo(73, 30.5); x.moveTo(66, 8.5); x.lineTo(66, 4); x.stroke();
+  });
+  const { x, y, t } = pgHeli(horizon); CX.drawImage(PG_HELI, x - 48, y - 17, 96, 34);
+  CX.save(); CX.globalAlpha = .5; CX.fillStyle = '#aebbe0'; CX.beginPath(); CX.ellipse(x + 18, y - 13, 40 + Math.sin(t * 40) * 4, 1.3, 0, 0, Math.PI * 2); CX.fill(); CX.restore();
+  if (Math.floor(t * 2) % 2) pgLuz(x - 43, y - 13, 7, '#ff3040', 1);
+}
 function pgDrawBackdrop(horizon, mood, progress) {
-  const tiles = pgMakeTiles();
-  const skyKey = H + '|' + Math.round(mood * 8);
-  if (!PG_SKY || PG_SKY.key !== skyKey) {
-    const g = CX.createLinearGradient(0, 0, 0, Math.max(60, horizon - 30));
-    g.addColorStop(0, '#3a4478'); g.addColorStop(.45, '#8a5a68'); g.addColorStop(.8, '#e08a58'); g.addColorStop(1, '#f0aa64');
-    PG_SKY = { key: skyKey, g };
+  const tiles = pgMakeTiles(), pie = horizon + 12, alto = 198 * PG_K, cielo = pgArte('cielo'), muro = pgArte('muro');
+  /* Cielo con el cerro y sus antenas: muy lejos, casi no se mueve. */
+  CX.fillStyle = '#33407c'; CX.fillRect(0, 0, W, Math.max(0, pie));
+  if (cielo && pie > PG_MURO) {
+    const k = Math.max(.8, Math.min(1.3, (pie - PG_MURO + 12) / 112)), w = cielo.width * k, h = cielo.height * k, y = pie - PG_MURO + 8 - h;
+    for (let x = -pgVuelta(cam.x * .075 + 60, w); x < W; x += w) {
+      if (y > 0) CX.drawImage(cielo, 0, 0, cielo.width, 2, x, 0, w, y + 1);
+      CX.drawImage(cielo, x, y, w, h);
+    }
   }
-  CX.fillStyle = PG_SKY.g; CX.fillRect(0, 0, W, horizon + 40);
-  if (mood > 0.03) { CX.fillStyle = 'rgba(255,84,40,' + (mood * 0.16) + ')'; CX.fillRect(0, 0, W, horizon); }
-  /* Luna y primeras estrellas (anochecer, no noche cerrada). */
-  CX.fillStyle = 'rgba(255,240,210,.92)';
-  CX.beginPath(); CX.arc(W * .84 - cam.x * .012, H * .10, 17, 0, Math.PI * 2); CX.fill();
-  CX.fillStyle = 'rgba(255,244,214,.5)';
-  for (let i = 0; i < 22; i++) {
-    let sx = ((i * 143.7 + 60) - cam.x * 0.02) % W; if (sx < 0) sx += W;
-    CX.fillRect(sx, (i * 71.3) % (H * 0.22), 1 + (i % 2), 1 + (i % 2));
-  }
-  /* Torres de la ciudad tras el muro (frame far, recorte dentro del frame). */
-  if (tiles.skyline) {
-    const tw = 640, off = -(((cam.x * 0.12) % tw) + tw) % tw;
-    CX.globalAlpha = .68;
-    for (let x = off - tw; x < W + tw; x += tw) CX.drawImage(tiles.skyline, x, horizon - 178, tw, 132);
-    CX.globalAlpha = 1;
-  }
-  /* El muro: mosaico cacheado, parallax 0,55, sin huecos a ninguna cámara. */
-  const wallTop = horizon - 98;
-  const wOff = -(((cam.x * 0.55) % 640) + 640) % 640;
-  for (let x = wOff - 640; x < W + 640; x += 640) CX.drawImage(tiles.wall, x, wallTop, 640, 112);
-  /* V111 mural del muro vivo: antes banda beige plana (sat 26, lo mas gris del mundo); franjas y
-     formas de mural de barrio con el mismo parallax del muro, tras coches y entidades. */
-  for (let x = wOff - 640; x < W + 640; x += 640) {
-    const cols111 = ['rgba(192,57,43,.5)','rgba(242,193,78,.5)','rgba(109,154,138,.5)','rgba(232,106,146,.45)'];
-    for (let i = 0; i < 4; i++) { CX.fillStyle = cols111[i]; CX.fillRect(x + 40 + i * 150, wallTop + 58, 110, 10); }
-    CX.fillStyle = 'rgba(30,26,34,.35)'; CX.fillRect(x, wallTop + 96, 640, 16);
-  }
+  if (mood > 0.03) { CX.fillStyle = 'rgba(255,70,36,' + (mood * 0.16) + ')'; CX.fillRect(0, 0, W, Math.max(0, pie)); }
+  pgDrawHeli(horizon);
+  /* El muro, a los dos lados de la fachada. Son dos vueltas de 574 puntos con letreros distintos. */
+  const gx = pgGateScreenX(), y = pie - alto, izq = gx - 196 * PG_K + .6, der = gx + 270 * PG_K - .6;
+  if (muro) {
+    const tw = muro.width * PG_K;
+    for (let x = izq - tw; x > -tw; x -= tw) if (x < W) CX.drawImage(muro, x, y, tw, alto);
+    if (der < W) CX.drawImage(muro, 287, 0, 861, 198, der, y, 861 * PG_K, alto);
+    for (let x = der + 861 * PG_K; x < W; x += tw) if (x > -tw) CX.drawImage(muro, x, y, tw, alto);
+  } else { CX.fillStyle = '#5d5553'; CX.fillRect(0, pie - PG_MURO, W, PG_MURO); }
   pgDrawMuro112(horizon);
-  pgDrawGate(pgGateScreenX(), horizon, progress);
+  pgDrawGate(gx, horizon, progress);
   /* Banqueta frente al muro + guarnición amarilla. */
   if (tiles.banqueta) {
-    const tw = 368, off = -(((cam.x % tw) + tw) % tw);
-    for (let x = off - tw; x < W + tw; x += tw) CX.drawImage(tiles.banqueta, x, horizon + 12, tw, 30);
-  } else { CX.fillStyle = '#8d8578'; CX.fillRect(0, horizon + 12, W, 30); }
-  CX.fillStyle = '#d9a83c'; CX.fillRect(0, horizon + 40, W, 4);
-  /* Coches estacionados junto al muro (escala de calle, scroll 1:1 del mundo). */
-  for (const [wx, name, flip] of [[520, 'troca_cjng', false], [2180, 'patrulla_sedan', true], [2860, 'troca_cjng', true]]) {
-    const px = wx - cam.x;
-    if (px < -170 || px > W + 170) continue;
-    pgSuave(px, horizon + 48, 78, 8, '0,0,0', .42);
-    Atlas.draw('citypx', name, 0, px, horizon + 48, 62, flip, .97);
+    const tw = 368;
+    for (let n = Math.floor(cam.x / tw); n * tw - cam.x < W; n++) {   // en espejo una sí y una no: la unión no se nota
+      const x = n * tw - cam.x;
+      if (n % 2) { CX.save(); CX.translate(x + tw, 0); CX.scale(-1, 1); CX.drawImage(tiles.banqueta, 0, pie, tw + .5, 30); CX.restore(); }
+      else CX.drawImage(tiles.banqueta, x, pie, tw + .5, 30);
+    }
+  } else { CX.fillStyle = '#5f5a5c'; CX.fillRect(0, pie, W, 30); }
+  pgSombraPie(pie);
+  CX.fillStyle = '#b98a34'; CX.fillRect(0, horizon + 40, W, 3); CX.fillStyle = '#4a3a2a'; CX.fillRect(0, horizon + 43, W, 1.5);
+  if (ADAPTIVE.quality >= .66) for (const lx of pgLamparas(gx)) pgBrillo(lx, pie + 14, 60, 14, '#ff9c3c', .42);
+  pgDrawTorres(horizon);
+  /* Postes de luz de la banqueta. */
+  for (const wx of PG_POSTES) {
+    const px = wx - cam.x; if (px < -80 || px > W + 80) continue;
+    pgSuave(px - 6, pie + 27, 13, 3, '0,0,0', .5);
+    Atlas.draw('citypx', 'poste_luz', 0, px, pie + 27, 122);
+    CX.drawImage(tiles.glow, px - 21, pie - 134, 92, 92);
   }
-  /* Farolas de la banqueta con resplandor cacheado. */
-  const firstLamp = Math.floor(cam.x / 460) - 1;
-  for (let n = firstLamp; n * 460 - cam.x < W + 460; n++) {
-    const px = n * 460 + 60 - cam.x;   // ninguna farola frente al letrero de la puerta
-    if (px < -70 || px > W + 70) continue;
-    CX.drawImage(tiles.glow, px - 52, horizon - 108, 104, 104);
-    CX.strokeStyle = 'rgba(38,34,40,.95)'; CX.lineWidth = 4;
-    CX.beginPath(); CX.moveTo(px, horizon + 34); CX.lineTo(px, horizon - 62); CX.stroke();
-    CX.lineWidth = 3;
-    CX.beginPath(); CX.moveTo(px, horizon - 62); CX.lineTo(px + 22, horizon - 70); CX.stroke();
-    CX.fillStyle = '#ffe2a0'; CX.fillRect(px + 16, horizon - 74, 13, 8);
-  }
+}
+const PG_POSTES = [480, 1200, 2070, 2600];
+/* Sombra del muro sobre la banqueta: lo pega al piso. */
+let PG_SOMBRA_PIE = null;
+function pgSombraPie(pie) {
+  if (!PG_SOMBRA_PIE) { const c = PG_SOMBRA_PIE = document.createElement('canvas'); c.width = 2; c.height = 16; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 16); g.addColorStop(0, 'rgba(10,8,22,.62)'); g.addColorStop(1, 'rgba(10,8,22,0)'); x.fillStyle = g; x.fillRect(0, 0, 2, 16); }
+  CX.drawImage(PG_SOMBRA_PIE, 0, pie, W, 13);
+}
+/* Dónde alumbran las lámparas pintadas del muro y de la fachada (en pantalla). */
+function pgLamparas(gx) {
+  const r = [gx - 87 * PG_K, gx + 90 * PG_K], izq = gx - 196 * PG_K, der = gx + (270 - 287) * PG_K, v = 574 * PG_K;
+  for (let n = 1; n < 7; n++) for (const p of [106, 466]) r.push(izq - n * v + p * PG_K);
+  for (let n = 0; n < 7; n++) for (const p of [106, 466]) { const x = der + n * v + p * PG_K; if (x > gx + 270 * PG_K) r.push(x); }
+  return r.filter(x => x > -80 && x < W + 80);
 }
 const PG_PROPS = [
   [340, 'cono', 36, 150], [760, 'valla_policia', 42, 96], [1120, 'tambo', 46, 430],
-  [1480, 'block_cemento', 38, 120], [1880, 'cono', 36, 470], [2260, 'reja_alambre', 54, 100],
+  [1480, 'block_cemento', 15, 120], [1880, 'cono', 36, 470], [2260, 'reja_alambre', 54, 100],
   [2620, 'basura', 42, 440], [2980, 'valla_policia', 42, 130], [620, 'tambo', 46, 500],
-  [2050, 'block_cemento', 38, 505],
+  [2050, 'block_cemento', 15, 505],
+  [520, 'troca_cjng', 62, 64, 1], [2180, 'patrulla_sedan', 60, 62, 1], [2860, 'troca_cjng', 62, 64, 1],   // estacionados junto a la banqueta
 ];
 function pgDrawStreetProps(sx, sy) {
-  /* Props que disimulan las costuras del asfalto y dan escala a la calle. */
-  for (const [wx, name, h, wy] of PG_PROPS) {
+  /* Cosas de la calle: dan escala y rompen la repetición del asfalto. */
+  for (const [wx, name, h, wy, coche] of PG_PROPS) {
     const px = sx(wx), py = sy(wy);
     if (px < -120 || px > W + 120 || py < -80 || py > H + 80) continue;
-    pgSuave(px, py + 3, h * .55, 5, '0,0,0', .4);
-    Atlas.draw('citypx', name, 0, px, py + 3, h, false, .96);
+    pgSuave(px, py + 3, coche ? 78 : h * .55, coche ? 8 : 5, '0,0,0', .42);
+    Atlas.draw('citypx', name, 0, px, py + 3, h, coche && wx !== 520, 1);
   }
+}
+/* Charcos: el cielo pintado, de cabeza y oscurecido, dentro de una mancha de orilla irregular. */
+const PG_CHARCOS = [[250, 330, 0, 1], [980, 505, 1, .9], [1290, 300, 2, .8], [1820, 330, 0, .85], [2330, 420, 1, 1], [2700, 210, 2, .9], [3060, 480, 0, .9], [600, 190, 2, .75]];
+const PG_CHARCO = [];
+function pgCharco(v) {
+  if (PG_CHARCO[v]) return PG_CHARCO[v];
+  const cielo = pgArte('cielo'); if (!cielo) return null;
+  const c = document.createElement('canvas'); c.width = 480; c.height = 132; const x = c.getContext('2d');
+  const mancha = r => { x.beginPath(); for (let i = 0; i <= 72; i++) { const a = i / 72 * Math.PI * 2, k = 1 + .08 * Math.sin(a * 2 + v * 1.7) + .06 * Math.sin(a * 3 + v * 2.3) + .025 * Math.sin(a * 7 + v); const px = 240 + Math.cos(a) * 176 * k * r, py = 66 + Math.sin(a) * 43 * k * r; i ? x.lineTo(px, py) : x.moveTo(px, py); } x.closePath(); };
+  for (let i = 0; i < 9; i++) { x.fillStyle = 'rgba(12,11,20,.07)'; mancha(1.16 - i * .02); x.fill(); }   // asfalto mojado alrededor
+  x.save(); mancha(1); x.clip(); x.fillStyle = '#1c1d2b'; x.fillRect(0, 0, 480, 132);
+  x.globalAlpha = .5; x.save(); x.translate(0, 132); x.scale(1, -1); x.drawImage(cielo, 150 + v * 330, 18, 300, 92, 0, 0, 480, 132); x.restore(); x.globalAlpha = 1;
+  const g = x.createLinearGradient(0, 14, 0, 118); g.addColorStop(0, 'rgba(20,18,26,.78)'); g.addColorStop(.45, 'rgba(58,54,62,.34)'); g.addColorStop(1, 'rgba(44,40,48,.5)'); x.fillStyle = g; x.fillRect(0, 0, 480, 132);
+  x.strokeStyle = 'rgba(214,220,255,.16)'; x.lineWidth = 2; for (let i = 0; i < 4; i++) { x.beginPath(); x.ellipse(170 + i * 46 + v * 9, 48 + i * 13, 62 - i * 9, 3, 0, Math.PI * .1, Math.PI * .95); x.stroke(); }
+  x.restore();
+  return PG_CHARCO[v] = c;
 }
 function pgDrawFloor(gy0) {
-  const tiles = pgMakeTiles();
-  const top = gy0 + 42;
-  CX.fillStyle = '#4e5258'; CX.fillRect(0, top, W, H - top);
+  const tiles = pgMakeTiles(), v = pgVista(), top = gy0 + 42, G = ARENA.h * v.f - 16;
+  CX.fillStyle = '#3d3f47'; CX.fillRect(0, top, W, H - top);
   if (tiles.asfalto) {
-    const tw = 300, th = 264;
-    const tileY0 = Math.floor((cam.y - top) / th) - 1, tileX0 = Math.floor(cam.x / tw) - 1;
-    CX.save(); CX.beginPath(); CX.rect(0, top, W, H - top); CX.clip();
-    for (let j = tileY0, ty = top + j * th - (cam.y % th); ty < H + th; j++, ty += th)
-      for (let i = tileX0, tx = i * tw - cam.x; tx < W + tw; i++, tx += tw) {
-        /* Espejo alterno: la textura es asfalto sin texto y la costura casa. */
-        if (((i + j) % 2 + 2) % 2 === 0) CX.drawImage(tiles.asfalto, tx, ty, tw, th);
-        else { CX.save(); CX.translate(tx + tw, ty); CX.scale(-1, 1); CX.drawImage(tiles.asfalto, 0, 0, tw, th); CX.restore(); }
-        if (((i * 3 + j) % 3 + 3) % 3 === 0) { CX.fillStyle = 'rgba(255,190,120,0.05)'; CX.fillRect(tx, ty, tw, th); }
-      }
-    /* Pasos de cebra del mundo (cruce del atlas, dentro de su frame). */
+    /* La calle completa son una o dos piezas de asfalto a lo alto, según la pantalla: así las rayas caen en su lugar. */
+    const n = Math.max(1, Math.round(G / 290)), th = G / n, tw = th * tiles.asfalto.width / tiles.asfalto.height;
+    for (let j = 0; j < n; j++) for (let i = Math.floor(cam.x / tw); i * tw - cam.x < W; i++) {
+      const x = i * tw - cam.x, y = top + j * th;
+      if (pgVuelta(i + j, 2) === 0) CX.drawImage(tiles.asfalto, x, y, tw + .5, th + .5);   // en espejo una sí y una no: la unión casa
+      else { CX.save(); CX.translate(x + tw, y); CX.scale(-1, 1); CX.drawImage(tiles.asfalto, 0, 0, tw + .5, th + .5); CX.restore(); }
+    }
+    /* Pasos de cebra (cruce del atlas, dentro de su frame): el de en medio lleva al portón. */
     if (tiles.cruce) for (const wx of [760, PG_GATE_X, 2440]) {
-      const px = wx - cam.x;
-      if (px < -120 || px > W + 120) continue;
-      CX.globalAlpha = .5;
-      CX.drawImage(tiles.cruce, px - 48, top + 6, 96, H - top - 6);
-      CX.globalAlpha = 1;
+      const cw = tiles.cruce.width * th / tiles.cruce.height, px = wx - cam.x;
+      if (px < -cw || px > W + cw) continue;
+      CX.globalAlpha = .55; for (let j = 0; j < n; j++) CX.drawImage(tiles.cruce, px - cw / 2, top + j * th, cw, th); CX.globalAlpha = 1;
     }
-    /* Charcos con reflejo cálido y escombros, por posición del mundo. */
-    if (ADAPTIVE.quality >= 0.66) {
-      const stepD = 360, firstD = Math.floor(cam.x / stepD) - 1;
-      for (let n = firstD; n * stepD - cam.x < W + stepD; n++) {
-        for (let r2 = 0; r2 < 3; r2++) {
-          const wx = n * stepD + ((n * 197 + r2 * 89) % 210), wy = top + 40 + r2 * ((H - top) / 3) + ((n * 61 + r2 * 37) % 44);
-          const px = wx - cam.x;
-          if (r2 === 0) {
-            pgSuave(px, wy, 54, 10, '140,180,220', .24); pgSuave(px - 12, wy - 2, 30, 5, '255,190,120', .24);
-          } else if (r2 === 1) {
-            pgSuave(px, wy, 40, 9, '30,28,34', .22);
-          } else {
-            CX.fillStyle = 'rgba(220,210,190,0.55)';
-            for (let dIdx = 0; dIdx < 5; dIdx++) CX.fillRect(px + ((dIdx * 29 + n * 7) % 70) - 34, wy + ((dIdx * 13) % 16) - 8, 5 + (dIdx % 3) * 3, 4);
-          }
-        }
-      }
+    if (ADAPTIVE.quality >= 0.66) for (const [wx, wy, cual, k] of PG_CHARCOS) {
+      const px = wx - cam.x, c = px > -160 && px < W + 160 && pgCharco(cual); if (!c) continue;
+      CX.globalAlpha = .82; CX.drawImage(c, px - 115 * k, gy0 + 12 + wy * v.f - 24 * k, 230 * k, 48 * k); CX.globalAlpha = 1;
     }
-    CX.restore();
   }
   /* Distancia: lo lejano se enfría un poco, sin apagar la calle. */
-  const dg = CX.createLinearGradient(0, top, 0, H);
-  dg.addColorStop(0, 'rgba(24,20,44,0.26)'); dg.addColorStop(.45, 'rgba(24,20,44,0.06)'); dg.addColorStop(1, 'rgba(0,0,0,0)');
-  CX.fillStyle = dg; CX.fillRect(0, top, W, H - top);
+  if (!pgDrawFloor.g || pgDrawFloor.k !== top + '|' + H) {
+    const dg = pgDrawFloor.g = CX.createLinearGradient(0, top, 0, H); pgDrawFloor.k = top + '|' + H;
+    dg.addColorStop(0, 'rgba(24,20,44,0.30)'); dg.addColorStop(.4, 'rgba(24,20,44,0.05)'); dg.addColorStop(1, 'rgba(0,0,0,0)');
+  }
+  CX.fillStyle = pgDrawFloor.g; CX.fillRect(0, top, W, H - top);
 }
 
-/* V102 · Vida protagonista de Puente Grande: dos reflectores de torre barriendo la calle y un
-   helicóptero cruzando con su foco. Tras las entidades (se dibuja sobre el fondo y el suelo,
-   antes de coches/props/enemigos), translúcido: se ve jugando y no tapa HUD ni controles. */
+/* V102 · Vida protagonista de Puente Grande: los reflectores de las torres barren la calle y un helicóptero la cruza con
+   su foco. Tras las entidades (sobre el fondo y el suelo, antes de coches/props/enemigos): se ve jugando y no tapa HUD ni
+   controles. V116.3: cada haz sale de una torre de verdad (antes salían de dos torres pegadas a la pantalla). */
 const PG_VIDA102 = { reflectores: 2, helicoptero: true };
 function pgDrawVida102(horizon) {
-  if (GAME.state === 'TITLE') return;
-  const t = GAME.tick / 60;
-  CX.save();
-  CX.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 2; i++) {
-    const tx = i === 0 ? W * 0.06 : W * 0.94, ty = Math.max(46, horizon - H * 0.20);
-    const sweep = Math.sin(t * 0.55 + i * 2.4) * W * 0.30;
-    const gx = W * (i === 0 ? 0.34 : 0.66) + sweep, gy = H * 0.86;
-    const g = CX.createLinearGradient(tx, ty, gx, gy);
-    g.addColorStop(0, 'rgba(255,244,195,0.34)'); g.addColorStop(1, 'rgba(255,244,195,0.02)');
-    CX.fillStyle = g; CX.globalAlpha = .3;   // V116.2: cuatro haces dentro de otro, para que la orilla se difumine
-    for (const an of [1, .78, .56, .34]) {
-      CX.beginPath(); CX.moveTo(tx, ty);
-      CX.lineTo(gx - W * 0.085 * an, gy); CX.lineTo(gx + W * 0.085 * an, gy); CX.closePath(); CX.fill();
-    }
-    CX.globalAlpha = 1;
-    const pool = CX.createRadialGradient(gx, gy, 4, gx, gy, W * 0.09);
-    pool.addColorStop(0, 'rgba(255,244,195,0.30)'); pool.addColorStop(1, 'rgba(255,244,195,0)');
-    CX.fillStyle = pool;
-    CX.beginPath(); CX.ellipse(gx, gy, W * 0.09, H * 0.035, 0, 0, Math.PI * 2); CX.fill();
+  if (GAME.state === 'TITLE' || ADAPTIVE.quality < .6) return;
+  const t = GAME.tick / 60, pie = horizon + 12, fondo = H - pie;
+  const torres = PG_TORRES.map(x => x - cam.x).filter(x => x > -60 && x < W + 60).sort((a, b) => Math.abs(a - W / 2) - Math.abs(b - W / 2)).slice(0, PG_VIDA102.reflectores);
+  for (const x of torres) {
+    const i = Math.round(x + cam.x) % 7, gx = x + Math.sin(t * .42 + i * 2.4) * 230, gy = pie + fondo * (.42 + .22 * Math.sin(t * .31 + i));
+    pgHaz(x + 2, pie - 96, gx, gy, 84, .36); pgBrillo(gx, gy, 78, 20, '#ffeebe', .3);
   }
-  CX.restore();
-  for (let i = 0; i < 2; i++) {
-    const tx = i === 0 ? W * 0.06 : W * 0.94, ty = Math.max(46, horizon - H * 0.20);
-    CX.fillStyle = '#3a3f4a';
-    CX.fillRect(tx - 16, ty, 32, horizon - ty + 26);
-    CX.fillStyle = '#2c3038'; CX.fillRect(tx - 24, ty - 16, 48, 18);
-    CX.fillStyle = '#ffeeb0';
-    CX.beginPath(); CX.arc(tx, ty - 7, 6.5, 0, Math.PI * 2); CX.fill();
-    CX.strokeStyle = 'rgba(20,22,30,0.8)'; CX.lineWidth = 3;
-    CX.beginPath(); CX.moveTo(tx - 24, ty - 16); CX.lineTo(tx, ty - 34); CX.lineTo(tx + 24, ty - 16); CX.stroke();
-  }
-  const period = 26, ph = (t % period) / period;
-  const hx = -140 + ph * (W + 280), hy = Math.max(64, horizon - H * 0.24) + Math.sin(t * 1.7) * 7;
-  if (hx > -160 && hx < W + 160) {
-    CX.save();
-    CX.globalCompositeOperation = 'lighter';
-    const g = CX.createLinearGradient(hx, hy + 14, hx + 60, H * 0.9);
-    g.addColorStop(0, 'rgba(255,244,195,0.30)'); g.addColorStop(1, 'rgba(255,244,195,0.02)');
-    CX.fillStyle = g; CX.globalAlpha = .3;
-    for (const an of [1, .78, .56, .34]) {
-      CX.beginPath(); CX.moveTo(hx + 8, hy + 14);
-      CX.lineTo(hx + 60 - 66 * an, H * 0.9); CX.lineTo(hx + 60 + 66 * an, H * 0.9); CX.closePath(); CX.fill();
-    }
-    CX.restore();
-    CX.fillStyle = '#232a36';
-    CX.beginPath(); CX.ellipse(hx, hy, 46, 17, 0, 0, Math.PI * 2); CX.fill();
-    CX.fillRect(hx - 92, hy - 5, 52, 8);
-    CX.fillRect(hx - 96, hy - 18, 7, 26);
-    CX.fillStyle = '#7ab5d8';
-    CX.beginPath(); CX.ellipse(hx + 26, hy - 4, 15, 10, 0, 0, Math.PI * 2); CX.fill();
-    CX.strokeStyle = '#161c26'; CX.lineWidth = 4;
-    const rot = Math.sin(t * 42) * 62;
-    CX.beginPath(); CX.moveTo(hx - 62, hy - 22); CX.lineTo(hx + 62, hy - 22); CX.stroke();
-    CX.globalAlpha = 0.35;
-    CX.beginPath(); CX.moveTo(hx - rot, hy - 24); CX.lineTo(hx + rot, hy - 20); CX.stroke();
-    CX.globalAlpha = 1;
-    CX.beginPath(); CX.moveTo(hx, hy - 14); CX.lineTo(hx, hy - 22); CX.stroke();
-    CX.strokeStyle = '#3a4454'; CX.lineWidth = 3.4;
-    CX.beginPath(); CX.moveTo(hx - 26, hy + 22); CX.lineTo(hx + 30, hy + 22); CX.stroke();
-    CX.fillStyle = Math.floor(t * 3) % 2 ? '#ff4050' : '#7a1c26';
-    CX.beginPath(); CX.arc(hx - 92, hy - 8, 4, 0, Math.PI * 2); CX.fill();
-    CX.fillStyle = '#ffeeb0';
-    CX.beginPath(); CX.arc(hx + 10, hy + 15, 5.5, 0, Math.PI * 2); CX.fill();
-  }
+  for (const wx of PG_POSTES) { const x = wx - cam.x; if (x > -160 && x < W + 160) { pgHaz(x + 24, pie - 88, x + 30, pie + 74, 66, .26); pgBrillo(x + 30, pie + 64, 62, 16, '#ffb45a', .32); } }
+  if (PG_VIDA102.helicoptero) { const h = pgHeli(horizon), gx = h.x + 40, gy = pie + fondo * .5; if (gx > -140 && gx < W + 140) { pgHaz(h.x + 10, h.y + 12, gx, gy, 92, .3); pgBrillo(gx, gy, 86, 23, '#cfe2ff', .3); } }
 }
 /* V112 · Pulido del ultimo nivel (Viridiana: «pule mas el ultimo nivel»): el muro deja de ser banda
    beige con franjas — alambre de puas y garitas sobre el muro, mural grande de agave y sol pintado,
@@ -37472,9 +37433,12 @@ const PG_VIDA112 = { mural: 'agave-sol', alambre: true, garitas: 2, amanecer: tr
 /* V116.2 · El mural, el alambre y las garitas son del muro: se pintan con él y quedan detrás de la puerta, las farolas,
    el helicóptero y los coches. Antes el grafiti y el sol caían encima del letrero PUENTE GRANDE. */
 function pgDrawMuro112(horizon) {
-  if (GAME.state === 'TITLE') return;
+  if (GAME.state === 'TITLE' || !PG_OPTS.adornos) return;   // V116.3: sobre el muro pintado, solo con «Adornos dibujados»
   const wallTop = horizon - 98;
-  const wOff = -(((cam.x * 0.55) % 640) + 640) % 640;
+  const wOff = -pgVuelta(cam.x, 640);
+  /* V111 mural del muro vivo: franjas de mural de barrio que avanzan con el muro, tras coches y entidades. */
+  const cols111 = ['rgba(192,57,43,.5)', 'rgba(242,193,78,.5)', 'rgba(109,154,138,.5)', 'rgba(232,106,146,.45)'];
+  for (let x = wOff - 640; x < W + 640; x += 640) for (let i = 0; i < 4; i++) { CX.fillStyle = cols111[i]; CX.fillRect(x + 40 + i * 150, wallTop + 58, 110, 10); }
   CX.save();
   for (let x = wOff - 640; x < W + 640; x += 640) {
     // mural grande: sol pintado con rayos y agave de pencas sobre el muro
@@ -37497,16 +37461,16 @@ function pgDrawMuro112(horizon) {
   // alambre de puas sobre el muro: dos hilos con puas, mismo parallax del muro
   CX.strokeStyle = 'rgba(200,205,215,.55)'; CX.lineWidth = 1.6;
   for (const dy of [-16, -8]) { CX.beginPath();
-    for (let x = -10; x <= W + 10; x += 26) { const y = wallTop + dy + Math.sin((x + cam.x * 0.55) * 0.05) * 2;
+    for (let x = -10; x <= W + 10; x += 26) { const y = wallTop + dy + Math.sin((x + cam.x) * 0.05) * 2;
       x === -10 ? CX.moveTo(x, y) : CX.lineTo(x, y); } CX.stroke(); }
   CX.beginPath();
-  for (let x = -((cam.x * 0.55) % 26); x < W + 26; x += 26) {
+  for (let x = -(cam.x % 26); x < W + 26; x += 26) {
     CX.moveTo(x, wallTop - 20); CX.lineTo(x + 5, wallTop - 4);
     CX.moveTo(x + 5, wallTop - 20); CX.lineTo(x, wallTop - 4); }
   CX.stroke();
   // garitas con foco calido en los extremos del muro
   for (let i = 0; i < 2; i++) {
-    const gx = i === 0 ? W * 0.16 : W * 0.84, gy = wallTop - 34;
+    const gx = pgGateScreenX() + (i === 0 ? -330 : 400), gy = wallTop - 34;
     CX.fillStyle = '#333945'; CX.fillRect(gx - 26, gy, 52, 36);
     CX.fillStyle = '#232833'; CX.beginPath(); CX.moveTo(gx - 32, gy); CX.lineTo(gx, gy - 18); CX.lineTo(gx + 32, gy); CX.closePath(); CX.fill();
     CX.fillStyle = 'rgba(255,226,160,.92)'; CX.fillRect(gx - 16, gy + 9, 32, 13);
@@ -37518,15 +37482,10 @@ function pgDrawMuro112(horizon) {
 function pgDrawVida112(horizon, progress) {
   if (GAME.state === 'TITLE') return;
   CX.save();
-  // charcos de la calle reflejando reflectores y farolas
+  // charcos de la calle reflejando la luz del muro: un brillo cálido sobre el agua pintada
   CX.globalCompositeOperation = 'lighter';
-  const firstP = Math.floor(cam.x / 380) - 1;
-  for (let n = firstP; n * 380 - cam.x < W + 380; n++) {
-    const px = n * 380 + 150 - cam.x, py = horizon + 120 + ((n * 137) % 3) * 90;
-    if (px < -90 || px > W + 90 || py > H - 30) continue;
-    const g = CX.createRadialGradient(px, py, 2, px, py, 74);
-    g.addColorStop(0, 'rgba(255,238,176,.20)'); g.addColorStop(1, 'rgba(255,238,176,0)');
-    CX.fillStyle = g; CX.beginPath(); CX.ellipse(px, py, 74, 13, 0, 0, Math.PI * 2); CX.fill();
+  if (ADAPTIVE.quality >= .66) for (const [wx, wy, , k] of PG_CHARCOS) {
+    const px = wx - cam.x; if (px > -120 && px < W + 120) pgBrillo(px + 14 * k, horizon + 12 + wy * pgVista().f + 1, 40 * k, 6 * k, '#ffb45a', .2);
   }
   // amanecer que crece con el progreso: resplandor calido bajo, sin lavar la noche
   if (progress > 0.55) {
@@ -37639,7 +37598,7 @@ function drawAsiloFloor(gy0) {
   CX.fillStyle = '#171d1f'; CX.fillRect(0, gy0, W, H - gy0);
   CX.strokeStyle = 'rgba(105,155,140,0.10)'; CX.lineWidth = 1;
   const tw = 74, th = 48;
-  for (let ty = gy0 - ((cam.y) % th); ty < H + th; ty += th) {
+  for (let ty = gy0; ty < H + th; ty += th) {
     CX.beginPath(); CX.moveTo(0, ty); CX.lineTo(W, ty); CX.stroke();
   }
   for (let tx = -((cam.x) % tw); tx < W + tw; tx += tw) {
@@ -37662,7 +37621,7 @@ function drawWorld() {
   const bossMood = GAME.state !== 'TITLE' && enemies.some(e => e.boss && e.dieT < 0) ? 0.35 : 0;
   const diffMood = GAME.difficulty === 'hard' ? 0.10 : GAME.difficulty === 'easy' ? -0.02 : 0;
   const mood = Math.max(0, Math.min(0.85, progress * 0.55 + bossMood + diffMood));
-  const horizon = H * 0.34 - cam.y * 0.18;
+  const vista = pgVista(), horizon = vista.pie0 - 12 - cam.y * vista.f;   // V116.3: el muro sube y baja con la calle
   const gy0 = horizon;   // borde superior de la arena en pantalla
   if (isAsh) {   // V116.1: modo Asilo con su propio fondo; la calle V75 sigue igual en el modo Calle
     drawAsiloBackdrop(horizon, mood);
@@ -37673,8 +37632,8 @@ function drawWorld() {
     pgDrawVida102(horizon);   // V102: reflectores de torre + helicoptero, tras las entidades
     pgDrawVida112(horizon, progress);   // V112: muro vivo de Puente Grande, tras las entidades
   }
-  // proyeccion: mundo (x,y) -> pantalla; y de la arena se mapea del horizonte hacia abajo
-  const sy = wy => gy0 + (wy - cam.y) * ((H - gy0) / H) * 1.15;
+  // proyeccion: mundo (x,y) -> pantalla; la y de la arena se mide desde el pie del muro
+  const sy = wy => vista.pie0 + (wy - cam.y) * vista.f;
   const sx = wx => wx - cam.x;
   if (isAsh) { if (ADAPTIVE.quality >= 0.70) drawAsiloProps(sx, sy); }
   else {
@@ -37976,6 +37935,18 @@ function pgFuegoCharco(px, py, b) {
   }
   CX.restore();
 }
+/* V116.3 · Hueco que cada animación trae bajo los pies (medido en los cuadros): al disparar, Sofía flotaba 7 unidades. */
+const PG_PIES = { shoot: .104, combo: .046, punch: .025, run: .021, kick: .017 };
+/* Disparo en diagonal con el brazo pintado: se recorta del cuadro y gira en el hombro. Antes se le encimaba otro brazo
+   plano con otra pistola (el cuadro del atlas solo apunta de frente). Medidas en puntos del cuadro, de 240 × 240. */
+const PG_BRAZO = { x: 113, y: 74, borde: [[113, 63], [168, 63], [168, 45], [240, 45], [240, 88], [113, 86]] };
+function pgSofiaApunta(px, by, h, f, giro, alpha) {
+  const img = Atlas.img[MAN.player.img], k = h / f[3], forma = () => { PG_BRAZO.borde.forEach(([a, b], i) => i ? CX.lineTo(a, b) : CX.moveTo(a, b)); CX.closePath(); };
+  CX.save(); CX.globalAlpha = alpha; CX.translate(px, by); CX.scale(P.face < 0 ? -k : k, k); CX.translate(-f[2] / 2, -f[3]);
+  CX.save(); CX.beginPath(); CX.rect(0, 0, f[2], f[3]); forma(); CX.clip('evenodd'); CX.drawImage(img, f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]); CX.restore();
+  CX.translate(PG_BRAZO.x, PG_BRAZO.y); CX.rotate(giro); CX.fillStyle = '#e9ebf5'; CX.beginPath(); CX.arc(0, 0, 10, 0, Math.PI * 2); CX.fill(); CX.translate(-PG_BRAZO.x, -PG_BRAZO.y);
+  CX.beginPath(); forma(); CX.clip(); CX.drawImage(img, f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]); CX.restore();
+}
 function drawPlayer(sx, sy) {
   const px = sx(P.x), py = sy(P.y);
   // V71 · Contraste de Sofía entre la horda: halo cálido y anillo en el suelo (siempre visible).
@@ -38002,12 +37973,14 @@ function drawPlayer(sx, sy) {
   const animTime = P.meleeT > 0 ? P.meleeAnimT : shooting ? P.shootAnimT : P.animT;
   const previousSmoothing = CX.imageSmoothingEnabled;
   CX.imageSmoothingEnabled = true;
-  if (!Atlas.draw('player', anim, animTime, px, py, PG_SOFIA_H, P.face < 0, alpha)) {
+  const suelo = py + (PG_PIES[anim] || 0) * PG_SOFIA_H, giro = Math.atan2(Math.sin(P.aimA || 0) * pgVista().f, Math.abs(Math.cos(P.aimA || 0)));
+  const cuadro = shooting && anim === 'shoot' && Atlas.has('player', 'shoot') ? Atlas.frame('player', 'shoot', animTime) : null, cual = cuadro ? MAN.player.anims.shoot.frames.indexOf(cuadro) : -1;
+  if ((cual === 1 || cual === 2) && Math.abs(giro) > .12) pgSofiaApunta(px, suelo, PG_SOFIA_H, cuadro, Math.max(-1.3, Math.min(1.3, giro)), alpha);
+  else if (!Atlas.draw('player', anim, animTime, px, suelo, PG_SOFIA_H, P.face < 0, alpha)) {
     CX.fillStyle = '#3355aa'; CX.fillRect(px - 12, py - 50, 24, 50);
   }
   CX.imageSmoothingEnabled = previousSmoothing;
-  const aimArm = shooting && Math.abs(Math.sin(P.aimA || 0)) > 0.45;   // V114 dibuja brazo y arma en diagonal
-  if (GAME.mode === 'ash' && !aimArm) {
+  if (GAME.mode === 'ash' && !(shooting && Math.abs(giro) > .3)) {
     CX.save();
     CX.translate(px + P.face * 15, py - 28);
     if (P.face < 0) CX.scale(-1, 1);
@@ -38028,18 +38001,9 @@ function drawPlayer(sx, sy) {
     pgLuz(px, py - 34, 52, '#8fe4ff', .4);
     CX.beginPath(); CX.ellipse(px, py - 34, 30, 40, 0, 0, Math.PI * 2); CX.stroke(); CX.restore();
   }
-  if (aimArm) {
-    // V114 frame de mira diagonal: brazo+pistola apuntando a la bala real
-    // (el frame del atlas solo apunta horizontal; la bala salia en diagonal).
-    const gx = px + Math.cos(P.aimA) * 16, gy = py - 40 + Math.sin(P.aimA) * 16;
-    CX.save(); CX.strokeStyle = '#f2e6d8'; CX.lineWidth = 5; CX.lineCap = 'round';
-    CX.beginPath(); CX.moveTo(px + P.face * 4, py - 42); CX.lineTo(gx, gy); CX.stroke();
-    CX.translate(gx, gy); CX.rotate(P.aimA); CX.fillStyle = '#22242c';
-    CX.fillRect(0, -2.5, 15, 5); CX.fillRect(2, 2, 4, 7); CX.restore();
-  }
   if (P.hurtT > 0) {
     CX.imageSmoothingEnabled = true;
-    Atlas.flash('player', anim, animTime, px, py, PG_SOFIA_H, P.face < 0, '#ff4444', 0.42 * alpha);
+    Atlas.flash('player', anim, animTime, px, suelo, PG_SOFIA_H, P.face < 0, '#ff4444', 0.42 * alpha);
     CX.imageSmoothingEnabled = previousSmoothing;
   }
 }
@@ -38168,7 +38132,26 @@ function drawAlly(a, sx, sy) {
   }
 }
 
+/* El salto de la barda: primero se asoma por detrás del alambre y luego cae a la banqueta. */
+function pgDrawSalto(e, sx, sy) {
+  const px = sx(e.x), py = sy(e.y), t = 1 - e.salto / PG_SALTO, asoma = Math.min(1, t / .36), cae = Math.max(0, (t - .36) / .64), ash = GAME.mode === 'ash';
+  if (px < -90 || px > W + 90) return;
+  const borde = py - (22 * pgVista().f + 12) - PG_MURO, pies = cae > 0 ? borde + (py - borde) * cae * cae : borde + e.h * (1 - asoma) * .9;
+  if (cae > 0) pgSuave(px, py + 2, e.h * (.12 + .16 * cae), 4.4, '0,0,0', .42 * cae);
+  CX.save();
+  if (ash) CX.globalAlpha = t;   // en el Asilo no hay barda: sale de la oscuridad del fondo
+  else if (cae <= 0) { CX.beginPath(); CX.rect(px - e.h, borde - e.h * 2, e.h * 2, e.h * 2 + 2); CX.clip(); }
+  CX.translate(px, ash ? py : pies); if (!ash && cae > 0) CX.rotate((e.face || 1) * .16 * Math.sin(cae * Math.PI));
+  pgDrawCuerpo(e, 0, 0, e.h * (e.boss ? 1.15 : 1), ash ? t : 1);
+  CX.restore();
+}
+function pgEsMuneco(e) { return e.kind === 'dron' || e.kind === 'bruto' || e.kind === 'verdugo' || (e.kind && (e.kind.startsWith('zombi_') || e.kind === 'el_carnicero' || e.kind === 'madre_asilo' || e.kind === 'el_nigromante' || e.kind === 'rey_ceniza')); }
+function pgDrawCuerpo(e, px, py, hh, alpha) {
+  if (pgEsMuneco(e)) return drawCustomEnemy(e, px, py, hh, alpha);
+  Atlas.draw(e.g, MAN[e.g] && MAN[e.g].anims.jump ? 'jump' : MAN[e.g] && MAN[e.g].anims.walk ? 'walk' : 'idle', e.animT, px, py, hh, e.face < 0, alpha);
+}
 function drawEnemy(e, sx, sy) {
+  if (e.salto > 0 && e.dieT < 0) return pgDrawSalto(e, sx, sy);
   const px = sx(e.x), py = sy(e.y);
   if (px < -80 || px > W + 80 || py < -90 || py > H + 90) return;
   if (e.chargeWindup > 0 && e.dieT < 0) {
@@ -38195,8 +38178,7 @@ function drawEnemy(e, sx, sy) {
     CX.textAlign = 'center'; CX.fillStyle = (GAME.tick % 12) < 7 ? '#ff5566' : '#ffd24a'; CX.font = 'bold 26px "Courier New"';
     CX.fillText('!', px, py - hh - 18);
   }
-  const customEnemy = e.kind === 'dron' || e.kind === 'bruto' || e.kind === 'verdugo' ||
-    (e.kind && (e.kind.startsWith('zombi_') || e.kind === 'el_carnicero' || e.kind === 'madre_asilo' || e.kind === 'el_nigromante' || e.kind === 'rey_ceniza'));
+  const customEnemy = pgEsMuneco(e);
   if (customEnemy) drawCustomEnemy(e,px,py,hh,alpha);
   else if (!Atlas.draw(e.g, anim, t, px, py, hh, e.face < 0, alpha)) {
     CX.globalAlpha = alpha;
@@ -38235,10 +38217,13 @@ function drawJefeFuera() {
 }
 function drawTitle() {
   const isAsh = GAME.mode === 'ash';
-  if (!isAsh && Atlas.has('parallax4', 'street')) {   // en el Asilo queda su propio fondo (drawWorld)
-    const f = MAN.parallax4.anims.street.frames[0];
-    const sc = Math.max(W / f[2], H / f[3]), dw = f[2] * sc, dh = f[3] * sc;
-    CX.drawImage(Atlas.img[MAN.parallax4.img], f[0], f[1], f[2], f[3], (W - dw) / 2, (H - dh) / 2, dw, dh);
+  /* V116.3 · El pabellón pintado de «Leyendas de presos», a pantalla completa y con un vaivén lento. La calle que había
+     detrás del título traía letreros ilegibles. El Asilo usa el mismo pabellón bañado de verde. */
+  const fondo = pgArte('pabellon');
+  if (fondo) {
+    const sc = Math.max(W / fondo.width, H / fondo.height) * 1.05, dw = fondo.width * sc, dh = fondo.height * sc;
+    CX.drawImage(fondo, (W - dw) / 2 + (PG_OPTS.calm ? 0 : Math.sin(GAME.tick * .006) * (dw - W) / 2), (H - dh) / 2, dw, dh);
+    if (isAsh) { CX.save(); CX.globalCompositeOperation = 'multiply'; CX.fillStyle = '#8ff0bc'; CX.fillRect(0, 0, W, H); CX.restore(); }
   }
   /* Sofía grande a la derecha, con resplandor; el título y los botones van a la izquierda. */
   const h = H * 0.62, x = W * 0.8, y = H * 0.93;

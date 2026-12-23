@@ -650,7 +650,7 @@
     if (mission === 'puente_grande') {
       input.releaseAll(); ui.clearOverlays(); audio.stop();
       survive = true;
-      if (NS.IntegratedSurvive) { NS.IntegratedSurvive.skipArrival = !opt.cinematics || store.get('camion-puente-grande-arrival', '0') === '1'; NS.IntegratedSurvive.options = { dificultad: opt.difficulty, shake: opt.shake, botones: opt.ctlSize, zurdos: opt.lefty?1:0, texto: opt.textSize, musica: opt.musicVol, efectos: opt.sfxVol, vib: opt.vib?1:0, calm: calm()?1:0, contraste: opt.contrast?1:0, calidad: opt.quality === 'rendimiento' ? 'rendimiento' : opt.quality === 'auto' || uhdFactory ? 'auto' : 'alta' }; }
+      if (NS.IntegratedSurvive) { NS.IntegratedSurvive.skipArrival = !opt.cinematics || store.get('camion-puente-grande-arrival', '0') === '1'; NS.IntegratedSurvive.options = { adornos: opt.adornos ? 1 : 0, dificultad: opt.difficulty, shake: opt.shake, botones: opt.ctlSize, zurdos: opt.lefty?1:0, texto: opt.textSize, musica: opt.musicVol, efectos: opt.sfxVol, vib: opt.vib?1:0, calm: calm()?1:0, contraste: opt.contrast?1:0, calidad: opt.quality === 'rendimiento' ? 'rendimiento' : opt.quality === 'auto' || uhdFactory ? 'auto' : 'alta' }; }
       if (opt.cinematics && store.get('camion-puente-grande-arrival', '0') !== '1') store.set('camion-puente-grande-arrival', '1');
       if (NS.IntegratedSurvive) NS.IntegratedSurvive.open();
       return;

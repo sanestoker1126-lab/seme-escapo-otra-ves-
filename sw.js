@@ -219,7 +219,8 @@ const EXTRA_CODE = ['js/core/parafalls_builds.js?v=61.0.0', 'js/app/spatial_grid
 const PUENTE_ART = ['assets/puente_grande/backgrounds/atlas_parallax_calle.webp',
   'assets/puente_grande/enemies/atlas_enem2.webp', 'assets/puente_grande/fx/atlas_powers.webp',
   'assets/puente_grande/player/atlas_player.webp', 'assets/puente_grande/player/aliados.webp', 'assets/puente_grande/props/atlas_city2.webp',
-  'assets/puente_grande/props/atlas_props2.webp', 'assets/puente_grande/road/atlas_road.webp'];
+  'assets/puente_grande/props/atlas_props2.webp', 'assets/puente_grande/road/atlas_road.webp',
+  ...['cielo', 'muro', 'fachada', 'hojas', 'torre', 'pabellon'].map((n) => `assets/puente_grande/penal/${n}.webp`)];
 const PRECACHE = [...new Set([
   ...CODE, ...EXTRA_CODE, ...LLEGADAS, ...SHELL, ...SCENES, ...ART, ...CAT_FRAMES, ...SUB_FRAMES, ...NINA_VARIANTS,
   ...V58_ART, ...DEPTH_ART, ...PARAFALLS_ART, ...ROBLOX_PARAFALLS_ART, ...PARAFALLS_CINEMATIC, ...CALZADA_ART, ...EXTRA_FOES_ART,

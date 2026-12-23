@@ -101,12 +101,18 @@ test('declaración de fondo verdadera y atlas en el precache', () => {
   for (const f of files) vm.runInContext(read(f), ctx, { filename: f });
   const bg = ctx.CAMION.LEVELS.SPECIAL_MISSIONS.puente_grande.levels[0].background;
   assert(bg.layers.includes('muro-puerta') && bg.layers.includes('asfalto'), 'capas: ' + bg.layers.join(','));
-  assert(bg.parallax === 0.55, 'parallax del muro: ' + bg.parallax);
+  /* V116.3: lo declarado es lo que se mueve el cielo con su cerro; el muro va pegado a la banqueta (con 0.55 patinaba detrás de la gente). */
+  assert(puente.includes('pgVuelta(cam.x * ' + String(bg.parallax).replace(/^0/, '') + ' + 60'), 'paralaje del cielo declarado: ' + bg.parallax);
+  assert(/const pgGateScreenX = \(\) => PG_GATE_X - cam\.x;|function pgGateScreenX\(\) \{ return PG_GATE_X - cam\.x; \}/.test(puente), 'el portón se mueve igual que la calle');
+  assert(fs.existsSync(path.join(ROOT, bg.src || '')), 'fondo declarado que no existe: ' + bg.src);
   const sw = read('sw.js');
   for (const a of ['atlas_parallax_calle', 'atlas_enem2', 'atlas_powers', 'atlas_player',
     'atlas_city2', 'atlas_props2', 'atlas_road'])
     assert(sw.includes('assets/puente_grande/') && sw.includes(a + '.webp'), 'fuera del precache: ' + a);
   assert(sw.includes('...PUENTE_ART'), 'PUENTE_ART no entra en PRECACHE');
+  const penal = eval(sw.match(/\[[^[\]]*\]\.map\(\(n\) => `assets\/puente_grande\/penal\/\$\{n\}\.webp`\)/)[0]);
+  for (const f of penal) assert(fs.existsSync(path.join(ROOT, f)) && read('puente_grande_sobrevive.html').includes(f.split('/').pop()), 'pieza del penal: ' + f);
+  assert(penal.length === 6, 'piezas del penal: ' + penal.length);
 });
 
 test('versión 116.2.0 consistente y HTML↔sw sin desajustes', () => {

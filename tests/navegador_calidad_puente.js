@@ -108,22 +108,23 @@ async function pruebasPuente(browser) {
   const r = await page.evaluate(() => {
     const out = { lienzo: [CV.width, CV.height] };
     window.requestAnimationFrame = () => 0; Input.axis = () => [0, 0];
+    const nace = (...a) => { spawnEnemy(...a); enemies[enemies.length - 1].salto = 0; };   // V116.3: puesto en el suelo, sin el salto de la barda
     const limpia = (modo) => { GAME.shopLevels = {}; GAME.mode = modo; startRun(); enemies = []; enemyShots = []; arenaProps = []; pickups = []; P.weapons = {}; GAME.hitStop = 0; };
     // Una esquiva que atraviesa a un enemigo quieto: 14 + 2 por nivel, una sola vez.
     out.esquiva = [1, 20].map((lvl) => {
-      limpia('cartel'); P.lvl = lvl; P.face = 1; spawnEnemy('bruto', 1, false);
+      limpia('cartel'); P.lvl = lvl; P.face = 1; nace('bruto', 1, false);
       const e = enemies[0]; e.x = P.x + 45; e.y = P.y; e.spd = 0; e.hp = e.maxHp = 1e6; e.hitCd = 1e9;
       performDash(); for (let i = 0; i < 60; i++) update(1);
       return Math.round(1e6 - e.hp);
     });
     // Dos esquivas seguidas sí pegan dos veces.
-    limpia('cartel'); P.lvl = 1; P.face = 1; spawnEnemy('bruto', 1, false);
+    limpia('cartel'); P.lvl = 1; P.face = 1; nace('bruto', 1, false);
     { const e = enemies[0]; e.x = P.x + 45; e.y = P.y; e.spd = 0; e.hp = e.maxHp = 1e6; e.hitCd = 1e9;
       performDash(); for (let i = 0; i < 40; i++) update(1);
       P.x = e.x - 45; P.dashCd = 0; P.face = 1; performDash(); for (let i = 0; i < 40; i++) update(1);
       out.dos = Math.round(1e6 - e.hp); }
     const conEscudo = (poner) => { limpia('ash'); P.shieldT = 1200; P.iframes = 0; const hp = P.hp; poner(); update(1); return [hp - P.hp, P.shieldT > 0]; };
-    out.contacto = conEscudo(() => { spawnEnemy('zombi_cam', 1, false); const e = enemies[0]; e.x = P.x + 4; e.y = P.y; });
+    out.contacto = conEscudo(() => { nace('zombi_cam', 1, false); const e = enemies[0]; e.x = P.x + 4; e.y = P.y; });
     out.escupitajo = conEscudo(() => { enemyShots.push({ x: P.x - 2, y: P.y - 22, vx: 0, vy: 0, r: 6, dmg: 8, life: 130, t: 0, color: '#84ff4d' }); });
     limpia('ash'); P.shieldT = 0; P.iframes = 0; const hp = P.hp;
     enemyShots.push({ x: P.x - 2, y: P.y - 22, vx: 0, vy: 0, r: 6, dmg: 8, life: 130, t: 0, color: '#84ff4d' }); update(1); out.sinEscudo = hp - P.hp;
@@ -133,13 +134,25 @@ async function pruebasPuente(browser) {
     for (const arma of ['pistola', 'fuego', 'parca']) for (let k = 0; k < 8; k++) {
       const a = k * Math.PI / 4 + 0.05, lejos = (b) => Math.abs(Math.atan2(Math.sin(Math.atan2(b.vy, b.vx) - a), Math.cos(Math.atan2(b.vy, b.vx) - a)));
       limpia('cartel'); allies = []; P.x = ARENA.w / 2; P.y = ARENA.h / 2; P.iframes = 1e9; bullets = [];
-      for (let i = 0; i < 5; i++) { spawnEnemy('muni', 1, false); const e = enemies[i]; e.x = P.x + Math.cos(a) * (110 + i * 75); e.y = P.y + Math.sin(a) * (110 + i * 75); e.spd = 0; e.hp = e.maxHp = 1e7; }
+      for (let i = 0; i < 5; i++) { nace('muni', 1, false); const e = enemies[i]; e.x = P.x + Math.cos(a) * (110 + i * 75); e.y = P.y + Math.sin(a) * (110 + i * 75); e.spd = 0; e.hp = e.maxHp = 1e7; }
       const fila = enemies.slice(); fireWeapon(arma, 5); bullets = bullets.sort((p, q) => lejos(p) - lejos(q)).slice(0, 1); golpes = new Map();
       for (let q = 0; q < 300 && bullets.length; q++) { enemies = fila.slice(); update(1); }
       const v = [...golpes.values()]; golpes = null; const o = out.fila[arma] = out.fila[arma] || { max: 0, distintos: 9 };
       o.max = Math.max(o.max, ...v); o.distintos = Math.min(o.distintos, v.length);
     }
     window.damageEnemy = d0;
+    // V116.3 · Nadie aparece de golpe dentro de la pantalla: o salta la barda o nace fuera de la vista.
+    out.nacen = { salto: 0, fuera: 0, vista: 0 };
+    for (let i = 0; i < 3000; i++) {
+      limpia(i % 2 ? 'cartel' : 'ash'); const v = pgVista(); P.x = 20 + Math.random() * (ARENA.w - 40); P.y = 20 + Math.random() * (ARENA.h - 40);
+      cam.x = Math.max(0, Math.min(ARENA.w - W, P.x - W / 2)); cam.y = Math.max(0, Math.min(v.max, P.y - v.sofia)); spawnEnemy(i % 3 ? 'muni' : 'bruto', 1, false);
+      const e = enemies[0], x = e.x - cam.x, y = v.pie0 + (e.y - cam.y) * v.f; out.nacen[e.salto > 0 ? 'salto' : x < -20 || x > W + 20 || y - e.h > H - 1 ? 'fuera' : 'vista']++;
+    }
+    // En el aire ni pega ni se le pega; al caer ya cuenta.
+    limpia('cartel'); allies = []; P.iframes = 0; { spawnEnemy('muni', 1, false); const e = enemies[0], hp = P.hp; e.x = P.x + 6; e.y = P.y; e.salto = PG_SALTO; e.hp = e.maxHp = 1e6; e.spd = 0;
+      performMeleeAttack('punch'); performDash(); P.dashT = 0; P.iframes = 0; for (let i = 0; i < PG_SALTO - 4; i++) { P.x = e.x - 6; update(1); } out.aire = [hp - P.hp, 1e6 - e.hp, e.salto > 0];
+      for (let i = 0; i < 90; i++) update(1); P.x = e.x - 20; P.meleeCd = 0; performMeleeAttack('punch'); out.suelo = [e.salto, 1e6 - e.hp > 0]; }
+    out.volumen = [PG_OPTS.musica, PG_OPTS.efectos];
     return out;
   });
   check(r.lienzo[0] === 1920 && r.lienzo[1] === 1080, 'Puente Grande en Full HD se dibuja a 1920×1080, sin estirar · ' + r.lienzo.join('×'));
@@ -151,6 +164,10 @@ async function pruebasPuente(browser) {
   check(r.fila.pistola.max === 1 && r.fila.pistola.distintos >= 4, 'la bala que atraviesa golpea una vez a cada enemigo · ' + JSON.stringify(r.fila.pistola));
   check(r.fila.fuego.max === 1, 'la bola de fuego que atraviesa, también · ' + JSON.stringify(r.fila.fuego));
   check(r.fila.parca.max <= 2 && r.fila.parca.distintos >= 4, 'la Calavera Maldita rebota entre enemigos distintos · ' + JSON.stringify(r.fila.parca));
+  check(r.nacen.vista === 0 && r.nacen.salto > 300 && r.nacen.fuera > 300, 'ningún enemigo aparece de golpe a la vista: salta la barda o entra caminando · ' + JSON.stringify(r.nacen));
+  check(r.aire[0] === 0 && r.aire[1] === 0 && r.aire[2], 'mientras salta la barda ni pega ni se le pega · ' + r.aire.join(', '));
+  check(r.suelo[0] === 0 && r.suelo[1], 'al tocar el suelo ya se le puede pegar · ' + r.suelo.join(', '));
+  check(r.volumen[0] === 100 && r.volumen[1] === 100, 'abierto sin opciones suena a volumen normal (antes: mudo) · ' + r.volumen.join(', '));
   check(page.errores.length === 0, 'Puente Grande sin errores: ' + (page.errores[0] || 'ninguno'));
   await page.context().close();
 }
@@ -160,6 +177,7 @@ async function pruebasDibujos(browser) {
   await page.waitForFunction(() => Atlas.ready, null, { timeout: 30000 });
   const r = await page.evaluate(() => {
     window.requestAnimationFrame = () => 0; Input.axis = () => [0, 0];
+    const nace = (...a) => { spawnEnemy(...a); enemies[enemies.length - 1].salto = 0; };
     const out = { flash: {}, fuego: {}, soldados: 0, solidez: {} }, dibuja = Atlas.draw; let oculta = '';
     Atlas.draw = function (g, a, ...r) { if (g === 'powers' && /^fire/.test(a)) out.soldados++; return g === oculta || dibuja.call(this, g, a, ...r); };
     const monta = (modo) => { GAME.shopLevels = {}; GAME.mode = modo; startRun(); for (let i = 0; i < 40; i++) update(1);
@@ -174,7 +192,7 @@ async function pruebasDibujos(browser) {
     const sinLuz = (f) => { const fl = Atlas.flash; Atlas.flash = () => true; try { return f(); } finally { Atlas.flash = fl; } };
     const golpe = (grupo) => { const con = foto(), sin = sinLuz(foto); oculta = grupo; const nadie = sinLuz(foto); oculta = ''; return dentro(cambia(con, sin), cambia(sin, nadie)); };
     for (const [modo, tipo] of [['cartel', 'band'], ['cartel', 'cjng'], ['cartel', 'parca'], ['cartel', 'bruto'], ['ash', 'zombi_cam']]) {
-      monta(modo); const vacio = foto(); spawnEnemy(tipo, 1, false); const e = enemies[0]; e.x = P.x + 130; e.y = P.y + 20; e.animT = 12; e.chargeWindup = 0;
+      monta(modo); const vacio = foto(); nace(tipo, 1, false); const e = enemies[0]; e.x = P.x + 130; e.y = P.y + 20; e.animT = 12; e.chargeWindup = 0;
       if (Atlas.has(e.g, 'walk')) { e.hitT = 5; out.flash[tipo] = golpe(e.g); }
       else { const sin = foto(); e.hitT = 5; out.flash[tipo] = dentro(cambia(foto(), sin), cambia(sin, vacio)); }   // figuras dibujadas con código
     }
@@ -193,6 +211,11 @@ async function pruebasDibujos(browser) {
     // Armas y mejoras (V116.3, en HTML): cada una con su nivel, sin llegar al reloj ni al renglón de avisos.
     const linea = () => { foto(); const a = [...document.querySelectorAll('#hud .armas span')], fin = Math.max(...a.map((e) => e.getBoundingClientRect().right)), c = document.querySelector('#hud .abajo').getBoundingClientRect(), r = document.querySelector('#hud .centro').getBoundingClientRect();
       return { t: a.map((e) => e.textContent).join(' '), n: a.length, letra: Math.min(...a.map((e) => parseFloat(getComputedStyle(e).fontSize))), libre: Math.round(Math.min(c.left, r.left) - fin) }; };
+    // Al disparar, las botas quedan en el mismo renglón que de pie (antes flotaba) y la mira en diagonal no agrega un segundo brazo.
+    const botas = () => { P.iframes = P.hurtT = P.meleeT = 0; P.moving = false; const con = foto(); oculta = 'player'; const giro = window.pgSofiaApunta; window.pgSofiaApunta = () => {}; const sin = foto(); oculta = ''; window.pgSofiaApunta = giro;
+      let y1 = 0, n = 0; for (const i of cambia(con, sin, 40)) { y1 = Math.max(y1, Math.floor(i / 4 / CV.width)); n++; } return [Math.round(y1 / CV.height * H), n]; };
+    monta('cartel'); P.shootT = 0; const pie = botas(); P.shootT = 9; P.shootAnimT = 5; P.aimA = 0; const frente = botas(); P.aimA = -0.9; const alto = botas(); P.aimA = 0.9; const bajo = botas(); P.shootT = 0;
+    out.botas = { pie: pie[0], frente: frente[0], alto: alto[0], bajo: bajo[0], tamano: +(alto[1] / frente[1]).toFixed(2) };
     monta('cartel'); P.weapons = { pistola: 1 }; P.passives = {}; out.una = linea();
     for (const k in WEAPONS) P.weapons[k] = 5; for (const k in PASSIVES) P.passives[k] = 3; out.todas = linea();
     return out;
@@ -202,6 +225,8 @@ async function pruebasDibujos(browser) {
   for (const k in r.fuego) check(r.fuego[k].puntos > 100 && r.fuego[k].calidos >= 0.98, 'el fuego se ve como fuego (' + k + ') · ' + JSON.stringify(r.fuego[k]));
   check(r.soldados === 0, 'ningún soldado del atlas hace de fuego · ' + r.soldados);
   check(Object.values(r.solidez).every((v) => v >= 0.34), 'enemigos sólidos en cada cuadro · ' + JSON.stringify(r.solidez));
+  check(['frente', 'alto', 'bajo'].every((k) => Math.abs(r.botas[k] - r.botas.pie) <= 1), 'al disparar Sofía pisa el suelo, no flota · ' + JSON.stringify(r.botas));
+  check(Math.abs(r.botas.tamano - 1) < 0.12, 'en diagonal gira su brazo pintado, sin otro encima · ' + r.botas.tamano);
   check(r.una.n === 1 && r.una.t === '🔫1' && r.una.letra >= 15, 'con un arma se ve su icono y su nivel · ' + JSON.stringify(r.una));
   check(r.todas.n === 12 && r.todas.libre >= 8 && r.todas.letra >= 12, 'con todas las armas y mejoras no llegan al reloj ni al aviso · ' + JSON.stringify(r.todas));
   check(page.errores.length === 0, 'dibujos sin errores: ' + (page.errores[0] || 'ninguno'));

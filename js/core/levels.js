@@ -1744,7 +1744,7 @@
     puente_grande: {
       id: 'puente_grande', label: 'MISIÓN ESPECIAL · PUENTE GRANDE: SOBREVIVE', theme: 'puente_grande', special: true, survive: true,
       levels: [{ id: 'puente_grande_sobrevive', label: 'PUENTE GRANDE · SOBREVIVE', isNew: true, storyIndex: -1,
-        background: BG('puente-muro', ['cielo-anochecer', 'skyline-far', 'muro-puerta', 'banqueta', 'asfalto', 'props-coches'], { src: 'assets/puente_grande/backgrounds/atlas_parallax_calle.webp', parallax: 0.55 }) }]
+        background: BG('puente-muro', ['cielo-anochecer', 'skyline-far', 'muro-puerta', 'torres', 'banqueta', 'asfalto', 'props-coches'], { src: 'assets/puente_grande/penal/muro.webp', parallax: 0.075 }) }]
     }
   };
 

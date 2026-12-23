@@ -208,6 +208,7 @@ body:not(.con-teclas) #panel kbd{display:none}
 body.contrast .combat-button,body.contrast #btn-pausa{border-color:#fff;background:#000;color:#fff}
 body.contrast #hud .vida,body.contrast #hud .armas span,body.contrast #hud .aviso,body.contrast #panel .vidrio,body.contrast #panel button:not(.principal){background:#000;box-shadow:inset 0 0 0 2px #fff}
 body.contrast #palanca::before{border-color:#fff}
+@media (max-height:385px) and (orientation:landscape){#panel .titulo{gap:.6em;width:min(46em,66vw)}#panel .titulo .lema{font-size:.95em}#panel .titulo>p[data-como]{display:none}#panel .fichas button{padding-inline:.8em}}   /* teléfono chico: la ayuda queda en la pausa */
 @media (max-height:350px){#panel .carta{min-height:0}#panel .carta .ico{font-size:2.2em}#combat-controls{transform:scale(calc(var(--pg-ctl)*.9))}}
 @media (min-width:1000px) and (min-height:600px){#combat-controls{transform:scale(calc(var(--pg-ctl)*1.2))}#hud{font-size:calc(14px*var(--pg-text))}#hud .izq,#hud .centro,#hud .der{zoom:1.18}}
 @media (prefers-reduced-motion:reduce){#panel *,#hud *,.combat-button{animation:none!important;transition:none!important}}
