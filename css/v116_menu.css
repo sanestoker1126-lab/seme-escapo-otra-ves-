@@ -1,0 +1,260 @@
+/* ¡Se me fue el camión! — V116.3 · MENÚ PRINCIPAL
+   Antes: las 11 tarjetas tapaban su pintura con un color liso; con el teléfono parado una tarjeta y el letrero EXTRAS se
+   dibujaban encima de JUGAR, y acostado solo se veían 7 de los 11 mundos. Ahora:
+     · todo cabe en una pantalla, sin desplazarse (si alguna es demasiado baja, el menú se desplaza; nada se encima);
+     · la pintura del mundo elegido es el fondo: a la derecha en computadora y teléfono acostado, arriba con él parado;
+     · cada mundo es una estampa con su pintura, y las cinco opciones de abajo son un icono con su nombre.
+   Las medidas salen de --u, que crece con la pantalla: el acomodo es el mismo en un teléfono chico y en una tele.
+   Va después de los demás estilos y solo toca #menu. Las pinturas (--worldArt, --cardArt) y los colores de cada mundo
+   siguen en release_visual.css, v60_pro.css y v65_premium.css. */
+
+@property --u{syntax:'<length>';inherits:true;initial-value:1px}
+
+/* ================= BASE · computadora y tableta acostada ================= */
+#menu.menu{--alto:1vh;--fondo:#070c17;--t:1;--u:clamp(.9px,min(100vw / 1240,var(--alto) * 100 / 700),2.4px);
+  display:grid;grid-template:'cabeza' auto 'cuerpo' minmax(min-content,1fr) 'pie' auto 'teclas' auto / minmax(0,1fr);justify-items:center;
+  gap:calc(var(--u)*12);background:var(--fondo);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+  padding:max(calc(var(--u)*16),env(safe-area-inset-top)) max(calc(var(--u)*28),env(safe-area-inset-right)) max(calc(var(--u)*12),env(safe-area-inset-bottom)) max(calc(var(--u)*28),env(safe-area-inset-left))}
+@supports(height:1dvh){#menu.menu{--alto:1dvh}}
+body.bigText #menu.menu{--t:1.12}
+
+/* La pintura del mundo elegido y su sombra: oscura donde hay texto, limpia donde no. */
+#menu.menu::before{inset:0 0 0 36%;z-index:-2;opacity:1;background:var(--worldArt) var(--foco,50% 30%)/cover no-repeat;
+  animation:mnArte 30s ease-in-out infinite alternate}
+#menu.swap::before{animation:mnAparece .42s ease-out,mnArte 30s ease-in-out infinite alternate}
+#menu.menu::after{z-index:-1;background:
+  linear-gradient(90deg,var(--fondo) 0 39%,#070c17e6 50%,#070c1757 62%,#070c1700 80%),
+  linear-gradient(0deg,var(--fondo) 0,#070c17f0 calc(20% + var(--sube)),#070c17a8 calc(43% + var(--sube)),#070c1700 calc(65% + var(--sube))),
+  linear-gradient(180deg,#070c17c7 0,#070c1700 17%)}
+#menu.menu{--sube:0%}#menu.menu[data-paradas='14']{--sube:13%}#menu.menu[data-paradas='1']{--sube:-5%}
+body.menuEnter #menu.menu::before{animation:mnAparece .75s ease-out both}
+@keyframes mnArte{from{transform:scale(1.01)}to{transform:scale(1.06) translateX(-1%)}}
+@keyframes mnAparece{from{opacity:.2}to{opacity:1}}
+@keyframes mnTexto{from{opacity:0;transform:translateY(calc(var(--u)*8))}to{opacity:1;transform:none}}
+
+/* Cabecera: nombre del juego y las tres cuentas, del mismo alto y con su avance en la orilla de abajo. */
+#menu.menu .menuHead,#menu.menu .menuBody,#menu.menu .menuFoot,#menu.menu .consolePrompts{width:100%;max-width:calc(var(--u)*1340);margin:0}
+#menu.menu .menuHead{grid-area:cabeza;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:calc(var(--u)*16);
+  padding:0;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+#menu.menu .menuBrand .eyebrow{display:flex;align-items:center;gap:calc(var(--u)*8);padding:0;border:0;background:none;color:#c3d3e6;
+  font-size:max(8px,calc(var(--u)*10));letter-spacing:.2em;text-shadow:0 1px 4px #000}
+#menu.menu .premiumTag{margin:0;padding:calc(var(--u)*2) calc(var(--u)*6);border-radius:calc(var(--u)*4);font-size:max(8px,calc(var(--u)*8.6));letter-spacing:.12em}
+#menu.menu .menuHead h1{margin:calc(var(--u)*3) 0 0;font-size:calc(var(--u)*38);line-height:1.04;letter-spacing:-.045em;white-space:nowrap;text-shadow:0 2px 10px #000a}
+#menu.menu .menuHead h1 span{display:inline}
+#menu.menu .menuStats{display:flex;align-items:stretch;gap:calc(var(--u)*8);flex:none}
+#menu.menu .menuStat{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*3);
+  min-width:calc(var(--u)*90);height:calc(var(--u)*52);padding:0 calc(var(--u)*10) calc(var(--u)*5);border:1px solid #ffffff2b;border-radius:calc(var(--u)*11);
+  background:#0a1322d1;box-shadow:none}
+#menu.menu .menuStat b{font-size:calc(var(--u)*18);line-height:1;white-space:nowrap}
+#menu.menu .menuStat small{margin:0;font-size:max(8px,calc(var(--u)*8.8));line-height:1;letter-spacing:.1em;color:#b4c6da}
+#menu.menu .pctBar,#menu.menu .pips{position:absolute;left:calc(var(--u)*10);right:calc(var(--u)*10);bottom:calc(var(--u)*4);width:auto;height:calc(var(--u)*3);margin:0;display:flex;gap:calc(var(--u)*2)}
+#menu.menu .pctBar{overflow:hidden;border-radius:calc(var(--u)*2);background:#ffffff26}
+#menu.menu .pip{flex:1;width:auto;height:100%;border-radius:calc(var(--u)*2);background:#ffffff2e;box-shadow:none}
+#menu.menu .pip.got{background:var(--accent)}
+
+/* Cuerpo: mundos a la izquierda, mundo elegido a la derecha. */
+#menu.menu .menuBody{grid-area:cuerpo;display:grid;grid-template:minmax(min-content,1fr) / minmax(0,1.16fr) minmax(0,1fr);gap:calc(var(--u)*30);
+  align-items:stretch;align-content:stretch;contain:none;min-height:0}
+#menu.menu .menuWorldsCol,#menu.menu .menuPlayCol{position:relative;z-index:auto;order:0;min-width:0;min-height:0}
+#menu.menu .menuWorldsCol{display:flex;flex-direction:column}
+#menu.menu .label{margin:0 0 calc(var(--u)*7);font-size:max(8px,calc(var(--u)*var(--t)*10));line-height:1.2;letter-spacing:.15em;color:#cfdeee}
+#menu.menu .worldAvailability{padding:0;border:0;background:none;font-size:inherit;letter-spacing:.1em;color:#8fa6bd}
+
+/* Estampas de los mundos: 3 + 4 de la historia y 4 extras; la fila de tres deja sitio a las palabras más largas. */
+#menu.menu #missions.missionGrid{--velo:linear-gradient(0deg,#050a14f7 0,#050a14db 22%,#050a1466 45%,#050a1400 68%);flex:1 1 auto;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));
+  grid-template-rows:repeat(2,minmax(calc(var(--u)*92),1fr)) auto minmax(calc(var(--u)*88),1fr);gap:calc(var(--u)*9);margin:0;contain:none}
+#menu.menu #missions::after{margin:calc(var(--u)*3) 0 calc(var(--u)*-2);padding:0;border:0;font-size:max(8px,calc(var(--u)*var(--t)*10));line-height:1.2;color:#cfdeee}
+#menu.menu #missions .mission:nth-child(n){position:relative;overflow:hidden;isolation:isolate;grid-column:span 3;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;
+  gap:calc(var(--u)*3);width:auto;height:auto;min-width:0;min-height:0;padding:calc(var(--u)*8) calc(var(--u)*9) calc(var(--u)*10);text-align:left;color:#fff;
+  border:1px solid #ffffff40;border-radius:calc(var(--u)*11);
+  background:var(--velo),var(--cardArt) var(--foco,50% 50%)/cover no-repeat;
+  box-shadow:0 calc(var(--u)*4) calc(var(--u)*12) #0007;filter:none;transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .16s ease,border-color .16s ease,filter .16s ease}
+#menu.menu #missions .mission:is([data-m=escuela],[data-m=guadalajara],[data-m=calzada]):nth-child(n){grid-column:span 4}
+#menu.menu #missions .mission:nth-child(n)::before{display:none}
+#menu.menu #missions .mission .mName{display:block;max-width:100%;font-size:calc(var(--u)*14.5);font-weight:950;line-height:1.06;letter-spacing:-.005em;text-wrap:balance;text-shadow:0 1px 4px #000d}
+#menu.menu #missions .mission .mMeta{display:block;max-width:100%;font-size:max(8px,calc(var(--u)*var(--t)*9.4));font-weight:800;line-height:1.18;letter-spacing:.01em;color:#dce8f4;opacity:1;text-shadow:0 1px 3px #000d}
+#menu.menu #missions .mission .mMeta i{font-style:normal}
+#menu.menu #missions .mission .mNum{display:inline;padding:0;border:0;background:none;color:var(--cardAccent);font-size:inherit;font-weight:950;letter-spacing:inherit}
+#menu.menu #missions .mission .mNum::after{content:none}
+#menu.menu #missions .mission .mRank{position:absolute;top:calc(var(--u)*6);right:calc(var(--u)*6);width:calc(var(--u)*20);height:calc(var(--u)*20);border-radius:calc(var(--u)*6);font-size:calc(var(--u)*11);text-shadow:none}
+#menu.menu #missions .mission .mRank.rOk{background:#1f7a44f2;border-color:#9ff8b4;color:#eafff0}
+#menu.menu #missions .mission .mProg{height:calc(var(--u)*3)}
+@media(hover:hover){#menu.menu #missions .mission:nth-child(n):not(:disabled):not(.sel):hover{transform:translateY(calc(var(--u)*-2));border-color:#ffffff8c;box-shadow:0 calc(var(--u)*8) calc(var(--u)*18) #0009}}
+#menu.menu #missions .mission:nth-child(n):not(:disabled):active{transform:scale(.975)}
+#menu.menu #missions .mission.sel:nth-child(n){border-color:var(--cardAccent);transform:none;
+  box-shadow:0 0 0 calc(var(--u)*2) var(--cardAccent),0 calc(var(--u)*5) calc(var(--u)*20) color-mix(in srgb,var(--cardAccent) 42%,#0009)}
+/* Bloqueada: la pintura se apaga y la tarjeta dice cómo se abre. */
+#menu.menu #missions .mission.locked:nth-child(n){filter:none;opacity:1;cursor:not-allowed;border-color:#ffffff2e;
+  background:linear-gradient(0deg,#050a14fa 0,#050a14e6 46%,#050a14a8 100%),var(--cardArt) var(--foco,50% 50%)/cover no-repeat}
+#menu.menu #missions .mCandado{position:absolute;left:calc(var(--u)*7);top:calc(var(--u)*7);padding:calc(var(--u)*3) calc(var(--u)*6);border-radius:calc(var(--u)*5);background:#ffd35a;color:#231400;
+  font-size:max(8px,calc(var(--u)*8.8));font-weight:950;line-height:1;letter-spacing:.04em;text-shadow:none}
+#menu.menu #missions .mCandado::before{content:'';display:inline-block;width:.95em;height:1.05em;margin:-.15em .4em -.1em 0;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 20'%3E%3Cpath d='M9 0a5 5 0 0 0-5 5v3H2.5v12h13V8H14V5a5 5 0 0 0-5-5zm0 2.6A2.4 2.4 0 0 1 11.4 5v3H6.6V5A2.4 2.4 0 0 1 9 2.6z'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 20'%3E%3Cpath d='M9 0a5 5 0 0 0-5 5v3H2.5v12h13V8H14V5a5 5 0 0 0-5-5zm0 2.6A2.4 2.4 0 0 1 11.4 5v3H6.6V5A2.4 2.4 0 0 1 9 2.6z'/%3E%3C/svg%3E") center/contain no-repeat}
+#menu.menu #missions .mission.locked .mMeta{color:#ffe9a8}
+/* Qué parte de cada pintura se enseña cuando la tarjeta es más angosta que ella. */
+#missions [data-m=escuela]{--foco:0% 40%}#missions [data-m=guadalajara]{--foco:80% 30%}#missions [data-m=calzada]{--foco:52% 60%}#missions [data-m=zona_cero]{--foco:92% 40%}
+#missions [data-m=submarino]{--foco:96% 60%}#missions [data-m=espacial]{--foco:78% 40%}#missions [data-m=parafalls]{--foco:82% 50%}
+#missions [data-m=motocross]{--foco:58% 40%}#missions [data-m=puente_grande]{--foco:50% 40%}#missions [data-m=huentitan]{--foco:66% 40%}#missions [data-m=metro_l3]{--foco:52% 40%}
+#menu{--focoAlto:0% 50%}#menu[data-selection=guadalajara]{--focoAlto:84% 50%}#menu[data-selection=calzada]{--focoAlto:46% 50%}#menu[data-selection=zona_cero]{--foco:100% 30%;--focoAlto:97% 50%}
+#menu[data-selection=submarino]{--focoAlto:26% 50%}#menu[data-selection=espacial]{--focoAlto:94% 50%}#menu[data-selection=parafalls]{--focoAlto:42% 50%}#menu[data-selection=motocross]{--focoAlto:80% 50%}
+#menu[data-selection=puente_grande]{--focoAlto:50% 50%}#menu[data-selection=huentitan]{--focoAlto:72% 50%}#menu[data-selection=metro_l3]{--focoAlto:57% 50%}
+
+/* Mundo elegido: su pintura queda libre arriba; abajo, nombre, paradas y JUGAR. */
+#menu.menu .menuPlayCol{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(min-content,1fr);grid-auto-rows:auto;gap:calc(var(--u)*9);
+  padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+#menu.menu .menuPlayCol>*{grid-column:1/-1;margin:0;min-width:0}
+#menu.menu .worldHero{position:relative;isolation:auto;overflow:visible;display:flex;align-items:flex-end;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+#menu.menu .worldHeroCopy{position:relative;z-index:auto;gap:calc(var(--u)*6);max-width:100%}
+#menu.menu .worldHeroCopy::before{content:'';position:absolute;z-index:-1;inset:calc(var(--u)*8) calc(var(--u)*24) 0 0;border-radius:calc(var(--u)*30);background:#070c1780;box-shadow:0 0 calc(var(--u)*30) calc(var(--u)*30) #070c1780;pointer-events:none}
+#menu[data-selection=escuela] .worldHeroCopy{max-width:60%}
+#menu.swap .worldHeroCopy>*{animation:mnTexto .34s cubic-bezier(.2,.8,.2,1)}
+#menu.menu #worldKicker{padding:0;border:0;border-radius:0;background:none;color:var(--accent);font-size:max(8px,calc(var(--u)*var(--t)*10.4));letter-spacing:.18em;line-height:1.1;text-shadow:0 1px 4px #000,0 0 12px #000a}
+#menu.menu #worldTitle{font-size:calc(var(--u)*40);line-height:1;letter-spacing:-.04em;text-wrap:balance;text-shadow:0 2px 4px #0009,0 4px 22px #000c}
+#menu.menu #worldDesc{display:block;overflow:visible;font-size:max(9px,calc(var(--u)*var(--t)*12.6));line-height:1.36;text-wrap:pretty;text-shadow:0 1px 4px #000e}
+#menu.menu .worldTrack{padding:0;border:0;border-radius:0;background:none;font-size:max(8px,calc(var(--u)*9.8));text-shadow:0 1px 4px #000}
+#menu.menu .heroCast{right:0;bottom:0;width:38%;height:min(100%,calc(var(--u)*210));opacity:1;gap:calc(var(--u)*2);filter:drop-shadow(0 calc(var(--u)*4) calc(var(--u)*8) #0009)}
+#menu.menu #tramosLabel{margin-bottom:calc(var(--u)*-2)}
+#menu.menu #tramos{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc((100% - var(--u)*36)/7 - .5px),1fr));gap:calc(var(--u)*6)}
+#menu.menu #tramos .tramo{position:relative;width:auto;min-width:0;min-height:0;height:max(44px,calc(var(--u)*38));border:1px solid #ffffff38;border-radius:calc(var(--u)*9);background:#0c1728d9;color:#eef6ff;box-shadow:none;font-size:calc(var(--u)*14);font-weight:900}
+#menu.menu .tramo:not(:disabled):active{transform:scale(.94)}
+#menu.menu .tramo.new:not(.here)::after{content:none}
+#menu.menu #tramos .tramo.here{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+#menu.menu #tramos .tramo.sel{border-color:var(--accent);background:var(--accent);color:#101b2a;box-shadow:0 calc(var(--u)*4) calc(var(--u)*14) color-mix(in srgb,var(--accent) 40%,#0000)}
+#menu.menu #tramos .tramo.locked{background:#1b2738d9;color:#8ea3b8}
+#menu.menu .tramo.medal::before{left:calc(var(--u)*5);bottom:calc(var(--u)*3);font-size:max(8px,calc(var(--u)*8.6));line-height:1}
+/* Con una sola parada no hay nada que elegir. */
+#menu[data-paradas='1'] #tramos,#menu[data-paradas='1'] #tramosLabel{display:none}
+#menu.menu .tramoInfo{min-height:0;padding:calc(var(--u)*7) calc(var(--u)*11);border:0;border-left:calc(var(--u)*3) solid var(--accent);border-radius:calc(var(--u)*7);background:#0a1424c7;font-size:max(9px,calc(var(--u)*var(--t)*11.6));line-height:1.3}
+#menu.menu .tramoInfo b{font-size:max(8px,calc(var(--u)*var(--t)*10.4))}
+#menu.menu .tramoInfo small{margin-top:calc(var(--u)*2);font-size:max(8px,calc(var(--u)*var(--t)*10.2));line-height:1.3}
+#menu.menu #start{position:relative;left:auto;right:auto;bottom:auto;z-index:auto;width:auto;margin:0;min-height:calc(var(--u)*54);padding:0 calc(var(--u)*12);border-radius:calc(var(--u)*12);font-size:calc(var(--u)*15.5);letter-spacing:.03em;
+  box-shadow:0 calc(var(--u)*3) 0 color-mix(in srgb,var(--accent) 48%,#000),0 calc(var(--u)*8) calc(var(--u)*24) color-mix(in srgb,var(--accent) 34%,#0008)}
+#menu.menu #start{isolation:isolate}#menu.menu #start::after{z-index:-1}
+#menu.menu .menuMeta{display:flex;flex-wrap:wrap;align-items:center;gap:calc(var(--u)*5) calc(var(--u)*11);font-size:max(8px,calc(var(--u)*var(--t)*10.8));line-height:1.25}
+#menu.menu .menuMeta:empty{display:none}
+#menu.menu #records{text-wrap:balance}
+#menu.menu .chip{min-height:max(34px,calc(var(--u)*34));padding:0 calc(var(--u)*12);border:1px solid #ffffff38;border-radius:calc(var(--u)*9);background:#0c1728d9;font-size:max(8px,calc(var(--u)*var(--t)*10.4));letter-spacing:.05em}
+#menu.menu .menuNotice{padding:calc(var(--u)*7) calc(var(--u)*11);border-radius:calc(var(--u)*9);font-size:max(8px,calc(var(--u)*var(--t)*10.6))}
+
+/* Las cinco opciones: un icono y su nombre. */
+#menu.menu .menuFoot{grid-area:pie;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(var(--u)*9);padding:0;border:0;border-radius:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+#menu.menu .menuFoot .opt{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*9);min-width:0;min-height:0;height:calc(var(--u)*42);padding:0 calc(var(--u)*6);border:1px solid #ffffff2e;border-radius:calc(var(--u)*11);
+  background:#0d1829db;color:#e8f2fc;font-size:max(8px,calc(var(--u)*var(--t)*11));line-height:1;letter-spacing:.06em;white-space:nowrap}
+#menu.menu .menuFoot svg{flex:none;width:calc(var(--u)*19);height:calc(var(--u)*19);fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(hover:hover){#menu.menu .menuFoot .opt:hover{transform:translateY(calc(var(--u)*-2));border-color:var(--accent);background:#1a2c45e6}}
+#menu.menu .menuFoot .opt:active{transform:scale(.96)}
+#menu.menu .consolePrompts{grid-area:teclas;gap:calc(var(--u)*4) calc(var(--u)*18);padding:0;border:0;background:none;font-size:max(8px,calc(var(--u)*9.8));color:#a9bdd2}
+#menu.menu .consolePrompts kbd{min-width:calc(var(--u)*20);height:calc(var(--u)*19);padding:0 calc(var(--u)*6);font-size:max(8px,calc(var(--u)*9))}
+body.menuEnter #menu .menuBody{animation-name:v60Rise}
+
+/* Ventana o tableta angosta acostada: nombres un poco más chicos y solo el dato. */
+@media(orientation:landscape) and (min-height:551px) and (max-width:1115px){
+  #menu.menu #missions .mission .mName{font-size:min(calc(var(--u)*14.5),1.38vw)}
+  #menu.menu #missions .mission .mMeta i{display:none}
+}
+@media(orientation:landscape) and (min-height:551px) and (max-height:640px){#menu.menu .consolePrompts{display:none}}
+@media(orientation:landscape) and (min-height:551px) and (pointer:coarse){#menu.menu .chip{min-height:max(44px,calc(var(--u)*34))}}
+
+/* ================= TELÉFONO ACOSTADO ================= */
+@media(orientation:landscape) and (max-height:550px){
+  #menu.menu{--u:clamp(.84px,min(100vw / 748,var(--alto) * 100 / 412),1.4px);grid-template:'cabeza pie' auto 'cuerpo cuerpo' minmax(min-content,1fr) / minmax(0,1fr) auto;gap:calc(var(--u)*8) calc(var(--u)*14);
+    padding:max(calc(var(--u)*8),env(safe-area-inset-top)) max(calc(var(--u)*14),env(safe-area-inset-right)) max(calc(var(--u)*9),env(safe-area-inset-bottom)) max(calc(var(--u)*14),env(safe-area-inset-left))}
+  #menu.menu .consolePrompts,#menu.menu .menuBrand .eyebrow,#menu.menu #tramosLabel,#menu.menu #records,#menu.menu #diffHelp,#menu.menu .worldTrack{display:none}
+  #menu.menu .menuHead{justify-content:flex-start}
+  #menu.menu .menuHead h1{margin:0;font-size:calc(var(--u)*20);line-height:1.02}
+  #menu.menu .menuHead h1 span{display:block}
+  #menu.menu .menuStats{gap:calc(var(--u)*6)}
+  #menu.menu .menuStat{min-width:calc(var(--u)*62);height:calc(var(--u)*41);padding:0 calc(var(--u)*7) calc(var(--u)*5);gap:calc(var(--u)*2);border-radius:calc(var(--u)*9)}
+  #menu.menu .menuStat b{font-size:calc(var(--u)*14.5)}
+  #menu.menu .menuStat small{font-size:max(8px,calc(var(--u)*8));letter-spacing:.04em}
+  #menu.menu .menuFoot{grid-template-columns:repeat(5,minmax(calc(var(--u)*65),auto));gap:calc(var(--u)*5)}
+  #menu.menu .menuFoot .opt{flex-direction:column;gap:calc(var(--u)*3);height:calc(var(--u)*41);padding:0 calc(var(--u)*4);border-radius:calc(var(--u)*9);font-size:max(8px,calc(var(--u)*8.6));letter-spacing:0}
+  #menu.menu .menuFoot svg{width:calc(var(--u)*17);height:calc(var(--u)*17)}
+  #menu.menu .menuBody{grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);gap:calc(var(--u)*18)}
+  #menu.menu .label{margin-bottom:calc(var(--u)*4);font-size:max(8px,calc(var(--u)*9.4))}
+  #menu.menu #missions.missionGrid{grid-template-rows:repeat(2,minmax(calc(var(--u)*74),1fr)) auto minmax(calc(var(--u)*72),1fr);gap:calc(var(--u)*6)}
+  #menu.menu #missions::after{margin:0 0 calc(var(--u)*-2);font-size:max(8px,calc(var(--u)*9.4))}
+  #menu.menu #missions .mission:nth-child(n){padding:calc(var(--u)*6) calc(var(--u)*7) calc(var(--u)*8);gap:calc(var(--u)*2);border-radius:calc(var(--u)*9)}
+  #menu.menu #missions .mission .mName{font-size:calc(var(--u)*12)}
+  #menu.menu #missions [data-m=huentitan] .mName{font-size:min(calc(var(--u)*12),1.4vw)}
+  #menu.menu #missions .mission .mMeta{font-size:max(8px,calc(var(--u)*9));letter-spacing:.02em}
+  #menu.menu #missions .mCandado{left:calc(var(--u)*5);top:calc(var(--u)*5);padding:calc(var(--u)*3) calc(var(--u)*5);font-size:max(8px,calc(var(--u)*8.2))}
+  #menu.menu #missions .mission .mMeta i{display:none}
+  #menu.menu #missions .mission .mRank{top:calc(var(--u)*5);right:calc(var(--u)*5);width:calc(var(--u)*18);height:calc(var(--u)*18);font-size:calc(var(--u)*10)}
+  #menu.menu .menuPlayCol{gap:calc(var(--u)*7)}
+  #menu.menu .worldHeroCopy{gap:calc(var(--u)*3)}
+  #menu.menu #worldKicker{font-size:max(8px,calc(var(--u)*9))}
+  #menu.menu #worldTitle{font-size:calc(var(--u)*27)}
+  #menu.menu #worldDesc{font-size:max(9px,calc(var(--u)*var(--t)*11));line-height:1.3}
+  #menu.menu #tramos{gap:calc(var(--u)*5);grid-template-columns:repeat(auto-fit,minmax(calc((100% - var(--u)*30)/7 - .5px),1fr))}
+  #menu.menu #tramos .tramo{font-size:calc(var(--u)*13)}
+  #menu.menu .tramoInfo{padding:calc(var(--u)*5) calc(var(--u)*9);font-size:max(9px,calc(var(--u)*var(--t)*10.4));line-height:1.25}
+  #menu.menu .tramoInfo b{font-size:max(8px,calc(var(--u)*9.2))}
+  #menu.menu .tramoInfo small{margin-top:1px;font-size:max(8px,calc(var(--u)*var(--t)*9))}
+  #menu.menu #start{grid-column:1;min-height:calc(var(--u)*46);font-size:calc(var(--u)*14)}
+  #menu.menu .menuMeta:not(#records){grid-column:2}
+  #menu.menu .chip{width:calc(var(--u)*88);min-height:calc(var(--u)*46);padding:0 calc(var(--u)*6);font-size:max(8px,calc(var(--u)*9));line-height:1.3;letter-spacing:.03em}
+}
+
+/* Teléfono acostado angosto: la cabecera se aprieta para que quepan el nombre, las cuentas y las cinco opciones. */
+@media(orientation:landscape) and (max-height:550px) and (max-width:720px){
+  #menu.menu .menuHead h1{font-size:calc(var(--u)*17.5)}
+  #menu.menu .menuStats{gap:calc(var(--u)*5)}
+  #menu.menu .menuStat{min-width:0;padding:0 calc(var(--u)*6) calc(var(--u)*5)}
+  #menu.menu .menuStat small{letter-spacing:0}
+  /* La etiqueta no cabe en un renglón: queda el candado solo en la esquina, como con el teléfono parado. */
+  #menu.menu #missions .mCandado{left:auto;right:calc(var(--u)*4);top:calc(var(--u)*4);display:grid;place-items:center;width:calc(var(--u)*17);height:calc(var(--u)*17);padding:0;font-size:0}
+  #menu.menu #missions .mCandado::before{width:calc(var(--u)*9.5);height:calc(var(--u)*10.5);margin:0}
+}
+
+/* ================= PARADO · teléfono y tableta ================= */
+@media(orientation:portrait){
+  #menu.menu{--u:clamp(.82px,min(100vw / 400,var(--alto) * 100 / 850),1.8px);grid-template:'cabeza' auto 'cuerpo' minmax(min-content,1fr) 'pie' auto / minmax(0,1fr);gap:calc(var(--u)*11);
+    padding:max(calc(var(--u)*11),env(safe-area-inset-top)) max(calc(var(--u)*12),env(safe-area-inset-right)) max(calc(var(--u)*11),env(safe-area-inset-bottom)) max(calc(var(--u)*12),env(safe-area-inset-left))}
+  #menu.menu::before{inset:0 0 42% 0;background-position:var(--focoAlto,50% 50%)}
+  #menu.menu::after{background:linear-gradient(0deg,var(--fondo) 0 42.5%,#070c17eb calc(53% + var(--sube)),#070c17a3 calc(64% + var(--sube)),#070c1714 calc(80% + var(--sube)),#070c1700 calc(86% + var(--sube))),linear-gradient(180deg,#070c17eb 0,#070c1794 8%,#070c1700 15%)}
+  #menu.menu[data-paradas='14']{--sube:6%}#menu.menu[data-paradas='1']{--sube:-4%}
+  #menu.menu:has(#menuNotice:not([hidden])){--sube:12%}
+  #menu.menu .consolePrompts,#menu.menu .menuBrand .eyebrow,#menu.menu #diffHelp,#menu.menu .worldTrack{display:none}
+  #menu.menu .menuHead{align-items:center;gap:calc(var(--u)*10)}
+  #menu.menu .menuHead h1{margin:0;font-size:calc(var(--u)*22);line-height:1.04}
+  #menu.menu .menuHead h1 span{display:block}
+  #menu.menu .menuStats{display:flex;gap:calc(var(--u)*6)}
+  #menu.menu .menuStat{min-width:calc(var(--u)*66);height:calc(var(--u)*44);padding:0 calc(var(--u)*6) calc(var(--u)*5)}
+  #menu.menu .menuStat b{font-size:calc(var(--u)*15.5)}
+  #menu.menu .menuStat small{font-size:max(8px,calc(var(--u)*8.4));letter-spacing:.04em}
+  #menu.menu .menuBody{grid-template:minmax(min-content,1fr) auto / minmax(0,1fr);gap:calc(var(--u)*14)}
+  #menu.menu .menuPlayCol{order:-1;gap:calc(var(--u)*8)}
+  #menu.menu #worldTitle{font-size:calc(var(--u)*32)}
+  #menu.menu #worldDesc{font-size:max(9px,calc(var(--u)*var(--t)*12))}
+  #menu.menu .heroCast{height:min(100%,calc(var(--u)*170))}
+  #menu.menu #start{grid-column:1;min-height:calc(var(--u)*52);font-size:calc(var(--u)*15)}
+  #menu.menu .menuMeta:not(#records){grid-column:2}
+  #menu.menu .chip{width:calc(var(--u)*98);min-height:calc(var(--u)*52);padding:0 calc(var(--u)*6);font-size:max(8px,calc(var(--u)*10));line-height:1.35;letter-spacing:.03em}
+  #menu.menu #missions.missionGrid{--fila:max(calc(var(--u)*64),calc(var(--alto)*8.6),12.5vw);--velo:linear-gradient(0deg,#050a14f7 0,#050a14e0 30%,#050a1494 56%,#050a1400 86%);
+    grid-template-rows:repeat(2,var(--fila)) auto var(--fila);gap:calc(var(--u)*7)}
+  #menu.menu #missions::after{margin:calc(var(--u)*2) 0 calc(var(--u)*-1)}
+  #menu.menu #missions .mission:nth-child(n){padding:calc(var(--u)*6) calc(var(--u)*6) calc(var(--u)*8);gap:calc(var(--u)*2)}
+  #menu.menu #missions .mission .mName{font-size:calc(var(--u)*11.4);letter-spacing:-.015em}
+  #menu.menu #missions [data-m=huentitan] .mName{font-size:calc(var(--u)*9.9)}
+  #menu.menu #missions .mission .mMeta{font-size:max(8px,calc(var(--u)*9.2));letter-spacing:0}
+  #menu.menu #missions .mCandado{left:auto;right:calc(var(--u)*4);top:calc(var(--u)*4);display:grid;place-items:center;width:calc(var(--u)*16);height:calc(var(--u)*16);padding:0;font-size:0}
+  #menu.menu #missions .mCandado::before{width:calc(var(--u)*9);height:calc(var(--u)*10);margin:0}
+  #menu.menu #missions .mission .mMeta i{display:none}
+  #menu.menu #missions .mission .mRank{top:calc(var(--u)*4);right:calc(var(--u)*4);width:calc(var(--u)*16);height:calc(var(--u)*16);border-radius:calc(var(--u)*5);font-size:max(8px,calc(var(--u)*9.4))}
+  #menu.menu .menuFoot{grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(var(--u)*6)}
+  #menu.menu .menuFoot .opt{flex-direction:column;gap:calc(var(--u)*5);height:calc(var(--u)*50);padding:0;font-size:max(8px,calc(var(--u)*9.4));letter-spacing:0}
+  #menu.menu .menuFoot svg{width:calc(var(--u)*20);height:calc(var(--u)*20)}
+}
+/* Teléfono chico parado: los récords ceden su lugar (están completos en LOGROS). */
+@media(orientation:portrait) and (max-height:700px){#menu.menu{gap:calc(var(--u)*8)}#menu.menu .menuBody{gap:calc(var(--u)*11)}#menu.menu #records{display:none}}
+/* Letra grande: en las tarjetas queda el dato y se va el adorno. */
+body.bigText #menu.menu #missions .mission .mMeta i{display:none}
+
+/* Alto contraste: texto blanco sobre negro y botones de color con letra negra (antes JUGAR quedaba blanco sobre claro). */
+body.contrast #menu.menu::before{opacity:.35}
+body.contrast #menu #start,body.contrast #menu .tramo.sel{color:#000!important}
+body.contrast #menu.menu :is(.tramo:not(.sel),.chip,.menuFoot .opt,.menuStat){background:#020914;border-color:#fff}
+body.contrast #menu.menu #missions .mission:nth-child(n){border-color:#fff}
+@media(prefers-reduced-motion:reduce){#menu.menu::before{animation:none!important}}

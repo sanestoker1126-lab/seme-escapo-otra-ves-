@@ -72,14 +72,10 @@ body.chaseMode:not(.crossMode) #banner{top:calc(max(8px,env(safe-area-inset-top)
   .surviveBack{display:none}
   #bubble{width:min(88vw,400px);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 196px)}
 }
-/* V71 · Puente Grande con arte propio en hero y tarjeta: la calle de su atlas parallax
-   (antes el hero caía al arte de Escuela y la tarjeta era solo degradado CSS). */
-#menu[data-selection=puente_grande]{--accent:#ffd35a;--worldArt:url('../assets/puente_grande/backgrounds/atlas_parallax_calle.webp')}
-#menu[data-selection=puente_grande] .worldHero{background-position:center 30%;background-size:cover}
-#menu #missions .mission[data-m=puente_grande]{--cardAccent:#ffd35a;--cardArt:url('../assets/puente_grande/backgrounds/atlas_parallax_calle.webp');--art:url('../assets/puente_grande/backgrounds/atlas_parallax_calle.webp');--mission-art:url('../assets/puente_grande/backgrounds/atlas_parallax_calle.webp');
-  background-image:linear-gradient(180deg,#140f244d 0%,#140f2473 52%,#0a0f22d9 100%),var(--cardArt);
-  background-position:center 30%;background-size:cover}
-#menu #missions .mission[data-m=puente_grande] .mName{color:#fff3c4}
+/* V71 · Puente Grande con arte propio. V116.3: la pintura del penal (antes era una hoja de piezas de la calle y se veían
+   sus capas una sobre otra). El acomodo de las tarjetas está en v116_menu.css. */
+#menu[data-selection=puente_grande]{--accent:#ffd35a;--worldArt:url('../assets/puente_grande/penal/pabellon.webp')}
+#menu #missions .mission[data-m=puente_grande]{--cardAccent:#ffd35a;--cardArt:url('../assets/ui/worlds_v21/puente_grande.webp')}
 /* Calzada: el aviso va sobre la banqueta cercana, encima de los controles, no sobre el carril. */
 body.chaseMode:not(.crossMode) #toast{top:auto;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 118px)}
 @media(orientation:portrait){body.chaseMode:not(.crossMode) #toast{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 212px)}}
@@ -215,41 +211,7 @@ body.chaseMode:not(.crossMode) #card{top:calc(max(8px,env(safe-area-inset-top)) 
   body.crossMode #touch #stickBase{width:104px;height:104px}
 }
 
-/* --- 5 · Selector en vertical: la columna de juego (hero + descripción + paradas +
-   detalle) va primero y los mundos debajo, con scroll propio del menú; JUGAR sigue
-   fijo abajo pero ya no cae sobre la descripción de Zona Cero ni sobre #tramoInfo
-   (antes descripción y804–927 bajo JUGAR y780–834 y detalle en y1035). La franja
-   inferior reserva espacio y lleva fondo opaco para que nada se lea bajo el botón. --- */
-@media(orientation:portrait) and (max-width:640px){
-  #menu.menu{overflow-y:auto;overscroll-behavior:contain;
-    padding-bottom:calc(max(10px,env(safe-area-inset-bottom)) + 86px)}
-  #menu .menuBody{grid-template-columns:1fr;gap:10px}
-  #menu .menuPlayCol{order:-1;padding:10px}
-  #menu .menuWorldsCol{order:0}
-  #menu .worldHero{min-height:0;padding:10px 12px;margin-bottom:8px}
-  #menu .worldHeroCopy{max-width:88%}
-  #worldTitle{font-size:20px}
-  #worldDesc{font-size:10.5px;line-height:1.32}
-  #menu .heroCast{opacity:.55}
-  #menu .tramo{height:34px}
-  #menu .tramoInfo{margin-top:7px;padding:7px 10px}
-  #menu #start{position:fixed;left:0;right:0;bottom:0;z-index:20;
-    width:min(calc(100vw - 24px),520px);margin:0 auto;
-    min-height:54px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));
-    box-shadow:0 -18px 28px 10px #070c17f2,0 3px 0 #0007}
-  /* Velo opaco tras la barra JUGAR: el contenido que pasa por debajo no se encime. */
-  #menu.menu::after{background:linear-gradient(180deg,#060b16dc 0%,#060b16c8 42%,#060b16f2 100%)}
-}
-/* Tarjetas bloqueadas legibles (Puente Grande casi negra): arte distinguible, texto
-   claro y candado visible; sigue sin poder tocarse (disabled en ui.js). */
-#menu #missions .mission.locked{filter:grayscale(.35) brightness(.94);opacity:1;color:#eef4fc;
-  border-color:#ffffff4d;cursor:not-allowed}
-#menu #missions .mission.locked::before{background:linear-gradient(180deg,#0b0f1e14 0%,#0b0f1eb8 86%)}
-#menu #missions .mission.locked .mNum{background:#ffd35a;color:#231400;font-size:12px;
-  border:1px solid #fff3c4;padding:2px 7px}
-#menu #missions .mission.locked .mName{color:#ffffff}
-#menu #missions .mission.locked .mMeta{color:#ffe9a8;opacity:1}
-#menu .tramo.locked{background:#2a3a4d;color:#a9bfd2}
+/* --- 5 · V116.3: el selector en vertical, la barra JUGAR fija y las tarjetas bloqueadas pasaron a v116_menu.css. --- */
 
 /* --- 6 · Tarjeta de desbloqueo Zona Cero: nunca más alta que la pantalla; botones
    siempre alcanzables en horizontal (antes quedaban fuera/cortados). --- */

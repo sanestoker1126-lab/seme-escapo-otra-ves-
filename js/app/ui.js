@@ -35,11 +35,11 @@
        Los extras de exploración quedan después de esa cadena. */
     const MENU = MISSIONS.map((M, i) => ({ M, start: i, num: 'M' + (i + 1) }));
     if (CHASE) MENU.splice(2, 0, { M: CHASE, start: 'calzada', num: '★' });
-    MENU.splice(CHASE ? 3 : MENU.length, 0, { M: ZONA_CERO, start: 'zona_cero', num: '🧟', chained: true });
-    if (CROSS) MENU.push({ M: CROSS, start: 'motocross', num: '★', extra: true });
-    if (PUENTE_GRANDE) MENU.push({ M: PUENTE_GRANDE, start: 'puente_grande', num: '☠', extra: true, chained: true });
-    if (HUENTITAN) MENU.push({ M: HUENTITAN, start: 'huentitan', num: '🌿', extra: true });
-    if (METRO_L3) MENU.push({ M: METRO_L3, start: 'metro_l3', num: '🚇', extra: true });
+    MENU.splice(CHASE ? 3 : MENU.length, 0, { M: ZONA_CERO, start: 'zona_cero', num: '★', chained: true });
+    if (CROSS) MENU.push({ M: CROSS, start: 'motocross', num: '', extra: true });
+    if (PUENTE_GRANDE) MENU.push({ M: PUENTE_GRANDE, start: 'puente_grande', num: '', extra: true, chained: true });
+    if (HUENTITAN) MENU.push({ M: HUENTITAN, start: 'huentitan', num: '', extra: true });
+    if (METRO_L3) MENU.push({ M: METRO_L3, start: 'metro_l3', num: '', extra: true });
     const STORY_STOPS = TOTAL_LEVELS + (CHASE ? CHASE.levels.length : 0);
     const STORY_WORLDS = MENU.filter((e) => !e.extra).length;   // V62: eran 6 (5 misiones + La Calzada) y el menú decía /05
     const missionArg = (v) => (v === 'calzada' || v === 'motocross' || v === 'huentitan' || v === 'metro_l3' || v === 'puente_grande' || v === 'zona_cero' ? v : Number(v));
@@ -100,7 +100,9 @@
     const hudCache = {};
     // V58.8.38: la tarjeta, la portada y el HUD usan el mismo nombre de cada mundo; cada texto dice el objetivo y el jefe.
     const worldNames = {zona_cero:'ZONA CERO · SOFÍA',puente_grande:'PUENTE GRANDE: SOBREVIVE',escuela:'LA ESCUELA',guadalajara:'GUADALAJARA',calzada:'LA CALZADA',motocross:'PISTA DE CROSS',huentitan:'BARRANCA DE HUENTITÁN',metro_l3:'METRO LÍNEA 3',submarino:'EL SUBMARINO',espacial:'EL ESPACIO',parafalls:'CASCADAS DEL CIELO'};
-    const worldDescriptions = {zona_cero:'Guadalajara cayó ante los infectados y Sofía la defiende zona por zona: Centro, Mercado, Calzada, Arcos, Minerva, Tlaquepaque y Tonalá, cada una con su jefe al final y su interactivo (campana, tanque de gas, tren ligero, neón, fuente, cántaros y brasas), 21 secretos tapatíos, un reto por zona, medallas de bronce, plata y oro y el barrio vivo en cada zona (palomas en la plaza, vapor de birria, semáforo del tren, ondas en charcos, chorros de la fuente, papel picado y humo de hornos) los backgrounds nuevos de cada zona, el suelo y las esquinas con identidad de cada barrio, sombras según la hora, infectados y pickups del barrio, cada jefe con sus frames propios, los vehículos de cada barrio, el piso continuo que ya no se levanta y la arena de entrada de cada jefe con el color y el motivo de su barrio, más Supervivencia, Contrarreloj y Solo a golpes. Libera cada zona y gana cristales para tu banco.',puente_grande:'DESENLACE: la Toxifamilia espera frente a los muros. Sobrevive 15 minutos de hordas, recoge monedas, levanta armas y abre la puerta de Puente Grande.',escuela:'La campana sonó. Baja por la escuela y alcanza la Ruta 6.',guadalajara:'Del centro, baja por la Barranca y cruza la Plaza de las Jacarandas para alcanzar la Ruta 6.',calzada:'Sofía arranca la moto de su mamá en el Parque Agua Azul, vence al Maestro y a la Señora de la Cuchara y derriba el tráiler blindado.',motocross:'Terracería de Jalisco con montañas de tierra para rampear, hacer backflips, frontflips y combos de trucos con Sofía.',huentitan:'Desciende por la Barranca de Huentitán: visita miradores, recoge pitayas silvestres, activa tótems de eco, usa corrientes térmicas y vence al guardián del cañón.',metro_l3:'Corre por la estación subterránea de la Línea 3: cruza torniquetes Mi Movilidad, cambia señales ferroviarias, esquiva el tren L3 en los refugios y llega a tiempo.',submarino:'Baja por la isla, bucea por la ciudad hundida y desciende al abismo de Poseidón.',espacial:'Cruza la Luna hueca y vence al Emperador Marciano para volver a la Tierra.',parafalls:'Parafalls Obby: abre tu paracaídas, enciende balizas Blox, cruza aros del cielo, salta resortes, rompe cajas y arma puentes hasta el portal.'};
+    const worldDescriptions = {zona_cero:'Guadalajara cayó ante los infectados. Libera sus siete zonas, del Centro a Tonalá: cada una tiene su jefe, su reto y sus secretos.',puente_grande:'DESENLACE: la Toxifamilia espera frente a los muros. Sobrevive 15 minutos de hordas, recoge monedas, levanta armas y abre la puerta de Puente Grande.',escuela:'La campana sonó. Baja por la escuela y alcanza la Ruta 6.',guadalajara:'Del centro, baja por la Barranca y cruza la Plaza de las Jacarandas para alcanzar la Ruta 6.',calzada:'Sofía arranca la moto de su mamá en el Parque Agua Azul, vence al Maestro y a la Señora de la Cuchara y derriba el tráiler blindado.',motocross:'Terracería de Jalisco con montañas de tierra para rampear, hacer backflips, frontflips y combos de trucos con Sofía.',huentitan:'Desciende por la Barranca de Huentitán: visita miradores, recoge pitayas silvestres, activa tótems de eco, usa corrientes térmicas y vence al guardián del cañón.',metro_l3:'Corre por la estación subterránea de la Línea 3: cruza torniquetes Mi Movilidad, cambia señales ferroviarias, esquiva el tren L3 en los refugios y llega a tiempo.',submarino:'Baja por la isla, bucea por la ciudad hundida y desciende al abismo de Poseidón.',espacial:'Cruza la Luna hueca y vence al Emperador Marciano para volver a la Tierra.',parafalls:'Parafalls Obby: abre tu paracaídas, enciende balizas Blox, cruza aros del cielo, salta resortes, rompe cajas y arma puentes hasta el portal.'};
+    // V116.3: la descripción completa de Zona Cero ocupaba doce renglones en el menú; ahora sale al dejar el ratón encima.
+    const worldDetails = {zona_cero:'Guadalajara cayó ante los infectados y Sofía la defiende zona por zona: Centro, Mercado, Calzada, Arcos, Minerva, Tlaquepaque y Tonalá, cada una con su jefe al final y su interactivo (campana, tanque de gas, tren ligero, neón, fuente, cántaros y brasas), 21 secretos tapatíos, un reto por zona, medallas de bronce, plata y oro y el barrio vivo en cada zona (palomas en la plaza, vapor de birria, semáforo del tren, ondas en charcos, chorros de la fuente, papel picado y humo de hornos) los backgrounds nuevos de cada zona, el suelo y las esquinas con identidad de cada barrio, sombras según la hora, infectados y pickups del barrio, cada jefe con sus frames propios, los vehículos de cada barrio, el piso continuo que ya no se levanta y la arena de entrada de cada jefe con el color y el motivo de su barrio, más Supervivencia, Contrarreloj y Solo a golpes. Libera cada zona y gana cristales para tu banco.'};
     const worldTracks = {puente_grande:'♪ PUENTE GRANDE · SOBREVIVE',escuela:'♪ TEMA PRINCIPAL · LA ESCUELA',guadalajara:'♪ TEMA PRINCIPAL · GUADALAJARA',calzada:'♪ LA CALZADA · PERSECUCIÓN NOCTURNA',motocross:'♪ PISTA DE CROSS · FREESTYLE ROCK',huentitan:'♪ BARRANCA DE HUENTITÁN · AVENTURA',metro_l3:'♪ METRO LÍNEA 3 · EXPRÉS NOCTURNO',zona_cero:'♪ ZONA CERO · GUADALAJARA INFECTADA',submarino:'♪ CHINOS DE SEDA · MAR',espacial:'♪ LUNA HUECA · SYNTHWAVE',parafalls:'♪ CASCADAS DEL CIELO · OBBY POP'};
 
     function show(id) {
@@ -673,10 +675,10 @@
           // Puente Grande es la continuación de motocross y no se ofrece antes de superar su última pista.
           const open = M.id === 'zona_cero' ? zonaUnlocked(save) : M.id === 'puente_grande' ? missionUnlocked(save, M.id) >= 1 : free || missionUnlocked(save, M.id) >= 1;
           const isNewM = M.levels.some((d) => d.isNew);
-          const short = missionName(M);
+          const short = missionName(M).replace(/( ·|:) .*$/, '');   // «ZONA CERO», «PUENTE GRANDE»: el nombre completo va junto a JUGAR
           const zonaCleared = Math.max(0, Math.min(7, (save.cleared && save.cleared.zona_cero) | 0));
           const done = M.id === 'zona_cero' ? zonaCleared >= 7 : !!(save.cleared && save.cleared[M.id] > 0);
-          const meta = !open && M.id==='zona_cero' ? '🔒 PASA LA CALZADA · ATRÁPAME' : !open && M.id==='puente_grande' ? 'GANA LA ÚLTIMA PISTA CROSS' : open ? (done ? '✓ TERMINADA · ' : '') + (M.id === 'zona_cero' ? (zonaCleared > 0 && zonaCleared < 7 ? zonaCleared + '/7 ZONAS LIBERADAS · ' : '') + 'INFECTADOS · 7 ZONAS + RESCATE' : M.id === 'huentitan' ? 'CAÑÓN · DESCENSO' : M.id === 'metro_l3' ? 'HORA PICO · 4 VÍAS' : M.id === 'puente_grande' ? 'SUPERVIVENCIA · 15 MINUTOS' : M.mode === 'cross' ? 'TERRACERÍA · ' + M.levels.length + ' PISTAS' : M.special ? 'PERSECUCIÓN · ' + M.levels.length + ' TRAMOS' : M.levels.length + (M.levels.length === 1 ? ' PARADA' : ' PARADAS')) : 'BLOQUEADA';
+          const meta = !open && M.id==='zona_cero' ? 'PASA LA CALZADA · ATRÁPAME' : !open && M.id==='puente_grande' ? 'GANA LA PISTA 3<i> DE CROSS</i>' : open ? (M.id === 'zona_cero' ? (zonaCleared > 0 && zonaCleared < 7 ? zonaCleared + '/7 ZONAS LIBERADAS' : '<i>INFECTADOS · </i>7 ZONAS') : M.id === 'huentitan' ? '<i>CAÑÓN · </i>DESCENSO' : M.id === 'metro_l3' ? '<i>HORA PICO · </i>4 VÍAS' : M.id === 'puente_grande' ? '<i>SOBREVIVE </i>15 MINUTOS' : M.mode === 'cross' ? '<i>TERRACERÍA · </i>' + M.levels.length + ' PISTAS' : M.special ? '<i>PERSECUCIÓN · </i>' + M.levels.length + ' TRAMOS' : M.levels.length + (M.levels.length === 1 ? ' PARADA' : ' PARADAS')) : 'BLOQUEADA';
           const best = (save.ranks && save.ranks[M.id]) || '';
           const pctW = M.id === 'zona_cero' ? Math.round(zonaCleared / 7 * 100) : Math.round((done ? 1 : Math.max(0, Math.min(1, ((missionUnlocked(save, M.id) | 0) - 1) / Math.max(1, M.levels.length)))) * 100);
           b.className = 'mission' + (mi === selMission ? ' sel' : '') + (open ? '' : ' locked') + (isNewM ? ' new' : '') + (M.special ? ' special' : '') + (E.extra ? ' extra' : '') + (done ? ' done' : '');
@@ -685,9 +687,9 @@
           const key = `${open}|${done}|${best}|${pctW}|${meta}`;
           if (entry.key !== key) {
             entry.key = key;
-            b.innerHTML = '<span class="mNum">' + (open ? E.num : '🔒') + '</span><span class="mName">' + esc(short) + '</span><span class="mMeta">' + meta + '</span>' + (best ? '<span class="mRank r' + best + '" title="Mejor calificación">' + best + '</span>' : '') +
+            b.innerHTML = (open ? '' : '<span class="mCandado">BLOQUEADO</span>') + '<span class="mName">' + esc(short) + '</span><span class="mMeta">' + (open && E.num ? '<b class="mNum">' + E.num + '</b> ' : '') + meta.replace(' · ATRÁPAME', '<i>$&</i>') + '</span>' + (best ? '<span class="mRank r' + best + '" title="Mejor calificación">' + best + '</span>' : done ? '<span class="mRank rOk" title="Terminada">✓</span>' : '') +
               '<i class="mProg" aria-hidden="true"><i style="width:' + pctW + '%"></i></i>';
-            b.setAttribute('aria-label', open ? (E.extra ? 'Desafío extra' : M.special ? 'Misión especial' : 'Misión ' + E.num.slice(1)) + ': ' + short + ', ' + meta.toLowerCase() : 'Misión bloqueada');
+            b.setAttribute('aria-label', open ? (E.extra ? 'Desafío extra' : M.special ? 'Misión especial' : 'Misión ' + E.num.slice(1)) + ': ' + missionName(M) + ', ' + (done ? 'terminada, ' : '') + meta.replace(/<[^>]+>/g, '').toLowerCase() : 'Bloqueada: ' + missionName(M) + ', ' + meta.replace(/<[^>]+>/g, '').toLowerCase());
           }
         });
       }
@@ -702,9 +704,11 @@
         } else menuEl.classList.add('swap');
       }
       menuEl.dataset.selection = M.id;
+      menuEl.dataset.paradas = M.levels.length;   // V116.3: con una sola parada no hay nada que elegir (v116_menu.css la esconde)
       $('worldKicker').textContent = M.id === 'zona_cero' ? 'NIVEL NUEVO · TRAS LA CALZADA' : E.extra ? 'EXTRA · DESAFÍO' : M.special ? 'MISIÓN ESPECIAL' : 'MUNDO ' + String(E.start + 1).padStart(2, '0') + ' / ' + String(STORY_WORLDS).padStart(2, '0');
       $('worldTitle').textContent = worldNames[M.id] || missionName(M);
       $('worldDesc').textContent = (M.id==='zona_cero' && !zonaUnlocked(save)) ? 'Bloqueado: pasa La Calzada (la persecución «atrapame») para abrir Zona Cero · Sofía.' : (M.id==='puente_grande' && missionUnlocked(save,M.id)<1) ? 'Bloqueado: gana la última pista de Motocross fuera de práctica para abrir Puente Grande.' : (worldDescriptions[M.id] || '');
+      $('worldDesc').title = worldDetails[M.id] || '';
       if ($('worldTrack')) $('worldTrack').textContent = worldTracks[M.id] || '♪ BANDA SONORA ORIGINAL';
       const zonaCleared = Math.max(0, Math.min(7, (save.cleared && save.cleared.zona_cero) | 0));
       const unlocked = M.id === 'zona_cero' ? (zonaUnlocked(save) ? Math.min(7, zonaCleared + 1) : 0) : M.id === 'puente_grande' ? missionUnlocked(save, M.id) : (free ? M.levels.length : missionUnlocked(save, M.id));
@@ -760,9 +764,8 @@
       if (save.bestTime) rec.push('Mejor tiempo ' + fmtTime(save.bestTime));
       if (save.bestScore) rec.push('Récord ' + save.bestScore + ' pts');
       if (save.wins) rec.push(save.wins + (save.wins === 1 ? ' llegada' : ' llegadas'));
-      rec.push('Banco ' + ((save.bank | 0)) + ' ◆');
       if (PR && PR.allComplete && PR.allComplete(save)) rec.unshift('TODO COMPLETO ✓'); else if (PR && !PR.nextStory(save)) rec.unshift('HISTORIA PRINCIPAL COMPLETA · FALTAN EXTRAS');
-      if ($('records')) $('records').textContent = rec.join(' · ') || 'Sin récords todavía.';
+      if ($('records')) $('records').textContent = rec.join(' · ');
       if (PR && $('menuPct')) {
         const pct = PR.completion(save).pct;
         $('menuPct').textContent = pct + ' %';

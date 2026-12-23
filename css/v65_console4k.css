@@ -266,39 +266,8 @@ body.catsReady #hud #catsHud {
   border-top-color: var(--c-specular);
 }
 
-/* Tarjetas de mundo: bordes limpios con acento superior sutil en lugar de franja lateral de 4px */
-#menu #missions .mission {
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.13) !important;
-  border-top: 2px solid rgba(255, 255, 255, 0.24) !important;
-  background: linear-gradient(180deg, rgba(18, 28, 48, 0.86), rgba(10, 16, 30, 0.92));
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
-}
-
-#menu #missions .mission[data-m="escuela"]     { border-top-color: rgba(197, 255, 119, 0.78) !important; }
-#menu #missions .mission[data-m="guadalajara"] { border-top-color: rgba(255, 174, 120, 0.78) !important; }
-#menu #missions .mission[data-m="calzada"]     { border-top-color: rgba(255, 207, 74, 0.82) !important; }
-#menu #missions .mission[data-m="motocross"]   { border-top-color: rgba(255, 158, 74, 0.82) !important; }
-#menu #missions .mission[data-m="submarino"]   { border-top-color: rgba(118, 239, 219, 0.78) !important; }
-#menu #missions .mission[data-m="espacial"]    { border-top-color: rgba(184, 154, 255, 0.8) !important; }
-#menu #missions .mission[data-m="parafalls"]   { border-top-color: rgba(125, 255, 205, 0.78) !important; }
-#menu #missions .mission[data-m="huentitan"]   { border-top-color: rgba(188, 240, 108, 0.78) !important; }
-#menu #missions .mission[data-m="metro_l3"]    { border-top-color: rgba(112, 204, 255, 0.78) !important; }
-#menu #missions .mission[data-m="puente_grande"] { border-top-color: rgba(255, 104, 116, 0.82) !important; }
-
-#menu #missions .mission:hover:not(:disabled),
-#menu #missions .mission:focus-visible:not(:disabled) {
-  transform: translateY(-2px);
-  border-color: rgba(255, 255, 255, 0.34) !important;
-}
-
-#menu #missions .mission.sel {
-  border-color: var(--c-gold) !important;
-  border-top-color: #fff2b8 !important;
-  box-shadow: 0 0 0 1px rgba(255, 212, 99, 0.55), 0 14px 32px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-}
-
+/* V116.3 · Las tarjetas de mundo ya no se pintan aquí: este bloque les ponía un color liso encima y su pintura no se
+   veía. Ahora viven completas en v116_menu.css. */
 #menu .worldHero {
   border-radius: 10px;
   border: 1px solid var(--c-hairline);

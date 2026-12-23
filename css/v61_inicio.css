@@ -28,17 +28,4 @@
   #menu .menuBrand h1{line-height:1.08}
 }
 
-/* 3 · Barra JUGAR fija en teléfonos en retrato (en tabletas en retrato JUGAR ya cabe sin desplazar: se queda en su sitio) */
-@media(orientation:portrait) and (max-width:600px){
-  /* Sin «contain: layout» (V60.15): con él, .menuBody sería el bloque contenedor del botón fijo y no la pantalla. */
-  #menu .menuBody{contain:style}
-  #menu.menu{padding-bottom:calc(max(10px,env(safe-area-inset-bottom)) + 74px)}
-  #menu #start{position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));z-index:20;width:min(calc(100vw - 24px),520px);
-    margin:0 auto;min-height:54px;padding:10px;font-size:14px;box-shadow:0 -14px 26px 8px #070c17d6,0 3px 0 #0007}
-  #menu #missions .mission.extra .mName{font-size:11.5px}
-  #menu #missions .mission.extra .mMeta{display:none}
-  /* La entrada V60 de .menuBody anima transform con fill-mode both: mientras dura body.menuEnter (1,1 s), .menuBody es el
-     bloque contenedor de la barra fija y esta aparecía 60-70 px más abajo y luego brincaba. Aquí entra solo con opacidad. */
-  body.menuEnter #menu .menuBody{animation-name:v61Fade}
-}
-@keyframes v61Fade{from{opacity:0}to{opacity:1}}
+/* 3 · V116.3: la barra JUGAR fija del teléfono parado se quitó. El menú cabe completo y el botón va en su lugar (v116_menu.css). */
