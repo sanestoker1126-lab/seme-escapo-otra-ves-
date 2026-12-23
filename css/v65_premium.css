@@ -59,6 +59,7 @@ body.chaseMode:not(.crossMode) #banner{top:calc(max(8px,env(safe-area-inset-top)
   #hud .objective{-webkit-line-clamp:3;line-clamp:3;font-size:7.8px;line-height:1.32}
   /* Chip TABLONES dentro de pantalla, bajo la caja derecha; pausa siempre visible. */
   #builderHud{position:absolute;top:calc(max(8px,env(safe-area-inset-top)) + 96px);right:8px;max-width:44vw}
+  body.bossBarOn #builderHud{display:none!important}   /* V116.3: en la pelea final los tablones caían encima de la barra del jefe */
   #pause{display:block;visibility:visible}
   /* Menú teléfono: JUGAR/CONTINUAR sin desplazar en pantallas cortas. */
   #menu.menu{gap:7px;padding:10px 11px}
@@ -194,9 +195,9 @@ body.chaseMode:not(.crossMode) #card{top:calc(max(8px,env(safe-area-inset-top)) 
 @media(orientation:landscape) and (max-height:540px){
   body.crossMode #touch .crossControls{gap:6px}
   body.crossMode #touch .crossTricks{gap:6px}
-  body.crossMode #touch .crossTricks .crossBtn{width:48px;height:40px;border-radius:12px}
+  body.crossMode #touch .crossTricks .crossBtn{width:54px;height:44px;border-radius:12px}   /* V116.3: «SUPERMAN» tocaba las orillas y 40 px es poco para el dedo */
   body.crossMode #touch .crossTricks .crossBtn span{font-size:15px}
-  body.crossMode #touch .crossTricks .crossBtn small{font-size:7.5px}
+  body.crossMode #touch .crossTricks .crossBtn small{font-size:7.5px;letter-spacing:0}
   body.crossMode #touch .crossMain{grid-template-columns:64px 92px;grid-template-rows:50px 68px;gap:6px}
   body.crossMode #touch .crossMain .crossBtn span{font-size:20px}
   body.crossMode #touch .crossMain .crossBtn.gas span{font-size:24px}
@@ -206,8 +207,10 @@ body.chaseMode:not(.crossMode) #card{top:calc(max(8px,env(safe-area-inset-top)) 
 @media(orientation:portrait) and (max-width:640px){
   body.crossMode #touch .crossControls{gap:7px}
   body.crossMode #touch .crossTricks{gap:6px}
-  body.crossMode #touch .crossTricks .crossBtn{width:52px;height:44px;border-radius:13px}
-  body.crossMode #touch .crossMain{grid-template-columns:68px 96px;grid-template-rows:56px 76px;gap:7px}
+  body.crossMode #touch .crossTricks .crossBtn{width:54px;height:50px;border-radius:13px;gap:1px}
+  body.crossMode #touch .crossTricks .crossBtn span{font-size:15px;line-height:1}
+  body.crossMode #touch .crossTricks .crossBtn small{letter-spacing:0;line-height:1.05}   /* V116.3: «SUPERMAN» iba de orilla a orilla y «SIN MANOS» tocaba abajo */
+  body.crossMode #touch .crossMain{grid-template-columns:68px 99px;grid-template-rows:56px 76px;gap:7px}
   body.crossMode #touch #stickBase{width:104px;height:104px}
 }
 

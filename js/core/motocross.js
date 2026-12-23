@@ -113,7 +113,7 @@
       subtitle: 'Atardecer en el cañón · rampas dobles, zanjas profundas y grandes vuelos',
       length: 8800,
       sky: 'sunset',
-      background: { kind: 'panorama+procedural', layers: ['panorama', 'motivo-pista', 'relieve'], src: 'assets/motocross/pista_cross.webp', motif: 'canon', parallax: 0.14, coverage: 'full', fallback: 'procedural-cache' },
+      background: { kind: 'panorama+procedural', layers: ['panorama', 'motivo-pista', 'relieve'], src: 'assets/motocross/pista_canon.webp', motif: 'canon', parallax: 0.14, coverage: 'full', fallback: 'procedural-cache' },
       parScore: 6200,
       parTime: 14,   // V70 par medido (solo-gas 15,35 · con nitro+trucos 11,12; antes 17)
       mission: { id: 'perfect-landings', label: 'LOGRA 3 ATERRIZAJES PERFECTOS', metric: 'perfects', target: 3, bonus: 800 },
@@ -145,7 +145,7 @@
       subtitle: 'Parque nocturno iluminado · montañas gigantes para dobles giros y récords',
       length: 10200,
       sky: 'twilight',
-      background: { kind: 'panorama+procedural', layers: ['panorama', 'motivo-pista', 'relieve'], src: 'assets/motocross/pista_cross.webp', motif: 'freestyle-noche', parallax: 0.14, coverage: 'full', fallback: 'procedural-cache' },
+      background: { kind: 'panorama+procedural', layers: ['panorama', 'motivo-pista', 'relieve'], src: 'assets/motocross/pista_volcan.webp', motif: 'freestyle-noche', parallax: 0.14, coverage: 'full', fallback: 'procedural-cache' },
       parScore: 8600,
       parTime: 16,   // V70 par medido (solo-gas 16,03 · con nitro+trucos 12,43; antes 20)
       mission: { id: 'air-master', label: 'SUMA 12 TRUCOS AÉREOS', metric: 'tricks', target: 12, bonus: 1000 },
@@ -344,6 +344,7 @@
 
     return {
       index: idx, id: spec.id, title: spec.title, subtitle: spec.subtitle,
+      background: spec.background,   // V116.3: no se copiaba, y las tres pistas salían con el fondo y el motivo de «lomas»
       length: spec.length, sky: spec.sky, parScore: spec.parScore, parTime: spec.parTime, mission: spec.mission,
       features: spec.features, gaps, mud, boostPads, checkpoints, pickups, gates, obstacles,
       groundY, slopeAt, slopeAngle, gapAt, nextAhead

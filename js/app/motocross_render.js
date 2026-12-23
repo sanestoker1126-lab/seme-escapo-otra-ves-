@@ -109,9 +109,17 @@
     ride: [1, 2, 3, 4], fast: [7, 5], boost: [8, 9], wheelie: [13, 14], air: 6, hurt: 19, crash: 20
   });
   const BACKDROP = 'assets/motocross/pista_cross.webp';
+  /* V116.3 · Cada pista con su pintura (antes las tres usaban el mismo atardecer con un velo de color encima): las lomas, el
+     cañón al atardecer y el volcán de noche. `src` viene de la propia pista; mientras carga se usa la de las lomas. */
+  const TIERRA = 'assets/motocross/tierra.webp';
+  const FONDOS = ['assets/motocross/pista_canon.webp', 'assets/motocross/pista_volcan.webp'];
+  const fondoPista = (S) => {
+    const propio = getImg((S && S.track && S.track.background && S.track.background.src) || BACKDROP);
+    return imgOk(propio) ? propio : getImg(BACKDROP);
+  };
   const LUNA = 'assets/companions/luna.png';
   const MORITA = 'assets/companions/morita.png';
-  const urls = () => [BACKDROP, MOTO_CROSS.src, CROSS_FLASHBACK.src, CROSS_INTRO.src, SOFIA_MOTO.src, LUNA, MORITA, ...Object.values(RIVAL_CROSS)];
+  const urls = () => [BACKDROP, TIERRA, ...FONDOS, MOTO_CROSS.src, CROSS_FLASHBACK.src, CROSS_INTRO.src, SOFIA_MOTO.src, LUNA, MORITA, ...Object.values(RIVAL_CROSS)];
 
   const PALETTES = {
     afternoon: {
@@ -139,13 +147,13 @@
 
   let canvas = null, ctx = null, shakeMul = 1, fxQual = 1, calmOpt=false, contrastOpt=false;
   const imgCache = new Map();
-  const GRAD_CACHE = { ctx: null, skyKey: '', sky: null, sunKey: '', sun: null, floodKey: '', flood: null, gap: null, dirtKey: '', dirt: null };
+  const GRAD_CACHE = { ctx: null, skyKey: '', sky: null, sunKey: '', sun: null, gap: null, dirtKey: '', dirt: null, hondoKey: '', hondo: null };
   function syncGradCtx() {
     if (GRAD_CACHE.ctx !== ctx) {
       GRAD_CACHE.ctx = ctx;
       GRAD_CACHE.skyKey = ''; GRAD_CACHE.sky = null;
       GRAD_CACHE.sunKey = ''; GRAD_CACHE.sun = null;
-      GRAD_CACHE.floodKey = ''; GRAD_CACHE.flood = null;
+      GRAD_CACHE.hondoKey = ''; GRAD_CACHE.hondo = null;
       GRAD_CACHE.gap = null;
       GRAD_CACHE.dirtKey = ''; GRAD_CACHE.dirt = null;
     }
@@ -405,7 +413,7 @@
     syncGradCtx();
     /* V100 · Solo capas verdaderas: el degradado de cielo viejo ya no se pinta debajo del
        panorama (lo tapaba); queda solo como respaldo si el panorama no carga. */
-    const bg0 = getImg(BACKDROP);
+    const bg0 = fondoPista(S);
     if (!imgOk(bg0)) {
       const g = ctx.createLinearGradient(0, 0, 0, H);
       g.addColorStop(0, pal.sky[0]); g.addColorStop(0.38, pal.sky[1]);
@@ -414,7 +422,7 @@
     }
 
     // Panorama pintado de terracería con mosaico espejo alternado (sin costuras verticales ni hueco superior).
-    const bg = getImg(BACKDROP);
+    const bg = bg0;
     const hasBg = imgOk(bg);
     if (hasBg) {
       const drawH = H * 1.08;
@@ -437,7 +445,7 @@
           ctx.drawImage(bg, x - 0.5, yShift, drawW + 1.5, drawH);
         }
       }
-      ctx.fillStyle = pal.tint; ctx.fillRect(0, 0, W, H);
+      if (bg === getImg(BACKDROP)) { ctx.fillStyle = pal.tint; ctx.fillRect(0, 0, W, H); }   // V116.3: el cañón y el volcán ya traen su luz
       ctx.restore();
     } else {
       // Respaldo procedural: sol / luna y siluetas de la Sierra.
@@ -467,8 +475,8 @@
       }
     }
 
-    // Estrellas en Pista 3 (Volcán del Freestyle).
-    if (pal.floodlights) {
+    // Estrellas en Pista 3 (Volcán del Freestyle). V116.3: solo sin panorama; con él eran puntitos blancos encima de las montañas.
+    if (pal.floodlights && !hasBg) {
       ctx.fillStyle = 'rgba(255,250,230,0.75)';
       for (let i = 0; i < 34; i++) {
         const sx = (hash(i * 3.1) * W), sy = hash(i * 7.3) * H * 0.34;
@@ -505,6 +513,47 @@
        los relieves quedan solo en el respaldo sin panorama (arriba). */
   }
 
+  /** Haz de reflector con orilla suave (una sola vez, en un lienzo chico). */
+  let hazCv = null;
+  function hazFoco() {
+    if (hazCv || typeof document === 'undefined') return hazCv;
+    const w = 128, h = 128, cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const x = cv.getContext('2d'), im = x.createImageData(w, h), d = im.data;
+    for (let j = 0; j < h; j++) {
+      const v = j / (h - 1), ancho = 0.10 + 0.86 * v, fuerza = 0.34 * Math.pow(1 - v, 1.15) + 0.05 * (1 - v);
+      for (let i = 0; i < w; i++) {
+        const u = Math.abs((i - (w - 1) / 2) / ((w - 1) / 2)) / ancho, o = (j * w + i) * 4;
+        d[o] = 255; d[o + 1] = 238; d[o + 2] = 190; d[o + 3] = u >= 1 ? 0 : Math.round(255 * fuerza * Math.pow(1 - u * u, 1.6));
+      }
+    }
+    x.putImageData(im, 0, 0);
+    return (hazCv = cv);
+  }
+
+  /* V116.3 · La lata de nitro se pone en el mismo punto que el letrero de cada RAMPA y MEGA (11 de 11 quedaban tapados).
+     Cada letrero busca, hacia atrás, el primer lugar libre de latas, cristales, banderas de control, zanjas y la salida. */
+  /* V83 · Carteles para TODAS las figuras (antes solo RAMPA/MEGA): mesa, whoops y loma también se anuncian, con color propio. */
+  const SIGNS = { mega: ['▲ MEGA', '#d94826'], ramp: ['▲ RAMPA', '#f2a829'], tabletop: ['▬ MESA', '#2e8f86'],
+    whoops: ['∿ WHOOPS', '#7a5fd0'], mound: ['▲ LOMA', '#8a6a3a'] };
+  const letrerosPista = new WeakMap();
+  function lugarLetreros(TR) {
+    let m = letrerosPista.get(TR);
+    if (m) return m;
+    letrerosPista.set(TR, m = new Map());
+    for (const f of TR.features) {
+      const s = SIGNS[f.kind];
+      if (!s) continue;
+      const base = f.kind === 'whoops' ? f.x - 70 : f.x - f.w * 0.42, w = (s[0].length * 13 + 16) / 2;   // ancho en el teléfono parado, donde la letra mínima lo agranda
+      const libre = (x) => {
+        if (x < 230 || TR.gapAt(x) || Math.abs(Math.round(x / 560) * 560 + 12 - x) < 22) return false;   // tampoco sobre un banderín (uno cada 560)
+        const y = TR.groundY(x);
+        return !TR.pickups.some((p) => Math.abs(p.x - x) < w + 16 && p.y - y > 28 && p.y - y < 88) && !TR.checkpoints.some((c) => x + w > c.x - 6 && x - w < c.x + 56);
+      };
+      m.set(f, base - ([0, 90, 110, 130, 155, 180, 210, 250].find((d) => libre(base - d)) || 0));
+    }
+    return m;
+  }
+
   function drawTrackDecor(S, TR, pal, sx, sy, k, viewX1, viewX2, T) {
     // Postes de madera, banderines de motocross, agaves y reflectores a lo largo del terreno.
     const step = 280;
@@ -520,12 +569,20 @@
         ctx.strokeStyle = '#5c3b22'; ctx.lineWidth = Math.max(1.5, 3 * k);
         ctx.beginPath(); ctx.moveTo(x, y + 3 * k); ctx.lineTo(x, y - ph); ctx.stroke();
         const wave = Math.sin(T * 6 + wx * 0.02) * 4 * k;
-        ctx.fillStyle = r < 0.33 ? '#ffcf48' : r < 0.66 ? '#ff7c3a' : '#f4f8ff';
-        ctx.beginPath();
-        ctx.moveTo(x, y - ph); ctx.lineTo(x + 22 * k, y - ph + 6 * k + wave); ctx.lineTo(x, y - ph + 14 * k);
+        // V116.3 · Tela con vuelo y su lado en sombra; antes, un triángulo de un solo color.
+        const punta = x + 25 * k, py = y - ph + 7 * k + wave, seno = -wave * 0.55;
+        ctx.fillStyle = r < 0.33 ? '#f6bf3c' : r < 0.66 ? '#ef6d2f' : '#e4e8ee';
+        ctx.beginPath(); ctx.moveTo(x, y - ph);
+        ctx.quadraticCurveTo(x + 12 * k, y - ph + 1 * k + seno, punta, py);
+        ctx.quadraticCurveTo(x + 12 * k, y - ph + 13 * k + seno, x, y - ph + 15 * k);
         ctx.closePath(); ctx.fill();
-      } else if (r > 0.35) {
-        // Agave azul de Jalisco junto a la pista.
+        ctx.fillStyle = 'rgba(46,18,30,0.26)';
+        ctx.beginPath(); ctx.moveTo(x, y - ph + 8 * k);
+        ctx.quadraticCurveTo(x + 12 * k, y - ph + 8.5 * k + seno, punta, py);
+        ctx.quadraticCurveTo(x + 12 * k, y - ph + 13 * k + seno, x, y - ph + 15 * k);
+        ctx.closePath(); ctx.fill();
+      } else if (r > 0.35 && adornosOpt) {
+        // Agave azul de Jalisco junto a la pista. V116.3: triángulos planos bajo la moto; solo con «Adornos dibujados».
         ctx.fillStyle = pal.floodlights ? '#32636b' : '#3d7d82';
         for (let b = -2; b <= 2; b++) {
           ctx.beginPath();
@@ -569,39 +626,36 @@
         const th = 165 * k;
         ctx.strokeStyle = '#475270'; ctx.lineWidth = Math.max(2, 4 * k);
         ctx.beginPath(); ctx.moveTo(x, y + 4 * k); ctx.lineTo(x, y - th); ctx.stroke();
-        rr(x - 16 * k, y - th - 10 * k, 32 * k, 12 * k, 3 * k, '#29324a', '#a8c2e8', 1);
-        const fKey = k.toFixed(2);
-        if (GRAD_CACHE.floodKey !== fKey || !GRAD_CACHE.flood) {
-          GRAD_CACHE.floodKey = fKey;
-          const lg = ctx.createRadialGradient(0, 0, 2, 0, 65 * k, 125 * k);
-          lg.addColorStop(0, 'rgba(255,244,195,0.42)'); lg.addColorStop(1, 'rgba(255,244,195,0)');
-          GRAD_CACHE.flood = lg;
+        rr(x - 20 * k, y - th - 11 * k, 40 * k, 14 * k, 3 * k, '#1d2438', '#7f95bd', 1);
+        /* V116.3 · El haz era un triángulo de orilla dura y la lámpara una caja apagada: ahora el haz se desvanece a los lados y
+           hacia abajo, y se ven sus cuatro focos encendidos. */
+        const haz = hazFoco();
+        if (haz) {
+          ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          ctx.drawImage(haz, x - 118 * k, y - th - 2 * k, 236 * k, th + 12 * k);
+          ctx.restore();
         }
-        ctx.save();
-        ctx.translate(x, y - th);
-        ctx.fillStyle = GRAD_CACHE.flood;
-        ctx.beginPath(); ctx.moveTo(-14 * k, 0); ctx.lineTo(-110 * k, th + 20 * k); ctx.lineTo(110 * k, th + 20 * k); ctx.lineTo(14 * k, 0); ctx.closePath(); ctx.fill();
-        ctx.restore();
+        for (let l = 0; l < 4; l++) {
+          ctx.fillStyle = '#fff6cf'; ctx.beginPath(); ctx.arc(x + (l * 9.4 - 14.1) * k, y - th - 4 * k, 3.4 * k, 0, TAU); ctx.fill();
+        }
       }
     }
 
-    /* V83 · Carteles para TODAS las figuras (antes solo RAMPA/MEGA): mesa, whoops y loma
-       también se anuncian, con color propio. */
-    const SIGNS = { mega: ['▲ MEGA', '#d94826'], ramp: ['▲ RAMPA', '#f2a829'], tabletop: ['▬ MESA', '#2e8f86'],
-      whoops: ['∿ WHOOPS', '#7a5fd0'], mound: ['▲ LOMA', '#8a6a3a'] };
+    const lugares = lugarLetreros(TR);
     for (const f of TR.features) {
       const sign = SIGNS[f.kind];
       if (!sign) continue;
-      const signX = f.kind === 'whoops' ? f.x - 70 : f.x - f.w * 0.42;
+      const signX = lugares.get(f);
       if (signX < viewX1 - 80 || signX > viewX2 + 80 || TR.gapAt(signX)) continue;
       const x = sx(signX), y = sy(TR.groundY(signX));
-      const sw = Math.max(52, sign[0].length * 7.2) * k;
+      ctx.font = '900 ' + Math.max(8, Math.round(10 * k)) + 'px system-ui,sans-serif';
+      const sw = Math.max(52 * k, ctx.measureText(sign[0]).width + 16 * k);   // V116.3: «RAMPA» tocaba la orilla de su letrero
       ctx.strokeStyle = '#4f331c'; ctx.lineWidth = Math.max(2, 3.2 * k);
       ctx.beginPath(); ctx.moveTo(x, y + 2 * k); ctx.lineTo(x, y - 48 * k); ctx.stroke();
       rr(x - sw / 2, y - 70 * k, sw, 24 * k, 4 * k, sign[1], '#fff2c2', 1.6);
-      ctx.fillStyle = '#fff9e6'; ctx.font = '900 ' + Math.max(8, Math.round(10 * k)) + 'px system-ui,sans-serif';
+      ctx.fillStyle = '#fff9e6';
       ctx.textAlign = 'center';
-      ctx.fillText(sign[0], x, y - 55 * k);
+      ctx.fillText(sign[0], x, y - 57.4 * k);
     }
 
     // V83 · Línea de salida ajedrezada sobre la tierra (la cámara ya puede ver antes de ella).
@@ -623,7 +677,7 @@
       rr(x, y - h, 52 * k, 22 * k, 4 * k, cp.done ? '#1e7844' : '#2a3748', cp.done ? '#9effbc' : '#ffd573', 1.5);
       ctx.fillStyle = '#fff'; ctx.font = '800 ' + Math.max(8, Math.round(9.5 * k)) + 'px system-ui,sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(cp.done ? '✓ CP ' + cp.index : 'CP ' + cp.index, x + 26 * k, y - h + 14 * k);
+      ctx.fillText(cp.done ? '✓ CP ' + cp.index : 'CP ' + cp.index, x + 26 * k, y - h + 11.6 * k);
     }
 
     // Arco de META al final de la pista.
@@ -749,6 +803,50 @@
       }
     }
   }
+  /* V116.3 · Tierra pintada (capas, piedras con luz y sombra) en vez de color liso con rayas y óvalos. Va pegada al mundo,
+     con la tinta de cada pista, y encima lleva la luz de la superficie y la sombra de lo hondo. Un solo dibujo grande por
+     cuadro en lugar de diez trazos de lado a lado más las piedritas. */
+  const TINTA = { afternoon: null, sunset: 'rgb(255,222,212)', twilight: 'rgb(214,190,222)' };
+  let tierraCv = null, tierraClave = '';
+  const conAlfa = (hex, a) => 'rgba(' + parseInt(hex.slice(1, 3), 16) + ',' + parseInt(hex.slice(3, 5), 16) + ',' + parseInt(hex.slice(5, 7), 16) + ',' + a + ')';
+  function tierraPintada(S, TR, pal, W, H, sx, sy, k, pts) {
+    const im = getImg(TIERRA);
+    if (!imgOk(im)) return false;
+    let src = im;
+    const tinta = TINTA[TR.sky];
+    if (tinta && typeof document !== 'undefined') {
+      if (tierraClave !== tinta) {
+        tierraClave = tinta;
+        tierraCv = tierraCv || document.createElement('canvas'); tierraCv.width = im.naturalWidth; tierraCv.height = im.naturalHeight;
+        const x = tierraCv.getContext('2d');
+        x.globalCompositeOperation = 'source-over'; x.drawImage(im, 0, 0);
+        x.globalCompositeOperation = 'multiply'; x.fillStyle = tinta; x.fillRect(0, 0, tierraCv.width, tierraCv.height);
+      }
+      src = tierraCv;
+    }
+    let alto = H;
+    for (const p of pts) if (p[2] < alto) alto = p[2];
+    alto = Math.max(-4, alto);
+    const tw = 900 * k, th = tw * im.naturalHeight / im.naturalWidth;
+    const x0 = sx(Math.floor(((pts[0][0]) / 900)) * 900), y0 = sy(420), fin = Math.min(W + 4, pts[pts.length - 1][1]);
+    for (let y = y0 + Math.floor((alto - y0) / th) * th; y < H + 2; y += th)
+      for (let x = x0; x < fin; x += tw) if (x + tw > -2) ctx.drawImage(src, x, y, tw + 0.6, th + 0.6);
+    // Lo hondo se oscurece; la capa de arriba recibe la luz y sigue la forma de la loma.
+    const clave = pal.dirtDeep + '|' + H;
+    if (GRAD_CACHE.hondoKey !== clave || !GRAD_CACHE.hondo) {
+      GRAD_CACHE.hondoKey = clave;
+      const g = ctx.createLinearGradient(0, H * 0.34, 0, H);
+      g.addColorStop(0, conAlfa(pal.dirtDeep, 0)); g.addColorStop(0.45, conAlfa(pal.dirtDeep, 0.30)); g.addColorStop(1, conAlfa(pal.dirtDeep, 0.78));
+      GRAD_CACHE.hondo = g;
+    }
+    ctx.fillStyle = GRAD_CACHE.hondo; ctx.fillRect(0, Math.max(0, alto), W, H);
+    ctx.lineJoin = 'round'; ctx.strokeStyle = conAlfa(pal.dirtTop, 0.072);
+    ctx.beginPath();
+    for (let i = 0; i < pts.length; i++) if (i === 0) ctx.moveTo(pts[i][1], pts[i][2]); else ctx.lineTo(pts[i][1], pts[i][2]);
+    for (const g of [124, 100, 78, 58, 40, 24]) { ctx.lineWidth = g * k; ctx.stroke(); }   // seis pasos chicos: con tres se veían escalones en la cresta
+    return true;
+  }
+
   function drawTerrain(S, TR, pal, W, H, sx, sy, k, viewX1, viewX2, T) {
     const step = 12;
     const xStart = Math.floor(viewX1 / step) * step - step;
@@ -818,6 +916,8 @@
       // Estratos de tierra compactada y piedritas dentro de las montañas.
       ctx.save();
       ctx.clip();
+      const pintada = tierraPintada(S, TR, pal, W, H, sx, sy, k, pts);
+      if (!pintada) {
       /* V116.2 · Estratos más suaves de fábrica (la 67 los tenía tenues); con adornos, los marcados de la V110. */
       const estratoOsc = adornosOpt ? 'rgba(42,18,8,0.34)' : 'rgba(42,18,8,0.20)', estratoCla = adornosOpt ? 'rgba(255,205,150,0.20)' : 'rgba(255,205,150,0.07)';
       ctx.strokeStyle = estratoOsc;   // V110 estratos legibles: la masa de tierra era plana en captura
@@ -861,6 +961,7 @@
         ctx.fillStyle = r1 > 0.5 ? (adornosOpt ? 'rgba(255,210,160,0.30)' : 'rgba(255,210,160,0.16)') : (adornosOpt ? 'rgba(30,12,4,0.40)' : 'rgba(30,12,4,0.22)');   // V110 piedras legibles
         ctx.beginPath(); ctx.ellipse(rx, ry, (5 + r1 * 8) * k, (3 + r2 * 4) * k, r1, 0, TAU); ctx.fill();
       }
+      }
       /* V99 · Charcos de luz de los reflectores sobre la cara de la tierra
          (solo freestyle nocturno): el parque se lee iluminado y la masa de
          tierra deja de ser un bloque oscuro; tras la cresta, sin tapar la
@@ -868,12 +969,16 @@
       if (pal.floodlights && fxQual >= 0.62) {
         for (let wx = Math.floor(xStart / 520) * 520; wx <= xEnd; wx += 520) {
           if (TR.gapAt(wx)) continue;
-          const px = sx(wx + 160), py = sy(TR.groundY(wx + 160)) + 86 * k;
-          const g = ctx.createRadialGradient(px, py, 8 * k, px, py, 240 * k);
-          g.addColorStop(0, 'rgba(255,214,150,0.20)');
+          const px = sx(wx + 160), py = sy(TR.groundY(wx + 160)) + 40 * k;
+          /* V116.3 · El círculo de luz se recortaba en una elipse y dejaba una orilla redonda en la tierra: el degradado se
+             aplasta con la elipse y llega a cero justo en su borde. */
+          ctx.save(); ctx.translate(px, py); ctx.scale(1, 0.46);
+          const g = ctx.createRadialGradient(0, 0, 8 * k, 0, 0, 240 * k);
+          g.addColorStop(0, 'rgba(255,214,150,0.22)'); g.addColorStop(0.5, 'rgba(255,214,150,0.09)');
           g.addColorStop(1, 'rgba(255,214,150,0)');
           ctx.fillStyle = g;
-          ctx.beginPath(); ctx.ellipse(px, py, 240 * k, 110 * k, 0, 0, TAU); ctx.fill();
+          ctx.beginPath(); ctx.arc(0, 0, 240 * k, 0, TAU); ctx.fill();
+          ctx.restore();
         }
       }
       ctx.restore();
@@ -1348,9 +1453,9 @@
       tick(TR.length, '#ffffff', 12);
       if (L.nextAhead) tick(L.nextAhead.x, 'rgba(255,230,140,' + (0.55 + 0.4 * Math.sin(T * 6)).toFixed(2) + ')', 14);
     };
-    const nitroBar = (bx, by, bw) => {
-      rr(bx, by, bw, 8, 4, 'rgba(255,255,255,0.14)');
-      rr(bx, by, Math.max(0, bw * nf), 8, 4, nitroCol);
+    const nitroBar = (bx, by, bw, bh = 8) => {
+      rr(bx, by, bw, bh, bh / 2, 'rgba(255,255,255,0.14)');
+      rr(bx, by, Math.max(0, bw * nf), bh, bh / 2, nitroCol);
     };
 
     if (L.portrait) {
@@ -1358,47 +1463,53 @@
       rr(b.x, b.y, b.w, b.h, 11, 'rgba(14,22,36,0.86)', 'rgba(255,194,102,0.55)', 1.5);
       ctx.textAlign = 'left'; ctx.fillStyle = '#ffffff';
       fitFont(TR.title, L.title.maxW, 12);
-      ctx.fillText(truncText(TR.title, L.title.maxW), b.x + 10, b.y + 17);
+      /* V116.3 · La barra de avance cruzaba el renglón de la pista y la de nitro, y los corazones tocaban la orilla. Cuatro
+         renglones que no se tocan: título y puntos · pista, corazones y cristales · avance · nitro y velocidad. */
+      ctx.fillText(truncText(TR.title, L.title.maxW), b.x + 10, b.y + 11.5);
       ctx.textAlign = 'right'; ctx.fillStyle = '#ffe58a'; ctx.font = '900 12px system-ui,sans-serif';
-      ctx.fillText(st.score + ' PTS', b.right - 10, b.y + 17);
+      ctx.fillText(st.score + ' PTS', b.right - 10, b.y + 11.5);
       ctx.fillStyle = '#8ef5ff'; ctx.font = '900 10px system-ui,sans-serif';
-      ctx.fillText('◆ ' + st.gems, b.right - 10, b.y + 29);
-      ctx.textAlign = 'left'; ctx.fillStyle = '#ffcb6b'; ctx.font = '900 8px system-ui,sans-serif';
-      ctx.fillText('PISTA ' + (TR.index + 1) + '/' + S.TRACKS.length + ' · ' + placeTxt + mm + ':' + ss, b.x + 10, b.y + 29);
-      progressBar(b.x + 10, b.y + 33, b.w - 20);
+      const gemTxt = '◆ ' + st.gems, gemW = ctx.measureText(gemTxt).width;
+      ctx.fillText(gemTxt, b.right - 10, b.y + 23.5);
       ctx.fillStyle = '#ff8c9e'; ctx.font = '800 10px system-ui,sans-serif';
-      ctx.fillText(hearts, b.x + 10, b.bottom - 4);
-      nitroBar(b.x + 86, b.bottom - 12, Math.max(40, b.w - 86 - 62));
+      ctx.fillText(hearts, b.right - 20 - gemW, b.y + 23.5);
+      ctx.textAlign = 'left'; ctx.fillStyle = '#ffcb6b'; ctx.font = '900 9px system-ui,sans-serif';
+      ctx.fillText('PISTA ' + (TR.index + 1) + '/' + S.TRACKS.length + ' · ' + placeTxt + mm + ':' + ss, b.x + 10, b.y + 23.5);
+      progressBar(b.x + 10, b.y + 32, b.w - 20);
+      ctx.fillStyle = '#ffd59a'; ctx.font = '800 8px system-ui,sans-serif';
+      ctx.fillText('✦ NITRO', b.x + 10, b.bottom - 6.5);
+      nitroBar(b.x + 52, b.bottom - 9.5, Math.max(40, b.w - 52 - 60), 6);
       ctx.textAlign = 'right'; ctx.fillStyle = '#cfe4f7'; ctx.font = '800 9px system-ui,sans-serif';
-      ctx.fillText(kmh, b.right - 10, b.bottom - 4);
+      ctx.fillText(kmh, b.right - 10, b.bottom - 6.5);
     } else {
       const b = L.hudL, r = L.hudR, tall = b.h >= 56;
       rr(b.x, b.y, b.w, b.h, 11, 'rgba(14,22,36,0.86)', 'rgba(255,194,102,0.55)', 1.5);
       ctx.textAlign = 'left'; ctx.fillStyle = '#ffcb6b'; ctx.font = '900 9px system-ui,sans-serif';
-      ctx.fillText('PISTA ' + (TR.index + 1) + '/' + S.TRACKS.length + ' · CROSS', b.x + 11, b.y + 14);
+      ctx.fillText('PISTA ' + (TR.index + 1) + '/' + S.TRACKS.length + ' · CROSS', b.x + 11, b.y + (tall ? 11 : 14));
       /* V116.2 · En teléfono acostado la caja mide 48 px y los corazones y el tiempo caían encima de la barra de
          avance. Ahí van a la derecha de los dos primeros renglones, y la barra queda sola abajo. */
       ctx.font = '800 11px system-ui,sans-serif';
       const titleW = tall ? L.title.maxW : Math.min(L.title.maxW, b.w - 30 - ctx.measureText(hearts).width);
       ctx.fillStyle = '#ffffff';
       fitFont(TR.title, titleW, tall ? 13 : 12);
-      ctx.fillText(truncText(TR.title, titleW), b.x + 11, b.y + (tall ? 30 : 28));
-      progressBar(b.x + 11, b.y + 36, b.w - 22);
+      ctx.fillText(truncText(TR.title, titleW), b.x + 11, b.y + (tall ? 25 : 28));   // V116.3: en pantalla grande las marcas de la barra cortaban las letras del título
+      progressBar(b.x + 11, b.y + (tall ? 36 : 36.5), b.w - 22);
       ctx.fillStyle = '#ff8c9e'; ctx.font = '800 11px system-ui,sans-serif';
-      if (tall) ctx.fillText(hearts, b.x + 11, b.bottom - 5);
+      if (tall) ctx.fillText(hearts, b.x + 11, b.bottom - 8.5);
       else { ctx.textAlign = 'right'; ctx.fillText(hearts, b.right - 11, b.y + 28); }
       ctx.textAlign = 'right'; ctx.fillStyle = place === 1 ? '#ffe066' : '#d4e4f5'; ctx.font = (placeTxt ? '900' : '700') + ' 10px system-ui,sans-serif';
-      ctx.fillText(placeTxt + mm + ':' + ss, b.right - 11, tall ? b.bottom - 5 : b.y + 14);
+      ctx.fillText(placeTxt + mm + ':' + ss, b.right - 11, tall ? b.bottom - 8.5 : b.y + 14);
       rr(r.x, r.y, r.w, r.h, 11, 'rgba(14,22,36,0.86)', 'rgba(125,235,255,0.48)', 1.5);
       ctx.textAlign = 'left'; ctx.fillStyle = '#ffe58a'; ctx.font = '900 13px system-ui,sans-serif';
-      ctx.fillText(st.score + ' PTS', r.x + 11, r.y + 18);
+      const y1 = r.y + (tall ? 17 : 13);   // V116.3: en teléfono los puntos tocaban la barra y el renglón de abajo, el borde de la caja
+      ctx.fillText(st.score + ' PTS', r.x + 11, y1);
       ctx.textAlign = 'right'; ctx.fillStyle = '#8ef5ff'; ctx.font = '900 12px system-ui,sans-serif';
-      ctx.fillText('◆ ' + st.gems, r.right - 11, r.y + 18);
-      nitroBar(r.x + 11, r.y + (tall ? 26 : 24), r.w - 22);
+      ctx.fillText('◆ ' + st.gems, r.right - 11, y1);
+      nitroBar(r.x + 11, r.y + (tall ? 28 : 22), r.w - 22);
       ctx.textAlign = 'left'; ctx.fillStyle = '#ffd59a'; ctx.font = '800 9px system-ui,sans-serif';
-      ctx.fillText(P.boostT > 0 ? '✦ NITRO ACTIVO' : '✦ NITRO', r.x + 11, r.bottom - 5);
+      ctx.fillText(P.boostT > 0 ? '✦ NITRO ACTIVO' : '✦ NITRO', r.x + 11, r.bottom - (tall ? 13 : 10));
       ctx.textAlign = 'right'; ctx.fillStyle = '#cfe4f7'; ctx.font = '800 10px system-ui,sans-serif';
-      ctx.fillText(kmh, r.right - 11, r.bottom - 5);
+      ctx.fillText(kmh, r.right - 11, r.bottom - (tall ? 13 : 10));
     }
 
     // Desafío slim (una línea + progreso fino), siempre sobre la franja de controles.
@@ -1667,5 +1778,5 @@
     ctx.restore();
   }
 
-  NS.MotocrossRender = { init, setOptions, draw, crossTrailStats, vida102: VIDA102, layout, metricsCss, urls, PALETTES, CROSS_INTRO, INTRO_TOTAL, CROSS_FLASHBACK, FLASHBACK_TOTAL, startIntro, startFlashback, skipIntro, skipCinematic, introActive, flashbackActive, cinematicActive, introFrameAt, flashbackFrameAt, flashbackDialogue };
+  NS.MotocrossRender = { init, setOptions, draw, lugarLetreros, SIGNS, fondoPista, crossTrailStats, vida102: VIDA102, layout, metricsCss, urls, PALETTES, CROSS_INTRO, INTRO_TOTAL, CROSS_FLASHBACK, FLASHBACK_TOTAL, startIntro, startFlashback, skipIntro, skipCinematic, introActive, flashbackActive, cinematicActive, introFrameAt, flashbackFrameAt, flashbackDialogue };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

@@ -9,6 +9,7 @@
   const opts = {
     bloom: true,
     volumetrics: true,
+    adornos: false,
     quality: 'auto',
     calm: false   // V116.1: la opción «tranquilo» del juego (antes solo se leía prefers-reduced-motion)
   };
@@ -16,6 +17,7 @@
     if (!o) return;
     if (o.bloom != null) opts.bloom = !!o.bloom;
     if (o.volumetrics != null) opts.volumetrics = !!o.volumetrics;
+    if (o.adornos != null) opts.adornos = !!o.adornos;
     if (o.quality != null) opts.quality = o.quality;
     if (o.calm != null) opts.calm = !!o.calm;
   }
@@ -388,7 +390,7 @@
     if (ripples.length > 14) ripples.splice(0, ripples.length - 14);
   }
 
-  const _fxGrads = { ctx: null, caustics: new Map(), dangerKey: '', danger: null, chaseCone: [null, null], chaseRayKey: '', chaseRay: null, crossRayKey: '', crossRay: null, crossNitroKey: '', crossNitro: null };
+  const _fxGrads = { ctx: null, caustics: new Map(), dangerKey: '', danger: null, chaseCone: [null, null], chaseRayKey: '', chaseRay: null, crossNitroKey: '', crossNitro: null };
   function syncFxGradCtx(ctx) {
     if (_fxGrads.ctx !== ctx) {
       _fxGrads.ctx = ctx;
@@ -396,7 +398,6 @@
       _fxGrads.dangerKey = ''; _fxGrads.danger = null;
       _fxGrads.chaseCone[0] = null; _fxGrads.chaseCone[1] = null;
       _fxGrads.chaseRayKey = ''; _fxGrads.chaseRay = null;
-      _fxGrads.crossRayKey = ''; _fxGrads.crossRay = null;
       _fxGrads.crossNitroKey = ''; _fxGrads.crossNitro = null;
     }
   }
@@ -991,30 +992,23 @@
     // Rayos dorados y motas de polvo de la sierra jalisciense
     if (opts.volumetrics) {
       ctx.globalCompositeOperation = 'lighter';
-      const rays = pal.floodlights ? 2 : 4;
-      const xrKey = H + '|' + (pal.floodlights ? 1 : 0);
-      if (_fxGrads.crossRayKey !== xrKey || !_fxGrads.crossRay) {
-        _fxGrads.crossRayKey = xrKey;
-        const gr = ctx.createLinearGradient(0, 0, H * 0.32, H * 0.78);
-        gr.addColorStop(0, pal.floodlights ? 'rgba(180, 190, 255, 0.075)' : 'rgba(255, 222, 154, 0.09)');
-        gr.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        _fxGrads.crossRay = gr;
+      /* V116.3 · Mismo haz de orilla suave que en la ciudad: aquí también eran bandas de orilla dura sobre el cielo. De noche no
+         hay (la luz sale de los reflectores del parque y del volcán, no del cielo). */
+      const haz = pal.floodlights ? null : hazSprite('rgba(255, 222, 154, 0.10)', 'rgba(255, 190, 120, 0.05)');
+      if (haz) {
+        ctx.globalAlpha = haz.a;
+        const alto = H * 0.8, ancho = W * 0.20;
+        for (let i = 0; i < 3; i++) {
+          ctx.save();
+          ctx.transform(1, 0, 0.36, 1, W * (0.16 + i * 0.27) + (calm ? 0 : Math.sin(T * 0.28 + i) * 22), 0);
+          ctx.drawImage(haz.cv, -ancho / 2, -20, ancho, alto + 20);
+          ctx.restore();
+        }
+        ctx.globalAlpha = 1;
       }
-      ctx.fillStyle = _fxGrads.crossRay;
-      for (let i = 0; i < rays; i++) {
-        const x0 = W * (0.16 + i * 0.22) + (calm ? 0 : Math.sin(T * 0.28 + i) * 22);
-        ctx.save();
-        ctx.translate(x0, 0);
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(W * 0.06, 0);
-        ctx.lineTo(H * 0.42, H * 0.8);
-        ctx.lineTo(H * 0.18, H * 0.8);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      }
-      if (!calm && fxQual >= 0.78) {
+      /* V116.3 · Catorce puntos crema pegados al vidrio: sobre el cielo pintado se leían como mugre en la pantalla. Quedan
+         con «Adornos dibujados»; el polvo de verdad lo levantan las llantas. */
+      if (opts.adornos && !calm && fxQual >= 0.78) {
         const camX = S.cam ? S.cam.x : 0;
         ctx.fillStyle = pal.floodlights ? '#b9ccff' : '#ffe3a3';
         for (let i = 0; i < 14; i++) {

@@ -2758,9 +2758,6 @@
       return;
     }
     /* V100: fuera la fachada terminal procedural antigua sobre la imagen verdadera de la Plaza; quedan banqueta, asfalto y camión. */
-    // V116.3: el rótulo solo donde de verdad es la plaza (salía también en la Barranca y en la Línea 3) y bajo la
-    // plataforma de arriba, que lo tapaba.
-    if (G.missionId === 'guadalajara') text('PLAZA DE LAS JACARANDAS', W.bus.x1 + 176, y - 158, 13, '#f3e6ff');
     if (!pisoFinal(FINALES.calle, y, V)) {
       fillRect(V.x1, y, V.x2 - V.x1, 16, '#9aa5a8');
       fillRect(V.x1, y + 16, V.x2 - V.x1, 220, '#262b30');
@@ -4984,7 +4981,7 @@
   /* V60.12 · HUD compacto Tapatío + V62.3 · objetivo narrativo de Ruta 6. */
   /* V64.2 · Alto de los recuadros de arriba al centro (px CSS). En vertical van debajo de las tarjetas del HUD (tramo y
      vida), que crecen a dos renglones con misiones largas: se mide su borde de abajo cada medio segundo. */
-  let hudBotAt = -1e9, hudBotY = 0, hudIz = 0, hudDe = 0;   // borde de abajo y hueco entre las tarjetas (V116.2)
+  let hudBotAt = -1e9, hudBotY = 0, hudIz = 0, hudDe = 0, hudJefeY = 0;   // borde de abajo y hueco entre las tarjetas (V116.2)
   function medirHud() {
     const now = root.performance && root.performance.now ? root.performance.now() : Date.now();
     if (now - hudBotAt < 500) return;
@@ -4999,6 +4996,13 @@
       if (el.parentNode && el.parentNode.id === 'rightHud') hudDe = hudDe ? Math.min(hudDe, r.left) : r.left;
       else hudIz = Math.max(hudIz, r.right);
     }
+    const jefe = doc.getElementById && doc.getElementById('bossBar'), rj = jefe && !jefe.hidden && jefe.getBoundingClientRect ? jefe.getBoundingClientRect() : null;
+    hudJefeY = rj && rj.height > 0 ? rj.bottom : 0;
+  }
+  /** V116.3 · ¿Las tarjetas del HUD dejan menos de `bw` px en medio? En tableta parada la placa quedaba debajo de la izquierda. */
+  function sinHueco(W, bw) {
+    medirHud();
+    return hudIz > 0 && (hudDe || W) - hudIz - 16 < bw;
   }
   function topBoxY(compact) {
     if (!compact) return 14;
@@ -5015,7 +5019,7 @@
       const a = hudIz + 8, b = (hudDe || W) - 8, w = Math.min(bw, Math.floor(b - a));
       if (hudIz && w >= 190) return { bw: w, bx: Math.round(Math.max(a, Math.min(b - w, (W - w) / 2))), by: 14 };
       compact = true;
-    }
+    } else if (!compact) compact = sinHueco(W, bw);
     return { bw, bx: Math.round((W - bw) / 2), by: topBoxY(compact) };
   }
   /* V64.2 · Cartel grande del tramo (#banner) a la vista: los recuadros de arriba al centro se esconden para no taparlo. */
@@ -5051,7 +5055,8 @@
   function combustibleMini(G) {
     const E = G.run && G.run.espacialOrbital;
     if (G.missionId !== 'espacial' || !E || G.state !== 'playing' || G.room) return;
-    const w = 132, x = (cw / dpr - w) / 2 + 8, y = 43, f = Math.max(0, Math.min(1, E.fuel / (E.fuelMax || 100))), sup = E.supernovaT > 0;
+    medirHud();
+    const w = 132, x = (cw / dpr - w) / 2 + 8, y = bajito() ? 43 : Math.max(43, hudJefeY + 8), f = Math.max(0, Math.min(1, E.fuel / (E.fuelMax || 100))), sup = E.supernovaT > 0;
     ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     fillRR(x - 20, y - 4, w + 25, 13, 6.5, 'rgba(8,12,26,0.72)');
     text('🚀', x - 9, y + 2.8, 8.5, '#ffffff', 'center', 900);
@@ -5062,7 +5067,8 @@
   /** Las seis placas de misión. Esperan a que se retiren las barras de cine del arranque (las tapaban a la mitad). */
   function drawPlacas(G, T) {
     if (ropt.cine !== false && G.run && G.state === 'playing' && G.run.t < 1.5) return;
-    if (bajito() && jefeArriba()) { combustibleMini(G); return; }
+    // Con jefe a la vista ceden su lugar, también en teléfono parado (ahí el nombre del jefe caía encima de la placa).
+    if (jefeArriba() && (bajito() || cw / dpr < 740 || sinHueco(cw / dpr, 338))) { combustibleMini(G); return; }
     drawParafallsHud(G, T);
     drawEspacialHud(G, T);
     drawEscuelaHud(G, T);
@@ -5855,6 +5861,13 @@
         line(s.x, s.y, s.x, s.y - 90, '#9aa5a8', 1, 4);
         fillRR(s.x - 26, s.y - 118, 52, 32, 6, '#1d8a6b');
         text('RUTA 6', s.x, s.y - 102, 11, '#ffffff');
+        /* V116.3 · El nombre de la plaza flotaba sobre la plataforma de arriba, con un cristal encima, y salía también en la
+           Barranca y en la Línea 3. Ahora es una placa en el poste de la parada, y solo donde de verdad es la plaza. */
+        if (G.missionId === 'guadalajara') {
+          const plaza = 'PLAZA DE LAS JACARANDAS';
+          fillRR(s.x - 41, s.y - 84, 82, 28, 5, '#4a2f6b'); fillRR(s.x - 39.5, s.y - 82.5, 79, 25, 4, '#f4ecdc');
+          text(plaza.slice(0, 12), s.x, s.y - 75.5, 7.5, '#4a2f6b'); text(plaza.slice(13), s.x, s.y - 64.5, 10, '#4a2f6b');
+        }
         continue;
       }
       line(s.x, s.y, s.x, s.y - 26, '#4a3626', 1, 3);
