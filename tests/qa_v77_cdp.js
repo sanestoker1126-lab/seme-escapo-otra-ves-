@@ -117,7 +117,7 @@ function umbral(n,ok,d){console.log((ok?'✓ ':'✗ ')+n+' · '+d); if(!ok)fallo
   await sleep(2200);
   let prog=await ev(`({bank:CAMION_QA.G.save.bank|0,cleared:CAMION_QA.G.save.cleared.zona_cero,rewarded:CAMION_QA.G.save.zonaCeroRewarded})`);
   umbral('zona liberada paga +50 ◆ una vez',prog.bank===bank0+50&&prog.cleared===1&&prog.rewarded===1,JSON.stringify({bank0,...prog}));
-  await ev(`(()=>{const fr=document.querySelector('#zonaCeroOverlay iframe');document.querySelector('#zonaCeroOverlay button').click();return true})()`);
+  await ev(`(()=>{const fr=document.querySelector('#zonaCeroOverlay iframe');const b=document.querySelector('#zonaCeroOverlay button');b.click();b.click();/* V116.3: a media partida el primer toque pregunta y el segundo sale */return true})()`);
   await sleep(700);
   let back=await ev(`({overlay:!!document.getElementById('zonaCeroOverlay'),menu:document.getElementById('menu').offsetParent!==null||getComputedStyle(document.getElementById('menu')).display!=='none'})`);
   umbral('volver al menú de Se me escapó',!back.overlay,JSON.stringify(back));

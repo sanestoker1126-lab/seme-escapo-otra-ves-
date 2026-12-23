@@ -568,9 +568,20 @@
      avisa por postMessage al salir y cuando libera una zona nueva: +50 ◆ por zona, una sola vez por zona. */
   const zonaUnlocked = () => !!G.save && ((G.save.cleared && G.save.cleared.calzada > 0) || (G.save.chase && G.save.chase.wins > 0));
   let zonaOverlay = null, zonaFrame = null, zonaRewardMsg = '';
+  let zonaBack = null, zonaBackT = 0, zonaPartida = false;
+  /* V116.3: «← SE ME ESCAPÓ» estaba encima de la calle y un roce cerraba la zona a media partida. La página avisa cada segundo
+     y medio si se está jugando (o si una hoja suya ocupa esa esquina) y mientras tanto el botón se guarda; si deja de avisar,
+     a los 5 segundos regresa solo, para que nadie se quede sin salida. */
+  function zonaBoton(ver) {
+    clearTimeout(zonaBackT);
+    if (!zonaBack) return;
+    zonaBack.style.display = ver ? '' : 'none';
+    if (!ver) zonaBackT = setTimeout(() => zonaBoton(true), 5000);
+  }
   function closeZonaCero() {
     if (zonaOverlay) { zonaOverlay.remove(); zonaOverlay = null; zonaFrame = null; }
-    document.body.classList.remove('zonaCeroOn');
+    clearTimeout(zonaBackT); zonaBack = null; zonaPartida = false;
+    document.body.classList.remove('zonaCeroOn', 'zonaCeroMenu');
     ui.paintMenu(G, opt); ui.show('menu');
     if (!titleOn) menuMusic();
     if (zonaRewardMsg) { ui.toast(zonaRewardMsg, 3, 3.2); zonaRewardMsg = ''; }
@@ -593,8 +604,16 @@
     const back = document.createElement('button');
     back.type = 'button'; back.textContent = '← SE ME ESCAPÓ';
     back.setAttribute('aria-label', 'Volver a Se me escapó otra vez');
-    back.setAttribute('style', 'position:absolute;top:max(8px,env(safe-area-inset-top));left:8px;z-index:2;min-height:44px;padding:10px 14px;border-radius:999px;border:2px solid #b6ff5e;background:rgba(10,6,24,.82);color:#eaffd0;font:800 13px system-ui,sans-serif;cursor:pointer');
+    back.setAttribute('style', 'position:absolute;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));z-index:2;min-height:44px;padding:10px 14px;border-radius:999px;border:2px solid #b6ff5e;background:rgba(10,6,24,.82);color:#eaffd0;font:800 13px system-ui,sans-serif;cursor:pointer');
+    // V116.3: con una partida en pausa, salir la pierde: el primer toque lo dice y el segundo sale.
+    back.addEventListener('click', (ev) => {
+      if (!zonaPartida || back.dataset.seguro) return;
+      ev.stopImmediatePropagation();
+      back.dataset.seguro = '1'; back.textContent = '¿SALIR? PIERDES LA PARTIDA';
+      setTimeout(() => { delete back.dataset.seguro; back.textContent = '← SE ME ESCAPÓ'; }, 2600);
+    }, true);
     back.onclick = closeZonaCero;
+    clearTimeout(zonaBackT); zonaBack = back; zonaPartida = false;
     ov.appendChild(fr); ov.appendChild(loading); ov.appendChild(back); zonaFrame = fr;
     document.body.appendChild(ov);
     zonaOverlay = ov;
@@ -608,6 +627,12 @@
     // V78: solo el iframe de Zona Cero puede cerrar el nivel o pagar cristales.
     if ((d.type === 'zona-cero:close' || d.type === 'zona-cero:progress') && (!zonaFrame || e.source !== zonaFrame.contentWindow)) return;
     if (d.type === 'zona-cero:close') { closeZonaCero(); return; }
+    if (d.type === 'zona-cero:estado') {
+      if (!zonaFrame || e.source !== zonaFrame.contentWindow) return;
+      zonaPartida = !!d.partida; zonaBoton(!d.jugando && !d.hoja);
+      document.body.classList.toggle('zonaCeroMenu', !d.jugando);
+      return;
+    }
     if (d.type === 'zona-cero:progress') {
       const zones = Math.max(0, Math.min(7, d.cleared | 0));
       if (!G.save.cleared) G.save.cleared = {};
@@ -1442,6 +1467,13 @@
      partida queda donde estaba). El ESC sintético lleva solo «key», como el del mando: lo atienden la
      cinemática y los paneles, no la pausa de input.js (que mira «code»). */
   function androidBack() {
+    // V116.3: ATRÁS dentro de Zona Cero lo atiende primero su página (cierra una hoja, pausa, sigue o vuelve a las zonas);
+    // solo desde su menú, donde no hay nada que perder, regresa a este juego. Antes cerraba la partida sin preguntar.
+    if (zonaOverlay && zonaFrame) {
+      let hecho = false;
+      try { hecho = !!(zonaFrame.contentWindow.ZC_ATRAS && zonaFrame.contentWindow.ZC_ATRAS()); } catch (_) { /* aún no carga */ }
+      if (hecho) return true;
+    }
     // V78: ATRÁS dentro de Zona Cero vuelve al menú, no minimiza la app.
     if (zonaOverlay) { closeZonaCero(); return true; }
     const unlockCard = document.getElementById('zonaUnlockCard');
@@ -1466,7 +1498,7 @@
   if (root.CamionAndroid && typeof root.CamionAndroid.bordes === 'function') {
     let bordes = null;
     const revisarBordes = () => {
-      const c = document.body.classList, on = c.contains('playing') || c.contains('surviveOn') || c.contains('zonaCeroOn');
+      const c = document.body.classList, on = c.contains('playing') || c.contains('surviveOn') || (c.contains('zonaCeroOn') && !c.contains('zonaCeroMenu'));
       if (on === bordes) return;
       bordes = on;
       try { root.CamionAndroid.bordes(on); } catch (e) { /* sin puente: no pasa nada */ }

@@ -127,7 +127,7 @@ function umbral(n, ok, d) { checks++; console.log((ok ? '✓ ' : '✗ ') + n + '
   // Regreso al menu con el boton volver; guardado del host intacto
   await viewport(1280, 720, 1); await sleep(500);
   const antes = await ev(`JSON.stringify(CAMION_QA.G.save.cleared)`);
-  await ev(`[...document.querySelectorAll('button')].find((b) => b.textContent.includes('SE ME ESCAPÓ')).click(); true`);
+  await ev(`{ const b = [...document.querySelectorAll('button')].find((x) => x.textContent.includes('SE ME ESCAPÓ')); b.click(); b.click(); } true`);   // V116.3: a media partida el primer toque pregunta y el segundo sale
   await sleep(900);
   const vuelto = await ev(`({ iframe: !!document.getElementById('zonaCeroOverlay'), cleared: JSON.stringify(CAMION_QA.G.save.cleared) })`);
   umbral('boton volver regresa al menu y el guardado queda intacto', !vuelto.iframe && vuelto.cleared === antes, JSON.stringify(vuelto) + ' antes=' + antes);

@@ -36,11 +36,13 @@ test('V52 arena en el render, crece/encoge y solo visual pegada al suelo', () =>
   assert(z.includes('z.arenaZ=player.pos.z-17;z.arenaBorn=time'), 'arena sin nacimiento al surgir el jefe');
   assert(z.includes("tag:'arena52'") && z.includes('techo <= .06 m'), 'arena no pegada al suelo V51');
 });
-test('entrada legible solo integrada: franja para el boton volver, panel con borde vivo', () => {
+test('entrada legible solo integrada: el título deja libre la esquina del botón volver (V116.3)', () => {
+  // V116.3: la calle ocupa toda la pantalla y el menú es una capa encima. Ya no hace falta la franja de 56 px (le quitaba alto
+  // a la calle en el teléfono acostado): se aparta solo la cabecera, y jugando el botón se guarda.
   assert(z.includes("document.documentElement.classList.add('integrada-v113')"), 'clase integrada');
-  assert(z.includes('html.integrada-v113 .app{padding-top:calc(56px'), 'sin franja superior reservada');
-  assert(z.includes('html.integrada-v113 .panel{border:2px solid #b6ff5e'), 'panel sin borde legible');
-  assert(z.includes('@media (max-height:560px){html.integrada-v113 .app{padding-top:4px}'), 'horizontal sin recuperar altura');
+  assert(z.includes('.integrada-v113 .cab{padding-left:154px}'), 'la cabecera no deja libre la esquina del botón');
+  assert(z.includes(".app{position:fixed;inset:0}") && z.includes('.viewport{position:absolute;inset:0;'), 'la calle ya no ocupa toda la pantalla');
+  assert(read('js/app/main.js').includes("if (d.type === 'zona-cero:estado')") && z.includes("type:'zona-cero:estado',jugando:s==='play'"), 'el botón no se guarda al jugar');
 });
 test('regla V107 intacta en la integrada: sin notice ni frase slim ni banner en juego', () => {
   assert(/function notice\(t\)\{if\(state==='play'\)return;/.test(z), 'notice emergente en juego');

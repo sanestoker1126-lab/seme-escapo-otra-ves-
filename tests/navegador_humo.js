@@ -259,7 +259,7 @@ async function empezar(page, mision, tramo) {
       const d = ifrEl.contentDocument;
       const vis = (el) => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return r.width > 1 && r.height > 1 && cs.display !== 'none' && cs.visibility !== 'hidden'; };
       const encima = [];
-      for (const el of d.querySelectorAll('header small, header h1, header .tool, .controls .keyboard, .controls .weapon, .hud .badge')) {
+      for (const el of d.querySelectorAll('.vidas, #levelHud, .h-oleada, #objectiveHud, #score, .h-bajas, #pause, .weapon')) {
         if (!vis(el)) continue;
         const r = el.getBoundingClientRect(), x1 = r.left + ifr.left, x2 = r.right + ifr.left, y1 = r.top + ifr.top, y2 = r.bottom + ifr.top;
         if (x1 < back.right - 1 && x2 > back.left + 1 && y1 < back.bottom - 1 && y2 > back.top + 1) encima.push(el.textContent.trim().slice(0, 16));
@@ -269,6 +269,12 @@ async function empezar(page, mision, tramo) {
     check(acomodo.integrada && acomodo.alto >= acomodo.H * 0.7 && acomodo.encima.length === 0,
       'Zona Cero en teléfono horizontal: vista 3D de ' + acomodo.alto + ' de ' + acomodo.H + ' px y el botón de volver no tapa nada' +
       (acomodo.encima.length ? ' (tapa: ' + acomodo.encima.join(', ') + ')' : ''));
+    // V116.3: jugando el botón se guarda; en pausa regresa, y con una partida abierta pregunta antes de salir.
+    check(await zc.evaluate(() => getComputedStyle(document.querySelector('#zonaCeroOverlay button')).display === 'none'), 'jugando, «← SE ME ESCAPÓ» no estorba');
+    await marco.click('#pause');
+    await zc.waitForTimeout(400);
+    await zc.click('#zonaCeroOverlay button');
+    check(await zc.evaluate(() => !!document.getElementById('zonaCeroOverlay') && /PIERDES LA PARTIDA/.test(document.querySelector('#zonaCeroOverlay button').textContent)), 'a media partida, el primer toque pregunta y no cierra');
     await zc.click('#zonaCeroOverlay button');
     await zc.waitForTimeout(600);
     const cerrado = await zc.evaluate(() => !document.getElementById('zonaCeroOverlay') && !document.body.classList.contains('zonaCeroOn') &&
