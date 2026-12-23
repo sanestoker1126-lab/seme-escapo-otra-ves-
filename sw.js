@@ -196,7 +196,7 @@ const EXTRA_ASSETS = [
   'assets/ui/dash.svg',
   'assets/ui/down.svg',
   'assets/ui/cats.svg',
-  'assets/ui/acelerar.svg',
+  'assets/ui/acelerar.svg', 'assets/ui/golpe.svg', 'assets/ui/sierra.svg', 'assets/ui/boom.svg',
 ];
 const LLEGADAS = [
   "assets/cinematica/llegadas/estacion_lunar.webp",
@@ -213,12 +213,12 @@ const LLEGADAS = [
   "assets/cinematica/llegadas/sofia_10.webp",
   "assets/cinematica/llegadas/sofia_11.webp"
 ];
-const EXTRA_CODE = ['js/core/parafalls_builds.js?v=61.0.0', 'js/app/spatial_grid.js?v=116.0.0', 'js/app/puente_grande_bridge.js?v=116.2.0', 'css/v62_premium.css?v=62.3.0', 'css/v64_epico.css?v=64.0.0', 'css/v65_premium.css?v=116.2.0', 'puente_grande_sobrevive.html'];
+const EXTRA_CODE = ['js/core/parafalls_builds.js?v=61.0.0', 'js/app/spatial_grid.js?v=116.0.0', 'js/app/puente_mando.js?v=116.3.0', 'js/app/puente_ui.js?v=116.3.0', 'css/puente_grande.css?v=116.3.0', 'js/app/puente_grande_bridge.js?v=116.2.0', 'css/v62_premium.css?v=62.3.0', 'css/v64_epico.css?v=64.0.0', 'css/v65_premium.css?v=116.2.0', 'puente_grande_sobrevive.html'];
 // V75 · Atlas de Puente Grande en el precache (antes solo el HTML: sin conexión
 // el desafío final podía abrir sin fondo ni sprites).
 const PUENTE_ART = ['assets/puente_grande/backgrounds/atlas_parallax_calle.webp',
   'assets/puente_grande/enemies/atlas_enem2.webp', 'assets/puente_grande/fx/atlas_powers.webp',
-  'assets/puente_grande/player/atlas_player.webp', 'assets/puente_grande/props/atlas_city2.webp',
+  'assets/puente_grande/player/atlas_player.webp', 'assets/puente_grande/player/aliados.webp', 'assets/puente_grande/props/atlas_city2.webp',
   'assets/puente_grande/props/atlas_props2.webp', 'assets/puente_grande/road/atlas_road.webp'];
 const PRECACHE = [...new Set([
   ...CODE, ...EXTRA_CODE, ...LLEGADAS, ...SHELL, ...SCENES, ...ART, ...CAT_FRAMES, ...SUB_FRAMES, ...NINA_VARIANTS,

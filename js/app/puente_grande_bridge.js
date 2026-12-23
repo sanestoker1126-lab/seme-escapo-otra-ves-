@@ -15,11 +15,18 @@
   }
   function open(){
     const p=panel(), f=frame(); if(!p||!f) return false;
-    settled = false;
+    settled = false; muestraVolver(true);
     p.hidden=false; document.body.classList.add('surviveOn');
     const launch = () => { p.hidden=false; document.body.classList.add('surviveOn'); f.src='puente_grande_sobrevive.html?'+query(); };
     if (skipArrival) launch(); else playArrival(launch);
     return true;
+  }
+  function muestraVolver(ve){ const b=document.getElementById('surviveBack'); if(b) b.hidden=!ve; }
+  /* V116.3 · Botón ATRÁS de Android: primero lo atiende la página (pausa, reanuda, cierra las marcas); si ya no hay nada que
+     cerrar en ella, se vuelve a las misiones. */
+  function back(){
+    let hecho=false; try { hecho=!!frame().contentWindow.PG_ATRAS(); } catch (_) { /* todavía está cargando */ }
+    if(!hecho) close();
   }
   function close(options){
     const p=panel(), f=frame(); if(!p||!f) return;
@@ -32,21 +39,28 @@
     if (!f || event.source !== f.contentWindow || !event.data || typeof event.data.type !== 'string') return;
     const data = event.data;
     if (data.type === 'puente_grande_ready') {
+      /* V116.3 · La página trae sus propias salidas (título, pausa y resultados). VOLVER tapaba la vida y, tocado a media
+         partida, la perdía sin preguntar. El foco pasa al juego para que el teclado sirva desde el principio. */
+      muestraVolver(!data.salida);
+      try { f.contentWindow.focus(); } catch (_) { /* sin foco no pasa nada */ }
       if (typeof callbacks.onReady === 'function') callbacks.onReady(data);
       return;
     }
     // V62 · El aviso «gira el teléfono» del extra permite volver a las misiones sin salir de la app.
     if (data.type === 'puente_grande_close') { close(); return; }
     if (data.type !== 'puente_grande_victory' && data.type !== 'puente_grande_gameover') return;
-    if (settled) return;
-    settled = true;
-    close({ notify: false });
+    /* V116.3 · Con «sigue» la página enseña el resultado y deja jugar OTRA VEZ; cerrará con puente_grande_close. */
+    if (!data.sigue) {
+      if (settled) return;
+      settled = true;
+      close({ notify: false });
+    }
     const cb = data.type === 'puente_grande_victory' ? callbacks.onVictory : callbacks.onGameover;
-    if (typeof cb === 'function') cb(data.stats || {});
+    if (typeof cb === 'function') cb(data.stats || {}, !!data.sigue);
   }
   root.CAMION = root.CAMION || {};
   root.CAMION.IntegratedSurvive = {
-    open, close,
+    open, close, back,
     get skipArrival() { return skipArrival; },
     set skipArrival(value) { skipArrival = !!value; },
     get options() { return options; }, set options(v) { options=v||null; }, query,
@@ -60,13 +74,13 @@
     const api = root.CAMION.IntegratedSurvive;
     if (typeof api.onClose === 'function') api.onClose();
   };
-  callbacks.onVictory = (stats) => {
+  callbacks.onVictory = (stats, sigue) => {
     const api = root.CAMION.IntegratedSurvive;
-    if (typeof api.onVictory === 'function') api.onVictory(stats);
+    if (typeof api.onVictory === 'function') api.onVictory(stats, sigue);
   };
-  callbacks.onGameover = (stats) => {
+  callbacks.onGameover = (stats, sigue) => {
     const api = root.CAMION.IntegratedSurvive;
-    if (typeof api.onGameover === 'function') api.onGameover(stats);
+    if (typeof api.onGameover === 'function') api.onGameover(stats, sigue);
   };
   callbacks.onReady = (data) => {
     const api = root.CAMION.IntegratedSurvive;

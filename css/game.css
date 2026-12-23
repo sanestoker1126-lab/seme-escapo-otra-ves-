@@ -261,7 +261,7 @@ body.lefty .ctl.cats{left:auto;right:-64px}
 @media(orientation:landscape) and (max-height:520px){.ctl.cats{left:-54px;top:2px;width:46px;height:46px}body.lefty .ctl.cats{right:-54px}}
 
 /* Puente Grande: Sobrevive · misión especial integrada */
-.survivePanel{position:fixed;inset:0;z-index:12000;background:#06070d;display:flex;flex-direction:column}
+.survivePanel{position:fixed;inset:0;z-index:12000;background:#06070d;display:flex;flex-direction:column;box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .survivePanel[hidden]{display:none}
 #surviveFrame{display:block;flex:1;width:100%;height:100%;border:0;background:#06070d}
 .surviveBack{position:absolute;z-index:2;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));padding:9px 13px;border:1px solid #e6d18a99;border-radius:10px;background:#111827dd;color:#fff3c4;font:800 11px/1 system-ui,sans-serif;letter-spacing:.04em;cursor:pointer;box-shadow:0 4px 18px #0009}

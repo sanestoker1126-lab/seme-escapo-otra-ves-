@@ -190,10 +190,11 @@ async function pruebasDibujos(browser) {
       const d = x.getImageData(0, 0, f[2], f[3]).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 200) n++;
       out.solidez[g] = Math.min(out.solidez[g] ?? 1, +(n / (f[2] * f[3])).toFixed(2));
     }
-    // Línea de armas: con una sola, su nombre; con todas, dentro de su caja y sin letra diminuta.
-    const linea = () => { const f = CX.fillText; let v = null; CX.fillText = function (t, x, y, ...r) { if (/^🔫/u.test(t)) v = { t, fin: Math.round(x + CX.measureText(t).width), letra: parseInt(/(\d+)px/.exec(CX.font)[1], 10) }; return f.call(CX, t, x, y, ...r); }; try { foto(); } finally { delete CX.fillText; } return v; };
+    // Armas y mejoras (V116.3, en HTML): cada una con su nivel, sin llegar al reloj ni al renglón de avisos.
+    const linea = () => { foto(); const a = [...document.querySelectorAll('#hud .armas span')], fin = Math.max(...a.map((e) => e.getBoundingClientRect().right)), c = document.querySelector('#hud .abajo').getBoundingClientRect(), r = document.querySelector('#hud .centro').getBoundingClientRect();
+      return { t: a.map((e) => e.textContent).join(' '), n: a.length, letra: Math.min(...a.map((e) => parseFloat(getComputedStyle(e).fontSize))), libre: Math.round(Math.min(c.left, r.left) - fin) }; };
     monta('cartel'); P.weapons = { pistola: 1 }; P.passives = {}; out.una = linea();
-    for (const k in WEAPONS) P.weapons[k] = 5; for (const k in PASSIVES) P.passives[k] = 3; out.todas = linea(); out.caja = pgHudBoxes().cajas.armas.x + pgHudBoxes().cajas.armas.w;
+    for (const k in WEAPONS) P.weapons[k] = 5; for (const k in PASSIVES) P.passives[k] = 3; out.todas = linea();
     return out;
   });
   check(r.quieta === 0, 'la escena de prueba no cambia sola · ' + r.quieta);
@@ -201,8 +202,8 @@ async function pruebasDibujos(browser) {
   for (const k in r.fuego) check(r.fuego[k].puntos > 100 && r.fuego[k].calidos >= 0.98, 'el fuego se ve como fuego (' + k + ') · ' + JSON.stringify(r.fuego[k]));
   check(r.soldados === 0, 'ningún soldado del atlas hace de fuego · ' + r.soldados);
   check(Object.values(r.solidez).every((v) => v >= 0.34), 'enemigos sólidos en cada cuadro · ' + JSON.stringify(r.solidez));
-  check(/Pistola 1/.test(r.una.t) && r.una.letra === 11, 'con un arma se lee su nombre · ' + JSON.stringify(r.una));
-  check(r.todas.fin <= r.caja && r.todas.letra >= 9, 'con todas las armas y mejoras la línea cabe en su caja · ' + JSON.stringify(r.todas) + ' de ' + r.caja);
+  check(r.una.n === 1 && r.una.t === '🔫1' && r.una.letra >= 15, 'con un arma se ve su icono y su nivel · ' + JSON.stringify(r.una));
+  check(r.todas.n === 12 && r.todas.libre >= 8 && r.todas.letra >= 12, 'con todas las armas y mejoras no llegan al reloj ni al aviso · ' + JSON.stringify(r.todas));
   check(page.errores.length === 0, 'dibujos sin errores: ' + (page.errores[0] || 'ninguno'));
   await page.context().close();
 }

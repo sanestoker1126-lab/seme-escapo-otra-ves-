@@ -26,27 +26,27 @@
   #rotate-hint small { font-size:10px; letter-spacing:.14em; color:#7f93ad; text-transform:uppercase; }
   #rotate-hint .rot-back { margin-top:6px; padding:13px 20px; border:1px solid rgba(255,212,99,.62); border-radius:8px; background:linear-gradient(180deg,#1a2438,#0c1322); color:#fff3c4; font:800 12px/1 'Cascadia Mono',ui-monospace,monospace; letter-spacing:.06em; box-shadow:0 8px 24px rgba(0,0,0,.55); min-height:44px; }
   @media (prefers-reduced-motion:reduce) { #rotate-hint .rot-phone, #rotate-hint .rot-phone:after { animation:none; } }
-  :root{--pg-ctl:1;--pg-text:1} body.lefty #combat-controls{right:auto;left:max(18px,env(safe-area-inset-left))} body.lefty #btn-music{right:auto;left:max(18px,env(safe-area-inset-left))} body.contrast #combat-controls .combat-button,body.contrast #btn-music{border-color:#fff;background:#000;color:#fff} #combat-controls { display:none; position:fixed; z-index:5; right:max(18px, env(safe-area-inset-right)); bottom:max(22px, env(safe-area-inset-bottom)); gap:12px; pointer-events:none; transform:scale(var(--pg-ctl)); transform-origin:bottom right; } body.lefty #combat-controls{transform-origin:bottom left}
-  body.in-game #combat-controls { display:flex; }
-  .combat-button { min-width:82px; min-height:66px; padding:8px 14px; border:1px solid rgba(255,255,255,.35); border-top-color:rgba(255,255,255,.65); border-radius:8px; color:#fff; font:800 calc(13px*var(--pg-text)) 'Outfit','Avenir Next',system-ui,sans-serif; letter-spacing:.06em; text-shadow:0 2px 3px #000; box-shadow:0 8px 22px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.25); touch-action:none; user-select:none; -webkit-user-select:none; pointer-events:auto; transition:transform .1s ease, filter .1s ease; }
-  .combat-button:active { transform:translateY(2px) scale(.97); filter:brightness(1.22); }
-  #btn-punch { background:linear-gradient(180deg,#bd2c3c,#661622); }
-  #btn-kick { background:linear-gradient(180deg,#ea8225,#82390b); }
-  #btn-dash { background:linear-gradient(180deg,#1e88a8,#0f3c52); }
-  #btn-music { display:none; position:fixed; z-index:5; right:max(18px, env(safe-area-inset-right)); bottom:calc(env(safe-area-inset-bottom, 0px) + 98px); min-height:44px; padding:8px 14px; border:1px solid rgba(255,255,255,.26); border-top-color:rgba(255,255,255,.45); border-radius:6px; background:linear-gradient(180deg,rgba(18,24,42,.9),rgba(9,13,24,.94)); color:#f4f8ff; font:800 calc(11px*var(--pg-text)) 'Cascadia Mono',ui-monospace,monospace; letter-spacing:.06em; box-shadow:0 8px 20px rgba(0,0,0,.5); touch-action:none; }
-  body.in-game #btn-music { display:block; }
-  .combat-key { display:block; margin-top:3px; font-size:10px; opacity:.85; }
-  @media (max-width:480px) { #combat-controls { right:max(12px, env(safe-area-inset-right)); bottom:max(16px, env(safe-area-inset-bottom)); gap:8px; } .combat-button { min-width:64px; min-height:56px; padding:6px 8px; font-size:11px; } }
+  :root{--pg-ctl:1;--pg-text:1}
 </style>
+<link rel="stylesheet" href="css/puente_grande.css?v=116.3.0">
 </head>
 <body>
 <canvas id="game"></canvas>
-<div id="combat-controls" role="group" aria-label="Controles de combate">
-  <button id="btn-dash" class="combat-button" type="button" aria-label="Esquivar, tecla Espacio">ESQUIVA<span class="combat-key">ESP</span></button>
-  <button id="btn-punch" class="combat-button" type="button" aria-label="Golpe o Sierra, tecla J">SIERRA<span class="combat-key">J</span></button>
-  <button id="btn-kick" class="combat-button" type="button" aria-label="Patada o Boomstick, tecla K">BOOM<span class="combat-key">K</span></button>
+<div id="hud" aria-hidden="true">
+  <div class="xp"><i></i></div>
+  <div class="izq"><div class="fila"><div class="nv"><small>NV</small><b>1</b></div><div class="vida"><u></u><i></i><b></b></div></div><div class="recarga"><i></i></div><div class="armas"></div></div>
+  <div class="centro"><b class="reloj">0:00</b><div class="noche"><i></i><span class="hitos"></span></div></div>
+  <div class="der"><div class="fila"><span class="bajas"></span><span class="dinero"></span></div><div class="horda"></div><div class="combo"></div></div>
+  <div class="abajo"><div class="jefe" hidden><b></b><span><i></i></span></div><div class="aviso" hidden></div></div>
 </div>
-<button id="btn-music" type="button" aria-label="Activar o silenciar música">♫ MÚSICA ON</button>
+<div id="palanca" aria-hidden="true"><i></i></div>
+<div id="combat-controls" role="group" aria-label="Controles de combate">
+  <button id="btn-dash" class="combat-button" type="button" aria-label="Esquivar" tabindex="-1"><span></span><b>ESQUIVA</b></button>
+  <button id="btn-punch" class="combat-button" type="button" aria-label="Golpe" tabindex="-1"><span></span><b>GOLPE</b></button>
+  <button id="btn-kick" class="combat-button" type="button" aria-label="Patada" tabindex="-1"><span></span><b>PATADA</b></button>
+</div>
+<button id="btn-pausa" type="button" aria-label="Pausa" tabindex="-1"></button>
+<div id="panel" role="dialog" aria-modal="true" hidden></div>
 <div id="rotate-hint" role="dialog" aria-modal="true" aria-labelledby="rotTitle">
   <div class="rot-phone" aria-hidden="true"></div>
   <h2 id="rotTitle">Sobrevive se juega <span>en horizontal</span></h2>
@@ -55,6 +55,7 @@
   <button class="rot-back" id="rotBack" type="button">← VOLVER A MISIONES</button>
 </div>
 <script src="js/app/spatial_grid.js?v=116.0.0"></script>
+<script src="js/app/puente_mando.js?v=116.3.0"></script>
 <script>
 'use strict';
 // ═════════════════════════════════════════════════════════════════════════════
@@ -71,28 +72,19 @@ _font=mm?mm[1]+(parseFloat(mm[2])*(typeof PG_OPTS!=='undefined'&&PG_OPTS.texto==
    todo el texto se dibujaba al tamaño por defecto (título diminuto del menú). */
 if(_fontDesc&&_fontDesc.set)_fontDesc.set.call(CX,_font);}});}catch(_){}
 let W = 960, H = 540, SCALE = 1;
-let TITLE_WORLD_CACHE = null;
+let TITLE_WORLD_CACHE = null, PG_FOTO = '';   // PG_FOTO: pantalla quieta que ya está dibujada
 /* V75 · Escala única de Puente: Sofía se dibuja a 72 px y el enemigo común queda
    entre 0,7× y 1,3× esa altura (antes la rata medía 34 px, 0,47×). El radio de
    contacto (r en ETYPES) no cambia: solo crece el dibujo, no la hitbox. */
 const PG_SOFIA_H = 72;
 const PG_GATE_X = 1600;   // puerta de Puente Grande en el centro de la arena (objetivo)
-/* V75 · Cajas del HUD en coordenadas del lienzo. La esquina superior izquierda
-   (x<204, y<46) queda libre para el botón «VOLVER A MISIONES» del juego
-   principal, que antes tapaba nivel y vida en escritorio y teléfono. */
-function pgHudBoxes() {
-  return { W, H, cajas: {
-    xp: { x: 204, y: 0, w: Math.max(0, W - 204), h: 18 },
-    vida: { x: 12, y: 52, w: 196, h: 18 },
-    armas: { x: 12, y: 76, w: 360, h: 20 },
-    aliados: { x: 12, y: 100, w: 360, h: 16 },
-    tiempo: { x: W / 2 - 80, y: 22, w: 160, h: 46 },
-    objetivo: { x: W / 2 - 200, y: H - 42, w: 400, h: 22 },
-    derecha: { x: W - 176, y: 22, w: 164, h: 78 },
-  } };
-}
+const PG_NOCHE = 15 * 60 * 60;   // 15 minutos en pasos de juego
 const PG_PARAMS = new URLSearchParams(location.search);
 const PG_QA = PG_PARAMS.has('qa');
+/* V116.3 · Mando y paneles viven en js/app/puente_mando.js y js/app/puente_ui.js; aquí quedan las reglas del juego. */
+let MANDO = null, PG_UI = null;
+const PG_DENTRO = PG_PARAMS.get('integrado') === '1' && window.parent !== window;   // abierto dentro del juego principal
+function pgAvisa(type, mas) { if (PG_DENTRO) window.parent.postMessage({ type, ...mas }, '*'); }
 const PG_OPTS=(()=>{const pick=(k,list,d)=>list.includes(PG_PARAMS.get(k))?PG_PARAMS.get(k):d;const num=(k,d)=>{const n=+PG_PARAMS.get(k);return Number.isFinite(n)?Math.max(0,Math.min(100,n)):d;};const reduced=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);const shake=pick('shake',['normal','suave','no'],'normal');return{dificultad:pick('dificultad',['facil','normal','dificil'],null),shake,botones:pick('botones',['chico','normal','grande'],'normal'),zurdos:PG_PARAMS.get('zurdos')==='1',texto:pick('texto',['normal','grande'],'normal'),musica:num('musica',100),efectos:num('efectos',100),vib:PG_PARAMS.get('vib')!=='0',calm:PG_PARAMS.get('calm')==='1'||shake==='no'||reduced,contraste:PG_PARAMS.get('contraste')==='1',calidad:pick('calidad',['auto','alta','rendimiento'],'auto')};})();
 const PG_SHAKE=PG_OPTS.calm?0:PG_OPTS.shake==='suave'?0.45:1;
 function pgVibrate(p){if(PG_OPTS.vib&&navigator.vibrate)try{navigator.vibrate(p);}catch(_){}}
@@ -102,7 +94,7 @@ window.addEventListener('resize',pgApplyDomOptions);
    Puente Grande se quedaba lento sin remedio. Sigue la opción «Calidad gráfica» del juego: automática se ajusta sola,
    MÁXIMA y el 4K elegido no se tocan, y RENDIMIENTO queda fijo en 0,7. */
 const ADAPTIVE = { enabled: PG_OPTS.calidad === 'auto', metrics: PG_QA && (PG_PARAMS.has('metrics') || PG_PARAMS.has('stress')), stressUntil: 0, stressMs: 0, ema: 16.667, frame: 16.667, fps: 60, quality: PG_OPTS.calidad === 'rendimiento' ? 0.7 : 1, slow: 0, fast: 0, cooldown: 0, hold: 0, last: 0, history: [], overlay: null };
-const ROT = { on: false, autoPaused: false };
+const ROT = { on: false };   // al enderezar el teléfono la partida espera en pausa, no arranca de golpe
 function applyRotateHint(on) {
   const hint = document.getElementById('rotate-hint');
   if (!hint) return;
@@ -112,15 +104,7 @@ function applyRotateHint(on) {
   try { game = GAME; } catch (_) { game = null; }      // GAME es const y aún está en la zona temporal de carga
   try { ac = AC; } catch (_) { ac = null; }
   if (!game) return;
-  if (ROT.on && game.state === 'PLAY') {
-    game.state = 'PAUSE';
-    if (ac && ac.pauseMusic) ac.pauseMusic();
-    ROT.autoPaused = true;
-  } else if (!ROT.on && ROT.autoPaused && game.state === 'PAUSE') {
-    game.state = 'PLAY';
-    if (ac && ac.startMusic) ac.startMusic();
-    ROT.autoPaused = false;
-  }
+  if (ROT.on && game.state === 'PLAY') { game.state = 'PAUSE'; if (ac) ac.pauseMusic(); }
 }
 function resize() {
   const aw = window.innerWidth, ah = window.innerHeight;
@@ -139,7 +123,7 @@ function resize() {
   /* V116.2 · Suavizado: sin él, personajes, coches y muros se ampliaban a cuadros (sierra y motas en el teléfono). */
   CX.imageSmoothingEnabled = true;
   CX.miterLimit = 2;   // V116.1.1: el contorno de las letras sacaba púas en los ángulos agudos; las esquinas rectas no cambian
-  TITLE_WORLD_CACHE = null;
+  TITLE_WORLD_CACHE = null; PG_FOTO = '';
   applyRotateHint(ah > aw * 1.02);
 }
 window.addEventListener('resize', resize); resize();
@@ -183,7 +167,7 @@ window.PUENTE_QA = PG_QA ? {vida112: { mural: 'agave-sol', alambre: true, garita
  setPos(x,y){P.x=x;P.y=y;cam.x=Math.max(0,Math.min(ARENA.w-W,P.x-W/2));cam.y=Math.max(-40,Math.min(ARENA.h-H+60,P.y-H*0.58));draw();return this.state;},
  escala(){const enemigos={};for(const k in ETYPES)enemigos[k]=Math.round(ETYPES[k].h*(ETYPES[k].boss?1.15:1)/PG_SOFIA_H*100)/100;
    return{sofia:PG_SOFIA_H,enemigos,jefes:Object.keys(ETYPES).filter(k=>ETYPES[k].boss)};},
- hudBoxes(){return pgHudBoxes();},
+ hudBoxes(){PG_UI.pinta();return PG_UI.cajas();},
  finish(won){endRun(!!won);draw();return this.state;},
  levelup(){choices=upgradePool();GAME.state='LEVELUP';draw();return this.state;},
  title(ranking){GAME.state='TITLE';GAME.showRanking=!!ranking;draw();return this.state;},
@@ -196,7 +180,20 @@ window.PUENTE_QA = PG_QA ? {vida112: { mural: 'agave-sol', alambre: true, garita
 
 // ── ATLAS ────────────────────────────────────────────────────────────────────
 const MAN = {"player":{"img":"atlas_nina_inline","anims":{"idle":{"frames":[[0,0,240,240],[240,0,240,240],[480,0,240,240],[720,0,240,240]],"fps":5,"loop":true},"walk":{"frames":[[0,240,240,240],[240,240,240,240],[480,240,240,240],[720,240,240,240]],"fps":11,"loop":true},"run":{"frames":[[0,480,240,240],[240,480,240,240],[480,480,240,240],[720,480,240,240]],"fps":14,"loop":true},"fast_run":{"frames":[[0,720,240,240],[240,720,240,240],[480,720,240,240],[720,720,240,240]],"fps":16,"loop":true},"jump":{"frames":[[960,0,240,240],[1200,0,240,240],[1440,0,240,240],[1680,0,240,240]],"fps":12,"loop":false},"fall":{"frames":[[960,240,240,240],[1200,240,240,240],[1440,240,240,240],[1680,240,240,240]],"fps":9,"loop":true},"dash":{"frames":[[960,480,240,240],[1200,480,240,240],[1440,480,240,240],[1680,480,240,240]],"fps":14,"loop":true},"climb_wallslide":{"frames":[[960,720,240,240],[1200,720,240,240],[1440,720,240,240],[1680,720,240,240]],"fps":8,"loop":true},"punch":{"frames":[[0,960,240,240],[240,960,240,240],[480,960,240,240],[720,960,240,240]],"fps":18,"loop":false},"kick":{"frames":[[0,1200,240,240],[240,1200,240,240],[480,1200,240,240],[720,1200,240,240]],"fps":18,"loop":false},"combo":{"frames":[[0,1440,240,240],[240,1440,240,240],[480,1440,240,240],[720,1440,240,240]],"fps":18,"loop":false},"shoot":{"frames":[[0,1680,240,240],[240,1680,240,240],[480,1680,240,240],[720,1680,240,240]],"fps":16,"loop":true},"hurt":{"frames":[[960,960,240,240],[1200,960,240,240],[1440,960,240,240],[1680,960,240,240]],"fps":12,"loop":false},"defeated":{"frames":[[960,1200,240,240],[1200,1200,240,240],[1440,1200,240,240],[1680,1200,240,240]],"fps":8,"loop":false},"recovery":{"frames":[[960,1440,240,240],[1200,1440,240,240],[1440,1440,240,240],[1680,1440,240,240]],"fps":8,"loop":false},"crouch":{"frames":[[960,1680,240,240],[1200,1680,240,240],[1440,1680,240,240],[1680,1680,240,240]],"fps":8,"loop":true},"wallslide":{"frames":[[960,720,240,240],[1200,720,240,240],[1440,720,240,240],[1680,720,240,240]],"fps":8,"loop":true},"climb":{"frames":[[960,720,240,240],[1200,720,240,240],[1440,720,240,240],[1680,720,240,240]],"fps":8,"loop":true},"attack":{"frames":[[0,960,240,240],[240,960,240,240],[480,960,240,240],[720,960,240,240]],"fps":18,"loop":false},"pound":{"frames":[[0,1440,240,240],[240,1440,240,240],[480,1440,240,240],[720,1440,240,240]],"fps":12,"loop":false},"dead":{"frames":[[960,1200,240,240],[1200,1200,240,240],[1440,1200,240,240],[1680,1200,240,240]],"fps":8,"loop":false}}},"cjng":{"img":"atlas_enem2","anims":{"idle":{"frames":[[245,154,71,104],[318,154,71,104],[391,154,71,104],[464,154,73,104],[539,154,71,104]],"fps":6,"loop":true},"walk":{"frames":[[612,154,69,104],[683,154,74,104],[759,154,74,104],[835,154,73,104],[910,154,63,104],[86,306,64,104]],"fps":10,"loop":true},"run":{"frames":[[240,306,100,104],[342,306,99,104],[443,306,90,104],[535,306,77,104],[108,836,104,102],[214,941,104,94],[614,306,85,104]],"fps":14,"loop":true},"shoot":{"frames":[[701,306,100,104],[638,1124,104,43],[744,941,104,83]],"fps":12,"loop":true},"hurt":{"frames":[[870,730,78,103],[803,306,80,104]],"fps":10,"loop":false},"dead":{"frames":[[638,1039,104,67],[320,1124,104,53],[2,1189,104,42],[744,1124,104,43]],"fps":7,"loop":false}}},"muni":{"img":"atlas_enem2","anims":{"idle":{"frames":[[885,306,62,104],[949,306,61,104],[2,412,62,104],[66,412,62,104],[130,412,63,104]],"fps":6,"loop":true},"walk":{"frames":[[195,412,67,104],[264,412,65,104],[331,412,67,104],[400,412,67,104],[469,412,67,104],[610,412,66,104],[678,412,66,104]],"fps":10,"loop":true},"run":{"frames":[[746,412,76,104],[824,412,84,104],[910,412,83,104],[2,518,84,104],[88,518,83,104],[173,518,72,104],[247,518,75,104],[324,518,77,104]],"fps":14,"loop":true},"shoot":{"frames":[[403,518,95,104],[850,941,103,83],[2,1039,104,83],[500,518,97,104]],"fps":12,"loop":true},"hurt":{"frames":[[599,518,76,104],[677,518,82,104],[761,518,82,104],[638,836,104,99]],"fps":10,"loop":false},"dead":{"frames":[[532,1124,104,51],[850,1124,104,43],[108,1189,104,39],[214,1189,104,39],[320,1189,104,29]],"fps":7,"loop":false}}},"band":{"img":"atlas_enem2","anims":{"idle":{"frames":[[845,518,97,104],[2,624,87,104]],"fps":6,"loop":true},"walk":{"frames":[[214,836,104,102],[850,836,104,96]],"fps":10,"loop":true},"shoot":{"frames":[[850,1039,104,63],[2,1124,104,63]],"fps":12,"loop":true},"hurt":{"frames":[[320,836,104,102]],"fps":10,"loop":false},"dead":{"frames":[[426,1189,104,26]],"fps":7,"loop":false},"run":{"frames":[[91,624,104,104]],"fps":14,"loop":true}}},"parca":{"img":"atlas_enem2","anims":{"idle":{"frames":[[532,941,104,92],[197,624,89,104],[288,624,71,104],[361,624,68,104]],"fps":6,"loop":true},"walk":{"frames":[[320,941,104,94],[426,941,104,94],[426,836,104,100]],"fps":10,"loop":true},"attack":{"frames":[[108,1124,104,62],[532,1039,104,70],[214,1124,104,57],[320,1039,104,72]],"fps":12,"loop":false},"cast":{"frames":[[485,624,64,104],[2,941,104,96],[551,624,99,104],[652,624,94,104]],"fps":10,"loop":true},"hurt":{"frames":[[744,836,104,99],[532,836,104,100],[638,941,104,89]],"fps":10,"loop":false},"dead":{"frames":[[108,1039,104,76],[426,1039,104,72],[214,1039,104,74],[426,1124,104,52]],"fps":7,"loop":false}}},"cerdo":{"img":"atlas_enem2","anims":{"idle":{"frames":[[748,624,76,104],[826,624,74,104],[902,624,64,104],[2,730,80,104],[84,730,74,104]],"fps":6,"loop":true},"walk":{"frames":[[160,730,96,104],[258,730,66,104],[326,730,84,104]],"fps":10,"loop":true}}},"rata":{"img":"atlas_enem2","anims":{"idle":{"frames":[[412,730,56,104],[470,730,54,104],[526,730,56,104],[584,730,53,104]],"fps":6,"loop":true},"walk":{"frames":[[639,730,56,104],[697,730,58,104],[757,730,55,104],[814,730,54,104]],"fps":10,"loop":true}}},"troca":{"img":"atlas_enem2","anims":{"idle":{"frames":[[2,2,87,150],[91,2,90,150],[183,2,126,150],[311,2,95,150]],"fps":6,"loop":true},"shoot":{"frames":[[408,2,80,150],[490,2,89,150],[581,2,80,150],[663,2,81,150]],"fps":12,"loop":true},"wreck":{"frames":[[746,2,86,150],[834,2,86,150],[2,154,107,150],[111,154,132,138]],"fps":1,"loop":true}}},"citypx":{"img":"atlas_city2","anims":{"tinaco":{"frames":[[2,2,163,200]],"fps":1,"loop":true},"aire_ac":{"frames":[[589,204,200,163]],"fps":1,"loop":true},"antena":{"frames":[[167,2,165,200]],"fps":1,"loop":true},"ventila":{"frames":[[334,2,139,200]],"fps":1,"loop":true},"puerta_azotea":{"frames":[[475,2,59,200]],"fps":1,"loop":true},"escalera_metal":{"frames":[[406,204,181,179]],"fps":1,"loop":true},"muro_bloque":{"frames":[[116,1114,200,106]],"fps":1,"loop":true},"cono":{"frames":[[755,2,124,193]],"fps":1,"loop":true},"valla_policia":{"frames":[[506,395,200,132]],"fps":1,"loop":true},"block_cemento":{"frames":[[2,395,200,141]],"fps":1,"loop":true},"tambo":{"frames":[[536,2,133,200]],"fps":1,"loop":true},"basura":{"frames":[[708,395,200,132]],"fps":1,"loop":true},"caja_madera":{"frames":[[2,204,200,189]],"fps":1,"loop":true},"cofre":{"frames":[[204,204,200,180]],"fps":1,"loop":true},"reja_alambre":{"frames":[[791,204,200,143]],"fps":1,"loop":true},"poste_luz":{"frames":[[671,2,82,200]],"fps":1,"loop":true},"patrulla_sedan":{"frames":[[2,538,300,118]],"fps":1,"loop":true},"troca_cjng":{"frames":[[204,395,300,140]],"fps":1,"loop":true}}},"fed":{"img":"atlas_city2","anims":{"idle":{"frames":[[304,538,56,112],[362,538,57,112],[421,538,56,112],[479,538,56,112]],"fps":5,"loop":true},"walk":{"frames":[[537,538,64,112],[603,538,72,112],[677,538,79,112],[758,538,77,112],[428,1000,75,111],[837,538,78,112]],"fps":10,"loop":true},"attack":{"frames":[[917,538,73,112],[2,1326,112,91],[116,1225,112,97]],"fps":14,"loop":false},"shoot":{"frames":[[344,1326,112,89],[2,658,109,112],[113,658,103,112]],"fps":12,"loop":true},"block":{"frames":[[218,658,80,112],[505,1000,92,111]],"fps":4,"loop":true},"jump":{"frames":[[300,658,86,112]],"fps":8,"loop":false},"hurt":{"frames":[[388,658,85,112],[686,1225,112,95]],"fps":10,"loop":false},"dead":{"frames":[[800,1326,112,76],[800,1419,112,27]],"fps":7,"loop":false}}},"diablo":{"img":"atlas_city2","anims":{"idle":{"frames":[[475,658,57,112],[534,658,57,112],[593,658,64,112],[659,658,56,112]],"fps":5,"loop":true},"walk":{"frames":[[717,658,84,112],[803,658,79,112],[884,658,82,112]],"fps":10,"loop":true},"attack":{"frames":[[2,772,110,112],[545,1114,112,104],[230,1225,112,97],[2,1225,112,99]],"fps":14,"loop":false},"kick":{"frames":[[599,1000,111,111],[114,772,111,112]],"fps":14,"loop":false},"hurt":{"frames":[[227,772,92,112],[321,772,96,112]],"fps":10,"loop":false},"block":{"frames":[[2,1114,112,109],[419,772,90,112]],"fps":4,"loop":true},"jump":{"frames":[[511,772,94,112],[607,772,92,112]],"fps":8,"loop":false},"cast":{"frames":[[701,772,106,112],[2,1419,112,72],[116,1419,112,68],[344,1419,112,55]],"fps":10,"loop":true}}},"biker":{"img":"atlas_city2","anims":{"idle":{"frames":[[809,772,56,112],[867,772,58,112],[927,772,57,112],[2,886,55,112]],"fps":5,"loop":true},"walk":{"frames":[[59,886,73,112],[134,886,69,112],[205,886,70,112]],"fps":10,"loop":true},"attack":{"frames":[[277,886,86,112],[800,1225,112,95],[458,1225,112,96],[773,1114,112,100]],"fps":14,"loop":false},"kick":{"frames":[[365,886,99,112],[466,886,95,112]],"fps":14,"loop":false},"jump":{"frames":[[563,886,85,112],[344,1225,112,97]],"fps":8,"loop":false},"hurt":{"frames":[[650,886,84,112],[736,886,95,112]],"fps":10,"loop":false},"shoot":{"frames":[[458,1326,112,85],[572,1326,112,83]],"fps":12,"loop":true},"cast":{"frames":[[318,1114,112,105],[230,1419,112,58]],"fps":10,"loop":true}}},"mach":{"img":"atlas_city2","anims":{"idle":{"frames":[[833,886,51,112],[886,886,51,112],[939,886,48,112],[2,1000,55,112]],"fps":5,"loop":true},"walk":{"frames":[[712,1000,73,111],[787,1000,84,111]],"fps":10,"loop":true},"attack":{"frames":[[59,1000,80,112],[116,1326,112,91],[887,1114,112,100],[432,1114,111,105]],"fps":14,"loop":false},"shoot":{"frames":[[230,1326,112,91],[572,1225,112,96]],"fps":12,"loop":true},"jump":{"frames":[[141,1000,100,112],[686,1326,112,80]],"fps":8,"loop":false},"hurt":{"frames":[[243,1000,70,112],[659,1114,112,102]],"fps":10,"loop":false},"dead":{"frames":[[873,1000,100,111],[458,1419,112,52],[315,1000,111,112],[572,1419,112,50],[686,1419,112,31],[2,1493,112,25]],"fps":7,"loop":false}}},"parallax4":{"img":"atlas_parallax4","anims":{"far":{"frames":[[0,0,1280,588]],"fps":1,"loop":true},"mid":{"frames":[[0,590,1280,449]],"fps":1,"loop":true},"street":{"frames":[[0,1041,1280,563]],"fps":1,"loop":true}}},"roadtex":{"img":"atlas_road","anims":{"banqueta":{"frames":[[0,0,736,205]],"fps":1,"loop":true},"asfalto":{"frames":[[0,207,372,327]],"fps":1,"loop":true},"cruce":{"frames":[[0,536,148,327]],"fps":1,"loop":true}}},"props2":{"img":"atlas_props2","anims":{"semaforo_full":{"frames":[[2,2,115,340]],"fps":1,"loop":true},"torre_fuego":{"frames":[[119,2,150,340]],"fps":1,"loop":true},"poste_senales":{"frames":[[271,2,196,340]],"fps":1,"loop":true},"poste_senales_b":{"frames":[[469,2,129,340]],"fps":1,"loop":true},"rascacielos":{"frames":[[600,2,76,340]],"fps":1,"loop":true},"explosion_hongo":{"frames":[[678,2,340,328]],"fps":1,"loop":true},"explosion_naranja":{"frames":[[2,344,340,323]],"fps":1,"loop":true},"pemex_totem":{"frames":[[344,344,181,310]],"fps":1,"loop":true},"fachada_balcones":{"frames":[[527,344,340,249]],"fps":1,"loop":true},"explosion_escombro":{"frames":[[2,669,273,229]],"fps":1,"loop":true},"pemex_techo":{"frames":[[277,669,340,228]],"fps":1,"loop":true},"luces_patrulla":{"frames":[[619,669,340,191]],"fps":1,"loop":true},"casa_a":{"frames":[[2,900,63,152]],"fps":1,"loop":true},"casa_b":{"frames":[[67,900,70,143]],"fps":1,"loop":true},"ladrillo_rojo":{"frames":[[139,900,140,140]],"fps":1,"loop":true},"oxxo_tienda":{"frames":[[281,900,340,138]],"fps":1,"loop":true},"ladrillo_oscuro":{"frames":[[623,900,136,136]],"fps":1,"loop":true},"ladrillo_tile":{"frames":[[761,900,128,128]],"fps":1,"loop":true},"ladrillo_tile_oscuro":{"frames":[[891,900,128,128]],"fps":1,"loop":true},"muro_piedra":{"frames":[[2,1054,340,45]],"fps":1,"loop":true}}},"powers":{"img":"atlas_powers","anims":{"dash_burst":{"frames":[[2,2,332,119],[336,2,80,148],[418,2,75,148],[495,2,207,151]],"fps":16,"loop":false},"vortex":{"frames":[[704,2,258,148],[2,155,250,117]],"fps":10,"loop":true},"blue_pillar":{"frames":[[254,155,79,149]],"fps":8,"loop":false},"fireball":{"frames":[[335,155,48,44],[385,155,56,63]],"fps":12,"loop":true},"fire_tornado":{"frames":[[443,155,57,46],[502,155,55,62],[559,155,34,68],[595,155,49,69]],"fps":12,"loop":true},"fire_throw":{"frames":[[646,155,44,69],[692,155,52,68]],"fps":10,"loop":false},"fire_pillar":{"frames":[[746,155,39,68],[787,155,48,68]],"fps":8,"loop":true}}}};
+/* V116.3 · Aliados con su arte pintado (las láminas de la historia). «shoot» no corre sola: cada tiro escoge su cuadro. */
+Object.assign(MAN, {
+  stoker: { img: 'aliados', anims: { idle: { fps: 2, loop: true, frames: [[0,0,174,242]] },
+    walk: { fps: 7, loop: true, frames: [[174,0,174,242],[0,0,174,242],[522,0,174,242],[348,0,174,242]] },
+    shoot: { fps: 60, loop: true, frames: [[696,0,174,242],[870,0,174,242]] } } },
+  viridiana: { img: 'aliados', anims: { idle: { fps: 2, loop: true, frames: [[0,242,250,203],[1000,242,250,203]] },
+    walk: { fps: 6, loop: true, frames: [[0,242,250,203],[1000,242,250,203]] },
+    shoot: { fps: 60, loop: true, frames: [[750,242,250,203],[250,242,250,203],[500,242,250,203]] } } },
+  nino: { img: 'aliados', anims: { idle: { fps: 2, loop: true, frames: [[0,445,166,134],[166,445,166,134]] },
+    walk: { fps: 10, loop: true, frames: [[332,445,166,134],[498,445,166,134],[664,445,166,134],[830,445,166,134],[996,445,166,134],[1162,445,166,134]] },
+    shoot: { fps: 60, loop: true, frames: [[1494,445,166,134],[1328,445,166,134]] } } }
+});
 const PATHS = {
+  aliados:        'assets/puente_grande/player/aliados.webp',
   atlas_player2:  'assets/puente_grande/player/atlas_player.webp',
   atlas_enem2:    'assets/puente_grande/enemies/atlas_enem2.webp',
   atlas_city2:    'assets/puente_grande/props/atlas_city2.webp',
@@ -35997,117 +35994,9 @@ const AC = {
     return this.musicOn;
   }
 };
-// ── INPUT: teclado + joystick tactil ─────────────────────────────────────────
-const Input = {
-  keys: {}, joy: { on: false, sx: 0, sy: 0, dx: 0, dy: 0, id: -1 },
-  axis() {
-    let x = 0, y = 0;
-    if (this.keys['arrowleft'] || this.keys['a']) x -= 1;
-    if (this.keys['arrowright'] || this.keys['d']) x += 1;
-    if (this.keys['arrowup'] || this.keys['w']) y -= 1;
-    if (this.keys['arrowdown'] || this.keys['s']) y += 1;
-    if (this.joy.on) {
-      const dx = this.joy.dx, dy = this.joy.dy, m = Math.hypot(dx, dy);
-      if (m > 8) { x = dx / Math.max(m, 42) ; y = dy / Math.max(m, 42); }
-    }
-    const m2 = Math.hypot(x, y);
-    if (m2 > 1) { x /= m2; y /= m2; }
-    return [x, y];
-  }
-};
-window.addEventListener('keydown', e => {
-  const key = e.key.toLowerCase(), wasDown = !!Input.keys[key];
-  Input.keys[key] = true; AC.init();
-  if (['arrowleft','arrowright','arrowup','arrowdown',' ','j','k'].includes(key)) e.preventDefault();
-  if (!wasDown && GAME.state === 'PLAY' && key === 'j') performMeleeAttack('punch');
-  if (!wasDown && GAME.state === 'PLAY' && key === 'k') performMeleeAttack('kick');
-  if (!wasDown && GAME.state === 'PLAY' && (key === ' ' || key === 'shift')) performDash();
-  if (!wasDown && GAME.state === 'PLAY' && key === 'm') updateMusicButton(AC.toggleMusic());
-  if (!wasDown && GAME.state === 'TITLE' && key === 'm') toggleGameMode();
-  if (!wasDown && GAME.state === 'TITLE' && ['1','2','3'].includes(key)) setDifficulty(['easy','normal','hard'][+key-1]);
-  if (GAME.state === 'TITLE' && (key === ' ' || key === 'enter')) startRun();
-  if (GAME.state === 'TITLE' && key === 'r') {
-    if (confirm('¿Borrar récords y progreso guardado de Sobrevive?')) { clearSavedProgress(); }
-  }
-  if (GAME.state === 'TITLE' && key === 'l') GAME.showRanking = !GAME.showRanking;
-  if (key === 'p' || key === 'escape') togglePause();
-  if (GAME.state === 'LEVELUP' && ['1','2','3'].includes(key)) pickUpgrade(+key-1);
-  if (GAME.state === 'SHOP' && ['1','2','3','4','5'].includes(key)) buyShopUpgrade(+key - 1);
-  if (GAME.state === 'SHOP' && ['6','7','8'].includes(key)) buyGear(+key - 6);
-  if (GAME.state === 'SHOP' && (key === ' ' || key === 'enter')) continueFromShop();
-  if (GAME.state === 'OVER' && (key === ' ' || key === 'enter')) GAME.state='TITLE';
-});
-window.addEventListener('keyup', e => { Input.keys[e.key.toLowerCase()] = false; });
-window.addEventListener('blur', () => { Input.keys = {}; Input.joy.on = false; Input.joy.id = -1; });
-for (const [id, kind] of [['btn-punch','punch'],['btn-kick','kick']]) {
-  document.getElementById(id).addEventListener('pointerdown', e => {
-    e.preventDefault(); e.stopPropagation(); AC.init(); performMeleeAttack(kind);
-  });
-}
-const dashBtn = document.getElementById('btn-dash');
-if (dashBtn) dashBtn.addEventListener('pointerdown', e => {
-  e.preventDefault(); e.stopPropagation(); AC.init(); performDash();
-});
-function updateMusicButton(on) {
-  const button = document.getElementById('btn-music');
-  button.textContent = on ? '♫ MÚSICA ON' : '♫ MÚSICA OFF';
-  button.setAttribute('aria-pressed', String(on));
-}
-document.getElementById('btn-music').addEventListener('pointerdown', e => {
-  e.preventDefault(); e.stopPropagation(); AC.init(); updateMusicButton(AC.toggleMusic());
-});
-const rotBackBtn = document.getElementById('rotBack');
-if (rotBackBtn) rotBackBtn.addEventListener('click', () => {
-  try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'puente_grande_close' }, '*'); } catch (_) { /* sin padre */ }
-});
-function cvPos(t) { const r = CV.getBoundingClientRect(); return [ (t.clientX - r.left) * W / r.width, (t.clientY - r.top) * H / r.height ]; }
-CV.addEventListener('touchstart', e => {
-  e.preventDefault(); AC.init();
-  for (const t of e.changedTouches) {
-    const [x, y] = cvPos(t);
-  if (GAME.state === 'TITLE') {
-    const rr = progressResetRect(), lr = rankingRect(), mr = modeButtonRect();
-    if (GAME.showRanking) { if (x >= lr.x && x <= lr.x + lr.w && y >= lr.y && y <= lr.y + lr.h) GAME.showRanking = false; return; }
-    if (x >= mr.x && x <= mr.x + mr.w && y >= mr.y && y <= mr.y + mr.h) { toggleGameMode(); return; }
-    if (x >= lr.x && x <= lr.x + lr.w && y >= lr.y && y <= lr.y + lr.h) { GAME.showRanking = true; return; }
-    if (x >= rr.x && x <= rr.x + rr.w && y >= rr.y && y <= rr.y + rr.h) {
-      if (confirm('¿Borrar récords y progreso guardado de Sobrevive?')) clearSavedProgress();
-      return;
-    }
-    if (selectDifficultyAt(x,y)) return;
-    startRun(); return;
-  }
-    if (GAME.state === 'OVER') { GAME.state = 'TITLE'; return; }
-    if (GAME.state === 'SHOP') { shopAt(x, y); return; }
-    if (GAME.state === 'LEVELUP') { const i = Math.floor((y - H*0.30) / (H*0.17)); if (i>=0&&i<3) pickUpgrade(i); return; }
-    if (GAME.state === 'PLAY' && x > W - 70 && y < 60) { togglePause(); return; }
-    if (GAME.state === 'PAUSE') { togglePause(); return; }
-    if (Input.joy.id < 0) { Input.joy.on = true; Input.joy.id = t.identifier; Input.joy.sx = x; Input.joy.sy = y; Input.joy.dx = 0; Input.joy.dy = 0; }
-  }
-}, { passive: false });
-CV.addEventListener('touchmove', e => {
-  e.preventDefault();
-  for (const t of e.changedTouches) if (t.identifier === Input.joy.id) {
-    const [x, y] = cvPos(t);
-    Input.joy.dx = x - Input.joy.sx; Input.joy.dy = y - Input.joy.sy;
-  }
-}, { passive: false });
-CV.addEventListener('touchend', e => {
-  for (const t of e.changedTouches) if (t.identifier === Input.joy.id) { Input.joy.on = false; Input.joy.id = -1; }
-});
-CV.addEventListener('mousedown', e => {
-  AC.init();
-  if (GAME.state === 'TITLE') {
-    const [x,y] = cvPos(e), rr = progressResetRect(), lr = rankingRect(), mr = modeButtonRect();
-    if (GAME.showRanking) { if (x >= lr.x && x <= lr.x + lr.w && y >= lr.y && y <= lr.y + lr.h) GAME.showRanking = false;
-    } else if (x >= mr.x && x <= mr.x + mr.w && y >= mr.y && y <= mr.y + mr.h) toggleGameMode();
-    else if (x >= lr.x && x <= lr.x + lr.w && y >= lr.y && y <= lr.y + lr.h) GAME.showRanking = true;
-    else if (x >= rr.x && x <= rr.x + rr.w && y >= rr.y && y <= rr.y + rr.h) {
-      if (confirm('¿Borrar récords y progreso guardado de Sobrevive?')) clearSavedProgress();
-    } else if (!selectDifficultyAt(x,y)) startRun();
-  } else if (GAME.state === 'OVER') GAME.state = 'TITLE';
-  else if (GAME.state === 'SHOP') shopAt(...cvPos(e));
-});
+// ── MANDO ────────────────────────────────────────────────────────────────────
+// Los dedos, el teclado y el mando de consola se leen en js/app/puente_mando.js; aquí solo se pregunta hacia dónde.
+const Input = { keys: {}, axis() { return MANDO ? MANDO.direccion() : [0, 0]; } };
 
 // ── ESTADO GLOBAL ────────────────────────────────────────────────────────────
 const DIFFICULTIES = {
@@ -36157,7 +36046,7 @@ const SAVED = readProgress();
 const GAME = {
   state: 'TITLE', mode: (SAVED.mode === 'ash' ? 'ash' : 'cartel'),   // V116.1: la calle por defecto; el Asilo se elige con M
   time: 0, tick: 0, shake: 0, flash: 0, hitStop: 0,
-  combo: 0, comboT: 0, comboBest: 0, hordeMessage: '', hordeMessageT: 0,
+  combo: 0, comboT: 0, comboBest: 0, hordeMessage: '',
   difficulty: DIFFICULTIES[SAVED.difficulty] ? SAVED.difficulty : 'normal',
   kills: 0, best: SAVED.best || 0, bestTime: SAVED.bestTime || 0,
   totalRuns: SAVED.totalRuns || 0, totalKills: SAVED.totalKills || 0,
@@ -36194,29 +36083,12 @@ function clearSavedProgress() {
   GAME.shopLevels = Object.fromEntries(SHOP_DEFS.map(d => [d.id, 0]));
   AC.sfx('resume');
 }
-/* V116.1 · Fila inferior del título con tres botones del mismo tamaño: RANKING · MODO · BORRAR. */
-function pgTitleRowRect(i) {
-  const bw = Math.min(196, (W - 48) / 3), gap = 12, total = bw * 3 + gap * 2;
-  return { x: (W - total) / 2 + i * (bw + gap), y: H * 0.875, w: bw, h: 25 };
-}
-function modeButtonRect() { return pgTitleRowRect(1); }
 function toggleGameMode() {
   GAME.mode = GAME.mode === 'ash' ? 'cartel' : 'ash';
   TITLE_WORLD_CACHE = null;
-  syncCombatLabels();
   persistProgress();
   AC.sfx('resume');
 }
-syncCombatLabels();
-function syncCombatLabels() {
-  const ash = GAME.mode === 'ash';
-  const bp = document.getElementById('btn-punch');
-  const bk = document.getElementById('btn-kick');
-  if (bp) bp.innerHTML = (ash ? 'SIERRA' : 'GOLPE') + '<span class="combat-key">J</span>';
-  if (bk) bk.innerHTML = (ash ? 'BOOM' : 'PATADA') + '<span class="combat-key">K</span>';
-}
-function progressResetRect() { return pgTitleRowRect(2); }
-function rankingRect() { return pgTitleRowRect(0); }
 function getDifficulty() { return DIFFICULTIES[GAME.difficulty] || DIFFICULTIES.normal; }
 function setDifficulty(id) {
   if (!DIFFICULTIES[id]) return false;
@@ -36224,30 +36096,18 @@ function setDifficulty(id) {
   persistProgress();
   return true;
 }
-function difficultyButtonRect(i) {
-  const bw=Math.min(196,W*0.27), gap=12, total=bw*3+gap*2, h=56;
-  return { x:(W-total)/2+i*(bw+gap), y:H*0.465, w:bw, h };
-}
-function selectDifficultyAt(x,y) {
-  const ids=['easy','normal','hard'];
-  for(let i=0;i<ids.length;i++){
-    const r=difficultyButtonRect(i);
-    if(x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h){setDifficulty(ids[i]);return true;}
-  }
-  return false;
-}
 const ARENA = { w: 3200, h: 560, roadY: 130 };   // banda de calle profunda
 const cam = { x: ARENA.w / 2 - 480, y: -30 };   // V75: el menú abre frente a la puerta
 
 // ── JUGADOR ──────────────────────────────────────────────────────────────────
-const P = {};
+const P = {}, PG_RECARGA = 65;   // recarga de ESQUIVA, en pasos
 function resetPlayer() {
   Object.assign(P, {
     x: ARENA.w / 2, y: ARENA.h / 2, r: 16,
     hp: 100, maxHp: 100, speed: 2.6, dmgMul: 1, area: 1, magnet: 90, coinMul: 1,
     xp: 0, lvl: 1, xpNeed: 6,
     face: 1, animT: 0, moving: false, hurtT: 0, shootT: 0, shootAnimT: 0, aimA: 0, shieldT: 0, ammoT: 0, meleeT: 0, meleeCd: 0, meleeAnimT: 0, meleeType: 'punch', iframes: 0,
-    dashT: 0, dashCd: 0, dashId: 0, regen: 0, regenT: 0,
+    dashT: 0, dashCd: 0, dashId: 0, dashX: 1, dashY: 0, tregua: -1e9, regen: 0, regenT: 0,
     weapons: {}, passives: {},
   });
   P.weapons.pistola = 1;
@@ -36305,13 +36165,13 @@ const ashParticles = Array.from({ length: 42 }, (_, i) => ({
 }));
 const enemyGrid = new SpatialGrid(128);
 const ALLY_DEFS = [
-  { id: 'stoker', name: 'STOKER', role: 'ráfaga', unlockWave: 2, color: '#ff7a45', accent: '#ffd36a', offset: [-58, 22], cooldown: 58, damage: 8, range: 500, speed: 8.2, size: 62 },
-  { id: 'viridiana', name: 'VIRIDIANA · MARCADOR', role: 'cristal', unlockWave: 4, color: '#d477ff', accent: '#f5c7ff', offset: [58, 18], cooldown: 88, damage: 16, range: 560, speed: 6.4, size: 64, temporary: true },
-  { id: 'nino_piedras', name: 'NIÑO DE LAS PIEDRAS', role: 'piedra', unlockWave: 6, color: '#7fd0a2', accent: '#d9f4b8', offset: [0, 52], cooldown: 112, damage: 25, range: 460, speed: 5.1, size: 60 },
+  { id: 'stoker', arte: 'stoker', name: 'STOKER', role: 'ráfaga', unlockWave: 2, color: '#ff7a45', accent: '#ffd36a', offset: [-58, 22], cooldown: 58, damage: 8, range: 500, speed: 8.2, size: 88 },
+  { id: 'viridiana', arte: 'viridiana', name: 'VIRIDIANA', role: 'cristal', unlockWave: 4, color: '#d477ff', accent: '#f5c7ff', offset: [58, 18], cooldown: 88, damage: 16, range: 560, speed: 6.4, size: 74 },
+  { id: 'nino_piedras', arte: 'nino', name: 'NIÑO DE LAS PIEDRAS', role: 'piedra', unlockWave: 6, color: '#7fd0a2', accent: '#d9f4b8', offset: [0, 52], cooldown: 112, damage: 25, range: 460, speed: 5.1, size: 57 },
 ];
 function createAlly(d, i) {
   return { ...d, x: P.x + d.offset[0], y: P.y + d.offset[1], hp: 9999, maxHp: 9999,
-    cd: 18 + i * 15, animT: i * 20, face: 1, shotT: 0 };
+    cd: 18 + i * 15, animT: i * 20, face: 1, shotT: 0, tiros: 0, paso: 0, nuevo: 240 };
 }
 function resetAllies() { allies = []; GAME.unlockedAllies = []; }
 function unlockAlliesForWave() {
@@ -36319,7 +36179,7 @@ function unlockAlliesForWave() {
     const d = ALLY_DEFS[i];
     if (GAME.wave >= d.unlockWave && !GAME.unlockedAllies.includes(d.id)) {
       GAME.unlockedAllies.push(d.id); allies.push(createAlly(d, i));
-      pops.push({ x: P.x, y: P.y - 100, txt: '¡ALIADO DESBLOQUEADO: ' + d.name + '!', c: d.color, t: 0, dur: 150, big: true });
+      pgAviso('SE UNIÓ ' + d.name);
       AC.sfx('level'); GAME.flash = 5;
     }
   }
@@ -36340,8 +36200,11 @@ function updateAllies(dt) {
     const phase = GAME.tick * 0.035 + (a.id === 'stoker' ? 0 : a.id === 'viridiana' ? 2.1 : 4.2);
     const tx = P.x + a.offset[0] + Math.sin(phase) * 5;
     const ty = P.y + a.offset[1] + Math.cos(phase * 0.8) * 4;
-    a.x += (tx - a.x) * Math.min(1, 0.13 * dt);
-    a.y += (ty - a.y) * Math.min(1, 0.13 * dt);
+    const vx = (tx - a.x) * Math.min(1, 0.13 * dt), vy = (ty - a.y) * Math.min(1, 0.13 * dt);
+    a.x += vx; a.y += vy;
+    a.paso += (Math.hypot(vx, vy) / dt - a.paso) * Math.min(1, 0.2 * dt);
+    a.shotT = Math.max(0, a.shotT - dt); a.nuevo = Math.max(0, a.nuevo - dt);
+    if (a.shotT <= 0 && Math.abs(vx) > 0.7 * dt) a.face = vx > 0 ? 1 : -1;
     const target = nearestEnemyFrom(a.x, a.y, a.range);
     if (target && a.cd <= 0) {
       const tdx = target.x - P.x, tdy = target.y - P.y, tm = Math.hypot(tdx, tdy) || 1;
@@ -36352,7 +36215,7 @@ function updateAllies(dt) {
         x: a.x + a.face * 13, y: a.y - 25, vx: dx / m * a.speed, vy: dy / m * a.speed,
         dmg: a.damage, t: 0, r: a.id === 'nino_piedras' ? 8 : 5,
         life: a.id === 'nino_piedras' ? 100 : 82, pierce: false });
-      a.shotT = 10;
+      a.shotT = 18; a.tiros++;
       a.cd = a.cooldown;
       spawnImpactSparks(a.x + a.face * 16, a.y - 25, a.color, a.id === 'viridiana' ? 5 : 3);
     }
@@ -36473,68 +36336,43 @@ function advanceWave(idx) {
   const hordeMessages = GAME.mode === 'ash'
     ? ['¡DESPIERTA EL ASILO!', 'PABELLÓN INFECTADO', 'ROMPEN LAS CELDAS', 'NIEBLA DE CENIZA', '¡KLAATU BARADA...!', 'LOS MUERTOS CORREN', 'EL CEMENTERIO SE ABRE', 'INVASIÓN DEL NECRONOMICÓN', '¡GROOVY! ÚLTIMO ASALTO']
     : ['SE JUNTÓ LA BANDA', 'LLEGÓ LA HORDA PESADA', 'NO HAY POR DÓNDE ESCAPAR', 'EL PUENTE SE LLENA', 'VIENEN POR TODOS LADOS', 'LA CALLE ARDE', 'ÚLTIMO TRAMO: RESISTE', 'EL CAOS SE DESATA', 'SOBREVIVE AL FINAL'];
-  GAME.hordeMessage = hordeMessages[Math.min(GAME.wave - 1, hordeMessages.length - 1)]; GAME.hordeMessageT = 180;
-  pops.push({ x: P.x, y: P.y - 115, txt: 'HORDA ' + GAME.wave + ' · ' + GAME.hordeMessage, c: '#ffd24a', t: 0, dur: 150, big: true });
+  GAME.hordeMessage = hordeMessages[Math.min(GAME.wave - 1, hordeMessages.length - 1)];   // se lee en la tienda, no sobre la pelea
   GAME.shake = Math.max(GAME.shake, 7); GAME.flash = Math.max(GAME.flash, 4);
   AC.sfx(GAME.wave >= 7 ? 'horde_final' : GAME.wave >= 4 ? 'horde_advanced' : 'horde');
   unlockAlliesForWave();
   const waveWeapon = { 2: 'escopeta', 3: 'machete', 5: 'molotov' }[GAME.wave];
   if (waveWeapon) {
     spawnWeaponPickup(P.x + (idx % 2 ? 70 : -70), P.y + 15, waveWeapon);
-    pops.push({ x: P.x, y: P.y - 78, txt: 'ARMA ENCONTRADA: ' + WEAPONS[waveWeapon].name.toUpperCase(), c: '#8fe4ff', t: 0, dur: 120, big: true });
+    pgAviso('ARMA EN LA CALLE: ' + WEAPONS[waveWeapon].name.toUpperCase());
   }
   GAME.state = 'SHOP';
-  try { if (!localStorage.getItem('pg_hint_shop')) { localStorage.setItem('pg_hint_shop', '1'); pops.push({ x: P.x, y: P.y - 130, txt: 'PRIMERA TIENDA: LAS PERMANENTES APLICAN AL INSTANTE', c: '#9ee6c0', t: 0, dur: 220, big: true }); } } catch (_) {}
   AC.pauseMusic();
   AC.sfx('level');
 }
 
 // ── TIENDA ENTRE HORDAS ─────────────────────────────────────────────────────
-function shopButtonRect(i) {
-  const gap = Math.max(8, W * 0.018), bw = (W * 0.88 - gap * 2) / 3, bh = Math.min(112, H * 0.145);
-  const row = Math.floor(i / 3), col = i % 3;
-  const count = row === 1 ? 2 : 3, rowW = count * bw + (count - 1) * gap;
-  return { x: (W - rowW) / 2 + col * (bw + gap), y: H * 0.28 + row * (bh + gap), w: bw, h: bh };
-}
-function gearButtonRect(i) {
-  const gap = Math.max(8, W * 0.018), bw = (W * 0.88 - gap * 2) / 3, bh = Math.min(94, H * 0.125);
-  return { x: W * 0.06 + i * (bw + gap), y: H * 0.60, w: bw, h: bh };
-}
-function shopContinueRect() { return { x: W * 0.25, y: H * 0.83, w: W * 0.50, h: 42 }; }
 function gearLevel(def) { return def.kind === 'w' ? (P.weapons[def.key] || 0) : (P.passives[def.key] || 0); }
 function buyGear(i) {
   const def = GEAR_DEFS[i]; if (!def) return false;
   const lv = gearLevel(def), cost = def.base + lv * def.step;
-  if (lv >= def.max) { pops.push({ x:P.x, y:P.y-70, txt:'EQUIPO AL MÁXIMO', c:'#9ee6c0', t:0, dur:55 }); return false; }
-  if (GAME.coins < cost) { AC.sfx('hit'); pops.push({ x:P.x, y:P.y-70, txt:'MONEDAS INSUFICIENTES', c:'#ff8888', t:0, dur:55 }); return false; }
+  if (lv >= def.max || GAME.coins < cost) { AC.sfx('hit'); return false; }
   GAME.coins -= cost;
   if (def.kind === 'w') { P.weapons[def.key] = lv + 1; wcd[def.key] = 0; }
   else { P.passives[def.key] = lv + 1; PASSIVES[def.key].fx(); }
-  AC.sfx('level'); GAME.shake = Math.max(GAME.shake, 2);
-  pops.push({ x:P.x, y:P.y-70, txt:def.name + ' NV.' + (lv + 1), c:'#8fe4ff', t:0, dur:75, big:true });
+  AC.sfx('level');
   return true;
 }
 function buyShopUpgrade(i) {
   const def = SHOP_DEFS[i]; if (!def) return false;
   const lv = GAME.shopLevels[def.id] || 0, cost = def.base * (lv + 1);
-  if (lv >= def.max) { pops.push({ x:P.x, y:P.y-70, txt:'MEJORA AL MÁXIMO', c:'#9ee6c0', t:0, dur:55 }); return false; }
-  if (GAME.coins < cost) { AC.sfx('hit'); pops.push({ x:P.x, y:P.y-70, txt:'MONEDAS INSUFICIENTES', c:'#ff8888', t:0, dur:55 }); return false; }
+  if (lv >= def.max || GAME.coins < cost) { AC.sfx('hit'); return false; }
   GAME.coins -= cost; GAME.shopLevels[def.id] = lv + 1; def.apply(1); persistProgress(); AC.sfx('level');   // V69 aplica al instante, no en la próxima partida
-  pops.push({ x:P.x, y:P.y-70, txt:def.name + ' NV.' + (lv + 1), c:'#ffd24a', t:0, dur:75 });
   return true;
 }
 function continueFromShop() {
   if (GAME.state !== 'SHOP') return;
   GAME.state = 'PLAY'; AC.startMusic(); AC.sfx('resume');
 }
-function shopAt(x, y) {
-  if (GAME.state !== 'SHOP') return false;
-  for (let i = 0; i < SHOP_DEFS.length; i++) { const r = shopButtonRect(i); if (x >= r.x && x <= r.x+r.w && y >= r.y && y <= r.y+r.h) { buyShopUpgrade(i); return true; } }
-  for (let i = 0; i < GEAR_DEFS.length; i++) { const r = gearButtonRect(i); if (x >= r.x && x <= r.x+r.w && y >= r.y && y <= r.y+r.h) { buyGear(i); return true; } }
-  const r = shopContinueRect(); if (x >= r.x && x <= r.x+r.w && y >= r.y && y <= r.y+r.h) { continueFromShop(); return true; }
-  return true;
-}
-
 // ── ARRANQUE DE PARTIDA ──────────────────────────────────────────────────────
 function startRun() {
   resetPlayer();
@@ -36544,25 +36382,42 @@ function startRun() {
     P.weapons.machete = 1;
   }
   for (const def of SHOP_DEFS) def.apply(GAME.shopLevels[def.id] || 0);
-  enemies = []; bullets = []; enemyShots = []; gems = []; coins = []; weaponPickups = []; pickups = []; arenaProps = []; fx = []; pops = [];
+  enemies = []; bullets = []; enemyShots = []; gems = []; coins = []; weaponPickups = []; pickups = []; arenaProps = []; fx = []; pops = []; avisos = [];
   resetAllies();
   wcd = {}; choices = []; pendingLevels = 0; bossesSpawned = 0;
   GAME.time = 0; GAME.kills = 0; GAME.coins = 0; GAME.wave = 1; GAME.unlockedAllies = [];
   GAME.combo = 0; GAME.comboT = 0; GAME.comboBest = 0;
-  GAME.hordeMessage = ''; GAME.hordeMessageT = 0;
+  GAME.hordeMessage = '';
   GAME.hitStop = 0; GAME.shake = 0; GAME.flash = 0; GAME.state = 'PLAY';
   cam.x = Math.max(0, Math.min(ARENA.w - W, P.x - W / 2));
   cam.y = Math.max(-40, Math.min(ARENA.h - H + 60, P.y - H * 0.58));
   spawnArenaProp('barrel', P.x + 170, P.y - 45);
   spawnArenaProp('barrel', P.x - 190, P.y + 55);
   spawnArenaProp('supply', P.x + 120, P.y + 85);
-  syncCombatLabels();
   unlockAlliesForWave();
   AC.startMusic(); AC.sfx('start');
 }
 function togglePause() {
   if (GAME.state === 'PLAY') { GAME.state = 'PAUSE'; AC.pauseMusic(); AC.sfx('pause'); }
-  else if (GAME.state === 'PAUSE') { GAME.state = 'PLAY'; AC.startMusic(); AC.sfx('resume'); }
+  else if (GAME.state === 'PAUSE') {
+    GAME.state = 'PLAY'; AC.startMusic(); AC.sfx('resume');
+    if (GAME.time - P.tregua > 600) { P.tregua = GAME.time; P.iframes = Math.max(P.iframes, 45); }   // un respiro para volver a tomar el mando; no se repite en 10 s
+  }
+}
+/* V116.3 · Un solo renglón de avisos bajo el reloj (antes caían hasta cuatro letreros encimados sobre Sofía). Manda el
+   peligro, 10 s antes; las buenas noticias esperan su turno. */
+let avisos = [];
+const pgAviso = (txt, dur = 130) => { avisos.push({ txt, t: 0, dur }); };
+function pgPeligro() {
+  const jefes = activeBosses(), hordas = activeWaves(), j = jefes[bossesSpawned], h = hordas[GAME.wave];
+  let left = j ? j.t * 60 - GAME.time : 0;
+  if (left > 0 && left <= 600) return '⚠ ' + j.name + ' EN ' + Math.ceil(left / 60) + 's — BUSCA ESPACIO';
+  left = h ? h.t * 60 - GAME.time : 0;
+  return left > 0 && left <= 600 ? '⚠ HORDA ' + (GAME.wave + 1) + ' EN ' + Math.ceil(left / 60) + 's — LUEGO TIENDA' : '';
+}
+function pgObjetivo() {   // al empezar y en el último minuto; en medio basta la barra del reloj
+  const falta = PG_NOCHE - GAME.time;
+  return GAME.time > 600 && falta > 3600 ? '' : (GAME.mode === 'ash' ? 'AGUANTA: AMANECE EN ' : 'AGUANTA: LA PUERTA SE ABRE EN ') + fmtTime(falta);
 }
 
 // ── UPDATE ───────────────────────────────────────────────────────────────────
@@ -36572,7 +36427,7 @@ function update(dt) {
   if (GAME.hitStop > 0) { GAME.hitStop -= dt; return; }
   GAME.time += dt; GAME.tick++;
   if (GAME.comboT > 0) { GAME.comboT = Math.max(0, GAME.comboT - dt); if (GAME.comboT === 0) GAME.combo = 0; }
-  if (GAME.hordeMessageT > 0) GAME.hordeMessageT = Math.max(0, GAME.hordeMessageT - dt);
+  if (avisos.length && !pgPeligro() && (avisos[0].t += dt) > avisos[0].dur) avisos.shift();
   const waveIdx = currentWaveIndex();
   if (waveIdx + 1 > GAME.wave) advanceWave(waveIdx);
 
@@ -36584,9 +36439,8 @@ function update(dt) {
   if (P.dashCd > 0) P.dashCd = Math.max(0, P.dashCd - dt);
   if (P.dashT > 0) {
     P.dashT = Math.max(0, P.dashT - dt);
-    const dx = ax || P.face || 1, dy = ay || 0, dm = Math.hypot(dx, dy) || 1;
-    P.x += (dx / dm) * P.speed * 3.1 * dt;
-    P.y += (dy / dm) * P.speed * 2.5 * dt;
+    P.x += P.dashX * P.speed * 3.1 * dt;
+    P.y += P.dashY * P.speed * 2.5 * dt;
     P.moving = true;
     for (const e of enemies) {
       if (e.dieT >= 0 || e._dashHit === P.dashId) continue;   // V116.1.1: un golpe por esquiva a cada enemigo (antes, uno por cuadro: 10)
@@ -36605,15 +36459,14 @@ function update(dt) {
   P.x = Math.max(18, Math.min(ARENA.w - 18, P.x));
   P.y = Math.max(30, Math.min(ARENA.h - 12, P.y));
   updateAllies(dt);
-  if (!pgKickHintDone) { const ne = nearestEnemy(95); if (ne) { pgKickHintDone = true;
-    /* V112: fuera la indicacion grande sobre el juego (regla V105/V107 de Viridiana); los controles
-       ya viven en el titulo y en los botones. */ } }
   P.animT += dt;
   if (P.hurtT > 0) P.hurtT -= dt;
   if (P.shootT > 0) P.shootT -= dt;
   P.shootAnimT += dt; if (P.shieldT > 0) P.shieldT -= dt; if (P.ammoT > 0) P.ammoT -= dt; // V114
   if (P.meleeCd > 0) P.meleeCd = Math.max(0, P.meleeCd - dt);
   if (P.meleeT > 0) { P.meleeT = Math.max(0, P.meleeT - dt); P.meleeAnimT += dt; }
+  /* V116.3 · GOLPE o PATADA sostenidos siguen pegando mientras haya alguien al alcance. */
+  if (MANDO && P.meleeCd <= 0) for (const [id, k] of [['patada', 'kick'], ['golpe', 'punch']]) if (MANDO.sostiene(id) && pgAlcance(k)) { performMeleeAttack(k); break; }
   if (P.iframes > 0) P.iframes -= dt;
   // regeneracion (tacos)
   if (P.regen > 0) { P.regenT += dt; if (P.regenT >= 180) { P.regenT = 0; P.hp = Math.min(P.maxHp, P.hp + P.regen); } }
@@ -36647,7 +36500,6 @@ function update(dt) {
   if (bossesSpawned < bossList.length && GAME.time >= bossList[bossesSpawned].t * 60) {
     spawnEnemy(bossList[bossesSpawned].kind, 1, true);
     AC.sfx(GAME.wave >= 6 ? 'boss_advanced' : 'boss'); GAME.shake = GAME.wave >= 6 ? 18 : 14; GAME.flash = 8;
-    pops.push({ x: P.x, y: P.y - 90, txt: '⚠ ' + bossList[bossesSpawned].name + ' ⚠', c: '#ff3344', t: 0, dur: 150, big: true });
     bossesSpawned++;
   }
 
@@ -36688,7 +36540,7 @@ function update(dt) {
     // contacto con el jugador
     if (e.hitCd <= 0 && P.iframes <= 0 && m < e.r + P.r) {
       if (P.shieldT > 0) { P.shieldT = 0; P.iframes = 50; e.hitCd = 50; AC.sfx('level');
-        pops.push({ x: P.x, y: P.y - 72, txt: '¡ESCUDO!', c: '#8fe4ff', t: 0, dur: 55, big: true }); continue; }
+        pops.push({ x: P.x, y: P.y - 72, txt: '¡ESCUDO!', c: '#8fe4ff', t: 0, dur: 55 }); continue; }
       P.hp -= e.dmg; P.hurtT = 12; P.iframes = 40; e.hitCd = 50;
       GAME.shake = 6; AC.sfx('hurt'); pgVibrate(35);
       pops.push({ x: P.x, y: P.y - 60, txt: '-' + e.dmg, c: '#ff5566', t: 0, dur: 45 });
@@ -36701,7 +36553,7 @@ function update(dt) {
     if (P.iframes <= 0 && Math.hypot(s.x - P.x, s.y - (P.y - 22)) < s.r + P.r * 0.85) {
       s.dead = true;
       if (P.shieldT > 0) { P.shieldT = 0; P.iframes = 50; AC.sfx('level');   // V116.1.1: el escudo de la V114 también para escupitajos
-        pops.push({ x: P.x, y: P.y - 72, txt: '¡ESCUDO!', c: '#8fe4ff', t: 0, dur: 55, big: true }); continue; }
+        pops.push({ x: P.x, y: P.y - 72, txt: '¡ESCUDO!', c: '#8fe4ff', t: 0, dur: 55 }); continue; }
       P.hp -= s.dmg; P.hurtT = 12; P.iframes = 36;
       GAME.shake = 5; AC.sfx('hurt');
       pops.push({ x: P.x, y: P.y - 60, txt: '-' + s.dmg, c: '#84ff4d', t: 0, dur: 45 });
@@ -36819,7 +36671,7 @@ function update(dt) {
       for (const c of coins) { c.vx = (P.x - c.x) * 0.14; c.vy = (P.y - c.y) * 0.14; }
       AC.sfx('level');
       spawnLightBurst(pr.x, pr.y - 14, '#5dff9e', 56);
-      pops.push({ x: pr.x, y: pr.y - 48, txt: '+25 VIDA · IMÁN TOTAL', c: '#7dffb3', t: 0, dur: 95, big: true });
+      pops.push({ x: pr.x, y: pr.y - 48, txt: '+25 VIDA · IMÁN', c: '#7dffb3', t: 0, dur: 70 });
     }
   }
   arenaProps = arenaProps.filter(pr => !pr.dead);
@@ -36831,7 +36683,7 @@ function update(dt) {
       const lv = P.weapons[wp.key] || 0;
       if (lv < WEAPONS[wp.key].max) {
         P.weapons[wp.key] = lv + 1; wp.dead = true; wcd[wp.key] = 0;
-        AC.sfx('level'); pops.push({ x: P.x, y: P.y - 76, txt: '¡LEVANTASTE ' + WEAPONS[wp.key].name.toUpperCase() + ' NV.' + (lv + 1) + '!', c: '#8fe4ff', t: 0, dur: 110, big: true });
+        AC.sfx('level'); pgAviso(WEAPONS[wp.key].icon + ' ' + WEAPONS[wp.key].name.toUpperCase() + ' NIVEL ' + (lv + 1), 90);
       }
     }
   }
@@ -36847,13 +36699,13 @@ function update(dt) {
     if (m < 26) {
       pk.dead = true; AC.sfx('level');
       if (pk.kind === 'torta') { const heal = Math.min(35, P.maxHp - P.hp); P.hp += heal;
-        pops.push({ x: P.x, y: P.y - 78, txt: '🌮 TORTA +' + Math.round(heal) + ' VIDA', c: '#7dff9a', t: 0, dur: 80, big: true }); }
+        pops.push({ x: P.x, y: P.y - 78, txt: '+' + Math.round(heal) + ' VIDA', c: '#7dff9a', t: 0, dur: 60 }); }
       else if (pk.kind === 'escudo') { P.shieldT = 1200;
-        pops.push({ x: P.x, y: P.y - 78, txt: '🛡 ESCUDO LISTO', c: '#8fe4ff', t: 0, dur: 80, big: true }); }
+        pops.push({ x: P.x, y: P.y - 78, txt: 'ESCUDO', c: '#8fe4ff', t: 0, dur: 60 }); }
       else if (pk.kind === 'municion') { P.ammoT = 720;
-        pops.push({ x: P.x, y: P.y - 78, txt: '🔫 MUNICIÓN: CADENCIA +60%', c: '#ffd24a', t: 0, dur: 80, big: true }); }
+        pops.push({ x: P.x, y: P.y - 78, txt: 'CADENCIA +60%', c: '#ffd24a', t: 0, dur: 60 }); }
       else { GAME.coins += 5; P.xp += 3;
-        pops.push({ x: P.x, y: P.y - 78, txt: '◆ CRISTAL +5 MONEDAS +3 XP', c: '#37d6ff', t: 0, dur: 80, big: true }); }
+        pops.push({ x: P.x, y: P.y - 78, txt: '+5 $ · +3 XP', c: '#37d6ff', t: 0, dur: 60 }); }
       spawnLightBurst(P.x, P.y - 30, '#ffe9b0', 44);
     }
     if (pk.t > pk.life) pk.dead = true;
@@ -36913,13 +36765,18 @@ function update(dt) {
   if (GAME.flash > 0) GAME.flash -= dt;
 }
 
-let pgKickHintDone = false;
-function performDash() {
+/** Esquiva hacia `dir`, hacia donde se va (o se iba hace un instante) o, parada, hacia donde mira. El rumbo se fija al
+    empezar: soltar la palanca a media esquiva ya no la tuerce, y ↑ + ESQUIVA sube derecho (antes salía en diagonal). */
+function performDash(dir) {
   if (GAME.state !== 'PLAY' || P.dashCd > 0) return false;
+  let [x, y] = dir || Input.axis();
+  if (!x && !y) [x, y] = (MANDO && MANDO.reciente()) || [P.face || 1, 0];
+  const m = Math.hypot(x, y) || 1; P.dashX = x / m; P.dashY = y / m;
+  if (Math.abs(P.dashX) > 0.2) P.face = P.dashX > 0 ? 1 : -1;
   P.dashT = 10; P.dashId++;
-  P.dashCd = 65;
+  P.dashCd = PG_RECARGA;
   P.iframes = Math.max(P.iframes, 22);
-  AC.sfx('dash');
+  AC.sfx('dash'); pgVibrate(12);
   spawnImpactSparks(P.x, P.y - 24, GAME.mode === 'ash' ? '#6be6ff' : '#ffd24a', 10);
   if (GAME.mode === 'ash' && Math.random() < 0.45) {
     const cries = ['¡GROOVY!', '¡ESTE ES MI BOOMSTICK!', '¡DE VUELTA AL ASILO!'];
@@ -36928,12 +36785,18 @@ function performDash() {
   return true;
 }
 
-function performMeleeAttack(kind) {
-  if (GAME.state !== 'PLAY' || P.meleeCd > 0) return false;
+/* Alcance y ritmo de cada golpe; en el Asilo la sierra y el boomstick llegan más lejos. */
+function pgGolpe(kind) {
   const ash = GAME.mode === 'ash';
-  const spec = kind === 'kick'
+  return kind === 'kick'
     ? { range: ash ? 92 : 76, cooldown: 38, active: 20, baseDamage: ash ? 24 : 20 }
     : { range: ash ? 76 : 54, cooldown: 22, active: 14, baseDamage: ash ? 16 : 12 };
+}
+const pgDista = e => Math.hypot(e.x - P.x, (e.y - P.y) * 1.15);
+function pgAlcance(kind) { const r = pgGolpe(kind).range; return enemies.some(e => e.dieT < 0 && pgDista(e) <= r + e.r); }
+function performMeleeAttack(kind) {
+  if (GAME.state !== 'PLAY' || P.meleeCd > 0) return false;
+  const ash = GAME.mode === 'ash', spec = pgGolpe(kind);
   P.meleeType = kind;
   AC.sfx(ash ? (kind === 'punch' ? 'chainsaw' : 'boomstick') : kind);
   P.meleeT = spec.active;
@@ -36941,11 +36804,12 @@ function performMeleeAttack(kind) {
   P.meleeCd = spec.cooldown;
   const targets = enemies
     .filter(e => e.dieT < 0)
-    .map(e => ({ enemy: e, distance: Math.hypot(e.x - P.x, (e.y - P.y) * 1.15) }))
+    .map(e => ({ enemy: e, distance: pgDista(e) }))
     .filter(item => item.distance <= spec.range + item.enemy.r)
     .sort((a, b) => a.distance - b.distance);
   if (targets.length) {
     if (targets[0].enemy.x !== P.x) P.face = targets[0].enemy.x > P.x ? 1 : -1;
+    pgVibrate(kind === 'kick' ? 16 : 9);
     const hitLimit = ash ? (kind === 'punch' ? 3 : 4) : 1;
     for (let i = 0; i < Math.min(hitLimit, targets.length); i++) {
       const te = targets[i].enemy;
@@ -36991,7 +36855,6 @@ function detonateBarrel(pr) {
   GAME.flash = Math.max(GAME.flash, 4);
   GAME.hitStop = Math.max(GAME.hitStop, 3);
   AC.sfx('boomstick');
-  pops.push({ x: pr.x, y: pr.y - 54, txt: '💥 ¡BARRIL EXPLOSIVO!', c: '#ff9d42', t: 0, dur: 70, big: true });
   for (const e of enemies) {
     if (e.dieT < 0 && Math.hypot(e.x - pr.x, e.y - pr.y) <= rad + e.r) damageEnemy(e, dmg, false);
   }
@@ -37008,10 +36871,7 @@ function damageEnemy(e, dmg, isSkull) {
   if (e.hp <= 0 && e.dieT < 0) {
     e.dieT = 0; GAME.kills++;
     GAME.combo = GAME.comboT > 0 ? GAME.combo + 1 : 1; GAME.comboT = 150; GAME.comboBest = Math.max(GAME.comboBest, GAME.combo);
-    if (GAME.combo >= 2) {
-      pops.push({ x: e.x, y: e.y - e.h - 26, txt: 'COMBO x' + GAME.combo, c: '#8fe4ff', t: 0, dur: 58, big: GAME.combo >= 5 });
-      if (GAME.combo === 2 || GAME.combo % 5 === 0) AC.sfx('combo');
-    }
+    if (GAME.combo === 2 || (GAME.combo > 2 && GAME.combo % 5 === 0)) AC.sfx('combo');
     spawnImpactSparks(e.x, e.y - e.h * 0.45, e.boss ? '#ff3344' : '#ffd75a', e.boss ? 24 : (heavy ? 13 : 8));
     spawnLightBurst(e.x, e.y - e.h * 0.5, e.boss ? '#ff3344' : '#ffd75a', e.boss ? 90 : (heavy ? 48 : 28));
     AC.sfx(e.boss ? 'boss_die' : 'enemy_die');
@@ -37184,34 +37044,22 @@ function endRun(won) {
   GAME.newBestScore = score > previousBest;
   GAME.newBestTime = runTime > previousBestTime;
   persistProgress();
-  if (new URLSearchParams(location.search).get('integrado') === '1' && window.parent !== window) {
-    window.parent.postMessage({ type: won ? 'puente_grande_victory' : 'puente_grande_gameover', stats: {
-      won: !!won, time: Math.round(runTime), kills: score, wave: GAME.wave, level: P.lvl,
-      coins: GAME.coins || 0, difficulty: diff
-    } }, location.origin);
-  }
+  /* «sigue»: el juego principal guarda, pero no cierra; aquí se ve el resultado y se puede jugar OTRA VEZ. */
+  pgAvisa(won ? 'puente_grande_victory' : 'puente_grande_gameover', { sigue: true, stats: {
+    won: !!won, time: Math.round(runTime), kills: score, wave: GAME.wave, level: P.lvl, coins: GAME.coins || 0, difficulty: diff } });
 }
 
 // ── RENDER ───────────────────────────────────────────────────────────────────
 function draw() {
-  document.body.classList.toggle('in-game', GAME.state === 'PLAY');
+  if (PG_UI) PG_UI.pinta();
+  const pelea = GAME.state === 'PLAY', k = pelea && GAME.shake > 0 ? GAME.shake * 0.6 * PG_SHAKE : 0;   // al abrir la tienda o perder, el temblor se quedaba pegado
   CX.clearRect(0, 0, W, H);
-  const shx = GAME.shake > 0 ? (Math.random()*2-1) * GAME.shake * 0.6 * PG_SHAKE : 0;
-  const shy = GAME.shake > 0 ? (Math.random()*2-1) * GAME.shake * 0.6 * PG_SHAKE : 0;
   CX.save();
-  CX.translate(shx, shy);
-
+  if (k) CX.translate((Math.random() * 2 - 1) * k, (Math.random() * 2 - 1) * k);
   drawWorld();
-
-  if (GAME.state === 'TITLE') { drawTitle(); if (GAME.showRanking) drawRanking(); }
-  else if (GAME.state === 'LEVELUP') { drawLevelUp(); }
-  else if (GAME.state === 'SHOP') { drawShop(); }
-  else if (GAME.state === 'PAUSE') { drawHUD(); drawPauseOv(); }
-  else if (GAME.state === 'OVER') drawOver();
-  else drawHUD();
-
+  if (GAME.state === 'TITLE') drawTitle(); else if (pelea) drawJefeFuera();
   CX.restore();
-  if (GAME.flash > 0 && !PG_OPTS.calm) { CX.fillStyle = `rgba(255,255,255,${Math.min(0.5, GAME.flash/16)})`; CX.fillRect(0,0,W,H); }
+  if (pelea && GAME.flash > 0 && !PG_OPTS.calm) { CX.fillStyle = `rgba(255,255,255,${Math.min(0.5, GAME.flash/16)})`; CX.fillRect(0,0,W,H); }
 }
 
 const APOC_WRECKS = [
@@ -37234,6 +37082,24 @@ function pgSuave(cx, cy, rx, ry, rgb, a) {
   }
   const antes = CX.globalAlpha; CX.globalAlpha = antes * a;
   CX.drawImage(c, cx - rx * 1.18, cy - ry * 1.18, rx * 2.36, ry * 2.36); CX.globalAlpha = antes;
+}
+/* V116.3 · Resplandor de color, pintado una vez y reusado. El desenfoque del lienzo (shadowBlur) se recalculaba en cada
+   moneda, bala y chispa: era de lo más caro de la pantalla en un teléfono. */
+const PG_LUCES = {}, PG_LETRA = "Outfit,'Segoe UI',system-ui,sans-serif";
+function pgLuz(x, y, r, color, a) {
+  let c = PG_LUCES[color];
+  if (!c) {
+    c = PG_LUCES[color] = document.createElement('canvas'); c.width = c.height = 64;
+    const k = c.getContext('2d'), g = k.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, '#000'); g.addColorStop(.35, 'rgba(0,0,0,.62)'); g.addColorStop(.7, 'rgba(0,0,0,.18)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    k.fillStyle = g; k.fillRect(0, 0, 64, 64); k.globalCompositeOperation = 'source-in'; k.fillStyle = color; k.fillRect(0, 0, 64, 64);
+  }
+  const antes = CX.globalAlpha; CX.globalAlpha = antes * a; CX.drawImage(c, x - r, y - r, r * 2, r * 2); CX.globalAlpha = antes;
+}
+/* Letrero corto del mundo (daño, objetos): letra redonda con filo oscuro, legible sobre cualquier fondo. */
+function pgLetra(txt, x, y, px, color) {
+  CX.font = '900 ' + px + 'px ' + PG_LETRA; CX.textAlign = 'center'; CX.lineJoin = 'round';
+  CX.lineWidth = px * .26; CX.strokeStyle = 'rgba(10,6,14,.85)'; CX.strokeText(txt, x, y); CX.fillStyle = color; CX.fillText(txt, x, y); CX.lineWidth = 1;
 }
 let PG_BOCANADA = null;   // humo de borde suave, dibujado una sola vez
 function pgBocanada() {
@@ -37835,18 +37701,17 @@ function drawWorld() {
     const px = sx(c.x), py = sy(c.y) + Math.sin(GAME.tick * 0.12 + c.phase) * 3;
     if (px < -20 || px > W + 20 || py < -20 || py > H + 20) continue;
     CX.save(); CX.translate(px, py); CX.rotate(Math.sin(GAME.tick * 0.08 + c.phase) * 0.18);
-    CX.shadowColor = '#ffd24a'; CX.shadowBlur = 8; CX.fillStyle = '#ffd24a'; CX.beginPath(); CX.arc(0, 0, 7, 0, Math.PI * 2); CX.fill();
-    CX.fillStyle = '#fff1a8'; CX.font = 'bold 9px serif'; CX.textAlign = 'center'; CX.fillText('$', 0, 3); CX.restore();
+    pgLuz(0, 0, 15, '#ffd24a', .6); CX.drawImage(pgMoneda(), -8, -8, 16, 16); CX.restore();
   }
 
   // ── armas recogibles ──
   for (const wp of weaponPickups) {
     const px = sx(wp.x), py = sy(wp.y) + Math.sin(wp.t * 0.12 + wp.bob) * 4;
     if (px < -50 || px > W + 50 || py < -50 || py > H + 50) continue;
-    const def = WEAPONS[wp.key]; CX.save(); CX.translate(px, py); CX.shadowColor = '#8fe4ff'; CX.shadowBlur = 14;
-    CX.fillStyle = 'rgba(20,80,120,.82)'; CX.beginPath(); CX.arc(0, -12, 20, 0, Math.PI*2); CX.fill();
+    const def = WEAPONS[wp.key]; CX.save(); CX.translate(px, py); pgLuz(0, -12, 40, '#8fe4ff', .75);
+    CX.fillStyle = 'rgba(16,48,84,.9)'; CX.beginPath(); CX.arc(0, -12, 20, 0, Math.PI*2); CX.fill(); CX.strokeStyle = '#8fe4ff'; CX.lineWidth = 2; CX.stroke();
     CX.fillStyle = '#eaf8ff'; CX.font = '20px serif'; CX.textAlign = 'center'; CX.fillText(def.icon, 0, -5);
-    CX.fillStyle = '#8fe4ff'; CX.font = 'bold 9px "Courier New"'; CX.fillText(def.name.toUpperCase(), 0, 24); CX.restore();
+    pgLetra(def.name.toUpperCase(), 0, 24, 10, '#bfeeff'); CX.restore();
   }
 
   // ── barriles explosivos y cajas de suministro ──
@@ -37857,15 +37722,14 @@ function drawWorld() {
     pgSuave(0, 2, 16, 5, '0,0,0', .46);
     if (pr.kind === 'barrel') {
       const pulse = 0.55 + 0.45 * Math.sin(GAME.tick * 0.18);
-      CX.fillStyle = '#b91c1c'; CX.fillRect(-11, -30, 22, 30);
-      CX.fillStyle = '#facc15'; CX.fillRect(-11, -19, 22, 6);
-      CX.strokeStyle = 'rgba(255,160,60,' + pulse.toFixed(2) + ')'; CX.lineWidth = 2; CX.strokeRect(-11, -30, 22, 30);
-      CX.fillStyle = '#fffbeb'; CX.font = 'bold 11px sans-serif'; CX.textAlign = 'center'; CX.fillText('🔥', 0, -10);
+      pgLuz(0, -19, 34, '#ff8a2a', .25 + pulse * .35);
+      Atlas.draw('citypx', 'tambo', 0, 0, 3, 41);
     } else {
       const bob = Math.sin(GAME.tick * 0.14) * 2.5;
-      CX.fillStyle = '#14532d'; CX.fillRect(-13, -24 + bob, 26, 22);
-      CX.strokeStyle = '#7dffb3'; CX.lineWidth = 2; CX.strokeRect(-13, -24 + bob, 26, 22);
-      CX.fillStyle = '#7dffb3'; CX.fillRect(-2, -20 + bob, 4, 14); CX.fillRect(-7, -15 + bob, 14, 4);
+      pgLuz(0, -16, 34, '#7dffb3', .5);
+      Atlas.draw('citypx', 'caja_madera', 0, 0, 3, 34);
+      CX.fillStyle = '#0d2a1ce0'; CX.beginPath(); CX.arc(0, -42 + bob, 8, 0, Math.PI * 2); CX.fill();
+      CX.fillStyle = '#7dffb3'; CX.fillRect(-1.5, -47 + bob, 3, 10); CX.fillRect(-5, -43.5 + bob, 10, 3);
     }
     CX.restore();
   }
@@ -37878,12 +37742,12 @@ function drawWorld() {
     if (px < -50 || px > W + 50 || py < -50 || py > H + 50) continue;
     const d = PKDEF[pk.kind], blink = pk.life - pk.t < 240 && Math.floor(GAME.tick / 8) % 2 === 0;
     CX.save(); if (blink) CX.globalAlpha = 0.35;
-    CX.strokeStyle = d[2]; CX.lineWidth = 2; CX.shadowColor = d[2]; CX.shadowBlur = 10;
+    CX.strokeStyle = d[2]; CX.lineWidth = 2; pgLuz(px, py - 6, 32, d[2], .7);
     CX.beginPath(); CX.ellipse(px, py + 12, 17, 6, 0, 0, Math.PI * 2); CX.stroke();
     CX.fillStyle = 'rgba(10,16,28,.85)'; CX.beginPath(); CX.arc(px, py - 6, 16, 0, Math.PI * 2); CX.fill();
     CX.strokeStyle = d[2]; CX.beginPath(); CX.arc(px, py - 6, 16, 0, Math.PI * 2); CX.stroke();
-    CX.shadowBlur = 0; CX.font = '16px serif'; CX.textAlign = 'center'; CX.fillText(d[0], px, py);
-    CX.fillStyle = d[2]; CX.font = 'bold 8px "Courier New"'; CX.fillText(d[1], px, py + 26);
+    CX.fillStyle = d[2]; CX.font = '16px serif'; CX.textAlign = 'center'; CX.fillText(d[0], px, py);
+    pgLetra(d[1], px, py + 28, 9.5, d[2]);
     CX.restore();
   }
 
@@ -37892,14 +37756,10 @@ function drawWorld() {
     const px = sx(gm.x), py = sy(gm.y);
     if (px < -20 || px > W + 20 || py < -20 || py > H + 20) continue;
     if (gm.kind === 'hp') {
-      CX.fillStyle = '#44ff88';
-      CX.fillRect(px - 5, py - 2, 10, 4); CX.fillRect(px - 2, py - 5, 4, 10);
+      pgLuz(px, py, 14, '#44ff88', .6); CX.fillStyle = '#eafff2';
+      CX.fillRect(px - 5.5, py - 2, 11, 4); CX.fillRect(px - 2, py - 5.5, 4, 11);
     } else {
-      CX.save();
-      CX.translate(px, py); CX.rotate(GAME.tick * 0.04 + gm.x);
-      CX.fillStyle = '#37d6ff'; CX.fillRect(-4, -4, 8, 8);
-      CX.fillStyle = 'rgba(255,255,255,0.7)'; CX.fillRect(-2, -2, 3, 3);
-      CX.restore();
+      pgLuz(px, py, 11, '#37d6ff', .5); CX.drawImage(pgGema(), px - 5, py - 7 + Math.sin(GAME.tick * 0.09 + gm.x) * 1.5, 10, 14);
     }
   }
 
@@ -37925,14 +37785,9 @@ function drawWorld() {
       CX.save();
       CX.translate(px, py); CX.rotate(a + Math.PI / 4);
       if (isAsh) {
-        CX.shadowColor = '#ff7b2d'; CX.shadowBlur = 10;
-        CX.fillStyle = '#b9c7d9'; CX.fillRect(-4, -18, 8, 22);
-        CX.fillStyle = '#ff6a2b'; CX.fillRect(-5, 4, 10, 9);
-        CX.fillStyle = '#fff'; CX.fillRect(-2, -16, 4, 18);
-      } else {
-        CX.fillStyle = '#c8c8d2'; CX.fillRect(-3, -16, 6, 22);
-        CX.fillStyle = '#5a3a1a'; CX.fillRect(-3, 6, 6, 8);
+        pgLuz(0, -6, 24, '#ff7b2d', .6);
       }
+      CX.drawImage(pgEspada(isAsh), -8, -24, 16, 40);
       CX.restore();
     }
   }
@@ -37942,7 +37797,7 @@ function drawWorld() {
     const px = sx(es.x), py = sy(es.y);
     if (px < -30 || px > W + 30 || py < -30 || py > H + 30) continue;
     CX.save();
-    CX.shadowColor = es.color || '#72ff68'; CX.shadowBlur = 12;
+    pgLuz(px, py, (es.r || 6) * 3, es.color || '#72ff68', .7);
     CX.fillStyle = es.color || '#72ff68';
     CX.beginPath(); CX.arc(px, py, es.r || 6, 0, Math.PI * 2); CX.fill();
     CX.fillStyle = '#eaffea';
@@ -37965,17 +37820,21 @@ function drawWorld() {
     const px = sx(b.x), py = sy(b.y);
     if (b.kind === 'ally') {
       CX.save(); CX.translate(px, py);
-      CX.globalCompositeOperation = 'lighter'; CX.shadowColor = b.color || '#fff'; CX.shadowBlur = 12;
-      CX.strokeStyle = b.color || '#fff'; CX.lineWidth = b.ally === 'nino_piedras' ? 5 : 3;
+      if (b.ally === 'nino_piedras') {   // una piedra de verdad, girando
+        CX.rotate(b.t * 0.25); CX.fillStyle = '#4b3f37'; CX.beginPath(); CX.moveTo(-8, 1); CX.lineTo(-4, -7); CX.lineTo(4, -7); CX.lineTo(8, -1); CX.lineTo(5, 6); CX.lineTo(-4, 7); CX.closePath(); CX.fill();
+        CX.fillStyle = '#9a8472'; CX.beginPath(); CX.moveTo(-6, 0); CX.lineTo(-3, -5); CX.lineTo(3, -5.5); CX.lineTo(5, -1); CX.lineTo(0, 2); CX.closePath(); CX.fill();
+        CX.restore(); continue;
+      }
+      pgLuz(0, 0, (b.r || 5) * 3.4, b.color || '#fff', .8);
+      CX.lineCap = 'round'; CX.strokeStyle = b.color || '#fff'; CX.lineWidth = 3;
       CX.beginPath(); CX.moveTo(-b.vx * 2.4, -b.vy * 2.4); CX.lineTo(0, 0); CX.stroke();
-      CX.fillStyle = b.accent || '#fff'; CX.beginPath(); CX.arc(0, 0, b.r || 5, 0, Math.PI * 2); CX.fill();
-      if (b.ally === 'viridiana') { CX.strokeStyle = '#fff'; CX.lineWidth = 1; CX.beginPath(); CX.arc(0, 0, 9 + Math.sin(GAME.tick * .2) * 2, 0, Math.PI * 2); CX.stroke(); }
+      CX.fillStyle = b.accent || '#fff'; CX.beginPath(); CX.arc(0, 0, (b.r || 5) * .8, 0, Math.PI * 2); CX.fill();
       CX.restore(); continue;
     }
     if (b.kind === 'fireball') { pgBolaFuego(px, py, Math.atan2(sy(b.y + b.vy) - py, b.vx), b.t); continue; }
     if (b.kind === 'parca') {
       CX.save(); CX.translate(px, py);
-      CX.shadowColor = '#ff44ff'; CX.shadowBlur = 10;
+      pgLuz(0, 0, 20, '#ff44ff', .7);
       CX.fillStyle = '#e8d8ff'; CX.beginPath(); CX.arc(0, 0, 8, 0, Math.PI * 2); CX.fill();
       CX.fillStyle = '#221'; CX.fillRect(-4, -3, 3, 3); CX.fillRect(1, -3, 3, 3); CX.fillRect(-2, 2, 4, 2);
       CX.restore(); continue;
@@ -37987,7 +37846,7 @@ function drawWorld() {
       CX.restore(); continue;
     }
     CX.save();
-    CX.lineCap = 'round'; CX.shadowColor = b.overdrive ? '#ff7b2d' : '#ffc94e'; CX.shadowBlur = b.overdrive ? 14 : 9;
+    CX.lineCap = 'round'; pgLuz(px, py, (b.r || 4) * (b.overdrive ? 4 : 3), b.overdrive ? '#ff7b2d' : '#ffc94e', .7);
     CX.strokeStyle = b.overdrive ? 'rgba(255,120,40,0.9)' : 'rgba(255,190,72,0.72)'; CX.lineWidth = Math.max(1.5,(b.r||4)*(b.overdrive ? 0.95 : 0.7));
     CX.beginPath(); CX.moveTo(px - b.vx*1.35, py - b.vy*1.35); CX.lineTo(px,py); CX.stroke();
     CX.fillStyle = b.overdrive ? '#ffe89e' : '#fff5c9';
@@ -38022,37 +37881,28 @@ function drawWorld() {
     } else if (f.kind === 'muzzle') {
       CX.save(); CX.translate(px,py); if (f.face < 0) CX.rotate(Math.PI);
       CX.globalCompositeOperation = 'lighter'; CX.globalAlpha = alpha;
-      CX.shadowColor=f.color; CX.shadowBlur=18; CX.fillStyle=f.color;
+      pgLuz(6,0,24,f.color,.7); CX.fillStyle=f.color;
       CX.beginPath(); CX.moveTo(0,-3); CX.lineTo(f.len,0); CX.lineTo(0,3); CX.lineTo(f.len*0.58,0); CX.closePath(); CX.fill();
       CX.fillStyle='#fffbe5'; CX.beginPath(); CX.arc(1,0,4*alpha,0,Math.PI*2); CX.fill(); CX.restore();
     } else if (f.kind === 'impact') {
       CX.save(); CX.globalAlpha=alpha; CX.strokeStyle=f.color; CX.lineWidth=2.2*alpha;
-      CX.shadowColor=f.color; CX.shadowBlur=10; CX.beginPath(); CX.arc(px,py,3+f.t*1.5,0,Math.PI*2); CX.stroke(); CX.restore();
+      pgLuz(px,py,9+f.t*2,f.color,.5); CX.beginPath(); CX.arc(px,py,3+f.t*1.5,0,Math.PI*2); CX.stroke(); CX.restore();
     } else if (f.kind === 'spark') {
       CX.save(); CX.globalAlpha=alpha; CX.strokeStyle=f.color; CX.lineWidth=f.size*alpha;
-      CX.lineCap='round'; CX.shadowColor=f.color; CX.shadowBlur=7;
+      CX.lineCap='round';
       CX.beginPath(); CX.moveTo(px,py); CX.lineTo(px-f.vx*1.8,py+f.vz*1.6-f.vy*1.3); CX.stroke(); CX.restore();
     } else if (f.kind === 'casing') {
       CX.save(); CX.globalAlpha=alpha; CX.translate(px,py); CX.rotate(f.spin);
-      CX.fillStyle='#e5b94c'; CX.shadowColor='#ffdf73'; CX.shadowBlur=4;
+      CX.fillStyle='#e5b94c';
       CX.fillRect(-1.5,-3.5,3,7); CX.restore();
     }
   }
-  // ── popups de dano ──
-  CX.textAlign = 'center';
-  let bigSlot = 0;
+  // ── números de daño y letreros cortos ──
   for (const p of pops) {
-    const a = 1 - p.t / p.dur;
-    CX.font = p.big ? 'bold 19px "Courier New"' : 'bold 13px "Courier New"';
-    CX.globalAlpha = a;
-    CX.lineWidth = 4; CX.strokeStyle = 'rgba(10,6,14,.85)';
-    const py = sy(p.y) - 40 - (p.big ? bigSlot++ * 25 : 0);
-    CX.strokeText(p.txt, sx(p.x), py);
-    CX.fillStyle = p.c;
-    CX.fillText(p.txt, sx(p.x), py);
-    CX.lineWidth = 1;
-    CX.globalAlpha = 1;
+    CX.globalAlpha = Math.min(1, (1 - p.t / p.dur) * 1.6);   // legible casi toda su vida y se va al final
+    pgLetra(p.txt, sx(p.x), sy(p.y) - 40, p.big ? 18 : 13.5, p.c);
   }
+  CX.globalAlpha = 1;
   if (GAME.state === 'TITLE' && Atlas.ready) {
     TITLE_WORLD_CACHE = document.createElement('canvas');
     TITLE_WORLD_CACHE.width = CV.width;
@@ -38063,6 +37913,31 @@ function drawWorld() {
 
 /* V116.1.1 · Fuego dibujado aquí. En el atlas, «fireball» y «fire_tornado» son un soldado recortado de una hoja de
    personajes: con Poder de Fuego Sofía lanzaba soldaditos y la molotov los hacía parpadear dentro del charco. */
+/* Moneda y cristal de experiencia, dibujados una vez a 4 puntos por unidad. */
+let PG_MONEDA = null, PG_GEMA = null;
+function pgLamina(w, h, pinta) { const c = document.createElement('canvas'); c.width = w * 4; c.height = h * 4; const x = c.getContext('2d'); x.scale(4, 4); pinta(x); return c; }
+const pgMoneda = () => PG_MONEDA || (PG_MONEDA = pgLamina(16, 16, x => {
+  const g = x.createLinearGradient(3, 2, 13, 14); g.addColorStop(0, '#fff3b0'); g.addColorStop(.45, '#ffcf47'); g.addColorStop(1, '#c97a12');
+  x.fillStyle = '#7a4508'; x.beginPath(); x.arc(8, 8, 7.6, 0, 7); x.fill(); x.fillStyle = g; x.beginPath(); x.arc(8, 8, 6.7, 0, 7); x.fill();
+  x.strokeStyle = '#a8650e'; x.lineWidth = .8; x.beginPath(); x.arc(8, 8, 5, 0, 7); x.stroke();
+  x.fillStyle = '#7a4508'; x.font = '900 8.5px ' + PG_LETRA; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('$', 8, 8.6);
+}));
+const pgGema = () => PG_GEMA || (PG_GEMA = pgLamina(10, 14, x => {
+  const cara = (c, ...p) => { x.fillStyle = c; x.beginPath(); p.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); x.fill(); };
+  cara('#0b4a78', [5, 0], [10, 5], [5, 14], [0, 5]); cara('#8ff1ff', [5, .8], [9, 5], [5, 5.4], [1, 5]);
+  cara('#2fb6ee', [1, 5], [5, 5.4], [5, 13]); cara('#1583c4', [9, 5], [5, 5.4], [5, 13]); cara('#e8fdff', [4, 2], [5, 1.4], [4.6, 4.4], [2.4, 4.4]);
+}));
+/* Espada que gira alrededor de Sofía (en el Asilo, la hoja de la motosierra). */
+const PG_ESPADAS = {};
+const pgEspada = ash => PG_ESPADAS[ash] || (PG_ESPADAS[ash] = pgLamina(16, 40, x => {
+  const g = x.createLinearGradient(4, 0, 12, 0); g.addColorStop(0, '#8d9bb0'); g.addColorStop(.48, '#f6fbff'); g.addColorStop(.52, '#c3cfde'); g.addColorStop(1, '#6f7d92');
+  x.lineJoin = 'round'; x.strokeStyle = '#1a1420'; x.lineWidth = 2; x.beginPath();
+  if (ash) { x.moveTo(4, 26); x.lineTo(4, 6); x.quadraticCurveTo(8, -1, 12, 6); x.lineTo(12, 26); } else { x.moveTo(4.4, 26); x.lineTo(4.8, 6); x.lineTo(8, 1); x.lineTo(11.2, 6); x.lineTo(11.6, 26); }
+  x.closePath(); x.stroke(); x.fillStyle = g; x.fill();
+  if (ash) { x.fillStyle = '#2b2f3a'; for (let y = 4; y < 26; y += 3.2) { x.fillRect(2.6, y, 2, 1.7); x.fillRect(11.4, y + 1.4, 2, 1.7); } }
+  const caja = (c, a, b, w, h) => { x.fillStyle = '#1a1420'; x.fillRect(a - .8, b - .8, w + 1.6, h + 1.6); x.fillStyle = c; x.fillRect(a, b, w, h); };
+  if (ash) { caja('#e8622a', 2.5, 26, 11, 9); x.fillStyle = '#ffb36b'; x.fillRect(3.5, 27, 9, 1.8); } else { caja('#e0a93a', 1.6, 26, 12.8, 2.8); caja('#6b3f1f', 6.2, 29.4, 3.6, 7); x.fillStyle = '#ffd98a'; x.fillRect(2.4, 26.5, 11, .9); }
+}));
 function pgLengua(c, x, y, w, h, vaiven) {   // lengua de fuego con la base en (x, y)
   c.beginPath(); c.moveTo(x - w, y);
   c.quadraticCurveTo(x - w * 1.2, y - h * 0.45, x + vaiven, y - h);
@@ -38115,7 +37990,7 @@ function drawPlayer(sx, sy) {
     CX.save();
     CX.globalAlpha = 0.42;
     CX.fillStyle = '#37d6ff';
-    CX.beginPath(); CX.ellipse(px - P.face * 18, py - 26, 18, 28, 0, 0, Math.PI * 2); CX.fill();
+    CX.beginPath(); CX.ellipse(px - P.dashX * 18, py - 26 - P.dashY * 12, 18, 28, 0, 0, Math.PI * 2); CX.fill();
     CX.restore();
   }
   // V114 frames de disparo: secuencia apuntar->disparo->retroceso->recuperacion
@@ -38150,7 +38025,7 @@ function drawPlayer(sx, sy) {
   }
   if (P.shieldT > 0) { // V114 escudo recogido, visible sin tapar a Sofia
     CX.save(); CX.strokeStyle = 'rgba(143,228,255,.85)'; CX.lineWidth = 2.5;
-    CX.shadowColor = '#8fe4ff'; CX.shadowBlur = 10;
+    pgLuz(px, py - 34, 52, '#8fe4ff', .4);
     CX.beginPath(); CX.ellipse(px, py - 34, 30, 40, 0, 0, Math.PI * 2); CX.stroke(); CX.restore();
   }
   if (aimArm) {
@@ -38277,48 +38152,20 @@ function drawCustomEnemy(e, px, py, h, alpha) {
   CX.restore();
 }
 
+/* V116.3 · Los aliados llevan su dibujo; eran monigotes de rectángulos con el nombre encima toda la partida. */
 function drawAlly(a, sx, sy) {
-  const px = sx(a.x), py = sy(a.y), bob = Math.sin(a.animT * 0.12) * 2;
-  if (px < -90 || px > W + 90 || py < -110 || py > H + 110) return;
-  const h = a.size, step = Math.sin(a.animT * 0.22) * h * 0.07;
-  CX.save(); CX.translate(px, py + bob);
-  pgSuave(0, 3, h * 0.30, 5, '0,0,0', .42);
-  CX.globalAlpha = 0.16 + Math.sin(GAME.tick * 0.08) * 0.04;
-  CX.fillStyle = a.color;
-  CX.beginPath(); CX.arc(0, -h * 0.5, h * 0.44, 0, Math.PI * 2); CX.fill();
-  CX.globalAlpha = 1;
-  /* Figura: piernas en paso, torso del color del aliado, cabeza y arma. */
-  CX.strokeStyle = '#26222e'; CX.lineWidth = h * 0.11; CX.lineCap = 'round';
-  CX.beginPath(); CX.moveTo(0, -h * 0.42); CX.lineTo(-h * 0.13 + step, -2); CX.stroke();
-  CX.beginPath(); CX.moveTo(0, -h * 0.42); CX.lineTo(h * 0.13 - step, -2); CX.stroke();
-  CX.fillStyle = a.id === 'viridiana' ? '#5d2b79' : a.id === 'nino_piedras' ? '#314b49' : '#4a2630';
-  CX.beginPath();
-  CX.moveTo(-h * 0.20, -h * 0.44); CX.lineTo(-h * 0.16, -h * 0.78);
-  CX.lineTo(h * 0.16, -h * 0.78); CX.lineTo(h * 0.20, -h * 0.44); CX.closePath(); CX.fill();
-  CX.fillStyle = a.color; CX.fillRect(-h * 0.20, -h * 0.52, h * 0.40, h * 0.07);
-  CX.strokeStyle = a.color; CX.lineWidth = h * 0.09;
-  CX.beginPath(); CX.moveTo(a.face * h * 0.14, -h * 0.72); CX.lineTo(a.face * h * 0.34, -h * 0.58); CX.stroke();
-  if (a.id === 'nino_piedras') {
-    CX.fillStyle = a.accent;
-    CX.beginPath(); CX.arc(a.face * h * 0.38, -h * 0.56, h * 0.10, 0, Math.PI * 2); CX.fill();
-  } else {
-    CX.fillStyle = '#1c1e26'; CX.fillRect(a.face * h * 0.30, -h * 0.62, a.face * h * 0.22, h * 0.06);
-    CX.fillStyle = a.accent; CX.fillRect(a.face * h * 0.48, -h * 0.615, a.face * 4, h * 0.05);
+  const px = sx(a.x), py = sy(a.y), h = a.size;
+  if (px < -90 || px > W + 90 || py < -20 || py > H + 120) return;
+  const anda = a.paso > 0.7, tira = a.shotT > 0, pose = tira ? 'shoot' : anda ? 'walk' : 'idle';
+  const brinca = anda && !tira && a.arte !== 'nino' ? Math.abs(Math.sin(a.animT * 0.23)) * 4 : 0;   // solo el niño trae pasos dibujados
+  pgSuave(px, py + 2, 19, 5.5, '0,0,0', .5);
+  CX.strokeStyle = a.color; CX.lineWidth = 1.6; CX.globalAlpha = .7;
+  CX.beginPath(); CX.ellipse(px, py + 3, 20, 6, 0, 0, Math.PI * 2); CX.stroke(); CX.globalAlpha = 1;
+  Atlas.draw(a.arte, pose, tira ? a.tiros : a.animT, px, py + 2 - brinca, h, a.face < 0);
+  if (a.nuevo > 0) {   // el nombre, solo al llegar
+    CX.globalAlpha = Math.min(1, a.nuevo / 40); CX.fillStyle = '#fff'; CX.font = '800 11px ' + PG_LETRA; CX.textAlign = 'center';
+    CX.lineWidth = 3; CX.strokeStyle = 'rgba(8,6,14,.85)'; CX.strokeText(a.name, px, py - h - 6); CX.fillText(a.name, px, py - h - 6); CX.globalAlpha = 1; CX.lineWidth = 1;
   }
-  CX.fillStyle = '#e8b48c';
-  CX.beginPath(); CX.arc(0, -h * 0.88, h * 0.135, 0, Math.PI * 2); CX.fill();
-  CX.fillStyle = a.id === 'viridiana' ? '#3a1c52' : a.id === 'nino_piedras' ? '#1e2e2a' : '#241418';
-  CX.beginPath(); CX.arc(0, -h * 0.925, h * 0.14, Math.PI, 0); CX.fill();
-  if (a.id === 'viridiana') { CX.fillRect(-h * 0.14, -h * 0.93, h * 0.09, h * 0.34); }
-  CX.fillStyle = a.color; CX.font = 'bold 10px "Courier New"'; CX.textAlign = 'center';
-  CX.lineWidth = 3; CX.strokeStyle = 'rgba(8,6,14,.85)';
-  CX.strokeText(a.name, 0, -h - 8); CX.fillText(a.name, 0, -h - 8); CX.lineWidth = 1;
-  if (a.shotT > 0) {
-    CX.globalAlpha = Math.min(1, a.shotT / 5); CX.strokeStyle = a.accent; CX.lineWidth = 2;
-    CX.beginPath(); CX.arc(a.face * h * 0.52, -h * 0.60, 10, -0.7, 0.7); CX.stroke();
-    CX.globalAlpha = 1; a.shotT -= 1;
-  }
-  CX.restore();
 }
 
 function drawEnemy(e, sx, sy) {
@@ -38374,132 +38221,8 @@ function fmtTime(f) {
   const s = Math.floor(f / 60), m = Math.floor(s / 60);
   return m + ':' + ('0' + (s % 60)).slice(-2);
 }
-/* V116.2 · El renglón del objetivo se recorre a la izquierda cuando los botones de pelea le tapan la punta (teléfono). */
-let pgObj = { t: -1e9, x: 0 };
-function pgObjetivoX(o) {
-  const n = performance.now();
-  if (n - pgObj.t > 600) {
-    pgObj = { t: n, x: o.x };
-    const b = document.getElementById('btn-dash'), r = b && b.getBoundingClientRect(), c = CV.getBoundingClientRect();
-    if (r && r.width && c.width && (r.top - c.top) * H / c.height < o.y + o.h)
-      pgObj.x = Math.max(12, Math.min(o.x, (r.left - c.left) * W / c.width - 10 - o.w));
-  }
-  return pgObj.x;
-}
-function drawHUD() {
-  /* V75 · HUD con zona segura: la esquina superior izquierda queda libre para
-     «VOLVER A MISIONES» del juego principal (antes tapaba NIVEL y la vida).
-     Armas y aliados con nombre (antes iconos sueltos y «??? · ??? · ???»),
-     objetivo de la puerta siempre legible y avisos de horda/jefe con tiempo
-     de reacción, como los semáforos de la estación V72. */
-  const B = pgHudBoxes().cajas;
-  const veil = CX.createLinearGradient(0, 0, 0, 128);
-  veil.addColorStop(0, 'rgba(8,10,22,.62)'); veil.addColorStop(1, 'rgba(8,10,22,0)');
-  CX.fillStyle = veil; CX.fillRect(0, 0, W, 128);
-  const txt = (t, x, y, font, color, align) => {
-    CX.font = font; CX.textAlign = align || 'left';
-    CX.lineWidth = 3; CX.strokeStyle = 'rgba(4,6,12,.85)'; CX.strokeText(t, x, y);
-    CX.fillStyle = color; CX.fillText(t, x, y); CX.lineWidth = 1;
-  };
-  /* Barra de XP: empieza tras la zona segura de VOLVER. */
-  CX.fillStyle = 'rgba(16,26,44,.88)'; CX.fillRect(B.xp.x, 0, B.xp.w, 18);
-  CX.strokeStyle = 'rgba(120,200,240,.5)'; CX.lineWidth = 1; CX.strokeRect(B.xp.x, 0, B.xp.w, 18);
-  CX.fillStyle = '#37d6ff'; CX.fillRect(B.xp.x, 3, B.xp.w * Math.min(1, P.xp / P.xpNeed), 12);
-  txt('NIVEL ' + P.lvl, B.xp.x + 8, 13, 'bold 11px "Courier New"', '#fff');
-  txt('XP ' + Math.floor(P.xp) + '/' + P.xpNeed, W - 12, 13, 'bold 10px "Courier New"', '#dff4ff', 'right');
-  /* Vida */
-  CX.fillStyle = 'rgba(6,8,16,.72)'; CX.fillRect(B.vida.x, B.vida.y, B.vida.w, B.vida.h);
-  CX.fillStyle = P.hp > P.maxHp * 0.3 ? '#e33' : '#ff7766';
-  CX.fillRect(B.vida.x + 2, B.vida.y + 2, (B.vida.w - 4) * Math.max(0, P.hp / P.maxHp), B.vida.h - 4);
-  CX.strokeStyle = 'rgba(255,180,170,.8)'; CX.lineWidth = 1; CX.strokeRect(B.vida.x, B.vida.y, B.vida.w, B.vida.h);
-  txt('♥ ' + Math.ceil(P.hp) + '/' + P.maxHp, B.vida.x + 8, B.vida.y + 14, 'bold 11px "Courier New"', '#fff');
-  /* V116.1 · Recarga de ESQUIVA (dash de la V68): tira fina bajo la vida, entre su caja y la de armas. */
-  const dashPct = P.dashCd <= 0 ? 1 : Math.max(0, 1 - P.dashCd / 65);
-  CX.fillStyle = 'rgba(6,8,16,.72)'; CX.fillRect(B.vida.x, B.vida.y + B.vida.h + 1, B.vida.w, 4);
-  CX.fillStyle = dashPct >= 1 ? '#37d6ff' : '#4a7a92'; CX.fillRect(B.vida.x, B.vida.y + B.vida.h + 1, B.vida.w * dashPct, 4);
-  /* Armas equipadas con nombre y nivel. V116.1.1: si no caben en su caja (con muchas se encimaban con COMBO, HORDA y
-     ALIADOS), las mejoras quedan en su icono; si aún no caben, también las armas, con su nivel. */
-  const armas = Object.keys(P.weapons), pasivas = Object.keys(P.passives), iconos = pasivas.map(k => PASSIVES[k].icon).join('');
-  const conNombre = armas.map(k => WEAPONS[k].icon + ' ' + WEAPONS[k].name + ' ' + P.weapons[k]);
-  let lineaArmas = 'Sin armas', fs = 11;
-  for (const linea of [conNombre.concat(pasivas.map(k => PASSIVES[k].icon + ' ' + PASSIVES[k].name)).join('  ·  '),
-    conNombre.concat(iconos || []).join('  ·  '), armas.map(k => WEAPONS[k].icon + P.weapons[k]).concat(iconos || []).join('  ')]) {
-    if (!linea) break;
-    lineaArmas = linea; fs = 12;
-    do { fs--; CX.font = 'bold ' + fs + 'px "Courier New"'; } while (CX.measureText(linea).width > B.armas.w && fs > 9);
-    if (CX.measureText(linea).width <= B.armas.w) break;
-  }
-  txt(lineaArmas, B.armas.x, B.armas.y + 14, 'bold ' + fs + 'px "Courier New"', '#ffe9b0');
-  /* Aliados con nombre y horda de llegada (el desbloqueo no cambia). */
-  const corto = { stoker: 'Stoker', viridiana: 'Viridiana', nino_piedras: 'Niño' };
-  const lineaAliados = 'ALIADOS: ' + ALLY_DEFS.map(a =>
-    (GAME.unlockedAllies.includes(a.id) ? '✓ ' : '') + corto[a.id] + ' H' + a.unlockWave).join('  ·  ');
-  txt(lineaAliados, B.aliados.x, B.aliados.y + 12, 'bold 10px "Courier New"', '#b8f0d0');
-  /* Tiempo, bajas y objetivo de la puerta. */
-  txt(fmtTime(GAME.time) + ' / 15:00', W / 2, 44, 'bold 23px "Courier New"', '#ffd24a', 'center');
-  txt('💀 ' + GAME.kills + ' bajas', W / 2, 62, 'bold 12px "Courier New"', '#ffb199', 'center');
-  const falta = Math.max(0, 15 * 60 - GAME.time / 60);
-  const gx = pgGateScreenX();
-  const flecha = gx < 60 ? '← ' : gx > W - 60 ? ' →' : '';
-  const objX = pgObjetivoX(B.objetivo);
-  CX.fillStyle = 'rgba(8,14,26,.66)'; CX.fillRect(objX, B.objetivo.y, B.objetivo.w, B.objetivo.h);
-  CX.strokeStyle = 'rgba(140,220,255,.55)'; CX.lineWidth = 1; CX.strokeRect(objX, B.objetivo.y, B.objetivo.w, B.objetivo.h);
-  txt(GAME.mode === 'ash' ? 'AGUANTA: AMANECE EN ' + fmtTime(falta * 60) : flecha + 'AGUANTA: LA PUERTA SE ABRE EN ' + fmtTime(falta * 60) + flecha,
-    objX + B.objetivo.w / 2, B.objetivo.y + 15, 'bold 11px "Courier New"', '#aee6ff', 'center');
-  /* Derecha: pausa, dificultad, horda, monedas, aliados. */
-  txt('II', W - 16, 44, 'bold 19px "Courier New"', 'rgba(255,255,255,.85)', 'right');
-  txt(DIFFICULTIES[GAME.difficulty].label, W - 14, 62,
-    'bold 10px "Courier New"', GAME.difficulty === 'hard' ? '#ff8877' : GAME.difficulty === 'easy' ? '#78e6ad' : '#ffd24a', 'right');
-  txt('HORDA ' + GAME.wave + '/9  ·  $ ' + GAME.coins, W - 14, 80, 'bold 12px "Courier New"', '#ffd24a', 'right');
-  txt('ALIADOS ' + allies.length + '/3', W - 14, 96, 'bold 11px "Courier New"', '#9ee6c0', 'right');
-  /* Combo bajo el objetivo, sin taparlo. */
-  if (GAME.combo > 1 && GAME.comboT > 0) {
-    CX.textAlign = 'center';
-    CX.fillStyle = GAME.combo >= 5 ? '#ffcf55' : '#8fe4ff';
-    CX.font = 'bold ' + Math.min(22, 13 + GAME.combo) + 'px "Courier New"';
-    CX.shadowColor = CX.fillStyle; CX.shadowBlur = 10;
-    CX.fillText('COMBO x' + GAME.combo, W / 2, 88); CX.shadowBlur = 0;   // V116.2: a 106 caía sobre el letrero de la puerta
-  }
-  if (GAME.hordeMessageT > 0) {
-    const a = Math.min(1, GAME.hordeMessageT / 24, (180 - GAME.hordeMessageT) / 18 + 0.1);
-    CX.textAlign = 'center'; CX.globalAlpha = Math.max(0, a);
-    CX.fillStyle = '#ff9a76'; CX.font = 'bold 16px "Courier New"';
-    CX.lineWidth = 4; CX.strokeStyle = 'rgba(20,6,8,.85)';
-    CX.strokeText(GAME.hordeMessage, W / 2, H * 0.335); CX.fillText(GAME.hordeMessage, W / 2, H * 0.335);
-    CX.lineWidth = 1; CX.globalAlpha = 1;
-  }
-  /* V116.1 · Barra de vida del jefe vivo (de la V68), con su nombre: en el carril del aviso, bajo el bloque
-     superior; si además hay aviso, el aviso baja. Amarilla mientras el jefe toma impulso para embestir. */
-  const liveBoss = enemies.find(e => e.boss && e.dieT < 0);
-  if (liveBoss) {
-    const bDef = activeBosses().find(b => b.kind === liveBoss.kind);
-    const bName = (bDef && bDef.name) || liveBoss.kind.toUpperCase();
-    const bw = Math.min(340, W * 0.5), bx = (W - bw) / 2, by = 128;
-    CX.fillStyle = 'rgba(18,6,12,0.88)'; CX.fillRect(bx, by, bw, 18);
-    const bFill = Math.max(0, Math.min(1, liveBoss.hp / liveBoss.maxHp)) * (bw - 4);
-    CX.fillStyle = liveBoss.chargeWindup > 0 ? '#ffd24a' : '#e63946'; CX.fillRect(bx + 2, by + 2, bFill, 14);
-    CX.strokeStyle = 'rgba(255,140,140,0.65)'; CX.lineWidth = 1; CX.strokeRect(bx, by, bw, 18);
-    txt(bName, W / 2, by + 13, 'bold 10px "Courier New"', '#fff', 'center');
-  }
-  /* Aviso anticipado (10 s) de jefe u horda: píldora legible, jefe manda. */
-  let aviso = null;
-  const avBosses = activeBosses(), avWaves = activeWaves();   // V116.1: el Asilo avisa de SUS jefes y hordas
-  if (bossesSpawned < avBosses.length) {
-    const left = avBosses[bossesSpawned].t * 60 - GAME.time;
-    if (left > 0 && left <= 600) aviso = '⚠ ' + avBosses[bossesSpawned].name + ' EN ' + Math.ceil(left / 60) + 's — BUSCA ESPACIO';
-  }
-  if (!aviso && GAME.wave < avWaves.length) {
-    const left = avWaves[GAME.wave].t * 60 - GAME.time;
-    if (left > 0 && left <= 600) aviso = '⚠ HORDA ' + (GAME.wave + 1) + ' EN ' + Math.ceil(left / 60) + 's — LUEGO TIENDA';
-  }
-  if (aviso) {
-    CX.font = 'bold 14px "Courier New"';
-    const w = CX.measureText(aviso).width + 36, x = W / 2 - w / 2, y = liveBoss ? 152 : 132;
-    CX.fillStyle = 'rgba(64,10,16,.88)'; CX.fillRect(x, y, w, 30);
-    CX.strokeStyle = (GAME.tick % 40) < 24 ? '#ff5566' : '#ffd24a'; CX.lineWidth = 2; CX.strokeRect(x, y, w, 30);
-    CX.textAlign = 'center'; CX.fillStyle = '#fff'; CX.fillText(aviso, W / 2, y + 20);
-  }
-  /* Jefe vivo fuera de pantalla: flecha en el borde hacia él. */
+/* Jefe vivo fuera de pantalla: flecha en el borde hacia él. Vida, reloj, armas y avisos están en js/app/puente_ui.js. */
+function drawJefeFuera() {
   for (const e of enemies) {
     if (!e.boss || e.dieT >= 0) continue;
     const px = e.x - cam.x;
@@ -38508,230 +38231,56 @@ function drawHUD() {
     CX.fillStyle = 'rgba(64,10,16,.88)';
     CX.beginPath(); CX.moveTo(ax + dir * 18, ay); CX.lineTo(ax - dir * 10, ay - 15); CX.lineTo(ax - dir * 10, ay + 15); CX.closePath(); CX.fill();
     CX.strokeStyle = '#ff5566'; CX.lineWidth = 2; CX.stroke();
-    txt('JEFE', ax, ay + 32, 'bold 10px "Courier New"', '#ff9a9a', 'center');
   }
-  /* Joystick visual */
-  if (Input.joy.on) {
-    CX.strokeStyle = 'rgba(255,255,255,0.25)'; CX.lineWidth = 2;
-    CX.beginPath(); CX.arc(Input.joy.sx, Input.joy.sy, 42, 0, Math.PI * 2); CX.stroke();
-    const m = Math.hypot(Input.joy.dx, Input.joy.dy) || 1, c = Math.min(m, 42);
-    CX.fillStyle = 'rgba(255,255,255,0.3)';
-    CX.beginPath(); CX.arc(Input.joy.sx + Input.joy.dx / m * c, Input.joy.sy + Input.joy.dy / m * c, 18, 0, Math.PI * 2); CX.fill();
-  }
-}
-function panel(x, y, w, h) {
-  CX.fillStyle = 'rgba(10,6,18,0.92)'; CX.fillRect(x, y, w, h);
-  CX.strokeStyle = '#c9a227'; CX.lineWidth = 2; CX.strokeRect(x, y, w, h);
-}
-function drawShop() {
-  CX.fillStyle='rgba(8,6,18,0.80)'; CX.fillRect(0, 0, W, H);
-  CX.textAlign='center'; CX.fillStyle='#ffd24a'; CX.font='bold 27px "Courier New"'; CX.fillText('TIENDA ENTRE HORDAS',W/2,H*.115);
-  CX.fillStyle='#fff'; CX.font='bold 17px "Courier New"'; CX.fillText('$ '+GAME.coins+' MONEDAS',W/2,H*.17);
-  CX.fillStyle='#aeb0bd'; CX.font='10px "Courier New"'; CX.fillText('1–5 permanentes (aplican al instante) · 6–8 equipo · las monedas no se guardan entre partidas',W/2,H*.215);
-  CX.textAlign='left'; CX.fillStyle='#8fe4ff'; CX.font='bold 9px "Courier New"'; CX.fillText('MEJORAS PERMANENTES',W*.06,H*.265);
-  SHOP_DEFS.forEach((def,i)=>{
-    const r=shopButtonRect(i),lv=GAME.shopLevels[def.id]||0,cost=def.base*(lv+1),maxed=lv>=def.max;
-    panel(r.x,r.y,r.w,r.h); CX.textAlign='center'; CX.fillStyle=maxed?'#7dffb2':'#ffd24a'; CX.font='bold 11px "Courier New"'; CX.fillText((i+1)+' '+def.icon+' '+def.name,r.x+r.w/2,r.y+r.h*0.26);
-    CX.fillStyle='#fff'; CX.font='bold 12px "Courier New"'; CX.fillText('NV. '+lv+'/'+def.max,r.x+r.w/2,r.y+r.h*0.52); CX.fillStyle='#c6c9d4'; CX.font='9px "Courier New"'; CX.fillText(def.desc,r.x+r.w/2,r.y+r.h*0.72);
-    CX.fillStyle=maxed?'#7dffb2':(GAME.coins>=cost?'#ffd24a':'#ff8888'); CX.font='bold 11px "Courier New"'; CX.fillText(maxed?'MÁXIMO':'$'+cost,r.x+r.w/2,r.y+r.h*0.92);
-  });
-  CX.textAlign='left'; CX.fillStyle='#ffcf55'; CX.font='bold 9px "Courier New"'; CX.fillText('ARMAS Y EQUIPO RÁPIDO',W*.06,H*.575);
-  GEAR_DEFS.forEach((def,i)=>{
-    const r=gearButtonRect(i),lv=gearLevel(def),cost=def.base+lv*def.step,maxed=lv>=def.max;
-    panel(r.x,r.y,r.w,r.h); CX.textAlign='center'; CX.fillStyle=maxed?'#7dffb2':'#8fe4ff'; CX.font='bold 10px "Courier New"'; CX.fillText((i+6)+' '+def.icon+' '+def.name,r.x+r.w/2,r.y+r.h*0.28);
-    CX.fillStyle='#fff'; CX.font='bold 11px "Courier New"'; CX.fillText('NV. '+lv+'/'+def.max,r.x+r.w/2,r.y+r.h*0.56); CX.fillStyle='#c6c9d4'; CX.font='9px "Courier New"'; CX.fillText(def.desc,r.x+r.w/2,r.y+r.h*0.78);
-    CX.fillStyle=maxed?'#7dffb2':(GAME.coins>=cost?'#ffd24a':'#ff8888'); CX.font='bold 10px "Courier New"'; CX.fillText(maxed?'MÁXIMO':'$'+cost,r.x+r.w/2,r.y+r.h*0.95);
-  });
-  const q=shopContinueRect(); CX.fillStyle='rgba(35,105,85,0.85)'; CX.fillRect(q.x,q.y,q.w,q.h); CX.strokeStyle='#7dffb2'; CX.strokeRect(q.x,q.y,q.w,q.h); CX.textAlign='center'; CX.fillStyle='#fff'; CX.font='bold 12px "Courier New"'; CX.fillText('CONTINUAR · ESPACIO / ENTER',W/2,q.y+27);
-}
-function drawLevelUp() {
-  CX.fillStyle = 'rgba(6,5,16,0.72)'; CX.fillRect(0, 0, W, H);
-  CX.textAlign = 'center'; CX.fillStyle = '#ffd24a'; CX.font = 'bold 26px "Courier New"';
-  CX.fillText('¡SUBISTE DE NIVEL!', W / 2, H * 0.22);
-  CX.font = '12px "Courier New"'; CX.fillStyle = '#aaa';
-  CX.fillText('elige una mejora (toca o 1/2/3)', W / 2, H * 0.26);
-  for (let i = 0; i < choices.length; i++) {
-    const c = choices[i], y = H * 0.30 + i * H * 0.17;
-    const def = c.kind === 'w' ? WEAPONS[c.key] : PASSIVES[c.key];
-    panel(W * 0.14, y, W * 0.72, H * 0.14);
-    CX.textAlign = 'left';
-    CX.font = '30px serif';
-    CX.fillText(def.icon, W * 0.17, y + H * 0.095);
-    CX.fillStyle = '#fff'; CX.font = 'bold 17px "Courier New"';
-    CX.fillText(def.name + '  ' + (c.lv > 0 ? 'NV.' + (c.lv + 1) : 'NUEVO'), W * 0.24, y + H * 0.055);
-    CX.fillStyle = '#9ab'; CX.font = '13px "Courier New"';
-    CX.fillText(def.desc, W * 0.24, y + H * 0.10);
-  }
-}
-function drawPauseOv() {
-  CX.fillStyle = 'rgba(0,0,0,0.6)'; CX.fillRect(0, 0, W, H);
-  CX.textAlign = 'center'; CX.fillStyle = '#fff'; CX.font = 'bold 30px "Courier New"';
-  CX.fillText('PAUSA', W / 2, H / 2);
-  CX.font = '13px "Courier New"'; CX.fillStyle = '#aaa';
-  CX.fillText('toca para continuar', W / 2, H / 2 + 26);
 }
 function drawTitle() {
   const isAsh = GAME.mode === 'ash';
-  /* V75 · Menú con arte: la calle del atlas (frame street) a pantalla completa
-     con velo ligero, título grande y Sofía a escala. Antes: velo al 74 % sobre
-     un fondo casi negro, luminancia 15,9 y título diminuto. */
   if (!isAsh && Atlas.has('parallax4', 'street')) {   // en el Asilo queda su propio fondo (drawWorld)
     const f = MAN.parallax4.anims.street.frames[0];
     const sc = Math.max(W / f[2], H / f[3]), dw = f[2] * sc, dh = f[3] * sc;
     CX.drawImage(Atlas.img[MAN.parallax4.img], f[0], f[1], f[2], f[3], (W - dw) / 2, (H - dh) / 2, dw, dh);
   }
-  const veil = CX.createLinearGradient(0, 0, 0, H);
-  veil.addColorStop(0, isAsh ? 'rgba(3,10,10,0.50)' : 'rgba(18,14,38,0.24)');
-  veil.addColorStop(.55, isAsh ? 'rgba(3,10,10,0.58)' : 'rgba(14,10,30,0.32)');
-  veil.addColorStop(1, isAsh ? 'rgba(2,8,8,0.70)' : 'rgba(8,6,20,0.52)');
-  CX.fillStyle = veil; CX.fillRect(0, 0, W, H);
-  CX.textAlign = 'center';
-  const titulo = (t, y, font, color) => {
-    CX.font = font; CX.lineWidth = 5; CX.strokeStyle = 'rgba(10,6,18,.88)';
-    CX.strokeText(t, W / 2, y); CX.fillStyle = color; CX.fillText(t, W / 2, y); CX.lineWidth = 1;
-  };
-  /* Línea que se encoge hasta caber (teléfono horizontal). */
-  const lineaAjustada = (t, y, px, weight, color) => {
-    let fs = px; CX.font = weight + fs + 'px "Courier New"';
-    while (CX.measureText(t).width > W - 24 && fs > 8) { fs--; CX.font = weight + fs + 'px "Courier New"'; }
-    titulo(t, y, weight + fs + 'px "Courier New"', color);
-  };
-  titulo(isAsh ? 'SOFÍA Y ASH · NOCHE DEL ASILO' : 'DESAFÍO FINAL · FRENTE A LOS MUROS', H * 0.095, 'bold 14px "Courier New"', isAsh ? '#7dffb2' : '#ffd98a');
-  CX.shadowColor = isAsh ? '#58ff9a' : '#ff6a2a'; CX.shadowBlur = 26;
-  titulo(isAsh ? 'ASILO SOMBIS' : 'PUENTE GRANDE', H * 0.215, 'bold 66px Impact, "Courier New"', '#ffffff');
-  CX.shadowBlur = 0;
-  titulo('S O B R E V I V E', H * 0.305, 'bold 34px Impact, "Courier New"', isAsh ? '#9effc4' : '#ffd24a');
-  lineaAjustada(isAsh ? 'Desgarra 15 minutos de hordas de no-muertos con motosierra y boomstick'
-    : 'Aguanta 15 minutos a todo el cartel y la ley: la puerta se abre al final',
-    H * 0.372, 14, 'bold ', isAsh ? '#c8ffe0' : '#ffe4c8');
-  titulo('ELIGE DIFICULTAD  ·  1 / 2 / 3', H * 0.435, 'bold 13px "Courier New"', '#ffffff');
-  const ids = ['easy', 'normal', 'hard'];
-  for (let i = 0; i < ids.length; i++) {
-    const id = ids[i], r = difficultyButtonRect(i), selected = GAME.difficulty === id;
-    CX.fillStyle = selected ? 'rgba(201,162,39,0.52)' : 'rgba(10,14,28,0.68)';
-    CX.fillRect(r.x, r.y, r.w, r.h);
-    CX.strokeStyle = selected ? '#ffd24a' : 'rgba(230,235,250,0.55)'; CX.lineWidth = selected ? 3 : 1;
-    CX.strokeRect(r.x, r.y, r.w, r.h);
-    CX.fillStyle = selected ? '#fff0b8' : '#ffffff'; CX.font = 'bold 16px "Courier New"';
-    CX.fillText(DIFFICULTIES[id].label, r.x + r.w / 2, r.y + 24);
-    CX.fillStyle = '#d6dae6'; CX.font = '11px "Courier New"';
-    CX.fillText(DIFFICULTIES[id].hint, r.x + r.w / 2, r.y + 43);
-  }
-  /* Sofía grande a la derecha, con resplandor, sin tapar botones. */
-  const tiles = pgMakeTiles();
-  CX.drawImage(tiles.glow, W * 0.925 - 78, H * 0.80 - 118, 156, 156);
-  Atlas.draw('player', 'idle', GAME.tick, W * 0.925, H * 0.80, 118, false, 1);
-  CX.globalAlpha = 0.72 + 0.28 * (0.5 + 0.5 * Math.sin(GAME.tick * 0.1));
-  titulo('— TOCA PARA EMPEZAR —', H * 0.655, 'bold 19px "Courier New"', '#ffd24a');
-  CX.globalAlpha = 1;
-  titulo('récord: ' + GAME.best + ' bajas | mejor tiempo: ' + fmtTime(GAME.bestTime) +
-    '  ·  partidas: ' + GAME.totalRuns + ' · victorias: ' + GAME.victories,
-    H * 0.715, 'bold 12px "Courier New"', '#aee6ff');
-  lineaAjustada('mueve: joystick táctil o WASD/flechas · armas automáticas · ' +
-    (isAsh ? 'sierra J · boomstick K' : 'golpe J · patada K') + ' · esquiva Espacio',
-    H * 0.765, 12, '', '#e8e2d4');
-  titulo('aliados en las hordas 2, 4 y 6 · tienda entre hordas · jefes a los 4, 8, 12 y 14 min',
-    H * 0.81, '11px "Courier New"', '#cfd6e4');
-  const lr = rankingRect(), rr = progressResetRect();
-  CX.fillStyle = 'rgba(30,70,120,0.82)'; CX.fillRect(lr.x, lr.y, lr.w, lr.h);
-  CX.strokeStyle = 'rgba(150,200,255,0.9)'; CX.lineWidth = 1; CX.strokeRect(lr.x, lr.y, lr.w, lr.h);
-  CX.fillStyle = '#eaf6ff'; CX.font = 'bold 11px "Courier New"'; CX.fillText('RANKING LOCAL  ·  L', lr.x + lr.w / 2, lr.y + 17);
-  CX.fillStyle = 'rgba(120,30,45,0.78)'; CX.fillRect(rr.x, rr.y, rr.w, rr.h);
-  CX.strokeStyle = 'rgba(255,150,160,0.8)'; CX.strokeRect(rr.x, rr.y, rr.w, rr.h);
-  CX.fillStyle = '#ffe0e0'; CX.fillText('BORRAR DATOS  ·  R', rr.x + rr.w / 2, rr.y + 17);
-  const mr = modeButtonRect();   // V116.1: modo Calle / Asilo (tecla M), se guarda con la partida
-  CX.fillStyle = isAsh ? 'rgba(28,86,62,0.88)' : 'rgba(92,42,32,0.88)'; CX.fillRect(mr.x, mr.y, mr.w, mr.h);
-  CX.strokeStyle = isAsh ? '#7dffb2' : '#ffd24a'; CX.lineWidth = 1; CX.strokeRect(mr.x, mr.y, mr.w, mr.h);
-  CX.fillStyle = '#ffffff'; CX.font = 'bold 11px "Courier New"';
-  CX.fillText(isAsh ? 'MODO: ASILO  ·  M' : 'MODO: CALLE  ·  M', mr.x + mr.w / 2, mr.y + 17);
-  CX.fillStyle = '#ffd98a'; CX.font = 'bold 10px "Courier New"'; CX.fillText(isAsh ? 'ASILO SOMBIS · NOCHE DEL ASILO' : 'V75 · PUENTE GRANDE AL ANOCHECER', W / 2, H - 8);
-}
-function drawRanking() {
-  CX.fillStyle = 'rgba(6,8,18,0.97)'; CX.fillRect(W * 0.035, H * 0.045, W * 0.93, H * 0.88);
-  CX.strokeStyle = '#c9a227'; CX.lineWidth = 2; CX.strokeRect(W * 0.035, H * 0.045, W * 0.93, H * 0.88);
-  CX.textAlign = 'center'; CX.fillStyle = '#ffd24a'; CX.font = 'bold 23px "Courier New"';
-  CX.fillText('RANKING LOCAL', W / 2, H * 0.105);
-  CX.fillStyle = '#aeb0bd'; CX.font = '10px "Courier New"';
-  CX.fillText('mejores partidas guardadas en este dispositivo · L para cerrar', W / 2, H * 0.14);
-  const x = [W*.075, W*.15, W*.285, W*.43, W*.56, W*.68, W*.79, W*.90];
-  CX.textAlign = 'left'; CX.fillStyle = '#8fe4ff'; CX.font = 'bold 10px "Courier New"';
-  ['#','RESULTADO','HORDA','BAJAS','COMBO','MONEDAS','NIVEL','TIEMPO'].forEach((h,i)=>CX.fillText(h,x[i],H*.185));
-  CX.strokeStyle = 'rgba(255,255,255,.25)'; CX.lineWidth = 1; CX.beginPath(); CX.moveTo(W*.06,H*.20); CX.lineTo(W*.94,H*.20); CX.stroke();
-  const ranking = GAME.history.slice(0,10).sort((a,b) => (b.score||0)-(a.score||0) || (b.combo||0)-(a.combo||0) || (b.wave||1)-(a.wave||1));
-  if (!ranking.length) {
-    CX.textAlign = 'center'; CX.fillStyle = '#b9c7d9'; CX.font = '13px "Courier New"';
-    CX.fillText('AÚN NO HAY PARTIDAS GUARDADAS', W / 2, H * 0.43);
-  } else {
-    ranking.forEach((r,i) => {
-      const y = H * 0.235 + i * H * 0.061;
-      CX.fillStyle = i % 2 ? 'rgba(255,255,255,.035)' : 'rgba(255,255,255,.08)'; CX.fillRect(W*.055,y-H*.028,W*.89,H*.054);
-      CX.textAlign = 'left'; CX.font = 'bold 11px "Courier New"'; CX.fillStyle = i < 3 ? '#ffd24a' : '#d6dae6'; CX.fillText(String(i+1),x[0],y);
-      CX.fillStyle = r.won ? '#7dffb2' : '#ff9b9b'; CX.fillText(r.won ? 'VICTORIA' : 'DERROTA', x[1], y);
-      CX.fillStyle = '#e8d8a0'; CX.fillText('H' + (r.wave || 1), x[2], y);
-      CX.fillStyle = '#fff'; CX.fillText(String(r.score || 0), x[3], y);
-      CX.fillStyle = '#8fe4ff'; CX.fillText('x' + (r.combo || 0), x[4], y);
-      CX.fillStyle = '#ffd24a'; CX.fillText('$' + (r.coins || 0), x[5], y);
-      CX.fillStyle = '#fff'; CX.fillText(String(r.level || 1), x[6], y); CX.fillText(fmtTime(r.time || 0), x[7], y);
-      CX.strokeStyle = 'rgba(255,255,255,.10)'; CX.beginPath(); CX.moveTo(W*.06,y+H*.027); CX.lineTo(W*.94,y+H*.027); CX.stroke();
-    });
-  }
-  CX.textAlign = 'center'; CX.fillStyle = '#ffd24a'; CX.font = 'bold 11px "Courier New"';
-  CX.fillText('Toca RANKING o pulsa L para cerrar', W / 2, H * 0.89);
-}
-function drawOver() {
-  const isAsh = GAME.mode === 'ash';
-  CX.fillStyle = 'rgba(0,0,0,0.72)'; CX.fillRect(0, 0, W, H);
-  CX.textAlign = 'center';
-  if (GAME.won) {
-    CX.shadowColor = isAsh ? '#7dffb2' : '#ffd24a'; CX.shadowBlur = 20;
-    CX.fillStyle = isAsh ? '#7dffb2' : '#ffd24a'; CX.font = 'bold 44px Impact, "Courier New"';
-    CX.fillText(isAsh ? '¡ASILO PURGADO!' : '¡SOBREVIVISTE!', W / 2, H * 0.36);
-    CX.shadowBlur = 0;
-    CX.fillStyle = '#fff'; CX.font = '15px "Courier New"';
-    CX.fillText(isAsh ? 'la noche del asilo cayó ante tu sierra y boomstick' : 'Sofía vivió para contarla', W / 2, H * 0.44);
-  } else {
-    CX.shadowColor = '#ff3344'; CX.shadowBlur = 20;
-    CX.fillStyle = '#ff3344'; CX.font = 'bold 44px Impact, "Courier New"';
-    CX.fillText(isAsh ? 'LA HORDA TE DEVORÓ' : 'TE ALCANZARON', W / 2, H * 0.36);
-    CX.shadowBlur = 0;
-  }
-  CX.fillStyle = '#ddd'; CX.font = 'bold 17px "Courier New"';
-  CX.fillText('tiempo: ' + fmtTime(GAME.time) + '   bajas: ' + GAME.kills + '   nivel: ' + P.lvl, W / 2, H * 0.54);
-  if (GAME.newBestScore || GAME.newBestTime) {
-    CX.fillStyle = '#7dffb2'; CX.font = 'bold 13px "Courier New"';
-    CX.fillText('¡NUEVO RÉCORD GUARDADO!', W / 2, H * 0.585);
-  }
-  CX.fillStyle = '#37d6ff'; CX.font = 'bold 13px "Courier New"';
-  CX.fillText('récord: ' + GAME.best + ' bajas | mejor tiempo: ' + fmtTime(GAME.bestTime), W / 2, H * 0.635);
-  CX.fillStyle = '#d6dae6'; CX.font = '12px "Courier New"';
-  CX.fillText('partidas: ' + GAME.totalRuns + ' · victorias: ' + GAME.victories + ' · total bajas: ' + GAME.totalKills, W / 2, H * 0.68);
-  CX.fillStyle='#ffd24a'; CX.font='bold 12px "Courier New"';
-  CX.fillText('dificultad: '+DIFFICULTIES[GAME.difficulty].label,W/2,H*0.72);
-  CX.fillStyle = '#ffd24a'; CX.font = 'bold 16px "Courier New"';
-  CX.fillText('— toca para volver al menú —', W / 2, H * 0.79);
+  /* Sofía grande a la derecha, con resplandor; el título y los botones van a la izquierda. */
+  const h = H * 0.62, x = W * 0.8, y = H * 0.93;
+  CX.drawImage(pgMakeTiles().glow, x - h * 0.8, y - h * 1.18, h * 1.6, h * 1.6);
+  pgSuave(x, y + 2, h * 0.24, h * 0.045, '0,0,0', .5);
+  Atlas.draw('player', 'idle', GAME.tick, x, y, h, true, 1);
 }
 
 // ── LOOP PRINCIPAL (timestep fijo) ───────────────────────────────────────────
+/* V116.3 · Movimiento parejo en cualquier pantalla (60, 90 o 120 Hz): se dibuja el punto intermedio entre los dos últimos
+   pasos y luego cada cosa vuelve a su lugar. Antes, un cuadro llevaba cero pasos y el siguiente dos: se veía a tirones. */
+const PG_PASO = 1000 / 60;
+const pgMoviles = f => { f(P); f(cam); for (const l of [enemies, allies, bullets, enemyShots, gems, coins, fx, pops]) for (const o of l) f(o); };
+const pgAntes = () => pgMoviles(o => { o.x0 = o.x; o.y0 = o.y; });
+const pgEntre = a => pgMoviles(o => {
+  o.x1 = o.x; o.y1 = o.y;
+  if (Math.abs(o.x - o.x0) + Math.abs(o.y - o.y0) < 60) { o.x = o.x0 + (o.x - o.x0) * a; o.y = o.y0 + (o.y - o.y0) * a; }   // lo recién nacido (sin x0) y los saltos largos, tal cual
+});
+const pgVuelve = () => pgMoviles(o => { o.x = o.x1; o.y = o.y1; });
 let last = 0, acc = 0;
 function loop(ts) {
   requestAnimationFrame(loop);
   if (!last) last = ts;
   const elapsed = Math.min(250, ts - last); last = ts;
-  const d = Math.min(50, elapsed);
-  acc += d;
-  while (acc >= 16.667) { update(1); acc -= 16.667; }
-  if (GAME.state === 'TITLE' || GAME.state === 'OVER') GAME.tick++;
+  acc += Math.min(50, elapsed);
+  if (MANDO) MANDO.cuadro(ts);
+  while (acc >= PG_PASO) { if (GAME.state === 'PLAY') pgAntes(); update(1); acc -= PG_PASO; }
+  if (GAME.state === 'TITLE') GAME.tick++;
   pgBusyStress(ts);
   adaptBridge(ts, elapsed);   // V116.1.1: antes de dibujar; cambiar el tamaño del lienzo lo borra y se veía un cuadro negro
-  draw();
+  /* En pausa, tienda, subida de nivel y resultados la calle está quieta: se dibuja una vez y el teléfono descansa. */
+  const quieta = GAME.state === 'PLAY' || GAME.state === 'TITLE' ? '' : GAME.state;
+  if (GAME.state === 'PLAY') { pgEntre(acc / PG_PASO); try { draw(); } finally { pgVuelve(); } }
+  else if (!quieta || PG_FOTO !== quieta) draw(); else if (PG_UI) PG_UI.pinta();
+  PG_FOTO = quieta;
   pgUpdateMetrics(ts);
 }
-pgApplyDomOptions(); updateMusicButton(AC.musicOn);
+pgApplyDomOptions();
 requestAnimationFrame(loop);
-if (new URLSearchParams(location.search).get('integrado') === '1' && window.parent !== window) {
-  window.parent.postMessage({ type: 'puente_grande_ready' }, location.origin);
-}
+pgAvisa('puente_grande_ready', { salida: true });   // «salida»: esta página trae sus propios botones para volver
 console.log('%c PUENTE GRANDE: SOBREVIVE — BUILD S2 · ADAPTIVE QA ', 'background:#c9a227;color:#111;font-weight:bold');
 </script>
+<script src="js/app/puente_ui.js?v=116.3.0"></script>
 </body>
 </html>

@@ -755,22 +755,27 @@
     }
   });
 
+  let surviveGano = false;   // V116.3: la cinemática del final espera a que se cierre Puente Grande (antes de salir se puede jugar OTRA VEZ)
   function onSurviveClose(){
+    if (surviveGano) {
+      surviveGano = false;
+      if (NS.ToxiPlayer && NS.ToxiPlayer.play({ set: 'puente_grande', ids: ['pg_cierre', 'pg_panel', 'pg_amanecer'], finishLabel: 'VOLVER A MISIONES', onDone: onSurviveClose })) return;
+    }
     survive=false;
     ui.paintMenu(G,opt); ui.show('menu');
     if (!titleOn) menuMusic();
   }
-  function onSurviveVictory(stats){
+  function onSurviveVictory(stats, sigue){
     store.set('camion-puente-grande-cleared', '1');
     if (!G.save.missions) G.save.missions = {};
     if (!G.save.cleared) G.save.cleared = {};
     G.save.missions.puente_grande = Math.max(G.save.missions.puente_grande | 0, 1);
     G.save.cleared.puente_grande = (G.save.cleared.puente_grande | 0) + 1;
     store.set(SAVE_KEY, JSON.stringify(G.save));
-    if (NS.ToxiPlayer && NS.ToxiPlayer.play({ set: 'puente_grande', ids: ['pg_cierre', 'pg_panel', 'pg_amanecer'], finishLabel: 'VOLVER A MISIONES', onDone: onSurviveClose })) return;
-    onSurviveClose();
+    surviveGano = true;
+    if (!sigue) onSurviveClose();
   }
-  function onSurviveGameover(){ onSurviveClose(); }
+  function onSurviveGameover(stats, sigue){ if (!sigue) onSurviveClose(); }
   function wireSurviveCallbacks(){
     if (!NS.IntegratedSurvive) return;
     NS.IntegratedSurvive.onClose=onSurviveClose;
@@ -831,8 +836,8 @@
     exitChase();
     exitCross();
     if (survive) {
-      survive = false;
-      if (NS.IntegratedSurvive) NS.IntegratedSurvive.close();
+      survive = surviveGano = false;
+      if (NS.IntegratedSurvive) NS.IntegratedSurvive.close({ notify: false });
     }
     if (audio.setDuck) audio.setDuck(false);
     if (G.world) { G.state = 'menu'; }
@@ -1432,9 +1437,9 @@
   });
 
   /* V64.1 · App Android: MainActivity pregunta aquí qué hacer con el botón ATRÁS del sistema. Hace lo que haría B en
-     el mando: cierra la cinemática o el panel abierto, reanuda la pausa o pausa la partida. Puente Grande no tiene
-     pausa, así que pregunta antes de salir. Devuelve false en el título, el menú y los resultados: ahí la app se
-     minimiza (la partida queda donde estaba). El ESC sintético lleva solo «key», como el del mando: lo atienden la
+     el mando: cierra la cinemática o el panel abierto, reanuda la pausa o pausa la partida. Dentro de Puente
+     Grande lo atiende su página. Devuelve false en el título, el menú y los resultados: ahí la app se minimiza (la
+     partida queda donde estaba). El ESC sintético lleva solo «key», como el del mando: lo atienden la
      cinemática y los paneles, no la pausa de input.js (que mira «code»). */
   function androidBack() {
     // V78: ATRÁS dentro de Zona Cero vuelve al menú, no minimiza la app.
@@ -1446,11 +1451,7 @@
       return true;
     }
     if (document.body.classList.contains('surviveOn')) {
-      root.setTimeout(() => {
-        if (!root.confirm('¿Volver a las misiones? Se pierde la ronda de Puente Grande.')) return;
-        const b = document.getElementById('surviveBack');
-        if (b) b.click();
-      }, 0);
+      if (NS.IntegratedSurvive) NS.IntegratedSurvive.back();   // V116.3: Puente Grande ya tiene pausa; salir de ella pide un segundo toque
       return true;
     }
     if (ui.goBack()) return true;

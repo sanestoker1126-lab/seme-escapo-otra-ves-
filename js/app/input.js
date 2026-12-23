@@ -304,7 +304,8 @@
       if (cineNow) edge.pause = false;   // V67: ninguna pausa sobrevive a la cinemática
       if (panelNow !== lastPanel || cineNow !== lastCine) { clearEdges(); if (cineNow) edge.pause = false; lastPanel = panelNow; lastCine = cineNow; }
       const gp = readPad();
-      if (!gp) { padPrev.fill(false); pad.left = pad.right = pad.up = pad.down = pad.jump = false; pad.mag = 1; pad.digital = false; pad.lean = 0; pad.gas = pad.rev = pad.dash = false; pad.gasAmt = 0; return; }
+      const quieto = () => { pad.left = pad.right = pad.up = pad.down = pad.jump = pad.gas = pad.rev = pad.dash = false; pad.lean = pad.gasAmt = 0; };
+      if (!gp) { padPrev.fill(false); quieto(); pad.mag = 1; pad.digital = false; return; }
       const btn = (i) => { const x = gp.buttons[i]; return !!x && (x.pressed || x.value > 0.5); };
       const tap = (i) => btn(i) && !padPrev[i];
       const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
@@ -330,11 +331,13 @@
       const toxi = NS.ToxiPlayer && NS.ToxiPlayer.active;
       const key = (k) => { if (typeof document !== 'undefined' && typeof KeyboardEvent !== 'undefined') document.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })); };
       if (toxi) {
-        pad.left = pad.right = pad.up = pad.down = pad.jump = false; pad.lean = 0; pad.gas = pad.rev = pad.dash = false; pad.gasAmt = 0;
+        quieto();
         if (tap(PAD.A)) key('Enter');
         else if (tap(PAD.B) || tap(PAD.START)) key('Escape');
+      } else if (body && body.classList.contains('surviveOn')) {
+        quieto(); clearEdges();   // V116.3 · Puente Grande lee el mando en su página: aquí A apretaba el botón del menú escondido detrás
       } else if (panel) {
-        pad.left = pad.right = pad.up = pad.down = pad.jump = false; pad.lean = 0; pad.gas = pad.rev = pad.dash = false; pad.gasAmt = 0;
+        quieto();
         // Dirección con repetición al sostener (0,4 s y luego cada 0,14 s).
         // En los menús la palanca pide una inclinación clara (0,5) para no saltar de opción por accidente.
         const navL = btn(PAD.LEFT) || ax < -0.5, navR = btn(PAD.RIGHT) || ax > 0.5;

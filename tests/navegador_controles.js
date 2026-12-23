@@ -7,6 +7,8 @@
    · en reposo nada se movió de lugar, con un panel abierto no pasa nada y el modo zurdo funciona en espejo;
    · en la Calzada la palanca solo cambia de carril (un empujón, un carril, aunque sea lento), ACELERAR acelera y TURBO
      es otro botón; con teclado y con mando pasa lo mismo;
+   · en Puente Grande la palanca nace bajo el pulgar en cualquier lado, GOLPE sostenido sigue pegando, se esquiva deslizando,
+     lo apretado antes de tiempo sale, y ni la tienda ni el final se tragan un toque que venía de la pelea;
    · Zona Cero hace lo mismo con su palanca. */
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -138,8 +140,11 @@ const hasta = async (page, fn, arg, ms = 7000) => { try { await page.waitForFunc
   const A = await caja(k, '.chaseControls .gas'), T = await caja(k, '.chaseControls .dash'), PA = await caja(k, '.chaseControls .kick');
   check(riel.h > riel.w * 1.4 && riel.x < W * 0.2 && A.x > W * 0.75, 'Calzada: riel vertical a la izquierda, ACELERAR a la derecha');
   check(!(await k.evaluate(() => [...document.querySelectorAll('.actionCluster .ctl')].some((b) => b.offsetParent))), 'Calzada: los botones de los niveles no aparecen');
-  const empuja = async (dir, ms, pasos) => { await k.baja(1, riel.x, riel.y); for (let i = 1; i <= pasos; i++) { await k.mueve(1, riel.x, riel.y + dir * riel.h * 0.34 * i / pasos, 1); await espera(Math.max(0, ms / pasos - 50)); } await k.sube(1); await espera(120); return (await moto()).l; };
-  for (const [n, ms, pasos] of [['rápido', 50, 1], ['lento', 330, 6]]) { await calle(2); const a = await empuja(-1, ms, pasos); await calle(0); const b2 = await empuja(1, ms, pasos); check(a === 1 && b2 === 1, `Calzada: un empujón ${n} cambia un solo carril, para arriba y para abajo (${2 - a} y ${b2})`); }
+  // Sostener 0,45 s sí cruza otro carril: si la máquina va cargada y el dedo de la prueba se tardó de más, ese intento no cuenta.
+  const empuja = async (l, dir, ms, pasos) => { for (let v = 0; ; v++) { await calle(l); const t = Date.now(); await k.baja(1, riel.x, riel.y);
+    for (let i = 1; i <= pasos; i++) { await k.mueve(1, riel.x, riel.y + dir * riel.h * 0.34 * i / pasos, 1); await espera(Math.max(0, ms / pasos - 50)); }
+    await k.sube(1); const tardo = Date.now() - t; await espera(120); if (tardo < 440 || v > 5) return (await moto()).l; } };
+  for (const [n, ms, pasos] of [['rápido', 50, 1], ['lento', 330, 6]]) { const a = await empuja(2, -1, ms, pasos), b2 = await empuja(0, 1, ms, pasos); check(a === 1 && b2 === 1, `Calzada: un empujón ${n} cambia un solo carril, para arriba y para abajo (${2 - a} y ${b2})`); }
   await calle(1); await k.baja(1, riel.x, riel.y); await k.mueve(1, riel.x + 80, riel.y); await espera(300); let m = await moto();
   check(m.l === 1 && m.v < 470 && !m.gas, 'Calzada: mover la palanca a los lados no hace nada'); await k.sube(1);
   await calle(2); await k.baja(1, riel.x, riel.y); await k.mueve(1, riel.x, riel.y - riel.h * 0.34, 2);
@@ -185,7 +190,44 @@ const hasta = async (page, fn, arg, ms = 7000) => { try { await page.waitForFunc
   check(Math.hypot(qb.x - 250, qb.y - 250) < 4 && eng, 'Zona Cero: la palanca va al dedo'); check(Math.hypot(qd.x - qc.x, qd.y - qc.y) < 1, 'Zona Cero: y regresa a su lugar');
   check(q.errores.length === 0, 'sin errores en Zona Cero ' + q.errores.slice(0, 2)); await q.context().close();
   }
-  await Promise.all([niveles().then(zurdo).then(cross), calzada().then(zona)]);      // dos filas a la vez
+  async function puente() {
+  /* --- Puente Grande --- */
+  const g = await abrir(browser, 'puente_grande_sobrevive.html?qa=1', { width: W, height: H }, {});
+  await g.waitForFunction(() => window.PUENTE_QA && PG_UI && Atlas.ready, null, { timeout: 60000 });
+  const boton = async (h, i = 0) => { const c = await g.evaluate(({ h, i }) => { const b = document.querySelectorAll(`#panel [data-h="${h}"]`)[i]; if (!b) return null; const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, { h, i }); return c; };
+  const toca = async (id, x, y) => { await g.baja(id, x, y); await espera(30); await g.sube(id); await espera(60); }, elige = async (h, i) => { const c = await boton(h, i); if (c) await toca(9, ...c); return !!c; };
+  const est = () => g.evaluate(() => ({ e: GAME.state, x: P.x, y: P.y, eje: MANDO.direccion(), on: MANDO.palanca.on, bx: MANDO.palanca.bx, by: MANDO.palanca.by, golpes: window.__n || 0, dash: P.dashId, dx: P.dashX, dy: P.dashY, vista: +getComputedStyle(document.getElementById('palanca')).opacity }));
+  const limpia = () => g.evaluate(() => { PUENTE_QA.god(true); enemies.length = 0; enemyShots.length = 0; arenaProps.length = 0; GAME.spawnT = -1e9; P.x = ARENA.w / 2; P.y = ARENA.h / 2; P.dashCd = 0; P.meleeCd = 0; });
+  check(await elige('jugar') && (await est()).e === 'PLAY', 'Puente Grande: JUGAR con el dedo'); await limpia(); await espera(260); let e = await est(); check(!e.on && e.vista < 0.5, 'Puente Grande: en reposo la palanca apenas se asoma');
+  await g.evaluate(() => { const f = performMeleeAttack; window.__n = 0; performMeleeAttack = (k) => { const v = f(k); if (v) window.__n++; return v; }; });
+  await g.baja(1, 330, 210); e = await est(); check(e.on && Math.hypot(e.bx - 330, e.by - 210) < 3, 'Puente Grande: la palanca nace donde cae el pulgar'); const x0 = e.x; await g.mueve(1, 362, 210); await espera(350); e = await est(); check(e.eje[0] > 0.95 && e.x > x0 + 25, 'Puente Grande: con media palanca ya corre a fondo');
+  await g.mueve(1, 470, 200); await g.mueve(1, 410, 200, 2); e = await est(); check(e.eje[0] < -0.5, 'Puente Grande: la palanca sigue al dedo y da la vuelta enseguida');
+  const Go = await caja(g, '#btn-punch'), Pa = await caja(g, '#btn-kick'), Es = await caja(g, '#btn-dash'), Pz = await caja(g, '#btn-pausa');
+  check([Go, Pa, Es].every((b) => b.r * 2 >= 64) && Pz.r * 2 >= 44 && Math.hypot(Go.x - Pa.x, Go.y - Pa.y) - Go.r - Pa.r > 4 && Math.hypot(Go.x - Es.x, Go.y - Es.y) - Go.r - Es.r > 4, 'Puente Grande: botones grandes y sin encimarse');
+  await limpia(); await g.evaluate(() => { const c = PUENTE_QA.spawn('cjng', 40); const m = enemies[enemies.length - 1]; m.x = P.x + 40; m.y = P.y; m.hp = m.maxHp = 1e6; m.spd = 0; m.kbx = 0; }); await g.mueve(1, 410, 200, 1); await g.sube(1); await g.evaluate(() => { window.__n = 0; });
+  await g.baja(1, 200, 300); await g.baja(2, Go.x + 6, Go.y); const pego = await hasta(g, () => window.__n >= 3 && MANDO.palanca.on, null, 9000); check(pego, 'Puente Grande: GOLPE sostenido sigue pegando y la palanca no se suelta'); await foto(g, 'puente_grande');
+  await limpia(); let d0 = (await est()).dash; await g.mueve(2, Es.x, Es.y, 6); check(await hasta(g, (n) => P.dashId > n, d0, 1500), 'Puente Grande: rodar el pulgar de GOLPE a ESQUIVA esquiva'); await g.sube(2);
+  await limpia(); await espera(250); d0 = (await est()).dash; await g.baja(2, 560, 170); await g.mueve(2, 560, 118, 2); check(await hasta(g, (n) => P.dashId > n && P.dashY < -0.95, d0, 1500), 'Puente Grande: deslizar el pulgar libre hacia arriba esquiva hacia arriba, derecho'); await g.sube(2);
+  await limpia(); d0 = (await est()).dash; await g.evaluate(() => { P.dashCd = 5; }); await toca(2, Es.x, Es.y); check(await hasta(g, (n) => P.dashId > n, d0, 1500), 'Puente Grande: ESQUIVA apretada un instante antes también sale');
+  await toca(2, Pz.x, Pz.y); e = await est(); check(e.e === 'PAUSE' && !e.on, 'Puente Grande: PAUSA responde con el otro pulgar en la palanca'); await g.sube(1); check(await boton('seguir') && await elige('salir') && (await est()).e === 'PAUSE', 'Puente Grande: SALIR en pausa pregunta antes'); await foto(g, 'puente_pausa');
+  await elige('seguir'); check((await est()).e === 'PLAY', 'Puente Grande: SEGUIR reanuda'); check(await g.evaluate(() => PG_ATRAS() && GAME.state === 'PAUSE' && PG_ATRAS() && GAME.state === 'PLAY'), 'Puente Grande: ATRÁS del teléfono pausa y reanuda');
+  await limpia(); await g.evaluate(() => PUENTE_QA.levelup()); for (let i = 0; i < 2; i++) await toca(2, Pa.x, Pa.y); check((await est()).e === 'LEVELUP', 'Puente Grande: venir apretando PATADA no escoge carta'); await espera(500); await toca(2, W / 2, 24); check((await est()).e === 'LEVELUP', 'Puente Grande: tocar fuera de las cartas tampoco'); await foto(g, 'puente_nivel');
+  await elige('carta', 1); check((await est()).e === 'PLAY', 'Puente Grande: tocar la carta la escoge');
+  await limpia(); await g.evaluate(() => { GAME.coins = 60; GAME.state = 'SHOP'; }); await espera(620); await elige('compra', 0); const compra = await g.evaluate(() => [GAME.coins, GAME.shopLevels.damage]); check(compra[0] < 60 && compra[1] >= 1, 'Puente Grande: la tienda cobra y entrega (' + compra + ')'); await foto(g, 'puente_tienda'); await elige('seguir'); check((await est()).e === 'PLAY', 'Puente Grande: SEGUIR cierra la tienda');
+  await g.evaluate(() => PUENTE_QA.finish(false)); await espera(120); await elige('otra'); check((await est()).e === 'OVER', 'Puente Grande: el final no se brinca con el toque de la pelea'); await espera(850); await foto(g, 'puente_final'); await elige('otra'); check((await est()).e === 'PLAY', 'Puente Grande: OTRA VEZ empieza de inmediato');
+  await g.evaluate(() => { window.__p = { connected: true, axes: [0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) }; navigator.getGamepads = () => [window.__p]; }); await limpia(); await g.evaluate(() => { __p.axes[1] = -0.9; }); await espera(200); const yo = (await est()).y; await espera(250); check((await est()).y < yo - 8 && await g.evaluate(() => document.body.classList.contains('con-mando') && getComputedStyle(document.getElementById('combat-controls')).display === 'none'), 'Puente Grande: con mando se mueve y los botones de pantalla se esconden');
+  await g.evaluate(() => { __p.axes[1] = 0; __p.buttons[9].pressed = true; }); check(await hasta(g, () => GAME.state === 'PAUSE', null, 1500), 'Puente Grande: START pausa'); await g.evaluate(() => { __p.buttons[9].pressed = false; }); await espera(150); await g.evaluate(() => { __p.buttons[0].pressed = true; }); check(await hasta(g, () => GAME.state === 'PLAY', null, 1500), 'Puente Grande: A en SEGUIR reanuda');
+  check(g.errores.length === 0, 'sin errores en Puente Grande ' + g.errores.slice(0, 2)); await g.context().close();
+  const gz = await abrir(browser, 'puente_grande_sobrevive.html?qa=1&zurdos=1', { width: 844, height: 390 }, {}); await gz.waitForFunction(() => window.PUENTE_QA && PG_UI, null, { timeout: 60000 }); await gz.evaluate(() => { startRun(); PUENTE_QA.god(true); }); await espera(200);
+  const zg = await caja(gz, '#btn-punch'); await gz.baja(1, 700, 300); await gz.mueve(1, 670, 300); check(zg.x < 120 && await gz.evaluate(() => MANDO.direccion()[0] < -0.9 && PG_UI.cajas().W > 0), 'Puente Grande, zurdo: en espejo'); await foto(gz, 'puente_zurdo'); await gz.context().close();
+  /* Dentro del juego: VOLVER no estorba, perder enseña el resultado y salir vuelve al menú. */
+  const j = await abrir(browser, 'Se_Me_Fue_El_Camion.html?qa=1', { width: W, height: H }, VISTAS); await j.waitForFunction(() => window.CAMION_QA && CAMION_QA.G && CAMION_QA.G.world && CAMION.IntegratedSurvive, null, { timeout: 60000 });
+  await j.evaluate(() => CAMION_QA.start('puente_grande')); const dentro = () => j.frames().find((x) => /puente_grande/.test(x.url())); const cargo = await hasta(j, () => document.body.classList.contains('surviveOn') && document.getElementById('surviveBack').hidden, null, 30000); check(cargo, 'Puente Grande dentro del juego: carga y VOLVER ya no tapa la vida');
+  const f = dentro(); await f.waitForFunction(() => PG_UI && GAME.state === 'TITLE'); await f.evaluate(() => { startRun(); endRun(false); }); await espera(300); check(await j.evaluate(() => !document.getElementById('survivePanel').hidden) && await f.evaluate(() => GAME.state === 'OVER' && !document.getElementById('panel').hidden), 'Puente Grande dentro del juego: al perder se ve el resultado, no se cierra');
+  await espera(800); await foto(j, 'puente_dentro'); await f.evaluate(() => document.querySelector('#panel [data-h="salir"]').click()); check(await hasta(j, () => document.getElementById('survivePanel').hidden && !document.body.classList.contains('surviveOn'), null, 4000), 'Puente Grande dentro del juego: SALIR A MISIONES vuelve al menú');
+  check(j.errores.length === 0, 'sin errores al abrir y cerrar Puente Grande ' + j.errores.slice(0, 2)); await j.context().close();
+  }
+  await Promise.all([niveles().then(zurdo).then(cross), calzada().then(zona), puente()]);      // tres filas a la vez
   await browser.close();
   console.log(`\n${ok} bien, ${bad} mal`); process.exit(bad ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });

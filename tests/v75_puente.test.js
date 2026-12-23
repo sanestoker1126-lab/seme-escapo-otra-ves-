@@ -8,7 +8,7 @@
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const puente = read('puente_grande_sobrevive.html');
+const puente = read('puente_grande_sobrevive.html'), ui = read('js/app/puente_ui.js'), css = read('css/puente_grande.css');   // V116.3: marcadores y paneles son HTML
 const tests = []; const test = (name, fn) => tests.push({ name, fn });
 function assert(c, msg) { if (!c) throw new Error(msg); }
 
@@ -24,7 +24,7 @@ test('teselado dentro del frame: fuera el recorte que pintaba barras negras', ()
 
 test('la fuente del lienzo se aplica de verdad (título ya no diminuto)', () => {
   assert(puente.includes("_fontDesc.set.call(CX,_font)"), 'el setter de CX.font no aplica al lienzo');
-  assert(puente.includes("'PUENTE GRANDE'") && puente.includes('66px Impact'), 'título grande en el menú');
+  assert(/<h1>\$\{ash\(\) \? 'ASILO SOMBIS' : 'PUENTE GRANDE'\}/.test(ui) && /\.titulo h1\{[^}]*font-size:min\(4\.4em,7vw\)/.test(css), 'título grande en el menú');
 });
 
 test('escala: enemigo común 0,7–1,3× Sofía (72), hitboxes de siempre', () => {
@@ -51,19 +51,13 @@ test('escala: enemigo común 0,7–1,3× Sofía (72), hitboxes de siempre', () =
 });
 
 test('HUD sin solape con VOLVER en escritorio y teléfono horizontal', () => {
-  const fn = puente.match(/function pgHudBoxes\(\) \{([\s\S]*?)\n\}/)[0];
-  const cajas = new Function('W', 'H', fn + '; return pgHudBoxes().cajas;')(960, 540);
-  /* Botón del juego principal: 163×31 px en (10,10) de pantalla. En coordenadas
-     del lienzo (960 de ancho) según la escala de cada pantalla. */
-  for (const [nombre, escala] of [['escritorio 1280', 1280 / 960], ['teléfono 844', 844 / 960]]) {
-    const back = { x: 10 / escala, y: 10 / escala, w: 163 / escala, h: 31 / escala };
-    for (const [k, b] of Object.entries(cajas)) {
-      const solapa = b.x < back.x + back.w && b.x + b.w > back.x && b.y < back.y + back.h && b.y + b.h > back.y;
-      assert(!solapa, nombre + ': la caja ' + k + ' solapa VOLVER');
-    }
-  }
-  assert(!puente.includes("'???'"), 'quedan los ??? de aliados');
-  assert(puente.includes('ALIADOS: ') && puente.includes('LA PUERTA SE ABRE EN'), 'aliados y objetivo con nombre');
+  /* V116.3: la página avisa que trae sus propias salidas y VOLVER se esconde; los rectángulos de verdad se miden en
+     Chromium (qa_v75_puente_cdp.js y navegador_controles.js). */
+  assert(puente.includes("pgAvisa('puente_grande_ready', { salida: true })"), 'la página avisa que trae salida propia');
+  assert(read('js/app/puente_grande_bridge.js').includes('muestraVolver(!data.salida)'), 'y VOLVER se esconde');
+  for (const h of ["boton('salir', '← MISIONES'", "'SALIR A MISIONES' : 'SALIR'", "boton('salir', 'SALIR A MISIONES')"]) assert(ui.includes(h), 'falta la salida: ' + h);
+  assert(!(puente + ui).includes("'???'"), 'quedan los ??? de aliados');
+  assert(ui.includes('ALIADOS: ') && puente.includes('LA PUERTA SE ABRE EN'), 'aliados y objetivo con nombre');
 });
 
 test('reglas intactas: 15 min, oleadas, jefes, tienda, guardado y contrato', () => {
@@ -85,7 +79,7 @@ test('reglas intactas: 15 min, oleadas, jefes, tienda, guardado y contrato', () 
     puente.includes("const activeBosses = () => GAME.mode === 'ash' ? BOSSES_ASH : BOSSES;"), 'oleadas y jefes según el modo');
   assert(puente.includes("const SAVE_KEY = 'pg_sobrevive_save_v1'"), 'clave de guardado intacta');
   for (const tipo of ['puente_grande_ready', 'puente_grande_close', 'puente_grande_victory', 'puente_grande_gameover'])
-    assert(puente.includes(tipo), 'contrato sin ' + tipo);
+    assert((puente + ui).includes(tipo), 'contrato sin ' + tipo);
   const bridge = read('js/app/puente_grande_bridge.js');
   for (const tipo of ['puente_grande_ready', 'puente_grande_close', 'puente_grande_victory', 'puente_grande_gameover'])
     assert(bridge.includes(tipo), 'puente principal sin ' + tipo);
