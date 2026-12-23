@@ -329,7 +329,7 @@
      Con «reducir movimiento» o calidad baja la cámara queda fija en un zoom intermedio, sin vaivén. */
   const CAMERA = Object.freeze({
     base: Object.freeze({ landscape: 1.72, portrait: 1.52 }),   // zoom a crucero (560 u/s)
-    open: Object.freeze({ landscape: 1.32, portrait: 1.18 }),   // zoom a nitro pleno (1120 u/s)
+    open: Object.freeze({ landscape: 1.32, portrait: 1.0 }),    // zoom a nitro pleno (1120 u/s) · V116.3: parado abre más
     fixed: Object.freeze({ landscape: 1.55, portrait: 1.35 }),  // reducir movimiento / calidad baja
     max: 1.85,
     /** Objetivo puro de cámara: { zoom, anchor } (anchor = fracción del ancho donde va Sofía). */
@@ -1876,9 +1876,9 @@ const fg = cachedGrad(0,near+14*k,0,H,[[0,'#1b1c25'],[1,'#0c0d12']]);
     ctx.fillText('MOTO', pad + 54 * k, top + 17 * k);
     for (let i = 0; i < P.maxHp; i++) {
       ctx.fillStyle = i < P.hp ? (P.hp <= 2 ? '#ff5a5a' : '#ffcf4a') : 'rgba(255,255,255,0.14)';
-      rr(pad + 54 * k + i * (134 * k / P.maxHp), top + 21 * k, 134 * k / P.maxHp - 3 * k, 10 * k, 3 * k); ctx.fill();
+      rr(pad + 54 * k + i * (127 * k / P.maxHp), top + 21 * k, 127 * k / P.maxHp - 3 * k, 10 * k, 3 * k); ctx.fill();   // V116.3: del ancho de la barra de turbo
     }
-    ctx.fillStyle = '#9fe8ff'; ctx.fillText('NITRO', pad + 54 * k, top + 46 * k);
+    ctx.fillStyle = '#9fe8ff'; ctx.fillText('TURBO', pad + 54 * k, top + 46 * k);
     ctx.fillStyle = 'rgba(255,255,255,0.15)'; rr(pad + 54 * k, top + 51 * k, 124 * k, 9 * k, 4 * k); ctx.fill();
     const TU = NS.Chase.TUNE, nf = Math.max(0, Math.min(1, P.nitro / (TU.nitroMax || 100)));
     const costF = (TU.boostCost || 35) / (TU.nitroMax || 100);
@@ -2225,7 +2225,9 @@ const fg = cachedGrad(0,near+14*k,0,H,[[0,'#1b1c25'],[1,'#0c0d12']]);
     }
     if (S.state === 'playing') bossCard(S, L, dtR);
     takedownBanner(S, L, T);   // V66: bajo el HUD (este se dibuja encima), sobre la acción
-    if (S.state !== 'finale' || (S.finale && S.finale.t < 1)) hud(S, L, T);
+    // V116.3: en el salto final el marcador se va antes de que salga el letrero grande (se encimaban un segundo).
+    const hudA = S.state !== 'finale' ? 1 : 1 - (S.finale ? S.finale.t : 1) / 0.28;
+    if (hudA > 0) { ctx.globalAlpha = hudA; hud(S, L, T); ctx.globalAlpha = 1; }
     // Final: entrada cinematográfica de Sofía, salto y caída a la barranca.
     if (S.state === 'finale' || S.state === 'won') {
       const F = S.finale || {}, t = F.t || 9, after = F.splash ? t - F.splashT : -1;

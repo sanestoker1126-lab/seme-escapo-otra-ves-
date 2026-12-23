@@ -5,13 +5,15 @@
    Lógica pura y determinista (sin DOM): la misma semilla y las mismas entradas dan la misma partida, por lo que
    las pruebas de Node pueden recorrerla completa con un bot.
 
-   CONTROLES (mismo snapshot de entrada que el resto del juego)
-     right / left        acelerar / frenar
-     jumpPressed         carril de arriba (más lejano)     · flecha ↑, W, ESPACIO, stick arriba, botón ↑
-     downPressed         carril de abajo (más cercano)     · flecha ↓, S, stick abajo, botón ↓
-     upHeld / downHeld   también cambian de carril (stick en diagonal)
-     dashPressed         NITRO (gasta 35 de la barra; rompe vallas y embiste con fuerza)
-     kickPressed         PATADA lateral de Sofía contra el vehículo que va junto a la moto
+   CONTROLES (V116.3 · la palanca solo sube y baja; acelerar y turbo son botones, ver js/app/input.js)
+     gasHeld (o right)   ACELERAR mientras se sostiene; al soltarlo la moto pierde velocidad hasta TUNE.coast
+     reverseHeld (left)  frenar a fondo (teclado ← y gatillo LT; en el teléfono basta soltar ACELERAR)
+     jumpPressed         carril de arriba (más lejano)     · palanca arriba, flecha ↑, W
+     downPressed         carril de abajo (más cercano)     · palanca abajo, flecha ↓, S
+     upHeld / downHeld   sostener sigue al carril siguiente cada TUNE.laneRepeat segundos
+     dashPressed         TURBO (gasta 35 de la barra; rompe vallas y embiste con fuerza)
+     dashHeld            sostener TURBO enciende otro al acabarse, si la barra alcanza
+     kickPressed         PATADA lateral de Sofía contra el vehículo que va junto a la moto; en el aire, giro
      catsPressed         GATAS: Luna salta al enemigo más cercano (en el jefe, solo con las puertas abiertas)
 
    TRAMOS (cada uno es un punto de reaparición):
@@ -51,7 +53,13 @@
   const TUNE = Object.freeze({
     cruise: 560, vMin: 250, vMax: 800, vBoost: 1120,
     accel: 520, brake: 900, drift: 260,
+    // V116.3 · Sin ACELERAR la moto baja sola a `coast` (41 km/h: más rápido que el tráfico, así nadie la choca por
+    // detrás, pero sin velocidad para rozones ni para librar una zanja). `overrun`: al acabarse el turbo la velocidad
+    // regresa al tope en medio segundo; antes caía de 1120 a 800 en un solo cuadro y la cámara daba un tirón.
+    coast: 430, engineBrake: 360, overrun: 640,
     laneSpeed: 6.5,           // carriles por segundo al cambiar
+    laneRepeat: 0.45,         // V116.3: sostener la palanca cruza otro carril (el cambio dura 0,15 s: sobra tiempo de soltar)
+    laneBuffer: 0.3,          // V116.3: el cambio pedido en el aire se cumple al aterrizar
     gravity: 1500, rampLift: 0.9, rampMaxVz: 980,
     boostCost: 35, boostTime: 1.6, nitroMax: 100,
     ramTime: 0.32, ramCooldown: 0.75, ramReach: 150,
@@ -235,7 +243,7 @@
       state: 'idle', t: 0, seed: opts.seed || 6, difficulty: DIFF[opts.difficulty] ? opts.difficulty : 'normal',
       practice: !!opts.practice, events: [], P: null, course: null, foes: [], fx: [], debris: [], projectiles: [],
       section: 0, checkpoint: 0, deaths: opts.deaths || 0, timeScale: 1, slowT: 0, shakeT: 0, flashT: 0,
-      boss: null, mb: null, shift: 0, finale: null, cam: { x: 0 }, stats: null, cats: { cd: 0, t: 0, target: null },
+      boss: null, mb: null, shift: 0, finale: null, cam: { x: 0, off: 160, v: 0 }, stats: null, cats: { cd: 0, t: 0, target: null },
       // V66: cadena de riesgo estilo Burnout y cartel de derribo (lo dibuja el render; aquí solo vive el estado).
       chain: { n: 0, mult: 1, t: 0, best: 0, totalGiven: false }, banner: null,
       helpers: { luna: false, morita: false }, TUNE, SECTIONS, LANES, SCALE
@@ -277,8 +285,10 @@
         // V58.8.27: mejoras de la tienda (MOTO REFORZADA, TANQUE DE NITRO).
         hp: D().hp + ((opts.upgrades && opts.upgrades.chaseHp) | 0), maxHp: D().hp + ((opts.upgrades && opts.upgrades.chaseHp) | 0),
         nitro: Math.min(TUNE.nitroMax, (start === 0 ? 30 : 60) + ((opts.upgrades && opts.upgrades.chaseNitro) | 0)), boostT: 0, invT: 1.2, ramCD: 0, ramT: 0, ramDir: 0,
-        wobbleT: 0, wobbleDir: 1, hurtT: 0, tilt: 0, laneCD: 0, drafting: false, airStunts: 0, airTrickT: 0
+        wobbleT: 0, wobbleDir: 1, hurtT: 0, tilt: 0, laneCD: 0, drafting: false, airStunts: 0, airTrickT: 0,
+        holdDir: 0, holdT: 0, airLane: 0, airLaneT: 0
       };
+      prevUp = prevDown = false;
       S.section = start; S.checkpoint = start; S.boss = null; S.finale = null; S.mb = null; S.shift = 0;
       S.helpers = { luna: false, morita: false };
       S.timeScale = 1; S.slowT = 0; S.shakeT = 0; S.flashT = 0;
@@ -287,7 +297,7 @@
       S.banner = null;
       S.stats = Object.assign({ score: 0, takedowns: 0, nearMiss: 0, jumps: 0, gems: 0, hits: 0, bankedGems: 0, bankedScore: 0, bankedTotal: 0, startSection: start, t: 0,
         chainBest: 0, takedownStyles: {}, routeMax: x0, distFrac: 0 }, o.carry || {});   // V69 anti-farmeo
-      S.cam.x = S.P.x - 160;
+      S.cam.x = S.P.x - 160; S.cam.off = 160; S.cam.v = S.P.v;
       S.t = 0; S.state = 'playing'; S.events.length = 0;
       emit('chapter', { index: start, section: SECTIONS[start], total: SECTIONS.length });
       return S;
@@ -784,6 +794,22 @@
       for (const f of S.foes) if (!f.civil && !f.dead) { f.dead = true; f.deadT = 0; }
     }
     const P_nitro = (n) => { S.P.nitro = Math.min(TUNE.nitroMax, S.P.nitro + n); };
+    /** Perseguidor al que llegaría la patada ahora mismo (el más cercano junto a la moto), o null. */
+    function kickTarget() {
+      const P = S.P; let best = null, d0 = Infinity;
+      for (const f of S.foes) {
+        if (f.dead || f.civil) continue;
+        const dl = Math.abs(f.ly - P.ly), dx = Math.abs(f.x - P.x);
+        if (dl > 0.5 && dl < 1.6 && dx < TUNE.busLen / 2 + KIND[f.kind].len / 2 + SCALE.toU(1) && dx < d0) { d0 = dx; best = f; }
+      }
+      return best;
+    }
+    /** ¿Conviene patear ya? Enciende el botón PATADA: el jefe del duelo solo recibe daño con la guardia abierta. */
+    function kickReady() {
+      if (S.state !== 'playing' || S.P.air || S.P.ramCD > 0) return false;
+      const f = kickTarget();
+      return !!f && !f.boss && (!f.miniboss || (f.state === 'tele' && f.atk === 'swing') || f.state === 'swing' || f.state === 'dizzy');
+    }
 
     /* ---------- Paso de simulación ---------- */
     let prevUp = false, prevDown = false;
@@ -827,29 +853,42 @@
             break;
           }
         }
-        if (inp.right) P.v = Math.min(vTop, P.v + TUNE.accel * dt);
-        else if (inp.left) P.v = Math.max(TUNE.vMin, P.v - TUNE.brake * dt);
-        else P.v += clamp(TUNE.cruise - P.v, -TUNE.drift * dt, TUNE.drift * dt);
-        if (P.drafting) P.v = Math.min(vTop, P.v + 180 * dt);
+        const gas = !!(inp.gasHeld || inp.right), brake = !!(inp.reverseHeld || inp.left);
+        if (brake) P.v = Math.max(TUNE.vMin, P.v - TUNE.brake * dt);
+        else if (P.v > vTop) P.v = Math.max(vTop, P.v - TUNE.overrun * dt);
+        else if (gas) P.v = Math.min(vTop, P.v + TUNE.accel * dt);
+        else P.v += clamp(TUNE.coast - P.v, -TUNE.engineBrake * dt, TUNE.drift * dt);
+        if (P.drafting && P.v < vTop) P.v = Math.min(vTop, P.v + 180 * dt);
         if (P.boostT > 0) P.v = Math.min(TUNE.vBoost, P.v + 1400 * dt);
       }
       P.v = clamp(P.v, 0, TUNE.vBoost);
-      // Carriles (flancos de arriba/abajo).
+      // Carriles. Un empujón (flanco) cambia uno; sostenerlo sigue al que queda. V116.3: pedido en el aire, se guarda
+      // y se cumple al tocar el suelo (antes se perdía y había que repetirlo).
       const upEdge = !!inp.jumpPressed || (!!inp.upHeld && !prevUp);
       const downEdge = !!inp.downPressed || (!!inp.downHeld && !prevDown);
       prevUp = !!inp.upHeld; prevDown = !!inp.downHeld;
-      if (!P.air) {
-        if (upEdge && P.lane > 0) { P.lane--; emit('sfx', { name: 'chaseSkid' }); }
-        if (downEdge && P.lane < LANES - 1) { P.lane++; emit('sfx', { name: 'chaseSkid' }); }
+      const held = prevUp === prevDown ? 0 : prevUp ? -1 : 1;
+      if (held !== P.holdDir || upEdge || downEdge || P.air) { P.holdDir = held; P.holdT = 0; }
+      else if (held) P.holdT += dt;
+      let move = upEdge === downEdge ? 0 : upEdge ? -1 : 1;
+      if (P.air) {
+        if (move) { P.airLane = move; P.airLaneT = TUNE.laneBuffer; }
+        else if (P.airLaneT > 0 && held !== P.airLane) P.airLaneT -= dt;   // mientras se sostenga, no caduca
+      } else {
+        if (P.airLaneT > 0) { if (!move) move = P.airLane; P.airLaneT = 0; }
+        if (!move && held && P.holdT >= TUNE.laneRepeat) { move = held; P.holdT = 0; }
+        const to = clamp(P.lane + move, 0, LANES - 1);
+        if (to !== P.lane) { P.lane = to; emit('sfx', { name: 'chaseSkid' }); }
       }
       let targetLy = P.lane;
-      if (P.wobbleT > 0) { P.wobbleT -= dt; targetLy += Math.sin(P.wobbleT * 18) * 0.35 * P.wobbleDir; }
+      if (P.wobbleT > 0) { P.wobbleT -= dt * (inp.gasHeld || inp.right ? 1 : 2.2);   // V116.3: «suelta el acelerador» de verdad endereza la moto antes
+        targetLy += Math.sin(P.wobbleT * 18) * 0.35 * P.wobbleDir; }
       if (P.ramT > 0) { P.ramT -= dt; targetLy += P.ramDir * 0.45 * Math.sin((1 - P.ramT / TUNE.ramTime) * Math.PI); }
       const prevLy = P.ly;
       P.ly += clamp(targetLy - P.ly, -TUNE.laneSpeed * dt, TUNE.laneSpeed * dt);
       P.tilt = clamp((P.ly - prevLy) / Math.max(dt, 1e-4) * 0.05, -0.12, 0.12);
       // Nitro + onda expansiva de sobrecarga (despeja proyectiles cercanos y aturde perseguidores al lado).
-      if (inp.dashPressed) {
+      if (inp.dashPressed || (inp.dashHeld && P.boostT <= 0 && P.nitro >= TUNE.boostCost)) {
         if (P.nitro >= TUNE.boostCost && P.boostT <= 0) {
           P.nitro -= TUNE.boostCost; P.boostT = TUNE.boostTime;
           S.fx.push({ kind: 'shock', x: P.x, ly: P.ly, t: 0, life: 0.42, r: 175 });
@@ -871,13 +910,13 @@
           if (blasted > 0) S.stats.score += blasted * 90;
           emit('boost'); emit('sfx', { name: 'nitro' });
         }
-        else if (P.boostT <= 0) message('noNitro', 'SIN NITRO · JUNTA LATAS ⚡ O HAZ ACROBACIAS', 1, 2);
+        else if (P.boostT <= 0) { emit('noTurbo'); message('noNitro', 'TURBO VACÍO · JUNTA LATAS ⚡ O HAZ ACROBACIAS', 1, 2); }
       }
       if (P.boostT > 0) P.boostT -= dt;
       if (P.airTrickT > 0) P.airTrickT = Math.max(0, P.airTrickT - dt);
       // Embestida lateral (en tierra) o acrobacia aérea sobre rampas.
       P.ramCD -= dt;
-      if (P.air && P.z > 25 && P.airTrickT <= 0 && (inp.kickPressed || inp.catsPressed || (inp.jumpPressed && P.airT > 0.14))) {
+      if (P.air && P.z > 25 && P.airTrickT <= 0 && (inp.kickPressed || inp.catsPressed)) {   // V116.3: la palanca ya no hace giros, solo cambia de carril
         P.airStunts = (P.airStunts || 0) + 1;
         P.airTrickT = 0.42;
         P_nitro(12);
@@ -886,9 +925,7 @@
         emit('sfx', { name: 'power' });
         message('airStunt', '✦ ¡GIRO EN EL AIRE! +180 · +NITRO', 2, 0.8);
       } else if (inp.kickPressed && P.ramCD <= 0 && !P.air) {
-        const alongside = S.foes.filter((f) => !f.dead && !f.civil && Math.abs(f.ly - P.ly) > 0.5 && Math.abs(f.ly - P.ly) < 1.6 && Math.abs(f.x - P.x) < TUNE.busLen / 2 + KIND[f.kind].len / 2 + SCALE.toU(1));
-        alongside.sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x));
-        const tgt = alongside[0];
+        const tgt = kickTarget();
         P.ramDir = tgt ? Math.sign(tgt.ly - P.ly) : (P.lane === 0 ? 1 : P.lane === 2 ? -1 : 1);
         P.ramT = TUNE.ramTime; P.ramCD = TUNE.ramCooldown;
         emit('sfx', { name: 'chaseSkid' });
@@ -996,7 +1033,22 @@
       if (NS.Accessibility && NS.Accessibility.calm()) { S.shakeT=0; S.flashT=0; S.slowT=0; S.timeScale=1; }
       S.shakeT = Math.max(0, S.shakeT - dtReal); S.flashT = Math.max(0, S.flashT - dtReal);
       tickFx(dt);
-      S.cam.x += ((P.x - 150 - (P.v - TUNE.cruise) * 0.25) - S.cam.x) * Math.min(1, dtReal * 6);
+      camara(dtReal);
+    }
+    /* V116.3 · Cámara. La anterior perseguía a la moto con retraso: mientras más rápido, más al centro quedaba Sofía y menos
+       camino se veía (medido acostado: 0,62 s por delante acelerando y 0,44 s con turbo; parado, 0,26 y 0,13 s). Ahora va a
+       distancia fija y se cumple el ancla que elige el dibujo. Si alguien la persigue o va a su lado se abre un poco hacia
+       atrás; al acelerar, Sofía se adelanta y la cámara la alcanza en medio segundo. */
+    function camara(dtReal) {
+      const P = S.P, C = S.cam;
+      let atras = 0;
+      for (const f of S.foes) {
+        if (f.civil || f.dead || f.boss || f.kind === 'suv' || f.state === 'leave' || f.x > P.x + 60 || f.x < P.x - 900) continue;
+        atras = 90; break;
+      }
+      C.v += (P.v - C.v) * Math.min(1, dtReal * 3);
+      C.off += (150 + atras + clamp((P.v - C.v) * 0.3, -40, 80) - C.off) * Math.min(1, dtReal * 2.4);
+      C.x = P.x - C.off;
     }
     function land() {
       const P = S.P;
@@ -1021,7 +1073,7 @@
       if (S.state !== 'playing') return;
       // La moto reaparece del otro lado (la grúa de la obra lo saca), más lento.
       P.x = g.x2 + 120; P.v = TUNE.cruise * 0.7; P.invT = TUNE.invuln * 1.4;
-      S.cam.x = P.x - 160;
+      S.cam.x = P.x - 160; S.cam.off = 160;
     }
     function collide(dt) {
       const P = S.P, busLen = TUNE.busLen;
@@ -1206,7 +1258,7 @@
 
     /** Posición en el trazado original (para la barra de progreso): el duelo del maestro no avanza la ruta. */
     const routeX = () => (mbActive() ? S.mbPivot - 700 : S.P.x - S.shift);
-    Object.assign(S, { routeX, newRun, retry, step, drainEvents, summary, stars, hurt, spawn, damageFoe, WATER_Z });
+    Object.assign(S, { routeX, newRun, retry, step, kickTarget, kickReady, drainEvents, summary, stars, hurt, spawn, damageFoe, WATER_Z });
     return S;
   }
 

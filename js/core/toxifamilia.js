@@ -331,7 +331,7 @@
         { who: 'SOFÍA', tone: 'sofia', text: '¡Vámonos por la Calzada!' },
         // V58.8.30: promesa que sí se cumple (Doña Tóxica la espera en Puente Grande, ver el epílogo).
         { who: 'DOÑA TÓXICA', tone: 'toxica', text: 'No te detengas y no dejes que te encierren. Cruza la barranca y sigue hacia Puente Grande: ahí te espero.' },
-        { who: 'CONTROLES', tone: 'narra', text: '↑ ↓ CAMBIAN DE CARRIL · → ACELERA · ← FRENA · ✦ NITRO · ◒ PATADA · 🐾 GATAS' }
+        { who: 'CONTROLES', tone: 'narra', text: 'LA PALANCA (↑ ↓) CAMBIA DE CARRIL · SOSTÉN ACELERAR (→) · TURBO (SHIFT) · PATADA (X) · GATAS (C)' }
       ] }
   ];
   const CALZADA_FIN = [

@@ -196,6 +196,7 @@ const EXTRA_ASSETS = [
   'assets/ui/dash.svg',
   'assets/ui/down.svg',
   'assets/ui/cats.svg',
+  'assets/ui/acelerar.svg',
 ];
 const LLEGADAS = [
   "assets/cinematica/llegadas/estacion_lunar.webp",

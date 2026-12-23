@@ -5,6 +5,8 @@
    · un toque en el hueco entre dos botones cuenta para el más cercano;
    · deslizar el pulgar aprieta el botón siguiente, menos BAJAR y GATAS; en Cross no suelta el acelerador;
    · en reposo nada se movió de lugar, con un panel abierto no pasa nada y el modo zurdo funciona en espejo;
+   · en la Calzada la palanca solo cambia de carril (un empujón, un carril, aunque sea lento), ACELERAR acelera y TURBO
+     es otro botón; con teclado y con mando pasa lo mismo;
    · Zona Cero hace lo mismo con su palanca. */
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -29,10 +31,10 @@ async function abrir(browser, url, viewport, guardado = {}) {
   page.errores = []; page.on('pageerror', (e) => page.errores.push(String(e && e.message || e)));
   await page.goto('http://game.local/' + url);
   const cdp = await ctx.newCDPSession(page), puntos = new Map();
-  const manda = (type) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [...puntos].map(([id, p]) => ({ id, x: p[0], y: p[1], radiusX: 6, radiusY: 6, force: 1 })) });
+  const manda = (type, lista = [...puntos]) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: lista.map(([id, p]) => ({ id, x: p[0], y: p[1], radiusX: 6, radiusY: 6, force: 1 })) });
   page.baja = async (id, x, y) => { puntos.set(id, [x, y]); await manda('touchStart'); };
   page.mueve = async (id, x, y, pasos = 4) => { const [x0, y0] = puntos.get(id); for (let i = 1; i <= pasos; i++) { puntos.set(id, [x0 + (x - x0) * i / pasos, y0 + (y - y0) * i / pasos]); await manda('touchMove'); } await espera(50); };   // el navegador junta los movimientos y los entrega en el cuadro siguiente
-  page.sube = async (id) => { puntos.delete(id); await manda('touchEnd'); };
+  page.sube = async (id) => { const p = puntos.get(id); puntos.delete(id); await manda('touchEnd', [[id, p]]); };      // en touchEnd va el dedo que se levanta, no los que quedan
   return page;
 }
 const VISTAS = { 'camion-cinematic-seen': '1', 'camion-cinematic-marino-seen': '1', 'camion-cinematic-guadalajara-seen': '1', 'camion-cinematic-espacio-seen': '1',
@@ -54,17 +56,22 @@ async function firme(page) {
   await espera(120);
 }
 
+/* Espera a que se cumpla algo dentro de la página (sin tarjeta de video el juego corre más lento que el reloj). */
+const hasta = async (page, fn, arg, ms = 7000) => { try { await page.waitForFunction(fn, arg, { timeout: ms, polling: 30 }); return true; } catch (e) { return false; } };
+
 (async () => {
   const browser = await chromium.launch();
   const W = 915, H = 412;
   const nivel = async (extra) => { const p = await abrir(browser, 'Se_Me_Fue_El_Camion.html?qa=1', { width: W, height: H }, Object.assign({}, VISTAS, extra)); await empezar(p, 1, 0); return p; };
 
+  async function niveles() {
   /* --- Niveles: palanca --- */
+  let b;
   const p = await nivel({ 'camion-opt-relaxed': '1' });
   const casa = await caja(p, '#stickBase'), px = () => p.evaluate(() => CAMION_QA.G.P.x);
   const vx = () => p.evaluate(() => CAMION_QA.G.P.vx);
   check(casa.x < 90 && casa.y > H - 90, 'en reposo la palanca está en su esquina de siempre');
-  await firme(p); await p.baja(1, 285, 265); let b = await caja(p, '#stickBase');
+  await firme(p); await p.baja(1, 285, 265); b = await caja(p, '#stickBase');
   check(Math.hypot(b.x - 285, b.y - 265) < 4, 'al tocar lejos del círculo, la palanca va a donde cayó el dedo');
   const x0 = await px(); await p.mueve(1, 330, 265); await espera(420); await foto(p, 'palanca_flotante');
   check(await px() > x0 + 25, 'desde ahí mueve a Sofía a la derecha');
@@ -100,11 +107,15 @@ async function firme(page) {
   check(Math.hypot(b.x - casa.x, b.y - casa.y) < 1 || b.r === 0, 'en pausa la palanca no aparece'); await p.sube(1);
   check(p.errores.length === 0, 'sin errores en los niveles ' + p.errores.slice(0, 2)); await p.context().close();
 
+  }
+  async function zurdo() {
   /* --- Zurdo --- */
   const z = await nivel({ 'camion-opt-lefty': '1' }), cz = await caja(z, '#stickBase'); await firme(z);
-  await z.baja(1, 640, 265); b = await caja(z, '#stickBase'); await z.mueve(1, 600, 265); await espera(300);
+  await z.baja(1, 640, 265); const b = await caja(z, '#stickBase'); await z.mueve(1, 600, 265); await espera(300);
   check(cz.x > W - 90 && Math.hypot(b.x - 640, b.y - 265) < 4 && await z.evaluate(() => CAMION_QA.G.P.vx) < -20, 'zurdo: lo mismo, en espejo'); await z.sube(1); await z.context().close();
 
+  }
+  async function cross() {
   /* --- Cross --- */
   const c = await abrir(browser, 'Se_Me_Fue_El_Camion.html?qa=1', { width: W, height: H }, VISTAS); await empezar(c, 'motocross', 0);
   const g = await caja(c, '.crossMain .gas'), n = await caja(c, '.crossMain .dash');
@@ -114,13 +125,67 @@ async function firme(page) {
   check(s3.gas && !s3.dash, 'Cross: de regreso, sigue acelerando'); check(!s4.gas && !s4.dash, 'Cross: al levantar el dedo se suelta todo');
   await foto(c, 'cross'); check(c.errores.length === 0, 'sin errores en el Cross ' + c.errores.slice(0, 2)); await c.context().close();
 
+  }
+  async function calzada() {
+  /* --- La Calzada: palanca solo de carriles, ACELERAR y TURBO --- */
+  const k = await abrir(browser, 'Se_Me_Fue_El_Camion.html?qa=1', { width: W, height: H }, Object.assign({ 'camion-cinematic-calzada-seen': '1' }, VISTAS)); await empezar(k, 'calzada', 0);
+  const calle = (l, nitro = 0) => k.evaluate(({ l, nitro }) => { const S = CAMION_QA.chase, P = S.P;      // calle vacía: se prueba el mando, no la suerte con el tráfico
+    for (const a of [S.foes, S.projectiles, S.course.statics, S.course.triggers, S.course.gaps, S.course.traffic]) if (a) a.length = 0;
+    P.lane = P.ly = l; P.hp = P.maxHp; P.nitro = nitro; P.boostT = 0; P.invT = 99; P.air = false; P.z = 0; P.v = 430; }, { l, nitro });
+  const moto = () => k.evaluate(() => { const P = CAMION_QA.chase.P, h = CAMION_QA.input.held; return { l: P.lane, v: P.v, turbo: P.boostT > 0, gas: h.gas, dash: h.dash }; });
+  const clases = (q) => k.evaluate((q) => document.querySelector(q).className, q);
+  const riel = await k.evaluate(() => { const r = document.querySelector('#stickBase').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; });
+  const A = await caja(k, '.chaseControls .gas'), T = await caja(k, '.chaseControls .dash'), PA = await caja(k, '.chaseControls .kick');
+  check(riel.h > riel.w * 1.4 && riel.x < W * 0.2 && A.x > W * 0.75, 'Calzada: riel vertical a la izquierda, ACELERAR a la derecha');
+  check(!(await k.evaluate(() => [...document.querySelectorAll('.actionCluster .ctl')].some((b) => b.offsetParent))), 'Calzada: los botones de los niveles no aparecen');
+  const empuja = async (dir, ms, pasos) => { await k.baja(1, riel.x, riel.y); for (let i = 1; i <= pasos; i++) { await k.mueve(1, riel.x, riel.y + dir * riel.h * 0.34 * i / pasos, 1); await espera(Math.max(0, ms / pasos - 50)); } await k.sube(1); await espera(120); return (await moto()).l; };
+  for (const [n, ms, pasos] of [['rápido', 50, 1], ['lento', 330, 6]]) { await calle(2); const a = await empuja(-1, ms, pasos); await calle(0); const b2 = await empuja(1, ms, pasos); check(a === 1 && b2 === 1, `Calzada: un empujón ${n} cambia un solo carril, para arriba y para abajo (${2 - a} y ${b2})`); }
+  await calle(1); await k.baja(1, riel.x, riel.y); await k.mueve(1, riel.x + 80, riel.y); await espera(300); let m = await moto();
+  check(m.l === 1 && m.v < 470 && !m.gas, 'Calzada: mover la palanca a los lados no hace nada'); await k.sube(1);
+  await calle(2); await k.baja(1, riel.x, riel.y); await k.mueve(1, riel.x, riel.y - riel.h * 0.34, 2);
+  check(await hasta(k, () => CAMION_QA.chase.P.lane === 0), 'Calzada: sostenerla cruza hasta el otro lado'); await k.sube(1);
+  await calle(1); await k.baja(1, riel.x, riel.y - riel.h * 0.36); check(await hasta(k, () => CAMION_QA.chase.P.lane === 0, null, 1500), 'Calzada: tocar la flecha de arriba cambia de carril sin deslizar'); await k.sube(1);
+  await calle(1); await k.baja(1, 260, 260); await k.mueve(1, 260, 290, 2); await espera(60); await k.sube(1); await espera(60); const r2 = await caja(k, '#stickBase');
+  check((await moto()).l === 2 && Math.abs(r2.x - riel.x) < 1, 'Calzada: sirve en todo su lado de la pantalla y el riel no se mueve');
+
+  await calle(1); check(/pista/.test(await clases('.chaseControls .gas')), 'Calzada: ACELERAR late hasta que se usa');
+  await k.baja(3, A.x, A.y); check(await hasta(k, () => CAMION_QA.chase.P.v > 780), 'Calzada: sostener ACELERAR llega a fondo'); await foto(k, 'calzada');
+  m = await moto(); const l0 = m.l; await k.baja(1, riel.x, riel.y); await k.mueve(1, riel.x, riel.y + riel.h * 0.34, 2); await k.sube(1); await hasta(k, () => CAMION_QA.chase.P.lane === 2, null, 1500); m = await moto();
+  check(m.l === 2 && m.gas, `Calzada: los dos pulgares a la vez, carril y acelerador (carril ${l0} → ${m.l}, gas ${m.gas})`); await k.sube(3);
+  check(await hasta(k, () => { const v = CAMION_QA.chase.P.v; return v < 440 && v > 400; }), 'Calzada: al soltarlo baja sola a paso tranquilo'); check(!/pista/.test(await clases('.chaseControls .gas')), 'Calzada: y ya no late');
+  await calle(1); await k.baja(3, W * 0.7, H * 0.5); check((await moto()).gas, 'Calzada: tocar un hueco del lado derecho también acelera'); await k.sube(3); check(!(await moto()).gas, 'Calzada: y se suelta al levantar el dedo');
+  await calle(1, 0); await espera(80); check(!/ready/.test(await clases('.chaseControls .dash')), 'Calzada: sin latas, TURBO se ve apagado');
+  await k.baja(3, T.x, T.y); await espera(120); check(!(await moto()).turbo, 'y no hace nada'); await k.sube(3);
+  await calle(1, 100); await espera(80); check(/ready/.test(await clases('.chaseControls .dash')) && await k.evaluate(() => +document.querySelector('.chaseControls .dash').style.getPropertyValue('--n') === 1), 'Calzada: con latas se enciende y el aro marca lleno');
+  await k.baja(3, A.x, A.y); await k.mueve(3, T.x, T.y, 4); await espera(80); m = await moto(); check(m.turbo && m.gas && m.dash, 'Calzada: deslizar de ACELERAR a TURBO lo prende sin soltar el acelerador');
+  const lejos = [T.x, T.y - T.r - 40]; await k.mueve(3, ...lejos, 4); m = await moto(); check(m.gas && !m.dash, 'Calzada: salirse de TURBO lo suelta y sigue acelerando'); await k.sube(3); m = await moto(); check(!m.gas && !m.dash, 'Calzada: al levantar el dedo se suelta todo');
+  await calle(1); await k.baja(3, PA.x, PA.y); check((await apretados(k)).join() === 'kick', 'Calzada: PATADA responde sola'); await k.sube(3);
+
+  // Teclado: flechas y W/S para el carril, → acelera, ← frena, Shift es turbo.
+  await calle(2); await k.keyboard.press('ArrowUp', { delay: 90 }); await espera(80); check((await moto()).l === 1, 'Calzada, teclado: ↑ sube un carril');
+  await k.keyboard.down('ArrowRight'); check(await hasta(k, () => CAMION_QA.chase.P.v > 780), 'Calzada, teclado: → acelera'); check((await moto()).l === 1, 'y no cambia de carril'); await k.keyboard.up('ArrowRight');
+  await calle(1, 100); await k.keyboard.press('ShiftLeft', { delay: 60 }); check(await hasta(k, () => CAMION_QA.chase.P.boostT > 0, null, 1500), 'Calzada, teclado: Shift es TURBO');
+  // Mando: la palanca solo cambia de carril, RT o A aceleran, B es turbo.
+  await k.evaluate(() => { const g = window.__g = { connected: true, index: 0, id: 'prueba', mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) }; navigator.getGamepads = () => [g]; });
+  const boton = (i, v) => k.evaluate(({ i, v }) => { __g.buttons[i].value = v; __g.buttons[i].pressed = v > 0.5; }, { i, v }), palanca = (x, y) => k.evaluate(({ x, y }) => { __g.axes[0] = x; __g.axes[1] = y; }, { x, y });
+  await calle(0); for (const y of [0.2, 0.4, 0.55, 0.8, 1]) { await palanca(0, y); await espera(30); } await palanca(0, 0); await espera(100); check((await moto()).l === 1, 'Calzada, mando: bajar la palanca cambia un solo carril');
+  await palanca(1, 0); await espera(250); m = await moto(); check(m.l === 1 && m.v < 470, `Calzada, mando: a los lados no hace nada (carril ${m.l}, ${Math.round(m.v)} u/s)`); await palanca(0, 0);
+  await boton(7, 1); check(await hasta(k, () => CAMION_QA.chase.P.v > 780), 'Calzada, mando: RT acelera'); await boton(7, 0); await calle(1, 100); await boton(1, 1); check(await hasta(k, () => CAMION_QA.chase.P.boostT > 0, null, 1500), 'Calzada, mando: B es TURBO'); await boton(1, 0);
+  check(k.errores.length === 0, 'sin errores en la Calzada ' + k.errores.slice(0, 2)); await k.context().close();
+  const kz = await abrir(browser, 'Se_Me_Fue_El_Camion.html?qa=1', { width: 412, height: 915 }, Object.assign({ 'camion-cinematic-calzada-seen': '1', 'camion-opt-lefty': '1' }, VISTAS)); await empezar(kz, 'calzada', 0);
+  const zr = await caja(kz, '#stickBase'), za = await caja(kz, '.chaseControls .gas'); check(zr.x > 412 * 0.7 && za.x < 412 * 0.4, 'Calzada: zurdo y parado, en espejo');
+  await kz.baja(3, za.x, za.y); check(await kz.evaluate(() => CAMION_QA.input.held.gas), 'Calzada: y ACELERAR responde ahí'); await kz.sube(3); await foto(kz, 'calzada_zurdo'); await kz.context().close();
+  }
+  async function zona() {
   /* --- Zona Cero --- */
   const q = await abrir(browser, 'zona_cero.html', { width: W, height: H }, {});
   await q.waitForFunction(() => { const s = document.getElementById('start'); return s && !s.disabled; }, null, { timeout: 60000 }); await espera(1200);
   await q.evaluate(() => { const x = [...document.querySelectorAll('button')].find((e) => /EMPEZAR|JUGAR|INICIAR/i.test(e.textContent) && e.offsetParent); (x || document.getElementById('start')).click(); }); await espera(1500);
   const qc = await caja(q, '#stick'); await q.baja(1, 250, 250); let qb = await caja(q, '#stick'); await q.mueve(1, 290, 250); const eng = await q.evaluate(() => document.getElementById('stick').classList.contains('engaged')); await espera(200); await foto(q, 'zona_cero'); await q.sube(1); await espera(60); const qd = await caja(q, '#stick');
   check(Math.hypot(qb.x - 250, qb.y - 250) < 4 && eng, 'Zona Cero: la palanca va al dedo'); check(Math.hypot(qd.x - qc.x, qd.y - qc.y) < 1, 'Zona Cero: y regresa a su lugar');
-  check(q.errores.length === 0, 'sin errores en Zona Cero ' + q.errores.slice(0, 2));
+  check(q.errores.length === 0, 'sin errores en Zona Cero ' + q.errores.slice(0, 2)); await q.context().close();
+  }
+  await Promise.all([niveles().then(zurdo).then(cross), calzada().then(zona)]);      // dos filas a la vez
   await browser.close();
   console.log(`\n${ok} bien, ${bad} mal`); process.exit(bad ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });

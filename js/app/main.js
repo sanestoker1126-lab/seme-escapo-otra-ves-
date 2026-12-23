@@ -134,6 +134,7 @@
     onPadNav: (action) => ui.padNav(action),
     onPadActive: () => ui.usingPad(),
     onPadConnect: () => ui.toast(cross ? 'MANDO CONECTADO · RT ACELERA · LT REVERSA · PALANCA INCLINA · A SALTA · B NITRO'
+      : chase ? 'MANDO CONECTADO · RT ACELERA · LT FRENA · PALANCA CAMBIA DE CARRIL · B TURBO · X PATADA · Y GATAS'
       : 'MANDO CONECTADO · A SALTA · X PATEA · B DASH · Y GATAS · START PAUSA', 2, 4) });
   const ui = NS.UI.createUI({
     start: (mission, tramo) => startRun(mission, tramo),
@@ -190,7 +191,7 @@
   const CROSS_CINE_KEY = 'camion-cinematic-cross-seen';   // V85: llegada de Sofía a la pista de Cross
   const CROSS_FLASHBACK_KEY = 'camion-cinematic-cross-flashback-viridiana-seen';   // V88: historia nueva, se ve una vez
   const CTL_MODES = {
-    chase: { jump: ['↑', 'CARRIL ↑'], down: ['↓', 'CARRIL ↓'], kick: ['◒', 'PATADA'], dash: ['✦', 'NITRO'], cats: ['🐾', 'GATAS'], stick: 'MANEJAR' },
+    chase: { jump: ['↑', 'CARRIL ↑'], down: ['↓', 'CARRIL ↓'], kick: ['◒', 'PATADA'], dash: ['✦', 'TURBO'], cats: ['🐾', 'GATAS'], stick: 'CARRIL' },   // V116.3: sus botones son .chaseControls
     cross: { jump: ['↑', 'RAMPA'], down: ['🌀', 'LÁTIGO'], kick: ['★', 'SUPERMAN'], dash: ['✦', 'NITRO'], cats: ['🐾', 'SIN MANOS'], stick: 'MOTOR' }
   };
   const ctlSaved = new Map();
@@ -229,6 +230,28 @@
       const done = () => { if (!practice) store.set(CALZADA_CINE_KEY, '1'); refreshCineMenu(); go(); };
       if (!NS.ToxiPlayer.play({ set: 'calzada', finishLabel: '¡ARRANCA!', onDone: done })) go();
     } else go();
+  }
+  /* V116.3 · Los botones de La Calzada dicen su estado (sin letreros sobre el juego). Se llama en cada cuadro y solo toca
+     la página cuando algo cambió: el aro de TURBO va en 40 pasos. ACELERAR late hasta que se usa por primera vez. */
+  const mando = { b: null, visto: Object.create(null), usado: false };
+  function pintaMando() {
+    if (!mando.b) { const q = (k) => document.querySelector('.chaseControls .' + k); mando.b = { gas: q('gas'), dash: q('dash'), kick: q('kick'), cats: q('cats') }; }
+    const B = mando.b, V = mando.visto, P = chase.P, TU = NS.Chase.TUNE; if (!B.gas || !P) return;
+    const clase = (b, c, on) => { const k = b + '.' + c; if (V[k] !== on) { V[k] = on; B[b].classList.toggle(c, on); } };
+    const valor = (b, c, v, pasos) => { const k = b + c, t = (Math.round(Math.max(0, Math.min(1, v)) * pasos) / pasos).toFixed(3); if (V[k] !== t) { V[k] = t; B[b].style.setProperty(c, t); } };
+    if (!mando.usado && (input.held.gas || input.pad.gas)) mando.usado = true;
+    clase('gas', 'pista', !mando.usado && chase.state === 'playing');
+    const fin = chase.state === 'finale' || chase.state === 'won';      // el salto final se ve solo: sin botones encima
+    if (V.fin !== fin) { V.fin = fin; document.body.classList.toggle('chaseFin', fin); }
+    valor('dash', '--n', P.nitro / TU.nitroMax, 40);
+    clase('dash', 'on', P.boostT > 0); clase('dash', 'ready', P.boostT <= 0 && P.nitro >= TU.boostCost);
+    clase('kick', 'aire', !!P.air && P.z > 25); clase('kick', 'ya', chase.kickReady());
+    valor('cats', '--cd', chase.cats.cd / TU.catsCooldown, 20); clase('cats', 'ready', chase.cats.cd <= 0);
+  }
+  function turboVacio() {
+    audio.vibrate && audio.vibrate(12);
+    const b = mando.b && mando.b.dash;
+    if (b && b.animate) b.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(0)' }], { duration: 240 });
   }
   function exitChase() {
     if (!chase) return;
@@ -364,6 +387,7 @@
         case 'hurt': audio.sfx('hurt'); ui.hurtFlash(); break;   // V67: la háptica va solo en VIB.hurt (antes vibraba dos veces)
         case 'boost': audio.vibrate && audio.vibrate(20); break;
         case 'cats': audio.sfx('cats'); audio.sfx('lunaAlert'); break;
+        case 'noTurbo': turboVacio(); break;
         case 'takedown': audio.sfx('otroGato'); audio.vibrate && audio.vibrate([25, 30, 45]); lastTakedownFxAt = performance.now(); break;
         // V66 · Eventos de racha (si el núcleo los emite): sonido y vibración suaves, sin toast — el letrero
         // en pantalla ya lo anuncia y un aviso más taparía la caja de desafío. El tono sube con la racha.
@@ -1214,6 +1238,7 @@
         }
         animT += real;
         handleChaseEvents(chase.drainEvents());
+        if (chase) pintaMando();
         // V58.8.30: motor de la moto, con el tono de la velocidad (en el salto final suena hasta el chapuzón).
         if (chase && audio.engine) {
           const P = chase.P, live = chase.state === 'playing' || (chase.state === 'finale' && !(chase.finale && chase.finale.splash));
