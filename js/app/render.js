@@ -1206,6 +1206,13 @@
       if (!drawn) for (const c of cs) drawFallbackBand(sc, c, k);   // V71: respaldo con textura, nunca color plano silencioso
     };
     art.pintura = pintura;
+    /* La franja (sus capas, o la imagen propia del tramo) en un solo plano, para reflejarla en la unión sin lienzo aparte (null: no aplica). */
+    art.plano = () => {
+      if (gdl && (!FONDO_CALMO[sc.id] || ropt.adornos || ARENA[sc.id])) return null;
+      const im = layers ? planeImage(layers.flatMap(([srcs]) => srcs)) : sc.artPainted && sc.map.art && sc.map.art.length ? null : sceneSource(sc);
+      const iw = im && (im.naturalWidth || im.width), ih = im && (im.naturalHeight || im.height);
+      return iw && ih ? { im, iw, ih, band, p: bandPlace(iw, ih, band, layers ? layers[layers.length - 1][1] : 0.12, camCx, camCy) } : null;
+    };
     return art;
   }
   /** Velo del tramo: separa la acción del fondo sin apagar el arte (`k` multiplica su opacidad).
@@ -1250,8 +1257,30 @@
     }
     return true;
   }
+  /** V116.4 · Lo mismo cuando arriba hay una franja en espejo: su reflejo bajo la unión, por rebanadas de la franja puesta de cabeza. */
+  function reflejo(prev, a, F, clip) {
+    const P = prev.art.plano && prev.art.plano(), m = ctx.getTransform();
+    if (!P || m.b || m.c) return false;
+    const { tw, th, top, ox, single } = P.p, B = P.band, ya = m.d * a + m.f, alto = m.d * F, y0 = Math.max(0, Math.round(m.d * Math.max(a, clip.y1) + m.f)), y1 = Math.min(ch, Math.round(m.d * Math.min(a + F, clip.y2) + m.f));
+    const paso = Math.max(4, Math.round(alto / 30)), x0 = Math.max(0, Math.floor(m.a * clip.x1 + m.e)), x1 = Math.min(cw, Math.ceil(m.a * clip.x2 + m.e)), vl = [hex(prev.sc.wash), veloDe(prev.sc, prev.gdl)];
+    if (y1 <= y0 || x1 <= x0) return true;
+    const W = Math.round(m.a * (single ? tw : tw + 0.5)), H = Math.round(m.d * th), Y = Math.round(m.d * (2 * a - top - th) + m.f), T = [1, 0.65, 0.35, 0.125, 0];
+    const ini = single ? (B.x1 + B.x2) / 2 - tw / 2 + ox : B.x1 + (((ox % (2 * tw)) + 2 * tw) % (2 * tw)) - 2 * tw;
+    for (let j = 0, x = ini; x < B.x2; j++, x += tw) {
+      const X = Math.round(m.a * x + m.e);
+      if (X + W > x0 && X < x1) {
+        const c = LZ.tiras(P.im, 0, 0, P.iw, P.ih, W, H, vl, null, !single && !P.im._noMirror && j % 2 === 1 ? 3 : 2);
+        for (let y = y0; y < y1; y += paso) {
+          const t = Math.max(0, Math.min(0.9999, (y + paso / 2 - ya) / alto)) * 4, i = Math.floor(t), al = T[i] + (T[i + 1] - T[i]) * (t - i);
+          if (al > 0.012) LZ.pon(ctx, c, X, Y, Math.max(x0, X), y, Math.min(x1, X + W), Math.min(y1, y + paso), c.pinta, al);
+        }
+      }
+      if (single) break;
+    }
+    return true;
+  }
   function bandCrossfade(prev, a, F, clip) {
-    if (LIGERO && sinEspejo(prev) && fundido(prev, a, Math.min(F, 150), clip)) return;
+    if (LIGERO && (sinEspejo(prev) ? fundido(prev, a, Math.min(F, 150), clip) : reflejo(prev, a, F, clip))) return;
     const y1 = Math.max(a, clip.y1), y2 = Math.min(a + F, clip.y2), x1 = clip.x1, x2 = clip.x2;
     if (y2 - y1 < 1 || x2 - x1 < 1 || typeof document === 'undefined') return;
     const m = ctx.getTransform();

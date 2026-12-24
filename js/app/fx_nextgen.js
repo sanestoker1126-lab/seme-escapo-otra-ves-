@@ -896,8 +896,18 @@
           _fxGrads.danger = gr;
         }
         ctx.globalAlpha = 0.5 + beat * 0.5;
-        ctx.fillStyle = _fxGrads.danger;
-        ctx.fillRect(0, 0, cw, ch);
+        const LZ = NS.Lienzo && NS.Lienzo.procesador ? NS.Lienzo : null;
+        if (LZ) {   // V116.4: un degradado a pantalla completa por cuadro costaba más que el fondo; se pinta una vez y solo se copia donde tiñe
+          if (!_fxGrads.peligro || _fxGrads.peligro.clave !== dKey) {
+            const c = root.document.createElement('canvas'); c.width = cw; c.height = ch;
+            const x = c.getContext('2d'); x.fillStyle = _fxGrads.danger; x.fillRect(0, 0, cw, ch);
+            _fxGrads.peligro = { clave: dKey, l: LZ.recorta(c) };
+          }
+          for (const q of _fxGrads.peligro.l) LZ.dibuja.call(ctx, q.c, q.x, q.y);
+        } else {
+          ctx.fillStyle = _fxGrads.danger;
+          ctx.fillRect(0, 0, cw, ch);
+        }
         ctx.restore();
       }
     }

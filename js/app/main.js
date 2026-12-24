@@ -1373,7 +1373,7 @@
     if ((G.state === 'playing' && !chase && !cross && G.world && G.world.t < 2) || ms > 200) { lento = holgado = 0; return; }   // al entrar a un tramo se está cargando
     const apunta = (to) => { PERF.history.push({ t: Math.round(now), from: quality, to, ema: Math.round(PERF.ema * 100) / 100, ocupado: Math.round(ocupado * 10) / 10 }); if (PERF.history.length > 40) PERF.history.shift(); };
     if (mitad) {   // dibujando un cuadro sí y uno no: regresa a 60 cuando al hilo le sobra tiempo de verdad
-      holgado = ocupado > 0 && ocupado < 11 ? holgado + ms : 0;
+      holgado = !(ocupado > 0) || ocupado > 14 ? 0 : ocupado < 12 ? holgado + ms : holgado;
       if (holgado > espera60) { mitad = false; volvio = now; lento = holgado = 0; PERF.ema = 16.667; PERF.cooldown = now + 1500; apunta('60'); }
       return;
     }

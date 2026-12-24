@@ -343,16 +343,17 @@
 
   /** Una imagen grande, llevada a W × H px y puesta en (X, Y): se guarda por tiras y solo lo que se ve.
       `r`: recorte en px del lienzo; `velo`: [color, opacidad] que se deja ya puesto encima; `revela(ctx, W, H)`: cómo se
-      pinta entera, si no es solo dibujarla. Devuelve false si no se pudo (entonces se dibuja directo). */
+      pinta entera, si no es solo dibujarla; `espejo`: true o 1 de lado, 2 de cabeza, 3 los dos. Devuelve false si no se
+      pudo (entonces se dibuja directo). */
   let serie = 0;
   function tiras(im, sx, sy, sw, sh, W, H, velo, revela, espejo) {
     const id = im.lzId || (im.lzId = ++serie);
-    const c = capa(id + '|' + sx + '|' + sy + '|' + sw + '|' + sh + '|' + W + '|' + H + (velo ? '|' + velo[0] + velo[1].toFixed(3) : '') + (revela ? '|r' : '') + (espejo ? '|e' : ''), Math.ceil(W / Math.ceil(W / 1700)), 128, im.opaca === true || !!revela);
+    const c = capa(id + '|' + sx + '|' + sy + '|' + sw + '|' + sh + '|' + W + '|' + H + (velo ? '|' + velo[0] + velo[1].toFixed(3) : '') + (revela ? '|r' : '') + (espejo ? '|e' + +espejo : ''), Math.ceil(W / Math.ceil(W / 1700)), 128, im.opaca === true || !!revela);
     if (!c.pinta) {
       c.dentro = (a, b, w, h) => a < W && b < H && a + w > 0 && b + h > 0;
       c.pinta = (k, a, b, w, h) => {
         k.translate(-a, -b);
-        if (espejo) { k.save(); k.translate(W, 0); k.scale(-1, 1); }
+        if (espejo) { const de = espejo & 1, ca = espejo & 2; k.save(); k.translate(de ? W : 0, ca ? H : 0); k.scale(de ? -1 : 1, ca ? -1 : 1); }
         if (revela) revela(k, W, H); else dibuja.call(k, im, sx, sy, sw, sh, 0, 0, W, H);
         if (espejo) k.restore();
         if (velo && velo[1] > 0) { k.globalAlpha = velo[1]; k.fillStyle = velo[0]; k.fillRect(a, b, w, h); }
