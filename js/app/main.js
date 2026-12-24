@@ -573,7 +573,8 @@
      zona_cero.html (archivo único) dentro de un iframe a pantalla completa: funciona web y en el APK sin red,
      y su guardado (claves sofia-zona-cero-*) no pisa el de este juego (camion-*). El puente de zona_cero.html
      avisa por postMessage al salir y cuando libera una zona nueva: +50 ◆ por zona, una sola vez por zona. */
-  const zonaUnlocked = () => !!G.save && ((G.save.cleared && G.save.cleared.calzada > 0) || (G.save.chase && G.save.chase.wins > 0));
+  const calzadaGanada = () => !!G.save && ((G.save.cleared && G.save.cleared.calzada > 0) || (G.save.chase && G.save.chase.wins > 0));
+  const zonaUnlocked = () => C.todoAbierto || calzadaGanada();   // V116.4: abierta desde el inicio
   let zonaOverlay = null, zonaFrame = null, zonaRewardMsg = '';
   let zonaBack = null, zonaBackT = 0, zonaPartida = false;
   /* V116.3: «← SE ME ESCAPÓ» estaba encima de la calle y un roce cerraba la zona a media partida. La página avisa cada segundo
@@ -593,7 +594,8 @@
     if (!titleOn) menuMusic();
     if (zonaRewardMsg) { ui.toast(zonaRewardMsg, 3, 3.2); zonaRewardMsg = ''; }
   }
-  function openZonaCero() {
+  /** `zona` (0 a 6): la parada elegida en el menú; sin ella, la página abre en la primera zona que falta liberar. */
+  function openZonaCero(zona) {
     if (!zonaUnlocked()) { ui.toast('🔒 PASA LA CALZADA · ATRÁPAME PARA ABRIR ZONA CERO', 4, 2.6); return; }
     input.releaseAll(); ui.clearOverlays(); audio.stop();
     if (zonaOverlay) zonaOverlay.remove();
@@ -601,7 +603,8 @@
     ov.id = 'zonaCeroOverlay';
     ov.setAttribute('style', 'position:fixed;inset:0;z-index:60;background:#12081f url(assets/zona_cero/entrada_arcos.webp) center/cover no-repeat');
     const fr = document.createElement('iframe');
-    fr.src = 'zona_cero.html'; fr.title = 'Zona Cero · Sofía';
+    const pide = [zona >= 0 && zona < 7 ? 'zona=' + ((zona | 0) + 1) : '', C.todoAbierto ? '' : 'candados=1'].filter(Boolean).join('&');
+    fr.src = 'zona_cero.html' + (pide ? '?' + pide : ''); fr.title = 'Zona Cero · Sofía';
     fr.setAttribute('style', 'position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent');
     fr.setAttribute('allow', 'autoplay; fullscreen; gamepad');
     const loading = document.createElement('div');
@@ -656,9 +659,9 @@
       store.set(SAVE_KEY, JSON.stringify(G.save));
     }
   });
-  /* Tarjeta de desbloqueo una sola vez, al volver al menú ya con La Calzada pasada. */
+  /* Tarjeta una sola vez, al volver al menú ya con La Calzada pasada (la historia sigue en Zona Cero, aunque ya se pudiera entrar). */
   function maybeAnnounceZonaCero() {
-    if (!zonaUnlocked() || store.get('camion-zona-cero-anunciado', '0') === '1' || document.getElementById('zonaUnlockCard')) return;
+    if (!calzadaGanada() || store.get('camion-zona-cero-anunciado', '0') === '1' || document.getElementById('zonaUnlockCard')) return;
     store.set('camion-zona-cero-anunciado', '1');
     const ov = document.createElement('div');
     ov.id = 'zonaUnlockCard';
@@ -667,7 +670,7 @@
     // quedaban fuera): alto acotado con scroll propio e imagen con tope en dvh.
     ov.innerHTML = '<div class="zonaUnlockBox" style="max-width:560px;width:100%;max-height:calc(100dvh - 32px);overflow-y:auto;border-radius:18px;border:2px solid #b6ff5e;background:#170b2e;color:#fff;font-family:system-ui,sans-serif;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.6)">' +
       '<img class="zonaUnlockImg" src="assets/zona_cero/desbloqueo_minerva.webp" alt="La Minerva al atardecer, Zona Cero" style="width:100%;display:block;max-height:34dvh;object-fit:cover">' +
-      '<div class="zonaUnlockBody" style="padding:16px 18px 18px"><div style="letter-spacing:.18em;font-size:12px;color:#b6ff5e;font-weight:800">NIVEL NUEVO DESBLOQUEADO</div>' +
+      '<div class="zonaUnlockBody" style="padding:16px 18px 18px"><div style="letter-spacing:.18em;font-size:12px;color:#b6ff5e;font-weight:800">' + (C.todoAbierto ? 'LA HISTORIA SIGUE AQUÍ' : 'NIVEL NUEVO DESBLOQUEADO') + '</div>' +
       '<h2 style="margin:6px 0 8px;font-size:28px">🧟 ZONA CERO · SOFÍA</h2>' +
       '<p style="margin:0 0 14px;line-height:1.45">Pasaste La Calzada. Guadalajara cayó ante los infectados: defiéndela zona por zona y gana cristales para tu banco.</p>' +
       '<button type="button" data-zona-enter style="padding:12px 22px;border-radius:999px;border:0;background:#b6ff5e;color:#170b2e;font:900 16px system-ui,sans-serif;cursor:pointer">¡A DEFENDER GUADALAJARA!</button> ' +
@@ -678,7 +681,7 @@
   }
   function startRun(mission, tramo, skipIntro) {
     audio.ensure();
-    if (mission === 'zona_cero') { openZonaCero(); return; }
+    if (mission === 'zona_cero') { openZonaCero(tramo); return; }
     if (mission === 'puente_grande') {
       input.releaseAll(); ui.clearOverlays(); audio.stop();
       survive = true;

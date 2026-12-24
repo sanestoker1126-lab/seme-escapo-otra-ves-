@@ -93,7 +93,11 @@ window.addEventListener('resize',pgApplyDomOptions);
 /* V116.1.1 · La calidad automática por fin trabaja para quien juega: solo se encendía con ?qa=1, y en un teléfono lento
    Puente Grande se quedaba lento sin remedio. Sigue la opción «Calidad gráfica» del juego: automática se ajusta sola,
    MÁXIMA y el 4K elegido no se tocan, y RENDIMIENTO queda fijo en 0,7. */
-const ADAPTIVE = { enabled: PG_OPTS.calidad === 'auto', metrics: PG_QA && (PG_PARAMS.has('metrics') || PG_PARAMS.has('stress')), stressUntil: 0, stressMs: 0, ema: 16.667, frame: 16.667, fps: 60, quality: PG_OPTS.calidad === 'rendimiento' ? 0.7 : 1, slow: 0, fast: 0, cooldown: 0, hold: 0, last: 0, history: [], overlay: null };
+/* V116.4 · En teléfono se arranca con la última medida que ese teléfono aguantó (la primera vez, una intermedia) y no se
+   vuelve en la misma partida a una que ya se quedó corta: cada cambio rehace el lienzo y se siente como un tirón. */
+const PG_ANDROID = /Android/i.test(navigator.userAgent || ''), PG_CAL = 'sofia-puente-calidad';
+const pgCalidadInicial = () => { if (PG_OPTS.calidad === 'rendimiento') return 0.7; if (PG_OPTS.calidad !== 'auto' || !PG_ANDROID) return 1; let q = NaN; try { q = parseFloat(localStorage.getItem(PG_CAL)); } catch (_) {} return q >= 0.64 && q <= 1 ? q : 0.8; };
+const ADAPTIVE = { techo: 1, enabled: PG_OPTS.calidad === 'auto', metrics: PG_QA && (PG_PARAMS.has('metrics') || PG_PARAMS.has('stress')), stressUntil: 0, stressMs: 0, ema: 16.667, frame: 16.667, fps: 60, quality: pgCalidadInicial(), slow: 0, fast: 0, cooldown: 0, hold: 0, last: 0, history: [], overlay: null };
 const ROT = { on: false };   // al enderezar el teléfono la partida espera en pausa, no arranca de golpe
 function applyRotateHint(on) {
   const hint = document.getElementById('rotate-hint');
@@ -144,9 +148,9 @@ function adaptBridge(ts, elapsed) {
   // Mismos umbrales que js/app/main.js: a 60 Hz el cuadro dura 16,7 ms, así que pedir menos de 13 impedía recuperar la calidad.
   if (ADAPTIVE.ema>19.5) { ADAPTIVE.slow++; ADAPTIVE.fast=0; } else if (ADAPTIVE.ema<17.4) { ADAPTIVE.fast++; ADAPTIVE.slow=0; } else { ADAPTIVE.slow=0; ADAPTIVE.fast=0; }
   const before=ADAPTIVE.quality; if (ts < ADAPTIVE.cooldown) return;
-  if (ADAPTIVE.slow>=10 && ADAPTIVE.quality>.64) { ADAPTIVE.quality=Math.max(.64,ADAPTIVE.quality-.08); ADAPTIVE.slow=0; ADAPTIVE.cooldown=ts+2500; ADAPTIVE.hold=ts+6000; resize(); }
-  else if (ADAPTIVE.fast>=120 && ADAPTIVE.quality<1 && ts>=ADAPTIVE.hold) { ADAPTIVE.quality=Math.min(1,ADAPTIVE.quality+.04); ADAPTIVE.fast=0; ADAPTIVE.cooldown=ts+5000; resize(); }
-  if (before!==ADAPTIVE.quality) { ADAPTIVE.history.push({t:Math.round(ts),from:before,to:ADAPTIVE.quality,ema:Math.round(ADAPTIVE.ema*100)/100}); if(ADAPTIVE.history.length>40) ADAPTIVE.history.shift(); TITLE_WORLD_CACHE=null; }
+  if (ADAPTIVE.slow>=10 && ADAPTIVE.quality>.64) { if (PG_ANDROID) ADAPTIVE.techo=Math.max(.64,ADAPTIVE.quality-.04); ADAPTIVE.quality=Math.max(.64,ADAPTIVE.quality-.08); ADAPTIVE.slow=0; ADAPTIVE.cooldown=ts+2500; ADAPTIVE.hold=ts+6000; resize(); }
+  else if (ADAPTIVE.fast>=(PG_ANDROID?900:120) && ADAPTIVE.quality<ADAPTIVE.techo && ts>=ADAPTIVE.hold) { ADAPTIVE.quality=Math.min(ADAPTIVE.techo,ADAPTIVE.quality+.04); ADAPTIVE.fast=0; ADAPTIVE.cooldown=ts+5000; resize(); }
+  if (before!==ADAPTIVE.quality) { if (PG_ANDROID) try { localStorage.setItem(PG_CAL, ADAPTIVE.quality.toFixed(2)); } catch (_) {} ADAPTIVE.history.push({t:Math.round(ts),from:before,to:ADAPTIVE.quality,ema:Math.round(ADAPTIVE.ema*100)/100}); if(ADAPTIVE.history.length>40) ADAPTIVE.history.shift(); TITLE_WORLD_CACHE=null; }
 }
 function validateStressTest() { return {ok:ADAPTIVE.history.length>0,quality:ADAPTIVE.quality,history:ADAPTIVE.history.slice(-20),metrics:pgMetrics(performance.now())}; }
 window.PUENTE_QA = PG_QA ? {vida112: { mural: 'agave-sol', alambre: true, garitas: 2, amanecer: true }, metrics:()=>pgMetrics(performance.now()),gridStats:()=>enemyGrid.getStats(),startStress,stopStress,validateStressTest,
@@ -38247,6 +38251,7 @@ const pgVuelve = () => pgMoviles(o => { o.x = o.x1; o.y = o.y1; });
 let last = 0, acc = 0;
 function loop(ts) {
   requestAnimationFrame(loop);
+  if (PG_ANDROID && last && ts > last && ts - last < 10) return;   // V116.4: en pantallas de 120 Hz, 60 cuadros bastan y el teléfono no se calienta
   if (!last) last = ts;
   const elapsed = Math.min(250, ts - last); last = ts;
   acc += Math.min(50, elapsed);

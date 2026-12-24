@@ -3,7 +3,8 @@
    Cuida lo que se rehízo en la V116.3:
    · todo cabe en una pantalla y sin recorrer nada: las siete zonas, los cinco modos y ENTRAR, en seis tamaños, sin textos
      cortados ni cosas encimadas entre sí o con el botón de volver;
-   · tocar otra zona la elige, tocar la elegida entra, deslizar cambia, y la que está cerrada dice qué falta;
+   · tocar otra zona la elige, tocar la elegida entra y deslizar cambia; las siete están abiertas (V116.4) y, si se piden los
+     candados de la historia, la cerrada dice qué falta;
    · jugando no hay nada del menú ni el botón de volver encima; en pausa, reiniciar o salir piden un segundo toque;
    · el botón ATRÁS del teléfono, el teclado y el mando hacen lo mismo que los dedos;
    · «Solo a golpes»: el botón grande golpea;
@@ -22,7 +23,7 @@ const AVANCE = JSON.stringify({ unlocked: 5, completed: [true, true, true, true,
   challenges: [true, true, false, true, false, false, false], medals: [3, 2, 1, 0, 0, 0, 0],
   modes: { survival: { bestTime: 312, bestWave: 9, bestScore: 15400 }, timeattack: { best: [31, 0, 58, 0, 0, 0, 0], bestScore: 5100 }, melee: { bestScore: 3900, bestKills: 41, bestTime: 88 } } });
 
-async function abrir(browser, w, h, movil, avance = AVANCE) {
+async function abrir(browser, w, h, movil, avance = AVANCE, candados = false) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: movil, isMobile: movil, serviceWorkers: 'block' });
   await ctx.addInitScript((g) => { try { for (const k in g) if (localStorage.getItem(k) === null) localStorage.setItem(k, g[k]); } catch (e) { /* about:blank */ } },
     { 'camion-cinematic-seen': '1', 'camion-opt-cinematics': '0', 'camion-zona-cero-anunciado': '1', 'sofia-zona-cero-v16-progress': avance });
@@ -41,6 +42,7 @@ async function abrir(browser, w, h, movil, avance = AVANCE) {
     await m.waitForFunction(() => window.web3dGame && document.querySelectorAll('.zona canvas').length === 7, null, { timeout: 60000 });
     await espera(700); page.m = m; return m;
   };
+  if (candados) await page.evaluate(() => { CAMION.CONFIG.todoAbierto = false; });
   await page.entra();
   if (movil) {
     const cdp = await ctx.newCDPSession(page);
@@ -86,7 +88,8 @@ const limpio = async (page, que) => { const v = await page.vuelve(), malo = awai
     const p = await abrir(browser, 915, 412, true); let e = await p.est();
     check(e.state === 'menu' && e.zona === 4, 'abre en la zona más lejana que ya tienes (' + e.titulo + ')');
     await p.toca('.zona[data-zona="1"]'); e = await p.est(); check(e.zona === 1 && e.state === 'menu' && /San Juan/.test(e.titulo), 'tocar otra zona la elige sin entrar');
-    await p.toca('.zona[data-zona="6"]'); e = await p.est(); check(e.zona === 1 && /se abre al liberar San Pedro Tlaquepaque/.test(e.desc), 'la zona cerrada no se elige y dice qué falta: «' + e.desc + '»');
+    await p.toca('.zona[data-zona="6"]'); e = await p.est(); check(e.zona === 6 && /Tonalá/.test(e.titulo) && !await p.m.evaluate(() => document.querySelectorAll('.zona.cerrada').length), 'V116.4: las siete zonas están abiertas, la última también (' + e.titulo + ')');
+    await p.toca('.zona[data-zona="1"]'); e = await p.est(); check(e.zona === 1, 'y se regresa a la que se quiera');
     await p.dedo(600, 150, 420, 156, 6); e = await p.est(); check(e.zona === 2, 'deslizar a la izquierda pasa a la zona siguiente');
     await p.dedo(420, 150, 600, 146, 6); e = await p.est(); check(e.zona === 1, 'y a la derecha, a la anterior');
     for (const [i, k, t] of [[2, 'free', /Modo libre/], [3, 'survival', /Supervivencia/], [4, 'timeattack', /San Juan/], [5, 'melee', /San Juan/], [1, 'campaign', /San Juan/]]) { await p.toca('.modo:nth-child(' + i + ')'); e = await p.est(); if (e.modo !== k || !t.test(e.titulo)) { check(false, 'modo ' + k + ' → ' + JSON.stringify(e)); } }
@@ -128,6 +131,14 @@ const limpio = async (page, que) => { const v = await page.vuelve(), malo = awai
     check(p.errores.length === 0, 'sin errores ' + p.errores.slice(0, 2)); await p.context().close();
   }
 
+  /* --- 1b) Con CONFIG.todoAbierto en false vuelven los candados de la historia --- */
+  async function candados() {
+    const p = await abrir(browser, 915, 412, true, AVANCE, true); let e = await p.est();
+    check(/[?&]candados=1/.test(await p.m.evaluate(() => location.search)) && await p.m.evaluate(() => document.querySelectorAll('.zona.cerrada').length) === 2, 'con candados: cinco zonas abiertas y dos cerradas');
+    await p.toca('.zona[data-zona="6"]'); const z = (await p.est()).zona; e = await p.est(); check(z === 4 && /se abre al liberar San Pedro Tlaquepaque/.test(e.desc), 'la zona cerrada no se elige y dice qué falta: «' + e.desc + '»');
+    check(p.errores.length === 0, 'sin errores ' + p.errores.slice(0, 2)); await p.context().close();
+  }
+
   /* --- 2) Teclado y mando, en computadora --- */
   async function teclas() {
     const p = await abrir(browser, 1280, 720, false); let e; const k = async (c, ms = 130) => { await p.keyboard.press(c); await espera(ms); };
@@ -165,7 +176,7 @@ const limpio = async (page, que) => { const v = await page.vuelve(), malo = awai
     check(w > h ? s.x > 0 && s.x < s.izq : s.y > 60 && s.y < s.arriba, n + ': al ganar, los números no tapan a Sofía (' + Math.round(s.x) + ',' + Math.round(s.y) + ')');
     check(p.errores.length === 0, n + ': sin errores ' + p.errores.slice(0, 2)); await p.context().close();
   };
-  const tareas = [dedos, teclas, acomodo(412, 915, true), acomodo(360, 640, true), acomodo(640, 360, true), acomodo(844, 390, true), acomodo(1920, 1080, false)];
+  const tareas = [dedos, candados, teclas, acomodo(412, 915, true), acomodo(360, 640, true), acomodo(640, 360, true), acomodo(844, 390, true), acomodo(1920, 1080, false)];
   await Promise.all([0, 1, 2].map(async () => { while (tareas.length) { const t = tareas.shift(); try { await t(); } catch (e) { check(false, 'se detuvo: ' + String(e && e.message || e).split('\n')[0]); } } }));
   await browser.close();
   console.log('\n' + ok + '/' + (ok + bad) + ' pruebas superadas');

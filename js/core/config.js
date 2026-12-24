@@ -18,6 +18,10 @@
     // de créditos solo muestra los roles que tengan al menos un nombre escrito aquí.
     credits: [{ role: 'CREADO POR', names: [] }, { role: 'HISTORIA', names: [] }, { role: 'PRUEBAS DE JUEGO', names: [] }],
     build: 'v116-3-0-mandos-nuevos',
+    /* V116.4 · Pedido: todos los niveles abiertos desde el inicio (los mundos, sus paradas, las 7 zonas de Zona Cero y Puente
+       Grande), también en partidas ya guardadas. Solo abre las puertas: progreso, medallas, récords y logros siguen siendo los
+       que de verdad se ganan. En `false` vuelven los candados de la historia. */
+    todoAbierto: true,
 
     sim: {
       fixedDt: 1 / 60,      // paso fijo de simulación (60 Hz), independiente de la tasa de refresco

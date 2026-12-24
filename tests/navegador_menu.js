@@ -86,7 +86,12 @@ const TAM = [['acostado 915×412', 915, 412, true], ['acostado 640×360', 640, 3
       await p.menu(como);
       for (const m of mundos) { await p.elige(m); const mal = await p.evaluate(revisa); if (mal.length) sal.push(como + '/' + m + ': ' + mal.slice(0, 4).join(' · ')); await p.foto(w + 'x' + h + '_' + como + '_' + m); }
     }
-    await p.menu('nueva'); const c = await p.evaluate(() => [...document.querySelectorAll('#missions .mission.locked')].map((b) => [b.dataset.m, b.disabled, b.innerText.replace(/\s+/g, ' '), b.getAttribute('aria-label')]));
+    // V116.4: partida nueva y ni un candado; el modo con candados (CONFIG.todoAbierto en false) sigue diciendo cómo se abre cada uno.
+    await p.menu('nueva'); const abierto = await p.evaluate(() => { const r = { mundos: 0, paradas: 0, cerradas: [] }; for (const b of document.querySelectorAll('#missions .mission')) { b.click(); const t = [...document.querySelectorAll('#tramos .tramo')]; r.mundos++; r.paradas += t.length;
+      if (b.disabled || b.classList.contains('locked') || t.some((x) => x.disabled || x.classList.contains('locked')) || document.getElementById('start').disabled) r.cerradas.push(b.dataset.m); } r.avance = document.getElementById('menuPct').textContent; return r; });
+    await p.evaluate(() => { CAMION.CONFIG.todoAbierto = false; CAMION_QA.ui.paintMenu(CAMION_QA.G, CAMION_QA.opt); });
+    const c = await p.evaluate(() => [...document.querySelectorAll('#missions .mission.locked')].map((b) => [b.dataset.m, b.disabled, b.innerText.replace(/\s+/g, ' '), b.getAttribute('aria-label')]));
+    await p.evaluate(() => { CAMION.CONFIG.todoAbierto = true; CAMION_QA.ui.paintMenu(CAMION_QA.G, CAMION_QA.opt); });
     const letra = (await p.evaluate(() => { document.body.classList.add('bigText'); return 0; }), await p.evaluate(revisa)); await p.evaluate(() => document.body.classList.remove('bigText'));
     await p.menu('abierta'); await p.elige('escuela');
     // Sin letras ni insignias: si no, el texto blanco sobre un color liso también cuenta como «detalle».
@@ -96,7 +101,8 @@ const TAM = [['acostado 915×412', 915, 412, true], ['acostado 640×360', 640, 3
     const lisas = await p.evaluate((d) => [...document.querySelectorAll('#missions .mission')].map((b, i) => [b.dataset.m, +d[i].toFixed(1)]).filter((x) => x[1] < 7), det);
     check(!sal.length, n + ': todo cabe y nada se encima, corta ni sale' + (sal.length ? ' → ' + sal.join(' | ') : ''));
     check(!letra.length, n + ': también con letra grande' + (letra.length ? ' → ' + letra.slice(0, 4).join(' · ') : ''));
-    check(c.length === 2 && c.every((x) => x[1] && /PASA LA CALZADA|GANA LA PISTA 3/.test(x[2]) && /^Bloqueada: (zona cero|puente grande)/i.test(x[3])), n + ': las dos misiones cerradas dicen cómo se abren ' + JSON.stringify(c.map((x) => x[2])));
+    check(abierto.mundos === 11 && abierto.paradas === 42 && !abierto.cerradas.length && /^0/.test(abierto.avance.trim()), n + ': partida nueva con todo abierto y el avance en cero ' + JSON.stringify(abierto));
+    check(c.length === 2 && c.every((x) => x[1] && /PASA LA CALZADA|GANA LA PISTA 3/.test(x[2]) && /^Bloqueada: (zona cero|puente grande)/i.test(x[3])), n + ': con candados, las dos misiones cerradas dicen cómo se abren ' + JSON.stringify(c.map((x) => x[2])));
     check(!lisas.length, n + ': las 11 tarjetas enseñan su pintura (detalle mínimo ' + Math.min(...det).toFixed(1) + ')' + (lisas.length ? ' → lisas: ' + JSON.stringify(lisas) : ''));
     check(!p.errores.length && !p.faltan.some((f) => /assets\/ui|css\//.test(f)), n + ': sin errores ni pinturas que falten ' + JSON.stringify([...p.errores.slice(0, 2), ...p.faltan.filter((f) => /assets\/ui|css\//.test(f))]));
     await p.context().close();

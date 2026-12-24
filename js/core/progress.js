@@ -129,7 +129,7 @@
     story('submarino', '🔱', 'REINA DEL ABISMO', 'Vence a Poseidón y abre la escotilla del fondo del mar.'),
     story('espacial', '🚀', 'DE VUELTA A LA TIERRA', 'Vence al Emperador Marciano y toma el módulo de regreso.'),
     story('parafalls', '🌈', 'CASCADAS DEL CIELO', 'Termina las Cascadas del Cielo.'),
-    { id: 'zona_cero', cat: 'HISTORIA', icon: '🧟', name: 'GUADALAJARA LIBERADA', text: 'Libera las 7 zonas de Zona Cero · Sofía (se abre al pasar La Calzada).', goal: 7, value: (s) => Math.min(7, (s.cleared && s.cleared.zona_cero) | 0) },
+    { id: 'zona_cero', cat: 'HISTORIA', icon: '🧟', name: 'GUADALAJARA LIBERADA', text: 'Libera las 7 zonas de Zona Cero · Sofía.', goal: 7, value: (s) => Math.min(7, (s.cleared && s.cleared.zona_cero) | 0) },
     { id: 'extras', cat: 'HISTORIA', icon: '🏁', name: 'TODO COMPLETO', text: 'Termina también Motocross, Puente Grande, Huentitán y Metro Línea 3.', goal: EXTRA_ORDER.length, value: (s) => EXTRA_ORDER.filter((id) => cleared(s, id)).length },
     { id: 'llave', cat: 'COLECCIÓN', icon: '🔑', name: 'LA PRIMERA LLAVE', text: 'Recupera un objeto de la mochila con su llave USB.', ok: (s) => keys(s) >= 1 },
     { id: 'llaves', cat: 'COLECCIÓN', icon: '💾', name: 'ARCHIVO 01 COMPLETO', text: 'Recupera las seis llaves USB.', goal: 6, value: keys },

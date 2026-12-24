@@ -15,6 +15,7 @@
     const TOTAL_LEVELS = MISSIONS.reduce((n, M) => n + M.levels.length, 0);
     let selMission = 0;
     const missionUnlocked = (save, id) => (save.missions && save.missions[id]) || 0;
+    const puenteUnlocked = (save) => C.todoAbierto || missionUnlocked(save, 'puente_grande') >= 1;   // V116.4
     /* V58.8.24 · Misión especial LA CALZADA (persecución en la moto de Doña Tóxica) entre Guadalajara y el submarino.
        V60.7.0 · Misión especial PISTA DE CROSS (terracería con montañas de tierra para rampear y hacer trucos).
        En el menú son tarjetas especiales; `start` es lo que recibe cb.start (índice de misión, 'calzada' o 'motocross'). */
@@ -27,10 +28,18 @@
     const METRO_L3 = SPECIALS.metro_l3 || null;
     const PUENTE_GRANDE = SPECIALS.puente_grande || null;
     /* V77 · ZONA CERO · SOFÍA: el otro juego de Viridiana como nivel nuevo, justo después de La Calzada
-       («atrapame», la persecución). Se abre solo al pasar La Calzada; antes se ve con candado. */
+       («atrapame», la persecución). V116.4: abierta desde el inicio (CONFIG.todoAbierto); sin eso, se abre al pasar La Calzada. */
     const ZONA_CERO = { id: 'zona_cero', label: 'MISIÓN ESPECIAL · ZONA CERO · SOFÍA', special: true, mode: 'zona',
       levels: ['CENTRO HISTÓRICO','MERCADO SAN JUAN DE DIOS','CALZADA · HOSPICIO CABAÑAS','AV. JUÁREZ · ARCOS','LA MINERVA','SAN PEDRO TLAQUEPAQUE','TONALÁ · TIANGUIS ARTESANAL'].map((label)=>({ label, isNew: true, storyIndex: -1 })) };
-    const zonaUnlocked = (save) => !!save && ((save.cleared && save.cleared.calzada > 0) || (save.chase && save.chase.wins > 0));
+    const zonaUnlocked = (save) => C.todoAbierto || (!!save && ((save.cleared && save.cleared.calzada > 0) || (save.chase && save.chase.wins > 0)));
+    /** V116.4 · Cuáles zonas están liberadas. Con todo abierto se liberan en cualquier orden y la partida solo guarda cuántas: el detalle
+        lo tiene Zona Cero. Si no está (partida importada en otro teléfono), se muestran las primeras, como antes. */
+    function zonasLibres(save) {
+      const n = Math.max(0, Math.min(7, (save.cleared && save.cleared.zona_cero) | 0)); let c = null;
+      try { c = JSON.parse(root.localStorage.getItem('sofia-zona-cero-v16-progress')).completed; } catch (_) { /* sin guardado */ }
+      const l = [0, 1, 2, 3, 4, 5, 6].map((i) => Array.isArray(c) && c[i] === true);
+      return l.filter(Boolean).length >= n ? l : l.map((_, i) => i < n);
+    }
     /* V61.2 · La secuencia de desafíos termina con PISTA DE CROSS → PUENTE GRANDE: SOBREVIVE.
        Los extras de exploración quedan después de esa cadena. */
     const MENU = MISSIONS.map((M, i) => ({ M, start: i, num: 'M' + (i + 1) }));
@@ -684,8 +693,8 @@
         }
         MENU.forEach((E, mi) => {
           const M = E.M, entry = missionBtnCache[mi], b = entry.b;
-          // Puente Grande es la continuación de motocross y no se ofrece antes de superar su última pista.
-          const open = M.id === 'zona_cero' ? zonaUnlocked(save) : M.id === 'puente_grande' ? missionUnlocked(save, M.id) >= 1 : free || missionUnlocked(save, M.id) >= 1;
+          // Sin CONFIG.todoAbierto, Puente Grande (la continuación de motocross) no se ofrece antes de superar su última pista.
+          const open = M.id === 'zona_cero' ? zonaUnlocked(save) : M.id === 'puente_grande' ? puenteUnlocked(save) : free || missionUnlocked(save, M.id) >= 1;
           const isNewM = M.levels.some((d) => d.isNew);
           const short = missionName(M).replace(/( ·|:) .*$/, '');   // «ZONA CERO», «PUENTE GRANDE»: el nombre completo va junto a JUGAR
           const zonaCleared = Math.max(0, Math.min(7, (save.cleared && save.cleared.zona_cero) | 0));
@@ -717,16 +726,16 @@
       }
       menuEl.dataset.selection = M.id;
       menuEl.dataset.paradas = M.levels.length;   // V116.3: con una sola parada no hay nada que elegir (v116_menu.css la esconde)
-      $('worldKicker').textContent = M.id === 'zona_cero' ? 'NIVEL NUEVO · TRAS LA CALZADA' : E.extra ? 'EXTRA · DESAFÍO' : M.special ? 'MISIÓN ESPECIAL' : 'MUNDO ' + String(E.start + 1).padStart(2, '0') + ' / ' + String(STORY_WORLDS).padStart(2, '0');
+      $('worldKicker').textContent = M.id === 'zona_cero' && !C.todoAbierto ? 'NIVEL NUEVO · TRAS LA CALZADA' : E.extra ? 'EXTRA · DESAFÍO' : M.special ? 'MISIÓN ESPECIAL' : 'MUNDO ' + String(E.start + 1).padStart(2, '0') + ' / ' + String(STORY_WORLDS).padStart(2, '0');
       $('worldTitle').textContent = worldNames[M.id] || missionName(M);
-      $('worldDesc').textContent = (M.id==='zona_cero' && !zonaUnlocked(save)) ? 'Bloqueado: pasa La Calzada (la persecución «atrapame») para abrir Zona Cero · Sofía.' : (M.id==='puente_grande' && missionUnlocked(save,M.id)<1) ? 'Bloqueado: gana la última pista de Motocross fuera de práctica para abrir Puente Grande.' : (worldDescriptions[M.id] || '');
+      $('worldDesc').textContent = (M.id==='zona_cero' && !zonaUnlocked(save)) ? 'Bloqueado: pasa La Calzada (la persecución «atrapame») para abrir Zona Cero · Sofía.' : (M.id==='puente_grande' && !puenteUnlocked(save)) ? 'Bloqueado: gana la última pista de Motocross fuera de práctica para abrir Puente Grande.' : (worldDescriptions[M.id] || '');
       $('worldDesc').title = worldDetails[M.id] || '';
       if ($('worldTrack')) $('worldTrack').textContent = worldTracks[M.id] || '♪ BANDA SONORA ORIGINAL';
       const zonaCleared = Math.max(0, Math.min(7, (save.cleared && save.cleared.zona_cero) | 0));
-      const unlocked = M.id === 'zona_cero' ? (zonaUnlocked(save) ? Math.min(7, zonaCleared + 1) : 0) : M.id === 'puente_grande' ? missionUnlocked(save, M.id) : (free ? M.levels.length : missionUnlocked(save, M.id));
-      const here = PR ? PR.resume(save, M.id) : 0;   // V60: parada desde la que se continúa
+      const unlocked = M.id === 'zona_cero' ? (C.todoAbierto ? 7 : zonaUnlocked(save) ? Math.min(7, zonaCleared + 1) : 0) : M.id === 'puente_grande' ? (puenteUnlocked(save) ? M.levels.length : 0) : (free ? M.levels.length : missionUnlocked(save, M.id));
+      const here = startStop(), zonas = M.id === 'zona_cero' ? zonasLibres(save) : [];   // V60: parada desde la que se continúa
       const box = $('tramos');
-      const tramosKey = M.id + '|' + unlocked + '|' + here + '|' + zonaCleared + '|' + M.levels.map((d) => {
+      const tramosKey = M.id + '|' + unlocked + '|' + here + '|' + zonaCleared + zonas.map(Number).join('') + '|' + M.levels.map((d) => {
         const m = (save.contracts && save.contracts[d.id]) || {};
         const cd = M.mode === 'cross' && save.motocross && save.motocross.trackScores && save.motocross.trackScores[d.id] > 0 ? 1 : 0;
         return (m.main ? 1 : 0) + (m.bonus ? 2 : 0) + (cd ? 4 : 0);
@@ -741,7 +750,7 @@
           const b = document.createElement('button');
           const medal = (save.contracts && save.contracts[def.id]) || {};
           const crossDone = M.mode === 'cross' && save.motocross && save.motocross.trackScores && save.motocross.trackScores[def.id] > 0;
-          const zonaDone = M.id === 'zona_cero' && i < zonaCleared;
+          const zonaDone = M.id === 'zona_cero' && zonas[i];
           b.className = 'tramo' + (ok ? '' : ' locked') + (def.isNew ? ' new' : '') + ((medal.main || crossDone || zonaDone) ? ' medal' : '') + (medal.bonus ? ' medal2' : '') + (here > 0 && i === here ? ' here' : '');
           b.textContent = zonaDone ? '✓' : ok ? String(i + 1) : '·';
           b.title = ok ? title + (def.isNew ? ' (NUEVO)' : '') + (medal.main ? ' · misión cumplida' : '') + (medal.bonus ? ' · opcional cumplido' : '') : 'Bloqueado: llega a la parada de este tramo';
@@ -852,7 +861,11 @@
     }
     /** Parada con la que empieza el botón principal (y «▶ JUGAR» de la guía). */
     /** Parada de CONTINUAR: la más lejana alcanzada del mundo elegido. */
-    function startStop() { const PR = NS.Progress; return PR && menuSave ? PR.resume(menuSave, MENU[selMission].M.id) : 0; }
+    function startStop() {
+      const PR = NS.Progress, id = MENU[selMission].M.id;
+      if (id === 'zona_cero' && menuSave) return Math.max(0, zonasLibres(menuSave).indexOf(false));   // V116.4: la primera zona que falta liberar
+      return PR && menuSave ? PR.resume(menuSave, id) : 0;
+    }
     function playSelected() { cb.start(MENU[selMission].start, selStop()); }
     function menuNotice(text) { const el = $('menuNotice'); if (!el) return; el.textContent = text || ''; el.hidden = !text; }
     const OPT_LABEL = {

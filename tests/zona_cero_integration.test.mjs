@@ -28,8 +28,10 @@ test('se abre como misión especial tras La Calzada y paga +50 ◆ por zona nuev
   assert.match(ui, /const ZONA_CERO = \{ id: 'zona_cero'/);
   assert.match(ui, /start: 'zona_cero'/);
   assert.match(ui, /M\.id === 'zona_cero' \? zonaUnlocked\(save\)/);
-  assert.match(main, /if \(mission === 'zona_cero'\) \{ openZonaCero\(\); return; \}/);
-  assert.match(main, /const zonaUnlocked = \(\) => !!G\.save && \(\(G\.save\.cleared && G\.save\.cleared\.calzada > 0\)/);
+  // V116.4: el menú le pasa la zona tocada, y todo está abierto desde el inicio; sin CONFIG.todoAbierto vuelve la condición de la historia.
+  assert.match(main, /if \(mission === 'zona_cero'\) \{ openZonaCero\(tramo\); return; \}/);
+  assert.match(main, /const calzadaGanada = \(\) => !!G\.save && \(\(G\.save\.cleared && G\.save\.cleared\.calzada > 0\)/);
+  assert.match(main, /const zonaUnlocked = \(\) => C\.todoAbierto \|\| calzadaGanada\(\);/);
   assert.match(main, /fr\.src = 'zona_cero\.html'/);
   assert.match(main, /back\.onclick = closeZonaCero/);
   // V78: solo el iframe de Zona Cero puede cerrar el nivel o pagar cristales.
