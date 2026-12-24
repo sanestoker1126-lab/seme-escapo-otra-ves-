@@ -102,6 +102,17 @@ public class MainActivityTest {
         assertEquals(ActivityInfo.SCREEN_ORIENTATION_FULL_USER, info.screenOrientation);
     }
 
+    /** V116.4: el juego va a 60 cuadros; a 90 o 120 Hz solo se calienta y le queda menos tiempo a cada uno. */
+    @Test
+    public void laPantallaSePideA60() {
+        assertEquals(60f, MainActivity.refrescoParaJugar(new float[] {120f, 60f, 90f}), 0.01f);
+        assertEquals(59.94f, MainActivity.refrescoParaJugar(new float[] {119.88f, 59.94f}), 0.01f);
+        assertEquals("sin 60 se queda la que haya", 90f, MainActivity.refrescoParaJugar(new float[] {0f, 90f, 120f}), 0.01f);
+        assertEquals("menos de 60 no alcanza", 0f, MainActivity.refrescoParaJugar(new float[] {48f, 0f}), 0.01f);
+        float pedido = app.getWindow().getAttributes().preferredRefreshRate, hay = app.getWindowManager().getDefaultDisplay().getRefreshRate();
+        assertEquals(hay >= 59f ? hay : 0f, pedido, 0.01f);   // el teléfono de la prueba trae una sola
+    }
+
     @Test
     public void noPideInternet() throws Exception {
         String[] permisos = app.getPackageManager().getPackageInfo(app.getPackageName(), PackageManager.GET_PERMISSIONS).requestedPermissions;

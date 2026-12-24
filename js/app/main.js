@@ -595,7 +595,7 @@
   /** `zona` (0 a 6): la parada elegida en el menú; sin ella, la página abre en la primera zona que falta liberar. */
   function openZonaCero(zona) {
     if (!zonaUnlocked()) { ui.toast('🔒 PASA LA CALZADA · ATRÁPAME PARA ABRIR ZONA CERO', 4, 2.6); return; }
-    input.releaseAll(); ui.clearOverlays(); audio.stop();
+    input.releaseAll(); ui.clearOverlays(); audio.stop(); R.libera();
     if (zonaOverlay) zonaOverlay.remove();
     const ov = document.createElement('div');
     ov.id = 'zonaCeroOverlay';
@@ -681,7 +681,7 @@
     audio.ensure();
     if (mission === 'zona_cero') { openZonaCero(tramo); return; }
     if (mission === 'puente_grande') {
-      input.releaseAll(); ui.clearOverlays(); audio.stop();
+      input.releaseAll(); ui.clearOverlays(); audio.stop(); R.libera();
       survive = true;
       if (NS.IntegratedSurvive) { NS.IntegratedSurvive.skipArrival = !opt.cinematics || store.get('camion-puente-grande-arrival', '0') === '1'; NS.IntegratedSurvive.options = { adornos: opt.adornos ? 1 : 0, dificultad: opt.difficulty, shake: opt.shake, botones: opt.ctlSize, zurdos: opt.lefty?1:0, texto: opt.textSize, musica: opt.musicVol, efectos: opt.sfxVol, vib: opt.vib?1:0, calm: calm()?1:0, contraste: opt.contrast?1:0, calidad: opt.quality === 'rendimiento' ? 'rendimiento' : opt.quality === 'auto' || uhdFactory ? 'auto' : 'alta' }; }
       if (opt.cinematics && store.get('camion-puente-grande-arrival', '0') !== '1') store.set('camion-puente-grande-arrival', '1');
@@ -1207,8 +1207,9 @@
     if (LIG && !MANUAL && !RITMO.empieza(now - last)) { root.requestAnimationFrame(frame); return; }   // V116.4: a 60 (o a 30 parejos)
     if (!(++cuadroN % 16)) checkViewSize();   // V83: giro sin evento resize -> canvas/controles se reacomodan solos. V116.4: preguntar el tamaño obliga al navegador a acomodar la página; basta 4 veces por segundo
     // V78: con Zona Cero abierto, el juego principal no simula ni dibuja detrás del iframe
-    // (ahorra batería y la pausa del mando no se abre escondida).
-    if (zonaOverlay) { last = now; acc = 0; root.requestAnimationFrame(frame); return; }
+    // (ahorra batería y la pausa del mando no se abre escondida). V116.4: con Puente Grande tampoco (comparten el mismo hilo);
+    // su llegada animada sí se atiende, para poder saltarla con el mando.
+    if (zonaOverlay || (document.body.classList.contains('surviveOn') && !(NS.ToxiPlayer && NS.ToxiPlayer.active))) { last = now; acc = 0; root.requestAnimationFrame(frame); return; }
     const frameElapsed = Math.max(0, (now - last) / 1000);
     const real = Math.min(0.1, frameElapsed);
     last = now;

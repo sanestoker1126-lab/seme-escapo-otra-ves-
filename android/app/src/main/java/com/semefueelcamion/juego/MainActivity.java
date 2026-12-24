@@ -12,6 +12,7 @@ import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.Display;
 import android.view.DisplayCutout;
 import android.view.Gravity;
 import android.view.View;
@@ -79,6 +80,7 @@ public final class MainActivity extends Activity {
         });
         setContentView(raiz);
         pantallaCompleta();
+        pantallaA60();
         servidor = new ServidorJuego(getAssets(), "www");
         try {
             crearWeb();
@@ -232,6 +234,36 @@ public final class MainActivity extends Activity {
             zonas.add(new Rect(w - ancho, 0, w, h));
         }
         raiz.setSystemGestureExclusionRects(zonas);
+    }
+
+    /**
+     * El juego va a 60 cuadros por segundo. En una pantalla de 90 o 120 Hz, dibujar más solo calienta el teléfono y deja menos
+     * tiempo a cada cuadro (a 90 Hz ni siquiera cae parejo): se pide el refresco más cercano a 60 a la misma resolución. Si el
+     * teléfono no hace caso, la página se salta los cuadros que sobran (js/app/lienzo.js).
+     */
+    @SuppressWarnings("deprecation")   // getDefaultDisplay: su reemplazo es de Android 11
+    private void pantallaA60() {
+        Display pantalla = getWindowManager().getDefaultDisplay();
+        if (pantalla == null || pantalla.getMode() == null) return;
+        Display.Mode hoy = pantalla.getMode();
+        Display.Mode[] modos = pantalla.getSupportedModes();
+        float[] hz = new float[modos.length];
+        for (int i = 0; i < modos.length; i++) {
+            boolean igual = modos[i].getPhysicalWidth() == hoy.getPhysicalWidth() && modos[i].getPhysicalHeight() == hoy.getPhysicalHeight();
+            hz[i] = igual ? modos[i].getRefreshRate() : 0f;
+        }
+        float mejor = refrescoParaJugar(hz);
+        if (mejor <= 0f) return;
+        WindowManager.LayoutParams p = getWindow().getAttributes();
+        p.preferredRefreshRate = mejor;
+        getWindow().setAttributes(p);
+    }
+
+    /** El refresco más bajo que alcanza para 60 cuadros (algunos teléfonos reportan 59.94); 0 si no hay ninguno. */
+    static float refrescoParaJugar(float[] hz) {
+        float mejor = 0f;
+        for (float h : hz) if (h >= 59f && (mejor == 0f || h < mejor)) mejor = h;
+        return mejor;
     }
 
     /* ---------- Ciclo de vida: el juego se pausa solo al salir (visibilitychange) ---------- */

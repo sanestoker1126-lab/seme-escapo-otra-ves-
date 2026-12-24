@@ -227,6 +227,8 @@
     if (loadedWorld !== null) olvidaHechos();
     loadedWorld = id; clearJumpTrail();
   }
+  /** V116.4 · Al abrir Zona Cero o Puente Grande, que corren aparte: la memoria del mundo anterior les hace más falta a ellos. */
+  function libera() { if (loadedWorld !== null) enterWorld('-'); if (LZ) LZ.vacia(); }
   function entryArt(G) {
     const sc = G.world.scenes[G.tramo], art = sc.map.worldArt;
     const first = sc.index === 0 && G.world.shore ? G.world.shore.file : art ? art.dir + art.pages[0] : sc.file;
@@ -1291,7 +1293,8 @@
     fc.imageSmoothingEnabled = true; fc.imageSmoothingQuality = 'low';
     // V116.2: los fondos de la ciudad van anclados a la pantalla y simplemente siguen hacia abajo, sin espejo.
     if (!recto) fc.transform(1, 0, 0, -1, 0, 2 * a);   // espejo sobre la línea de unión: lo de arriba aparece abajo
-    const src = [recto ? { x1, x2, y1, y2 } : { x1, x2, y1: 2 * a - y2, y2: 2 * a - y1 }];
+    const alto = 2 / m.d;   // V116.4: entra 2 px antes; cortado al ras, su primer renglón quedaba a medias y se veía una rayita de lado a lado entre los dos tramos
+    const src = [recto ? { x1, x2, y1: y1 - alto, y2 } : { x1, x2, y1: 2 * a - y2, y2: 2 * a - y1 + alto }];
     const main = ctx; ctx = fc;
     try { prev.art(src); bandVeil(prev.sc, src, 1, prev.gdl); } finally { ctx = main; }
     toFade();
@@ -1302,7 +1305,7 @@
       g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.25, 'rgba(0,0,0,0.65)'); g.addColorStop(0.5, 'rgba(0,0,0,0.35)');
       g.addColorStop(0.75, 'rgba(0,0,0,0.125)'); g.addColorStop(1, 'rgba(0,0,0,0)');
     }
-    fc.globalCompositeOperation = 'destination-in'; fc.fillStyle = g; fc.fillRect(x1, y1, x2 - x1, y2 - y1);
+    fc.globalCompositeOperation = 'destination-in'; fc.fillStyle = g; fc.fillRect(x1, y1 - alto, x2 - x1, y2 - y1 + alto);
     fc.globalCompositeOperation = 'source-over';
     // V59.2.0: se amplía al píxel más cercano (entre save y restore). Con el bilineal costaba el doble en un equipo sin
     // aceleración (+5 ms contra +2,5 ms por cuadro con la unión a la vista) y en el reflejo que se desvanece no se nota.
@@ -10098,7 +10101,7 @@ drawHalo(p.x,p.y,rad,hexRgb(a[2]),.55+pulse*.18);
     ctx.restore();
   }
 
-  NS.Render = { init, resize, draw, preload, entryArt, enterWorld, setQuality, metrics, setOptions, image, ready, outfitFor, NINA, NINA_DIR, NINA_VARIANT_DIR, COMPANIONS, COMPANIONS_SUB, PAINTERS,
+  NS.Render = { init, resize, draw, preload, entryArt, enterWorld, libera, setQuality, metrics, setOptions, image, ready, outfitFor, NINA, NINA_DIR, NINA_VARIANT_DIR, COMPANIONS, COMPANIONS_SUB, PAINTERS,
     BACKDROPS, DEPTH_ART, backdropUrls, depthUrls, castUrls, secretUrls, enemyExt, COMPANIONS_SPACE, parafallsRobloxUrls: () => PARAFALLS_ROBLOX_URLS.slice(), toggleDebug: () => (debug = !debug), get debug() { return debug; },
     jumpTrailStats, patioVivo: PATIO_VIVO, vida102: VIDA102, nightGrade: NIGHT_GRADE,
     props25: (G) => (G && G.world ? nearProps(G.world).slice() : []) };   // V58.8.41: para QA del primer plano

@@ -27,7 +27,7 @@ test('iframe Zona Cero: solo su postMessage paga/cierra, carga y botón 44px', (
 });
 test('bucle principal en pausa tras el iframe y ATRÁS vuelve al menú', () => {
   const main = read('js/app/main.js');
-  assert(main.includes('if (zonaOverlay) { last = now; acc = 0;'), 'frame pausa');
+  assert(/if \(zonaOverlay( \|\| \(document\.body\.classList\.contains\('surviveOn'\)[^{]*)?\) \{ last = now; acc = 0; root\.requestAnimationFrame\(frame\); return; \}/.test(main), 'frame pausa');   // V116.4: también detrás de Puente Grande
   assert(main.includes('if (zonaOverlay) { closeZonaCero(); return true; }'), 'androidBack zona');
 });
 test('frames de edificios: atlas 16 fachadas integrado en la calle', () => {
