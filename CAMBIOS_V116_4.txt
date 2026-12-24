@@ -1,0 +1,91 @@
+V116.4.0 · NIVELES ABIERTOS Y DIBUJO LIGERO
+Fecha: 24-12-2026. Rama: claude/fervent-meitner-hi18hw.
+
+Lo que se pidió, con sus palabras:
+  «Esta súper lento i trabado i aparte se mira así cuando salto o boy vajando» (con tres capturas del teléfono)
+  «Deja desbloqueados los niveles i optimisalo para que no esté ocurriendo lo de la estática»
+
+En la 116.2.0 se dijo que la estática estaba corregida. No era cierto: se corrigieron otras cosas parecidas (el ruido del
+asfalto, puntos en uniones), sin haber visto el juego en un teléfono real. Las capturas enseñaron que esto era otra cosa.
+Aquí no se quitó ningún nivel ni modo, y el progreso guardado sirve igual.
+
+1. TODOS LOS NIVELES ABIERTOS
+   - Los once mundos, todas sus paradas, las siete zonas de Zona Cero y Puente Grande se pueden jugar desde el inicio,
+     también con una partida ya guardada.
+   - El avance, las medallas, los récords y los logros siguen siendo reales: abrir no cuenta como ganar.
+   - Zona Cero se juega en cualquier orden. La palomita marca solo las zonas liberadas de verdad y el final de su campaña
+     llega al completar las siete. La zona que se toca en el menú es la que se abre.
+   - Es un solo interruptor: todoAbierto, en js/core/config.js. En false, el juego vuelve a abrirse por pasos.
+
+2. LOS CUADRITOS NEGROS Y DE COLORES
+   - Qué se ve en las capturas: cuadritos de 4 por 4 puntos del lienzo, siempre en los mismos lugares de cada bloque de 16,
+     nunca encima de los botones ni de los marcadores (esos los pone el navegador, no el lienzo).
+   - Qué lo causa, según eso (es una deducción: en la computadora de trabajo no se puede provocar): la gráfica del teléfono
+     guarda la imagen comprimida por bloques. El juego le pedía guardar el cuadro a medias y volver a leerlo unas siete veces
+     por cuadro, más mientras más cosas se movían (brincar, bajar), y en ese ir y venir se echaban a perder bloques.
+   - Qué se hizo: en Android el lienzo ya no lo dibuja la gráfica, lo dibuja el procesador, y a la gráfica solo le llega la
+     imagen terminada, así que ya no queda nada a medias que se pueda echar a perder. Vale para la ciudad, los demás mundos, La Calzada,
+     el Cross y Puente Grande. Zona Cero es 3D y sigue en la gráfica, con su propio control de calidad.
+   - En Opciones hay un renglón nuevo, «Dibujo del juego»: AUTOMÁTICO, PROCESADOR o GRÁFICA. En computadora y iPhone, automático
+     sigue usando la gráfica; ahí se pasó de unas 7 idas y vueltas por cuadro a entre 2 y 3.
+
+3. POR QUÉ IBA LENTO Y QUÉ CAMBIÓ
+   Pasarlo al procesador tal cual habría sido más lento. Por eso casi todo se dibuja una vez y después solo se copia:
+   - los fondos pintados, el piso y las paredes, en pedazos pegados al mundo; al caminar se prepara el siguiente antes de que asome;
+   - Sofía, enemigos, cristales, letreros y halos, ya reducidos a la medida en que salen;
+   - la tierra del Cross, el asfalto y el panorama de La Calzada, y la calle y el Asilo de Puente Grande;
+   - lo que está lejos de la cámara ya no se recorre, y el marcador se traza 10 veces por segundo en vez de 60;
+   - con Puente Grande o Zona Cero abiertos, el juego principal deja de dibujarse atrás y suelta su memoria (unos 100 MB).
+   La nitidez se ajusta sola al teléfono, en cuatro medidas, y recuerda la que aguantó. Si le sobra tiempo se ve más nítido que
+   antes (1654 puntos de ancho contra 1112); si va muy justo, un poco menos (910). Se probó dejarlo en 30 parejos cuando
+   no alcanza para 60: de cuatro casos, en tres salió peor (28 cuadros por segundo contra 41 en el Parque Metropolitano) y
+   en uno igual, así que se quitó. Va siempre tan fluido como el teléfono pueda, con tope en 60.
+   La app pide la pantalla a 60 Hz: a 90 o 120 el teléfono solo se calienta y a cada cuadro le queda menos tiempo.
+
+4. MEDIDAS
+   Chromium con pantalla de teléfono (919 × 432, 2,5 puntos por pixel), sin tarjeta gráfica y con el hilo del juego frenado a la
+   tercera parte. Corriendo y brincando de verdad, 9 s cada uno, la 116.3.0 y ésta alternadas en la misma corrida. «Trabones»
+   son los cuadros que tardaron más de 50 ms. No es un teléfono real: sirve para comparar una con otra, no como promesa.
+
+                                     cuadros por segundo      trabones en 9 s
+                                     116.3.0    116.4.0       116.3.0  116.4.0
+   Guadalajara, primera azotea           21,1       53,1            46        0
+   Guadalajara, Parque Metropolitano     23,2       48,8            37        0
+   La escuela (la de las capturas)       30,2       57,1            25        0
+   Submarino, la ciudad hundida          30,4       50,4            20        1
+   Espacio                               36,3       55,0            10        3
+   Cascadas del cielo                    26,5       57,2            27        0
+   La Calzada, segundo tramo             16,9       59,3           127        0
+   Cross, lomas                          24,5       51,6            60        1
+   Cross, cañón                          17,4       51,2           107        0
+   Cross, volcán                         17,6       46,7            82        3
+   Puente Grande, la calle               10,1       48,3    sin contar sin contar
+
+   En esas condiciones la 116.3.0 dibujaba casi siempre a 1112 puntos de ancho y ésta a 910, su medida más ligera. Sin freno, ésta
+   va de 59 a 60 en todos, a 1373 puntos de ancho.
+
+   En el dibujo solo, sin freno: Puente Grande 13,9 → 3,6 ms por cuadro; Asilo 10,5 → 2,4; el Cross 6,7 → de 2,6 a 3,4;
+   La Calzada de 4,1–10 → 1,2–2,9; el borde rojo de «una vida» 16,3 → 5,3.
+
+5. SE VE IGUAL
+   - Se compararon por pares, la 116.3.0 y ésta, el inicio de todos los mundos, los catorce tramos de Guadalajara, el Cross, La Calzada
+     y Puente Grande (calle, Asilo, título, nivel, tienda, pausa, jefe y final).
+   - Lo que sí cambia a propósito: los brillos grandes, el velo y los rayos de luz tenues que solo tenía la calidad más alta de
+     la gráfica no se pintan (en la primera pista del Cross, tres rayos que casi no se veían eran cerca de la mitad del costo);
+     los fondos salen un poco más vivos y nítidos.
+   - La sombrilla de Tlaquepaque tenía una rebanada negra; ya no. En el cielo de Puente Grande no hay raya entre pedazos.
+   - En el modo GRÁFICA se quitó una rayita de lado a lado que salía justo donde termina un nivel y empieza otro.
+
+6. PRUEBAS
+   - Código: los 72 archivos de npm run test:node y los demás, sin fallas. Nuevas: v116_4_todo_abierto y v116_4_dibujo.
+   - navegador_dibujo (nueva) dibuja catorce lugares por los dos caminos y los compara. Se probó que sirve: dejando a propósito un
+     renglón vacío de un solo punto entre pedazos, reprueban los catorce.
+   - En Chromium, sobre este mismo contenido, sin fallas: navegador_dibujo 26 revisiones, navegador_menu 68, navegador_controles 92,
+     navegador_cross 54, navegador_calidad_puente 52, navegador_zona_cero 87, navegador_actualizacion 5 y el recorrido completo del
+     juego (navegador_humo) 19.
+
+7. LO QUE FALTA
+   - Verlo en el teléfono donde salían los cuadritos. Desde aquí no se puede: la causa es una deducción a partir de las capturas.
+     Si volviera a salir algo raro, una captura con Opciones → «Mostrar FPS» encendido trae los datos para saber qué pasó.
+   - Puente Grande en modo Asilo: fondo y zombis pintados.
+   - El modelo del teléfono, para afinar con sus medidas.

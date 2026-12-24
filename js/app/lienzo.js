@@ -265,7 +265,7 @@
   /** Una capa de losetas de tw × th px. `clave` incluye todo lo que cambia su dibujo (pintura, tamaño, velo). */
   function capa(clave, tw = 256, th = 256, opaca = true) {
     let c = capas.get(clave);
-    if (!c) { c = { clave, tw, th, opaca, peso: tw * th * 4, mapa: new Map(), ox: NaN, oy: NaN, uso: 0 }; capas.set(clave, c); if (capas.size > 40) olvida(); }
+    if (!c) { c = { clave, tw, th, opaca, peso: tw * th * 4, mapa: new Map(), cx: NaN, cy: NaN, visto: 0, uso: 0 }; capas.set(clave, c); if (capas.size > 40) olvida(); }
     c.uso = cuadro;
     return c;
   }
@@ -305,18 +305,19 @@
     }
     if (alfa !== 1) x.globalAlpha = a0;
     x.setTransform(m);
-    // Hacia donde se va moviendo: una loseta por cuadro, antes de que asome, y solo si en este cuadro no se hizo otra.
-    if (gasto === 0 && alfa === 1 && c.visto !== cuadro) {
-      const vx = ox - c.ox, vy = oy - c.oy;
-      if (vx || vy) {
-        const ii = vx < 0 ? i1 + 1 : vx > 0 ? i0 - 1 : null, jj = vy < 0 ? j1 + 1 : vy > 0 ? j0 - 1 : null;
-        busca: for (let paso = 0; paso < 2; paso++) {
-          if (paso === (Math.abs(vy) > Math.abs(vx) ? 1 : 0)) { if (ii != null) for (let j = j0; j <= j1; j++) if (falta(c, ii, j)) { hazLoseta(c, ii, j, pinta, null); break busca; } }
-          else if (jj != null) for (let i = i0; i <= i1; i++) if (falta(c, i, jj)) { hazLoseta(c, i, jj, pinta, null); break busca; }
-        }
-      }
+    if (alfa === 1) adelanta(c, (x0 + x1) / 2 - ox, (y0 + y1) / 2 - oy, i0, i1, j0, j1, pinta);
+  }
+  /** Hacia donde se va moviendo la vista (cx, cy: su centro, en px de la capa): una loseta por cuadro, antes de que asome, y
+      solo si en este cuadro no se hizo otra. */
+  function adelanta(c, cx, cy, i0, i1, j0, j1, pinta) {
+    const vx = cx - c.cx, vy = cy - c.cy, otra = c.visto === cuadro;
+    c.visto = cuadro; c.cx = cx; c.cy = cy;
+    if (gasto || otra || !(vx || vy)) return;
+    const ii = vx > 0 ? i1 + 1 : vx < 0 ? i0 - 1 : null, jj = vy > 0 ? j1 + 1 : vy < 0 ? j0 - 1 : null;
+    for (let paso = 0; paso < 2; paso++) {
+      if (paso === (Math.abs(vy) > Math.abs(vx) ? 1 : 0)) { if (ii != null) for (let j = j0; j <= j1; j++) if (falta(c, ii, j)) { hazLoseta(c, ii, j, pinta, null); return; } }
+      else if (jj != null) for (let i = i0; i <= i1; i++) if (falta(c, i, jj)) { hazLoseta(c, i, jj, pinta, null); return; }
     }
-    c.visto = cuadro; c.ox = ox; c.oy = oy;
   }
   /** Igual que `pon`, con la capa vista a otra escala: un mundo que se aleja un momento (la moto en el aire) sale de las
       mismas losetas, estiradas. Las orillas caen en píxeles enteros para que no se note la unión. */
@@ -336,7 +337,7 @@
       dibuja.call(x, t.c, 0, 0, tw, th, X, Y, Math.round(ox + (i + 1) * w) - X, Math.round(oy + (j + 1) * h) - Y);
     }
     x.imageSmoothingQuality = q; x.setTransform(m);
-    c.visto = cuadro; c.ox = NaN; c.oy = NaN;
+    adelanta(c, ((x0 + x1) / 2 - ox) / s, ((y0 + y1) / 2 - oy) / s, i0, i1, j0, j1, pinta);
   }
   /** ¿Vale la pena preparar esa loseta? `c.dentro(X, Y, w, h)` dice si ahí hay algo que pintar. */
   const falta = (c, i, j) => !c.mapa.has(llave(i, j)) && (!c.dentro || c.dentro(i * c.tw, j * c.th, c.tw, c.th));
@@ -406,39 +407,29 @@
     const extra = calidad === '4k' ? 1.5 : calidad === 'alta' ? 1.2 : 1, pixels = ((nav.deviceMemory || 4) > 4 ? 1300000 : 900000) * extra;
     return Math.min(root.devicePixelRatio || 1, 1.8 * Math.sqrt(extra), Math.sqrt(pixels / (vw * vh)));
   }
-  /** `clave`: dónde se guarda la medida que aguantó; `otra`: de dónde se toma la primera vez. */
+  /** `clave`: dónde se guarda la medida que aguantó; `otra`: de dónde se toma la primera vez.
+      Se probó quedarse en 30 parejos cuando no alcanza para 60 y salió peor, menos cuadros y más disparejos (Parque
+      Metropolitano, frenado: 28 por segundo y uno de cada diez de 44 ms o más, contra 41 y 35). Se dibuja en cuanto se puede. */
   function ritmo(clave, otra) {
-    let nivel = 1, techo = 0, lento = 0, holgado = 0, ocupado = 0, mitad = false, espera60 = 12000, volvio = 0, quieto = 0, inicio = 0;
+    let nivel = 1, techo = 0, lento = 0, holgado = 0, ocupado = 0, quieto = 0, inicio = 0;
     try { for (const k of [otra, clave]) { const g = k ? root.localStorage.getItem(k) : null; if (g !== null && NIVELES[+g]) nivel = +g; } } catch (e) { /* sin almacenamiento */ }
     // Cuánto trabaja de verdad el hilo en cada cuadro: este mensaje llega cuando el navegador ya terminó de pintarlo.
     const canal = typeof root.MessageChannel === 'function' ? new root.MessageChannel() : null;
     if (canal) canal.port1.onmessage = () => { ocupado += (Math.min(100, root.performance.now() - inicio) - ocupado) * 0.05; };
     return {
-      get calidad() { return NIVELES[nivel]; }, get nivel() { return nivel; }, get mitad() { return mitad; }, get ocupado() { return ocupado; }, set ocupado(v) { ocupado = v; },
+      get calidad() { return NIVELES[nivel]; }, get nivel() { return nivel; }, get ocupado() { return ocupado; }, set ocupado(v) { ocupado = v; },
       /** Al llegar un cuadro, `ms` después del anterior: false si toca saltárselo. En una pantalla de 120 Hz el navegador pide 120
           por segundo; la simulación es de 60, y dibujar el doble solo calienta el teléfono y deja la mitad del tiempo a cada uno.
-          Los límites caen lejos de los múltiplos de 8,3, 11,1 y 16,7 ms: justo en uno, el reloj lo pasaría a veces sí y a veces no. */
-      empieza(ms) { if (ms > 0 && ms < (mitad ? 21 : 10)) return false; if (canal) { inicio = root.performance.now(); canal.port2.postMessage(0); } return true; },
-      /** Cada cuadro de una partida: lo que tardó, su promedio y la hora. Devuelve la calidad nueva, '30' o '60' si cambió el
-          ritmo, o null si todo sigue igual. `cargando`: al entrar a un tramo no se juzga. */
+          El límite cae lejos de los múltiplos de 8,3, 11,1 y 16,7 ms: justo en uno, el reloj lo pasaría a veces sí y a veces no. */
+      empieza(ms) { if (ms > 0 && ms < 10) return false; if (canal) { inicio = root.performance.now(); canal.port2.postMessage(0); } return true; },
+      /** Cada cuadro de una partida: lo que tardó, su promedio y la hora. Devuelve la calidad nueva, o null si todo sigue igual.
+          `cargando`: al entrar a un tramo no se juzga. */
       mide(ms, ema, ahora, cargando) {
         if (cargando || ms > 200) { lento = holgado = 0; return null; }
-        if (mitad) {   // dibujando un cuadro sí y uno no: regresa a 60 cuando al hilo le sobra tiempo de verdad
-          holgado = !(ocupado > 0) || ocupado > 14 ? 0 : ocupado < 12 ? holgado + ms : holgado;
-          if (holgado <= espera60) return null;
-          mitad = false; volvio = ahora; lento = holgado = 0; quieto = ahora + 1500; return '60';
-        }
-        const ultimo = nivel === NIVELES.length - 1;
-        if (ema > (ultimo ? 21 : 19.6)) { lento += ms; holgado = 0; }   // 21: uno de cada cuatro cuadros llega tarde
+        if (ema > 19.6) { lento += ms; holgado = 0; }
         else if (ema < 17.8 && ocupado > 0 && ocupado < 8) { holgado += ms; lento = 0; }
-        else { lento = ultimo ? Math.max(0, lento - ms) : 0; holgado = 0; }   // en la última, los ratos malos se van sumando: ir y venir entre 40 y 55 también cansa
+        else lento = holgado = 0;
         if (ahora < quieto) return null;
-        /* Ni en la medida más ligera alcanza para 60: mejor 30 parejos que brincar entre 30 y 50, que es lo que se siente
-           trabado. Si al volver a 60 no aguanta ni 20 s, la siguiente vez espera el doble antes de intentarlo. */
-        if (ultimo && lento > 2000) {
-          mitad = true; if (volvio && ahora - volvio < 20000) espera60 = Math.min(120000, espera60 * 2);
-          lento = holgado = 0; return '30';
-        }
         let n = nivel;
         if (lento > 1200) { n = Math.min(NIVELES.length - 1, nivel + (ema > 28 ? 2 : 1)); if (n !== nivel) techo = Math.max(techo, nivel + 1); }
         else if (holgado > 15000 && nivel > techo) n = nivel - 1;

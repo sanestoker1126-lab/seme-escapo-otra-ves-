@@ -1204,7 +1204,7 @@
   const slowMo = (k, s) => { if (MANUAL || calm()) { slowT=0; slowK=1; return; } slowK = k; slowT = Math.max(slowT, s); };
   const LIVE_STATES = new Set(['playing', 'transition', 'dying', 'victory']);
   function frame(now) {
-    if (LIG && !MANUAL && !RITMO.empieza(now - last)) { root.requestAnimationFrame(frame); return; }   // V116.4: a 60 (o a 30 parejos)
+    if (LIG && !MANUAL && !RITMO.empieza(now - last)) { root.requestAnimationFrame(frame); return; }   // V116.4: a 60, aunque la pantalla sea de 120
     if (!(++cuadroN % 16)) checkViewSize();   // V83: giro sin evento resize -> canvas/controles se reacomodan solos. V116.4: preguntar el tamaño obliga al navegador a acomodar la página; basta 4 veces por segundo
     // V78: con Zona Cero abierto, el juego principal no simula ni dibuja detrás del iframe
     // (ahorra batería y la pausa del mando no se abre escondida). V116.4: con Puente Grande tampoco (comparten el mismo hilo);
@@ -1367,8 +1367,7 @@
     const cargando = G.state === 'playing' && !chase && !cross && G.world && G.world.t < 2, c = RITMO.mide(ms, PERF.ema, now, cargando);
     if (c === null) return;
     PERF.history.push({ t: Math.round(now), from: quality, to: c, ema: Math.round(PERF.ema * 100) / 100, ocupado: Math.round(RITMO.ocupado * 10) / 10 }); if (PERF.history.length > 40) PERF.history.shift();
-    if (c === '60') PERF.ema = 16.667;
-    if (typeof c === 'number') { quality = c; R.setQuality(quality); }
+    quality = c; R.setQuality(quality);
   }
   function adaptQuality(frameElapsed, now) {
     const ms = Math.max(0.1, Math.min(250, frameElapsed * 1000));

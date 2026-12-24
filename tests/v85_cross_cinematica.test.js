@@ -18,8 +18,8 @@ ok(main.includes('opt.cinematics && !calm()'), 'respeta opción cinemáticas y c
 ok(main.includes('MXR.startIntro()'), 'arranca al entrar a Cross');
 ok(main.includes('MXR.skipIntro()'), 'salto cableado');
 ok(main.includes("canvas.addEventListener('pointerdown'"), 'tap salta la cinemática');
-ok(read('js/core/config.js').includes("version: '116.3.0'"), 'versión 116.3.0');
-ok(sw.includes("CACHE_PREFIX + '116.3.0'"), 'cache SW 116.3.0');
+ok(read('js/core/config.js').includes("version: '116.4.0'"), 'versión 116.4.0');
+ok(sw.includes("CACHE_PREFIX + '116.4.0'"), 'cache SW 116.4.0');
 
 // Lógica de fases sin DOM: cargar el render con un global mínimo.
 globalThis.window = globalThis;

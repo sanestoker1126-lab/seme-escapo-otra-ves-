@@ -48,7 +48,7 @@ function juega(R, segundos, ms, ocupado, reloj = { t: 0, ema: 16.667 }) {
   const cambios = [], fin = reloj.t + segundos * 1000;
   while (reloj.t < fin) {
     const m = ms(reloj); reloj.t += m; reloj.ema += (m - reloj.ema) * 0.08; R.ocupado = ocupado;
-    const c = R.mide(m, reloj.ema, reloj.t, false); if (c !== null) { cambios.push(c); if (c === '60') reloj.ema = 16.667; }
+    const c = R.mide(m, reloj.ema, reloj.t, false); if (c !== null) cambios.push(c);
   }
   return cambios;
 }
@@ -58,25 +58,28 @@ test('empieza en la medida que aguantó este teléfono y Puente Grande aprende d
   assert.equal(abre({ guardado: { otra: '2' } }).LZ.ritmo('n', 'otra').calidad, 0.68); assert.equal(abre({ guardado: { otra: '2', n: '0' } }).LZ.ritmo('n', 'otra').calidad, 1);
 });
 
-test('va lento: baja de medida, lo recuerda, y si ni así alcanza se queda en 30 parejos', () => {
+test('va lento: baja de medida, lo recuerda, y en la última se queda tan fluido como pueda', () => {
   const { LZ, guardado } = abre(), R = LZ.ritmo('n'), reloj = { t: 0, ema: 16.667 };
-  const c = juega(R, 30, () => 24, 22, reloj);
-  assert.deepEqual(c, [0.68, 0.55, '30']); assert.equal(guardado.n, '3'); assert.equal(R.mitad, true);
-  assert.equal(R.empieza(16.7), false, 'un cuadro sí y uno no'); assert.equal(R.empieza(33.3), true); assert.equal(R.empieza(25), true, 'en 120 Hz caen parejos a 25 ms');
-  assert.deepEqual(juega(R, 60, () => 33.3, 13, reloj), [], 'con 13 ms de trabajo todavía no conviene volver');
-  assert.deepEqual(juega(R, 14, () => 33.3, 8, reloj), ['60'], 'al hilo le sobra: regresa a 60'); assert.equal(R.empieza(16.7), true);
+  assert.deepEqual(juega(R, 60, () => 31, 30, reloj), [0.55], 'tan lento baja dos de una vez, y no vuelve a cambiar'); assert.equal(guardado.n, '3');
+  assert.deepEqual(juega(LZ.ritmo('otro'), 60, () => 24, 22), [0.68, 0.55], 'a 41 por segundo baja de una en una y ahí se queda');
+  let j = 0; const carga = abre({ guardado: { n: '1' } }).LZ.ritmo('n'); assert.deepEqual(juega(carga, 30, () => (j++ % 200 === 0 ? 240 : 16.7), 12), [], 'una carga no es lentitud');
+  j = 0; assert.deepEqual(juega(abre().LZ.ritmo('n'), 60, () => (j++ % 12 === 0 ? 33.3 : 16.7), 15), [], 'un tropiezo suelto tampoco');
 });
 
-test('en la última medida, ir y venir entre 60 y 30 también termina en 30 parejos; un tropiezo suelto no', () => {
-  let i = 0; const brinca = abre({ guardado: { n: '3' } }).LZ.ritmo('n'); assert.deepEqual(juega(brinca, 25, () => (i++ % 5 < 2 ? 33.3 : 16.7), 19), ['30']);
-  let k = 0; const bien = abre({ guardado: { n: '3' } }).LZ.ritmo('n'); assert.deepEqual(juega(bien, 60, () => (k++ % 12 === 0 ? 33.3 : 16.7), 15), []);
-  let j = 0; const carga = abre({ guardado: { n: '1' } }).LZ.ritmo('n'); assert.deepEqual(juega(carga, 30, () => (j++ % 200 === 0 ? 240 : 16.7), 12), [], 'una carga no es lentitud');
+test('en una pantalla de 120 Hz se dibujan 60, en una de 90 las 90, y si va lento no se pierde ningún cuadro más', () => {
+  const pantalla = (hz, trabajo) => {   // el navegador pide un cuadro por refresco; si el hilo sigue ocupado, lo entrega al desocuparse con la hora del último refresco
+    const { LZ, caja } = abre(), R = LZ.ritmo('n'), v = 1000 / hz; let libre = 0, ultimo = 0, n = 0, h = 0;
+    for (;;) { caja.ahora = Math.max(h, libre); if (caja.ahora >= 10000) return n / 10;
+      if (R.empieza(h - ultimo)) { n++; ultimo = h; libre = caja.ahora + trabajo; }
+      h = Math.max(h + v, Math.floor(libre / v) * v); }
+  };
+  for (const [hz, bien] of [[60, 60], [90, 90], [120, 60]]) { const f = pantalla(hz, 5); assert.ok(Math.abs(f - bien) < 1, `${hz} Hz sobrado: ${f}`); }   // a 90, saltar uno de cada dos daría 45
+  for (const hz of [60, 90, 120]) for (const ms of [20, 25, 32, 40]) { const f = pantalla(hz, ms); assert.ok(f > 0.96 * 1000 / ms, `${hz} Hz con ${ms} ms de trabajo: ${f} por segundo`); }
 });
 
 test('sobra tiempo: sube, pero no vuelve en esta sesión a la medida que ya no aguantó', () => {
   const { LZ } = abre(), R = LZ.ritmo('n'), reloj = { t: 0, ema: 16.667 }; assert.deepEqual(juega(R, 20, () => 16.7, 5, reloj), [1]);
   const S = LZ.ritmo('m'), r2 = { t: 0, ema: 16.667 }; assert.deepEqual(juega(S, 3, () => 22, 20, r2), [0.68]); assert.deepEqual(juega(S, 90, () => 16.7, 4, r2), [], 'la de .83 ya no aguantó');
-  assert.equal(R.empieza(8.3), false, 'en 120 Hz se dibujan 60'); assert.equal(R.empieza(16.7), true); assert.equal(R.empieza(11.1), true);
   assert.equal(R.mide(40, 40, 1e6, true), null, 'entrando a un tramo no se juzga');
 });
 
@@ -108,6 +111,11 @@ test('las losetas cubren todo sin huecos ni encimarse, se pintan una vez y se re
   falta = false; cubre(0, 0, 0, 0, 910, 428); pintadas = 0; for (let k = 0; k < 20; k++) cubre(0, 0, 0, 0, 910, 428); assert.equal(pintadas, 0, 'quieto no se pinta nada');
   for (let k = 1; k <= 600; k++) { const antes = pintadas; cubre(-k * 3, Math.round(Math.sin(k / 40) * 90), 0, 60, 910, 428); assert.ok(pintadas - antes <= 2, 'caminando se prepara a lo más un pedazo antes de que asome'); }
   assert.ok(capa.mapa.size > 8);
+  // Con la vista alejada (la moto en el aire) salen los mismos pedazos, estirados: tampoco hay huecos y también se adelantan.
+  let primero = 0; for (let k = 0; k < 500; k++) { const antes = pintadas; LZ.nuevoCuadro(); x.puestas.length = 0; LZ.ponA(x, LZ.capa('piso', 256, 256), -2000 - k * 5, 0, 0.8, 0, 0, 910, 428, pinta);
+    if (!k) primero = pintadas - antes; else assert.ok(pintadas - antes <= 1, 'de uno en uno'); const R = x.puestas.map((p) => p.a.slice(5)).filter((r) => r[1] === 0).sort((p, q) => p[0] - q[0]);
+    assert.ok(R[0][0] <= 0 && R[R.length - 1][0] + R[R.length - 1][2] >= 910); for (let i = 1; i < R.length; i++) assert.equal(R[i][0], R[i - 1][0] + R[i - 1][2]); }
+  assert.ok(primero >= 1);
 });
 
 test('el juego y Puente Grande comparten las reglas, y el principal descansa mientras Puente Grande está abierto', () => {

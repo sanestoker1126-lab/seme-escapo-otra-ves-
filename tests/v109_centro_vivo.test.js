@@ -24,10 +24,10 @@ ok(/catedral: \{ base: '#b07a52'/.test(gdl) && /style==='catedral'\?0\.56/.test(
 ok(/Espadaña de cantera rosa con campana de bronce/.test(ren) && /palomas de la plaza en la cornisa/.test(ren),
   'espadaña de bronce con palomas en vez del trapecio amarillo');
 ok(/kind === 'campana' \? 205 : 118/.test(ren), 'la espadaña no se repite pegada');
-ok(/version: '116\.3\.0'/.test(cfg) && /v116-3-0-mandos-nuevos/.test(cfg), 'version 116.3.0');
-ok(html.includes('js/app/guadalajara_scene.js?v=116.3.0') && sw.includes('js/app/guadalajara_scene.js?v=116.3.0')
-  && html.includes('js/app/render.js?v=116.3.0') && sw.includes('js/app/render.js?v=116.3.0'),
+ok(/version: '116\.4\.0'/.test(cfg) && /v116-4-0-fluido/.test(cfg), 'version 116.4.0');
+ok(html.includes('js/app/guadalajara_scene.js?v=116.4.0') && sw.includes('js/app/guadalajara_scene.js?v=116.4.0')
+  && html.includes('js/app/render.js?v=116.4.0') && sw.includes('js/app/render.js?v=116.4.0'),
   'guadalajara_scene y render renovados HTML<->sw');
-ok(sw.includes("CACHE_PREFIX + '116.3.0'"), 'sw cache 116.3.0');
+ok(sw.includes("CACHE_PREFIX + '116.4.0'"), 'sw cache 116.4.0');
 console.log(`v109_centro_vivo: ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

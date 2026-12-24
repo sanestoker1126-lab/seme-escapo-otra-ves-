@@ -180,10 +180,10 @@ const MX = loadCore().Motocross, DT = 1 / 60;
   ok(audioSrc.includes('crossDitch') && audioSrc.includes('crossBackfire') && audioSrc.includes('crossGear'), 'sonidos V87 en audio.js');
   const html = read('Se_Me_Fue_El_Camion.html'), sw = read('sw.js');
   for (const f of ['js/app/audio.js', 'js/core/motocross.js', 'js/app/motocross_render.js', 'js/app/main.js', 'js/core/config.js'])
-    ok(html.includes(f + '?v=116.3.0') && sw.includes(f + '?v=116.3.0'), 'HTML↔sw 116.3.0 ' + f);
-  ok(read('js/core/config.js').includes("version: '116.3.0'"), 'config 116.3.0');
-  ok(read('package.json').includes('"version": "116.3.0"') && read('package-lock.json').includes('"version": "116.3.0"'), 'package/lock 116.3.0');
-  ok(sw.includes("CACHE_PREFIX + '116.3.0'"), 'CACHE sw 116.3.0');
+    ok(html.includes(f + '?v=116.4.0') && sw.includes(f + '?v=116.4.0'), 'HTML↔sw 116.4.0 ' + f);
+  ok(read('js/core/config.js').includes("version: '116.4.0'"), 'config 116.4.0');
+  ok(read('package.json').includes('"version": "116.4.0"') && read('package-lock.json').includes('"version": "116.4.0"'), 'package/lock 116.4.0');
+  ok(sw.includes("CACHE_PREFIX + '116.4.0'"), 'CACHE sw 116.4.0');
 }
 console.log(`v87_cross_efectos_sonido: ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

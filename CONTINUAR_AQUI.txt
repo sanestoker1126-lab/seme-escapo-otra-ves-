@@ -1,6 +1,22 @@
-CÓMO SEGUIR EN OTRO CHAT · estado al 23-12-2026 (versión 116.3.0)
+CÓMO SEGUIR EN OTRO CHAT · estado al 24-12-2026 (versión 116.4.0)
 
 1. DÓNDE ESTÁ EL TRABAJO
+- La V116.4.0 (24-12-2026) deja todos los niveles abiertos y cambia cómo se dibuja el juego en Android, en la rama
+  claude/fervent-meitner-hi18hw. Qué se pidió, causas y medidas: CAMBIOS_V116_4.txt. La rama principal sigue en la 116.1.1.
+  · Niveles abiertos: todoAbierto, en js/core/config.js. En false vuelven los candados. Abrir no da progreso ni medallas.
+  · Quién dibuja: js/app/lienzo.js (CAMION.Lienzo; en los demás archivos se llama LZ y vale null cuando dibuja la gráfica).
+    En Android, el procesador; en lo demás, la gráfica. Para probar: ?dibujo=procesador o ?dibujo=grafica.
+  · Regla que queda para el camino del procesador: cada mezcla de pantalla completa (degradado, velo, copia translúcida) cuesta
+    cerca de 2 ms. Lo que no cambia se pinta una vez en un pedazo pegado al mundo (capa, pon, tiras) o en una copia a su
+    medida (drawImage ya lo hace solo con las imágenes), y lo translúcido se deja ya puesto en ese pedazo.
+  · Un lienzo propio que ya no va a cambiar se marca con LZ.fija(c); uno que cambia no, o se vería la copia vieja.
+  · Al agregar un mundo, sumarlo a la lista de tests/navegador_dibujo.js: lo dibuja por los dos caminos y los compara.
+  · La nitidez la decide ritmo(), en ese mismo archivo; recuerda la medida en camion-nivel-dibujo y camion-nivel-puente. El
+    modo de 30 parejos ya se probó y sale peor: los números están en su comentario.
+  · Al medir velocidad, comparar siempre la versión vieja y la nueva en la misma corrida: el contenedor cambia de velocidad
+    de una hora a otra (se vio hasta 30 % en la misma versión).
+  · Puente Grande corre en su propia página dentro del juego y usa el mismo hilo: por eso el juego principal descansa y suelta su
+    memoria al abrirlo (R.libera(), en js/app/main.js). Zona Cero es 3D: sigue en la gráfica.
 - La V116.3.0 (23-12-2026) trae mandos y menús nuevos, en la rama claude/fervent-meitner-hi18hw. Qué se pidió, qué cambió y
   medidas: CAMBIOS_V116_3.txt. La rama principal sigue en la 116.1.1.
   · Mandos: la palanca flotante y los botones que perdonan están en js/app/input.js; el riel de carriles y ACELERAR/TURBO de
@@ -47,8 +63,8 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 23-12-2026 (versión 116.3.0)
   de mejora NO se genera APK ni zip web de itch ni se actualiza el kit de publicación;
   eso se hace una sola vez al final, cuando ella diga que el juego está terminado.
   No prometas APK/itch de la versión en curso.
-  Los APK 116.1.1, 116.2.0 y 116.3.0 son la excepción: el primero y el tercero se pidieron expresamente (22 y 23-12-2026) y el
-  segundo corrige al primero.
+  Los APK 116.x son la excepción: el 116.1.1 y el 116.3.0 se pidieron expresamente (22 y 23-12-2026); el 116.2.0 y el 116.4.0
+  corrigen lo que se reportó del anterior.
 - Lo de esta rama hasta la V68.1.0 (sigue valiendo, salvo donde dice V116.1):
 - La V68.0.0 junta las tres versiones que había. Está en la rama claude/fervent-meitner-hi18hw, en este orden:
   · ff4f6ae: la V64.5.0 de la rama principal (Zona Cero, rivales de Cross con arte, HUD móvil);
@@ -563,11 +579,11 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 23-12-2026 (versión 116.3.0)
 - OJO, SON DOS LLAVES DE FIRMA. Ninguna está en el repositorio, a propósito (el .gitignore de la raíz las ignora):
   · la de los APK 64.1.0 y 64.2.0 (certificado 782bb18d): se-me-fue-el-camion-firma.jks y
     CLAVE_DE_FIRMA_se-me-fue-el-camion.txt. No estaba en este chat ni en los zips que llegaron;
-  · la de los APK 116.1.1, 116.2.0 y 116.3.0 (certificado dedcf0c5), creada el 22-12-2026: se-me-fue-el-camion-firma-2026-12.jks y
+  · la de los APK 116.x (certificado dedcf0c5), creada el 22-12-2026: se-me-fue-el-camion-firma-2026-12.jks y
     CLAVE_DE_FIRMA_se-me-fue-el-camion-2026-12.txt, entregadas juntas en LLAVE_DE_FIRMA_2026-12.zip.
   Android solo instala un APK encima de otro si los dos llevan LA MISMA llave. Por eso los 116.x no entran encima de un
   64.x: hay que exportar la partida, desinstalar el viejo, instalar el nuevo e importar. Si aparece la llave anterior,
-  se puede volver a firmar el 116.3.0 con ella y sí entra encima de los 64.x (pero ya no encima del firmado con la
+  se puede volver a firmar el 116.4.0 con ella y sí entra encima de los 64.x (pero ya no encima del firmado con la
   nueva). Para la versión siguiente hay que subir al chat la llave del APK que esté instalado.
 - La partida exportada de la 64.2.0 entra completa en la 116.1.1 (probado con todos sus campos llenos). Exportar NO
   incluye lo de Puente Grande (récords y mejoras permanentes), lo de Zona Cero ni las opciones: van en otras claves.
@@ -579,16 +595,19 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 23-12-2026 (versión 116.3.0)
   rutas fijas «assets/…» del código quedan dentro.
 
 4. PREGUNTAS QUE SIGUEN SIN RESPUESTA
-- ¿Subir la 116.3.0 a seme-escapo-otra-ves.ai.studio, que estaba en la 67.0.0?
-- ¿Avanzar la rama principal a la 116.3.0? (La 116.1.1 se autorizó; esta falta.)
+- ¿Subir la 116.4.0 a seme-escapo-otra-ves.ai.studio, que estaba en la 67.0.0?
+- ¿Avanzar la rama principal a la 116.4.0? (La 116.1.1 se autorizó; esta falta.)
 - ¿«Adornos dibujados» se queda en NO de fábrica? Parte de eso lo pidió Viridiana (V101, V102 y V104).
 - ¿Subir la línea 116 a Sofevi-toxic? Llegó en zips; desde aquí solo se subió esta unión.
-- ¿Aparece la llave de firma de los APK 64.x? Con ella, el 116.3.0 se instalaría encima sin desinstalar.
+- ¿Aparece la llave de firma de los APK 64.x? Con ella, el 116.4.0 se instalaría encima sin desinstalar.
 - ¿Que «Exportar partida» incluya también Puente Grande y Zona Cero?
 - ¿Cambiar a Sofía por el arte nuevo del zip?
 - ¿Pasar los atlas a WebP para bajar unos 10 MB del APK?
 
 5. FALTA PROBAR / YA SE SABE
+- V116.4: falta verla en el teléfono donde salían los cuadritos (pantalla de 919 × 432 a 2,5, lienzo de 1112 × 523). No se conoce
+  el modelo. La causa se dedujo de las capturas: en Chromium de escritorio no se pudo provocar. Opciones → «Mostrar FPS»
+  enseña los datos que sirven para saber qué pasa: cuadros por segundo, medida del lienzo y quién dibuja.
 - V116.3: los mandos nuevos se probaron con toques simulados; falta jugarlos con las manos en un teléfono real. Falta pintar el
   modo Asilo de Puente Grande (fondo y zombis). El tiempo que tarda en verse la pintura al cambiar de mundo en el menú no se
   midió en un teléfono lento.

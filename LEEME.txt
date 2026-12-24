@@ -1,14 +1,14 @@
-¡SE ME FUE EL CAMIÓN! · versión 116.3.0 · MANDOS Y MENÚS NUEVOS
+¡SE ME FUE EL CAMIÓN! · versión 116.4.0 · NIVELES ABIERTOS Y DIBUJO LIGERO
 
 CÓMO JUGAR
 - En la computadora: abre una terminal en esta carpeta y escribe
       python3 -m http.server 8000
   luego abre http://localhost:8000/Se_Me_Fue_El_Camion.html en el navegador.
   (Abrir el HTML con doble clic no basta: el navegador bloquea parte del juego fuera de un servidor.)
-- En Android: instala el APK más nuevo, SeMeFueElCamion-v116.3.0.apk, que trae todo el juego. Toca el archivo en el
+- En Android: instala el APK más nuevo, SeMeFueElCamion-v116.4.0.apk, que trae todo el juego. Toca el archivo en el
   teléfono, permite instalar apps de esa fuente y, si Play Protect avisa que no conoce al desarrollador, elige
   «Instalar de todas formas». Funciona sin internet y en Android 7.0 o más nuevo.
-  Si ya tenías el 116.1.1 o el 116.2.0, se instala encima y tu partida se queda.
+  Si ya tenías el 116.1.1, el 116.2.0 o el 116.3.0, se instala encima y tu partida se queda.
   Si tenías un APK 64.x, no se instala encima (lleva otra firma): primero Opciones → Exportar en la app vieja,
   desinstálala, instala la nueva y ahí Opciones → Importar. Los récords y mejoras de Puente Grande no van en ese archivo.
   Para construirlo: android/LEEME_ANDROID.txt.
@@ -17,6 +17,17 @@ CÓMO JUGAR
 - Una vez abierto con conexión, el juego queda guardado y se puede jugar sin internet.
   El juego guarda todo (progreso, récords, mejoras y logros) en este navegador y este dispositivo. La app de Android
   guarda aparte: para pasar tu partida usa Opciones → Exportar en un lado e Importar en el otro.
+
+QUÉ HAY DE NUEVO EN V116.4.0 · NIVELES ABIERTOS Y DIBUJO LIGERO
+- Todos los niveles abiertos desde el inicio: los once mundos, todas sus paradas, las siete zonas de Zona Cero y Puente
+  Grande. También con una partida ya guardada. El avance, las medallas y los récords siguen siendo los que se ganan.
+- Cuadritos negros y de colores al brincar o bajar: en Android el juego ya no se dibuja por donde se echaba a perder la
+  imagen. La causa se dedujo de las capturas; falta confirmarlo en el teléfono donde salían.
+- Más fluido: casi todo se dibuja una vez y después solo se copia. En la misma prueba, con el procesador frenado, los mundos
+  iban de 10 a 36 cuadros por segundo y ahora van de 46 a 59. En un teléfono real será otro número.
+- La nitidez se ajusta sola a lo que aguanta el teléfono. En Opciones hay un renglón nuevo, «Dibujo del juego»: AUTOMÁTICO,
+  PROCESADOR o GRÁFICA.
+- No se quitó ningún nivel. Detalle, medidas y lo que falta: CAMBIOS_V116_4.txt.
 
 QUÉ HAY DE NUEVO EN V116.3.0 · MANDOS Y MENÚS NUEVOS
 - La Calzada: la palanca solo sube y baja de carril. ACELERAR es un botón que se sostiene y TURBO es otro, con su barra

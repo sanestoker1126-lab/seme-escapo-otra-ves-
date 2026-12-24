@@ -1735,7 +1735,8 @@
       }
       ctx.restore();
     }
-    if (NS.NextGenFX && NS.NextGenFX.drawCrossPost) NS.NextGenFX.drawCrossPost(ctx, S, W, H, pal, T, fxQual);
+    // V116.4: con el procesador, sin rayos ni resplandor de pantalla completa, como en la ciudad: eran 3 de los 7 ms del cuadro y casi no se notan.
+    if (!LZ && NS.NextGenFX && NS.NextGenFX.drawCrossPost) NS.NextGenFX.drawCrossPost(ctx, S, W, H, pal, T, fxQual);
 
     // Líneas cinéticas periféricas a máxima velocidad o con Nitro
     if (Math.abs(P.vx || 0) > 640 || P.boostT > 0 || P.nitroT > 0) {

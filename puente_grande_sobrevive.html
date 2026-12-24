@@ -28,7 +28,7 @@
   @media (prefers-reduced-motion:reduce) { #rotate-hint .rot-phone, #rotate-hint .rot-phone:after { animation:none; } }
   :root{--pg-ctl:1;--pg-text:1}
 </style>
-<link rel="stylesheet" href="css/puente_grande.css?v=116.3.0">
+<link rel="stylesheet" href="css/puente_grande.css?v=116.4.0">
 </head>
 <body>
 <canvas id="game"></canvas>
@@ -56,7 +56,7 @@
 </div>
 <script src="js/app/lienzo.js?v=116.4.0"></script>
 <script src="js/app/spatial_grid.js?v=116.0.0"></script>
-<script src="js/app/puente_mando.js?v=116.3.0"></script>
+<script src="js/app/puente_mando.js?v=116.4.0"></script>
 <script>
 'use strict';
 // ═════════════════════════════════════════════════════════════════════════════
@@ -157,7 +157,7 @@ function adaptBridge(ts, elapsed) {
   if (PG_RITMO) {
     const de = ADAPTIVE.quality, c = PG_RITMO.mide(ms, ADAPTIVE.ema, ts, GAME.time < 120); if (c === null) return;
     ADAPTIVE.history.push({t:Math.round(ts),from:de,to:c,ema:Math.round(ADAPTIVE.ema*100)/100}); if (ADAPTIVE.history.length>40) ADAPTIVE.history.shift();
-    if (c === '60') ADAPTIVE.ema = 16.667; if (typeof c === 'number') { ADAPTIVE.quality = c; resize(); }
+    ADAPTIVE.quality = c; resize();
     return;
   }
   // Mismos umbrales que js/app/main.js: a 60 Hz el cuadro dura 16,7 ms, así que pedir menos de 13 impedía recuperar la calidad.
@@ -38373,6 +38373,6 @@ requestAnimationFrame(loop);
 pgAvisa('puente_grande_ready', { salida: true });   // «salida»: esta página trae sus propios botones para volver
 console.log('%c PUENTE GRANDE: SOBREVIVE — BUILD S2 · ADAPTIVE QA ', 'background:#c9a227;color:#111;font-weight:bold');
 </script>
-<script src="js/app/puente_ui.js?v=116.3.0"></script>
+<script src="js/app/puente_ui.js?v=116.4.0"></script>
 </body>
 </html>
