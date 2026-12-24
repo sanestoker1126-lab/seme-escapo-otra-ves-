@@ -17,10 +17,8 @@
     get(k, d) { try { const v = root.localStorage.getItem(k); return v === null ? d : v; } catch (_) { return d; } },
     set(k, v) { try { root.localStorage.setItem(k, String(v)); } catch (_) { /* sin almacenamiento */ } }
   };
-  // V116.4 · Medidas de resolución cuando dibuja el procesador (ver adaptaLigero).
-  const LIG = !!(NS.Lienzo && NS.Lienzo.procesador), NIVELES = [1, 0.83, 0.68, 0.55];
-  let nivel = LIG ? +store.get('camion-nivel-dibujo', '1') : 1, techo = 0, lento = 0, holgado = 0, ocupado = 0, mitad = false, espera60 = 12000, volvio = 0;
-  if (!NIVELES[nivel]) nivel = 1;
+  // V116.4 · Resolución y ritmo cuando dibuja el procesador (js/app/lienzo.js); null si dibuja la gráfica.
+  const RITMO = NS.Lienzo && NS.Lienzo.procesador ? NS.Lienzo.ritmo('camion-nivel-dibujo') : null, LIG = !!RITMO;
   const SAVE_KEY = 'camion-v36-save';
   const LEVEL_COUNT = NS.LEVELS.LEVEL_SEQUENCE.length;
   let survive = false;
@@ -473,7 +471,7 @@
     if (opt.quality === '4k' || opt.quality === 'alta' || opt.quality === 'rendimiento') {
       quality = opt.quality === 'rendimiento' ? 0.7 : 1;
       R.setQuality(quality);
-    } else if (LIG) { quality = NIVELES[nivel]; R.setQuality(quality); }   // V116.4: la última medida que aguantó este teléfono
+    } else if (LIG) { quality = RITMO.calidad; R.setQuality(quality); }   // V116.4: la última medida que aguantó este teléfono
     resize();
   }
 
@@ -1140,10 +1138,8 @@
   }
 
   /* ---------- Bucle ---------- */
-  let acc = 0, last = performance.now(), animT = 0, errors = 0, hudT = 0, qAcc = 0, qN = 0, quality = LIG ? NIVELES[nivel] : 1, lastCombo = 0;
-  // V116.4 · Cuánto trabaja de verdad el hilo en cada cuadro: este mensaje llega cuando el navegador ya terminó de pintarlo.
-  let cuadroN = 0, inicioCuadro = 0; const canal = LIG && !MANUAL && typeof MessageChannel === 'function' ? new MessageChannel() : null;
-  if (canal) canal.port1.onmessage = () => { ocupado += (Math.min(100, performance.now() - inicioCuadro) - ocupado) * 0.05; };
+  let acc = 0, last = performance.now(), animT = 0, errors = 0, hudT = 0, qAcc = 0, qN = 0, quality = LIG ? RITMO.calidad : 1, lastCombo = 0;
+  let cuadroN = 0;
   // V66 · Bucle de errores: un solo aviso (con enfriamiento) y, si el fallo se repite cada fotograma,
   // pausa con mensaje de recargar en vez de inundar de toasts prioridad 9 a 60 por segundo.
   let errStreak = 0, errToastAt = -Infinity, errHalted = false;
@@ -1208,10 +1204,7 @@
   const slowMo = (k, s) => { if (MANUAL || calm()) { slowT=0; slowK=1; return; } slowK = k; slowT = Math.max(slowT, s); };
   const LIVE_STATES = new Set(['playing', 'transition', 'dying', 'victory']);
   function frame(now) {
-    // V116.4 · En una pantalla de 120 Hz el navegador pide 120 cuadros por segundo; la simulación es de 60 y dibujar el
-    // doble solo calienta el teléfono y deja la mitad del tiempo para cada cuadro.
-    if (LIG && !MANUAL && now - last < (mitad ? 25 : 10) && now > last) { root.requestAnimationFrame(frame); return; }
-    if (canal) { inicioCuadro = performance.now(); canal.port2.postMessage(0); }
+    if (LIG && !MANUAL && !RITMO.empieza(now - last)) { root.requestAnimationFrame(frame); return; }   // V116.4: a 60 (o a 30 parejos)
     if (!(++cuadroN % 16)) checkViewSize();   // V83: giro sin evento resize -> canvas/controles se reacomodan solos. V116.4: preguntar el tamaño obliga al navegador a acomodar la página; basta 4 veces por segundo
     // V78: con Zona Cero abierto, el juego principal no simula ni dibuja detrás del iframe
     // (ahorra batería y la pausa del mando no se abre escondida).
@@ -1368,36 +1361,13 @@
   }
   /* Controlador EMA: un pico aislado no cambia la calidad; la resolución se ajusta con cooldown. */
   let qGood = 0, qHoldUntil = 0, fxSent = -1;
-  /* V116.4 · Con el procesador dibujando, cada cambio de resolución obliga a rehacer los fondos guardados: no puede subir y
-     bajar de a poquito como con la gráfica. Hay cuatro medidas (NIVELES). Se empieza en la última que aguantó este
-     teléfono; baja si va lento más de un segundo seguido, y sube solo si al hilo le sobra la mitad del tiempo durante un
-     buen rato, sin volver en esta sesión a una que ya no aguantó. */
+  /* V116.4 · Con el procesador dibujando deciden las reglas de js/app/lienzo.js; aquí se aplican. */
   function adaptaLigero(ms, now) {
-    if ((G.state === 'playing' && !chase && !cross && G.world && G.world.t < 2) || ms > 200) { lento = holgado = 0; return; }   // al entrar a un tramo se está cargando
-    const apunta = (to) => { PERF.history.push({ t: Math.round(now), from: quality, to, ema: Math.round(PERF.ema * 100) / 100, ocupado: Math.round(ocupado * 10) / 10 }); if (PERF.history.length > 40) PERF.history.shift(); };
-    if (mitad) {   // dibujando un cuadro sí y uno no: regresa a 60 cuando al hilo le sobra tiempo de verdad
-      holgado = !(ocupado > 0) || ocupado > 14 ? 0 : ocupado < 12 ? holgado + ms : holgado;
-      if (holgado > espera60) { mitad = false; volvio = now; lento = holgado = 0; PERF.ema = 16.667; PERF.cooldown = now + 1500; apunta('60'); }
-      return;
-    }
-    const ultimo = nivel === NIVELES.length - 1;
-    if (PERF.ema > (ultimo ? 23 : 19.6)) { lento += ms; holgado = 0; }
-    else if (PERF.ema < 17.8 && ocupado > 0 && ocupado < 8) { holgado += ms; lento = 0; }
-    else lento = holgado = 0;
-    if (now < PERF.cooldown) return;
-    /* Ni en la medida más ligera alcanza para 60: mejor 30 parejos que brincar entre 30 y 50, que es lo que se siente
-       trabado. Si al volver a 60 no aguanta ni 20 s, la siguiente vez espera el doble antes de intentarlo. */
-    if (ultimo && lento > 2000) {
-      mitad = true; if (volvio && now - volvio < 20000) espera60 = Math.min(120000, espera60 * 2);
-      lento = holgado = 0; apunta('30'); return;
-    }
-    let n = nivel;
-    if (lento > 1200) { n = Math.min(NIVELES.length - 1, nivel + (PERF.ema > 28 ? 2 : 1)); if (n !== nivel) techo = Math.max(techo, nivel + 1); }
-    else if (holgado > 15000 && nivel > techo) n = nivel - 1;
-    if (n === nivel) return;
-    apunta(NIVELES[n]);
-    nivel = n; quality = NIVELES[n]; lento = holgado = 0; PERF.cooldown = now + 3500;
-    R.setQuality(quality); store.set('camion-nivel-dibujo', String(n));
+    const cargando = G.state === 'playing' && !chase && !cross && G.world && G.world.t < 2, c = RITMO.mide(ms, PERF.ema, now, cargando);
+    if (c === null) return;
+    PERF.history.push({ t: Math.round(now), from: quality, to: c, ema: Math.round(PERF.ema * 100) / 100, ocupado: Math.round(RITMO.ocupado * 10) / 10 }); if (PERF.history.length > 40) PERF.history.shift();
+    if (c === '60') PERF.ema = 16.667;
+    if (typeof c === 'number') { quality = c; R.setQuality(quality); }
   }
   function adaptQuality(frameElapsed, now) {
     const ms = Math.max(0.1, Math.min(250, frameElapsed * 1000));
@@ -1482,7 +1452,7 @@
   }
   let fpsT = 0, fpsN = 0;
   /** V116.4 · Junto a los FPS: tamaño del lienzo, quién lo dibuja y los ms que trabaja el hilo. Una captura con esto dice qué pasa en ese teléfono. */
-  const fpsDetalle = () => { const m = R.metrics(); return ' · ' + m.width + '×' + m.height + (LIG ? ' P · ' + Math.round(ocupado) + ' ms' : ' G'); };
+  const fpsDetalle = () => { const m = R.metrics(); return ' · ' + m.width + '×' + m.height + (LIG ? ' P · ' + Math.round(RITMO.ocupado) + ' ms' : ' G'); };
   function tickFps(real) {
     if (!opt.fps) return;
     fpsT += real; fpsN++;

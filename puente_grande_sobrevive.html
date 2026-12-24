@@ -54,6 +54,7 @@
   <small>El juego sigue esperando</small>
   <button class="rot-back" id="rotBack" type="button">← VOLVER A MISIONES</button>
 </div>
+<script src="js/app/lienzo.js?v=116.4.0"></script>
 <script src="js/app/spatial_grid.js?v=116.0.0"></script>
 <script src="js/app/puente_mando.js?v=116.3.0"></script>
 <script>
@@ -64,7 +65,13 @@
 //  BUILD S2 | Creado por Stoker
 // ═════════════════════════════════════════════════════════════════════════════
 const CV = document.getElementById('game');
-const CX = CV.getContext('2d');
+/* V116.4 · Quién dibuja (js/app/lienzo.js). En Android, el procesador: la gráfica solo recibe la imagen terminada y no tiene
+   nada que guardar y releer a medio cuadro, que es de donde salían los cuadritos negros. Cada píxel cuesta, así que lo que no se
+   mueve (muro, torres, banqueta, calle, coches parados) se pinta una vez, por pedazos, y luego solo se copia. */
+const LZ = window.CAMION && CAMION.Lienzo, PG_PROC = !!(LZ && LZ.procesador), PG_LETREROS = new Map();
+let CX = CV.getContext('2d'), PG_S = 1;   // `let`: los pedazos se pintan con estas mismas funciones (pgPintaCalle). PG_S: px del lienzo por unidad
+const PG_CTX = CX, PG_YA = () => PG_PROC && CX === PG_CTX;   // ¿va al lienzo del juego y conviene una copia ya hecha?
+if (PG_PROC) LZ.prepara(CX);
 try{let _font='10px sans-serif';const _fontDesc=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
 Object.defineProperty(CX,'font',{get:()=>_font,set:v=>{const mm=String(v).match(/^(.*?)(\d+(?:\.\d+)?)px(.*)$/);
 _font=mm?mm[1]+(parseFloat(mm[2])*(typeof PG_OPTS!=='undefined'&&PG_OPTS.texto==='grande'?1.22:1))+'px'+mm[3]:v;
@@ -97,7 +104,8 @@ window.addEventListener('resize',pgApplyDomOptions);
    vuelve en la misma partida a una que ya se quedó corta: cada cambio rehace el lienzo y se siente como un tirón. */
 const PG_ANDROID = /Android/i.test(navigator.userAgent || ''), PG_CAL = 'sofia-puente-calidad';
 const pgCalidadInicial = () => { if (PG_OPTS.calidad === 'rendimiento') return 0.7; if (PG_OPTS.calidad !== 'auto' || !PG_ANDROID) return 1; let q = NaN; try { q = parseFloat(localStorage.getItem(PG_CAL)); } catch (_) {} return q >= 0.64 && q <= 1 ? q : 0.8; };
-const ADAPTIVE = { techo: 1, enabled: PG_OPTS.calidad === 'auto', metrics: PG_QA && (PG_PARAMS.has('metrics') || PG_PARAMS.has('stress')), stressUntil: 0, stressMs: 0, ema: 16.667, frame: 16.667, fps: 60, quality: pgCalidadInicial(), slow: 0, fast: 0, cooldown: 0, hold: 0, last: 0, history: [], overlay: null };
+const PG_RITMO = PG_PROC && PG_OPTS.calidad === 'auto' ? LZ.ritmo('camion-nivel-puente', 'camion-nivel-dibujo') : null;   // las mismas reglas que el juego principal
+const ADAPTIVE = { techo: 1, enabled: PG_OPTS.calidad === 'auto', metrics: PG_QA && (PG_PARAMS.has('metrics') || PG_PARAMS.has('stress')), stressUntil: 0, stressMs: 0, ema: 16.667, frame: 16.667, fps: 60, quality: PG_RITMO ? PG_RITMO.calidad : pgCalidadInicial(), slow: 0, fast: 0, cooldown: 0, hold: 0, last: 0, history: [], overlay: null };
 const ROT = { on: false };   // al enderezar el teléfono la partida espera en pausa, no arranca de golpe
 function applyRotateHint(on) {
   const hint = document.getElementById('rotate-hint');
@@ -120,8 +128,9 @@ function resize() {
   if (cssH > ah) { cssH = ah; cssW = ah * aspect; }
   /* V116.1.1 · El lienzo se crea del tamaño que ocupa en la pantalla, no del tamaño del mundo (960 de ancho): en un
      monitor Full HD se dibujaba a 960×540 y se estiraba al doble, con las letras a cuadros. */
-  const dpr = Math.max(1, Math.min(4, (window.devicePixelRatio || 1) * cssW / W)) * ADAPTIVE.quality;
-  CV.width = Math.round(W * dpr); CV.height = Math.round(H * dpr);
+  let dpr = Math.max(1, Math.min(4, (window.devicePixelRatio || 1) * cssW / W)) * ADAPTIVE.quality;
+  if (PG_PROC) { dpr = Math.round(cssW * LZ.densidad(cssW, cssH, PG_OPTS.calidad) * ADAPTIVE.quality) / W; LZ.vacia(); PG_LETREROS.clear(); }
+  PG_S = dpr; CV.width = Math.round(W * dpr); CV.height = Math.round(H * dpr);
   CV.style.width = cssW + 'px'; CV.style.height = cssH + 'px';
   CX.setTransform(dpr, 0, 0, dpr, 0, 0);
   /* V116.2 · Suavizado: sin él, personajes, coches y muros se ampliaban a cuadros (sierra y motas en el teléfono). */
@@ -145,6 +154,12 @@ function stopStress() { ADAPTIVE.stressUntil=0; ADAPTIVE.stressMs=0; return pgMe
 function adaptBridge(ts, elapsed) {
   const ms=Math.max(.1,Math.min(250,elapsed)); ADAPTIVE.frame=ms; ADAPTIVE.ema+=(ms-ADAPTIVE.ema)*.08; ADAPTIVE.fps=1000/Math.max(1,ADAPTIVE.ema);
   if (!ADAPTIVE.enabled || GAME.state !== 'PLAY') return;
+  if (PG_RITMO) {
+    const de = ADAPTIVE.quality, c = PG_RITMO.mide(ms, ADAPTIVE.ema, ts, GAME.time < 120); if (c === null) return;
+    ADAPTIVE.history.push({t:Math.round(ts),from:de,to:c,ema:Math.round(ADAPTIVE.ema*100)/100}); if (ADAPTIVE.history.length>40) ADAPTIVE.history.shift();
+    if (c === '60') ADAPTIVE.ema = 16.667; if (typeof c === 'number') { ADAPTIVE.quality = c; resize(); }
+    return;
+  }
   // Mismos umbrales que js/app/main.js: a 60 Hz el cuadro dura 16,7 ms, así que pedir menos de 13 impedía recuperar la calidad.
   if (ADAPTIVE.ema>19.5) { ADAPTIVE.slow++; ADAPTIVE.fast=0; } else if (ADAPTIVE.ema<17.4) { ADAPTIVE.fast++; ADAPTIVE.slow=0; } else { ADAPTIVE.slow=0; ADAPTIVE.fast=0; }
   const before=ADAPTIVE.quality; if (ts < ADAPTIVE.cooldown) return;
@@ -35879,7 +35894,7 @@ const Atlas = {
       const x = m.getContext('2d');
       x.drawImage(this.img[MAN[g].img], f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]);
       x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, f[2], f[3]);
-      this.siluetas.set(clave, m);
+      this.siluetas.set(clave, LZ ? LZ.fija(m) : m);
     }
     const w = f[2] * h / f[3];
     CX.save(); CX.globalCompositeOperation = 'lighter'; CX.globalAlpha = alpha;
@@ -37079,13 +37094,18 @@ function endRun(won) {
 // ── RENDER ───────────────────────────────────────────────────────────────────
 function draw() {
   if (PG_UI) PG_UI.pinta();
+  const camX = cam.x, camY = cam.y;
+  if (PG_PROC) {   // V116.4: la cámara, en píxeles enteros: lo que está quieto en la calle no tiembla contra ella
+    LZ.nuevoCuadro();
+    const v = pgVista(), h = v.pie0 - 12 - cam.y * v.f; cam.x = Math.round(cam.x * PG_S) / PG_S; cam.y = (v.pie0 - 12 - Math.round(h * PG_S) / PG_S) / v.f;
+  }
   const pelea = GAME.state === 'PLAY', k = pelea && GAME.shake > 0 ? GAME.shake * 0.6 * PG_SHAKE : 0;   // al abrir la tienda o perder, el temblor se quedaba pegado
-  CX.clearRect(0, 0, W, H);
+  if (!PG_PROC || GAME.state === 'TITLE') CX.clearRect(0, 0, W, H);   // el cielo y la calle ya cubren todo
   CX.save();
   if (k) CX.translate((Math.random() * 2 - 1) * k, (Math.random() * 2 - 1) * k);
   drawWorld();
   if (GAME.state === 'TITLE') drawTitle(); else if (pelea) drawJefeFuera();
-  CX.restore();
+  CX.restore(); cam.x = camX; cam.y = camY;
   if (pelea && GAME.flash > 0 && !PG_OPTS.calm) { CX.fillStyle = `rgba(255,255,255,${Math.min(0.5, GAME.flash/16)})`; CX.fillRect(0,0,W,H); }
 }
 
@@ -37107,8 +37127,13 @@ function pgSuave(cx, cy, rx, ry, rgb, a) {
     g.addColorStop(0, 'rgba(' + rgb + ',1)'); g.addColorStop(.5, 'rgba(' + rgb + ',.82)'); g.addColorStop(.78, 'rgba(' + rgb + ',.34)'); g.addColorStop(1, 'rgba(' + rgb + ',0)');
     x.fillStyle = g; x.fillRect(0, 0, 64, 64);
   }
-  const antes = CX.globalAlpha; CX.globalAlpha = antes * a;
-  CX.drawImage(c, cx - rx * 1.18, cy - ry * 1.18, rx * 2.36, ry * 2.36); CX.globalAlpha = antes;
+  pgEstampa(c, cx - rx * 1.18, cy - ry * 1.18, rx * 2.36, ry * 2.36, a);
+}
+/* Una mancha, sombra o luz ya pintada, a la opacidad `a`. Con el procesador sale de una copia a su medida exacta: cinco veces más barata. */
+function pgEstampa(c, x, y, w, h, a) {
+  const antes = CX.globalAlpha;
+  if (PG_YA()) { LZ.sello(CX, c, x, y, w, h, antes * a); return; }
+  CX.globalAlpha = antes * a; CX.drawImage(c, x, y, w, h); CX.globalAlpha = antes;
 }
 /* V116.3 · Resplandor de color, pintado una vez y reusado. El desenfoque del lienzo (shadowBlur) se recalculaba en cada
    moneda, bala y chispa: era de lo más caro de la pantalla en un teléfono. */
@@ -37121,15 +37146,27 @@ function pgLuz(x, y, r, color, a) {
     g.addColorStop(0, '#000'); g.addColorStop(.35, 'rgba(0,0,0,.62)'); g.addColorStop(.7, 'rgba(0,0,0,.18)'); g.addColorStop(1, 'rgba(0,0,0,0)');
     k.fillStyle = g; k.fillRect(0, 0, 64, 64); k.globalCompositeOperation = 'source-in'; k.fillStyle = color; k.fillRect(0, 0, 64, 64);
   }
-  const antes = CX.globalAlpha; CX.globalAlpha = antes * a; CX.drawImage(c, x - r, y - r, r * 2, r * 2); CX.globalAlpha = antes;
+  pgEstampa(c, x - r, y - r, r * 2, r * 2, a);
 }
 /* Luz que cae en el piso: óvalo difuso que aclara lo que hay debajo. */
 function pgBrillo(x, y, rx, ry, color, a) {
   pgLuz(-999, -999, 1, color, 0);   // la primera vez pinta el resplandor de ese color
-  CX.save(); CX.globalCompositeOperation = 'lighter'; CX.globalAlpha = a; CX.drawImage(PG_LUCES[color], x - rx * 1.5, y - ry * 1.5, rx * 3, ry * 3); CX.restore();
+  CX.save(); CX.globalCompositeOperation = 'lighter'; CX.globalAlpha = 1; pgEstampa(PG_LUCES[color], x - rx * 1.5, y - ry * 1.5, rx * 3, ry * 3, a); CX.restore();
 }
 /* Letrero corto del mundo (daño, objetos): letra redonda con filo oscuro, legible sobre cualquier fondo. */
 function pgLetra(txt, x, y, px, color) {
+  if (PG_YA()) {   // V116.4: trazar letras con filo es lo más caro por punto; cada letrero se traza una vez
+    const clave = txt + '|' + px + '|' + color; let l = PG_LETREROS.get(clave);
+    if (!l) {
+      CX.font = '900 ' + px + 'px ' + PG_LETRA;
+      const letra = CX.font, w = CX.measureText(txt).width + px * .7, c = document.createElement('canvas'); c.width = Math.ceil(w * PG_S); c.height = Math.ceil(px * 1.9 * PG_S);
+      const k = c.getContext('2d'); k.scale(PG_S, PG_S); k.font = letra; k.textAlign = 'center'; k.lineJoin = 'round'; k.miterLimit = 2; k.lineWidth = px * .26;
+      k.strokeStyle = 'rgba(10,6,14,.85)'; k.strokeText(txt, w / 2, px * 1.35); k.fillStyle = color; k.fillText(txt, w / 2, px * 1.35);
+      if (PG_LETREROS.size > 180) PG_LETREROS.delete(PG_LETREROS.keys().next().value);
+      PG_LETREROS.set(clave, l = { c, x: w / 2, y: px * 1.35 });
+    }
+    LZ.clava(CX, l.c, x - l.x, y - l.y, CX.globalAlpha); return;
+  }
   CX.font = '900 ' + px + 'px ' + PG_LETRA; CX.textAlign = 'center'; CX.lineJoin = 'round';
   CX.lineWidth = px * .26; CX.strokeStyle = 'rgba(10,6,14,.85)'; CX.strokeText(txt, x, y); CX.fillStyle = color; CX.fillText(txt, x, y); CX.lineWidth = 1;
 }
@@ -37142,6 +37179,14 @@ function pgBocanada() {
   x.fillStyle = g; x.fillRect(0, 0, 96, 96);
   return c;
 }
+/* V116.4 · Resplandores que se armaban de nuevo en cada cuadro (un degradado por chispa, por bocanada y por charco de fuego):
+   ahora se pintan una vez. `pinta` dibuja en un cuadro de 128 × 128 con el centro en (64, 64). */
+const PG_ESTAMPAS = {};
+function pgEstampado(clave, pinta) {
+  if (PG_ESTAMPAS[clave]) return PG_ESTAMPAS[clave];
+  const c = document.createElement('canvas'); c.width = c.height = 128; pinta(c.getContext('2d')); return PG_ESTAMPAS[clave] = c;
+}
+const pgRadial = (x, dx, dy, r0, r, paradas) => { const g = x.createRadialGradient(64 + dx, 64 + dy, r0, 64, 64, r); for (const [t, c] of paradas) g.addColorStop(t, c); x.fillStyle = g; };
 /* V116.3 · Fuego de coche: cinco lenguas a destiempo sobre su resplandor (una sola, con filo, se leía como un emoji). */
 function pgFogata(x, y, k, semilla) {
   const t = GAME.tick;
@@ -37155,28 +37200,29 @@ function pgFogata(x, y, k, semilla) {
   }
   CX.globalAlpha = 1;
 }
-function drawApocalypseWrecks(sx, sy) {
+function drawApocalypseWrecks(sx, sy, que) {   // `que`: 'coche', solo lo que no se mueve; 'fuego', solo lo que sí; sin él, todo
   /* V75 · Coches quemados con los sprites del atlas (patrulla/troca) a escala de
      calle (~3,8 m de largo frente a los 72 px de Sofía), no trapecios con triángulo. */
   for (const car of APOC_WRECKS) {
     const px = sx(car.x), py = sy(car.y);
     if (px < -190 || px > W + 190 || py < -110 || py > H + 110) continue;
-    pgSuave(px, py + 3, 82, 10, '0,0,0', .5);
-    const name = car.seed % 2 ? 'patrulla_sedan' : 'troca_cjng';
-    // V116.3: sin voltearlos; la patrulla y la troca llevan letras y al revés se leía «AICILOP».
-    if (!Atlas.draw('citypx', name, 0, px, py + 4, 64, false, .96)) {
-      CX.fillStyle = car.c; CX.fillRect(px - 78, py - 44, 156, 44);
+    if (que !== 'fuego') {
+      pgSuave(px, py + 3, 82, 10, '0,0,0', .5);
+      const name = car.seed % 2 ? 'patrulla_sedan' : 'troca_cjng';
+      // V116.3: sin voltearlos; la patrulla y la troca llevan letras y al revés se leía «AICILOP».
+      if (!Atlas.draw('citypx', name, 0, px, py + 4, 64, false, .96)) {
+        CX.fillStyle = car.c; CX.fillRect(px - 78, py - 44, 156, 44);
+      }
     }
+    if (que === 'coche') continue;
     /* Llama pequeña en el cofre y humo: el peligro se lee sin tapar el coche. */
     const fx2 = px - 52;
     /* V116.2 · Lenguas de fuego como las de la molotov y humo que nace en la llama, crece y se desvanece
        (antes: un triángulo y tres discos grises de borde duro flotando sobre el coche). */
-    if (ADAPTIVE.quality >= 0.66) for (let sm = 0; sm < 4; sm++) {
+    if (PG_PROC || ADAPTIVE.quality >= 0.66) for (let sm = 0; sm < 4; sm++) {
       const k = ((GAME.tick * .006 + car.seed * .37 + sm * .25) % 1 + 1) % 1, r = 9 + k * 19;
-      CX.globalAlpha = Math.min(1, k * 6) * (1 - k) * .62;
-      CX.drawImage(pgBocanada(), fx2 + Math.sin(k * 4 + sm) * 5 + k * 12 - r, py - 42 - k * 50 - r, r * 2, r * 2);
+      pgEstampa(pgBocanada(), fx2 + Math.sin(k * 4 + sm) * 5 + k * 12 - r, py - 42 - k * 50 - r, r * 2, r * 2, Math.min(1, k * 6) * (1 - k) * .62);
     }
-    CX.globalAlpha = 1;
     pgFogata(fx2, py - 30, 1, car.seed);
   }
 }
@@ -37239,7 +37285,12 @@ function pgHaz(x0, y0, x1, y1, ancho, a) {
     x.fillStyle = g; x.fillRect(0, 0, 128, 192);
   }
   CX.save(); CX.globalCompositeOperation = 'lighter'; CX.globalAlpha = a; CX.translate(x0, y0); CX.rotate(Math.atan2(y1 - y0, x1 - x0) - Math.PI / 2);
-  CX.drawImage(PG_CONO, -ancho, 0, ancho * 2, Math.hypot(x1 - x0, y1 - y0) * 1.12); CX.restore();
+  if (PG_YA()) {   // V116.4: ya a su medida y sin suavizar (la luz es difusa, no se nota), y un poco más angosto: cuesta la cuarta parte
+    ancho *= .8; const w = Math.round(ancho * 2 * PG_S), clave = 'haz' + w; let c = PG_ESTAMPAS[clave];
+    if (!c) { c = PG_ESTAMPAS[clave] = document.createElement('canvas'); c.width = w; c.height = Math.round(w * 2); const k = c.getContext('2d'); k.imageSmoothingQuality = 'high'; k.drawImage(PG_CONO, 0, 0, w, c.height); }
+    CX.imageSmoothingEnabled = false; LZ.dibuja.call(CX, c, -ancho, 0, ancho * 2, Math.hypot(x1 - x0, y1 - y0) * 1.04);
+  } else CX.drawImage(PG_CONO, -ancho, 0, ancho * 2, Math.hypot(x1 - x0, y1 - y0) * 1.12);
+  CX.restore();
 }
 function pgGateScreenX() { return PG_GATE_X - cam.x; }
 /* Portón: la fachada pintada con su letrero, las dos hojas que se van corriendo con los 15 minutos y la luz de afuera. */
@@ -37294,30 +37345,34 @@ function pgDrawHeli(horizon) {
   CX.save(); CX.globalAlpha = .5; CX.fillStyle = '#aebbe0'; CX.beginPath(); CX.ellipse(x + 18, y - 13, 40 + Math.sin(t * 40) * 4, 1.3, 0, 0, Math.PI * 2); CX.fill(); CX.restore();
   if (Math.floor(t * 2) % 2) pgLuz(x - 43, y - 13, 7, '#ff3040', 1);
 }
-function pgDrawBackdrop(horizon, mood, progress) {
-  const tiles = pgMakeTiles(), pie = horizon + 12, alto = 198 * PG_K, cielo = pgArte('cielo'), muro = pgArte('muro');
-  /* Cielo con el cerro y sus antenas: muy lejos, casi no se mueve. */
-  CX.fillStyle = '#33407c'; CX.fillRect(0, 0, W, Math.max(0, pie));
+/* Cielo con el cerro y sus antenas: muy lejos, casi no se mueve. */
+function pgDrawCielo(horizon, mood) {
+  const pie = horizon + 12, cielo = pgArte('cielo'), piso = PG_PROC && cielo ? pie - PG_MURO + 8 : pie;   // con el procesador no se pinta lo que el muro va a tapar
+  if (piso === pie) { CX.fillStyle = '#33407c'; CX.fillRect(0, 0, W, Math.max(0, pie)); }
   if (cielo && pie > PG_MURO) {
-    const k = Math.max(.8, Math.min(1.3, (pie - PG_MURO + 12) / 112)), w = cielo.width * k, h = cielo.height * k, y = pie - PG_MURO + 8 - h;
-    for (let x = -pgVuelta(cam.x * .075 + 60, w); x < W; x += w) {
-      if (y > 0) CX.drawImage(cielo, 0, 0, cielo.width, 2, x, 0, w, y + 1);
+    // V116.4: con el procesador, siempre del mismo tamaño (cambiaba al subir y bajar la cámara, y había que volver a reducirlo) y
+    // en píxeles enteros, para que entre una vuelta y la otra no quede una raya. El margen cubre la orilla cuando tiembla la pantalla.
+    const k = Math.max(.8, Math.min(1.3, ((PG_PROC ? pgVista().pie0 : pie) - PG_MURO + 12) / 112)), px = PG_PROC ? PG_S : 0, m = px ? 6 : 0;
+    const w = px ? Math.round(cielo.width * k * px) / px : cielo.width * k, h = cielo.height * k, y = pie - PG_MURO + 8 - h, da = pgVuelta(cam.x * .075 + 60 - m, w) + m;
+    for (let x = px ? -Math.ceil(da * px) / px : -da; x < W + m; x += w) {
+      if (y > -m) CX.drawImage(cielo, 0, 0, cielo.width, 2, x, -m, w, y + m + 1);
       CX.drawImage(cielo, x, y, w, h);
     }
   }
-  if (mood > 0.03) { CX.fillStyle = 'rgba(255,70,36,' + (mood * 0.16) + ')'; CX.fillRect(0, 0, W, Math.max(0, pie)); }
-  pgDrawHeli(horizon);
-  /* El muro, a los dos lados de la fachada. Son dos vueltas de 574 puntos con letreros distintos. */
-  const gx = pgGateScreenX(), y = pie - alto, izq = gx - 196 * PG_K + .6, der = gx + 270 * PG_K - .6;
-  if (muro) {
-    const tw = muro.width * PG_K;
-    for (let x = izq - tw; x > -tw; x -= tw) if (x < W) CX.drawImage(muro, x, y, tw, alto);
-    if (der < W) CX.drawImage(muro, 287, 0, 861, 198, der, y, 861 * PG_K, alto);
-    for (let x = der + 861 * PG_K; x < W; x += tw) if (x > -tw) CX.drawImage(muro, x, y, tw, alto);
-  } else { CX.fillStyle = '#5d5553'; CX.fillRect(0, pie - PG_MURO, W, PG_MURO); }
-  pgDrawMuro112(horizon);
-  pgDrawGate(gx, horizon, progress);
-  /* Banqueta frente al muro + guarnición amarilla. */
+  if (mood > 0.03) { CX.fillStyle = 'rgba(255,70,36,' + (mood * 0.16) + ')'; CX.fillRect(0, 0, W, Math.max(0, piso)); }
+}
+/* El muro, a los dos lados de la fachada. Son dos vueltas de 574 puntos con letreros distintos. */
+function pgDrawMuro(horizon) {
+  const pie = horizon + 12, alto = 198 * PG_K, muro = pgArte('muro'), gx = pgGateScreenX(), y = pie - alto, izq = gx - 196 * PG_K + .6, der = gx + 270 * PG_K - .6;
+  if (!muro) { CX.fillStyle = '#5d5553'; CX.fillRect(0, pie - PG_MURO, W, PG_MURO); return; }
+  const tw = muro.width * PG_K;
+  for (let x = izq - tw; x > -tw; x -= tw) if (x < W) CX.drawImage(muro, x, y, tw, alto);
+  if (der < W) CX.drawImage(muro, 287, 0, 861, 198, der, y, 861 * PG_K, alto);
+  for (let x = der + 861 * PG_K; x < W; x += tw) if (x > -tw) CX.drawImage(muro, x, y, tw, alto);
+}
+/* Banqueta frente al muro + guarnición amarilla, con las torres y los postes de luz. */
+function pgDrawBanqueta(horizon) {
+  const tiles = pgMakeTiles(), pie = horizon + 12;
   if (tiles.banqueta) {
     const tw = 368;
     for (let n = Math.floor(cam.x / tw); n * tw - cam.x < W; n++) {   // en espejo una sí y una no: la unión no se nota
@@ -37328,15 +37383,47 @@ function pgDrawBackdrop(horizon, mood, progress) {
   } else { CX.fillStyle = '#5f5a5c'; CX.fillRect(0, pie, W, 30); }
   pgSombraPie(pie);
   CX.fillStyle = '#b98a34'; CX.fillRect(0, horizon + 40, W, 3); CX.fillStyle = '#4a3a2a'; CX.fillRect(0, horizon + 43, W, 1.5);
-  if (ADAPTIVE.quality >= .66) for (const lx of pgLamparas(gx)) pgBrillo(lx, pie + 14, 60, 14, '#ff9c3c', .42);
+  if (PG_PROC || ADAPTIVE.quality >= .66) for (const lx of pgLamparas(pgGateScreenX())) pgBrillo(lx, pie + 14, 60, 14, '#ff9c3c', .42);
   pgDrawTorres(horizon);
-  /* Postes de luz de la banqueta. */
   for (const wx of PG_POSTES) {
     const px = wx - cam.x; if (px < -80 || px > W + 80) continue;
     pgSuave(px - 6, pie + 27, 13, 3, '0,0,0', .5);
     Atlas.draw('citypx', 'poste_luz', 0, px, pie + 27, 122);
     CX.drawImage(tiles.glow, px - 21, pie - 134, 92, 92);
   }
+}
+function pgDrawBackdrop(horizon, mood, progress) {
+  pgDrawCielo(horizon, mood);
+  pgDrawHeli(horizon);
+  if (PG_PROC) { pgCalleHecha(horizon); pgDrawGate(pgGateScreenX(), horizon, progress); return; }
+  pgDrawMuro(horizon);
+  pgDrawMuro112(horizon);
+  pgDrawGate(pgGateScreenX(), horizon, progress);
+  pgDrawBanqueta(horizon);
+}
+/* V116.4 · La calle ya hecha (dibujando el procesador). Todo lo que está pegado a ella se pinta una vez, por losetas y con las
+   mismas funciones de siempre, poniéndoles la cámara en ese pedazo; en cada cuadro solo se copia lo que se ve. Dos capas:
+   lo que asoma sobre el muro (alambre, torres, postes), con transparencia porque atrás pasa el helicóptero, y de ahí para
+   abajo, opaca. `Y` se mide desde el horizonte. */
+function pgEnLoseta(k, X, Y, w, pinta) {
+  const antes = CX, camX = cam.x, ancho = W;
+  CX = k; W = w / PG_S; cam.x = X / PG_S; k.setTransform(PG_S, 0, 0, PG_S, 0, -Y);
+  try { pinta(); } finally { CX = antes; cam.x = camX; W = ancho; }
+  return Atlas.ready;   // si falta una pintura, esa loseta se rehace
+}
+function pgPintaCalle(k, X, Y, w, opaca) {
+  const v = pgVista(), sx = x => x - cam.x, sy = y => 12 + y * v.f;
+  return pgEnLoseta(k, X, Y, w, () => {
+    if (opaca) { k.fillStyle = '#33407c'; k.fillRect(0, -140, W, 152); }
+    pgDrawMuro(0); pgDrawMuro112(0); pgDrawBanqueta(0);
+    if (opaca) { pgDrawFloor(0, H - v.pie0 + 12); pgLucesFijas(0); drawApocalypseWrecks(sx, sy, 'coche'); pgDrawStreetProps(sx, sy); }
+  });
+}
+function pgCalleHecha(horizon) {
+  const m = CX.getTransform(), ox = Math.round(m.e - cam.x * PG_S), oy = Math.round(m.f + horizon * PG_S), clave = 'calle|' + CV.width + '|' + H;
+  const corte = Math.ceil((13 - PG_MURO) * PG_S), alto = Math.ceil(136 * PG_S), arriba = LZ.capa(clave + '|a', 256, alto + corte, false), abajo = LZ.capa(clave, 256, 256);
+  LZ.pon(CX, arriba, ox, oy - alto, 0, oy - alto, CV.width, oy + corte, (k, X, Y, w) => pgPintaCalle(k, X, Y - alto, w, false));
+  LZ.pon(CX, abajo, ox, oy, 0, oy + corte, CV.width, CV.height, (k, X, Y, w) => pgPintaCalle(k, X, Y, w, true));
 }
 const PG_POSTES = [480, 1200, 2070, 2600];
 /* Sombra del muro sobre la banqueta: lo pega al piso. */
@@ -37384,7 +37471,7 @@ function pgCharco(v) {
   x.restore();
   return PG_CHARCO[v] = c;
 }
-function pgDrawFloor(gy0) {
+function pgDrawFloor(gy0, hasta = H) {   // `hasta`: dónde termina de aclararse la distancia
   const tiles = pgMakeTiles(), v = pgVista(), top = gy0 + 42, G = ARENA.h * v.f - 16;
   CX.fillStyle = '#3d3f47'; CX.fillRect(0, top, W, H - top);
   if (tiles.asfalto) {
@@ -37401,14 +37488,14 @@ function pgDrawFloor(gy0) {
       if (px < -cw || px > W + cw) continue;
       CX.globalAlpha = .55; for (let j = 0; j < n; j++) CX.drawImage(tiles.cruce, px - cw / 2, top + j * th, cw, th); CX.globalAlpha = 1;
     }
-    if (ADAPTIVE.quality >= 0.66) for (const [wx, wy, cual, k] of PG_CHARCOS) {
+    if (PG_PROC || ADAPTIVE.quality >= 0.66) for (const [wx, wy, cual, k] of PG_CHARCOS) {
       const px = wx - cam.x, c = px > -160 && px < W + 160 && pgCharco(cual); if (!c) continue;
       CX.globalAlpha = .82; CX.drawImage(c, px - 115 * k, gy0 + 12 + wy * v.f - 24 * k, 230 * k, 48 * k); CX.globalAlpha = 1;
     }
   }
   /* Distancia: lo lejano se enfría un poco, sin apagar la calle. */
-  if (!pgDrawFloor.g || pgDrawFloor.k !== top + '|' + H) {
-    const dg = pgDrawFloor.g = CX.createLinearGradient(0, top, 0, H); pgDrawFloor.k = top + '|' + H;
+  if (!pgDrawFloor.g || pgDrawFloor.k !== top + '|' + hasta) {
+    const dg = pgDrawFloor.g = CX.createLinearGradient(0, top, 0, hasta); pgDrawFloor.k = top + '|' + hasta;
     dg.addColorStop(0, 'rgba(24,20,44,0.30)'); dg.addColorStop(.4, 'rgba(24,20,44,0.05)'); dg.addColorStop(1, 'rgba(0,0,0,0)');
   }
   CX.fillStyle = pgDrawFloor.g; CX.fillRect(0, top, W, H - top);
@@ -37418,15 +37505,24 @@ function pgDrawFloor(gy0) {
    su foco. Tras las entidades (sobre el fondo y el suelo, antes de coches/props/enemigos): se ve jugando y no tapa HUD ni
    controles. V116.3: cada haz sale de una torre de verdad (antes salían de dos torres pegadas a la pantalla). */
 const PG_VIDA102 = { reflectores: 2, helicoptero: true };
+/* Las que no se mueven: los postes alumbran su pedazo de calle y los charcos devuelven la luz. */
+function pgLucesPostes(horizon) {
+  const pie = horizon + 12;
+  for (const wx of PG_POSTES) { const x = wx - cam.x; if (x > -160 && x < W + 160) { pgHaz(x + 24, pie - 88, x + 30, pie + 74, 66, .26); pgBrillo(x + 30, pie + 64, 62, 16, '#ffb45a', .32); } }
+}
+function pgLucesCharcos(horizon) {
+  for (const [wx, wy, , k] of PG_CHARCOS) { const px = wx - cam.x; if (px > -120 && px < W + 120) pgBrillo(px + 14 * k, horizon + 12 + wy * pgVista().f + 1, 40 * k, 6 * k, '#ffb45a', .2); }
+}
+const pgLucesFijas = horizon => { pgLucesPostes(horizon); pgLucesCharcos(horizon); };
 function pgDrawVida102(horizon) {
-  if (GAME.state === 'TITLE' || ADAPTIVE.quality < .6) return;
+  if (GAME.state === 'TITLE' || (!PG_PROC && ADAPTIVE.quality < .6)) return;
   const t = GAME.tick / 60, pie = horizon + 12, fondo = H - pie;
   const torres = PG_TORRES.map(x => x - cam.x).filter(x => x > -60 && x < W + 60).sort((a, b) => Math.abs(a - W / 2) - Math.abs(b - W / 2)).slice(0, PG_VIDA102.reflectores);
   for (const x of torres) {
     const i = Math.round(x + cam.x) % 7, gx = x + Math.sin(t * .42 + i * 2.4) * 230, gy = pie + fondo * (.42 + .22 * Math.sin(t * .31 + i));
     pgHaz(x + 2, pie - 96, gx, gy, 84, .36); pgBrillo(gx, gy, 78, 20, '#ffeebe', .3);
   }
-  for (const wx of PG_POSTES) { const x = wx - cam.x; if (x > -160 && x < W + 160) { pgHaz(x + 24, pie - 88, x + 30, pie + 74, 66, .26); pgBrillo(x + 30, pie + 64, 62, 16, '#ffb45a', .32); } }
+  if (!PG_PROC) pgLucesPostes(horizon);
   if (PG_VIDA102.helicoptero) { const h = pgHeli(horizon), gx = h.x + 40, gy = pie + fondo * .5; if (gx > -140 && gx < W + 140) { pgHaz(h.x + 10, h.y + 12, gx, gy, 92, .3); pgBrillo(gx, gy, 86, 23, '#cfe2ff', .3); } }
 }
 /* V112 · Pulido del ultimo nivel (Viridiana: «pule mas el ultimo nivel»): el muro deja de ser banda
@@ -37489,15 +37585,16 @@ function pgDrawVida112(horizon, progress) {
   CX.save();
   // charcos de la calle reflejando la luz del muro: un brillo cálido sobre el agua pintada
   CX.globalCompositeOperation = 'lighter';
-  if (ADAPTIVE.quality >= .66) for (const [wx, wy, , k] of PG_CHARCOS) {
-    const px = wx - cam.x; if (px > -120 && px < W + 120) pgBrillo(px + 14 * k, horizon + 12 + wy * pgVista().f + 1, 40 * k, 6 * k, '#ffb45a', .2);
-  }
+  if (!PG_PROC && ADAPTIVE.quality >= .66) pgLucesCharcos(horizon);
   // amanecer que crece con el progreso: resplandor calido bajo, sin lavar la noche
   if (progress > 0.55) {
     const a = Math.min(0.22, (progress - 0.55) * 0.5);
-    const g = CX.createLinearGradient(0, horizon - 60, 0, horizon + 90);
-    g.addColorStop(0, 'rgba(255,150,80,0)'); g.addColorStop(1, 'rgba(255,150,80,' + a + ')');
-    CX.fillStyle = g; CX.fillRect(0, horizon - 60, W, 150);
+    if (PG_PROC) LZ.franjas(CX, '#ff9650', 0, a, 0, (horizon - 60) * PG_S, CV.width, (horizon + 90) * PG_S);
+    else {
+      const g = CX.createLinearGradient(0, horizon - 60, 0, horizon + 90);
+      g.addColorStop(0, 'rgba(255,150,80,0)'); g.addColorStop(1, 'rgba(255,150,80,' + a + ')');
+      CX.fillStyle = g; CX.fillRect(0, horizon - 60, W, 150);
+    }
   }
   CX.restore();
 }
@@ -37555,8 +37652,8 @@ function drawAsiloProps(sx, sy) {
 
 /* V116.1 · Fondo del modo Asilo (de la V68), separado del fondo V75 de la calle: cielo verdoso con luna, silueta
    del asilo con ventanas encendidas, reja del panteón, faroles y loseta. La calle V75/V102/V112 queda intacta. */
-function drawAsiloBackdrop(horizon, mood) {
-  const g = ADAPTIVE.quality < 0.72 ? null : CX.createLinearGradient(0, 0, 0, H);
+function pgAsiloCielo(mood) {   // el degradado de la noche, la luna y su neblina
+  const g = !PG_PROC && ADAPTIVE.quality < 0.72 ? null : CX.createLinearGradient(0, 0, 0, H);
   if (g) {
     g.addColorStop(0, '#040a0e'); g.addColorStop(0.42, '#0d1e1d');
     g.addColorStop(0.72, '#1f111a'); g.addColorStop(1, '#120b14');
@@ -37573,6 +37670,13 @@ function drawAsiloBackdrop(horizon, mood) {
     haze.addColorStop(0, `rgba(105,255,165,${mood * 0.14})`); haze.addColorStop(1, 'rgba(255,74,48,0)');
     CX.fillStyle = haze; CX.fillRect(0, 0, W, H * 0.72);
   }
+}
+function drawAsiloBackdrop(horizon, mood) {
+  if (PG_PROC) {   // V116.4: se pinta una vez (la neblina, cada vez que sube un poco) y luego solo se copia lo que se ve
+    const n = Math.round(mood * 25);
+    LZ.pon(CX, LZ.capa('asilo-cielo|' + CV.width + '|' + H + '|' + n, 512, 256), 0, 0, 0, 0, CV.width, Math.ceil((horizon + 12) * PG_S),
+      (k, X, Y) => { const antes = CX; CX = k; k.setTransform(PG_S, 0, 0, PG_S, -X, -Y); try { pgAsiloCielo(n / 25); } finally { CX = antes; } });
+  } else pgAsiloCielo(mood);
   CX.fillStyle = 'rgba(195,245,225,0.45)';   // estrellas
   for (let i = 0; i < 30; i++) {
     let sx = ((i * 143.7 + 60) - cam.x * 0.02) % W; if (sx < 0) sx += W;
@@ -37597,26 +37701,32 @@ function drawAsiloBackdrop(horizon, mood) {
   for (let fx2 = offFence - 44; fx2 < W + 44; fx2 += 22) CX.fillRect(fx2, horizon - 38, 3, 38);
   CX.fillStyle = 'rgba(24,78,66,.18)'; CX.fillRect(0, 0, W, horizon + 14);
   CX.fillStyle = 'rgba(6,16,18,0.34)'; CX.fillRect(0, 0, W, horizon + 4);   // velo de integración
-  if (ADAPTIVE.quality >= 0.72) drawAsiloLamps(horizon);
+  if (PG_PROC || ADAPTIVE.quality >= 0.72) drawAsiloLamps(horizon);
 }
-function drawAsiloFloor(gy0) {
-  CX.fillStyle = '#171d1f'; CX.fillRect(0, gy0, W, H - gy0);
+function pgAsiloPiso(gy0, fin, hasta) {   // `fin`: hasta dónde se pinta; `hasta`: dónde termina el degradado de la distancia
+  CX.fillStyle = '#171d1f'; CX.fillRect(0, gy0, W, fin - gy0);
   CX.strokeStyle = 'rgba(105,155,140,0.10)'; CX.lineWidth = 1;
   const tw = 74, th = 48;
-  for (let ty = gy0; ty < H + th; ty += th) {
+  for (let ty = gy0; ty < fin + th; ty += th) {
     CX.beginPath(); CX.moveTo(0, ty); CX.lineTo(W, ty); CX.stroke();
   }
-  for (let tx = -((cam.x) % tw); tx < W + tw; tx += tw) {
-    CX.beginPath(); CX.moveTo(tx, gy0); CX.lineTo(tx, H); CX.stroke();
+  for (let tx = -((cam.x) % tw) - (PG_PROC ? tw : 0); tx < W + tw; tx += tw) {
+    CX.beginPath(); CX.moveTo(tx, gy0); CX.lineTo(tx, fin); CX.stroke();
   }
-  const dg = CX.createLinearGradient(0, gy0, 0, H);
+  const dg = CX.createLinearGradient(0, gy0, 0, hasta);
   dg.addColorStop(0, 'rgba(0,0,0,0.55)'); dg.addColorStop(0.5, 'rgba(0,0,0,0.18)'); dg.addColorStop(1, 'rgba(0,0,0,0.28)');
-  CX.fillStyle = dg; CX.fillRect(0, gy0, W, H - gy0);
+  CX.fillStyle = dg; CX.fillRect(0, gy0, W, fin - gy0);
+}
+function drawAsiloFloor(gy0) {
+  if (!PG_PROC) { pgAsiloPiso(gy0, H, H); return; }
+  const m = CX.getTransform(), ox = Math.round(m.e - cam.x * PG_S), oy = Math.round(m.f + gy0 * PG_S);   // V116.4: por losetas, como la calle
+  LZ.pon(CX, LZ.capa('asilo-piso|' + CV.width + '|' + H, 256, 256), ox, oy, 0, oy, CV.width, CV.height, (k, X, Y, w) => pgEnLoseta(k, X, Y, w, () => pgAsiloPiso(0, H * 2, H - pgVista().pie0 + 12)));
 }
 
 function drawWorld() {
   // El título no mueve cámara ni entidades: reutilizar el fondo completo evita
   // repetir gradientes, parallax y mosaicos de suelo en cada frame.
+  if (GAME.state === 'TITLE' && PG_PROC && pgArte('pabellon')) return;   // la pintura del título tapa la pantalla completa
   if (GAME.state === 'TITLE' && TITLE_WORLD_CACHE) {
     CX.drawImage(TITLE_WORLD_CACHE, 0, 0, W, H);
     return;
@@ -37633,14 +37743,15 @@ function drawWorld() {
     drawAsiloFloor(gy0);
   } else {
     pgDrawBackdrop(horizon, mood, progress);
-    pgDrawFloor(gy0);
+    if (!PG_PROC) pgDrawFloor(gy0);   // con el procesador ya va en la calle hecha
     pgDrawVida102(horizon);   // V102: reflectores de torre + helicoptero, tras las entidades
     pgDrawVida112(horizon, progress);   // V112: muro vivo de Puente Grande, tras las entidades
   }
   // proyeccion: mundo (x,y) -> pantalla; la y de la arena se mide desde el pie del muro
   const sy = wy => vista.pie0 + (wy - cam.y) * vista.f;
   const sx = wx => wx - cam.x;
-  if (isAsh) { if (ADAPTIVE.quality >= 0.70) drawAsiloProps(sx, sy); }
+  if (isAsh) { if (PG_PROC || ADAPTIVE.quality >= 0.70) drawAsiloProps(sx, sy); }
+  else if (PG_PROC) { if (GAME.state !== 'TITLE') drawApocalypseWrecks(sx, sy, 'fuego'); }   // los coches y lo demás ya van en la calle
   else {
     if (GAME.state !== 'TITLE' && ADAPTIVE.quality >= 0.70) drawApocalypseWrecks(sx, sy);
     if (GAME.state !== 'TITLE') pgDrawStreetProps(sx, sy);
@@ -37652,10 +37763,7 @@ function drawWorld() {
     const px = sx(b.x), py = sy(b.y);
     CX.save();
     CX.globalAlpha = 0.5 + Math.sin(GAME.tick * 0.3) * 0.15;
-    const rg = CX.createRadialGradient(px, py, 4, px, py, b.rad);
-    rg.addColorStop(0, 'rgba(255,160,40,0.85)'); rg.addColorStop(0.6, 'rgba(255,80,20,0.4)'); rg.addColorStop(1, 'rgba(255,40,0,0)');
-    CX.fillStyle = rg;
-    CX.beginPath(); CX.ellipse(px, py, b.rad, b.rad * 0.5, 0, 0, Math.PI * 2); CX.fill();
+    pgEstampa(pgEstampado('charco', x => { pgRadial(x, 0, 0, 3, 64, [[0, 'rgba(255,160,40,0.85)'], [0.6, 'rgba(255,80,20,0.4)'], [1, 'rgba(255,40,0,0)']]); x.beginPath(); x.ellipse(64, 64, 64, 32, 0, 0, Math.PI * 2); x.fill(); }), px - b.rad, py - b.rad, b.rad * 2, b.rad * 2, 1);
     CX.restore();
     pgFuegoCharco(px, py, b);
   }
@@ -37832,16 +37940,11 @@ function drawWorld() {
     } else if (f.kind === 'light') {
       const r = f.radius * (0.55 + f.t / f.dur * 0.9);
       CX.save(); CX.globalCompositeOperation='lighter'; CX.globalAlpha=alpha*0.72;
-      const glow=CX.createRadialGradient(px,py,1,px,py,r); glow.addColorStop(0,'#fff'); glow.addColorStop(0.18,f.color); glow.addColorStop(1,'rgba(0,0,0,0)');
-      CX.fillStyle=glow; CX.beginPath(); CX.arc(px,py,r,0,Math.PI*2); CX.fill(); CX.restore();
+      pgEstampa(pgEstampado('luz' + f.color, x => { pgRadial(x, 0, 0, 1, 64, [[0, '#fff'], [0.18, f.color], [1, 'rgba(0,0,0,0)']]); x.fillRect(0, 0, 128, 128); }), px - r, py - r, r * 2, r * 2, 1); CX.restore();
     } else if (f.kind === 'smoke') {
       const r=f.radius+f.t*0.18;
       CX.save(); CX.globalAlpha=alpha*f.opacity;
-      const haze=CX.createRadialGradient(px-r*0.22,py-r*0.28,1,px,py,r);
-      haze.addColorStop(0,'rgba(78,65,58,0.62)');
-      haze.addColorStop(0.58,'rgba(53,48,49,0.34)');
-      haze.addColorStop(1,'rgba(38,36,42,0)');
-      CX.fillStyle=haze; CX.beginPath(); CX.arc(px,py,r,0,Math.PI*2); CX.fill(); CX.restore();
+      pgEstampa(pgEstampado('humo', x => { pgRadial(x, -14, -18, 1, 64, [[0, 'rgba(78,65,58,0.62)'], [0.58, 'rgba(53,48,49,0.34)'], [1, 'rgba(38,36,42,0)']]); x.fillRect(0, 0, 128, 128); }), px - r, py - r, r * 2, r * 2, 1); CX.restore();
     } else if (f.kind === 'muzzle') {
       CX.save(); CX.translate(px,py); if (f.face < 0) CX.rotate(Math.PI);
       CX.globalCompositeOperation = 'lighter'; CX.globalAlpha = alpha;
@@ -37879,7 +37982,7 @@ function drawWorld() {
    personajes: con Poder de Fuego Sofía lanzaba soldaditos y la molotov los hacía parpadear dentro del charco. */
 /* Moneda y cristal de experiencia, dibujados una vez a 4 puntos por unidad. */
 let PG_MONEDA = null, PG_GEMA = null;
-function pgLamina(w, h, pinta) { const c = document.createElement('canvas'); c.width = w * 4; c.height = h * 4; const x = c.getContext('2d'); x.scale(4, 4); pinta(x); return c; }
+function pgLamina(w, h, pinta) { const c = document.createElement('canvas'); c.width = w * 4; c.height = h * 4; const x = c.getContext('2d'); x.scale(4, 4); pinta(x); return LZ ? LZ.fija(c) : c; }
 const pgMoneda = () => PG_MONEDA || (PG_MONEDA = pgLamina(16, 16, x => {
   const g = x.createLinearGradient(3, 2, 13, 14); g.addColorStop(0, '#fff3b0'); g.addColorStop(.45, '#ffcf47'); g.addColorStop(1, '#c97a12');
   x.fillStyle = '#7a4508'; x.beginPath(); x.arc(8, 8, 7.6, 0, 7); x.fill(); x.fillStyle = g; x.beginPath(); x.arc(8, 8, 6.7, 0, 7); x.fill();
@@ -37955,9 +38058,7 @@ function pgSofiaApunta(px, by, h, f, giro, alpha) {
 function drawPlayer(sx, sy) {
   const px = sx(P.x), py = sy(P.y);
   // V71 · Contraste de Sofía entre la horda: halo cálido y anillo en el suelo (siempre visible).
-  const halo = CX.createRadialGradient(px, py - 26, 4, px, py - 26, 62);
-  halo.addColorStop(0, 'rgba(255,214,140,0.34)'); halo.addColorStop(0.6, 'rgba(255,170,90,0.14)'); halo.addColorStop(1, 'rgba(255,170,90,0)');
-  CX.fillStyle = halo; CX.beginPath(); CX.arc(px, py - 26, 62, 0, Math.PI * 2); CX.fill();
+  pgEstampa(pgEstampado('halo', x => { pgRadial(x, 0, 0, 4, 64, [[0, 'rgba(255,214,140,0.34)'], [0.6, 'rgba(255,170,90,0.14)'], [1, 'rgba(255,170,90,0)']]); x.fillRect(0, 0, 128, 128); }), px - 62, py - 88, 124, 124, 1);
   CX.strokeStyle = 'rgba(255,214,120,0.85)'; CX.lineWidth = 2.4;
   CX.beginPath(); CX.ellipse(px, py + 3, 24, 7.5, 0, 0, Math.PI * 2); CX.stroke();
   // sombra
@@ -38251,7 +38352,7 @@ const pgVuelve = () => pgMoviles(o => { o.x = o.x1; o.y = o.y1; });
 let last = 0, acc = 0;
 function loop(ts) {
   requestAnimationFrame(loop);
-  if (PG_ANDROID && last && ts > last && ts - last < 10) return;   // V116.4: en pantallas de 120 Hz, 60 cuadros bastan y el teléfono no se calienta
+  if (PG_RITMO ? !PG_RITMO.empieza(ts - last) : PG_ANDROID && last && ts > last && ts - last < 10) return;   // V116.4: en pantallas de 120 Hz, 60 cuadros bastan y el teléfono no se calienta
   if (!last) last = ts;
   const elapsed = Math.min(250, ts - last); last = ts;
   acc += Math.min(50, elapsed);

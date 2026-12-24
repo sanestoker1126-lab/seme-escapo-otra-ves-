@@ -193,11 +193,7 @@
     const vw = Math.max(1, root.innerWidth || 1280), vh = Math.max(1, root.innerHeight || 720);
     const nativeDpr = root.devicePixelRatio || 1;
     if (LIGERO) {
-      // V116.4 · Dibuja el procesador: cada píxel cuesta. 1,3 Mpx (0,9 con poca memoria) a calidad completa; en un teléfono
-      // de 919 × 432 son 1654 × 778, más nítido que los 1112 × 523 a los que caía la V116.3. MÁXIMA y 4K piden más.
-      const mem = root.navigator.deviceMemory || 4, extra = ropt.quality === '4k' ? 1.5 : ropt.quality === 'alta' ? 1.2 : 1;
-      const pixels = (mem > 4 ? 1300000 : 900000) * extra;
-      dpr = Math.max(.6, Math.min(nativeDpr, 1.8 * Math.sqrt(extra), Math.sqrt(pixels / (vw * vh))) * qRes);
+      dpr = Math.max(.6, LZ.densidad(vw, vh, ropt.quality) * qRes);   // V116.4 · dibuja el procesador
     } else if (ropt.quality === '4k') {
       // Modo 4K ULTRA (V65): supersampling hasta ~8.29 MP (3840x2160) con límite seguro de 4096px por lado.
       const uhdDpr = Math.sqrt((3840 * 2160) / (vw * vh));

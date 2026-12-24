@@ -135,7 +135,7 @@
         return e;
       }
     }
-    if (l.length > 260) l.length = 130;
+    if (l.length > 260) for (const e of l.splice(130)) if (e.c) bytes -= e.w * e.h * 4;   // sin descontarlas, la cuenta crecía sola hasta el tope y se tiraba todo en cada cuadro
     const e = { sx, sy, sw, sh, w, h, esp, c: null, uso: 0, veces: 0 };
     l.push(e);
     return e;
@@ -394,6 +394,62 @@
     x.setTransform(m);
   }
 
+  /* ---------- 5 · Resolución y ritmo cuando dibuja el procesador ----------
+     Los usan el juego principal (main.js, render.js) y Puente Grande. Cada cambio de resolución obliga a rehacer los fondos
+     guardados: no puede subir y bajar de a poquito como con la gráfica. Hay cuatro medidas (NIVELES). Se empieza en la última
+     que aguantó este teléfono; baja si va lento más de un segundo seguido, y sube solo si al hilo le sobra la mitad del
+     tiempo durante un buen rato, sin volver en esta sesión a una que ya no aguantó. */
+  const NIVELES = [1, 0.83, 0.68, 0.55];
+  /** Puntos del lienzo por punto de la pantalla, a calidad completa: cada píxel cuesta. 1,3 Mpx (0,9 con poca memoria); en un
+      teléfono de 919 × 432 son 1654 × 778, más nítido que los 1112 × 523 a los que caía la V116.3. MÁXIMA y 4K piden más. */
+  function densidad(vw, vh, calidad) {
+    const extra = calidad === '4k' ? 1.5 : calidad === 'alta' ? 1.2 : 1, pixels = ((nav.deviceMemory || 4) > 4 ? 1300000 : 900000) * extra;
+    return Math.min(root.devicePixelRatio || 1, 1.8 * Math.sqrt(extra), Math.sqrt(pixels / (vw * vh)));
+  }
+  /** `clave`: dónde se guarda la medida que aguantó; `otra`: de dónde se toma la primera vez. */
+  function ritmo(clave, otra) {
+    let nivel = 1, techo = 0, lento = 0, holgado = 0, ocupado = 0, mitad = false, espera60 = 12000, volvio = 0, quieto = 0, inicio = 0;
+    try { for (const k of [otra, clave]) { const g = k ? root.localStorage.getItem(k) : null; if (g !== null && NIVELES[+g]) nivel = +g; } } catch (e) { /* sin almacenamiento */ }
+    // Cuánto trabaja de verdad el hilo en cada cuadro: este mensaje llega cuando el navegador ya terminó de pintarlo.
+    const canal = typeof root.MessageChannel === 'function' ? new root.MessageChannel() : null;
+    if (canal) canal.port1.onmessage = () => { ocupado += (Math.min(100, root.performance.now() - inicio) - ocupado) * 0.05; };
+    return {
+      get calidad() { return NIVELES[nivel]; }, get nivel() { return nivel; }, get mitad() { return mitad; }, get ocupado() { return ocupado; }, set ocupado(v) { ocupado = v; },
+      /** Al llegar un cuadro, `ms` después del anterior: false si toca saltárselo. En una pantalla de 120 Hz el navegador pide 120
+          por segundo; la simulación es de 60, y dibujar el doble solo calienta el teléfono y deja la mitad del tiempo a cada uno.
+          Los límites caen lejos de los múltiplos de 8,3, 11,1 y 16,7 ms: justo en uno, el reloj lo pasaría a veces sí y a veces no. */
+      empieza(ms) { if (ms > 0 && ms < (mitad ? 21 : 10)) return false; if (canal) { inicio = root.performance.now(); canal.port2.postMessage(0); } return true; },
+      /** Cada cuadro de una partida: lo que tardó, su promedio y la hora. Devuelve la calidad nueva, '30' o '60' si cambió el
+          ritmo, o null si todo sigue igual. `cargando`: al entrar a un tramo no se juzga. */
+      mide(ms, ema, ahora, cargando) {
+        if (cargando || ms > 200) { lento = holgado = 0; return null; }
+        if (mitad) {   // dibujando un cuadro sí y uno no: regresa a 60 cuando al hilo le sobra tiempo de verdad
+          holgado = !(ocupado > 0) || ocupado > 14 ? 0 : ocupado < 12 ? holgado + ms : holgado;
+          if (holgado <= espera60) return null;
+          mitad = false; volvio = ahora; lento = holgado = 0; quieto = ahora + 1500; return '60';
+        }
+        const ultimo = nivel === NIVELES.length - 1;
+        if (ema > (ultimo ? 21 : 19.6)) { lento += ms; holgado = 0; }   // 21: uno de cada cuatro cuadros llega tarde
+        else if (ema < 17.8 && ocupado > 0 && ocupado < 8) { holgado += ms; lento = 0; }
+        else { lento = ultimo ? Math.max(0, lento - ms) : 0; holgado = 0; }   // en la última, los ratos malos se van sumando: ir y venir entre 40 y 55 también cansa
+        if (ahora < quieto) return null;
+        /* Ni en la medida más ligera alcanza para 60: mejor 30 parejos que brincar entre 30 y 50, que es lo que se siente
+           trabado. Si al volver a 60 no aguanta ni 20 s, la siguiente vez espera el doble antes de intentarlo. */
+        if (ultimo && lento > 2000) {
+          mitad = true; if (volvio && ahora - volvio < 20000) espera60 = Math.min(120000, espera60 * 2);
+          lento = holgado = 0; return '30';
+        }
+        let n = nivel;
+        if (lento > 1200) { n = Math.min(NIVELES.length - 1, nivel + (ema > 28 ? 2 : 1)); if (n !== nivel) techo = Math.max(techo, nivel + 1); }
+        else if (holgado > 15000 && nivel > techo) n = nivel - 1;
+        if (n === nivel) return null;
+        nivel = n; lento = holgado = 0; quieto = ahora + 3500;
+        try { root.localStorage.setItem(clave, String(n)); } catch (e) { /* sin almacenamiento */ }
+        return NIVELES[n];
+      }
+    };
+  }
+
   /** Al empezar cada cuadro: abre el presupuesto de dibujos nuevos. */
   function nuevoCuadro() { hora = ++cuadro; gasto = 0; if (bytes > TOPE) limpia(); }
   function vacia() { for (const im of listas) im.lzCopias = null; listas.clear(); capas.clear(); sueltas.clear(); bytes = 0; }
@@ -401,7 +457,7 @@
   NS.Lienzo = {
     MODOS, CLAVE, pedido: PEDIDO, procesador: PROCESADOR, android: ANDROID,
     mapea, suelta, conMapa,
-    prepara, nuevoCuadro, fija, vacia, sello, clava, recorta, capa, pon, ponA, tiras, imagen, franjas, renglones, dibuja,
+    prepara, nuevoCuadro, fija, vacia, sello, clava, recorta, capa, pon, ponA, tiras, imagen, franjas, renglones, dibuja, NIVELES, densidad, ritmo,
     medidas: () => Object.assign({ mb: Math.round(bytes / 104857.6) / 10, mapas: mapas.size, mapasMB: Math.round(pesoMapas / 1048576), capas: capas.size, modo: PROCESADOR ? 'procesador' : 'grafica' }, cuenta)
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

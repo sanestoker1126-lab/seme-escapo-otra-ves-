@@ -97,7 +97,7 @@ test('mando de consola: palanca, A sostenido, B esquiva, START pausa y menús co
 });
 
 test('la página carga el mando antes del juego y los paneles después, y todo queda sin conexión', () => {
-  const html = lee('puente_grande_sobrevive.html'), sw = lee('sw.js');
+  const html = lee('puente_grande_sobrevive.html'), sw = lee('sw.js').replace(/"/g, "'");
   const a = html.indexOf('js/app/puente_mando.js?v='), b = html.indexOf('const Input = {'), c = html.indexOf('js/app/puente_ui.js?v='); assert.ok(a > 0 && a < b && b < c);
   for (const f of html.match(/(?:js|css)\/[\w/.]+\?v=[\d.]+/g)) assert.ok(sw.includes("'" + f + "'"), f + ' falta en sw.js');
   for (const f of ['golpe', 'kick', 'dash', 'sierra', 'boom']) { assert.ok(fs.existsSync(path.join(__dirname, '../assets/ui', f + '.svg'))); assert.ok(sw.includes(`'assets/ui/${f}.svg'`), f); }

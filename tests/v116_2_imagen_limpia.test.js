@@ -49,7 +49,7 @@ ok(/if \(!ropt\.adornos \|\| !G\.world \|\| G\.room\) return;/.test(render) && /
 ok(/touch \? \(mem > 4 \? 2600000 : 1200000\)/.test(render) && /Math\.min\(touch \? 2\.2 : 2,/.test(render), 'teléfono con 2,6 / 1,2 millones de píxeles y tope 2,2');
 
 /* 4 · Puente Grande */
-ok(/CX\.imageSmoothingEnabled = true;\n  CX\.miterLimit/.test(puente) && !/CX\.imageSmoothingEnabled = false/.test(puente), 'Puente Grande amplía los dibujos con suavizado');
+ok(/CX\.imageSmoothingEnabled = true;\n  CX\.miterLimit/.test(puente) && (puente.match(/CX\.imageSmoothingEnabled = false/g) || []).length === 1 && /CX\.imageSmoothingEnabled = false/.test(puente.slice(puente.indexOf('function pgHaz('), puente.indexOf('function pgHaz(') + 1800)), 'Puente Grande amplía los dibujos con suavizado (menos la luz difusa de los reflectores, que ya sale a su medida)');
 ok(/function pgSuave\(/.test(puente) && !/CX\.fillStyle = 'rgba\(0,0,0,\s*0?\.\d+\)';\s*(CX\.beginPath\(\); )?\n?\s*CX\.beginPath\(\); CX\.ellipse/.test(puente), 'sombras de orilla suave, sin óvalos negros de borde duro');
 { const i = puente.indexOf('  pgDrawMuro112(horizon);\n  pgDrawGate('), f = puente.slice(puente.indexOf('function pgDrawMuro112('), puente.indexOf('function pgDrawVida112('));
   ok(i > 0 && /mural grande: sol pintado/.test(f) && /alambre de puas/.test(f), 'el mural y el alambre se pintan con el muro, detrás de la puerta y del letrero'); }
