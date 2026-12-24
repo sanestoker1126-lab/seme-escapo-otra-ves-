@@ -1,0 +1,49 @@
+# Golpes con dibujo distinto por ronda (tools/variedad.mjs). dedo = persona simulada con Golpe, Patada y Especial, sin comandos; cpu = Normal
+## 11.ª entrega
+dedo: 5.9 dibujos distintos por ronda; los tres más repetidos son el 80 % de los golpes
+cpu: 5.7 dibujos distintos por ronda; los tres más repetidos son el 85 % de los golpes
+## 12.ª entrega
+luchador                 dedo: dibujos/ronda  top3   golpes | cpu: dibujos/ronda  top3   golpes
+pocheche_tijeras                8.1       58 %      30    |        9.6       54 %      25
+mateo                           8.4       56 %      31    |        7.8       59 %      22
+personaje_maestro               8.4       56 %      25    |        9.5       56 %      22
+cadena                          8.5       63 %      22    |        6.5       74 %      14
+personaje_complementario        8.5       59 %      27    |        8.4       59 %      19
+mecanico                        8.9       56 %      31    |        9.8       56 %      20
+peleadora                       9.1       56 %      24    |       10.0       52 %      23
+garravas                        9.3       55 %      25    |        8.9       57 %      20
+el_prisionero                   9.3       54 %      31    |        9.4       56 %      22
+joven_kof                       9.4       53 %      28    |        9.1       55 %      22
+el_patron                       9.5       54 %      28    |       10.6       49 %      24
+wasita                          9.6       52 %      34    |        8.5       53 %      26
+el_aedillo                      9.6       56 %      31    |        9.6       51 %      23
+el_paisa_sistem                 9.8       53 %      31    |        9.4       50 %      19
+wasirris                        9.9       53 %      34    |       10.1       52 %      20
+morado                          9.9       55 %      29    |       10.0       56 %      20
+sofi                            9.9       54 %      28    |       10.8       48 %      19
+cartel                         10.1       51 %      39    |        9.6       56 %      24
+warriza_wasa                   10.1       54 %      32    |        9.6       51 %      23
+personaje_08                   10.4       50 %      36    |        9.9       53 %      25
+cochibomba                     10.4       56 %      35    |        8.6       56 %      18
+gordo                          10.4       50 %      30    |        9.5       52 %      25
+valentina_niebla               10.5       56 %      41    |        9.5       51 %      22
+morado_urbano                  10.8       45 %      28    |       11.9       41 %      21
+marta_tere                     10.8       57 %      38    |        9.5       59 %      25
+carmesi                        10.9       48 %      31    |       10.3       54 %      20
+calavera                       11.0       49 %      32    |       10.6       50 %      23
+negrito_nito                   11.0       50 %      33    |       10.0       50 %      20
+el_dengue                      11.0       53 %      40    |       10.3       53 %      28
+diego_cancha                   11.1       49 %      28    |       10.6       49 %      20
+semillas                       11.1       50 %      29    |       10.1       50 %      19
+bigotes                        11.1       51 %      41    |        9.6       53 %      18
+chimuelo                       11.3       49 %      32    |       10.4       52 %      26
+tatuado                        11.4       47 %      31    |       11.6       48 %      24
+luchador_v2                    11.4       50 %      37    |       10.4       49 %      22
+don_garras                     11.4       47 %      36    |        9.1       49 %      18
+tobi                           12.1       44 %      27    |       12.0       48 %      24
+nadia                          12.1       45 %      34    |        9.5       55 %      17
+regente                        12.1       46 %      33    |        9.5       53 %      21
+gasu_harlequin                 12.8       47 %      35    |       10.1       50 %      21
+pocheche                       13.9       39 %      31    |       11.3       44 %      18
+dedo: 10.4 dibujos distintos por ronda (mediana 10.4); los tres más repetidos son el 52 % de los golpes
+cpu: 9.8 dibujos distintos por ronda (mediana 9.6); los tres más repetidos son el 53 % de los golpes

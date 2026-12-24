@@ -20,7 +20,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const gi = args.indexOf('--guardar'), OUT = gi >= 0 ? path.resolve(args[gi + 1]) : null;
 const suites = [
-  ['distancia_test', []], ['audit', []], ['vestia_test', []], ['golpes_nuevos_test', []], ['trajes_test', []], ['tempo_test', []],
+  ['distancia_test', []], ['variedad_test', []], ['audit', []], ['vestia_test', []], ['golpes_nuevos_test', []], ['trajes_test', []], ['tempo_test', []],
   ['estilos_test', args.includes('--completo') ? [] : ['--rapido']],
   ['tobi_combo_test', []], ['toker_combo_test', []], ['special_flurry_test', []], ['sequence_audio_test', []],
   ['max_aura_taunts_test', []], ['cache_uncaught_test', []], ['impact_vfx_test', []], ['voces_test', []],

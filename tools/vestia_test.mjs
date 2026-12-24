@@ -99,12 +99,13 @@ const aereo = (boton, tr, opts, dist = 110, espera = 24) => libre(opts || null, 
   // chispa con dibujo y sonido en el MISMO paso del golpe (el sonido de cada tipo lo reproduce tools/chispa_sonido_test.mjs)
   const spark = J("data/fx_library.json").hitsparks, SND = ["light", "heavy", "head"];
   for (const [n, g] of [["zarpazo", z && z.log.golpe], ["patada", k.log.golpe]]) ok(g && g.fx.some(x => spark[x] && spark[x].anim) && g.ev.some(e => SND.includes(e)), `${n}: chispa (${g && g.fx.join()}) y sonido (${g && g.ev.join()}) en el paso del golpe`);
-  // 2026-12-22c: en su forma normal pega en el aire con su propio dibujo de salto (tools/golpes_salto.py); los del modo, nunca
-  ok([n, np].every(r => r.log.moves[0] === "j_salto" && r.log.moves.every(m => m === "j_salto")), `en su forma normal su golpe de salto es el propio con los dos botones (${np.log.moves}, ${n.log.moves}); los del Modo Vestía no salen`); }
+  // 2026-12-22c: en su forma normal pega en el aire con su propio dibujo de salto (tools/golpes_salto.py); los del modo, nunca.
+  // 2026-12-23: y la patada tiene el suyo (tools/golpes_propios.py)
+  ok(np.log.moves.join() === "j_salto" && n.log.moves.join() === "j_patada", `en su forma normal cada botón saca su golpe de salto propio (${np.log.moves}, ${n.log.moves}); los del Modo Vestía no salen`); }
 // 8 · reglas de antes (Reto contra un teléfono viejo)
 r = libre({ vestiaAuto: false }, (m, paso) => { vida(m.fighters[0], 0.3); for (let i = 0; i < 200; i++) paso(); });
 ok(!r.f.transformed && !r.log.moves.length, "vestiaAuto:false -> no se transforma sola");
-ok(aereo("kickPress", true, { vestiaAuto: false }).log.moves.every(m => m === "j_salto"), "vestiaAuto:false -> en el aire, ninguno de los golpes del Modo Vestía");
+ok(aereo("kickPress", true, { vestiaAuto: false }).log.moves.every(m => m === "j_patada"), "vestiaAuto:false -> en el aire, ninguno de los golpes del Modo Vestía");
 r = libre({ vestiaAuto: false }, (m, paso, log) => { const f = m.fighters[0]; f.meter = 200; for (const s of QCF2K) { paso({ x: s.x ? f.facing : 0, down: !!s.down, kickPress: !!s.kickPress }); paso(); } log.t0 = m.tick; for (let i = 0; i < 300; i++){ paso(); if (f.transformed && log.fin == null) log.fin = f.move; } });
 ok(r.f.transformed && r.log.fin === null, "vestiaAuto:false -> con el comando queda transformada al TERMINAR el golpe, como antes");
 // 9 · peleas completas de la CPU
@@ -125,5 +126,5 @@ ok(r.f.transformed && r.log.fin === null, "vestiaAuto:false -> con el comando qu
   ok(w === A.columns * A.cell.w && h === A.rows * A.cell.h && crypto.createHash("sha256").update(b).digest("hex") === A.sha256, `hoja ${w}×${h} = ${A.columns}×${A.rows} celdas y su SHA-256 es el de los datos`);
   const cv = Object.entries(c.clips).filter(([, x]) => x.atlas === "vestia_real"), max = Math.max(...cv.flatMap(([, x]) => x.frames));
   ok(max < A.columns * A.rows && ["guard_stand_vestia", "dizzy_vestia", "atk_airp_vestia", "atk_airk_vestia"].every(k => c.clips[k]), `${cv.length} clips de Modo Vestía; el cuadro mayor (${max}) cabe en la hoja`);
-  ok(c.autoTransform.hpBelow === 0.5 && c.autoTransform.move === "modo_vestia" && c.inputs.airVestia.punch === "j_punch" && c.inputs.airVestia.kick === "j_kick" && JSON.stringify(c.inputs.air) === '{"punch":"j_salto"}', "datos: media vida (0.5); los golpes aéreos del modo, solo en airVestia"); }
+  ok(c.autoTransform.hpBelow === 0.5 && c.autoTransform.move === "modo_vestia" && c.inputs.airVestia.punch === "j_punch" && c.inputs.airVestia.kick === "j_kick" && JSON.stringify(c.inputs.air) === '{"punch":"j_salto","kick":"j_patada"}', "datos: media vida (0.5); los golpes aéreos del modo, solo en airVestia"); }
 console.log(fails ? `FALLAS: ${fails}` : "TODO OK"); process.exit(fails ? 1 : 0);

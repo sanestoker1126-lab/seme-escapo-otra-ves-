@@ -1,0 +1,30 @@
+OK    sin errores metidos la prueba pasa []
+DETECTADO  1. la cadena no sigue al apretar otra vez         FALLA cuatro toques seguidos al mismo botón, pegados: 2.0 dibujos distintos de media; con la cadena apagada, 1.0: person
+DETECTADO  2. con toques lentos la cadena se corta           FALLA con toques lentos (el golpe ya terminó) la cadena sigue: 1.2 dibujos distintos de media
+DETECTADO  3. la cadena se salta un golpe y se queda en tres FALLA y los cuatro golpes conectan: 48 de 82 cadenas pegados y 48 de 82 a 60 px (antes de escoger el que llega: 46): per
+DETECTADO  4. el paso no cuenta lo que resbala el rival      FALLA y los cuatro golpes conectan: 79 de 82 cadenas pegados y 73 de 82 a 60 px (antes de escoger el que llega: 46): die
+DETECTADO  5. en la esquina no cuenta que quien pega resbala FALLA también en la esquina 81 de 82, contra la guardia 82 de 82, en Modo Vestía 2 de 2: diego_cancha.punch en la esquin
+DETECTADO  6. el puño largo de Cachorro no deja seguir       FALLA y los cuatro golpes conectan: 79 de 82 cadenas pegados y 79 de 82 a 60 px (antes de escoger el que llega: 46): per
+DETECTADO  7. Comandos enseña un daño de cadena que no es    FALLA el daño de la cadena que enseña la pantalla Comandos es el del combate (82 de 82 comparadas): personaje_08.punch: 
+DETECTADO  8. el alcance cuenta de más lo que avanza el golpe FALLA el alcance que calcula el juego es el que tiene el golpe, ±8 px, en los 38 que avanzan (antes 5-24 px de más): per
+DETECTADO  9. los golpes de cerca nunca salen                FALLA pegados sale el golpe de cerca y de lejos el normal (39 golpes de cerca): personaje_08.rodillazo: kick, wasirris.r
+DETECTADO 10. los golpes de cerca salen también de lejos     FALLA pegados sale el golpe de cerca y de lejos el normal (39 golpes de cerca): personaje_08: rodillazo, wasirris: rodil
+DETECTADO 11. Especial ignora la dirección                   FALLA Especial con →, ↓ o ← da ataques distintos: 0 de 41 luchadores tienen dos o más: personaje_08 f: fireball, persona
+DETECTADO 12. golpeado agachado mide como agachado           FALLA golpeado agachado mide 96 px y no 96: puños y patadas de pie que le pasan por encima, 32; con 96 px, 32
+DETECTADO 13. la rodada se congela en un cuadro              FALLA la rodada gira (antes era un solo cuadro del salto, congelado): personaje_08 roll:0, wasirris roll:0, valentina_ni
+DETECTADO 14. la rodada usa el dibujo del salto              FALLA la rodada gira (antes era un solo cuadro del salto, congelado): personaje_08 jump_mobility:0, wasirris jump_mobili
+DETECTADO 15. ↓ + botón ya no da el golpe agachado           FALLA a media cadena, ↓ + botón saca el golpe agachado (0 de 30 que lo tienen): wasirris punch·rodillazo ≠ barrida_libre
+DETECTADO 16. una cadena repite el mismo golpe               FALLA las cadenas de Puño y de Patada traen 4 golpes, cada uno con otro dibujo al pegar: tobi.punch
+DETECTADO 17. una cadena de solo tres golpes                 FALLA las cadenas de Puño y de Patada traen 4 golpes, cada uno con otro dibujo al pegar: sofi.kick
+DETECTADO 18. un botón apunta a un golpe que no existe       TypeError: Cannot read properties of undefined (reading 'activeIdx')
+DETECTADO 19. un cuadro fuera de la hoja                     FALLA todo botón apunta a un golpe que existe y todo cuadro está dentro de su hoja (44 fichas): regente/roll cuadro fuer
+DETECTADO 20. un golpe nuevo sin botón                       FALLA ningún golpe nuevo se quedó sin botón: tobi.torbellino
+DETECTADO 21. un especial nuevo que no pega                  FALLA los 8 especiales armados con los cuadros encontrados salen con su comando y pegan a 90 px: pocheche.cuerpo_pesado:
+DETECTADO 22. sin clip de guardia de pie                     FALLA los 41 y los trajes tienen guardia de pie, rodar, paso atrás, golpeado de pie y agachado, caída, tirado, levantars
+DETECTADO 23. la guardia de pie es la agachada               FALLA los 41 y los trajes tienen guardia de pie, rodar, paso atrás, golpeado de pie y agachado, caída, tirado, levantars
+DETECTADO 24. parado con el dibujo de tirado                 FALLA nadie se dibuja tirado en el piso cuando está de pie o agachado: gordo.idle
+DETECTADO 25. golpeado de pie con el dibujo de tirado        FALLA nadie se dibuja tirado en el piso cuando está de pie o agachado: morado.hurt
+DETECTADO 26. la guardia agachada vuelve a empezar           FALLA los 41 y los trajes tienen guardia de pie, rodar, paso atrás, golpeado de pie y agachado, caída, tirado, levantars
+DETECTADO 27. activa un especial levantándose del piso       FALLA al activar un especial o súper nadie se dibuja levantándose del piso: nadia.special = recovery_pose
+DETECTADO 28. activa con un cuadro que no existe             FALLA al activar un especial o súper nadie se dibuja levantándose del piso: tatuado.super fuera
+TODO DETECTADO: 28 de 28

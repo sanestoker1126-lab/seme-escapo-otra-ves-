@@ -1,0 +1,35 @@
+OK           rc=0     26.9 s  distancia_test             TODO OK — ataques a distancia y botón Especial
+OK           rc=0      1.7 s  variedad_test              TODO OK
+OK           rc=0      7.0 s  audit                      PROBLEMAS: 0
+OK           rc=0      2.0 s  vestia_test                TODO OK
+OK           rc=0      0.1 s  golpes_nuevos_test         TODO OK
+OK           rc=0      3.4 s  trajes_test                TODO OK
+OK           rc=0      0.2 s  tempo_test                 TODO OK
+OK           rc=0    143.2 s  estilos_test               TODO OK
+OK           rc=0      0.3 s  tobi_combo_test            TODO OK
+OK           rc=0      0.3 s  toker_combo_test           TODO OK
+OK           rc=0      0.5 s  special_flurry_test        TODO OK — ráfagas multigolpe y doble duración validadas
+OK           rc=0      0.2 s  sequence_audio_test        TODO OK — audio dinámico de secuencias activas validado
+OK           rc=0      0.5 s  max_aura_taunts_test       TODO OK — brillo MAX ceñido al cuerpo y burlas de activación verificadas
+OK           rc=0      2.3 s  cache_uncaught_test        ALL CACHE & UNCAUGHT CHECKS PASSED.
+OK           rc=0      0.6 s  impact_vfx_test            TODO OK — partículas explosivas y de impacto cinemáticas validadas
+OK           rc=0      7.5 s  voces_test                 TODO OK
+OK           rc=0      0.2 s  musica_test                TODO OK
+OK           rc=0      4.6 s  chispa_sonido_test         TODO OK
+OK           rc=0     13.1 s  voces_v2_test              TODO OK
+OK           rc=0     13.4 s  efectos_v2_test            TODO OK
+OK           rc=0      5.4 s  barra_cargas_test          TODO OK
+OK           rc=0      0.1 s  resplandor_test            TODO OK — resplandores reducibles sin tocar la simulación
+OK           rc=0      0.4 s  velocidad_test             TODO OK — velocidad del combate y número sobre el rival
+OK           rc=0      0.5 s  suavizado_test             TODO OK — suavizado, reloj del dibujo y velocidad en el Reto Bluetooth
+OK           rc=0      3.5 s  acabado_test               TODO OK — calidad gráfica (nitidez, red de seguridad con memoria, luz de escenario, sombra
+OK           rc=0      2.1 s  respuesta_test             TODO OK
+OK           rc=0    189.5 s  navegador_humo --capturas qa/runs/2026-12-24/capturas TODO OK — el juego arranca y pelea en Chromium real
+OK           rc=0     63.8 s  reto_bt_navegador          TODO OK — Reto Bluetooth entre versiones (dos pestañas)
+OK           rc=0     70.0 s  acabado_navegador --capturas qa/runs/2026-12-24/capturas TODO OK — calidad gráfica en Chromium real: nitidez, luz de escenario, Ahorro, red de segu
+OK           rc=0     29.8 s  respuesta_navegador --capturas qa/runs/2026-12-24/capturas TODO OK
+OK           rc=0     21.0 s  distancia_navegador --capturas qa/runs/2026-12-24/capturas TODO OK — ataques a distancia en Chromium
+OK           rc=0     27.4 s  pantallas_navegador        RESULTADO: TODO OK
+
+Node v22.23.5 · 2026-12-24T17:15:07.424Z
+TODAS LAS SUITES EJECUTADAS PASARON

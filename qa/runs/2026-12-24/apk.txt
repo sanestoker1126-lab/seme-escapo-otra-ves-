@@ -1,0 +1,11 @@
+# APK debug, 12.ª entrega (más golpes por personaje, cadenas de 4, estados propios, protocolo de red 5). Copia limpia del proyecto:
+#   ANDROID_HOME=<sdk> ./gradlew --no-daemon --offline assembleDebug   (Gradle 9.3.1, AGP 9.1.1, build-tools 36.0.0)
+BUILD SUCCESSFUL in 34s
+34 actionable tasks: 4 executed, 30 up-to-date
+
+package: name='mx.legendofpresos.juego' versionCode='4' versionName='2026.12.15b' compileSdkVersion='35'
+tamaño: 131654070 bytes
+sha256: b62bc768f19773b50f6e60dd82ea34fb36e311c41f8be021ab57090d059ab5e2
+Signer #1 certificate SHA-256 digest: 584ad3135452b8a4564e35abb7be3a9899ba0533b1b37e8c333504bb19ea5ee0
+assets/: 786 entradas (50 más que la 11.ª: hojas de los estados y golpes nuevos); distintas del proyecto: 0; sin origen: 0
+NO probado en un teléfono (no hay dispositivo ni ADB en este entorno).

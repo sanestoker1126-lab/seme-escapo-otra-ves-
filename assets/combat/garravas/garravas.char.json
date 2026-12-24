@@ -27,6 +27,21 @@
         "y": 0.974359
       },
       "sha256": "e48fedfe62caf72a45da8978ad313445c4b2e467bbb8881b439408d02a0dd843"
+    },
+    "cuadros": {
+      "file": "garravas_cuadros.png",
+      "columns": 3,
+      "rows": 1,
+      "cell": {
+        "w": 170,
+        "h": 169
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.988166
+      },
+      "sha256": "7d12f726f8cc1ddc67f8ae72632bf62caee29da967b8c51da512c2f18829d67f",
+      "source": "tools/cuadros_estado.py: celdas propias, limpias o derivadas"
     }
   },
   "style": {
@@ -81,12 +96,14 @@
     },
     "crouch_guard": {
       "atlas": "base",
-      "fps": 8,
-      "loop": false,
+      "fps": 15,
       "frames": [
-        18
+        29,
+        60
       ],
-      "_src": "cuadros [18] de la entrega"
+      "loop": false,
+      "hold": true,
+      "_doc": "tools/cuadros_estado.py"
     },
     "jump_mobility": {
       "atlas": "base",
@@ -110,25 +127,34 @@
       "_src": "cuadros [48] de la entrega"
     },
     "damage_fall": {
-      "atlas": "base",
+      "atlas": "cuadros",
       "fps": 10,
-      "loop": false,
       "frames": [
-        57,
-        58,
-        59
+        0,
+        1,
+        2,
+        2
       ],
-      "_src": "cuadros [56, 57, 58] de la entrega"
+      "loop": false,
+      "_src": [
+        "base:49",
+        "base:49 girada(-35, 6)",
+        "base:70",
+        "base:70"
+      ],
+      "_doc": "tools/cuadros_estado.py",
+      "_derivado": "PROVISIONAL: sale de un cuadro suyo girado, doblado o ajustado; no hay arte propio de este estado. TODO: VERIFICAR / sustituir"
     },
     "down": {
       "atlas": "base",
       "fps": 10,
+      "frames": [
+        70
+      ],
+      "loop": false,
       "hold": true,
       "lying": true,
-      "frames": [
-        59
-      ],
-      "_src": "cuadros [58] de la entrega"
+      "_doc": "tools/cuadros_estado.py"
     },
     "ko_fall": {
       "atlas": "base",
@@ -322,6 +348,97 @@
         49
       ],
       "_doc": "Consolidación (injerto 2026-12-13): bucle de mareo con cuadros existentes de recibir golpe / guardia."
+    },
+    "guard_stand": {
+      "atlas": "base",
+      "fps": 15,
+      "frames": [
+        56
+      ],
+      "loop": false,
+      "hold": true,
+      "_doc": "tools/cuadros_estado.py"
+    },
+    "backdash": {
+      "atlas": "base",
+      "fps": 12,
+      "frames": [
+        60,
+        29,
+        48
+      ],
+      "loop": false,
+      "hold": true,
+      "_doc": "tools/cuadros_estado.py"
+    },
+    "roll": {
+      "atlas": "base",
+      "fps": 10,
+      "frames": [
+        29,
+        61,
+        61,
+        60
+      ],
+      "loop": false,
+      "hold": true,
+      "_doc": "tools/cuadros_estado.py"
+    },
+    "hurt_crouch": {
+      "atlas": "base",
+      "fps": 12,
+      "frames": [
+        57,
+        58
+      ],
+      "loop": false,
+      "hold": true,
+      "_doc": "tools/cuadros_estado.py"
+    },
+    "propio_patada_garra": {
+      "atlas": "base",
+      "fps": 14,
+      "frames": [
+        4,
+        30,
+        23,
+        4
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: celdas de su propia hoja"
+    },
+    "propio_zarpazo_alto": {
+      "atlas": "base",
+      "fps": 14,
+      "frames": [
+        51,
+        29,
+        29
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: celdas de su propia hoja"
+    },
+    "propio_zarpa_baja": {
+      "atlas": "base",
+      "fps": 14,
+      "frames": [
+        29,
+        18,
+        29
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: celdas de su propia hoja"
+    },
+    "propio_coletazo": {
+      "atlas": "base",
+      "fps": 14,
+      "frames": [
+        48,
+        50,
+        48
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: celdas de su propia hoja"
     }
   },
   "inputs": {
@@ -380,7 +497,30 @@
       }
     ],
     "forward": {
-      "punch": "heavy_punch"
+      "punch": "heavy_punch",
+      "kick": "patada_garra"
+    },
+    "crouch": {
+      "punch": "zarpa_baja",
+      "kick": "coletazo"
+    },
+    "forwardClose": {
+      "punch": "gancho_libre",
+      "kick": "zarpazo_alto"
+    },
+    "chain": {
+      "punch": [
+        "punch",
+        "heavy_punch",
+        "zarpazo_alto",
+        "gancho_libre"
+      ],
+      "kick": [
+        "kick",
+        "zarpa_baja",
+        "patada_garra",
+        "coletazo"
+      ]
     }
   },
   "moves": {
@@ -1042,6 +1182,211 @@
       "name": "Arcano Oculto",
       "nameSrc": "PROVISIONAL: nombre descriptivo del injerto de consolidación",
       "_src": "injerto 2026-12-13: clip y caja de su súper \"super\" (cuadros existentes)"
+    },
+    "patada_garra": {
+      "clip": "propio_patada_garra",
+      "hitbox": {
+        "x": 53,
+        "y": -135,
+        "w": 42,
+        "h": 73
+      },
+      "guardType": "high",
+      "damage": 22,
+      "hitstun": 22,
+      "blockstun": 16,
+      "hitstop": 10,
+      "pushHit": 6,
+      "pushBlock": 5,
+      "pushY": 0,
+      "frames": {
+        "startup": 9,
+        "active": 3,
+        "recovery": 18
+      },
+      "activeIdx": [
+        2,
+        2
+      ],
+      "cancelFrames": [
+        10,
+        14
+      ],
+      "cancelInto": [
+        "fireball",
+        "uppercut",
+        "flying_special",
+        "salto_sombra",
+        "super",
+        "seq_1",
+        "dm_oculto"
+      ],
+      "name": "Patada garra",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "_propios": "tools/golpes_propios.py: celdas [4, 30, 23, 4] de base; impacto [2, 2]. Clase patada_fuerte. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "zarpazo_alto": {
+      "clip": "propio_zarpazo_alto",
+      "hitbox": {
+        "x": 20,
+        "y": -74,
+        "w": 42,
+        "h": 57
+      },
+      "guardType": "overhead",
+      "damage": 20,
+      "hitstun": 21,
+      "blockstun": 15,
+      "hitstop": 9,
+      "pushHit": 5,
+      "pushBlock": 4,
+      "pushY": 0,
+      "frames": {
+        "startup": 7,
+        "active": 3,
+        "recovery": 16
+      },
+      "activeIdx": [
+        1,
+        1
+      ],
+      "cancelFrames": [
+        8,
+        12
+      ],
+      "cancelInto": [
+        "fireball",
+        "uppercut",
+        "flying_special",
+        "salto_sombra",
+        "super",
+        "seq_1",
+        "dm_oculto"
+      ],
+      "name": "Zarpazo",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "_propios": "tools/golpes_propios.py: celdas [51, 29, 29] de base; impacto [1, 1]. Clase fuerte. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "zarpa_baja": {
+      "clip": "propio_zarpa_baja",
+      "hitbox": {
+        "x": 44,
+        "y": -94,
+        "w": 42,
+        "h": 41
+      },
+      "guardType": "high",
+      "damage": 11,
+      "hitstun": 15,
+      "blockstun": 11,
+      "hitstop": 6,
+      "pushHit": 3,
+      "pushBlock": 3,
+      "pushY": 0,
+      "frames": {
+        "startup": 5,
+        "active": 3,
+        "recovery": 10
+      },
+      "activeIdx": [
+        1,
+        1
+      ],
+      "cancelFrames": [
+        6,
+        10
+      ],
+      "cancelInto": [
+        "fireball",
+        "uppercut",
+        "flying_special",
+        "salto_sombra",
+        "super",
+        "seq_1",
+        "dm_oculto"
+      ],
+      "name": "Zarpa baja",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "crouch": true,
+      "_propios": "tools/golpes_propios.py: celdas [29, 18, 29] de base; impacto [1, 1]. Clase bajo. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "coletazo": {
+      "clip": "propio_coletazo",
+      "hitbox": {
+        "x": 39,
+        "y": -51,
+        "w": 42,
+        "h": 51
+      },
+      "guardType": "low",
+      "damage": 14,
+      "hitstun": 22,
+      "blockstun": 14,
+      "hitstop": 8,
+      "pushHit": 4,
+      "pushBlock": 3,
+      "pushY": -5,
+      "frames": {
+        "startup": 7,
+        "active": 3,
+        "recovery": 18
+      },
+      "activeIdx": [
+        1,
+        1
+      ],
+      "cancelFrames": [
+        8,
+        12
+      ],
+      "cancelInto": [],
+      "name": "Coletazo",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "knockdown": true,
+      "crouch": true,
+      "_propios": "tools/golpes_propios.py: celdas [48, 50, 48] de base; impacto [1, 1]. Clase barrida. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "gancho_libre": {
+      "clip": "atk_upper",
+      "hitbox": {
+        "x": 60,
+        "y": -142,
+        "w": 31,
+        "h": 106
+      },
+      "guardType": "high",
+      "damage": 22,
+      "hitstun": 24,
+      "blockstun": 16,
+      "hitstop": 10,
+      "pushHit": 6,
+      "pushBlock": 5,
+      "pushY": 0,
+      "frames": {
+        "startup": 9,
+        "active": 3,
+        "recovery": 20
+      },
+      "activeIdx": [
+        1,
+        2
+      ],
+      "cancelFrames": [
+        10,
+        14
+      ],
+      "cancelInto": [
+        "fireball",
+        "uppercut",
+        "flying_special",
+        "salto_sombra",
+        "super",
+        "seq_1",
+        "dm_oculto"
+      ],
+      "name": "Gancho",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "_propios": "tools/golpes_propios.py: mismo dibujo y caja que «Gancho Ascendente» (uppercut), con fuerza de golpe normal. Clase remate. DISEÑO, TODO: VERIFICAR jugando"
     }
   },
   "portrait": {
@@ -1060,5 +1405,48 @@
       137
     ],
     "_doc": "tools/build_garravas_final.py: body = silueta del idle[0]; head = cuadrado de 0.42 x alto en la parte alta."
+  },
+  "_antesCuadros": {
+    "crouch_guard": {
+      "atlas": "base",
+      "fps": 8,
+      "loop": false,
+      "frames": [
+        18
+      ],
+      "_src": "cuadros [18] de la entrega"
+    },
+    "guard_stand": null,
+    "backdash": null,
+    "roll": null,
+    "hurt_crouch": null,
+    "damage_fall": {
+      "atlas": "base",
+      "fps": 10,
+      "loop": false,
+      "frames": [
+        57,
+        58,
+        59
+      ],
+      "_src": "cuadros [56, 57, 58] de la entrega"
+    },
+    "down": {
+      "atlas": "base",
+      "fps": 10,
+      "hold": true,
+      "lying": true,
+      "frames": [
+        59
+      ],
+      "_src": "cuadros [58] de la entrega"
+    }
+  },
+  "_antesPropios": {
+    "forward.kick": null,
+    "crouch.punch": null,
+    "crouch.kick": null,
+    "forwardClose.punch": null,
+    "forwardClose.kick": null
   }
 }

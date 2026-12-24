@@ -1,0 +1,23 @@
+$ node tools/distancia_navegador.mjs --capturas qa/runs/2026-12-24/capturas
+=== 1) CADA BOLA SE VE CON SU DIBUJO ===
+OK    31 luchadores y 3 trajes lanzan con el botón Especial y su bola se dibuja (11 s)
+
+=== 2) TOCANDO LOS BOTONES EN PANTALLA ===
+OK    sin carga: ESP y SÚP apagados (opacidad 0.425)
+OK    tocar ESP sin carga: sale el letrero «Sin carga: conecta golpes» y no gasta nada
+OK    con una carga: ESP encendido, SÚP todavía no
+OK    tocar ESP con una carga: la estrella sale de verdad
+OK    barra llena en su forma normal: no prometen un oculto que no tiene
+OK    barra llena en Modo Vestía: ESP y SÚP dorados y dicen «oculto»
+OK    tocar SÚP con la barra llena: sale el oculto y gasta las 3 cargas
+
+=== 3) PANTALLA COMANDOS DE SOFI ===
+OK    16 ataques del Modo Vestía en su propio grupo, sin nombres repetidos; y qué sale con el botón Especial solo (Garra voladora, Embestida bestial, Onda de garras)
+OK    marca cuáles son proyectil y todos traen su daño
+
+=== 4) CONSOLA ===
+OK    sin errores de consola, excepciones ni archivos faltantes
+
+TODO OK — ataques a distancia en Chromium
+
+EXIT=0 · 21.0 s

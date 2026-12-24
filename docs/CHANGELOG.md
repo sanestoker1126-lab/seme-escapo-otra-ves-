@@ -2,6 +2,69 @@
 
 Formato: lo más reciente arriba. Solo se anota lo comprobado con archivos o pruebas; lo no verificado lleva `TODO: VERIFICAR`.
 
+## 2026-12-24 (12.ª entrega) · Más movimientos por luchador, estados completos y los cuadros que estaban en el Drive
+
+Pedidos: «que tengan más movimientos cada personaje, porque solo se ve que dan dos o tres diferentes» y «revisa el drive para ver si
+tenemos frames de los personajes que podamos agregarles para que tengan completos sus movimientos; revisa también el catálogo que
+tenemos público». Resultados en `qa/runs/2026-12-24/`.
+
+### 1. Era cierto: se veían dos o tres golpes
+| Medido en los 41, por ronda (`tools/variedad.mjs`) | 11.ª | 12.ª |
+|---|---|---|
+| Golpes con dibujo distinto, jugando con Golpe, Patada y Especial sin comandos | 5.9 | **10.4** |
+| … los tres más repetidos son | 80 % | 52 % |
+| Golpes con dibujo distinto, la CPU en Normal | 5.7 | **9.8** |
+| … los tres más repetidos son | 85 % | 53 % |
+
+- **221 golpes nuevos con dibujos que ya estaban en las hojas** y el juego no usaba (`tools/golpes_propios.py`). Los nombres son
+  descriptivos: `TODO: VERIFICAR` con el usuario.
+- **Cadena de 4 toques:** Puño × 4 o Patada × 4 da cuatro golpes distintos y el último tira al rival; con →, ↓ o el otro botón en medio
+  sale otro. Los golpes 2 a 4 pegan menos (`config.chain.damage`: 1, 0.6, 0.6, 0.75). Los cuatro conectan en **82 de 82** cadenas,
+  pegados, a 60 px, en la esquina y contra la guardia; en mi primera versión solo 46: si el primer golpe salía «de cerca» se saltaba uno, y el
+  paso al frente no contaba lo que el rival resbala.
+- **Golpes de cerca** (`inputs.near`, `inputs.forwardClose`), solo si de verdad alcanzan. **Especial con →, ↓ o ←** elige cuál; solo,
+  va cambiando entre los que llegan.
+- 11 patadas fuertes pegaban cuando el dibujo ya había vuelto a la guardia y varios puños fuertes no enseñaban ningún puño: corregidos.
+- La CPU encadena y elige entre todos sus golpes. Pantalla **Comandos** al día: agachado, de cerca, cadenas (con su
+  daño real) y Especial con dirección.
+
+### 2. Estados que estaban mal dibujados
+`tools/cuadros_estado.py`: 468 clips en los 41 y los 3 trajes.
+- **Omar Harfucho peleaba de espaldas al rival** en todas las entregas: sus cuatro hojas miran a la izquierda y el motor supone derecha.
+- La guardia de pie se dibujaba agachada en 40 de 41; la rodada era un solo cuadro del salto congelado; caminar hacia atrás usaba los
+  pasos hacia adelante (ahora van al revés).
+- Cachorro se levantaba festejando y con la cabeza cortada; Wasirris y La Bichota se agachaban acostándose; El Pinto, Morado Urbano y
+  Negrito Nito salían tirados al recibir un golpe de pie; El Gordo Chanclas corría con cuadros de darse la vuelta; El Fanta tenía
+  cuadros de otra persona (El Gordo Tacos).
+- Al soltar un especial, un súper o el oculto, nueve luchadores se dibujaban **levantándose del piso**: ahora posan de pie.
+- Quien no tiene arte de un estado usa **cuadros suyos girados o doblados**, marcados `_derivado` en su `char.json`: provisionales.
+
+### 3. Lo que salió del Drive, de los repositorios y del catálogo
+Originales y procedencia: `sources/cuadros_2026-12-24/README.md`.
+- **Tobi, Semillas, El Armandito, Regente y El Rabaneli**: guardia, rodada, retroceso, caídas y golpes nuevos.
+- **8 especiales nuevos** con esos cuadros: Tobi (golpe con impulso, torbellino, azote a la tierra), Regente (Corte Sombrío, Patada
+  Voladora), El Rabaneli (Terremoto, Cuerpo Pesado) y **El Gordo Tacos, que ya lanza tacos** (su lanzamiento estaba en la hoja de El
+  Fanta). Atacan a distancia 31 de 41.
+- Cachorro y Omar: lo del Drive es lo mismo que ya traía el juego. El catálogo público no tiene ninguna hoja que falte aquí (y está
+  atrasado: 31 luchadores).
+- **Marta Tere, Chimuelo, El Dengue, El Prisionero y El Patrón** no tienen cuadros de caminar, recibir, caer ni levantarse en ningún
+  lado: hay que dibujarlos.
+- Los archivos de más de 10 MB del Drive no se pudieron abrir desde aquí.
+
+### 4. Combate
+- Golpeado agachado, el cuerpo mide 118 px y no 96 (`hurtbox.crouchHitH`): 106 de 664 golpes de pie le pasaban por encima a mitad del
+  combo; quedan 4.
+- El golpe nuevo de adelante + botón conserva el paso al frente del que sustituye; la CPU cuenta ese paso al medir a dónde llega.
+- El juego creía que los golpes que avanzan llegan 5–24 px más lejos de lo que llegan (no contaba la fricción): corregido en `reachOf`,
+  que usan la CPU, el botón Especial y las cadenas. Ahora ±8 px.
+- Daños recalibrados (`balance.chars`). En Difícil, con peleas no usadas en el ajuste, 0 de 41 fuera de 40–60 % de victorias (de 42.5 a 59.4 %); la 11.ª, 3 de 41.
+- Dificultad parecida a la 11.ª, con Normal algo más fácil para quien ya juega (jugador simulado: principiante en Fácil 80 % (igual), medio en Normal 68 % (antes 52), medio en Difícil 16 % (13), bueno en Difícil 80 % (84)).
+- Reto Bluetooth: `VERSION = 5`. Los dos teléfonos necesitan esta APK.
+
+### 5. Pruebas
+`tools/variedad_test.mjs` (nueva) detecta 28 de 28 errores metidos a propósito. Las pruebas de rutas de Tobi y Diego apagan la cadena y los
+golpes de cerca para poder pedir cada golpe por su nombre. **No probado en un teléfono.**
+
 ## 2026-12-22c (11.ª entrega) · Ataques a distancia, el botón Especial siempre responde y la CPU deja de temblar
 
 Pedidos: «No arroja ataques a distancia i tampoco realista ataques especiales» y «Continua mejorando el juego en sus totalidad».

@@ -125,7 +125,8 @@ async function fight(p1, p2, seed, maxSteps) {
       if (!hitEvs.length) note(bad.dmgNoSound, `${where} (eventos ${evs.join(",") || "ninguno"})`);
     }
     // 2) chispa => sonido; 3) chispa dibujable
-    const blockSparks = sparks.filter(fx => fx.kind === "block").length, hitSparks = sparks.length - blockSparks;
+    // el choque de dos proyectiles (clash) no es un golpe: suena con el evento "block" del motor (pg_sim stepProjectiles)
+    const blockSparks = sparks.filter(fx => fx.kind === "block" || fx.kind === "clash").length, hitSparks = sparks.length - blockSparks;
     const blockEvs = hitEvs.filter(e => e === "block").length, strikeEvs = hitEvs.length - blockEvs;
     if (blockSparks > blockEvs || (hitSparks > 0 && strikeEvs === 0)) note(bad.sparkNoSound, `${where} (chispas ${sparks.map(f => f.kind).join(",")} · eventos ${evs.join(",")})`);
     const superHits = Math.min(sparks.filter(fx => fx.kind === "super").length, hitEvs.filter(e => e === "super").length);

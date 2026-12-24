@@ -72,6 +72,21 @@
         "y": 0.986047
       },
       "sha256": "07ed1a980bffe68ae5e1a01358f7b057c42b1d0772a59d037ce11fa477f94963"
+    },
+    "cuadros": {
+      "file": "joven_kof_cuadros.png",
+      "columns": 5,
+      "rows": 1,
+      "cell": {
+        "w": 178,
+        "h": 172
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.988372
+      },
+      "sha256": "98aa9ea973804a28832eb7caedf03ee7c71e199641450bab8b00d73fb508da81",
+      "source": "tools/cuadros_estado.py: celdas propias, limpias o derivadas"
     }
   },
   "style": {
@@ -696,6 +711,94 @@
         "low_LP[3]",
         "low_LP[4]"
       ]
+    },
+    "roll": {
+      "atlas": "cuadros",
+      "fps": 12,
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "loop": false,
+      "hold": true,
+      "_src": [
+        "base:16",
+        "base:21 girada(90, 0)",
+        "base:21 girada(180, 0)",
+        "base:21 girada(270, 0)",
+        "base:17"
+      ],
+      "_doc": "tools/cuadros_estado.py",
+      "_derivado": "PROVISIONAL: sale de un cuadro suyo girado, doblado o ajustado; no hay arte propio de este estado. TODO: VERIFICAR / sustituir"
+    },
+    "hurt_body": {
+      "atlas": "base",
+      "fps": 12,
+      "frames": [
+        28
+      ],
+      "loop": false,
+      "hold": true,
+      "_doc": "tools/cuadros_estado.py"
+    },
+    "propio_j_punch": {
+      "atlas": "golpes",
+      "fps": 14,
+      "frames": [
+        27,
+        28,
+        27
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: celdas de su propia hoja"
+    },
+    "propio_rodillazo": {
+      "atlas": "golpes",
+      "fps": 14,
+      "frames": [
+        12,
+        13,
+        12
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: celdas de su propia hoja"
+    },
+    "propio_patada_baja": {
+      "atlas": "golpes",
+      "fps": 14,
+      "frames": [
+        13,
+        14,
+        16
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: celdas de su propia hoja"
+    },
+    "propio_patada_volada": {
+      "atlas": "golpes",
+      "fps": 14,
+      "frames": [
+        28,
+        29,
+        30,
+        31
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: celdas de su propia hoja"
+    },
+    "propio_cruzado": {
+      "atlas": "golpes",
+      "fps": 14,
+      "frames": [
+        35,
+        36,
+        37
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: celdas de su propia hoja"
     }
   },
   "inputs": {
@@ -704,14 +807,16 @@
       "kick": "kick"
     },
     "air": {
-      "kick": "j_kick"
+      "kick": "j_kick",
+      "punch": "j_punch"
     },
     "forward": {
       "punch": "heavy_punch",
       "kick": "heavy_kick"
     },
     "crouch": {
-      "punch": "c_punch"
+      "punch": "c_punch",
+      "kick": "barrida_libre"
     },
     "specials": [
       {
@@ -753,7 +858,28 @@
         "button": "kick",
         "move": "dm_oculto"
       }
-    ]
+    ],
+    "near": {
+      "kick": "rodillazo"
+    },
+    "forwardClose": {
+      "punch": "cruzado",
+      "kick": "patada_volada"
+    },
+    "chain": {
+      "punch": [
+        "punch",
+        "heavy_punch",
+        "rodillazo",
+        "heavy_kick"
+      ],
+      "kick": [
+        "kick",
+        "patada_baja",
+        "patada_volada",
+        "barrida_libre"
+      ]
+    }
   },
   "moves": {
     "punch": {
@@ -1451,6 +1577,246 @@
       "name": "Arcano Oculto",
       "nameSrc": "PROVISIONAL: nombre descriptivo del injerto de consolidación",
       "_src": "injerto 2026-12-13: clip y caja de su súper \"golpe_relampago\" (cuadros existentes)"
+    },
+    "j_punch": {
+      "clip": "propio_j_punch",
+      "hitbox": {
+        "x": 41,
+        "y": -122,
+        "w": 42,
+        "h": 32
+      },
+      "guardType": "overhead",
+      "damage": 12,
+      "hitstun": 15,
+      "blockstun": 10,
+      "hitstop": 6,
+      "pushHit": 3,
+      "pushBlock": 3,
+      "pushY": 0,
+      "air": true,
+      "frames": {
+        "startup": 4,
+        "active": 7,
+        "recovery": 3
+      },
+      "activeIdx": [
+        1,
+        1
+      ],
+      "cancelInto": [],
+      "name": "Rodillazo aéreo",
+      "nameSrc": "generico",
+      "_propios": "tools/golpes_propios.py: celdas [27, 28, 27] de golpes; impacto [1, 1]. Clase aire_p. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "rodillazo": {
+      "clip": "propio_rodillazo",
+      "hitbox": {
+        "x": 3,
+        "y": -100,
+        "w": 42,
+        "h": 32
+      },
+      "guardType": "high",
+      "damage": 14,
+      "hitstun": 16,
+      "blockstun": 12,
+      "hitstop": 7,
+      "pushHit": 3,
+      "pushBlock": 3,
+      "pushY": 0,
+      "frames": {
+        "startup": 5,
+        "active": 3,
+        "recovery": 11
+      },
+      "activeIdx": [
+        1,
+        1
+      ],
+      "cancelFrames": [
+        6,
+        10
+      ],
+      "cancelInto": [
+        "bola_electrica",
+        "uppercut_electrico",
+        "embestida_electrica",
+        "barrida",
+        "golpe_relampago",
+        "seq_1",
+        "dm_oculto"
+      ],
+      "name": "Rodillazo",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "_propios": "tools/golpes_propios.py: celdas [12, 13, 12] de golpes; impacto [1, 1]. Clase rapido. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "patada_baja": {
+      "clip": "propio_patada_baja",
+      "hitbox": {
+        "x": 36,
+        "y": -68,
+        "w": 42,
+        "h": 30
+      },
+      "guardType": "high",
+      "damage": 16,
+      "hitstun": 17,
+      "blockstun": 13,
+      "hitstop": 7,
+      "pushHit": 4,
+      "pushBlock": 3,
+      "pushY": 0,
+      "frames": {
+        "startup": 6,
+        "active": 3,
+        "recovery": 12
+      },
+      "activeIdx": [
+        1,
+        1
+      ],
+      "cancelFrames": [
+        7,
+        11
+      ],
+      "cancelInto": [
+        "bola_electrica",
+        "uppercut_electrico",
+        "embestida_electrica",
+        "barrida",
+        "golpe_relampago",
+        "seq_1",
+        "dm_oculto"
+      ],
+      "name": "Patada baja",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "_propios": "tools/golpes_propios.py: celdas [13, 14, 16] de golpes; impacto [1, 1]. Clase kick. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "patada_volada": {
+      "clip": "propio_patada_volada",
+      "hitbox": {
+        "x": 54,
+        "y": -70,
+        "w": 48,
+        "h": 34
+      },
+      "guardType": "high",
+      "damage": 22,
+      "hitstun": 22,
+      "blockstun": 16,
+      "hitstop": 10,
+      "pushHit": 6,
+      "pushBlock": 5,
+      "pushY": 0,
+      "frames": {
+        "startup": 9,
+        "active": 3,
+        "recovery": 18
+      },
+      "activeIdx": [
+        1,
+        2
+      ],
+      "cancelFrames": [
+        10,
+        14
+      ],
+      "cancelInto": [
+        "bola_electrica",
+        "uppercut_electrico",
+        "embestida_electrica",
+        "barrida",
+        "golpe_relampago",
+        "seq_1",
+        "dm_oculto"
+      ],
+      "name": "Patada volada",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "advance": 2.5,
+      "advanceFrames": [
+        0,
+        1
+      ],
+      "_propios": "tools/golpes_propios.py: celdas [28, 29, 30, 31] de golpes; impacto [1, 2]. Clase patada_fuerte. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "cruzado": {
+      "clip": "propio_cruzado",
+      "hitbox": {
+        "x": 48,
+        "y": -132,
+        "w": 42,
+        "h": 24
+      },
+      "guardType": "high",
+      "damage": 20,
+      "hitstun": 21,
+      "blockstun": 15,
+      "hitstop": 9,
+      "pushHit": 5,
+      "pushBlock": 4,
+      "pushY": 0,
+      "frames": {
+        "startup": 7,
+        "active": 3,
+        "recovery": 16
+      },
+      "activeIdx": [
+        1,
+        1
+      ],
+      "cancelFrames": [
+        8,
+        12
+      ],
+      "cancelInto": [
+        "bola_electrica",
+        "uppercut_electrico",
+        "embestida_electrica",
+        "barrida",
+        "golpe_relampago",
+        "seq_1",
+        "dm_oculto"
+      ],
+      "name": "Cruzado",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "_propios": "tools/golpes_propios.py: celdas [35, 36, 37] de golpes; impacto [1, 1]. Clase fuerte. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "barrida_libre": {
+      "clip": "atk_sweep",
+      "hitbox": {
+        "x": 50,
+        "y": -46,
+        "w": 73,
+        "h": 41
+      },
+      "guardType": "low",
+      "damage": 14,
+      "hitstun": 22,
+      "blockstun": 14,
+      "hitstop": 8,
+      "pushHit": 4,
+      "pushBlock": 3,
+      "pushY": -5,
+      "frames": {
+        "startup": 7,
+        "active": 3,
+        "recovery": 18
+      },
+      "activeIdx": [
+        3,
+        3
+      ],
+      "cancelFrames": [
+        8,
+        12
+      ],
+      "cancelInto": [],
+      "name": "Barrida",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "knockdown": true,
+      "crouch": true,
+      "_propios": "tools/golpes_propios.py: mismo dibujo y caja que «Barrida agachado» (barrida), con fuerza de golpe normal. Clase barrida. DISEÑO, TODO: VERIFICAR jugando"
     }
   },
   "portrait": {
@@ -1469,5 +1835,16 @@
       200
     ],
     "_doc": "tools/build_joven_kof.py: body = silueta del idle[0]; head = cuadrado de 0.42 x alto en la parte alta."
+  },
+  "_antesCuadros": {
+    "roll": null,
+    "hurt_body": null
+  },
+  "_antesPropios": {
+    "air.punch": null,
+    "crouch.kick": null,
+    "near.kick": null,
+    "forwardClose.punch": null,
+    "forwardClose.kick": null
   }
 }

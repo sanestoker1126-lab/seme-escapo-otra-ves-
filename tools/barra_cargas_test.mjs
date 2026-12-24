@@ -49,7 +49,7 @@ ok(C.special === ST && C.super === 2 * ST && C.hidden === 3 * ST, `costos: espec
 ok(M.gainBlock === 0 && M.hiddenOnFull === true && M.maxCost === ST && cfg.guardCancel.cost === ST, `bloquear no da barra · oculto con barra llena · MAX y rodada de guardia = 1 carga`);
 
 // ---- B) ganancia
-{ const P = arena(); const d = P.D[0].moves.punch.damage; P.cmd(null, "punchPress", 20);
+{ const P = arena(); P.cmd(null, "punchPress", 20); const d = P.D[0].moves[P.log.moves[0]].damage;   // de cerca el Puño da otro golpe (inputs.near)
   ok(P.o.hp < P.o.maxHp && P.f.meter === Math.round(d * M.gainHitMul), `golpe conectado: barra 0 -> ${P.f.meter} (= daño ${d} × ${M.gainHitMul})`); }
 { const P = arena(); P.hold(4, null, { block: true, x: -1 }); P.step({ punchPress: true }, { block: true, x: -1 }); P.hold(20, null, { block: true, x: -1 });
   ok(P.o.hp === P.o.maxHp && P.f.meter === 0, `golpe BLOQUEADO: la barra no sube (${P.f.meter}, vida rival ${P.o.hp})`); }
@@ -62,8 +62,9 @@ ok(M.gainBlock === 0 && M.hiddenOnFull === true && M.maxCost === ST && cfg.guard
 { const P = arena(); P.f.meter = ST; const at = P.cmd("qcf", "punchPress", 2);
   ok(P.log.moves[0] === "fireball" && at === 0, `especial por comando con 1 carga: sale y cobra (barra ${ST} -> ${at})`); }
 { const P = arena(); P.f.meter = ST - 1; P.cmd("qcf", "punchPress", 2);
-  // el comando termina en adelante: sale adelante+Puño (golpe fuerte), que es un normal
-  ok(!P.log.moves.includes("fireball") && ["punch", "heavy_punch"].includes(P.log.moves[0]), `sin carga completa (${ST - 1}) el comando da el golpe normal (${P.log.moves.join(",")})`); }
+  // el comando termina en adelante: sale adelante+Puño (el fuerte o, de cerca, el gancho), que es un normal y no cuesta carga
+  const In = def("tobi").inputs, nm = [In.grounded.punch, In.forward.punch, In.forwardClose.punch], m0 = def("tobi").moves[P.log.moves[0]] || {};
+  ok(!P.log.moves.includes("fireball") && nm.includes(P.log.moves[0]) && !m0.special && !m0.super && P.f.meter >= ST - 1, `sin carga completa (${ST - 1}) el comando da el golpe normal (${P.log.moves.join(",")})`); }
 { const P = arena(); P.f.meter = ST; const at = P.cmd(null, "specialPress", 2);
   ok(P.log.moves[0] === "fireball" && at === 0, `botón Especial con 1 carga: su especial y cobra (${P.log.moves.join(",")}, barra ${at})`); }
 { const P = arena(); P.f.meter = ST / 2; P.cmd(null, "specialPress", 10);
@@ -93,7 +94,7 @@ ok(M.gainBlock === 0 && M.hiddenOnFull === true && M.maxCost === ST && cfg.guard
 { const P = arena(); P.f.meter = M.max; const at = P.cmd("qcf", "punchPress", 2);
   ok(P.log.moves[0] === "fireball" && at === M.max - ST, `barra llena + comando con Puño: el especial de siempre, no el oculto (${P.log.moves.join(",")}, barra ${at})`); }
 { const P = arena(); P.f.meter = M.max; P.step({ punchPress: true }); let k = 0; while (!P.f.contact && k++ < 20) P.step(); P.step({ superPress: true }); P.hold(20);   // (la pausa de impacto retrasa la cancelación)
-  ok(P.log.moves.join(",").startsWith("punch,dm_oculto"), `barra llena: golpe que conecta + Súper = cancelación al oculto (${P.log.moves.join(",")})`); }
+  ok(P.log.moves.length === 2 && P.log.moves[1] === "dm_oculto", `barra llena: golpe que conecta + Súper = cancelación al oculto (${P.log.moves.join(",")})`); }
 for (const [btn, want, not] of [["specialPress", "seq_2", "dm_oculto"], ["superPress", "dm_oculto", "seq_2"]]) {
   const P = arena(); P.f.meter = ST; P.f.maxMode = true; P.f.maxT = 999; P.cmd("qcb", "punchPress", 0);
   let k = 0; while (!P.f.contact && k++ < 30) P.step(); P.f.meter = M.max; P.step({ [btn]: true }); P.hold(20);
@@ -116,7 +117,7 @@ for (const [btn, want, not] of [["specialPress", "seq_2", "dm_oculto"], ["superP
 for (const carry of [true, false]) {
   const P = arena("tobi", "mateo", 60, 11, c => { c.meter.carryRounds = carry; }); P.f.meter = 250; P.o.hp = 1;
   P.cmd(null, "punchPress", 0); let k = 0; while (!(P.m.round === 2 && P.m.phase === "fight") && k++ < 2000) P.step();
-  const want = carry ? Math.min(M.max, 250 + Math.round(P.D[0].moves.punch.damage * M.gainHitMul)) : 0;
+  const want = carry ? Math.min(M.max, 250 + Math.round(P.D[0].moves[P.log.moves[0]].damage * M.gainHitMul)) : 0;
   ok(P.m.round === 2 && P.f.meter === want, `carryRounds ${carry}: barra en la ronda 2 = ${P.f.meter} (esperado ${want})`);
 }
 

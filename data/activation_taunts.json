@@ -1,5 +1,5 @@
 {
-  "_doc": "2026-12-18: Animaciones de burla/alardeo (2 a 5 cuadros existentes) al activar especiales, súpers y ocultos MAX para los 41 personajes jugables. Solo presentación en PGRender (cero cambios de hitboxes ni determinismo). Los personajes sin clip propio de burla/intro están marcados como PROVISIONAL hasta contar con hoja fuente dedicada. TODO: VERIFICAR jugando en Android.",
+  "_doc": "2026-12-18: Animaciones de burla/alardeo (2 a 5 cuadros existentes) al activar especiales, súpers y ocultos MAX para los 41 personajes jugables. Solo presentación en PGRender (cero cambios de hitboxes ni determinismo). Los personajes sin clip propio de burla/intro están marcados como PROVISIONAL hasta contar con hoja fuente dedicada. TODO: VERIFICAR jugando en Android. 2026-12-24: Semillas, El Armandito, Regente, Don Garras, Warriza Wasa, Wasita, La Sofi, El Gordo Tacos y Don Garravas activaban con su clip de LEVANTARSE DEL PISO (recovery_pose): ahora con poses suyas de pie (tools/estados_test.mjs lo vigila).",
   "version": 1,
   "defaults": {
     "specialMinStartup": 7,
@@ -168,20 +168,20 @@
         ]
       },
       "hidden": {
-        "clip": "recovery_pose",
+        "clip": "victory_pose",
         "frames": [
           0,
-          1,
           2,
-          3,
-          4
+          4,
+          5,
+          7
         ]
       }
     },
     "cochibomba": {
       "status": "PROVISIONAL — reuso documentado de poses existentes — TODO: VERIFICAR (falta hoja de burla dedicada)",
       "special": {
-        "clip": "victory_pose",
+        "clip": "result_victory",
         "frames": [
           0,
           4,
@@ -189,7 +189,7 @@
         ]
       },
       "super": {
-        "clip": "victory_pose",
+        "clip": "result_victory",
         "frames": [
           0,
           3,
@@ -238,30 +238,27 @@
     "nadia": {
       "status": "PROVISIONAL — reuso documentado de poses existentes — TODO: VERIFICAR (falta hoja de burla dedicada)",
       "special": {
-        "clip": "recovery_pose",
-        "frames": [
-          0,
-          3,
-          5
-        ]
-      },
-      "super": {
-        "clip": "recovery_pose",
-        "frames": [
-          0,
-          2,
-          3,
-          5
-        ]
-      },
-      "hidden": {
-        "clip": "recovery_pose",
+        "clip": "activacion",
         "frames": [
           0,
           1,
-          3,
-          4,
-          5
+          2
+        ]
+      },
+      "super": {
+        "clip": "activacion",
+        "frames": [
+          0,
+          1,
+          2
+        ]
+      },
+      "hidden": {
+        "clip": "activacion",
+        "frames": [
+          0,
+          1,
+          2
         ]
       }
     },
@@ -284,31 +281,31 @@
         ]
       },
       "hidden": {
-        "clip": "recovery_pose",
+        "clip": "victory_pose",
         "frames": [
-          0,
+          2,
           1,
-          2
+          0
         ]
       }
     },
     "regente": {
       "status": "PROVISIONAL — reuso documentado de poses existentes — TODO: VERIFICAR (falta hoja de burla dedicada)",
       "special": {
-        "clip": "recovery_pose",
+        "clip": "activacion",
         "frames": [
           0,
-          3,
-          5
+          1,
+          3
         ]
       },
       "super": {
-        "clip": "recovery_pose",
+        "clip": "activacion",
         "frames": [
           0,
+          1,
           2,
-          3,
-          5
+          3
         ]
       },
       "hidden": {
@@ -489,8 +486,8 @@
         "clip": "victory_pose",
         "frames": [
           0,
-          2,
-          3
+          1,
+          2
         ]
       },
       "super": {
@@ -498,8 +495,7 @@
         "frames": [
           0,
           1,
-          2,
-          3
+          2
         ]
       },
       "hidden": {
@@ -671,8 +667,8 @@
         "clip": "victory_pose",
         "frames": [
           0,
-          2,
-          3
+          1,
+          2
         ]
       },
       "super": {
@@ -680,8 +676,7 @@
         "frames": [
           0,
           1,
-          2,
-          3
+          2
         ]
       },
       "hidden": {
@@ -722,7 +717,7 @@
     "don_garras": {
       "status": "PROVISIONAL — reuso documentado de poses existentes — TODO: VERIFICAR (falta hoja de burla dedicada)",
       "special": {
-        "clip": "recovery_pose",
+        "clip": "victory_pose",
         "frames": [
           0,
           1,
@@ -730,7 +725,7 @@
         ]
       },
       "super": {
-        "clip": "recovery_pose",
+        "clip": "victory_pose",
         "frames": [
           0,
           1,
@@ -738,7 +733,7 @@
         ]
       },
       "hidden": {
-        "clip": "recovery_pose",
+        "clip": "victory_pose",
         "frames": [
           0,
           1,
@@ -749,7 +744,7 @@
     "warriza_wasa": {
       "status": "PROVISIONAL — reuso documentado de poses existentes — TODO: VERIFICAR (falta hoja de burla dedicada)",
       "special": {
-        "clip": "recovery_pose",
+        "clip": "activacion",
         "frames": [
           0,
           1,
@@ -757,7 +752,7 @@
         ]
       },
       "super": {
-        "clip": "recovery_pose",
+        "clip": "activacion",
         "frames": [
           0,
           1,
@@ -765,7 +760,7 @@
         ]
       },
       "hidden": {
-        "clip": "recovery_pose",
+        "clip": "activacion",
         "frames": [
           0,
           1,
@@ -776,7 +771,7 @@
     "wasita": {
       "status": "PROVISIONAL — reuso documentado de poses existentes — TODO: VERIFICAR (falta hoja de burla dedicada)",
       "special": {
-        "clip": "recovery_pose",
+        "clip": "activacion",
         "frames": [
           0,
           1,
@@ -784,7 +779,7 @@
         ]
       },
       "super": {
-        "clip": "recovery_pose",
+        "clip": "activacion",
         "frames": [
           0,
           1,
@@ -792,7 +787,7 @@
         ]
       },
       "hidden": {
-        "clip": "recovery_pose",
+        "clip": "activacion",
         "frames": [
           0,
           1,
@@ -803,7 +798,7 @@
     "sofi": {
       "status": "PROVISIONAL — reuso documentado de poses existentes — TODO: VERIFICAR (falta hoja de burla dedicada)",
       "special": {
-        "clip": "recovery_pose",
+        "clip": "victory_pose",
         "frames": [
           0,
           1,
@@ -811,7 +806,7 @@
         ]
       },
       "super": {
-        "clip": "recovery_pose",
+        "clip": "victory_pose",
         "frames": [
           0,
           1,
@@ -906,7 +901,7 @@
         ]
       },
       "hidden": {
-        "clip": "recovery_pose",
+        "clip": "victory_pose",
         "frames": [
           0,
           1,

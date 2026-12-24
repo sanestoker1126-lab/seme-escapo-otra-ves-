@@ -97,6 +97,9 @@ for (const [nom, press] of [["Puño", { punchPress: true }], ["Patada", { kickPr
 }
 
 // Motor de ejecución de rutas reales con inputs legales de PGSim
+// 2026-12-24: las rutas de esta prueba miden el RITMO de cada golpe con nombre. De cerca y encadenando, los botones dan
+// ahora otros golpes (inputs.near, forwardClose, chain): aquí se apagan para poder pedir el golpe exacto. Los nuevos los prueba tools/variedad_test.mjs.
+const defRuta = id => { const d = def(id); for (const k of ["near", "forwardClose", "chain"]) delete d.inputs[k]; return d; };
 const INPUT_SEQ = {
   punch: [{ punchPress: true }],
   kick: [{ kickPress: true }],
@@ -115,7 +118,7 @@ const INPUT_SEQ = {
 function runRoute(route, { max = false, meter = (cfg.meter && cfg.meter.cost) ? cfg.meter.max : 200, block = false, seed = 7, x1 = 450, refillLast = false } = {}) {   // 2026-12-21: barra de 3 cargas; especial (1) + súper (2) = barra llena
   const c = structuredClone(cfg);
   if (c.encounter) c.encounter.enabled = false;
-  const D = [def("diego_cancha"), def("mateo")];
+  const D = [defRuta("diego_cancha"), def("mateo")];
   const m = PGSim.createMatch(seed, c);
   const st = (a, b) => PGSim.step(m, D, [Object.assign(N(), a || {}), Object.assign(N(), b || {})]);
   let g = 0; while (m.phase !== "fight" && g++ < 900) st();

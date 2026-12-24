@@ -31,6 +31,21 @@
         "y": 0.898438
       },
       "sha256": "1afee0efc1d11f5529c53c855ef3081eeff1aba2ddf2aa50474ca08b253f6179"
+    },
+    "cuadros": {
+      "file": "mateo_cuadros.png",
+      "columns": 6,
+      "rows": 1,
+      "cell": {
+        "w": 122,
+        "h": 112
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9375
+      },
+      "sha256": "495768d6063faa7c18dfa6526fcd5de398730fb8779a4685adc399e6eeb50b89",
+      "source": "tools/cuadros_estado.py: celdas propias, limpias o derivadas"
     }
   },
   "clips": {
@@ -314,6 +329,86 @@
       ],
       "hold": true,
       "_doc": "rodilla arriba y patada voladora"
+    },
+    "guard_stand": {
+      "atlas": "base",
+      "fps": 15,
+      "frames": [
+        29
+      ],
+      "loop": false,
+      "hold": true,
+      "_doc": "tools/cuadros_estado.py"
+    },
+    "backdash": {
+      "atlas": "base",
+      "fps": 12,
+      "frames": [
+        56,
+        56,
+        44
+      ],
+      "loop": false,
+      "hold": true,
+      "_doc": "tools/cuadros_estado.py"
+    },
+    "roll": {
+      "atlas": "cuadros",
+      "fps": 12,
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "loop": false,
+      "hold": true,
+      "_src": [
+        "base:44",
+        "base:53 girada(90, 0)",
+        "base:53 girada(180, 0)",
+        "base:53 girada(270, 0)",
+        "base:43"
+      ],
+      "_doc": "tools/cuadros_estado.py",
+      "_derivado": "PROVISIONAL: sale de un cuadro suyo girado, doblado o ajustado; no hay arte propio de este estado. TODO: VERIFICAR / sustituir"
+    },
+    "hurt_crouch": {
+      "atlas": "cuadros",
+      "fps": 12,
+      "frames": [
+        5
+      ],
+      "loop": false,
+      "hold": true,
+      "_src": [
+        "base:44 doblada(-9)"
+      ],
+      "_doc": "tools/cuadros_estado.py",
+      "_derivado": "PROVISIONAL: sale de un cuadro suyo girado, doblado o ajustado; no hay arte propio de este estado. TODO: VERIFICAR / sustituir"
+    },
+    "propio_estocada_baja": {
+      "atlas": "base",
+      "fps": 14,
+      "frames": [
+        45,
+        46,
+        45
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: celdas de su propia hoja"
+    },
+    "propio_corte_bajo": {
+      "atlas": "base",
+      "fps": 14,
+      "frames": [
+        43,
+        33,
+        45
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: celdas de su propia hoja"
     }
   },
   "inputs": {
@@ -327,7 +422,7 @@
     },
     "forward": {
       "punch": "heavy_punch",
-      "kick": "heavy_kick"
+      "kick": "patada_lateral"
     },
     "specials": [
       {
@@ -369,7 +464,28 @@
         "button": "kick",
         "move": "ultimo_turno_ex"
       }
-    ]
+    ],
+    "forwardClose": {
+      "punch": "tajo_subida"
+    },
+    "crouch": {
+      "punch": "estocada_baja",
+      "kick": "corte_bajo"
+    },
+    "chain": {
+      "punch": [
+        "punch",
+        "heavy_punch",
+        "tajo_subida",
+        "tajo_bajada"
+      ],
+      "kick": [
+        "kick",
+        "patada_lateral",
+        "tajo_subida",
+        "corte_bajo"
+      ]
+    }
   },
   "moves": {
     "punch": {
@@ -1086,6 +1202,217 @@
         1,
         2
       ]
+    },
+    "tajo_subida": {
+      "clip": "atk_sp2",
+      "hitbox": {
+        "x": 21,
+        "y": -120,
+        "w": 76,
+        "h": 59
+      },
+      "guardType": "high",
+      "damage": 20,
+      "hitstun": 21,
+      "blockstun": 15,
+      "hitstop": 9,
+      "pushHit": 5,
+      "pushBlock": 4,
+      "pushY": 0,
+      "frames": {
+        "startup": 7,
+        "active": 3,
+        "recovery": 16
+      },
+      "activeIdx": [
+        1,
+        1
+      ],
+      "cancelFrames": [
+        8,
+        12
+      ],
+      "cancelInto": [
+        "estocada_carmesi",
+        "tajo_ascendente",
+        "patada_voladora",
+        "tajo_descendente",
+        "seq_1",
+        "super",
+        "ultimo_turno_ex"
+      ],
+      "name": "Tajo ascendente",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "_propios": "tools/golpes_propios.py: mismo dibujo y caja que «Tajo Ascendente» (tajo_ascendente), con fuerza de golpe normal. Clase fuerte. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "tajo_bajada": {
+      "clip": "atk_sp4",
+      "hitbox": {
+        "x": 23,
+        "y": -102,
+        "w": 59,
+        "h": 82
+      },
+      "guardType": "overhead",
+      "damage": 22,
+      "hitstun": 24,
+      "blockstun": 16,
+      "hitstop": 10,
+      "pushHit": 6,
+      "pushBlock": 5,
+      "pushY": 0,
+      "frames": {
+        "startup": 9,
+        "active": 3,
+        "recovery": 20
+      },
+      "activeIdx": [
+        2,
+        3
+      ],
+      "cancelFrames": [
+        10,
+        14
+      ],
+      "cancelInto": [
+        "estocada_carmesi",
+        "tajo_ascendente",
+        "patada_voladora",
+        "tajo_descendente",
+        "seq_1",
+        "super",
+        "ultimo_turno_ex"
+      ],
+      "name": "Tajo descendente",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "_propios": "tools/golpes_propios.py: mismo dibujo y caja que «Tajo Descendente» (tajo_descendente), con fuerza de golpe normal. Clase remate. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "patada_lateral": {
+      "clip": "atk_sp3",
+      "hitbox": {
+        "x": 21,
+        "y": -76,
+        "w": 70,
+        "h": 31
+      },
+      "guardType": "high",
+      "damage": 20,
+      "hitstun": 22,
+      "blockstun": 14,
+      "hitstop": 8,
+      "pushHit": 5,
+      "pushBlock": 4,
+      "pushY": 0,
+      "frames": {
+        "startup": 7,
+        "active": 3,
+        "recovery": 15
+      },
+      "activeIdx": [
+        2,
+        2
+      ],
+      "cancelFrames": [
+        10,
+        14
+      ],
+      "cancelInto": [
+        "estocada_carmesi",
+        "tajo_ascendente",
+        "patada_voladora",
+        "tajo_descendente",
+        "seq_1",
+        "super",
+        "ultimo_turno_ex"
+      ],
+      "name": "Patada voladora",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "advance": 5,
+      "advanceFrames": [
+        0,
+        2
+      ],
+      "_propios": "tools/golpes_propios.py: mismo dibujo y caja que «Patada Voladora» (patada_voladora), con fuerza de golpe normal. Clase patada_fuerte. DISEÑO, TODO: VERIFICAR jugando",
+      "_paso": "tiempos, daño y avance de heavy_kick, al que sustituye en adelante + botón"
+    },
+    "estocada_baja": {
+      "clip": "propio_estocada_baja",
+      "hitbox": {
+        "x": 17,
+        "y": -59,
+        "w": 42,
+        "h": 38
+      },
+      "guardType": "low",
+      "damage": 11,
+      "hitstun": 15,
+      "blockstun": 11,
+      "hitstop": 6,
+      "pushHit": 3,
+      "pushBlock": 3,
+      "pushY": 0,
+      "frames": {
+        "startup": 5,
+        "active": 3,
+        "recovery": 10
+      },
+      "activeIdx": [
+        1,
+        1
+      ],
+      "cancelFrames": [
+        6,
+        10
+      ],
+      "cancelInto": [
+        "estocada_carmesi",
+        "tajo_ascendente",
+        "patada_voladora",
+        "tajo_descendente",
+        "seq_1",
+        "super",
+        "ultimo_turno_ex"
+      ],
+      "name": "Estocada baja",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "crouch": true,
+      "_propios": "tools/golpes_propios.py: celdas [45, 46, 45] de base; impacto [1, 1]. Clase bajo. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "corte_bajo": {
+      "clip": "propio_corte_bajo",
+      "hitbox": {
+        "x": 44,
+        "y": -63,
+        "w": 42,
+        "h": 39
+      },
+      "guardType": "low",
+      "damage": 14,
+      "hitstun": 22,
+      "blockstun": 14,
+      "hitstop": 8,
+      "pushHit": 4,
+      "pushBlock": 3,
+      "pushY": -5,
+      "frames": {
+        "startup": 7,
+        "active": 3,
+        "recovery": 18
+      },
+      "activeIdx": [
+        1,
+        1
+      ],
+      "cancelFrames": [
+        8,
+        12
+      ],
+      "cancelInto": [],
+      "name": "Corte bajo",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "knockdown": true,
+      "crouch": true,
+      "_propios": "tools/golpes_propios.py: celdas [43, 33, 45] de base; impacto [1, 1]. Clase barrida. DISEÑO, TODO: VERIFICAR jugando"
     }
   },
   "portrait": {
@@ -1131,5 +1458,17 @@
     "67, 69, 72, 74, 75, 77, 78, 84": "caídas, a gatas y tendido de lado (alternativas de derrota)",
     "89, 95-101, 103-109": "posturas de pie, palmazo (107-108) y burla (101)"
   },
-  "_generated": "GENERADO por tools/build_seated_char.py desde tools/specs/mateo_seated.json: no editar a mano."
+  "_generated": "GENERADO por tools/build_seated_char.py desde tools/specs/mateo_seated.json: no editar a mano.",
+  "_antesCuadros": {
+    "guard_stand": null,
+    "backdash": null,
+    "roll": null,
+    "hurt_crouch": null
+  },
+  "_antesPropios": {
+    "forwardClose.punch": null,
+    "forward.kick": "heavy_kick",
+    "crouch.punch": null,
+    "crouch.kick": null
+  }
 }

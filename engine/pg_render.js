@@ -111,6 +111,8 @@ void main(void){
           uTopPx: { value: 1.5, type: "f32" }, uFall: { value: 0, type: "f32" }, uAmb: { value: new Float32Array([1, 1, 1]), type: "vec3<f32>" } } } });
     } catch (e){ console.warn("Luz de escenario apagada: " + (e && e.message)); return null; }
   }
+  // Modo Vestía: estados que su hoja no dibuja -> el más parecido de los suyos
+  const VESTIA_ALT = { roll:"jump_mobility_vestia", backdash:"jump_mobility_vestia", hurt_body:"hurt_vestia", hurt_crouch:"hurt_vestia", ko_fall:"damage_fall_vestia", walk_back:"walk_vestia" };
   class PGRender {
     constructor(app, loadedChars, opts){
       opts = opts || {};
@@ -344,7 +346,8 @@ void main(void){
       const ch=this.chars[i]; let clip=ch.clips[f.clip]?f.clip:"idle";
       if(f.transformed){   // Modo Vestía persistente: moveset morado; guardia de pie y mareo con su propio dibujo (la simulación usa los clips de respaldo)
         const st=f.state, own=(st==="BLOCK"||st==="BLOCKSTUN")&&!f.crouch ? "guard_stand_vestia" : st==="DIZZY" ? "dizzy_vestia" : null;
-        if(own && ch.clips[own]) clip=own; else if(ch.clips[clip+"_vestia"]) clip=clip+"_vestia"; }
+        if(own && ch.clips[own]) clip=own; else if(ch.clips[clip+"_vestia"]) clip=clip+"_vestia";
+        else { const alt=VESTIA_ALT[clip]; if(alt && ch.clips[alt]) clip=alt; } }   // nunca su dibujo normal mientras está transformada
       // 2026-12-13: ENTRADA del primer round con su propio arte (clip "intro", si el personaje lo trae). Solo dibujo.
       let t=f.clipTime; const M=this._m;
       const enc = (M && global.PGCinematics && PGCinematics.encounterInfo) ? PGCinematics.encounterInfo(M) : null;
@@ -359,6 +362,8 @@ void main(void){
         clip="intro"; t=((M.cfg&&M.cfg.timing&&M.cfg.timing.roundIntro)||75)-M.phaseT; }
       const def=ch.def.clips[clip]||ch.def.clips.idle;
       let idx=PGSim.clipFrameIndex(def, t);
+      // RETROCEDER sin arte propio (walk_back): los mismos pasos, al revés (antes caminaba "hacia delante" resbalando para atrás)
+      if(!enc && f.state==="WALK_B" && (clip==="walk"||clip==="walk_vestia")) idx=def.frames.length-1-idx;
       if(!enc){
         const act = PGRender.resolveActivationPose(ch.def, f, M, this.taunts);
         if(act && ch.clips[act.clip] && ch.clips[act.clip][act.frameIdx]){

@@ -86,6 +86,21 @@
         "y": 0.979487
       },
       "sha256": "12e5e2d446a54f483a0300cf7d965ef07551fcac807079b7a8d57b282348c765"
+    },
+    "cuadros": {
+      "file": "personaje_maestro_cuadros.png",
+      "columns": 7,
+      "rows": 1,
+      "cell": {
+        "w": 154,
+        "h": 164
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.97561
+      },
+      "sha256": "e53d6029ff866ee36f6d650483108336cbefdbb0417b553a8bade61ba777094f",
+      "source": "tools/cuadros_estado.py: celdas propias, limpias o derivadas"
     }
   },
   "style": {
@@ -665,6 +680,122 @@
         "144 vuelo",
         "143 pecho"
       ]
+    },
+    "guard_stand": {
+      "atlas": "base",
+      "fps": 15,
+      "frames": [
+        40
+      ],
+      "loop": false,
+      "hold": true,
+      "_doc": "tools/cuadros_estado.py"
+    },
+    "backdash": {
+      "atlas": "cuadros",
+      "fps": 12,
+      "frames": [
+        0,
+        0,
+        1
+      ],
+      "loop": false,
+      "hold": true,
+      "_src": [
+        "suelo:1",
+        "suelo:1",
+        "base:16"
+      ],
+      "_doc": "tools/cuadros_estado.py"
+    },
+    "roll": {
+      "atlas": "cuadros",
+      "fps": 12,
+      "frames": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "loop": false,
+      "hold": true,
+      "_src": [
+        "base:16",
+        "base:18 girada(90, 0)",
+        "base:18 girada(180, 0)",
+        "base:18 girada(270, 0)",
+        "base:17"
+      ],
+      "_doc": "tools/cuadros_estado.py",
+      "_derivado": "PROVISIONAL: sale de un cuadro suyo girado, doblado o ajustado; no hay arte propio de este estado. TODO: VERIFICAR / sustituir"
+    },
+    "hurt_body": {
+      "atlas": "base",
+      "fps": 12,
+      "frames": [
+        25
+      ],
+      "loop": false,
+      "hold": true,
+      "_doc": "tools/cuadros_estado.py"
+    },
+    "hurt_crouch": {
+      "atlas": "cuadros",
+      "fps": 12,
+      "frames": [
+        6
+      ],
+      "loop": false,
+      "hold": true,
+      "_src": [
+        "base:17 doblada(-9)"
+      ],
+      "_doc": "tools/cuadros_estado.py",
+      "_derivado": "PROVISIONAL: sale de un cuadro suyo girado, doblado o ajustado; no hay arte propio de este estado. TODO: VERIFICAR / sustituir"
+    },
+    "propio_j_punch": {
+      "atlas": "golpes",
+      "fps": 14,
+      "frames": [
+        30
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: celdas de su propia hoja"
+    },
+    "propio_rodillazo": {
+      "atlas": "golpes",
+      "fps": 14,
+      "frames": [
+        11,
+        12,
+        16
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: celdas de su propia hoja"
+    },
+    "propio_patada_baja": {
+      "atlas": "golpes",
+      "fps": 14,
+      "frames": [
+        12,
+        13,
+        15
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: celdas de su propia hoja"
+    },
+    "propio_patada_volada": {
+      "atlas": "golpes",
+      "fps": 14,
+      "frames": [
+        30,
+        31,
+        32,
+        30
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: celdas de su propia hoja"
     }
   },
   "inputs": {
@@ -673,7 +804,8 @@
       "kick": "kick"
     },
     "air": {
-      "kick": "j_kick"
+      "kick": "j_kick",
+      "punch": "j_punch"
     },
     "forward": {
       "punch": "heavy_punch",
@@ -719,7 +851,31 @@
         "button": "kick",
         "move": "dm_oculto"
       }
-    ]
+    ],
+    "crouch": {
+      "kick": "barrida_libre"
+    },
+    "near": {
+      "kick": "rodillazo"
+    },
+    "forwardClose": {
+      "punch": "golpe_giro",
+      "kick": "patada_volada"
+    },
+    "chain": {
+      "punch": [
+        "punch",
+        "heavy_punch",
+        "rodillazo",
+        "heavy_kick"
+      ],
+      "kick": [
+        "kick",
+        "patada_baja",
+        "patada_volada",
+        "barrida_libre"
+      ]
+    }
   },
   "moves": {
     "punch": {
@@ -1385,6 +1541,246 @@
       "name": "Arcano Oculto",
       "nameSrc": "PROVISIONAL: nombre descriptivo del injerto de consolidación",
       "_src": "injerto 2026-12-13: clip y caja de su súper \"super_energia\" (cuadros existentes)"
+    },
+    "j_punch": {
+      "clip": "propio_j_punch",
+      "hitbox": {
+        "x": 11,
+        "y": -126,
+        "w": 42,
+        "h": 31
+      },
+      "guardType": "overhead",
+      "damage": 12,
+      "hitstun": 15,
+      "blockstun": 10,
+      "hitstop": 6,
+      "pushHit": 3,
+      "pushBlock": 3,
+      "pushY": 0,
+      "air": true,
+      "frames": {
+        "startup": 4,
+        "active": 7,
+        "recovery": 3
+      },
+      "activeIdx": [
+        0,
+        0
+      ],
+      "cancelInto": [],
+      "name": "Rodillazo aéreo",
+      "nameSrc": "generico",
+      "_propios": "tools/golpes_propios.py: celdas [30] de golpes; impacto [0, 0]. Clase aire_p. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "rodillazo": {
+      "clip": "propio_rodillazo",
+      "hitbox": {
+        "x": -2,
+        "y": -111,
+        "w": 44,
+        "h": 42
+      },
+      "guardType": "high",
+      "damage": 14,
+      "hitstun": 16,
+      "blockstun": 12,
+      "hitstop": 7,
+      "pushHit": 3,
+      "pushBlock": 3,
+      "pushY": 0,
+      "frames": {
+        "startup": 5,
+        "active": 3,
+        "recovery": 11
+      },
+      "activeIdx": [
+        1,
+        1
+      ],
+      "cancelFrames": [
+        6,
+        10
+      ],
+      "cancelInto": [
+        "bola_energia",
+        "gancho_energia",
+        "embestida_energia",
+        "barrida",
+        "super_energia",
+        "seq_1",
+        "dm_oculto"
+      ],
+      "name": "Rodillazo",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "_propios": "tools/golpes_propios.py: celdas [11, 12, 16] de golpes; impacto [1, 1]. Clase rapido. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "patada_baja": {
+      "clip": "propio_patada_baja",
+      "hitbox": {
+        "x": 28,
+        "y": -68,
+        "w": 42,
+        "h": 32
+      },
+      "guardType": "high",
+      "damage": 16,
+      "hitstun": 17,
+      "blockstun": 13,
+      "hitstop": 7,
+      "pushHit": 4,
+      "pushBlock": 3,
+      "pushY": 0,
+      "frames": {
+        "startup": 6,
+        "active": 3,
+        "recovery": 12
+      },
+      "activeIdx": [
+        1,
+        1
+      ],
+      "cancelFrames": [
+        7,
+        11
+      ],
+      "cancelInto": [
+        "bola_energia",
+        "gancho_energia",
+        "embestida_energia",
+        "barrida",
+        "super_energia",
+        "seq_1",
+        "dm_oculto"
+      ],
+      "name": "Patada baja",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "_propios": "tools/golpes_propios.py: celdas [12, 13, 15] de golpes; impacto [1, 1]. Clase kick. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "patada_volada": {
+      "clip": "propio_patada_volada",
+      "hitbox": {
+        "x": 34,
+        "y": -71,
+        "w": 43,
+        "h": 36
+      },
+      "guardType": "high",
+      "damage": 22,
+      "hitstun": 22,
+      "blockstun": 16,
+      "hitstop": 10,
+      "pushHit": 6,
+      "pushBlock": 5,
+      "pushY": 0,
+      "frames": {
+        "startup": 9,
+        "active": 3,
+        "recovery": 18
+      },
+      "activeIdx": [
+        1,
+        2
+      ],
+      "cancelFrames": [
+        10,
+        14
+      ],
+      "cancelInto": [
+        "bola_energia",
+        "gancho_energia",
+        "embestida_energia",
+        "barrida",
+        "super_energia",
+        "seq_1",
+        "dm_oculto"
+      ],
+      "name": "Patada volada",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "advance": 2.5,
+      "advanceFrames": [
+        0,
+        1
+      ],
+      "_propios": "tools/golpes_propios.py: celdas [30, 31, 32, 30] de golpes; impacto [1, 2]. Clase patada_fuerte. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "golpe_giro": {
+      "clip": "atk_seq1",
+      "hitbox": {
+        "x": 64,
+        "y": -117,
+        "w": 42,
+        "h": 25
+      },
+      "guardType": "high",
+      "damage": 20,
+      "hitstun": 21,
+      "blockstun": 15,
+      "hitstop": 9,
+      "pushHit": 5,
+      "pushBlock": 4,
+      "pushY": 0,
+      "frames": {
+        "startup": 7,
+        "active": 3,
+        "recovery": 16
+      },
+      "activeIdx": [
+        3,
+        3
+      ],
+      "cancelFrames": [
+        8,
+        12
+      ],
+      "cancelInto": [
+        "bola_energia",
+        "gancho_energia",
+        "embestida_energia",
+        "barrida",
+        "super_energia",
+        "seq_1",
+        "dm_oculto"
+      ],
+      "name": "Golpe en giro",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "_propios": "tools/golpes_propios.py: mismo dibujo que «Secuencia I» (seq_1), con fuerza de golpe normal. Clase fuerte. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "barrida_libre": {
+      "clip": "atk_sweep",
+      "hitbox": {
+        "x": 47,
+        "y": -29,
+        "w": 27,
+        "h": 25
+      },
+      "guardType": "low",
+      "damage": 14,
+      "hitstun": 22,
+      "blockstun": 14,
+      "hitstop": 8,
+      "pushHit": 4,
+      "pushBlock": 3,
+      "pushY": -5,
+      "frames": {
+        "startup": 7,
+        "active": 3,
+        "recovery": 18
+      },
+      "activeIdx": [
+        4,
+        4
+      ],
+      "cancelFrames": [
+        8,
+        12
+      ],
+      "cancelInto": [],
+      "name": "Barrida",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "knockdown": true,
+      "crouch": true,
+      "_propios": "tools/golpes_propios.py: mismo dibujo y caja que «Barrida» (barrida), con fuerza de golpe normal. Clase barrida. DISEÑO, TODO: VERIFICAR jugando"
     }
   },
   "portrait": {
@@ -1403,5 +1799,19 @@
       200
     ],
     "_doc": "tools/build_personaje_maestro.py: body = silueta del idle[0]; head = cuadrado de 0.42 x alto en la parte alta."
+  },
+  "_antesCuadros": {
+    "guard_stand": null,
+    "backdash": null,
+    "roll": null,
+    "hurt_body": null,
+    "hurt_crouch": null
+  },
+  "_antesPropios": {
+    "air.punch": null,
+    "crouch.kick": null,
+    "near.kick": null,
+    "forwardClose.punch": null,
+    "forwardClose.kick": null
   }
 }

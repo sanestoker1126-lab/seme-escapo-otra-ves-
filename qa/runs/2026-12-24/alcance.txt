@@ -1,0 +1,5 @@
+# Alcance real (simulador, desde quieto) menos el que calcula el juego (PGSim.reachOf), golpes de adelante + botón que avanzan
+## antes
+golpes 76 real − reachOf: min -24 mediana -15 max -5
+## como se entrega
+golpes 76 real − reachOf: min -5 mediana -4 max 4

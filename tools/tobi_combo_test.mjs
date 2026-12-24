@@ -64,11 +64,14 @@ const dRef = def("mateo");
 }
 
 // Motor de ejecución de rutas reales con inputs legales de PGSim
+// 2026-12-24: las rutas de esta prueba miden el RITMO de cada golpe con nombre. De cerca y encadenando, los botones dan
+// ahora otros golpes (inputs.near, forwardClose, chain): aquí se apagan para poder pedir el golpe exacto. Los nuevos los prueba tools/variedad_test.mjs.
+const defRuta = id => { const d = def(id); for (const k of ["near", "forwardClose", "chain"]) delete d.inputs[k]; return d; };
 const INPUT_SEQ = {
   punch: [{ punchPress: true }],
   kick: [{ kickPress: true }],
   heavy_punch: [{ x: 1, punchPress: true }],
-  heavy_kick: [{ x: 1, kickPress: true }],
+  rodillazo_paso: [{ x: 1, kickPress: true }],   // 2026-12-24: adelante + Patada (la patada fuerte tenía el mismo dibujo que la normal)
   fireball: [{ down: true }, { down: true, x: 1 }, { x: 1, punchPress: true }],
   uppercut: [{ x: 1 }, { down: true }, { down: true, x: 1, punchPress: true }],
   flying_special: [{ down: true }, { down: true, x: 1 }, { x: 1, kickPress: true }],
@@ -82,7 +85,7 @@ const INPUT_SEQ = {
 function runRoute(route, { max = false, meter = (cfg.meter && cfg.meter.cost) ? cfg.meter.max : 200, block = false, seed = 7 } = {}) {   // 2026-12-21: barra de 3 cargas; especial (1) + súper (2) = barra llena
   const c = structuredClone(cfg);
   if (c.encounter) c.encounter.enabled = false;
-  const D = [def("tobi"), def("mateo")];
+  const D = [defRuta("tobi"), def("mateo")];
   const m = PGSim.createMatch(seed, c);
   const st = (a, b) => PGSim.step(m, D, [Object.assign(N(), a || {}), Object.assign(N(), b || {})]);
   let g = 0; while (m.phase !== "fight" && g++ < 900) st();
@@ -137,7 +140,7 @@ const rutas = [
   { name: "Cadena 3 golpes (todos sin acelerar)", seq: ["punch", "kick", "heavy_punch"], expectMinHits: 3, check: r => r.steps.length === 3 && r.steps.every(s => s.add > 0) },
   { name: "4 golpes: 1-3 pausados, 4º (fireball) acelera", seq: ["punch", "kick", "heavy_punch", "fireball"], expectMinHits: 4,
     check: r => r.steps.length === 4 && r.steps[0].add > 0 && r.steps[1].add > 0 && r.steps[2].add > 0 && r.steps[3].add < 0 },
-  { name: "5 golpes: 1-3 pausados, 4º y 5º aceleran en aumento", seq: ["punch", "kick", "heavy_punch", "heavy_kick", "fireball"], expectMinHits: 5,
+  { name: "5 golpes: 1-3 pausados, 4º y 5º aceleran en aumento", seq: ["punch", "kick", "heavy_punch", "rodillazo_paso", "fireball"], expectMinHits: 5,
     check: r => r.steps.length === 5 && r.steps.slice(0, 3).every(s => s.add > 0) && r.steps[3].add < 0 && r.steps[4].add < r.steps[3].add },
   { name: "Rekka 6 pasos (seq_1->seq_2->seq_3): acelera tras golpe 3", seq: ["punch", "kick", "heavy_punch", "seq_1", "seq_2", "seq_3"], expectMinHits: 6,
     check: r => r.steps.length === 6 && r.steps.slice(0, 3).every(s => s.add > 0) && r.steps.slice(3).every(s => s.add < 0) },

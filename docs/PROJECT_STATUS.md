@@ -1,4 +1,4 @@
-# Estado del proyecto · 2026-12-22c (11.ª entrega)
+# Estado del proyecto · 2026-12-24 (12.ª entrega)
 
 Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Android `versionName 2026.12.15b`
 (`versionCode 4`). Entrada del juego: `game.html` (`index.html` es una copia idéntica para AI Studio).
@@ -31,7 +31,12 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
   nocturno en bucle en `patio_verde` y `penal_puente_grande`. Interruptores, escenarios y volumen del ambiente en
   `data/sonidos_extra.json`. Con esto se usan los 27 efectos del paquete. Arreglado de paso: el saturador de impactos
   dejaba −41.5 dB de componente continua en la salida aunque no sonara nada (ahora 0 exacto).
-- **Ataques a distancia y botón Especial (11.ª entrega, a petición):** 30 de 41 luchadores lanzan (antes 16); los 11 sin arte para
+- **Más movimientos (12.ª entrega, a petición):** 221 golpes nuevos con dibujos propios, cadenas de 4 toques, golpes de cerca, Especial con
+  dirección y 8 especiales nuevos. En una ronda se ven 10.4 golpes con dibujo distinto (antes 5.9). Fuente: `tools/golpes_propios.py`.
+- **Estados completos (12.ª entrega, a petición):** guardia de pie, rodar, recibir de pie, al cuerpo y agachado, caer, levantarse, mareo,
+  correr y retroceder en los 41 y los 3 trajes. 39 luchadores tienen al menos uno **provisional** (`_derivado`: un cuadro suyo girado o
+  doblado; sobre todo la rodada). Fuente: `tools/cuadros_estado.py`; originales en `sources/cuadros_2026-12-24/`.
+- **Ataques a distancia y botón Especial (11.ª entrega, a petición; El Gordo Tacos desde la 12.ª):** 31 de 41 luchadores lanzan (antes 16); los 10 sin arte para
   ello no lanzan nada. Especial y Súper responden en todas las situaciones medidas, también con GUARD puesta (atacar suelta la
   guardia, como en KOF), encadenan tras un puño y eligen un ataque que llegue; sin carga, los botones se apagan y sale un aviso.
   ↓↘→ caminando ya no se confunde con el gancho; el Oculto sale por su comando con la barra llena. 21 golpes que se quedaban
@@ -53,7 +58,7 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
 - **Sin tirón a 80 % y dibujo al mismo ritmo (8.ª entrega, solo dibujo):** con velocidad < 100 % se dibuja entre el paso
   anterior y el actual (luchadores, proyectiles y cámara; la simulación recupera sus valores exactos antes de seguir), y
   partículas, resorte de cámara y efectos de pantalla corren a la velocidad del combate (`timeK`). A 100 %, todo igual.
-- **Reto Bluetooth entre versiones (8.ª entrega; protocolo 4 desde la 11.ª):** protocolo `VERSION = 3` (la barra de 3 cargas cambió la simulación y
+- **Reto Bluetooth entre versiones (8.ª entrega; protocolo 5 desde la 12.ª):** protocolo `VERSION = 3` (la barra de 3 cargas cambió la simulación y
   seguía en 2); aviso de versión distinta **visible en la sala** (antes solo en consola); el anfitrión manda 100 % si el
   otro teléfono no tiene «Velocidad del combate».
 - **Respuesta de los golpes (10.ª entrega, a petición):** los golpes de quien juega salen al apretar (sin la preparación
@@ -74,9 +79,15 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
   - Números en `data/config.json` → `render.quality`; detalle en `docs/CHANGELOG.md`. No son gráficos de consola: eso
     pide arte nuevo.
 
-## Pruebas (salida real en `qa/runs/2026-12-22c/`; 10.ª entrega en `qa/runs/2026-12-22b/`; 9.ª entrega en `qa/runs/2026-12-22/`; 8.ª entrega en `qa/runs/2026-12-21d/`; 7.ª entrega en `qa/runs/2026-12-21c/`; 6.ª en `qa/runs/2026-12-21b/`; anteriores en `qa/runs/2026-12-21/`, `…20d/`, `…20c/`, `…20b/` y `qa/runs/2026-12-20/`)
+## Pruebas (salida real en `qa/runs/2026-12-24/`; 11.ª entrega en `qa/runs/2026-12-22c/`; 10.ª entrega en `qa/runs/2026-12-22b/`; 9.ª entrega en `qa/runs/2026-12-22/`; 8.ª entrega en `qa/runs/2026-12-21d/`; 7.ª entrega en `qa/runs/2026-12-21c/`; 6.ª en `qa/runs/2026-12-21b/`; anteriores en `qa/runs/2026-12-21/`, `…20d/`, `…20c/`, `…20b/` y `qa/runs/2026-12-20/`)
 | Suite | Resultado |
 |---|---|
+| `correr_todo --completo --navegador` (26 suites + 6 en Chromium, 12.ª entrega) | OK · las 32 pasan (`qa/runs/2026-12-24/RESUMEN.txt`; `navegador_humo` 190 s, `estilos_test` completo 143 s) |
+| `variedad_test` (nueva, 12.ª entrega: datos y motor real con los 41 y los trajes) | OK · dibujos por botón, cadenas de 4 que conectan enteras (también en la esquina y contra la guardia), su daño en Comandos, alcance real, toques lentos, ↓/→/cerca, Especial con dirección, los 8 especiales nuevos, cada estado con su dibujo |
+| `mutar_variedad.py` (12.ª entrega) | OK · 28 de 28 errores metidos a propósito detectados (`mutantes_variedad.txt`) |
+| Variedad por ronda (`variedad.txt`) | con los botones 5.9 → 10.4 dibujos distintos; la CPU 5.7 → 9.8 |
+| Equilibrio, 41 × 41 en Difícil con peleas no usadas en el ajuste (`equilibrio.txt`, 12.ª) | OK · 0 de 41 fuera de 40–60 % de victorias (de 42.5 a 59.4 %); la 11.ª, 3 de 41 |
+| APK (raíz, debug), 12.ª entrega (`qa/runs/2026-12-24/apk.txt`) | OK · 131 654 070 bytes, misma firma `584ad313…`, mismo `applicationId` y versión; las 786 entradas de `assets/` iguales byte a byte al proyecto. **No probado en un teléfono** |
 | `distancia_test` (nueva, 11.ª entrega: el motor real con los 41) | OK · quién lanza y que la bola llega; Especial/Súper en pleno golpe, en el aire, en guardia y con la bola en camino; ↓↘→ caminando y cubriéndose; Oculto por comando; alcance de especiales y súpers; golpes de salto; zonas muertas; la CPU lanza, corre y entra saltando |
 | `mutar_distancia.py` (11.ª entrega) | OK · **53 de 53** errores metidos a propósito son detectados (50 en Node y 3 en Chromium) por la prueba que toca, y sin errores todo pasa (`mutantes_distancia.txt`) |
 | `distancia_navegador` (nueva, Chromium real, teléfono 844×390) | OK · con toques de verdad: ESP lanza la bola, sale el aviso sin carga, el botón se apaga, ESP con GUARD puesta, «oculto» con la barra llena, pantalla Comandos |
@@ -225,6 +236,13 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
 35. **Tiempos, daños y nombres de los golpes nuevos son de diseño** (`TODO: VERIFICAR jugando`), y el cometa de Semillas es el de la
    librería recoloreado.
 36. **Un toque → de hasta 6 cuadros antes de ↓↘→ saca el gancho.** Es la lectura de KOF; si estorba, `timing.cmdTapFrames`.
+37. **Cadenas de 4 toques sin jugar (12.ª).** Que conecten y cuánto quitan está medido con el motor; si se sienten demasiado fáciles o
+   largas, `config.chain` (`max`, `damage`, `knockdown`; `enabled: false` = como antes).
+38. **39 luchadores tienen algún estado provisional (12.ª),** con cuadros suyos girados o doblados (`_derivado` en su `char.json`). Los más
+   notorios: Marta Tere, Chimuelo, El Dengue, El Prisionero y El Patrón. Es una salida temporal: piden dibujos de verdad.
+39. **Los nombres de 217 golpes nuevos son descripciones mías** (Corte Sombrío, Patada Voladora, Terremoto y Cuerpo Pesado vienen del paquete del usuario).
+40. **Cuadros ampliados:** los encontrados de Regente (×1.12) y El Rabaneli (×1.18) venían más chicos y se ven algo más suaves; en los de
+   lanzar tacos, El Gordo Tacos sale más delgado (así está dibujado).
 
 ## Correcciones a la auditoría de AI Studio (`docs/AUDIT_INITIAL_AI_STUDIO.md`)
 - Dice 12 provisionales: en `data/roster.json` son 13 (`don_garras`, `warriza_wasa`, `wasita`, `el_aedillo`,
@@ -281,7 +299,14 @@ no cambiaría nada. El resto (ritmo `tempo`/`comboRamp` de La Tapia) es cambio d
    `chimuelo`, `el_dengue`, `el_prisionero`, `el_patron`). Equipos usa el texto de Solo: `TODO: VERIFICAR` si quieres
    capítulos propios (p. ej. el combate 3 de Equipos lo encabeza `carmesi`, no `calavera`). El reemplazo
    `don_pepe -> cartel` en Equipos sigue pendiente de tu visto bueno (`data/campaigns.json`, `_fixes`).
-4. **Poses faltantes** de los provisionales y trajes oscuros (sin hoja fuente no se inventan).
+4. **Cuadros que faltan** (buscados el 2026-12-24 en el Drive, los repositorios y el catálogo público; no están). Hoy usan cuadros suyos
+   girados o doblados (`_derivado`), provisionales:
+   - Marta Tere, Chimuelo (y su traje), El Dengue, El Prisionero y El Patrón: caminar, correr, recibir golpe (alto, al cuerpo, agachado),
+     caer, tirado, levantarse, mareo y rodar.
+   - Wasita: agachado y guardia. La mayoría: rodar (31 de 41) y recibir agachado (28 de 41).
+   - Sin arte de ataque a distancia: Tobi, Mateo, El Armandito, Don Garravas, El Gordo Chanclas, El Mecánico, Negrito Nito, El Paisa
+     Sistem, Peleadora y El Patrón.
+   - Los paquetes grandes del Drive (más de 10 MB) no se pudieron abrir desde esta sesión; podrían traer algo.
 5. **Aprobar o descartar** el ritmo de La Tapia.
 6. **Probar en Android físico** el APK firmado con la llave de prueba.
 

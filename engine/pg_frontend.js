@@ -2182,15 +2182,16 @@
         }
         return Math.round(raw);
       }
+      function dmgCadena(L){ var PS = global.PGSim, k = BAL && BAL.enabled && BAL.chars && BAL.chars[def.id]; return PS && PS.chainDamage && CF ? PS.chainDamage(def, L, k > 0 ? Math.sqrt(k) : 1, CF) : ""; }   // los cuatro golpes conectados
       function inp(s){ return '<span class="pg-cmd-in">' + (MOTION[s.motion] ? '<span>' + MOTION[s.motion] + '</span> +' : '') + key(btnName(s.button)) + '</span>'; }
       function grp(t){ rows.push('<div class="pg-cmd-row grp"><span>' + t + '</span></div>'); }
       function line(s){ var mv = def.moves[s.move] || {}; rows.push('<div class="pg-cmd-row"><span class="pg-cmd-nm">' + esc(moveLabel(s.move, mv)) + tag(mv) + '</span>' + inp(s) + '<span class="pg-cmd-dm">' + dmg(mv, s.move) + '</span></div>'); }
       // NORMALES con su frame data real (arranque y ventaja en guardia salen de mv.frames / blockstun: no se escriben a mano)
       function fd(mv){ if (!mv.frames) return ""; var F = mv.frames, adv = (mv.blockstun != null && !mv.air) ? mv.blockstun - (F.active - 1 + F.recovery) : null;   // en el aire la ventaja depende del aterrizaje: no se muestra
         return '<i class="pg-cmd-fd">arranque ' + F.startup + 'f' + (adv != null ? ' · en guardia ' + (adv > 0 ? "+" : "") + adv : '') + '</i>'; }
-      function nline(label, keys, mvName){ var mv = def.moves[mvName]; if (!mv) return;
+      function nline(label, keys, mvName, extra){ var mv = def.moves[mvName]; if (!mv) return;
         var chain = mvName.indexOf("heavy_") === 0 && ((def.moves[mvName === "heavy_punch" ? "punch" : "kick"] || {}).cancelInto || []).indexOf(mvName) >= 0;
-        rows.push('<div class="pg-cmd-row"><span class="pg-cmd-nm">' + esc(label || moveLabel(mvName, mv)) + tag(mv) + (chain ? ' <i class="pg-cmd-tag">cadena</i>' : '') + fd(mv) + '</span><span class="pg-cmd-in">' + keys + '</span><span class="pg-cmd-dm">' + dmg(mv, mvName) + '</span></div>'); }
+        rows.push('<div class="pg-cmd-row"><span class="pg-cmd-nm">' + esc(label || moveLabel(mvName, mv)) + (extra ? ' <i class="pg-cmd-tag">' + extra + '</i>' : '') + tag(mv) + (chain ? ' <i class="pg-cmd-tag">cadena</i>' : '') + fd(mv) + '</span><span class="pg-cmd-in">' + keys + '</span><span class="pg-cmd-dm">' + dmg(mv, mvName) + '</span></div>'); }
       var fw = def.inputs.forward || {}, tn = esc((def.moves.modo_vestia && def.moves.modo_vestia.name) || "Transformación");
       // LO MÁS FÁCIL: qué sale con el botón Especial solo, de cerca y de lejos. Lo contesta el mismo simulador (PGSim.specialByButton)
       function solo(tr){ var PS = global.PGSim; if (!PS || !PS.specialByButton || !CF || !MC) return;
@@ -2199,15 +2200,26 @@
           if (done.n === n){ done.row = done.row.replace("de cerca", "a cualquier distancia"); return; }
           if (done.row) rows.push(done.row);
           done = { n: n, row: '<div class="pg-cmd-row"><span class="pg-cmd-nm">' + esc(moveLabel(n, mv)) + ' <i class="pg-cmd-tag">' + d[0] + '</i>' + (mv.spawns ? ' <i class="pg-cmd-tag">proyectil</i>' : '') + '</span><span class="pg-cmd-in">' + key(BS) + '<span>solo</span></span><span class="pg-cmd-dm">' + dmg(mv, n) + '</span></div>' }; });
-        if (done.row) rows.push(done.row); }
+        if (done.row) rows.push(done.row);
+        // con dirección, de cerca: → el que entra, ↓ el bajo, ← la llave o el que levanta (PGSim.espRoles)
+        b.x = a.x + 60; [["f", "→"], ["d", "↓"], ["b", "←"]].forEach(function(d){ var n = PS.specialByButton(a, b, def, m, null, d[0]), R = PS.espRoles ? PS.espRoles(def, a)[d[0]] : null, mv = n && def.moves[n]; if (!mv || !R || R.indexOf(n) < 0) return;
+          rows.push('<div class="pg-cmd-row"><span class="pg-cmd-nm">' + esc(moveLabel(n, mv)) + tag(mv) + '</span><span class="pg-cmd-in"><span>' + d[1] + '</span> +' + key(BS) + '</span><span class="pg-cmd-dm">' + dmg(mv, n) + '</span></div>'); }); }
       function aereo(A){ if (!A) return; var up = '<span>↑</span> ', P1 = A.punch, K1 = A.kick;
         if (P1 && K1 && P1 !== K1){ nline("Puño en el aire", up + key(BP), P1); nline("Patada en el aire", up + key(BK), K1); }
         else if (P1 || K1) nline("Golpe en el aire", up + key(BP) + '<span>o</span>' + key(BK), P1 || K1); }        // con un solo golpe de salto sale con cualquiera de los dos botones
+      // AGACHADO, DE CERCA y CADENA de toques (2026-12-24): el simulador los elige por la distancia y por lo que ya conectó
+      function otros(I){ var cr = I.crouch || {}, nr = I.near || {}, fc = I.forwardClose || {}, ch = I.chain || {}, ade = '<span>→</span> +', aba = '<span>↓</span> +';
+        if (cr.punch) nline(null, aba + key(BP), cr.punch, "agachado"); if (cr.kick) nline(null, aba + key(BK), cr.kick, "agachado");
+        if (nr.punch) nline(null, key(BP), nr.punch, "de cerca"); if (nr.kick) nline(null, key(BK), nr.kick, "de cerca");
+        if (fc.punch) nline(null, ade + key(BP), fc.punch, "de cerca"); if (fc.kick) nline(null, ade + key(BK), fc.kick, "de cerca");
+        [["punch", BP], ["kick", BK]].forEach(function(b){ var L = (ch[b[0]] || []).filter(function(n){ return def.moves[n]; }); if (L.length < 2) return;
+          rows.push('<div class="pg-cmd-row"><span class="pg-cmd-nm">' + L.map(function(n){ return esc(moveLabel(n, def.moves[n])); }).join(" · ") + ' <i class="pg-cmd-tag">cadena de ' + L.length + '</i></span><span class="pg-cmd-in">' + L.map(function(){ return key(b[1]); }).join("") + '</span><span class="pg-cmd-dm">' + dmgCadena(L) + '</span></div>'); }); }
       if (MC && (def.inputs.specials || []).length){ grp("Botón Especial, sin comando (" + cg(MC.cost.special) + ")"); solo(false); }
       grp("Normales");
       nline("Puño", key(BP), "punch"); nline("Patada", key(BK), "kick");
       if (fw.punch) nline(null, '<span>→</span> +' + key(BP), fw.punch);
       if (fw.kick) nline(null, '<span>→</span> +' + key(BK), fw.kick);
+      otros(def.inputs);
       aereo(def.inputs.air);
       grp(MC ? "Especiales (" + cg(MC.cost.special) + ")" : "Especiales"); (def.inputs.specials || []).forEach(line);
       if (def.moves.seq_2 || def.moves.seq_3){
@@ -2221,6 +2233,7 @@
       var IV = def.inputs.vestia;
       if (IV){ inMode = true;
         if (MC && (IV.specials || []).length){ grp("En " + tn + " · Botón Especial, sin comando"); solo(true); }
+        if (IV.near || IV.forwardClose || IV.chain){ grp("En " + tn + " · Normales"); otros(IV); }
         if (def.inputs.airVestia){ grp("En " + tn + " · En el aire"); aereo(def.inputs.airVestia); }
         if ((IV.specials || []).length){ grp("En " + tn + " · Especiales" + (MC ? " (" + cg(MC.cost.special) + ")" : "")); IV.specials.forEach(line); }
         if ((IV.supers || []).length){ grp("En " + tn + " · Súpers" + (MC ? " (" + cg(MC.cost.super) + ")" : "")); IV.supers.forEach(line); }

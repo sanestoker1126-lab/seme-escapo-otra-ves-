@@ -69,6 +69,21 @@
         "y": 0.972727
       },
       "source": "Seis cuadros sin usar del paquete del Modo Vestía (sources/sofi_vestia_2026-11-08/) + seis celdas ya usadas de sofi_vestia_real.png copiadas píxel por píxel; tools/sofi_ataques.py."
+    },
+    "cuadros": {
+      "file": "sofi_cuadros.png",
+      "columns": 12,
+      "rows": 1,
+      "cell": {
+        "w": 132,
+        "h": 119
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.957983
+      },
+      "sha256": "e14d0341d2a7d9c9c63b187cd3c62aa472977450cbe3b3e041cfeda4040f52e2",
+      "source": "tools/cuadros_estado.py: celdas propias, limpias o derivadas"
     }
   },
   "clips": {
@@ -83,13 +98,15 @@
     },
     "walk": {
       "atlas": "base",
-      "fps": 6,
+      "fps": 10,
       "frames": [
         2,
-        3
+        1,
+        3,
+        1
       ],
       "loop": true,
-      "_doc": "pasos de caminar (en la fuente venían etiquetados como idle_3/idle_4) · frames: idle_3, idle_4"
+      "_doc": "tools/cuadros_estado.py"
     },
     "run": {
       "atlas": "base",
@@ -125,37 +142,51 @@
       "_doc": "salto encogida (advance_2) y estirada (jump_2) · frames: advance_2, jump_2"
     },
     "damage_fall": {
-      "atlas": "base",
+      "atlas": "cuadros",
       "fps": 10,
       "frames": [
-        33,
-        37,
-        38,
-        39
+        5,
+        6,
+        7,
+        8
       ],
       "loop": false,
-      "_doc": "golpe hacia atrás, lanzada, de cabeza, tendida · frames: hit_2, launch_2, launch_3, launch_4"
+      "_src": [
+        "base:33",
+        "base:34",
+        "base:37 limpia(2)",
+        "base:39"
+      ],
+      "_doc": "tools/cuadros_estado.py"
     },
     "hurt": {
       "atlas": "base",
-      "fps": 10,
+      "fps": 12,
       "frames": [
         32
       ],
+      "loop": false,
       "hold": true,
-      "_doc": "golpe recibido de pie · frames: hit_1"
+      "_doc": "tools/cuadros_estado.py"
     },
     "dizzy": {
-      "atlas": "base",
-      "fps": 7,
-      "loop": true,
+      "atlas": "cuadros",
+      "fps": 6,
       "frames": [
-        0,
-        32,
-        0,
-        32
+        9,
+        10,
+        11,
+        10
       ],
-      "_doc": "Consolidación: bucle de mareo tambaleante generado desde hurt; solo cuadros existentes del atlas."
+      "loop": true,
+      "_src": [
+        "base:15 doblada(-10)",
+        "base:15",
+        "base:15 doblada(10)",
+        "base:15"
+      ],
+      "_doc": "tools/cuadros_estado.py",
+      "_derivado": "PROVISIONAL: sale de un cuadro suyo girado, doblado o ajustado; no hay arte propio de este estado. TODO: VERIFICAR / sustituir"
     },
     "down": {
       "atlas": "base",
@@ -163,29 +194,34 @@
       "frames": [
         39
       ],
+      "loop": false,
       "hold": true,
       "lying": true,
-      "_doc": "tendida boca arriba · frames: launch_4"
+      "_doc": "tools/cuadros_estado.py"
     },
     "recovery_pose": {
       "atlas": "base",
-      "fps": 8,
+      "fps": 10.435,
       "frames": [
         41,
         42,
-        44
+        43,
+        48
       ],
       "loop": false,
-      "_doc": "a gatas, de rodillas, encorvada de pie: 23 frames de levantada (mediana del roster) · frames: fall_2, fall_3, getup_1"
+      "_doc": "tools/cuadros_estado.py"
     },
     "victory_pose": {
       "atlas": "base",
-      "fps": 8,
+      "fps": 6,
       "frames": [
+        65,
+        67,
         66
       ],
+      "loop": false,
       "hold": true,
-      "_doc": "puño en alto y mano en la cadera (v5) · frames: v5_02_03"
+      "_doc": "tools/cuadros_estado.py"
     },
     "atk_light": {
       "atlas": "base",
@@ -764,6 +800,170 @@
       ],
       "loop": false,
       "_doc": "Forma normal: de encogida a la zancada estirada, puño por delante. En Modo Vestía, inputs.airVestia."
+    },
+    "guard_stand": {
+      "atlas": "base",
+      "fps": 15,
+      "frames": [
+        35
+      ],
+      "loop": false,
+      "hold": true,
+      "_doc": "tools/cuadros_estado.py"
+    },
+    "backdash": {
+      "atlas": "base",
+      "fps": 12,
+      "frames": [
+        5,
+        5,
+        4
+      ],
+      "loop": false,
+      "hold": true,
+      "_doc": "tools/cuadros_estado.py"
+    },
+    "roll": {
+      "atlas": "cuadros",
+      "fps": 12,
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "loop": false,
+      "hold": true,
+      "_src": [
+        "base:7",
+        "base:5 girada(90, 0)",
+        "base:5 girada(180, 0)",
+        "base:5 girada(270, 0)",
+        "base:8"
+      ],
+      "_doc": "tools/cuadros_estado.py",
+      "_derivado": "PROVISIONAL: sale de un cuadro suyo girado, doblado o ajustado; no hay arte propio de este estado. TODO: VERIFICAR / sustituir"
+    },
+    "hurt_body": {
+      "atlas": "base",
+      "fps": 12,
+      "frames": [
+        36
+      ],
+      "loop": false,
+      "hold": true,
+      "_doc": "tools/cuadros_estado.py"
+    },
+    "hurt_crouch": {
+      "atlas": "base",
+      "fps": 12,
+      "frames": [
+        8
+      ],
+      "loop": false,
+      "hold": true,
+      "_doc": "tools/cuadros_estado.py"
+    },
+    "propio_zarpa_frente_v": {
+      "atlas": "vestia_real",
+      "fps": 14,
+      "frames": [
+        43,
+        45,
+        35
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: celdas de su propia hoja"
+    },
+    "propio_zarpa_baja_v": {
+      "atlas": "vestia_real",
+      "fps": 14,
+      "frames": [
+        40,
+        42,
+        40
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: celdas de su propia hoja"
+    },
+    "propio_barrida_v": {
+      "atlas": "vestia_real",
+      "fps": 14,
+      "frames": [
+        40,
+        41,
+        40
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: celdas de su propia hoja"
+    },
+    "propio_rodilla_v": {
+      "atlas": "vestia_real",
+      "fps": 14,
+      "frames": [
+        31,
+        32,
+        34
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: celdas de su propia hoja"
+    },
+    "propio_embestida_v": {
+      "atlas": "vestia_real",
+      "fps": 14,
+      "frames": [
+        46,
+        47,
+        48,
+        49
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: celdas de su propia hoja"
+    },
+    "propio_j_patada": {
+      "atlas": "base",
+      "fps": 14,
+      "frames": [
+        5,
+        26,
+        9
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: celdas de su propia hoja"
+    },
+    "propio_palma": {
+      "atlas": "base",
+      "fps": 14,
+      "frames": [
+        11,
+        12,
+        11
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: celdas de su propia hoja"
+    },
+    "propio_puno_arriba": {
+      "atlas": "base",
+      "fps": 14,
+      "frames": [
+        13,
+        10,
+        13
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: celdas de su propia hoja"
+    },
+    "propio_rodillazo": {
+      "atlas": "base",
+      "fps": 14,
+      "frames": [
+        24,
+        25,
+        24
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: celdas de su propia hoja"
     }
   },
   "inputs": {
@@ -772,7 +972,8 @@
       "kick": "kick"
     },
     "air": {
-      "punch": "j_salto"
+      "punch": "j_salto",
+      "kick": "j_patada"
     },
     "airVestia": {
       "punch": "j_punch",
@@ -872,6 +1073,50 @@
           "button": "punch",
           "move": "furia_vestia"
         }
+      ],
+      "crouch": {
+        "punch": "zarpa_baja_v",
+        "kick": "barrida_v"
+      },
+      "near": {
+        "kick": "rodilla_v"
+      },
+      "forwardClose": {
+        "punch": "embestida_v"
+      },
+      "chain": {
+        "punch": [
+          "punch",
+          "zarpa_frente_v",
+          "zarpa_baja_v",
+          "embestida_v"
+        ],
+        "kick": [
+          "kick",
+          "rodilla_v",
+          "heavy_kick",
+          "barrida_v"
+        ]
+      }
+    },
+    "near": {
+      "kick": "rodillazo"
+    },
+    "forwardClose": {
+      "punch": "puno_arriba"
+    },
+    "chain": {
+      "punch": [
+        "punch",
+        "heavy_punch",
+        "palma",
+        "puno_arriba"
+      ],
+      "kick": [
+        "kick",
+        "rodillazo",
+        "heavy_kick",
+        "giro_libre"
       ]
     }
   },
@@ -2074,6 +2319,415 @@
         1
       ],
       "_doc": "Forma normal: de encogida a la zancada estirada, puño por delante. En Modo Vestía, inputs.airVestia. Caja medida del dibujo; tiempos de data/normals.json clase aire_p. tools/golpes_salto.py. TODO: VERIFICAR jugando."
+    },
+    "zarpa_frente_v": {
+      "clip": "propio_zarpa_frente_v",
+      "hitbox": {
+        "x": 16,
+        "y": -112,
+        "w": 42,
+        "h": 45
+      },
+      "guardType": "high",
+      "damage": 20,
+      "hitstun": 21,
+      "blockstun": 15,
+      "hitstop": 9,
+      "pushHit": 5,
+      "pushBlock": 4,
+      "pushY": 0,
+      "frames": {
+        "startup": 7,
+        "active": 3,
+        "recovery": 16
+      },
+      "activeIdx": [
+        1,
+        1
+      ],
+      "cancelFrames": [
+        8,
+        12
+      ],
+      "cancelInto": [
+        "estrella_caramelo",
+        "embestida_cuernos",
+        "empuje_navideno",
+        "giro_liston",
+        "super_festiva",
+        "seq_1",
+        "dm_oculto"
+      ],
+      "name": "Zarpazo de frente",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "_propios": "tools/golpes_propios.py: celdas [43, 45, 35] de vestia_real; impacto [1, 1]. Clase fuerte. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "zarpa_baja_v": {
+      "clip": "propio_zarpa_baja_v",
+      "hitbox": {
+        "x": -5,
+        "y": -42,
+        "w": 47,
+        "h": 31
+      },
+      "guardType": "low",
+      "damage": 11,
+      "hitstun": 15,
+      "blockstun": 11,
+      "hitstop": 6,
+      "pushHit": 3,
+      "pushBlock": 3,
+      "pushY": 0,
+      "frames": {
+        "startup": 5,
+        "active": 3,
+        "recovery": 10
+      },
+      "activeIdx": [
+        1,
+        1
+      ],
+      "cancelFrames": [
+        6,
+        10
+      ],
+      "cancelInto": [
+        "estrella_caramelo",
+        "embestida_cuernos",
+        "empuje_navideno",
+        "giro_liston",
+        "super_festiva",
+        "seq_1",
+        "dm_oculto"
+      ],
+      "name": "Zarpazo bajo",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "crouch": true,
+      "_propios": "tools/golpes_propios.py: celdas [40, 42, 40] de vestia_real; impacto [1, 1]. Clase bajo. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "barrida_v": {
+      "clip": "propio_barrida_v",
+      "hitbox": {
+        "x": 8,
+        "y": -24,
+        "w": 42,
+        "h": 24
+      },
+      "guardType": "low",
+      "damage": 14,
+      "hitstun": 22,
+      "blockstun": 14,
+      "hitstop": 8,
+      "pushHit": 4,
+      "pushBlock": 3,
+      "pushY": -5,
+      "frames": {
+        "startup": 7,
+        "active": 3,
+        "recovery": 18
+      },
+      "activeIdx": [
+        1,
+        1
+      ],
+      "cancelFrames": [
+        8,
+        12
+      ],
+      "cancelInto": [],
+      "name": "Barrida",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "knockdown": true,
+      "crouch": true,
+      "_propios": "tools/golpes_propios.py: celdas [40, 41, 40] de vestia_real; impacto [1, 1]. Clase barrida. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "rodilla_v": {
+      "clip": "propio_rodilla_v",
+      "hitbox": {
+        "x": 0,
+        "y": -96,
+        "w": 42,
+        "h": 32
+      },
+      "guardType": "high",
+      "damage": 14,
+      "hitstun": 16,
+      "blockstun": 12,
+      "hitstop": 7,
+      "pushHit": 3,
+      "pushBlock": 3,
+      "pushY": 0,
+      "frames": {
+        "startup": 5,
+        "active": 3,
+        "recovery": 11
+      },
+      "activeIdx": [
+        1,
+        1
+      ],
+      "cancelFrames": [
+        6,
+        10
+      ],
+      "cancelInto": [
+        "estrella_caramelo",
+        "embestida_cuernos",
+        "empuje_navideno",
+        "giro_liston",
+        "super_festiva",
+        "seq_1",
+        "dm_oculto"
+      ],
+      "name": "Rodillazo",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "_propios": "tools/golpes_propios.py: celdas [31, 32, 34] de vestia_real; impacto [1, 1]. Clase rapido. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "embestida_v": {
+      "clip": "propio_embestida_v",
+      "hitbox": {
+        "x": 50,
+        "y": -142,
+        "w": 42,
+        "h": 76
+      },
+      "guardType": "high",
+      "damage": 22,
+      "hitstun": 24,
+      "blockstun": 16,
+      "hitstop": 10,
+      "pushHit": 6,
+      "pushBlock": 5,
+      "pushY": 0,
+      "frames": {
+        "startup": 9,
+        "active": 3,
+        "recovery": 20
+      },
+      "activeIdx": [
+        2,
+        2
+      ],
+      "cancelFrames": [
+        10,
+        14
+      ],
+      "cancelInto": [
+        "estrella_caramelo",
+        "embestida_cuernos",
+        "empuje_navideno",
+        "giro_liston",
+        "super_festiva",
+        "seq_1",
+        "dm_oculto"
+      ],
+      "name": "Embestida corta",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "advance": 3,
+      "advanceFrames": [
+        0,
+        2
+      ],
+      "_propios": "tools/golpes_propios.py: celdas [46, 47, 48, 49] de vestia_real; impacto [2, 2]. Clase remate. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "j_patada": {
+      "clip": "propio_j_patada",
+      "hitbox": {
+        "x": 36,
+        "y": -92,
+        "w": 42,
+        "h": 24
+      },
+      "guardType": "overhead",
+      "damage": 13,
+      "hitstun": 15,
+      "blockstun": 10,
+      "hitstop": 6,
+      "pushHit": 3,
+      "pushBlock": 3,
+      "pushY": 0,
+      "air": true,
+      "frames": {
+        "startup": 6,
+        "active": 8,
+        "recovery": 3
+      },
+      "activeIdx": [
+        1,
+        1
+      ],
+      "cancelInto": [],
+      "name": "Patada aérea",
+      "nameSrc": "generico",
+      "_propios": "tools/golpes_propios.py: celdas [5, 26, 9] de base; impacto [1, 1]. Clase aire_k. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "palma": {
+      "clip": "propio_palma",
+      "hitbox": {
+        "x": 9,
+        "y": -110,
+        "w": 42,
+        "h": 30
+      },
+      "guardType": "high",
+      "damage": 20,
+      "hitstun": 21,
+      "blockstun": 15,
+      "hitstop": 9,
+      "pushHit": 5,
+      "pushBlock": 4,
+      "pushY": 0,
+      "frames": {
+        "startup": 7,
+        "active": 3,
+        "recovery": 16
+      },
+      "activeIdx": [
+        1,
+        1
+      ],
+      "cancelFrames": [
+        8,
+        12
+      ],
+      "cancelInto": [
+        "estrella_caramelo",
+        "embestida_cuernos",
+        "empuje_navideno",
+        "giro_liston",
+        "super_festiva",
+        "seq_1",
+        "dm_oculto"
+      ],
+      "name": "Palma",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "_propios": "tools/golpes_propios.py: celdas [11, 12, 11] de base; impacto [1, 1]. Clase fuerte. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "puno_arriba": {
+      "clip": "propio_puno_arriba",
+      "hitbox": {
+        "x": 0,
+        "y": -154,
+        "w": 44,
+        "h": 90
+      },
+      "guardType": "high",
+      "damage": 22,
+      "hitstun": 24,
+      "blockstun": 16,
+      "hitstop": 10,
+      "pushHit": 6,
+      "pushBlock": 5,
+      "pushY": 0,
+      "frames": {
+        "startup": 9,
+        "active": 3,
+        "recovery": 20
+      },
+      "activeIdx": [
+        1,
+        1
+      ],
+      "cancelFrames": [
+        10,
+        14
+      ],
+      "cancelInto": [
+        "estrella_caramelo",
+        "embestida_cuernos",
+        "empuje_navideno",
+        "giro_liston",
+        "super_festiva",
+        "seq_1",
+        "dm_oculto"
+      ],
+      "name": "Puño arriba",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "_propios": "tools/golpes_propios.py: celdas [13, 10, 13] de base; impacto [1, 1]. Clase remate. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "rodillazo": {
+      "clip": "propio_rodillazo",
+      "hitbox": {
+        "x": 9,
+        "y": -102,
+        "w": 42,
+        "h": 44
+      },
+      "guardType": "high",
+      "damage": 14,
+      "hitstun": 16,
+      "blockstun": 12,
+      "hitstop": 7,
+      "pushHit": 3,
+      "pushBlock": 3,
+      "pushY": 0,
+      "frames": {
+        "startup": 5,
+        "active": 3,
+        "recovery": 11
+      },
+      "activeIdx": [
+        1,
+        1
+      ],
+      "cancelFrames": [
+        6,
+        10
+      ],
+      "cancelInto": [
+        "estrella_caramelo",
+        "embestida_cuernos",
+        "empuje_navideno",
+        "giro_liston",
+        "super_festiva",
+        "seq_1",
+        "dm_oculto"
+      ],
+      "name": "Rodillazo",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "_propios": "tools/golpes_propios.py: celdas [24, 25, 24] de base; impacto [1, 1]. Clase rapido. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "giro_libre": {
+      "clip": "atk_sp4",
+      "hitbox": {
+        "x": 18,
+        "y": -108,
+        "w": 52,
+        "h": 54
+      },
+      "guardType": "high",
+      "damage": 22,
+      "hitstun": 24,
+      "blockstun": 16,
+      "hitstop": 10,
+      "pushHit": 6,
+      "pushBlock": 5,
+      "pushY": 0,
+      "frames": {
+        "startup": 9,
+        "active": 3,
+        "recovery": 20
+      },
+      "activeIdx": [
+        0,
+        1
+      ],
+      "cancelFrames": [
+        10,
+        14
+      ],
+      "cancelInto": [
+        "estrella_caramelo",
+        "embestida_cuernos",
+        "empuje_navideno",
+        "giro_liston",
+        "super_festiva",
+        "seq_1",
+        "dm_oculto"
+      ],
+      "name": "Giro con listón",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "_propios": "tools/golpes_propios.py: mismo dibujo que «Giro de listón» (giro_liston), con fuerza de golpe normal. Clase remate. DISEÑO, TODO: VERIFICAR jugando"
     }
   },
   "style": {
@@ -2215,5 +2869,90 @@
     "_doc": "2026-12-22 (pedido del usuario: 'la agregas a media sangre'): al quedar con la mitad de la vida o menos hace modo_vestia sola, sin costo de barra, una vez por ronda, en cuanto pisa el suelo y puede actuar. Ya estaba así el 2026-11-07; el 2026-11-19 se cambió a súper con carga. El comando (2 cargas) sigue: sirve para transformarse antes. engine/pg_sim.js.",
     "charges": 1,
     "_docCharges": "2026-12-22: al transformarse sola gana 1 carga (la barra solo se llena pegando, y a media vida casi nunca quedaba una: no podía usar ninguno de sus ataques nuevos). DISEÑO; con 0 no gana nada."
+  },
+  "_antesCuadros": {
+    "walk": {
+      "atlas": "base",
+      "fps": 6,
+      "frames": [
+        2,
+        3
+      ],
+      "loop": true,
+      "_doc": "pasos de caminar (en la fuente venían etiquetados como idle_3/idle_4) · frames: idle_3, idle_4"
+    },
+    "guard_stand": null,
+    "backdash": null,
+    "roll": null,
+    "hurt": {
+      "atlas": "base",
+      "fps": 10,
+      "frames": [
+        32
+      ],
+      "hold": true,
+      "_doc": "golpe recibido de pie · frames: hit_1"
+    },
+    "hurt_body": null,
+    "hurt_crouch": null,
+    "damage_fall": {
+      "atlas": "base",
+      "fps": 10,
+      "frames": [
+        33,
+        37,
+        38,
+        39
+      ],
+      "loop": false,
+      "_doc": "golpe hacia atrás, lanzada, de cabeza, tendida · frames: hit_2, launch_2, launch_3, launch_4"
+    },
+    "down": {
+      "atlas": "base",
+      "fps": 10,
+      "frames": [
+        39
+      ],
+      "hold": true,
+      "lying": true,
+      "_doc": "tendida boca arriba · frames: launch_4"
+    },
+    "recovery_pose": {
+      "atlas": "base",
+      "fps": 8,
+      "frames": [
+        41,
+        42,
+        44
+      ],
+      "loop": false,
+      "_doc": "a gatas, de rodillas, encorvada de pie: 23 frames de levantada (mediana del roster) · frames: fall_2, fall_3, getup_1"
+    },
+    "dizzy": {
+      "atlas": "base",
+      "fps": 7,
+      "loop": true,
+      "frames": [
+        0,
+        32,
+        0,
+        32
+      ],
+      "_doc": "Consolidación: bucle de mareo tambaleante generado desde hurt; solo cuadros existentes del atlas."
+    },
+    "victory_pose": {
+      "atlas": "base",
+      "fps": 8,
+      "frames": [
+        66
+      ],
+      "hold": true,
+      "_doc": "puño en alto y mano en la cadera (v5) · frames: v5_02_03"
+    }
+  },
+  "_antesPropios": {
+    "air.kick": null,
+    "near.kick": null,
+    "forwardClose.punch": null
   }
 }

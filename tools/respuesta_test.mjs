@@ -244,10 +244,11 @@ console.log("\n=== I) MEDIDOR DE RESPUESTA ===");
 console.log("\n=== J) LA CPU COMPENSADA (engine/pg_ai.js) ===");
 {
   // mismos dos luchadores y semillas; se cuenta qué hace la CPU (2P) contra una persona con respuesta rápida o sin ella
-  function cpu(level, human, seeds){ let atk = 0, blk = 0, steps = 0; for (let s = 1; s <= seeds; s++){ const c = structuredClone(cfg); if (c.encounter) c.encounter.enabled = false; const D = [def("mateo"), def("calavera")], m = PGSim.createMatch(s * 77, c, human ? { human: [true, false] } : undefined); let prev = "";
+  // (golpes, no entradas a atacar: desde el 2026-12-24 encadena hasta cuatro sin salir del estado)
+  function cpu(level, human, seeds){ let atk = 0, blk = 0, steps = 0; for (let s = 1; s <= seeds; s++){ const c = structuredClone(cfg); if (c.encounter) c.encounter.enabled = false; const D = [def("mateo"), def("calavera")], m = PGSim.createMatch(s * 77, c, human ? { human: [true, false] } : undefined); let prev = null, pf = 1e9;
     for (let i = 0; i < 1500 && !m.over; i++){ const a = PGAI.decide(m, m.fighters[0], m.fighters[1], 2, D[0]), b = PGAI.decide(m, m.fighters[1], m.fighters[0], level, D[1]); PGSim.step(m, D, [a, b]); m.events.length = 0; steps++;
-      const st = m.fighters[1].state; if (/ATTACK|SPECIAL|SUPER/.test(st) && st !== prev) atk++; if (b.block) blk++; prev = st; } } return { atk: atk / steps * 2880, blk }; }
-  const base = cpu(2, false, 8), comp = cpu(2, true, 8); ok(comp.atk > base.atk, `Normal contra respuesta rápida ataca más seguido (${base.atk.toFixed(1)} → ${comp.atk.toFixed(1)} por minuto)`);
+      const f = m.fighters[1]; if (f.move && (f.move !== prev || f.moveFrame < pf)) atk++; if (b.block) blk++; prev = f.move; pf = f.moveFrame || 0; } } return { atk: atk / steps * 2880, blk }; }
+  const base = cpu(2, false, 24), comp = cpu(2, true, 24); ok(comp.atk > base.atk, `Normal contra respuesta rápida pega más seguido (${base.atk.toFixed(1)} → ${comp.atk.toFixed(1)} por minuto)`);
   const src = (read("engine/pg_ai.js").match(/  function versus\([\s\S]*?\n  \}\n/) || [])[0]; ok(!!src, "pg_ai.js define versus");
   const c = { Object, isFinite }; vm.createContext(c); vm.runInContext(src + "\nthis.versus = versus;", c); const T = { react: 0.8, aggro: 0.1, gap: 7 }, AI = { vsHuman: { "2": { react: 1.3, aggro: 1.8 } } };
   const r = c.versus(AI, 2, T, { human: [true, false] }, 0); ok(r.react === 0.95 && Math.abs(r.aggro - 0.18) < 1e-12 && r.gap === 7 && T.react === 0.8, "multiplica reacción y agresividad (tope 0.95) sin tocar los datos originales");

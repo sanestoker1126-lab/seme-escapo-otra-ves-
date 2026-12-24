@@ -199,9 +199,10 @@
     if (o.react > 0.95) o.react = 0.95;
     C[ck] = o; return o;
   }
-  // alcance (px desde su centro) del golpe fuerte adelante+Puño, si lo trae
-  function heavyReach(defs){ var fw = defs.inputs && defs.inputs.forward, mv = fw && fw.punch && defs.moves[fw.punch];
-    return (mv && mv.hitbox) ? mv.hitbox.x + mv.hitbox.w : 0; }
+  // alcance (px desde su centro) de adelante+Puño, si lo trae. Cuenta lo que AVANZA el golpe (2026-12-24: con solo la caja, los siete
+  // luchadores cuyo golpe da un paso al frente no lo usaban para castigar); los 23 px que se restan son medio cuerpo del rival
+  function heavyReach(match, defs){ var fw = defs.inputs && defs.inputs.forward, mv = fw && fw.punch && defs.moves[fw.punch], PS = global.PGSim;
+    return !(mv && mv.hitbox) ? 0 : (mv.advance && PS && PS.reachOf) ? PS.reachOf(defs, fw.punch, match.cfg) - 23 : mv.hitbox.x + mv.hitbox.w; }
   function pick(list, r){ return list.length ? list[Math.floor(r * 7919) % list.length] : null; }
   // SUS GOLPES NORMALES DE PIE Y HASTA DÓNDE LLEGA CADA UNO (2026-12-22c), de sus datos (PGSim.reachOf). Antes la CPU pegaba a menos de
   // 92 px con cualquiera: quien los tiene cortos fallaba casi siempre (la patada de El Gordo Chanclas llega a 77 px: acertaba 1 de cada
@@ -211,9 +212,10 @@
   function normals(match, defs){
     var L = NORMALS && NORMALS.get(defs); if (L) return L;
     L = { all:[], best:0 }; var PS = global.PGSim, In = defs.inputs || {}, g = In.grounded || {}, fw = In.forward || {};
-    if (PS && PS.reachOf) [["punch",0,g.punch||"punch"],["kick",0,g.kick||"kick"],["punch",1,fw.punch],["kick",1,fw.kick]].forEach(function(n){
+    var cr = In.crouch || {};
+    if (PS && PS.reachOf) [["punch",0,g.punch||"punch",3],["kick",0,g.kick||"kick",3],["punch",1,fw.punch,1.3],["kick",1,fw.kick,1.3],["punch",2,cr.punch,1],["kick",2,cr.kick,1.6]].forEach(function(n){
       if (!n[2] || !defs.moves || !defs.moves[n[2]]) return;
-      var o = { btn:n[0], fwd:n[1], reach:PS.reachOf(defs, n[2], match.cfg) }; L.all.push(o);
+      var o = { btn:n[0], fwd:n[1], reach:PS.reachOf(defs, n[2], match.cfg), w:n[3], id:n[1] * 2 + (n[0] === "kick" ? 1 : 0) }; L.all.push(o);   // fwd: 0 de pie · 1 con adelante · 2 agachado
       if (!n[1] && o.reach > L.best) L.best = o.reach; });
     if (NORMALS) NORMALS.set(defs, L);
     return L;
@@ -221,13 +223,16 @@
   // distancia a la que se pone a pegar: la de su puño o patada más largos (menos un margen), entre los topes de config.ai.range
   function hitRange(match, defs, RG){ var b = defs ? normals(match, defs).best : 0;
     return (b && RG.reachMin) ? Math.max(RG.reachMin, Math.min(RG.reachMax, b - RG.reachSlack)) : RG.inRange; }
-  // el golpe elegido, si llega; si no, otro suyo que sí llegue; null = ninguno llega (toca acercarse). know: con qué frecuencia lo piensa
-  function fitting(match, defs, RG, T, mem, btn, fwd, dist){
-    var L = normals(match, defs).all, mine = null, i;
-    for (i = 0; i < L.length; i++) if (L[i].btn === btn && L[i].fwd === fwd) mine = L[i];
-    if (!mine || !RG.reachMin || dist <= mine.reach || PGRng.next(mem) >= (T.know || 0)) return mine || { btn:btn, fwd:fwd };
-    for (i = 0; i < L.length; i++) if (dist <= L[i].reach) return L[i];
-    return null;
+  // QUÉ GOLPE NORMAL TIRA (2026-12-23, a petición de más variedad): sortea entre TODOS los que trae (de pie, con adelante y agachado), los que
+  // usó hace poco pesan menos, y su estilo inclina la balanza (low: barrer; heavy: el fuerte). Antes eran puño, patada y, a veces, adelante +
+  // puño: los demás no los tiraba nunca. know: con qué frecuencia piensa si llega; null = ninguno llega (toca acercarse)
+  function pickNormal(match, defs, RG, T, mem, dist){
+    var L = normals(match, defs).all, sabe = !!RG.reachMin && PGRng.next(mem) < (T.know || 0), H = mem.nl || (mem.nl = []), W = [], sum = 0, i, w;
+    for (i = 0; i < L.length; i++){ w = (sabe && L[i].reach < dist) ? 0 : L[i].w; if (w && L[i].fwd === 2 && L[i].btn === "kick" && T.low) w *= 1 + T.low * 3; if (w && L[i].fwd === 1 && L[i].btn === "punch" && T.heavy) w *= T.heavy;
+      var h = H.lastIndexOf(L[i].id); if (h >= 0) w *= h === H.length - 1 ? 0.2 : 0.5; W.push(w); sum += w; }
+    if (!(sum > 0)) return null;
+    var q = PGRng.next(mem) * sum; for (i = 0; i < L.length; i++){ q -= W[i]; if (W[i] > 0 && q <= 0) break; } if (i >= L.length) i = L.length - 1;
+    H.push(L[i].id); if (H.length > 3) H.shift(); return L[i];
   }
 
   // de sus especiales, los que LLEGAN a esa distancia (know: con qué frecuencia lo piensa). Antes elegía uno al azar: gastaba la carga en
@@ -277,6 +282,11 @@
       else if (opp.state === "BLOCKSTUN" && me.state === "ATTACK" && level >= 2 && r < comboP * 0.3){ var nb = comboFollow(match, me, defs, 2, PGRng.next(mem));
         if (nb && !defs.moves[nb].launcher && startPlan(mem, planFor(defs, nb, me), "presion")){ runPlan(mem, snap, me, towards); return snap; } }
     }
+    // --- CADENA DE TOQUES (2026-12-23): con el golpe conectado sigue apretando y sale OTRO golpe (lo elige el simulador, inputs.chain). Una
+    // decisión por golpe: T.chain es la probabilidad de seguir, por nivel; contra la guardia, algo menos
+    if (me.state === "ATTACK" && me.contact && me.chainN > 0 && !me.chainEnd && mem.ck !== me.chainN){ mem.ck = me.chainN;
+      if (PGRng.next(mem) < (T.chain || 0) * (oppStun ? 1 : 0.6)){ snap[PGRng.next(mem) < 0.5 ? "punchPress" : "kickPress"] = true; return snap; } }
+    else if (me.state !== "ATTACK") mem.ck = 0;
     // --- JUGGLE: rival lanzado por MI golpe y yo libre en MAX -> rematar con súper/oculto en el aire (difícil) ---
     if (level >= 3 && opp.state === "LAUNCHED" && (me.maxMode || fullBar(match, me)) && me.grounded && (me.state === "IDLE" || me.state === "WALK_F" || me.state === "WALK_B") && dist < RG.close && r < comboP){
       var jf = pick(payable(match, me, defs, R.hidden).concat(payable(match, me, defs, R.supers)), PGRng.next(mem));
@@ -355,7 +365,7 @@
       // SIN CARGA castiga con su golpe fuerte (o el puño, si no llega). Desde que los especiales cuestan carga (2026-12-21) esta rama casi
       // nunca encontraba qué usar y aun así gastaba el turno: el estilo Contragolpe se había quedado sin contragolpe
       var fp = defs && defs.inputs && defs.inputs.forward && defs.inputs.forward.punch;
-      if (fp && dist < heavyReach(defs) + 20){ snap.x = towards; snap.punchPress = true; mem.cool = CL.punch; return snap; }
+      if (fp && dist < heavyReach(match, defs) + 20){ snap.x = towards; snap.punchPress = true; mem.cool = CL.punch; return snap; }
       if (inRange){ snap.punchPress = true; mem.cool = CL.punch; return snap; }
     }
     // --- defensa reactiva: decide UNA vez por ataque rival (no 60 veces/segundo, para que la guardia sea humana y ganable) ---
@@ -407,7 +417,7 @@
       if (T.keep && dist < T.keep + 12){
         mem.wait = (mem.wait | 0) + 1;
         if (mem.wait < T.patience){
-          var hr = heavyReach(defs);
+          var hr = heavyReach(match, defs);
           // golpe largo SOLO cuando el rival viene entrando y ya está a su alcance (su caja + media hurtbox del rival)
           var entra = opp.state === "WALK_F" || opp.state === "DASH" || opp.state === "RUN";
           if (hr && entra && dist < hr + 18 && mem.cool === 0 && r < T.aggro * (T.heavy || 1)){ snap.x = towards; snap.punchPress = true; mem.cool = CL.kick; return snap; }
@@ -440,16 +450,10 @@
           var sp1 = full2 ? null : pick(all, PGRng.next(mem)); mem.cool = CL.special;
           if (sp1 && startPlan(mem, planFor(defs, sp1, me), "neutral")){ runPlan(mem, snap, me, towards); return snap; }
           snap.specialPress = true; return snap; } }
-      var In = defs && defs.inputs, cr = In && In.crouch, fw2 = In && In.forward;
-      // qué botón toca: puño, patada (baja agachada si su estilo la pide y la trae) o el fuerte adelante+Puño si lo trae
-      var bt = null, fd = 0;
-      if (r < T.special + T.aggro){ bt = "punch"; if (T.heavy && fw2 && fw2.punch && r2 < 0.12 * T.heavy) fd = 1; }
-      else if (r < T.special + T.aggro*2){ bt = "kick"; if (T.low && r2 < T.low && cr && cr.kick) snap.down = true; }
-      else if (r < T.special + T.aggro*2.5 && fw2 && fw2.punch){ bt = "punch"; fd = 1; }
-      if (bt){
-        var go = snap.down ? { btn:bt, fwd:0 } : fitting(match, defs, RG, T, mem, bt, fd, dist);
+      if (r < T.special + T.aggro * 2.5){
+        var go = pickNormal(match, defs, RG, T, mem, dist);
         if (!go){ mem.mvX = 1; mem.mvT = 13; feet(match, me, mem, snap, towards, [1, 0, 0]); return snap; }   // ninguno de sus golpes llega desde aquí: da un paso
-        if (go.fwd) snap.x = towards;
+        if (go.fwd === 1) snap.x = towards; else if (go.fwd === 2) snap.down = true;
         snap[go.btn === "kick" ? "kickPress" : "punchPress"] = true;
         mem.cool = Math.round((go.btn === "kick" || go.fwd ? CL.kick : CL.punch) * (T.cool || 1)); return snap;
       }

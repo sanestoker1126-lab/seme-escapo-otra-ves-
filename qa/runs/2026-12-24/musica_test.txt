@@ -1,0 +1,18 @@
+$ node tools/musica_test.mjs 
+OK    data/music.json "menu": music_menu.mp3 existe e indexado; bucle completo -> completo (duración 59.8 s)
+OK    data/music.json "fight": music_fight.mp3 existe e indexado; bucle 23.71 -> 76.072948 (duración 76.072948 s)
+OK    data/music.json "boss": music_boss.mp3 existe e indexado; bucle 23.75 -> 70.706939 (duración 70.706939 s)
+OK    al arrancar no se precarga ninguna pista de música
+OK    menú: suena el archivo en bucle completo (archivo, fuentes 1)
+OK    pedir de nuevo la pista que suena no la reinicia (1 arranque)
+OK    al cambiar, el menú se apaga con fundido (stop a 5.16 s, no inmediato)
+OK    pelea: puntos de bucle aplicados (23.71 -> 76.072948)
+OK    solo una pista decodificada en memoria (["fight"])
+OK    jefe: bucle 23.75 -> 70.706939; en memoria ["boss"]; soltadas 2
+OK    stopMusic deja la música apagada
+OK    0 archivos faltantes y consola limpia ()
+OK    carrera: suena la última pista pedida (menu) y la otra no queda en memoria (["menu"])
+OK    sin archivo de música entra el sintetizador (sintetizador)
+TODO OK
+
+EXIT=0 · 0.2 s

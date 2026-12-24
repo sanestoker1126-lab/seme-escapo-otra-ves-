@@ -98,6 +98,56 @@
       },
       "sha256": "79541b0763b8efc86ccc948f5157f084e986bef868923cee7ed83b06f67f6649",
       "source": "tools/integrar_frames_20261115.py: entrega sources/entregas_2026-11-15/tobi/ (celdas 640) reescalada x0.17344 = alto del idle del atlas base (90 px) / 520 px; pie medido en y=601/640. Arte GENERATIVO con revisión artística pendiente (ver manifest.json de la entrega)."
+    },
+    "cuadros": {
+      "file": "tobi_cuadros.png",
+      "columns": 14,
+      "rows": 1,
+      "cell": {
+        "w": 110,
+        "h": 99
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.959596
+      },
+      "sha256": "2c0b260ea4a33d22eefdd378a4cb8bacb522f7018bc60c64c870643106c50536",
+      "source": "tools/cuadros_estado.py: hoja encontrada sources/cuadros_2026-12-24/tobi_atlas_01.webp y celdas propias"
+    },
+    "hallados": {
+      "file": "tobi_hallados.png",
+      "columns": 12,
+      "rows": 2,
+      "cell": {
+        "w": 160,
+        "h": 103
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.970874
+      },
+      "sha256": "9ce59ae6f94b04f3e74c35dfbc72c2829990210c4980b632b155bf5afe85d944",
+      "celdas": [
+        "h:8.5",
+        "h:8.1",
+        "h:8.6",
+        "h:8.2",
+        "h:8.3",
+        "h:8.4",
+        "h:7.0",
+        "h:7.2",
+        "h:7.1",
+        "h:7.4",
+        "h:9.0",
+        "h:9.2",
+        "h:9.1",
+        "h:9.5",
+        "h:9.5 volteada()",
+        "h:9.3",
+        "h:9.4",
+        "h:3.5"
+      ],
+      "source": "tools/cuadros_estado.py: golpes encontrados (sources/cuadros_2026-12-24/)"
     }
   },
   "_hitbox_status": "TODO_VERIFICAR — clips/estados MEDIDOS del manifest de referencia; hitboxes, daño y timings son DISEÑO inicial (ajustar jugando en Android).",
@@ -159,31 +209,34 @@
         39,
         40,
         41,
+        41,
+        42,
         42,
         43
       ]
     },
     "crouch_guard": {
       "atlas": "base",
-      "fps": 8,
-      "loop": false,
+      "fps": 15,
       "frames": [
-        65
-      ]
+        28,
+        31
+      ],
+      "loop": false,
+      "hold": true,
+      "_doc": "tools/cuadros_estado.py"
     },
     "damage_fall": {
       "atlas": "base",
       "fps": 10,
-      "loop": false,
       "frames": [
         66,
         67,
-        67,
-        68,
-        67,
         68,
         68
-      ]
+      ],
+      "loop": false,
+      "_doc": "tools/cuadros_estado.py"
     },
     "recovery_pose": {
       "loop": false,
@@ -383,24 +436,30 @@
       }
     },
     "hurt": {
-      "atlas": "base",
+      "atlas": "cuadros",
+      "fps": 12,
       "frames": [
-        66,
-        67
+        9,
+        10
       ],
-      "fps": 10,
+      "loop": false,
       "hold": true,
-      "_doc": "tools/build_hurt_clips.py: frames de pie iniciales de damage_fall (alto>=0.72*idle)"
+      "_src": [
+        "h:2.0",
+        "h:2.1"
+      ],
+      "_doc": "tools/cuadros_estado.py"
     },
     "down": {
-      "atlas": "base",
-      "frames": [
-        68
-      ],
+      "atlas": "reacciones",
       "fps": 10,
+      "frames": [
+        0
+      ],
+      "loop": false,
       "hold": true,
       "lying": true,
-      "_doc": "tools/build_knockdown_clips.py: frame más bajo de damage_fall/recovery_pose (alto 55, idle 90). VERIFICAR a ojo."
+      "_doc": "tools/cuadros_estado.py"
     },
     "melee_punch": {
       "atlas": "melee_attacks",
@@ -813,6 +872,227 @@
           "1.0"
         ]
       }
+    },
+    "guard_stand": {
+      "atlas": "base",
+      "fps": 15,
+      "frames": [
+        64
+      ],
+      "loop": false,
+      "hold": true,
+      "_doc": "tools/cuadros_estado.py"
+    },
+    "backdash": {
+      "atlas": "cuadros",
+      "fps": 12,
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "loop": false,
+      "hold": true,
+      "_src": [
+        "h:0.1",
+        "h:0.2",
+        "h:0.3",
+        "h:0.5"
+      ],
+      "_doc": "tools/cuadros_estado.py"
+    },
+    "roll": {
+      "atlas": "cuadros",
+      "fps": 12,
+      "frames": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "loop": false,
+      "hold": true,
+      "_src": [
+        "h:4.1",
+        "h:4.2",
+        "h:4.3",
+        "h:4.4",
+        "h:4.5"
+      ],
+      "_doc": "tools/cuadros_estado.py"
+    },
+    "hurt_body": {
+      "atlas": "cuadros",
+      "fps": 12,
+      "frames": [
+        11
+      ],
+      "loop": false,
+      "hold": true,
+      "_src": [
+        "h:3.1"
+      ],
+      "_doc": "tools/cuadros_estado.py"
+    },
+    "hurt_crouch": {
+      "atlas": "cuadros",
+      "fps": 12,
+      "frames": [
+        12,
+        13
+      ],
+      "loop": false,
+      "hold": true,
+      "_src": [
+        "h:3.2",
+        "h:3.3"
+      ],
+      "_doc": "tools/cuadros_estado.py"
+    },
+    "propio_uppercut": {
+      "atlas": "base",
+      "fps": 14,
+      "frames": [
+        73,
+        78,
+        79,
+        77
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: arreglo, celdas de su propia hoja"
+    },
+    "propio_carga_hombro": {
+      "atlas": "base",
+      "fps": 14,
+      "frames": [
+        73,
+        74,
+        75,
+        76,
+        77
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: celdas de su propia hoja"
+    },
+    "propio_gancho_libre": {
+      "atlas": "base",
+      "fps": 14,
+      "frames": [
+        73,
+        78,
+        79,
+        77
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: celdas de su propia hoja"
+    },
+    "propio_rodillazo": {
+      "atlas": "base",
+      "fps": 14,
+      "frames": [
+        55,
+        56,
+        60
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: celdas de su propia hoja"
+    },
+    "propio_rodillazo_paso": {
+      "atlas": "base",
+      "fps": 14,
+      "frames": [
+        55,
+        59,
+        60
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: celdas de su propia hoja"
+    },
+    "propio_palma": {
+      "atlas": "hallados",
+      "fps": 14,
+      "frames": [
+        6,
+        7,
+        6
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: arte encontrado, h:7.0, h:7.2, h:7.0"
+    },
+    "propio_patada_corta": {
+      "atlas": "hallados",
+      "fps": 14,
+      "frames": [
+        6,
+        9,
+        6
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: arte encontrado, h:7.0, h:7.4, h:7.0"
+    },
+    "propio_puno_bajo": {
+      "atlas": "hallados",
+      "fps": 14,
+      "frames": [
+        0,
+        1,
+        2
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: arte encontrado, h:8.5, h:8.1, h:8.6"
+    },
+    "propio_barrida_libre": {
+      "atlas": "hallados",
+      "fps": 14,
+      "frames": [
+        0,
+        3,
+        4,
+        5,
+        2
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: arte encontrado, h:8.5, h:8.2, h:8.3, h:8.4, h:8.6"
+    },
+    "propio_golpe_impulso": {
+      "atlas": "hallados",
+      "fps": 14,
+      "frames": [
+        10,
+        11,
+        12,
+        8,
+        6
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: arte encontrado, h:9.0, h:9.2, h:9.1, h:7.1, h:7.0"
+    },
+    "propio_torbellino": {
+      "atlas": "hallados",
+      "fps": 14,
+      "frames": [
+        6,
+        13,
+        14,
+        13,
+        14,
+        6
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: arte encontrado, h:7.0, h:9.5, h:9.5 volteada(), h:9.5, h:9.5 volteada(), h:7.0"
+    },
+    "propio_azote_tierra": {
+      "atlas": "hallados",
+      "fps": 14,
+      "frames": [
+        15,
+        16,
+        17
+      ],
+      "loop": false,
+      "_doc": "tools/golpes_propios.py: arte encontrado, h:9.3, h:9.4, h:3.5"
     }
   },
   "inputs": {
@@ -854,6 +1134,21 @@
         "motion": "qcb",
         "button": "punch",
         "move": "seq_1"
+      },
+      {
+        "motion": "hcb",
+        "button": "punch",
+        "move": "golpe_impulso"
+      },
+      {
+        "motion": "dp",
+        "button": "kick",
+        "move": "torbellino"
+      },
+      {
+        "motion": "hcb",
+        "button": "kick",
+        "move": "azote_tierra"
       }
     ],
     "supers": [
@@ -872,7 +1167,33 @@
     ],
     "forward": {
       "punch": "heavy_punch",
-      "kick": "heavy_kick"
+      "kick": "rodillazo_paso"
+    },
+    "crouch": {
+      "kick": "barrida_libre",
+      "punch": "puno_bajo"
+    },
+    "near": {
+      "punch": "palma",
+      "kick": "rodillazo"
+    },
+    "forwardClose": {
+      "punch": "gancho_libre",
+      "kick": "carga_hombro"
+    },
+    "chain": {
+      "punch": [
+        "punch",
+        "palma",
+        "heavy_punch",
+        "gancho_libre"
+      ],
+      "kick": [
+        "kick",
+        "rodillazo",
+        "patada_corta",
+        "barrida_libre"
+      ]
     }
   },
   "moves": {
@@ -903,7 +1224,10 @@
         "seismic",
         "command_grab",
         "seq_1",
-        "dm_oculto"
+        "dm_oculto",
+        "golpe_impulso",
+        "torbellino",
+        "azote_tierra"
       ],
       "name": "Puño",
       "nameSrc": "generico",
@@ -952,7 +1276,10 @@
         "seismic",
         "command_grab",
         "seq_1",
-        "dm_oculto"
+        "dm_oculto",
+        "golpe_impulso",
+        "torbellino",
+        "azote_tierra"
       ],
       "name": "Patada",
       "nameSrc": "generico",
@@ -1138,8 +1465,9 @@
       ]
     },
     "uppercut": {
-      "clip": "atk_upper",
+      "clip": "propio_uppercut",
       "hitFrames": [
+        1,
         2
       ],
       "hitbox": {
@@ -1174,7 +1502,7 @@
         "recovery": 22
       },
       "activeIdx": [
-        2,
+        1,
         2
       ],
       "cancelFrames": [
@@ -1220,7 +1548,8 @@
       "cancelWindow": [
         2,
         4
-      ]
+      ],
+      "_arreglo": "tools/golpes_propios.py: impacto en el cuadro que pega, clip más corto. El original está en _antesPropios"
     },
     "flying_special": {
       "clip": "atk_kick2",
@@ -1523,7 +1852,10 @@
         "heavy_kick",
         "command_grab",
         "seq_1",
-        "dm_oculto"
+        "dm_oculto",
+        "golpe_impulso",
+        "torbellino",
+        "azote_tierra"
       ],
       "cancelWindow": [
         1,
@@ -1536,10 +1868,10 @@
       "guardType": "high",
       "name": "Patada de Puente Grande",
       "hitbox": {
-        "x": 42,
-        "y": -96,
-        "w": 54,
-        "h": 36
+        "x": 44,
+        "y": -126,
+        "w": 42,
+        "h": 40
       },
       "frames": {
         "startup": 7,
@@ -1547,8 +1879,8 @@
         "recovery": 15
       },
       "activeIdx": [
-        2,
-        2
+        3,
+        3
       ],
       "hitstun": 22,
       "blockstun": 14,
@@ -1572,12 +1904,16 @@
         "command_grab",
         "seq_1",
         "super",
-        "dm_oculto"
+        "dm_oculto",
+        "golpe_impulso",
+        "torbellino",
+        "azote_tierra"
       ],
       "cancelWindow": [
         1,
         5
-      ]
+      ],
+      "_arreglo": "tools/golpes_propios.py: impacto en el cuadro que pega y caja medida ahí. El original está en _antesPropios"
     },
     "seq_1": {
       "clip": "melee_heavy",
@@ -1794,6 +2130,509 @@
         17
       ],
       "name": "Luz del Escape"
+    },
+    "carga_hombro": {
+      "clip": "propio_carga_hombro",
+      "hitbox": {
+        "x": 44,
+        "y": -119,
+        "w": 43,
+        "h": 61
+      },
+      "guardType": "high",
+      "damage": 20,
+      "hitstun": 21,
+      "blockstun": 15,
+      "hitstop": 9,
+      "pushHit": 5,
+      "pushBlock": 4,
+      "pushY": 0,
+      "frames": {
+        "startup": 7,
+        "active": 3,
+        "recovery": 16
+      },
+      "activeIdx": [
+        2,
+        3
+      ],
+      "cancelFrames": [
+        8,
+        12
+      ],
+      "cancelInto": [
+        "fireball",
+        "uppercut",
+        "flying_special",
+        "seismic",
+        "command_grab",
+        "seq_1",
+        "super",
+        "dm_oculto",
+        "golpe_impulso",
+        "torbellino",
+        "azote_tierra"
+      ],
+      "name": "Carga de hombro",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "advance": 3,
+      "advanceFrames": [
+        0,
+        2
+      ],
+      "_propios": "tools/golpes_propios.py: celdas [73, 74, 75, 76, 77] de base; impacto [2, 3]. Clase fuerte. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "gancho_libre": {
+      "clip": "propio_gancho_libre",
+      "hitbox": {
+        "x": 0,
+        "y": -167,
+        "w": 52,
+        "h": 103
+      },
+      "guardType": "high",
+      "damage": 22,
+      "hitstun": 24,
+      "blockstun": 16,
+      "hitstop": 10,
+      "pushHit": 6,
+      "pushBlock": 5,
+      "pushY": 0,
+      "frames": {
+        "startup": 9,
+        "active": 3,
+        "recovery": 20
+      },
+      "activeIdx": [
+        1,
+        2
+      ],
+      "cancelFrames": [
+        10,
+        14
+      ],
+      "cancelInto": [
+        "fireball",
+        "uppercut",
+        "flying_special",
+        "seismic",
+        "command_grab",
+        "seq_1",
+        "super",
+        "dm_oculto",
+        "golpe_impulso",
+        "torbellino",
+        "azote_tierra"
+      ],
+      "name": "Gancho",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "_propios": "tools/golpes_propios.py: celdas [73, 78, 79, 77] de base; impacto [1, 2]. Clase remate. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "rodillazo": {
+      "clip": "propio_rodillazo",
+      "hitbox": {
+        "x": 12,
+        "y": -92,
+        "w": 42,
+        "h": 51
+      },
+      "guardType": "high",
+      "damage": 14,
+      "hitstun": 16,
+      "blockstun": 12,
+      "hitstop": 7,
+      "pushHit": 3,
+      "pushBlock": 3,
+      "pushY": 0,
+      "frames": {
+        "startup": 5,
+        "active": 3,
+        "recovery": 11
+      },
+      "activeIdx": [
+        1,
+        1
+      ],
+      "cancelFrames": [
+        6,
+        10
+      ],
+      "cancelInto": [
+        "fireball",
+        "uppercut",
+        "flying_special",
+        "seismic",
+        "command_grab",
+        "seq_1",
+        "super",
+        "dm_oculto",
+        "golpe_impulso",
+        "torbellino",
+        "azote_tierra"
+      ],
+      "name": "Rodillazo",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "_propios": "tools/golpes_propios.py: celdas [55, 56, 60] de base; impacto [1, 1]. Clase rapido. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "rodillazo_paso": {
+      "clip": "propio_rodillazo_paso",
+      "hitbox": {
+        "x": 7,
+        "y": -92,
+        "w": 42,
+        "h": 38
+      },
+      "guardType": "high",
+      "damage": 20,
+      "hitstun": 22,
+      "blockstun": 14,
+      "hitstop": 8,
+      "pushHit": 5,
+      "pushBlock": 4,
+      "pushY": 0,
+      "frames": {
+        "startup": 7,
+        "active": 3,
+        "recovery": 15
+      },
+      "activeIdx": [
+        1,
+        1
+      ],
+      "cancelFrames": [
+        10,
+        14
+      ],
+      "cancelInto": [
+        "fireball",
+        "uppercut",
+        "flying_special",
+        "seismic",
+        "command_grab",
+        "seq_1",
+        "super",
+        "dm_oculto",
+        "golpe_impulso",
+        "torbellino",
+        "azote_tierra"
+      ],
+      "name": "Rodillazo con paso",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "advance": 5,
+      "advanceFrames": [
+        0,
+        1
+      ],
+      "_propios": "tools/golpes_propios.py: celdas [55, 59, 60] de base; impacto [1, 1]. Clase patada_fuerte. DISEÑO, TODO: VERIFICAR jugando",
+      "_paso": "tiempos, daño y avance de heavy_kick, al que sustituye en adelante + botón"
+    },
+    "palma": {
+      "clip": "propio_palma",
+      "hitbox": {
+        "x": 44,
+        "y": -144,
+        "w": 42,
+        "h": 40
+      },
+      "guardType": "high",
+      "damage": 20,
+      "hitstun": 21,
+      "blockstun": 15,
+      "hitstop": 9,
+      "pushHit": 5,
+      "pushBlock": 4,
+      "pushY": 0,
+      "frames": {
+        "startup": 7,
+        "active": 3,
+        "recovery": 16
+      },
+      "activeIdx": [
+        1,
+        1
+      ],
+      "cancelFrames": [
+        8,
+        12
+      ],
+      "cancelInto": [
+        "fireball",
+        "uppercut",
+        "flying_special",
+        "seismic",
+        "command_grab",
+        "seq_1",
+        "super",
+        "dm_oculto",
+        "golpe_impulso",
+        "torbellino",
+        "azote_tierra"
+      ],
+      "name": "Palma",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "_propios": "tools/golpes_propios.py: celdas ['h:7.0', 'h:7.2', 'h:7.0'] de hallados; impacto [1, 1]. Clase fuerte. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "patada_corta": {
+      "clip": "propio_patada_corta",
+      "hitbox": {
+        "x": 27,
+        "y": -91,
+        "w": 42,
+        "h": 42
+      },
+      "guardType": "high",
+      "damage": 16,
+      "hitstun": 17,
+      "blockstun": 13,
+      "hitstop": 7,
+      "pushHit": 4,
+      "pushBlock": 3,
+      "pushY": 0,
+      "frames": {
+        "startup": 6,
+        "active": 3,
+        "recovery": 12
+      },
+      "activeIdx": [
+        1,
+        1
+      ],
+      "cancelFrames": [
+        7,
+        11
+      ],
+      "cancelInto": [
+        "fireball",
+        "uppercut",
+        "flying_special",
+        "seismic",
+        "command_grab",
+        "seq_1",
+        "super",
+        "dm_oculto",
+        "golpe_impulso",
+        "torbellino",
+        "azote_tierra"
+      ],
+      "name": "Patada corta",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "_propios": "tools/golpes_propios.py: celdas ['h:7.0', 'h:7.4', 'h:7.0'] de hallados; impacto [1, 1]. Clase kick. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "puno_bajo": {
+      "clip": "propio_puno_bajo",
+      "hitbox": {
+        "x": 29,
+        "y": -47,
+        "w": 42,
+        "h": 31
+      },
+      "guardType": "low",
+      "damage": 11,
+      "hitstun": 15,
+      "blockstun": 11,
+      "hitstop": 6,
+      "pushHit": 3,
+      "pushBlock": 3,
+      "pushY": 0,
+      "frames": {
+        "startup": 5,
+        "active": 3,
+        "recovery": 10
+      },
+      "activeIdx": [
+        1,
+        1
+      ],
+      "cancelFrames": [
+        6,
+        10
+      ],
+      "cancelInto": [
+        "fireball",
+        "uppercut",
+        "flying_special",
+        "seismic",
+        "command_grab",
+        "seq_1",
+        "super",
+        "dm_oculto",
+        "golpe_impulso",
+        "torbellino",
+        "azote_tierra"
+      ],
+      "name": "Puño bajo",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "crouch": true,
+      "_propios": "tools/golpes_propios.py: celdas ['h:8.5', 'h:8.1', 'h:8.6'] de hallados; impacto [1, 1]. Clase bajo. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "barrida_libre": {
+      "clip": "propio_barrida_libre",
+      "hitbox": {
+        "x": 40,
+        "y": -62,
+        "w": 78,
+        "h": 62
+      },
+      "guardType": "low",
+      "damage": 14,
+      "hitstun": 22,
+      "blockstun": 14,
+      "hitstop": 8,
+      "pushHit": 4,
+      "pushBlock": 3,
+      "pushY": -5,
+      "frames": {
+        "startup": 7,
+        "active": 3,
+        "recovery": 18
+      },
+      "activeIdx": [
+        2,
+        3
+      ],
+      "cancelFrames": [
+        8,
+        12
+      ],
+      "cancelInto": [],
+      "name": "Barrida",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "knockdown": true,
+      "crouch": true,
+      "_propios": "tools/golpes_propios.py: celdas ['h:8.5', 'h:8.2', 'h:8.3', 'h:8.4', 'h:8.6'] de hallados; impacto [2, 3]. Clase barrida. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "golpe_impulso": {
+      "clip": "propio_golpe_impulso",
+      "hitbox": {
+        "x": 65,
+        "y": -156,
+        "w": 47,
+        "h": 87
+      },
+      "guardType": "high",
+      "damage": 25,
+      "hitstun": 20,
+      "blockstun": 13,
+      "hitstop": 8,
+      "pushHit": 5,
+      "pushBlock": 3,
+      "pushY": 0,
+      "special": true,
+      "meterCost": 0,
+      "cancelInto": [
+        "super",
+        "seq_2",
+        "dm_oculto"
+      ],
+      "frames": {
+        "startup": 8,
+        "active": 3,
+        "recovery": 16
+      },
+      "noTaunt": true,
+      "activeIdx": [
+        1,
+        2
+      ],
+      "cancelFrames": [
+        9,
+        13
+      ],
+      "advance": 5,
+      "advanceFrames": [
+        0,
+        1
+      ],
+      "name": "Golpe con impulso",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "_propios": "tools/golpes_propios.py: arte encontrado el 2026-12-24 (sources/cuadros_2026-12-24/). Tiempos y daño como «Golpe de Bastón». DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "torbellino": {
+      "clip": "propio_torbellino",
+      "hitbox": {
+        "x": -58,
+        "y": -122,
+        "w": 120,
+        "h": 100
+      },
+      "guardType": "high",
+      "damage": 22,
+      "hitstun": 20,
+      "blockstun": 13,
+      "hitstop": 8,
+      "pushHit": 5,
+      "pushBlock": 3,
+      "pushY": 0,
+      "special": true,
+      "cancelInto": [
+        "seq_2",
+        "super",
+        "dm_oculto"
+      ],
+      "frames": {
+        "startup": 8,
+        "active": 3,
+        "recovery": 16
+      },
+      "noTaunt": true,
+      "activeIdx": [
+        1,
+        4
+      ],
+      "cancelFrames": [
+        9,
+        13
+      ],
+      "advance": 2,
+      "advanceFrames": [
+        0,
+        1
+      ],
+      "name": "Torbellino",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "_propios": "tools/golpes_propios.py: arte encontrado el 2026-12-24 (sources/cuadros_2026-12-24/). Tiempos y daño como «Patada Voladora». DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "azote_tierra": {
+      "clip": "propio_azote_tierra",
+      "hitbox": {
+        "x": -36,
+        "y": -50,
+        "w": 124,
+        "h": 50
+      },
+      "guardType": "low",
+      "damage": 22,
+      "hitstun": 18,
+      "blockstun": 11,
+      "hitstop": 8,
+      "pushHit": 4,
+      "pushBlock": 3,
+      "pushY": 0,
+      "special": true,
+      "meterCost": 0,
+      "cancelInto": [
+        "seq_2",
+        "super",
+        "dm_oculto"
+      ],
+      "frames": {
+        "startup": 4,
+        "active": 4,
+        "recovery": 22
+      },
+      "knockdown": true,
+      "noTaunt": true,
+      "activeIdx": [
+        1,
+        1
+      ],
+      "cancelFrames": [
+        5,
+        10
+      ],
+      "name": "Azote a la tierra",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "_propios": "tools/golpes_propios.py: arte encontrado el 2026-12-24 (sources/cuadros_2026-12-24/). Tiempos y daño como «Barrida Sísmica». DISEÑO, TODO: VERIFICAR jugando"
     }
   },
   "style": {
@@ -1887,5 +2726,107 @@
     }
   },
   "pivotMode": "frame_bottom_center",
-  "_reacciones": "2026-11-13: clips recovery_pose, dizzy, ko_fall con el arte de reacciones del prototipo (atlas `reacciones`), generados por tools/build_reacciones_prototipo.py (no editar a mano). `_antes` guarda el clip anterior. recovery_pose/damage_fall conservan su duración -> simulación idéntica. Elección de poses = TODO: VERIFICAR."
+  "_reacciones": "2026-11-13: clips recovery_pose, dizzy, ko_fall con el arte de reacciones del prototipo (atlas `reacciones`), generados por tools/build_reacciones_prototipo.py (no editar a mano). `_antes` guarda el clip anterior. recovery_pose/damage_fall conservan su duración -> simulación idéntica. Elección de poses = TODO: VERIFICAR.",
+  "_antesCuadros": {
+    "crouch_guard": {
+      "atlas": "base",
+      "fps": 8,
+      "loop": false,
+      "frames": [
+        65
+      ]
+    },
+    "guard_stand": null,
+    "backdash": null,
+    "roll": null,
+    "hurt": {
+      "atlas": "base",
+      "frames": [
+        66,
+        67
+      ],
+      "fps": 10,
+      "hold": true,
+      "_doc": "tools/build_hurt_clips.py: frames de pie iniciales de damage_fall (alto>=0.72*idle)"
+    },
+    "hurt_body": null,
+    "hurt_crouch": null,
+    "damage_fall": {
+      "atlas": "base",
+      "fps": 10,
+      "loop": false,
+      "frames": [
+        66,
+        67,
+        67,
+        68,
+        67,
+        68,
+        68
+      ]
+    },
+    "down": {
+      "atlas": "base",
+      "frames": [
+        68
+      ],
+      "fps": 10,
+      "hold": true,
+      "lying": true,
+      "_doc": "tools/build_knockdown_clips.py: frame más bajo de damage_fall/recovery_pose (alto 55, idle 90). VERIFICAR a ojo."
+    }
+  },
+  "_antesPropios": {
+    "crouch.kick": null,
+    "crouch.punch": null,
+    "near.punch": null,
+    "forward.kick": "heavy_kick",
+    "near.kick": null,
+    "forwardClose.punch": null,
+    "forwardClose.kick": null,
+    "moves": {
+      "heavy_kick": {
+        "clip": "atk_kick2",
+        "activeIdx": [
+          2,
+          2
+        ],
+        "hitFrames": null,
+        "hitbox": {
+          "x": 42,
+          "y": -96,
+          "w": 54,
+          "h": 36
+        },
+        "_arreglo": null
+      },
+      "uppercut": {
+        "clip": "atk_upper",
+        "activeIdx": [
+          2,
+          2
+        ],
+        "hitFrames": [
+          2
+        ],
+        "hitbox": {
+          "x": 26,
+          "y": -112,
+          "w": 46,
+          "h": 52
+        },
+        "_arreglo": null
+      }
+    },
+    "clips": {
+      "jump_mobility": [
+        37,
+        39,
+        40,
+        41,
+        42,
+        43
+      ]
+    }
+  }
 }

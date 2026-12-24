@@ -282,13 +282,13 @@ def char_json(cells, rows, atlas_sha):
             ci = [q for q in M[n]["cancelInto"] if q != "furia_vestia"]
             M[n]["cancelInto"] = ci + (["furia_vestia"] if "super_festiva" in ci else [])
     I = c["inputs"]
-    I.pop("vestia", None)
+    normales = {g: v for g, v in (I.get("vestia") or {}).items() if g in ("crouch", "near", "forwardClose", "chain")}   # los pone tools/golpes_propios.py
     I["vestia"] = {
         "specials": [{"motion": "qcf", "button": "punch", "move": "garra_voladora"}, {"motion": "qcf", "button": "kick", "move": "embestida_bestial"},
                      {"motion": "qcb", "button": "punch", "move": "onda_garras"}, {"motion": "qcb", "button": "kick", "move": "remolino_carmesi"},
                      {"motion": "dp", "button": "punch", "move": "zarpazo_vestia"}, {"motion": "dp", "button": "kick", "move": "embestida_cuernos"},
                      {"motion": "hcb", "button": "punch", "move": "seq_1"}],
-        "supers": [{"motion": "qcf2", "button": "punch", "move": "furia_vestia"}]}
+        "supers": [{"motion": "qcf2", "button": "punch", "move": "furia_vestia"}], **normales}
     A = c["autoTransform"]
     A["charges"] = 1
     A["_docCharges"] = ("2026-12-22: al transformarse sola gana 1 carga (la barra solo se llena pegando, y a media vida casi nunca quedaba una: no podía "

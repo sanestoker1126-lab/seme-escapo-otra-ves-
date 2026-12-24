@@ -1,6 +1,6 @@
 # CONTINUAR AQUÍ · Legend of Presos — El Escape de Puente Grande
 
-Estado al 2026-12-22c (11.ª entrega). Rama de GitHub: `puente-grande-leyendas-de-presos-26` (solo este juego; no comparte historia con
+Estado al 2026-12-24 (12.ª entrega). Rama de GitHub: `puente-grande-leyendas-de-presos-26` (solo este juego; no comparte historia con
 las otras ramas del repositorio, que son otro juego).
 
 ## Lee primero (en este orden, y no más)
@@ -17,12 +17,21 @@ No abras los HTML con `file://`.
 
 ## Probar
 ```bash
-npm run test:todo              # las 25 suites en Node, hasta 4 a la vez (≈30 s); con --navegador, + 6 en Chromium de una en una (≈8 min)
+npm run test:todo              # las 26 suites en Node, hasta 4 a la vez (≈30 s); con --navegador, + 6 en Chromium de una en una (≈8 min)
 node tools/correr_todo.mjs --navegador --guardar qa/runs/AAAA-MM-DD   # + Chromium real, guarda la evidencia
 npm run test:navegador         # solo la de Chromium (necesita Playwright; PG_CHROMIUM=/ruta si hace falta)
 npm run manifest:check         # integridad contra MANIFEST_SHA256.txt
 ```
 Esperado: todo `OK`; `audit` con 0 problemas y 3 avisos `[REF]` heredados.
+
+## Golpes y estados (todo sale de estas herramientas; no edites a mano los `char.json`)
+```bash
+python3 -I tools/cuadros_estado.py [--check] [--solo id,id]    # guardia, rodar, recibir, caer… y hojas <id>_cuadros.png / <id>_hallados.png
+python3 -I tools/golpes_propios.py [--check]                   # golpes, cadenas y especiales con cuadros propios (después de la anterior)
+node tools/variedad.mjs [--raiz OTRA_VERSION]                  # cuántos golpes distintos se ven por ronda
+node tools/equilibrio.mjs --desde 60 --semillas 2              # victorias CPU contra CPU (≈30 s)
+```
+Los originales que tocan quedan en `_antesCuadros` y `_antesPropios` dentro de cada `char.json`. Piden Python con Pillow y NumPy.
 
 ## Audio (voces, anunciador, golpes, música)
 ```bash
@@ -55,7 +64,7 @@ Suavizado y reloj del dibujo (8.ª entrega): con velocidad < 100 % `engine/pg_ga
 actual (`lerpBegin/lerpCommit/lerpApply/lerpRestore`; solo posiciones de luchadores, proyectiles y cámara; se restauran
 exactas antes de seguir) y `engine/pg_render.js` multiplica su `dt` por `timeK` (= velocidad). Se apaga con
 `gameSpeed.smooth: false`. Pruebas: `npm run test:suavizado`; tirón medido en Chromium:
-`qa/runs/2026-12-21d/suavizado_navegador.mjs`. Reto Bluetooth: protocolo `VERSION = 4` en `engine/pg_net.js` (desde la 11.ª entrega: con otra versión la sala no arranca); la sala
+`qa/runs/2026-12-21d/suavizado_navegador.mjs`. Reto Bluetooth: protocolo `VERSION = 5` en `engine/pg_net.js` (desde la 12.ª entrega: con otra versión la sala no arranca); la sala
 anuncia `sp: 1` (aplica la velocidad del anfitrión) y avisa de versiones distintas; prueba con dos pestañas:
 `npm run test:retobt`. Si vuelves a cambiar la simulación, sube `VERSION`.
 

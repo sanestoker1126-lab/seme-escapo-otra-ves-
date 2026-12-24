@@ -1,0 +1,59 @@
+# Cuatro toques al mismo botón contra Tobi: golpe que sale en cada uno y si conecta (82 cadenas = 41 luchadores x Puño y Patada)
+## primera versión de esta entrega, pegados (44 px)
+2 conectan  personaje_08.punch: punch · recto   lista punch · recto · patada_saltada · azote_piso
+3 conectan  personaje_08.kick: rodillazo · patada_vuelo · patada_saltada   lista kick · rodillazo · patada_vuelo · patada_saltada
+3 conectan  wasirris.kick: rodillazo · palma · barrida_libre   lista kick · rodillazo · palma · barrida_libre
+3 conectan  valentina_niebla.kick: rodillazo · patada_volada · patada_vertical   lista kick · rodillazo · patada_volada · patada_vertical
+3 conectan  diego_cancha.punch: punch · heavy_punch · golpe_arco · azote_piso(NO)   lista punch · heavy_punch · golpe_arco · azote_piso
+3 conectan  diego_cancha.kick: rodillazo · patada_volada · heavy_kick   lista kick · rodillazo · patada_volada · heavy_kick
+3 conectan  tobi.punch: palma · heavy_punch · gancho_libre(NO) · punch   lista punch · palma · heavy_punch · gancho_libre
+3 conectan  tobi.kick: rodillazo · patada_corta · barrida_libre   lista kick · rodillazo · patada_corta · barrida_libre
+3 conectan  semillas.punch: palma_alta · manotazo · doble_empujon   lista punch · manotazo · palma_alta · doble_empujon
+3 conectan  cochibomba.kick: rodillazo · gancho_libre · barrida_libre   lista kick · rodillazo · gancho_libre · barrida_libre
+3 conectan  nadia.punch: reves · zarpazo · gancho_libre   lista punch · reves · zarpazo · gancho_libre
+3 conectan  nadia.kick: patada_frente · palma · patada_alta   lista kick · patada_frente · palma · patada_alta
+3 conectan  regente.kick: rodillazo · patada_alta · barrida_libre   lista kick · rodillazo · patada_alta · barrida_libre
+3 conectan  calavera.kick: rodillazo · patada_frente · heavy_kick   lista kick · rodillazo · patada_frente · heavy_kick
+3 conectan  cartel.kick: rodillazo · golpe_bajo · patada_volada   lista kick · rodillazo · golpe_bajo · patada_volada
+3 conectan  carmesi.kick: patada_corta · patada_volada · heavy_kick   lista kick · patada_corta · patada_volada · heavy_kick
+3 conectan  mecanico.kick: rodillazo · patada_giro · golpe_arco   lista kick · rodillazo · patada_giro · golpe_arco
+3 conectan  tatuado.kick: rodillazo · reves · patada_alta   lista kick · rodillazo · reves · patada_alta
+3 conectan  morado_urbano.kick: rodillazo · heavy_kick · barrida_libre   lista kick · rodillazo · heavy_kick · barrida_libre
+3 conectan  pocheche.punch: palma · mazazo · empujon   lista punch · palma · mazazo · empujon
+3 conectan  pocheche.kick: rodillazo · patada_frente · patada_giro   lista kick · rodillazo · patada_frente · patada_giro
+3 conectan  gasu_harlequin.kick: rodillazo · rodillazo_salto · barrida_libre   lista kick · rodillazo · rodillazo_salto · barrida_libre
+3 conectan  negrito_nito.kick: rodillazo · heavy_kick · patada_arco   lista kick · rodillazo · heavy_kick · patada_arco
+3 conectan  luchador_v2.kick: rodillazo · heavy_kick · barrida_libre   lista kick · rodillazo · heavy_kick · barrida_libre
+3 conectan  gordo.kick: rodillazo · heavy_kick · rodada_baja   lista kick · rodillazo · heavy_kick · rodada_baja
+3 conectan  don_garras.kick: rodillazo · palma_baja · barrida_libre   lista kick · rodillazo · palma_baja · barrida_libre
+3 conectan  warriza_wasa.kick: rodillazo · palma_libre · patada_alta   lista kick · rodillazo · palma_libre · patada_alta
+3 conectan  wasita.kick: rodillazo · palma_corta · patada_volada   lista kick · rodillazo · palma_corta · patada_volada
+3 conectan  sofi.kick: rodillazo · heavy_kick · giro_libre   lista kick · rodillazo · heavy_kick · giro_libre
+3 conectan  el_aedillo.kick: rodillazo · c_kick · barrida_libre   lista kick · rodillazo · c_kick · barrida_libre
+3 conectan  personaje_complementario.kick: rodillazo · hombro · barrida_libre   lista kick · rodillazo · hombro · barrida_libre
+3 conectan  marta_tere.kick: rodillazo · heavy_kick · barrida_libre   lista kick · rodillazo · heavy_kick · barrida_libre
+3 conectan  chimuelo.kick: rodillazo · heavy_kick · barrida_libre   lista kick · rodillazo · heavy_kick · barrida_libre
+3 conectan  el_dengue.kick: rodillazo · heavy_kick · barrida_libre   lista kick · rodillazo · heavy_kick · barrida_libre
+3 conectan  el_prisionero.kick: rodillazo · heavy_kick · barrida_libre   lista kick · rodillazo · heavy_kick · barrida_libre
+3 conectan  el_patron.kick: rodillazo · heavy_kick · barrida_libre   lista kick · rodillazo · heavy_kick · barrida_libre
+cadenas por golpes que conectan {"2":1,"3":35,"4":46} · con menos de 4: 36
+## como se entrega, a 44 px
+cadenas por golpes que conectan {"4":82} · con menos de 4: 0
+## como se entrega, a 60 px
+cadenas por golpes que conectan {"4":82} · con menos de 4: 0
+## como se entrega, a 76 px
+0 conectan  negrito_nito.punch: punch(NO) · punch(NO) · punch(NO) · punch(NO)   lista punch · recto · patada_lateral · giro
+3 conectan  el_aedillo.punch: punch · heavy_punch · heavy_kick   lista punch · close_punch · heavy_punch · heavy_kick
+3 conectan  personaje_maestro.punch: punch · heavy_punch · heavy_kick   lista punch · heavy_punch · rodillazo · heavy_kick
+3 conectan  el_patron.punch: punch · heavy_punch · gancho_libre   lista punch · close_punch · heavy_punch · gancho_libre
+cadenas por golpes que conectan {"0":1,"3":3,"4":78} · con menos de 4: 4
+## como se entrega, otros casos (a 46 px; n: cadenas en las que conectan n golpes)
+centro {"4":82} 
+esquina {"4":82} 
+cubierto {"4":82} 
+agachado {"0":25,"4":57} personaje_08.punch punch(NO)·punch(NO)·punch(NO)·punch(NO) | wasirris.punch punch(NO)·punch(NO)·punch(NO)·punch(NO) | diego_cancha.punch punch(NO)·punch(NO)·punch(NO)·punch(NO) | tobi.punch palma(NO)·palma(NO)·palma(NO)·palma(NO) | semillas.punch palma_alta(NO)·palma_alta(NO)·palma_alta(NO)·palma_alta(NO)
+vestia {"4":2} 
+(agachado: los 25 ceros son golpes de pie altos, 24 puños y la patada de Mateo, que pasan por encima de un rival agachado; cada luchador tiene al menos dos golpes normales que sí le pegan)
+## daño que enseña Comandos contra el del combate
+comparadas 82 desvío máximo 0
+

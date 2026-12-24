@@ -84,7 +84,7 @@ el Oculto.
 ESPECIALES Y ATAQUES A DISTANCIA
 No hace falta saberse los comandos: con 1 carga, el botón Especial
 solo ya saca un ataque.
-  De lejos: lanza su proyectil (lo tienen 30 de los 41; los demás
+  De lejos: lanza su proyectil (lo tienen 31 de los 41; los demás
   sacan el que más avance).
   De cerca: el que alcance al rival.
 Se puede apretar en cualquier momento: durante otro golpe, saltando,
@@ -94,6 +94,18 @@ Sin carga no sale y arriba aparece «Sin carga: conecta golpes». En el
 teléfono, Especial, Súper y MAX se ven apagados cuando no te alcanza y
 con un aro claro cuando sí.
 Los comandos de cada quien están en Pausa > Comandos.
+
+Con dirección eliges cuál: adelante + Especial, abajo + Especial o
+atrás + Especial. Solo, va cambiando entre los que alcancen al rival.
+
+MUCHOS GOLPES CON DOS BOTONES
+  Golpe, Golpe, Golpe, Golpe (o Patada x 4) ... cadena de 4 golpes
+      distintos; el último tira al rival. Si mezclas Golpe, Patada,
+      adelante o abajo en medio, sale otro.
+  Pegado al rival ... sale su golpe de cerca (no todos lo tienen).
+  Adelante + botón, abajo + botón ... otros golpes; el de abajo se
+      cubre agachado.
+Los de cada luchador están en Pausa > Comandos.
 
 GUARDIA: mantén el botón para cubrirte (con Abajo, de los golpes
 bajos). Si aprietas un golpe con la Guardia puesta, sale el golpe.

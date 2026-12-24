@@ -85,7 +85,10 @@ def main():
             "hitstun": 15, "blockstun": 10, "hitstop": 6, "pushHit": 3, "pushBlock": 3, "pushY": 0, "air": True, "name": "Puño Aéreo", "nameSrc": "generico",
             "frames": {"startup": T["startup"], "active": T["active"], "recovery": T["recovery"]}, "activeIdx": [q["impacto"], q["impacto"]],
             "_doc": q["doc"] + " Caja medida del dibujo; tiempos de data/normals.json clase aire_p. " + TOOL + ". TODO: VERIFICAR jugando."}
+        otra = (d["inputs"].get("air") or {}).get("kick")           # la patada aérea la pone tools/golpes_propios.py: se respeta
         d["inputs"]["air"] = {"punch": q["move"]}                   # con un solo golpe de salto, el motor lo saca con los dos botones
+        if otra and "_propios" in d["moves"].get(otra, {}):
+            d["inputs"]["air"]["kick"] = otra
         nuevo = json.dumps(d, ensure_ascii=False, indent=2) + "\n"
         print("%s: %s %s" % (cid, q["move"], json.dumps(d["moves"][q["move"]]["hitbox"])))
         if nuevo != antes:

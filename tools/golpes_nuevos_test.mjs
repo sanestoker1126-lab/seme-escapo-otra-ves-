@@ -48,8 +48,11 @@ P = partida("el_aedillo", "tobi", 40); P.step({ x: 1, punchPress: true }); hold(
 ok(P.log.moves[0] === "close_punch", `El Aedillo pegado: adelante + P = Gancho (moves ${P.log.moves.join(",")})`);
 P = partida("el_aedillo", "tobi", 160); P.step({ x: 1, punchPress: true }); hold(P, 4);
 ok(P.log.moves[0] === "heavy_punch", `El Aedillo lejos: adelante + P = puño fuerte (moves ${P.log.moves.join(",")})`);
-P = partida("gasu_harlequin", "tobi", 40); P.step({ x: 1, punchPress: true }); hold(P, 4);
-ok(P.log.moves[0] === "heavy_punch", `Gasu (su Gancho no alcanza): adelante + P = puño fuerte (moves ${P.log.moves.join(",")})`);
+// Gasu: el Gancho de su hoja (close_punch) no alcanza y sigue fuera; desde el 2026-12-23 trae otro con dibujo propio (tools/golpes_propios.py)
+P = partida("gasu_harlequin", "tobi", 40); const hpG = P.o.hp; P.step({ x: 1, punchPress: true }); hold(P, 30);
+ok(P.log.moves[0] === "gancho_alto" && P.o.hp < hpG, `Gasu pegado: adelante + P = su gancho alto, y conecta (moves ${P.log.moves.join(",")}, vida ${hpG} -> ${P.o.hp})`);
+P = partida("gasu_harlequin", "tobi", 160); P.step({ x: 1, punchPress: true }); hold(P, 4);
+ok(P.log.moves[0] === "heavy_punch", `Gasu lejos: adelante + P = puño fuerte (moves ${P.log.moves.join(",")})`);
 P = partida("luchador_v2", "tobi", 40); const hp2 = P.o.hp; P.step({ x: 1, punchPress: true }); hold(P, 30);
 ok(P.log.moves[0] === "close_punch" && P.o.hp < hp2, `Omar: el Gancho conecta pegado (vida ${hp2} -> ${P.o.hp})`);
 
@@ -61,7 +64,8 @@ ok(P.f.clip === "guard_stand", `Joven: guardia de pie (${P.f.clip})`);
 hold(P, 3, { block: true, down: true });
 ok(P.f.clip === "crouch_guard", `Joven: guardia agachado al bajar la palanca (${P.f.clip})`);
 P = partida("tobi", "joven_kof", 200); hold(P, 4, { x: -1 }); const tw = P.f.clip; hold(P, 3, { block: true });
-ok(tw === "walk" && P.f.clip === "crouch_guard", `Tobi (sin ese arte): caminar atrás = ${tw}, guardia = ${P.f.clip} (como antes)`);
+// 2026-12-24: Tobi ya tiene guardia de pie propia; sin arte de caminar atrás usa su paso (el dibujo lo da al revés)
+ok(tw === "walk" && P.f.clip === "guard_stand", `Tobi: caminar atrás = ${tw} (al revés en el dibujo), guardia de pie = ${P.f.clip}`);
 P = partida("chimuelo", "joven_kof", 50); hold(P, 4, { down: true }, { down: true }); const hpj = P.o.hp;
 P.step({ down: true, kickPress: true }, { down: true }); let vio = false; for (let k = 0; k < 16; k++) { P.step({ down: true }, { down: true }); vio = vio || P.o.clip === "hurt_crouch"; }
 ok(P.o.hp < hpj && vio, `Joven golpeado agachado usa su arte hurt_crouch (vida ${hpj} -> ${P.o.hp})`);

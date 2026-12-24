@@ -1,0 +1,44 @@
+# Equilibrio: torneo CPU contra CPU, 41 x 41, por los dos lados, nivel 3 (Difícil), semillas 60 y 61 (no usadas en el ajuste)
+# node tools/equilibrio.mjs --desde 60 --semillas 2
+morado                   gana  59.4 %  (×1.026, 160 peleas) · por ronda: esp 1.15 súp 0.02 ocu 0.16 proy 0.89
+pocheche_tijeras         gana  56.9 %  (×1.063, 160 peleas) · por ronda: esp 0.97 súp 0.02 ocu 0.24 proy 0.54
+el_aedillo               gana  56.3 %  (×0.942, 160 peleas) · por ronda: esp 1.29 súp 0.14 ocu 0.09 proy 0.70
+el_prisionero            gana  55.6 %  (×0.869, 160 peleas) · por ronda: esp 1.38 súp 0.09 ocu 0.11 proy 0.79
+warriza_wasa             gana  54.4 %  (×0.817, 160 peleas) · por ronda: esp 1.02 súp 0.03 ocu 0.29 proy 0.67
+gordo                    gana  53.8 %  (×0.89, 160 peleas) · por ronda: esp 1.24 súp 0.02 ocu 0.18 proy 0.50
+marta_tere               gana  53.8 %  (×0.671, 160 peleas) · por ronda: esp 1.74 súp 0.09 ocu 0.12 proy 1.02
+diego_cancha             gana  53.1 %  (×1.23, 160 peleas) · por ronda: esp 1.14 súp 0.02 ocu 0.13 proy 0.47
+mateo                    gana  53.1 %  (×1.146, 160 peleas) · por ronda: esp 1.01 súp 0.05 ocu 0.15 proy 0.00
+negrito_nito             gana  53.1 %  (×0.7, 160 peleas) · por ronda: esp 1.31 súp 0.03 ocu 0.33 proy 0.00
+morado_urbano            gana  52.5 %  (×1.077, 160 peleas) · por ronda: esp 1.24 súp 0.01 ocu 0.14 proy 0.55
+mecanico                 gana  51.9 %  (×1.335, 160 peleas) · por ronda: esp 0.73 súp 0.02 ocu 0.22 proy 0.00
+el_patron                gana  51.9 %  (×1.016, 160 peleas) · por ronda: esp 1.08 súp 0.15 ocu 0.12 proy 0.00
+wasirris                 gana  51.3 %  (×1.064, 160 peleas) · por ronda: esp 1.11 súp 0.02 ocu 0.17 proy 0.61
+bigotes                  gana  51.3 %  (×0.535, 160 peleas) · por ronda: esp 1.97 súp 0.02 ocu 0.16 proy 1.15
+gasu_harlequin           gana  51.3 %  (×0.622, 160 peleas) · por ronda: esp 1.75 súp 0.08 ocu 0.16 proy 0.94
+sofi                     gana  51.3 %  (×1.072, 160 peleas) · por ronda: esp 1.19 súp 0.14 ocu 0.98 proy 0.69
+personaje_complementario gana  51.3 %  (×1.934, 160 peleas) · por ronda: esp 0.91 súp 0.01 ocu 0.07 proy 0.34
+el_dengue                gana  51.3 %  (×0.538, 160 peleas) · por ronda: esp 1.39 súp 0.20 ocu 0.23 proy 0.98
+regente                  gana  50.6 %  (×1.036, 160 peleas) · por ronda: esp 1.24 súp 0.01 ocu 0.14 proy 0.64
+peleadora                gana  50.6 %  (×1.386, 160 peleas) · por ronda: esp 1.04 súp 0.02 ocu 0.08 proy 0.00
+valentina_niebla         gana  50.0 %  (×0.886, 160 peleas) · por ronda: esp 1.16 súp 0.01 ocu 0.23 proy 0.85
+wasita                   gana  50.0 %  (×0.767, 160 peleas) · por ronda: esp 1.09 súp 0.02 ocu 0.30 proy 0.77
+chimuelo                 gana  50.0 %  (×0.713, 160 peleas) · por ronda: esp 1.43 súp 0.14 ocu 0.15 proy 0.98
+luchador_v2              gana  49.4 %  (×0.772, 160 peleas) · por ronda: esp 1.38 súp 0.09 ocu 0.16 proy 0.79
+semillas                 gana  48.8 %  (×1.989, 160 peleas) · por ronda: esp 0.86 súp 0.01 ocu 0.04 proy 0.36
+carmesi                  gana  48.8 %  (×0.872, 160 peleas) · por ronda: esp 1.01 súp 0.02 ocu 0.25 proy 0.44
+pocheche                 gana  48.8 %  (×0.892, 160 peleas) · por ronda: esp 1.30 súp 0.01 ocu 0.17 proy 0.65
+don_garras               gana  48.8 %  (×1.056, 160 peleas) · por ronda: esp 1.09 súp 0.02 ocu 0.16 proy 0.56
+el_paisa_sistem          gana  48.8 %  (×1.162, 160 peleas) · por ronda: esp 1.10 súp 0.04 ocu 0.11 proy 0.00
+garravas                 gana  48.1 %  (×1.217, 160 peleas) · por ronda: esp 0.99 súp 0.07 ocu 0.08 proy 0.00
+tobi                     gana  46.3 %  (×1.389, 160 peleas) · por ronda: esp 1.06 súp 0.03 ocu 0.09 proy 0.00
+nadia                    gana  45.6 %  (×0.963, 160 peleas) · por ronda: esp 1.26 súp 0.02 ocu 0.14 proy 0.00
+joven_kof                gana  45.6 %  (×1.029, 160 peleas) · por ronda: esp 1.25 súp 0.04 ocu 0.10 proy 0.77
+personaje_maestro        gana  45.0 %  (×1.411, 160 peleas) · por ronda: esp 1.01 súp 0.05 ocu 0.05 proy 0.49
+cochibomba               gana  44.4 %  (×0.934, 160 peleas) · por ronda: esp 1.30 súp 0.02 ocu 0.13 proy 0.54
+cadena                   gana  44.4 %  (×1.476, 160 peleas) · por ronda: esp 0.72 súp 0.05 ocu 0.17 proy 0.00
+tatuado                  gana  44.4 %  (×1.004, 160 peleas) · por ronda: esp 0.91 súp 0.04 ocu 0.22 proy 0.37
+calavera                 gana  43.1 %  (×0.972, 160 peleas) · por ronda: esp 1.15 súp 0.02 ocu 0.15 proy 0.42
+cartel                   gana  43.1 %  (×0.684, 160 peleas) · por ronda: esp 1.49 súp 0.01 ocu 0.18 proy 0.96
+personaje_08             gana  42.5 %  (×0.68, 160 peleas) · por ronda: esp 1.18 súp 0.03 ocu 0.30 proy 0.58
+— 12.ª  nivel 3: 3280 peleas en 27 s · de 42.5 a 59.4 % · fuera de 40-60 %: 0 de 41 · por ronda: esp 1.19 súp 0.05 ocu 0.18 proy 0.51

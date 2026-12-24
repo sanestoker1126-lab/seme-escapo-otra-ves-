@@ -82,7 +82,7 @@ try {
     await A.evaluate(() => window.PGNet._native("line", JSON.stringify({ t: "hello", v: 2 })));
     await wait(200);
     const nA = await nota(A);
-    ok(/otra versión del juego \(2; la tuya: 4\)/.test(nA) && /no puede empezar/.test(nA) && /Instalen la misma APK/.test(nA), `aviso visible: «${nA}»`);
+    ok(/otra versión del juego \(2; la tuya: 5\)/.test(nA) && /no puede empezar/.test(nA) && /Instalen la misma APK/.test(nA), `aviso visible: «${nA}»`);
     // no arranca aunque los dos toquen ¡Listo!: los golpes no son los mismos y la pelea se rompería
     await B.click('#s-go'); await A.evaluate(() => document.querySelector('#s-go').click()); await wait(700);
     ok(await A.evaluate(() => document.querySelector('#s-go').disabled && window.__PGGAME.fe._scene === 'netlobby') && await B.evaluate(() => window.__PGGAME.fe._scene === 'netlobby'), 'con versiones distintas el reto no empieza');

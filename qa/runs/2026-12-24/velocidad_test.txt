@@ -1,0 +1,30 @@
+$ node tools/velocidad_test.mjs 
+=== A) CONFIGURACIÓN ===
+OK    data/config.json gameSpeed: de fábrica "80", niveles 100 % · 90 % · 80 %, con TODO: VERIFICAR
+OK    data/config.json render.hitCount.enabled = false (número sobre el rival apagado)
+OK    PGStore.DEFAULTS.gameSpeed = "80" (también para quien ya tenía opciones guardadas)
+
+=== B) speedFactor (código real de engine/pg_game.js) ===
+OK    pg_game.js define speedFactor(cfg, v)
+OK    sin guardar/null/100/90/80/basura/80(número) = 0.8, 0.8, 1, 0.9, 0.8, 0.8, 0.8
+OK    límites: 0.1 se recorta a 0.5; 0 o inválido = 1; sin bloque en config = 0.8
+
+=== C) BUCLE, OPCIÓN Y RETO BLUETOOTH ===
+OK    el bucle descuenta G.stepMs = (1000/60) / velocidad por paso (80 % → 20.8 ms)
+OK    ya no queda ningún paso fijo de 16.7 ms en el bucle
+OK    Reto Bluetooth: usa la velocidad que manda el anfitrión (100 % si su versión no la manda); fuera de red, la opción guardada
+OK    el anfitrión manda su gameSpeed en el mensaje de inicio (100 % si el invitado no tiene la opción)
+OK    Opciones › Partida › Velocidad del combate: 100 % / 90 % / 80 % guarda "100" / "90" / "80" en ese orden
+
+=== D) LA SIMULACIÓN NO LEE LA VELOCIDAD ===
+OK    misma pelea con 100 % y 80 % (huella c4cd354d8b94): solo cambia cuántos pasos se dan por segundo
+OK    pg_sim.js y pg_ai.js no mencionan gameSpeed
+
+=== E) NÚMERO DE GOLPES SOBRE EL RIVAL (renderizador real) ===
+OK    con render.hitCount.enabled=false no sale ningún número sobre el rival (visibles: 0)
+OK    si se vuelve a encender, sale (visibles: 1): el apagado viene de la config, no de un golpe sin combo
+OK    el contador del costado del HUD (golpes y daño del combo) sigue en el código
+
+TODO OK — velocidad del combate y número sobre el rival
+
+EXIT=0 · 0.4 s

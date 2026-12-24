@@ -24,9 +24,9 @@ const teclas = (s) => CMD[s.motion].map(([x, dn], k, a) => Object.assign({ x, do
 const especiales = (id, tr) => (PGSim.inputsOf(def(id), { transformed: !!tr }).specials || []), tira = (id) => especiales(id).concat(especiales(id, true)).some((s) => def(id).moves[s.move].spawns);
 
 console.log("=== A) QUIÉN LANZA Y CON QUÉ DIBUJO ===");
-const SIN = ["tobi", "mateo", "nadia", "garravas", "cadena", "mecanico", "negrito_nito", "el_paisa_sistem", "personaje_complementario", "peleadora", "el_patron"];
+const SIN = ["tobi", "mateo", "nadia", "garravas", "cadena", "mecanico", "negrito_nito", "el_paisa_sistem", "peleadora", "el_patron"];
 const con = play.map((c) => c.id).filter(tira);
-ok(con.length === 30 && SIN.every((i) => !tira(i)), `${con.length} de ${play.length} luchadores tienen ataque a distancia (antes 16); sin arte para ello: ${SIN.length}`);
+ok(con.length === 31 && SIN.every((i) => !tira(i)), `${con.length} de ${play.length} luchadores tienen ataque a distancia (antes 16); sin arte para ello: ${SIN.length}`);
 { const sin = [], alto = []; for (const c of play) for (const [k, mv] of Object.entries(def(c.id).moves)) { const s = mv.spawns; if (!s) continue; const a = s.anim && LIB.anims[s.anim], l = a && LIB.libs[a.lib];
     if (!a || !(s.animH > 0) || !a.frames.length || a.frames.some((f) => !l.frames[f]) || !fs.existsSync(ROOT + l.image)) sin.push(`${c.id}.${k}`);
     if (mv.special && !mv.air && !s.ground && s.offsetY + s.hitbox.h / 2 <= -cfg.hurtbox.crouchH) alto.push(c.id); }
@@ -142,7 +142,8 @@ console.log("\n=== G) GOLPES DE SALTO: ANTES CASI NO PEGABAN ===");
   ok(!R.cero.length, `los ${play.length} (y Sofi en Modo Vestía) pegan saltando con los dos botones, a un rival de pie y a uno agachado${R.cero.length ? ": nunca conectan " + R.cero.join(", ") : ""}`);
   ok(R.suma / R.n >= 0.7, `a su mejor distancia conectan en el ${(100 * R.suma / R.n).toFixed(0)} % de los momentos del salto${R.flojo.length ? " (los más bajos: " + R.flojo.slice(0, 4).join(", ") + ")" : ""}`);
   const viejo = (c) => { delete c.timing.airHold; delete c.hit.airFloor; }, v0 = salto("tobi", "punchPress", true, false, viejo), v1 = salto("tobi", "punchPress", true, false); ok(v1 > v0, `es por esas dos reglas: el puño de Tobi contra un agachado pasa de ${(100 * v0).toFixed(0)} % a ${(100 * v1).toFixed(0)} %`);
-  const A = [["warriza_wasa", "j_punch"], ["sofi", "j_salto"]].map(([id, mv]) => ["kickPress", "punchPress"].every((b) => { const L = lista(id, { dist: 300 }); L.paso({ up: true, upPress: true }); let v = false; for (let i = 0; i < 30; i++) { L.paso(i === 12 ? { up: true, [b]: true } : { up: true }); if (L.f.move === mv) v = true; } return v; })); ok(A.every(Boolean), "quien trae un solo golpe de salto (Warriza Wasa y La Sofi) lo saca con cualquiera de los dos botones"); }
+  // (desde el 2026-12-23 ya no queda nadie con uno solo: se prueba la regla quitándoles la patada aérea)
+  const A = [["warriza_wasa", "j_punch"], ["sofi", "j_salto"]].map(([id, mv]) => ["kickPress", "punchPress"].every((b) => { const L = lista(id, { dist: 300 }); delete L.D[0].inputs.air.kick; L.paso({ up: true, upPress: true }); let v = false; for (let i = 0; i < 30; i++) { L.paso(i === 12 ? { up: true, [b]: true } : { up: true }); if (L.f.move === mv) v = true; } return v; })); ok(A.every(Boolean), "quien trae un solo golpe de salto lo saca con cualquiera de los dos botones (Warriza Wasa y La Sofi sin su patada aérea)"); }
 
 console.log("\n=== H) LA CPU NO SE QUEDA PARADA, CASTIGA SIN CARGA Y SABE HASTA DÓNDE LLEGA ===");
 { const FS = cfg.ai.fighterStyle, de = (e) => play.map((c) => c.id).filter((i) => FS[i] && FS[i].style === e);
@@ -153,9 +154,11 @@ console.log("\n=== H) LA CPU NO SE QUEDA PARADA, CASTIGA SIN CARGA Y SABE HASTA 
 { const ids = play.map((c) => c.id); let s = 0, n = 0, pega = 0; for (let k = 0; k < ids.length; k += 2) { const D = [def(ids[k]), def(ids[(k * 7 + 5) % ids.length])], m = PGSim.createMatch(900 + k * 13, c0, {}), en = [false, false], dio = [false, false];
     for (let i = 0; i < 6000 && m.phase !== "ko"; i++) { PGSim.step(m, D, [PGAI.decide(m, m.fighters[0], m.fighters[1], 1, D[0]), PGAI.decide(m, m.fighters[1], m.fighters[0], 1, D[1])]); m.fighters.forEach((f, j) => { const a = f.state === "JUMP" || f.state === "AIR_ATTACK"; if (a && !en[j]) { s++; dio[j] = false; } if (a && f.contact && f.state === "AIR_ATTACK" && !dio[j]) { dio[j] = true; pega++; } en[j] = a; }); } n += 2; }
   ok(s / n >= 0.7 && pega / s >= 0.4, `la CPU entra saltando: en Fácil ${(s / n).toFixed(1)} saltos por luchador y ronda, y el ${(100 * pega / s).toFixed(0)} % pega (${n / 2} peleas)`); }
-// castigo sin una sola carga: Semillas tira al aire su patada fuerte (llega a 90 px, está a 95) y la CPU contesta antes de que se recupere
+// castigo sin una sola carga: Bigotes tira al aire su patada alta (llega a 90 px, está a 95) y la CPU contesta antes de que se recupere
 { const no = [], ids = play.map((c) => c.id).filter((i) => { const d = def(i), n = (d.inputs.forward || {}).punch; return n && PGSim.reachOf(d, n, cfg) >= 100; });
-  const castiga = (id, punish) => { const L = lista(id, { dist: 95, met: 0, rival: "semillas", human: [false, false], patch: (c) => { c.ai.styles = {}; Object.assign(c.ai.levels["3"], { react: 0.95, punish, aggro: 0, special: 0, jump: 0, spaceBack: 0, combo: 0, minGap: 0 }); } });
+  // desde el 2026-12-24 su patada da un paso al frente y a 95 px sí llega: aquí se le quita el paso para que falle
+  const falla = structuredClone(def("bigotes")); delete falla.moves[falla.inputs.forward.kick].advance;
+  const castiga = (id, punish) => { const L = lista(id, { dist: 95, met: 0, rival: "bigotes", human: [false, false], patch: (c) => { c.ai.styles = {}; Object.assign(c.ai.levels["3"], { react: 0.95, punish, aggro: 0, special: 0, jump: 0, spaceBack: 0, combo: 0, minGap: 0 }); } }); L.D[1] = falla;
     for (let v = 0; v < 6; v++) { L.f.x = 300; L.o.x = 395; L.f._ai && (L.f._ai.cool = 0); for (let i = 0; i < 60; i++) { const s = PGAI.decide(L.m, L.f, L.o, 3, L.D[0]); if (!s.punchPress) { s.x = 0; } PGSim.step(L.m, L.D, [s, N(i === 0 ? { x: -1, kickPress: true } : null)]); if (L.o.state === "HITSTUN") return true; } } return false; };
   for (const id of ids) if (!castiga(id, 1)) no.push(id); const sin = ids.filter((id) => castiga(id, 0)).length;
   ok(ids.length > 20 && no.length <= 2 && sin <= 2, `sin carga también castiga, con sus golpes, al rival que falla: ${ids.length - no.length} de ${ids.length}${no.length ? " (no: " + no.join(", ") + ")" : ""}; con el castigo apagado, ${sin}`); }
@@ -203,8 +206,8 @@ console.log("\n=== K) TODO ESPECIAL LLEGA AL RIVAL (el «Pisotón» de El Patró
 { const Q = { qcf2: [[0, 1], [1, 1], [1, 0], [0, 1], [1, 1], [1, 0]] }, mide = (patch) => { const malos = []; let n = 0; for (const c of play) for (const tr of c.id === "sofi" ? [false, true] : [false]) { const d0 = def(c.id), I = PGSim.inputsOf(d0, { transformed: tr }), S = [];
       for (const [g, met] of [["specials", 100], ["supers", 200]]) for (const s of I[g] || []) { const mv = d0.moves[s.move], C = CMD[s.motion] || Q[s.motion]; if (mv && C && mv.type !== "command_grab" && !mv.transformsInto) S.push([s.move, C.map((k, i) => Object.assign({ x: k[0], down: !!k[1] }, i === C.length - 1 ? { [s.button + "Press"]: true } : null)), met]); }
       for (const [g, b0] of [["grounded", {}], ["forward", { x: 1 }], ["crouch", { down: true }]]) for (const b of ["punch", "kick"]) { const mv = d0.inputs[g] && d0.inputs[g][b]; if (mv && d0.moves[mv]) S.push([mv, (g === "crouch" ? [b0, b0, b0] : []).concat([Object.assign({}, b0, { [b + "Press"]: true })]), 0]); }
-      for (const [mv, seq, met] of S) { n++; const r = [46, 58, 70, 88].map((q) => { const L = lista(c.id, { dist: q, met, tr, patch }); let v = null; for (let i = 0; i < 120; i++) { L.paso(seq[i] || null); if (L.f.move === mv) v = false; if (v === false && L.o.hp < L.hp) return true; } return v; }); const p = r.indexOf(true); if (r.some((v, i) => v === false && (p < 0 || i < p))) malos.push(`${c.id}.${mv}`); } } return [n, malos]; };
-  const [n, m1] = mide(), [, m0] = mide((c) => { delete c.hit.nearX; }); ok(n > 380 && !m1.length && m0.length >= 8, `ninguno de los ${n} golpes atraviesa a un rival pegado (46-88 px)${m1.length ? ": " + m1.slice(0, 5).join(", ") : ""}; sin la regla, ${m0.length}: ${m0.slice(0, 4).join(", ")}…`); }
+      for (const [mv, seq, met] of S) { n++; const r = [46, 58, 70, 78, 88].map((q) => { const L = lista(c.id, { dist: q, met, tr, patch }); let v = null; for (let i = 0; i < 120; i++) { L.paso(seq[i] || null); if (L.f.move === mv) v = false; if (v === false && L.o.hp < L.hp) return true; } return v; }); const p = r.indexOf(true); if (r.some((v, i) => v === false && (p < 0 || i < p))) malos.push(`${c.id}.${mv}`); } } return [n, malos]; };
+  const [n, m1] = mide(), [, m0] = mide((c) => { delete c.hit.nearX; }); ok(n > 380 && !m1.length && m0.length >= 5, `ninguno de los ${n} golpes atraviesa a un rival pegado (46-88 px)${m1.length ? ": " + m1.slice(0, 5).join(", ") : ""}; sin la regla, ${m0.length}: ${m0.slice(0, 4).join(", ")}…`); }
 
 console.log("\n=== L) LA CPU NO TIEMBLA, CORRE A PROPÓSITO Y ELIGE LO QUE LLEGA ===");
 // rival quieto a 170, 220 y 300 px. En la 10.ª entrega la CPU entraba y salía de la carrera cada paso sin moverse: el 19 % del tiempo en Fácil

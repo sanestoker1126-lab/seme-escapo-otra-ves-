@@ -1,0 +1,26 @@
+$ node tools/pantallas_navegador.mjs 
+OK    640×360: 24 pantallas sin botones fuera, cortados ni tapados y sin letreros encimados
+OK    740×360: 24 pantallas sin botones fuera, cortados ni tapados y sin letreros encimados
+OK    844×390: 24 pantallas sin botones fuera, cortados ni tapados y sin letreros encimados
+OK    915×412: 24 pantallas sin botones fuera, cortados ni tapados y sin letreros encimados
+OK    1280×720: 24 pantallas sin botones fuera, cortados ni tapados y sin letreros encimados
+OK    390×844: 24 pantallas sin botones fuera, cortados ni tapados y sin letreros encimados
+OK    Arcade a 844×390: tocar «Pelear» empieza (botón en 767,358)
+OK    Entrenamiento a 844×390: tocar «Pelear» empieza (botón en 767,358)
+OK    Equipos a 844×390: tocar «Pelear» empieza (botón en 767,358)
+OK    Arcade a 740×360: tocar «Pelear» empieza (botón en 665,328)
+OK    Entrenamiento a 740×360: tocar «Pelear» empieza (botón en 665,328)
+OK    Equipos a 740×360: tocar «Pelear» empieza (botón en 665,328)
+OK    combate de campaña ganado: queda marcado «Siguiente combate»
+OK    campaña completa: queda marcado «Ver final»
+OK    Comandos en el teléfono: P, K, ESP, SÚP, GUARD, ROD (no las teclas)
+OK    con los botones tipo arcade dice A, B, C y D
+OK    el botón Especial solo, de cerca y de lejos: la lista dice lo que sale de verdad (79 casos, 41 de lejos)
+OK    con flechas o cruceta la lista de comandos también baja
+OK    ningún especial que no lanza nada se llama «Proyectil»
+OK    sin pantalla táctil, Comandos enseña las teclas
+OK    sin errores de consola
+
+RESULTADO: TODO OK
+
+EXIT=0 · 27.4 s
