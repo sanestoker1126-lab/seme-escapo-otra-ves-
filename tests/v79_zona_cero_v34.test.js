@@ -31,13 +31,13 @@ test('puente V77 intacto: banner pequeño, postMessage y guardado separado', () 
   assert(z.includes('sofia-zona-cero-v16-progress') && z.includes('p.completed'), 'guardado/progreso');
   assert(!z.includes('camion-'), 'toca claves del camión');
 });
-test('versión 116.2.0 consistente HTML↔sw', () => {
-  assert(read('js/core/config.js').includes("version: '116.2.0'"), 'config');
-  assert(read('package.json').includes('"version": "116.2.0"'), 'package');
+test('versión 116.3.0 consistente HTML↔sw', () => {
+  assert(read('js/core/config.js').includes("version: '116.3.0'"), 'config');
+  assert(read('package.json').includes('"version": "116.3.0"'), 'package');
   const sw = read('sw.js'), html = read('Se_Me_Fue_El_Camion.html');
-  assert(sw.includes("CACHE_PREFIX + '116.2.0'") && sw.includes("'zona_cero.html'"), 'sw caché/zona');
+  assert(sw.includes("CACHE_PREFIX + '116.3.0'") && sw.includes("'zona_cero.html'"), 'sw caché/zona');
   for (const f of ['js/core/config.js', 'js/app/ui.js', 'js/app/main.js', 'js/core/progress.js', 'js/core/game.js', 'css/v65_premium.css']) {
-    assert(html.includes(f + '?v=116.2.0') && sw.includes(f + '?v=116.2.0'), 'desajuste ' + f);
+    assert(html.includes(f + '?v=116.3.0') && sw.includes(f + '?v=116.3.0'), 'desajuste ' + f);
   }
 });
 console.log('\nv79_zona_cero_v34: ' + (n - fail) + '/' + n);

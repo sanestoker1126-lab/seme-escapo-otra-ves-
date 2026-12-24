@@ -156,6 +156,9 @@ const limpio = async (page, que) => { const v = await page.vuelve(), malo = awai
     await p.m.evaluate(() => { web3dGame.setMode('campaign'); web3dGame.selectLevel(2); }); await espera(300); await limpio(p, n + ': la zona de nombre más largo');
     await p.m.evaluate(() => { web3dGame.setMode('campaign'); web3dGame.selectLevel(1); document.getElementById('start').click(); }); await espera(700); await limpio(p, n + ': jugando');
     await p.m.evaluate(() => web3dGame.completeLevel()); await espera(900); await limpio(p, n + ': zona liberada'); await p.foto('gana_' + w + 'x' + h);
+    // La cámara tarda cerca de un segundo en acomodarse (más, dibujando sin tarjeta gráfica): se mide cuando lleva 0,7 s quieta.
+    await hasta(p, () => { const c = web3dGame.camera, a = [c.eye.x, c.eye.y, c.eye.z, c.look.z], m = window.__cam, t = performance.now();
+      if (!m || a.some((v, i) => Math.abs(v - m.a[i]) > 0.004)) { window.__cam = { a, t }; return false; } return t - m.t > 700; }, null, 12000);
     const s = await p.m.evaluate(() => { const c = web3dGame.camera, q = web3dGame.player.pos, f = document.getElementById('ficha').getBoundingClientRect(), W = innerWidth, H = innerHeight, resta = (a, b) => [a.x - b.x, a.y - b.y, a.z - b.z];
       const m = resta(c.look, c.eye), l = Math.hypot(...m), fy = m[1] / l, fz = m[2] / l, v = resta({ x: q.x, y: 1, z: q.z }, c.eye), fondo = v[1] * fy + v[2] * fz, t = Math.tan(Math.PI / 6);   // Sofía proyectada como la pinta la calle
       return { x: (1 + v[0] / (fondo * t * W / H)) / 2 * W, y: (1 - (v[2] * fy - v[1] * fz) / (fondo * t)) / 2 * H, izq: f.left, arriba: f.top }; });

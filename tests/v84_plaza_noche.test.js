@@ -74,15 +74,15 @@ test('escuela: grado nocturno ligero, velo sin apilar y filo pisable', () => {
   assert(r.includes("'#bfe8d8'"), 'filo segmentado de tablon (se atraviesa con BAJAR)');
 });
 
-test('version 116.2.0 consistente y HTML<->sw sin desajustes', () => {
-  assert(C.version === '116.2.0' && /v116/.test(C.build), 'config ' + C.version + ' ' + C.build);
-  assert(read('package.json').includes('"version": "116.2.0"'), 'package');
-  assert(read('package-lock.json').includes('"version": "116.2.0"'), 'lock');
+test('version 116.3.0 consistente y HTML<->sw sin desajustes', () => {
+  assert(C.version === '116.3.0' && /v116/.test(C.build), 'config ' + C.version + ' ' + C.build);
+  assert(read('package.json').includes('"version": "116.3.0"'), 'package');
+  assert(read('package-lock.json').includes('"version": "116.3.0"'), 'lock');
   const html = read('Se_Me_Fue_El_Camion.html'), sw = read('sw.js');
-  assert(sw.includes("CACHE_PREFIX + '116.2.0'"), 'sw cache');
+  assert(sw.includes("CACHE_PREFIX + '116.3.0'"), 'sw cache');
   for (const f of ['js/core/config.js', 'js/app/render.js', 'js/app/guadalajara_scene.js']) {
-    assert(html.includes(f + '?v=116.2.0'), 'html ' + f);
-    assert(sw.includes(f + '?v=116.2.0'), 'sw ' + f);
+    assert(html.includes(f + '?v=116.3.0'), 'html ' + f);
+    assert(sw.includes(f + '?v=116.3.0'), 'sw ' + f);
   }
   const hv = {}; for (const m of html.matchAll(/(js\/[a-z_/]+\.js|css\/[a-z0-9_]+\.css)\?v=([0-9.]+)/g)) hv[m[1]] = m[2];
   const sv = {}; for (const m of sw.matchAll(/(js\/[a-z_/]+\.js|css\/[a-z0-9_]+\.css)\?v=([0-9.]+)/g)) sv[m[1]] = m[2];

@@ -1,0 +1,124 @@
+V116.3.0 · MANDOS Y MENÚS NUEVOS
+Fecha: 23-12-2026. Rama: claude/fervent-meitner-hi18hw.
+
+Lo que se pidió, con sus palabras:
+  «Continua mejorando el juego en su totalidad»
+  «Necesito que compartes más el menú del juego de sona cero que lo sigas más moderno i hermético i fluido i también que el
+  nivel de puente grande escapa cuente con el mejor mando que exista para ese tipo de juegos i también El mando de la calzada
+  que también sea elejor que exista i que la palanca solo sirva en ese nivel para subir o bajar i un botón para acelerar i
+  otro para El turbo»
+Se entendió «compartes» como compactes, y «hermético» como ordenado y cerrado. No se quitó ningún nivel ni modo, y el
+progreso guardado sirve igual.
+
+1. LA CALZADA: PALANCA SOLO PARA SUBIR Y BAJAR, ACELERAR Y TURBO APARTE
+   - La palanca es un riel vertical: arriba y abajo cambian de carril; a los lados no hace nada. Un empujón es un carril y
+     sostenerla cruza la calle. Se corrige una falla que ya traía el juego: empujarla despacio cambiaba dos carriles.
+   - ACELERAR se sostiene; al soltarlo la moto baja sola a paso tranquilo. TURBO es otro botón, con su barra alrededor.
+     Deslizar el dedo de ACELERAR a TURBO no suelta el acelerador. PATADA se enciende cuando va a pegar, y GATAS enseña su
+     recarga. También con teclado y con mando de juego.
+   - La cámara ya no se queda atrás al acelerar. Tiempo de calle que se alcanza a ver por delante:
+         acostado, acelerando   0,62 → 0,85 s        acostado, con turbo   0,44 → 0,71 s
+         parado, acelerando     0,26 → 0,52 s        parado, con turbo     0,13 → 0,48 s
+   - En el salto final, el marcador y los botones se quitan antes del letrero.
+
+2. PUENTE GRANDE: MANDO NUEVO DE DOS PULGARES
+   - La palanca nace donde cae el pulgar. GOLPE se sostiene; un golpecito rápido a un lado, o rodar el dedo a ESQUIVA, escapa
+     hacia donde se apunta; PATADA va aparte. Una orden dada un poco antes se guarda 0,2 s y no se pierde.
+     También con teclado y con mando de juego.
+   - Pausa, tienda con precios, subida de nivel y resultado con OTRA VEZ, con sus botones. Salir a media partida pregunta antes.
+     El botón ATRÁS del teléfono abre la pausa en vez de cerrar.
+   - Pintados: Papito Stoker, Viridiana, el Niño de las Piedras, tambos, cajas, monedas y espadas; y el penal entero: muro,
+     portón de dos hojas, torres, cielo con el cerro y el pabellón del título. Las pinturas del penal vienen de su propia
+     rama puente-grande-leyendas-de-presos-26, que no se tocó.
+   - Sofía dispara en diagonal con su propio brazo y pisa el suelo. Las patrullas y las trocas ya no salen volteadas, con sus
+     letras al revés.
+   - Fallas que ya traía y se corrigieron: VOLVER cerraba la partida sin preguntar; al morir dentro del juego se regresaba al
+     menú sin resultado ni manera de repetir; el botón A del mando apretaba el menú escondido; al subir de nivel se podía
+     tocar fuera de las cartas; ↑ con Espacio esquivaba en diagonal; los precios de la tienda no se veían; apretar Espacio
+     varias veces cerraba la tienda; nombres y avisos encimados sobre Sofía; el muro patinaba contra la banqueta; algunos
+     enemigos aparecían de golpe a la vista, a veces junto a Sofía (ahora saltan la barda o entran caminando); y abierto
+     solo, el juego quedaba mudo.
+   - El modo Asilo Sombis sigue con sus figuras dibujadas de antes: falta pintarlo.
+
+3. ZONA CERO: MENÚ COMPACTO DE UNA SOLA PANTALLA
+   - La pintura de la zona a pantalla completa, las siete zonas en miniatura, los cinco modos y ENTRAR a la vista.
+     Antes, en un teléfono acostado (915×412) había 1042 px por recorrer, con ENTRAR tres pantallas más abajo, y arrastrar
+     sobre las tarjetas no movía la lista. Ahora no hay nada que recorrer.
+   - Tocar la zona elegida entra, deslizar cambia de zona, la cerrada dice qué falta para abrirla, y al volver abre en la más
+     lejana que ya se tiene. Ajustes y ayuda en hojas aparte.
+   - Pausa y resultados con lo que importa: oleada, tiempo, reto, secretos y qué pide el oro. Desde la pausa ya se puede
+     volver a las zonas.
+   - Jugando, la calle ocupa toda la pantalla, la cámara va más cerca y las balas se ven dentro de cada arma.
+   - Fallas que ya traía y se corrigieron: «← SE ME ESCAPÓ» y ATRÁS cerraban la partida sin preguntar; el mando podía pausar pero
+     no seguir; en «Solo a golpes» el botón grande de FUEGO no hacía nada (ahora golpea); los iconos de armas salían
+     cortados; siempre abría en la zona 1; y la calle se seguía dibujando 30 veces por segundo detrás del menú.
+   - Se quitó «Centrar cámara»: la cámara ya sigue a Sofía y el botón no tenía efecto visible.
+   - Lo que cuesta, medido sin tarjeta gráfica: acostado 214 ms por cuadro contra 220 de la 116.2.0, casi igual. PARADO CUESTA
+     MÁS: 200 contra 148 ms, porque ahora la calle llena toda la pantalla.
+
+4. MENÚ PRINCIPAL
+   - Las pinturas de los once mundos vuelven a verse: un color liso las tapaba desde la V64.5.0, también en la V67.
+   - Todo cabe en una pantalla. Antes había que recorrer 251 px en 915×412, 386 en 412×915 y 705 en 360×640.
+   - Parado, una tarjeta y el letrero EXTRAS se dibujaban encima de JUGAR. Con alto contraste JUGAR no se leía (1,4 a 1;
+     ahora 15 a 1). Los mundos cerrados dicen cómo se abren.
+
+5. CROSS: CADA PISTA CON SU MUNDO
+   - Lomas de Terracería, el Cañón de los Saltos al atardecer y el Volcán del Freestyle de noche, con lava. Las dos nuevas
+     salen de las pinturas del propio juego (la barranca y la pista). La pista armada no llevaba su fondo, así que las tres
+     salían con el de las lomas.
+   - La tierra es una pintura con capas y piedras; antes, color liso con rayas y óvalos.
+   - Los 11 letreros de RAMPA y MEGA quedaban tapados por la lata de nitro: cada uno busca ahora un lugar libre.
+   - Fuera los puntos crema y las estrellas dibujadas encima de las montañas.
+   - Con «Adornos dibujados» en SÍ, las pistas 2 y 3 enseñan por primera vez sus propias figuras de la V71 (paredes de cañón y
+     arena nocturna): por la misma falla del fondo salían las de las lomas.
+   - Dibujar el Cross cuesta más que antes: ver el punto 7.
+
+6. LOS DEMÁS NIVELES
+   - Los finales de El Espacio, Guadalajara, la Barranca, la Línea 3, El Submarino y Las Cascadas son pintura; eran franjas
+     lisas. La ciudad pintada sigue a los dos lados del callejón.
+   - Palanca flotante, y botones que perdonan cuando el dedo se corre un poco.
+   - Teléfono acostado: tarjeta de misión en renglones fijos, barra del jefe arriba al centro y placas más chicas.
+   - Teléfono y tableta parados: el nombre del jefe caía encima de la placa de objetivos y de los TABLONES; ahora ceden su
+     lugar. En tableta parada, la placa quedaba debajo de la tarjeta de la izquierda.
+
+7. LO QUE CUESTA DIBUJAR (en Chromium sin tarjeta gráfica: sirve para comparar versiones, no para saber a cuántos cuadros va un
+   teléfono). Milisegundos por cuadro, pantalla de 915×412, teléfono de 4 GB, las dos versiones alternadas:
+
+       TRAMO                      116.2.0    116.3.0
+       Escuela, 2                    29,3       32,5
+       Guadalajara, 1                21,9       27,3
+       Guadalajara, 6                25,0       27,4
+       Guadalajara, 10               21,7       23,3
+       Guadalajara, 13               18,4       23,3
+       Submarino, 2                  13,8       16,9
+       Espacio                       20,9       24,0
+       Cascadas, segunda misión      28,9       25,3
+       Huentitán                     16,9       19,9
+       La Calzada, 1                 15,0       13,4
+       La Calzada, 4                 10,7       10,1
+       Cross, 1                      11,9       21,2
+       Cross, 2                      13,5       22,8
+       Cross, 3                      12,7       20,1
+       Los catorce juntos           260,6      307,5
+
+   En conjunto cuesta 18 % más que la 116.2.0. En los niveles son unos 3 ms casi parejos que entraron con el primer avance
+   de esta ronda (a0f3d93): falta encontrar qué los causa. El Cross sube más por la tierra y los fondos pintados.
+
+8. PRUEBAS, sobre esta versión ya terminada
+   - Código: los 70 archivos de npm run test:node, los contratos y el Cross, sin fallas. npm run build arma bien.
+     Nuevas: v116_3_calzada_mando (12), v116_3_puente_mando (16), v116_3_zona_menu (10), v116_3_menu (8) y v116_3_cross (4).
+   - Con Chromium y toques simulados: navegador_controles 92 de 92, navegador_zona_cero 83 de 83, navegador_menu 58 de 58,
+     navegador_cross 54 de 54, navegador_calidad_puente 52 de 52 y el recorrido de todo el juego (navegador_humo) 19 de 19.
+     navegador_actualizacion 5 de 5 desde la 116.2.0: todo lo nuevo llega y se juega sin conexión.
+   - Las 51 pruebas de navegador de la línea 116: 5701 comprobaciones bien y ninguna falla que no estuviera ya. Son 50 menos que
+     en la 116.2.0 porque La Calzada tiene un control menos: cinco de esas pruebas hacen dos comprobaciones por control en
+     cada uno de los cinco tramos.
+   - navegador_zona_cero medía a los 0,9 s dónde queda Sofía al ganar, a veces con la cámara todavía en camino: ahora espera a
+     que esté quieta. Es pesada: hay que correrla sola.
+
+9. LO QUE FALTA
+   - Jugarla en un teléfono de verdad. Los mandos nuevos se probaron con toques simulados en Chromium: el tamaño y el lugar de
+     los botones se ajustan mejor con las manos.
+   - Puente Grande en modo Asilo: fondo y zombis pintados.
+   - «Adornos dibujados» sigue en NO de fábrica. Ahí están también el mural, el alambre y las garitas de Puente Grande de la
+     V111 y V112, y los edificios y la utilería que pidió Viridiana. No se borró nada.

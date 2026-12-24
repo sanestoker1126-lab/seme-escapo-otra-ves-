@@ -1,14 +1,14 @@
-¡SE ME FUE EL CAMIÓN! · versión 116.2.0 · IMAGEN LIMPIA
+¡SE ME FUE EL CAMIÓN! · versión 116.3.0 · MANDOS Y MENÚS NUEVOS
 
 CÓMO JUGAR
 - En la computadora: abre una terminal en esta carpeta y escribe
       python3 -m http.server 8000
   luego abre http://localhost:8000/Se_Me_Fue_El_Camion.html en el navegador.
   (Abrir el HTML con doble clic no basta: el navegador bloquea parte del juego fuera de un servidor.)
-- En Android: instala el APK más nuevo, SeMeFueElCamion-v116.2.0.apk, que trae todo el juego. Toca el archivo en el
+- En Android: instala el APK más nuevo, SeMeFueElCamion-v116.3.0.apk, que trae todo el juego. Toca el archivo en el
   teléfono, permite instalar apps de esa fuente y, si Play Protect avisa que no conoce al desarrollador, elige
   «Instalar de todas formas». Funciona sin internet y en Android 7.0 o más nuevo.
-  Si ya tenías el 116.1.1, se instala encima y tu partida se queda.
+  Si ya tenías el 116.1.1 o el 116.2.0, se instala encima y tu partida se queda.
   Si tenías un APK 64.x, no se instala encima (lleva otra firma): primero Opciones → Exportar en la app vieja,
   desinstálala, instala la nueva y ahí Opciones → Importar. Los récords y mejoras de Puente Grande no van en ese archivo.
   Para construirlo: android/LEEME_ANDROID.txt.
@@ -17,6 +17,18 @@ CÓMO JUGAR
 - Una vez abierto con conexión, el juego queda guardado y se puede jugar sin internet.
   El juego guarda todo (progreso, récords, mejoras y logros) en este navegador y este dispositivo. La app de Android
   guarda aparte: para pasar tu partida usa Opciones → Exportar en un lado e Importar en el otro.
+
+QUÉ HAY DE NUEVO EN V116.3.0 · MANDOS Y MENÚS NUEVOS
+- La Calzada: la palanca solo sube y baja de carril. ACELERAR es un botón que se sostiene y TURBO es otro, con su barra
+  alrededor. Al acelerar se ve más calle por delante, y empujar la palanca despacio ya no cambia dos carriles.
+- Puente Grande: mando nuevo de dos pulgares. La palanca nace donde pones el dedo, GOLPE se sostiene y ESQUIVA sale hacia
+  donde apuntas. Hay pausa, tienda con precios y resultado con OTRA VEZ. El penal, Papito Stoker y los objetos van pintados.
+- Zona Cero: menú compacto de una sola pantalla. Toca la zona elegida para entrar; desliza para cambiarla.
+- Los tres sirven también con teclado y con mando de juego. Salir a media partida de Puente Grande o Zona Cero pregunta antes.
+- Menú principal: se ven las pinturas de los once mundos y todo cabe sin recorrer.
+- Cross: cada pista con su propio mundo (lomas, cañón al atardecer y volcán de noche) y la tierra pintada.
+- Niveles: finales pintados, la ciudad sigue a los dos lados de la calle y los marcadores ya no se enciman en el teléfono.
+- No se quitó ningún nivel. Detalle, medidas y las fallas que se corrigieron: CAMBIOS_V116_3.txt.
 
 QUÉ HAY DE NUEVO EN V116.2.0 · IMAGEN LIMPIA
 - Fuera la «estática» y los puntos negros que salían al jugar en el teléfono:

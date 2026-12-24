@@ -1,6 +1,18 @@
-CÓMO SEGUIR EN OTRO CHAT · estado al 22-12-2026 (versión 116.2.0)
+CÓMO SEGUIR EN OTRO CHAT · estado al 23-12-2026 (versión 116.3.0)
 
 1. DÓNDE ESTÁ EL TRABAJO
+- La V116.3.0 (23-12-2026) trae mandos y menús nuevos, en la rama claude/fervent-meitner-hi18hw. Qué se pidió, qué cambió y
+  medidas: CAMBIOS_V116_3.txt. La rama principal sigue en la 116.1.1.
+  · Mandos: la palanca flotante y los botones que perdonan están en js/app/input.js; el riel de carriles y ACELERAR/TURBO de
+    La Calzada, en js/app/main.js, js/core/chase.js (TUNE.cruise, TUNE.laneRepeat) y css/v65_premium.css. Chrome no manda
+    «click» por el toque de un segundo dedo mientras otro sigue apoyado: los botones responden a pointerup.
+  · Puente Grande: el mando es js/app/puente_mando.js (window.MANDO, sin dibujo, se prueba con Node) y los paneles,
+    js/app/puente_ui.js con css/puente_grande.css. El penal pintado está en assets/puente_grande/penal/.
+  · Zona Cero sigue siendo una sola página, zona_cero.html, con una sola hoja de estilos.
+  · Menú principal: manda css/v116_menu.css, que se carga al final. Las pinturas grandes de cada mundo están en
+    assets/ui/portadas/ y las de las tarjetas en assets/ui/worlds_v21/.
+  · Cross: el fondo de cada pista se declara en js/core/motocross.js (TRACKS[i].background.src). La tierra es
+    assets/motocross/tierra.webp, que se repite sin costura.
 - La V116.2.0 (22-12-2026) corrige cómo se ve, en la rama claude/fervent-meitner-hi18hw. Quien probó el APK 116.1.1 dijo
   que salían estática y puntos negros y que se veía mejor la V67 del sitio; tenía razón. Causas, arreglos y medidas:
   CAMBIOS_V116_2.txt. La rama principal sigue en la 116.1.1.
@@ -35,7 +47,8 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 22-12-2026 (versión 116.2.0)
   de mejora NO se genera APK ni zip web de itch ni se actualiza el kit de publicación;
   eso se hace una sola vez al final, cuando ella diga que el juego está terminado.
   No prometas APK/itch de la versión en curso.
-  Los APK 116.1.1 y 116.2.0 son la excepción: el primero se pidió expresamente el 22-12-2026 y el segundo lo corrige.
+  Los APK 116.1.1, 116.2.0 y 116.3.0 son la excepción: el primero y el tercero se pidieron expresamente (22 y 23-12-2026) y el
+  segundo corrige al primero.
 - Lo de esta rama hasta la V68.1.0 (sigue valiendo, salvo donde dice V116.1):
 - La V68.0.0 junta las tres versiones que había. Está en la rama claude/fervent-meitner-hi18hw, en este orden:
   · ff4f6ae: la V64.5.0 de la rama principal (Zona Cero, rivales de Cross con arte, HUD móvil);
@@ -468,6 +481,8 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 22-12-2026 (versión 116.2.0)
   · node tests/parafalls_boss.test.js (10)
   · node tests/combate_v67.test.js (11): desvío, contraataque y patada bloqueada
   · node tests/chase.test.js (18: escala, rozones, cadena, takedowns, tráfico vivo, cámara)
+  · node tests/v116_3_calzada_mando.test.js (12), v116_3_puente_mando.test.js (16), v116_3_zona_menu.test.js (10),
+    v116_3_menu.test.js (8) y v116_3_cross.test.js (4);
   · node tests/v116_2_imagen_limpia.test.js (10: que el asfalto no se vuelva a fabricar con el zoom ni lleve ruido, que
     el fondo no resbale y que los adornos vengan apagados). Con ARBOL=<carpeta> revisa otra copia del juego;
   · node tests/qa_cdp.js [carpeta] (Chromium por CDP sin Playwright ni puertos: juega Calzada,
@@ -485,6 +500,10 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 22-12-2026 (versión 116.2.0)
   · npm test: contratos de TypeScript, Cross, Zona Cero (5) y combate (11);
   · npm run build: la versión empaquetada en dist/, que no se versiona.
   Para jugar no hace falta npm.
+- Con Chromium, con toques de verdad (menos de un minuto cada una; con la máquina desocupada):
+  · node tests/navegador_controles.js: palanca, botones y mandos de los niveles, La Calzada, el Cross y Puente Grande;
+  · node tests/navegador_zona_cero.js (83), node tests/navegador_menu.js (58, diez pantallas) y node tests/navegador_cross.js
+    (54, seis pantallas). Las tres aceptan una carpeta para guardar capturas y ARBOL=<carpeta> para revisar otra copia.
 - Con Chromium, rápida (medio minuto): node tests/navegador_calidad_puente.js. Son 46 comprobaciones de calidad gráfica,
   Puente Grande y el menú. Provoca la lentitud a propósito, así que no depende del equipo.
 - Con Chromium: node tests/navegador_actualizacion.js [carpeta de una versión anterior]. En menos de un minuto instala una
@@ -521,10 +540,12 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 22-12-2026 (versión 116.2.0)
     costo con cuadros alternados en la misma página (CAMBIOS_V68_1.txt, punto 5). Se vuelve a poner con el valor
     que tenía.
   · ?autostart=1 (sin qa) entra directo a la primera misión, sin portada ni menú.
-- Puente Grande: con ?qa=1 expone window.PUENTE_QA, pero solo trae métricas y la prueba de estrés (metrics,
-  gridStats, startStress, stopStress, validateStressTest, history y quality). Para manejar el juego se usan las
-  variables globales del script: GAME, P, enemies, arenaProps, startRun(), update(dt), spawnEnemy(), spawnArenaProp()
-  y detonateBarrel(). update(1) es un cuadro de 1/60 s. Ojo: mientras GAME.hitStop > 0, update() no avanza.
+- Puente Grande: con ?qa=1 expone window.PUENTE_QA.
+  · Métricas y prueba de estrés: metrics, gridStats, startStress, stopStress, validateStressTest, history y quality.
+  · También maneja la partida: start, step(n), seed(n), pick, buy, setKeys, god, warp, spawn, setPos, finish, levelup, title y
+    state; hudBoxes() da las cajas del marcador, para revisar que nada se encime.
+  · Siguen a la mano las variables globales del script: GAME, P, enemies, arenaProps, startRun(), update(dt), spawnEnemy(),
+    spawnArenaProp() y detonateBarrel(). update(1) es un cuadro de 1/60 s. Mientras GAME.hitStop > 0, update() no avanza.
 
 3. APK DE ANDROID (android/LEEME_ANDROID.txt)
 - Último APK construido: SeMeFueElCamion-v116.2.0.apk (22-12-2026), que corrige la imagen del 116.1.1. versionCode 1160200,
@@ -553,16 +574,19 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 22-12-2026 (versión 116.2.0)
   rutas fijas «assets/…» del código quedan dentro.
 
 4. PREGUNTAS QUE SIGUEN SIN RESPUESTA
-- ¿Subir la 116.2.0 a seme-escapo-otra-ves.ai.studio, que estaba en la 67.0.0?
-- ¿Avanzar la rama principal a la 116.2.0? (La 116.1.1 se autorizó; esta falta.)
+- ¿Subir la 116.3.0 a seme-escapo-otra-ves.ai.studio, que estaba en la 67.0.0?
+- ¿Avanzar la rama principal a la 116.3.0? (La 116.1.1 se autorizó; esta falta.)
 - ¿«Adornos dibujados» se queda en NO de fábrica? Parte de eso lo pidió Viridiana (V101, V102 y V104).
 - ¿Subir la línea 116 a Sofevi-toxic? Llegó en zips; desde aquí solo se subió esta unión.
-- ¿Aparece la llave de firma de los APK 64.x? Con ella, el 116.2.0 se instalaría encima sin desinstalar.
+- ¿Aparece la llave de firma de los APK 64.x? Con ella, el 116.3.0 se instalaría encima sin desinstalar.
 - ¿Que «Exportar partida» incluya también Puente Grande y Zona Cero?
 - ¿Cambiar a Sofía por el arte nuevo del zip?
 - ¿Pasar los atlas a WebP para bajar unos 10 MB del APK?
 
 5. FALTA PROBAR / YA SE SABE
+- V116.3: los mandos nuevos se probaron con toques simulados; falta jugarlos con las manos en un teléfono real. Falta pintar el
+  modo Asilo de Puente Grande (fondo y zombis). El tiempo que tarda en verse la pintura al cambiar de mundo en el menú no se
+  midió en un teléfono lento.
 - V116.2: falta verla en un teléfono real. Se comparó con la V67 en Chromium, imitando la pantalla de un teléfono.
 - V116.1:
   · no se ha jugado en un teléfono real; solo en Chromium, emulando teléfonos;

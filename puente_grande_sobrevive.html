@@ -37159,11 +37159,12 @@ function drawApocalypseWrecks(sx, sy) {
     if (px < -190 || px > W + 190 || py < -110 || py > H + 110) continue;
     pgSuave(px, py + 3, 82, 10, '0,0,0', .5);
     const name = car.seed % 2 ? 'patrulla_sedan' : 'troca_cjng';
-    if (!Atlas.draw('citypx', name, 0, px, py + 4, 64, car.seed % 3 === 0, .96)) {
+    // V116.3: sin voltearlos; la patrulla y la troca llevan letras y al revés se leía «AICILOP».
+    if (!Atlas.draw('citypx', name, 0, px, py + 4, 64, false, .96)) {
       CX.fillStyle = car.c; CX.fillRect(px - 78, py - 44, 156, 44);
     }
     /* Llama pequeña en el cofre y humo: el peligro se lee sin tapar el coche. */
-    const fx2 = px + (car.seed % 3 === 0 ? 52 : -52);
+    const fx2 = px - 52;
     /* V116.2 · Lenguas de fuego como las de la molotov y humo que nace en la llama, crece y se desvanece
        (antes: un triángulo y tres discos grises de borde duro flotando sobre el coche). */
     if (ADAPTIVE.quality >= 0.66) for (let sm = 0; sm < 4; sm++) {
@@ -37360,7 +37361,7 @@ function pgDrawStreetProps(sx, sy) {
     const px = sx(wx), py = sy(wy);
     if (px < -120 || px > W + 120 || py < -80 || py > H + 80) continue;
     pgSuave(px, py + 3, coche ? 78 : h * .55, coche ? 8 : 5, '0,0,0', .42);
-    Atlas.draw('citypx', name, 0, px, py + 3, h, coche && wx !== 520, 1);
+    Atlas.draw('citypx', name, 0, px, py + 3, h, false, 1);   // los coches, tampoco volteados: llevan letras
   }
 }
 /* Charcos: el cielo pintado, de cabeza y oscurecido, dentro de una mancha de orilla irregular. */

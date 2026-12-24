@@ -37,10 +37,10 @@ ok(/V111 mural del muro vivo/.test(puente),
   'mural de color en el muro de Puente Grande (no banda beige plana)');
 ok(/mul: '#aab8e2'/.test(render) && /a: 0\.06/.test(render),
   'noche de escuela un punto mas legible, sigue noche');
-ok(/version: '116\.2\.0'/.test(cfg) && /v116-2-0-imagen-limpia/.test(cfg), 'version 116.2.0');
+ok(/version: '116\.3\.0'/.test(cfg) && /v116-3-0-mandos-nuevos/.test(cfg), 'version 116.3.0');
 ok(['js/app/guadalajara_scene.js', 'js/app/render.js', 'js/app/ui.js', 'js/app/main.js', 'css/v60_2_cine.css']
-  .every((f) => html.includes(f + '?v=116.2.0') && sw.includes(f + '?v=116.2.0')),
+  .every((f) => html.includes(f + '?v=116.3.0') && sw.includes(f + '?v=116.3.0')),
   'archivos tocados renovados HTML<->sw');
-ok(sw.includes("CACHE_PREFIX + '116.2.0'"), 'sw cache 116.2.0');
+ok(sw.includes("CACHE_PREFIX + '116.3.0'"), 'sw cache 116.3.0');
 console.log(`v111_pulido_mundos: ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

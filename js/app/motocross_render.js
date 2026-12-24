@@ -371,7 +371,8 @@
         for (let i = 0; i < 10; i++) ell(330 + rnd() * 360, 60 + rnd() * 120, 40 + rnd() * 60, 12, '#e8a878', 0.35);
       } else if (motif === 'freestyle-noche') {
         for (let i = 0; i < 120; i++) ell(rnd() * 1024, rnd() * 190, 1.4, 1.4, '#e8ecff', 0.35 + rnd() * 0.55);
-        ell(856, 74, 30, 30, '#f2ecd8', 0.95); ell(844, 66, 26, 26, '#1b2452', 0.9);   // luna creciente
+        // Luna creciente. V116.3: se recorta; con un círculo del color del cielo viejo salía un disco oscuro sobre el volcán.
+        ell(856, 74, 30, 30, '#f2ecd8', 0.95); x.globalCompositeOperation = 'destination-out'; ell(844, 66, 26, 26, '#000', 1); x.globalCompositeOperation = 'source-over';
         for (let t = 0; t < 3; t++) {   // torres de reflectores con cono de luz
           const tx = 150 + t * 360;
           x.strokeStyle = '#39445e'; x.lineWidth = 9; x.beginPath(); x.moveTo(tx, 420); x.lineTo(tx, 128); x.stroke();

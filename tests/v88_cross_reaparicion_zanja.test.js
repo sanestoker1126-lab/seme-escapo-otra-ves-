@@ -243,15 +243,15 @@ for (const [W, H] of [[390, 844], [844, 390]]) {
     'sin nodos duplicados: grafo1=' + graph1 + ' tras zanja=' + graph2 + ' luego=' + (stats.osc + stats.sources));
 }
 
-/* --- Pares y versión 116.2.0 consistentes --- */
+/* --- Pares y versión 116.3.0 consistentes --- */
 ok(NS.Motocross.TRACKS.map((t) => t.parTime).join('/') === '11/14/16', 'pares 11/14/16 intactos');
-ok(NS.CONFIG.version === '116.2.0', 'config 116.2.0');
-ok(JSON.parse(read('package.json')).version === '116.2.0', 'package 116.2.0');
-ok(read('package-lock.json').includes('"version": "116.2.0"'), 'lock 116.2.0');
+ok(NS.CONFIG.version === '116.3.0', 'config 116.3.0');
+ok(JSON.parse(read('package.json')).version === '116.3.0', 'package 116.3.0');
+ok(read('package-lock.json').includes('"version": "116.3.0"'), 'lock 116.3.0');
 const sw = read('sw.js');
-ok(sw.includes("CACHE_PREFIX + '116.2.0'") && !sw.includes('?v=87'), 'SW CACHE 116.2.0 sin ?v=87 residual');
+ok(sw.includes("CACHE_PREFIX + '116.3.0'") && !sw.includes('?v=87'), 'SW CACHE 116.3.0 sin ?v=87 residual');
 for (const f of ['js/core/motocross.js', 'js/app/motocross_render.js', 'js/app/main.js', 'js/core/config.js']) {
-  ok(html.includes(f + '?v=116.2.0') && sw.includes(f + '?v=116.2.0'), f + ' ?v=116.2.0 en HTML y SW');
+  ok(html.includes(f + '?v=116.3.0') && sw.includes(f + '?v=116.3.0'), f + ' ?v=116.3.0 en HTML y SW');
 }
 ok(!html.includes('?v=87'), 'HTML sin ?v=87 residual');
 

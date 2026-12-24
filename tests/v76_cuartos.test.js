@@ -167,22 +167,22 @@ test('textos: fuera «ALCANTARILLA» genérico en HUD/aviso y la grieta escolar 
   assert(render.includes('drawRoomFrame') && render.includes('drawRoomPlatform'), 'piso/apoyos/plataforma por identidad');
 });
 
-test('versión 116.2.0 consistente y HTML↔sw sin desajustes', () => {
-  assert(NS.CONFIG.version === '116.2.0', 'config ' + NS.CONFIG.version);
-  assert(read('package.json').includes('"version": "116.2.0"'), 'package');
-  assert((read('package-lock.json').match(/"version": "116\.2\.0"/g) || []).length >= 2, 'lock');
+test('versión 116.3.0 consistente y HTML↔sw sin desajustes', () => {
+  assert(NS.CONFIG.version === '116.3.0', 'config ' + NS.CONFIG.version);
+  assert(read('package.json').includes('"version": "116.3.0"'), 'package');
+  assert((read('package-lock.json').match(/"version": "116\.3\.0"/g) || []).length >= 2, 'lock');
   const sw = read('sw.js');
-  assert(sw.includes("CACHE_PREFIX + '116.2.0'"), 'sw cache');
+  assert(sw.includes("CACHE_PREFIX + '116.3.0'"), 'sw cache');
   const h = Object.fromEntries([...html.matchAll(/(js\/[^"?]+|css\/[^"?]+)\?v=([^"]+)/g)].map(m => [m[1], m[2]]));
   const code = sw.match(/const CODE=\[(.*?)\];/)[1];
   const s = Object.fromEntries([...code.matchAll(/"([^"?]+)\?v=([^"]+)"/g)].map(m => [m[1], m[2]]));
   const bad = Object.keys(h).filter(k => k in s && h[k] !== s[k]);
   assert(bad.length === 0, 'desajustes ?v=: ' + bad.join(','));
   for (const f of ['js/core/levels.js', 'js/core/story.js', 'js/core/world.js'])
-    assert(h[f] === '116.2.0' && s[f] === '116.2.0', '?v= de lo tocado: ' + f + ' html=' + h[f] + ' sw=' + s[f]);   // V116.1: los tres cambian en la unión
-  assert(h['js/app/render.js'] === '116.2.0' && s['js/app/render.js'] === '116.2.0', '?v= render');
+    assert(h[f] === '116.3.0' && s[f] === '116.3.0', '?v= de lo tocado: ' + f + ' html=' + h[f] + ' sw=' + s[f]);   // V116.1: los tres cambian en la unión
+  assert(h['js/app/render.js'] === '116.3.0' && s['js/app/render.js'] === '116.3.0', '?v= render');
   for (const f of ['js/core/config.js', 'js/core/game.js', 'js/app/ui.js'])
-    assert(h[f] === '116.2.0' && s[f] === '116.2.0', '?v= V77: ' + f + ' html=' + h[f] + ' sw=' + s[f]);
+    assert(h[f] === '116.3.0' && s[f] === '116.3.0', '?v= V77: ' + f + ' html=' + h[f] + ' sw=' + s[f]);
   /* Android deriva versionName/versionCode de config.js: 76.0.0 → 760000. */
   assert(read('android/app/build.gradle').includes('js/core/config.js'), 'Android deriva de config');
 });
