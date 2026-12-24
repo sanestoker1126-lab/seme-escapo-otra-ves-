@@ -311,6 +311,7 @@
   let canvas = null, ctx = null, shakeMul = 1, camY = 0, lastT = 0, fxQ = 1, zoomMul = 1, calmOpt=false, contrastOpt=false;
   const gradCache=new Map(); function cachedGrad(x0,y0,x1,y1,stops){const q=v=>Math.round(v/4)*4,key=[q(x0),q(y0),q(x1),q(y1),stops.map(a=>a[0]+':'+a[1]).join(',')].join('|');let g=gradCache.get(key);if(g)return g;g=ctx.createLinearGradient(x0,y0,x1,y1);for(const[o,c]of stops)g.addColorStop(o,c);if(gradCache.size>96)gradCache.clear();gradCache.set(key,g);return g;}
   const R = () => NS.Render;
+  const LZ = NS.Lienzo && NS.Lienzo.procesador ? NS.Lienzo : null;   // V116.4: dibuja el procesador (js/app/lienzo.js)
   const img = (src) => R().image(src);
   const ok = (im) => R().ready(im);
   const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
@@ -393,6 +394,21 @@
   }
 
   /* Cachés de efectos (V64.5): sprite del choque, degradados de sirena y lista de dibujo. */
+  /** V116.4 · Las sirenas solo tiñen el 15 % de cada orilla: dos tiras ya hechas, en vez de un degradado a pantalla completa. */
+  function orillasDeSirena(on) {
+    const W = canvas.width, H = canvas.height, w = Math.ceil(W * 0.15), clave = W + 'x' + H;
+    if (!CACHE.sirenas || CACHE.sirenas.clave !== clave) {
+      const tira = (col, der) => {
+        const c = document.createElement('canvas'); c.width = w; c.height = H;
+        const x = c.getContext('2d'), g = x.createLinearGradient(der ? w : 0, 0, der ? 0 : w, 0);
+        g.addColorStop(0, 'rgba(' + col + ',0.22)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, w, H);
+        return c;
+      };
+      CACHE.sirenas = { clave, l: [[tira('40,90,255', false), tira('255,40,60', true)], [tira('255,40,60', false), tira('40,90,255', true)]] };
+    }
+    const [a, b] = CACHE.sirenas.l[on ? 1 : 0];
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); LZ.dibuja.call(ctx, a, 0, 0); LZ.dibuja.call(ctx, b, W - w, 0); ctx.restore();
+  }
   const CACHE = { boom: null, sirenKey: '', siren0: null, siren1: null, drawables: [] };
   function boomSprite() {
     if (CACHE.boom || typeof document === 'undefined') return CACHE.boom;
@@ -568,7 +584,42 @@
     }
     ctx.globalAlpha = 1;
   }
+  /* V116.4 · Los cuatro panoramas ya encimados y a su tamaño, en una tira que da la vuelta. Antes cada cuadro reducía las
+     pinturas y repetía ocho rebanadas translúcidas en cada unión, con el cielo pintado debajo. */
+  let hechos = null;
+  function panoHecho(L, pos) {
+    const F = FONDOS.map(img);
+    if (!F.every(ok)) return false;
+    const m = ctx.getTransform(), e = L.dpr, tw = PANO.w * L.far / PANO.curb, TW = Math.round(tw * e), H = Math.round(L.far * e), eh = Math.round(H * 0.16), ov = Math.round(TW * PANO.overlap), paso = TW - ov, clave = 'panos|' + TW + '|' + H;
+    const c = LZ.capa(clave, 256, H + eh, true), vuelta = 4 * paso, p = ((pos / (tw * (1 - PANO.overlap)) * paso) % vuelta + vuelta) % vuelta;
+    const pinta = (k, X, Y, w) => {
+      if (Y !== 0) return;
+      if (!hechos || hechos.clave !== clave) hechos = { clave, l: [] };
+      for (let n = Math.floor((X - TW) / paso); n * paso < X + w; n++) {
+        const i = ((n % 4) + 4) % 4, im = F[i];
+        if (!hechos.l[i]) {
+          const q = document.createElement('canvas'); q.width = TW; q.height = H + eh;
+          const x = q.getContext('2d'), cielo = cieloDe(im), iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
+          x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+          if (cielo) x.drawImage(cielo, 0, 0, cielo.width, 64, 0, 0, TW, eh + 1);
+          x.drawImage(im, 0, 0, iw, PANO.curb * (ih / 821), 0, eh, TW, H);
+          const g = x.createLinearGradient(0, 0, ov, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000');
+          x.globalCompositeOperation = 'destination-in'; x.fillStyle = g; x.fillRect(0, 0, TW, H + eh);
+          hechos.l[i] = q;
+        }
+        k.drawImage(hechos.l[i], n * paso - X, 0);
+      }
+    };
+    const y = Math.round(m.f), arriba = y - eh;
+    if (arriba > 0) {   // muy arriba en un salto: el cielo que sigue por encima del panorama
+      const cl = Math.round(L.H * e); if (!hechos || !hechos.cielo || hechos.cl !== cl) { hechos = hechos || { clave: '', l: [] }; hechos.cl = cl; hechos.cielo = Array.from({ length: cl }, (_, i) => { const t = i / cl; return [28 + 4 * t, 112 + 24 * t, 222 + 29 * t].map(Math.round); }); }
+      LZ.renglones(ctx, hechos.cielo.slice(Math.max(0, cl - y), Math.max(0, cl - eh)), 0, Math.max(0, y - cl), canvas.width);
+    }
+    LZ.pon(ctx, c, Math.round(m.e) - Math.round(p), arriba, 0, arriba, canvas.width, y + H, pinta);
+    return true;
+  }
   function backdrop(S, L) {
+    if (LZ && !adornos && panoHecho(L, (S.cam.x + 150) * (NS.ChaseScene ? NS.ChaseScene.kFijo(L) : L.k) * PANO.parallax)) return;
     const sky = cachedGrad(0, -L.H, 0, L.far, [[0, '#1c70de'], [L.H / (L.H + L.far), 'rgb(' + AZUL + ')'], [1, '#8cc8ff']]);
     ctx.fillStyle = sky; ctx.fillRect(0, -L.H, L.W, L.far + L.H + 30);
     const SEC = (NS.Chase && NS.Chase.SECTIONS) || [];
@@ -2088,8 +2139,9 @@ const fg = cachedGrad(0,near+14*k,0,H,[[0,'#1b1c25'],[1,'#0c0d12']]);
     // El contexto es compartido con el render de plataformas: se fija el estado de texto en cada cuadro.
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.globalAlpha = 1; ctx.lineCap = 'butt';
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = fxQ >= 0.85 ? 'high' : 'medium';
+    if (LZ) LZ.nuevoCuadro();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = '#0b0f1c'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (!LZ || camY || S.shakeT > 0 || VFX.punch > 0 || S.state === 'finale' || S.state === 'won') { ctx.fillStyle = '#0b0f1c'; ctx.fillRect(0, 0, canvas.width, canvas.height); }   // V116.4: solo si algo puede dejar un hueco
     const sh = S.shakeT > 0 ? S.shakeT * 14 * shakeMul : 0;
     const ox = sh ? Math.sin(T * 97) * sh : 0, oy = sh ? Math.cos(T * 83) * sh : 0;
     ctx.setTransform(L.dpr, 0, 0, L.dpr, ox * L.dpr, oy * L.dpr);
@@ -2211,6 +2263,7 @@ const fg = cachedGrad(0,near+14*k,0,H,[[0,'#1b1c25'],[1,'#0c0d12']]);
     if (near) {
       const on = reducedMotion() ? 0 : Math.floor(T * 6) % 2;   // V116.1: en «tranquilo» queda fijo, sin parpadeo
       const wKey = String(Math.round(L.W));
+      if (LZ) orillasDeSirena(on); else {
       if (CACHE.sirenKey !== wKey) {
         CACHE.sirenKey = wKey;
         const g0 = ctx.createLinearGradient(0, 0, L.W, 0);
@@ -2222,6 +2275,7 @@ const fg = cachedGrad(0,near+14*k,0,H,[[0,'#1b1c25'],[1,'#0c0d12']]);
         CACHE.siren0 = g0; CACHE.siren1 = g1;
       }
       ctx.fillStyle = on ? CACHE.siren1 : CACHE.siren0; ctx.fillRect(0, 0, L.W, L.H);
+      }
     }
     if (S.state === 'playing') bossCard(S, L, dtR);
     takedownBanner(S, L, T);   // V66: bajo el HUD (este se dibuja encima), sobre la acción

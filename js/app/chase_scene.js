@@ -27,6 +27,7 @@
   'use strict';
   const NS = root.CAMION = root.CAMION || {};
   const doc = root.document;
+  const LZ = NS.Lienzo && NS.Lienzo.procesador ? NS.Lienzo : null;   // V116.4: dibuja el procesador (js/app/lienzo.js)
   // Con «reducir movimiento» del sistema no hay relámpagos (destellos de pantalla completa); quedan lluvia y nubes.
   const REDUCED = root.matchMedia ? root.matchMedia('(prefers-reduced-motion: reduce)') : null;
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -121,6 +122,7 @@
   let FORCE = null;        // solo para pruebas y capturas: fija la x de la luz
   let routeX = 0, section = 0;
   let layerM = null;       // transformación con la que se encolan luces y avisos
+  let L_DPR = 1;           // px del lienzo por px de pantalla en este cuadro
   function setQuality(v) { if (Number.isFinite(v)) q = clamp(v, 0.5, 1); }
 
   /* Tema de cada objeto del primer plano: el del tramo en que apareció por la derecha (así nada cambia de forma en
@@ -139,7 +141,7 @@
   /** Luz del cuadro (una vez por cuadro, antes de dibujar). */
   function frame(S, L, T) {
     routeX = S.routeX ? S.routeX() : S.P.x;
-    section = clamp(S.section | 0, 0, 4);
+    section = clamp(S.section | 0, 0, 4); L_DPR = L.dpr;
     if (S !== memoS || S.P.x < memoX - 300) themeMemo.clear();
     memoS = S; memoX = S.P.x;
     cur = lightAt(FORCE != null ? FORCE : routeX);
@@ -237,6 +239,11 @@
     }
     if (!contact || rx < 0.5) return;
     const ga = ctx.globalAlpha;
+    if (LZ) {   // V116.4: a medidas cerradas, para que salga siempre de una copia ya hecha
+      const e = L_DPR || 1, w = Math.max(1, Math.round(rx * e / 4)) * 4 / e, h = Math.max(1, Math.round(ry * e)) / e;
+      LZ.fija(contact); LZ.sello(ctx, contact, x - w, y - h, w * 2, h * 2, Math.min(1, ga * (a == null ? 1 : a) * (0.7 + 0.5 * cur.shA)));
+      return;
+    }
     ctx.globalAlpha = ga * (a == null ? 1 : a) * (0.7 + 0.5 * cur.shA);
     ctx.drawImage(contact, x - rx, y - ry, rx * 2, ry * 2);
     ctx.globalAlpha = ga;
@@ -447,6 +454,51 @@ const y0 = L.far * 0.3, g = cachedGrad(ctx,0,y0,0,L.far+2,[[0,css(Lt.fog,0)],[0.
     tile = { key, c, pat: undefined, w, h };
     return tile;
   }
+  /* V116.4 · EL ASFALTO CUANDO DIBUJA EL PROCESADOR. Estirar la textura entera al zoom de cada cuadro costaba más que todos
+     los vehículos juntos. Es lo mismo con menos: el tono, las rodadas y la sombra de las orillas solo cambian de arriba
+     abajo, así que son renglones lisos; y las manchas son veintidós dibujos hechos una vez, cada uno en su lugar del mundo. */
+  let manchas = null, renglon = null;
+  function asfalto(ctx, L) {
+    const m = ctx.getTransform(), e = m.a, y0 = Math.round(L.far * e + m.f), h = Math.round(L.near * e + m.f) - y0, W = ctx.canvas.width, roadH = L.near - L.far;
+    if (h < 4) return;
+    const kr = h + '|' + Math.round(L.k * 400);
+    if (!renglon || renglon.clave !== kr) {
+      const col = [], pone = (c, a, r, g, b) => { c[0] += (r - c[0]) * a; c[1] += (g - c[1]) * a; c[2] += (b - c[2]) * a; };
+      for (let j = 0; j < h; j++) {
+        const t = (j + 0.5) / h, y = L.far + t * roadH, c = [76 + 17 * t, 75 + 17 * t, 87 + 17 * t];
+        for (let l = 0; l < 3; l++) {
+          const s = L.k * L.laneS(l), gy = L.laneY(l) + 26 * s;
+          for (const [dy, a] of RODADAS) { const v = (y - gy - (dy - 8) * s) / (16 * s); if (v > 0 && v < 1) pone(c, a * (1 - Math.abs(2 * v - 1)), 12, 12, 20); }
+        }
+        if (t > 0.91) pone(c, 0.14 * (t - 0.91) / 0.09, 0, 0, 0);
+        if (t < 0.05) pone(c, 0.18 * (1 - t / 0.05), 0, 0, 0);
+        col.push(c.map(Math.round));
+      }
+      renglon = { clave: kr, col };
+    }
+    LZ.renglones(ctx, renglon.col, 0, y0, W);
+    const k0 = kFijo(L) * L.dpr, km = k0.toFixed(4) + '|' + Math.round(roadH * L.dpr);
+    if (!manchas || manchas.clave !== km) {
+      const R = prng(2024), H = Math.round(roadH * L.dpr); manchas = { clave: km, l: [] };
+      for (let i = 0; i < 22; i++) {
+        const u = R() * TILE_U, y = R() * H, rx = (90 + R() * 170) * k0, ry = (5 + R() * 9) * k0, dark = R() < 0.6, a = dark ? 0.05 + R() * 0.05 : 0.025 + R() * 0.025;
+        const top = Math.max(0, Math.floor(y - ry)), c = newCanvas(Math.ceil(2 * rx), Math.min(H, Math.ceil(y + ry)) - top);
+        if (!c) continue;
+        const g = c.getContext('2d'), gr = g.createRadialGradient(0, 0, 0, 0, 0, rx), col = dark ? '14,14,24,' : '255,255,255,';
+        gr.addColorStop(0, 'rgba(' + col + a.toFixed(3) + ')'); gr.addColorStop(0.55, 'rgba(' + col + (a * 0.7).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(' + col + '0)');
+        g.translate(rx, y - top); g.scale(1, ry / rx); g.fillStyle = gr; g.fillRect(-rx, -rx, rx * 2, rx * 2);
+        manchas.l.push({ c, u, top, rx });
+      }
+    }
+    const ga = ctx.globalAlpha;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+    for (let n = Math.floor(L.x1 / TILE_U) - 1; n * TILE_U < L.x2 + 300; n++) for (const b of manchas.l) {
+      const X = Math.round(L.sx(n * TILE_U + b.u) * e + m.e - b.rx);
+      if (X < W && X + b.c.width > 0) LZ.dibuja.call(ctx, b.c, X, y0 + b.top);
+    }
+    ctx.globalAlpha = ga; ctx.setTransform(m);
+  }
+  const RODADAS = [[0, 0.075], [-22, 0.055]];
   /** Rodadas: dos bandas continuas por carril, justo bajo las llantas (con el zoom de la cámara, por eso van aparte). */
   function tracks(ctx, L) {
     if (!rodada) {
@@ -459,14 +511,15 @@ const y0 = L.far * 0.3, g = cachedGrad(ctx,0,y0,0,L.far+2,[[0,css(Lt.fog,0)],[0.
     const ga = ctx.globalAlpha;
     for (let l = 0; l < 3; l++) {
       const s = L.k * L.laneS(l), gy = L.laneY(l) + 26 * s;
-      for (const [dy, a] of [[0, 0.075], [-22, 0.055]]) { ctx.globalAlpha = ga * a; ctx.drawImage(rodada, 1, 0, 2, 32, 0, gy + (dy - 8) * s, L.W, 16 * s); }
+      for (const [dy, a] of RODADAS) { ctx.globalAlpha = ga * a; ctx.drawImage(rodada, 1, 0, 2, 32, 0, gy + (dy - 8) * s, L.W, 16 * s); }
     }
     ctx.globalAlpha = ga;
   }
   /** Asfalto con textura, detalles de la calle, líneas y brillo. Va debajo de las zanjas y de todo lo demás. */
   function road(ctx, S, L, T) {
-    const Lt = cur, tl = buildTile(L), roadH = L.near - L.far, k = L.k;
     const v = S.P ? S.P.v : 0, blurA = q >= 0.75 ? clamp((v - 640) / 420, 0, 0.85) : 0;   // estela de las líneas con la velocidad
+    if (LZ && !ADORNOS) { asfalto(ctx, L); decals(ctx, S, L, T, blurA); return; }
+    const Lt = cur, tl = buildTile(L), roadH = L.near - L.far, k = L.k;
     if (tl.c && tl.pat === undefined) { try { tl.pat = ctx.createPattern(tl.c, 'repeat-x'); } catch (e) { tl.pat = null; } }
     const pat = tl.c ? tl.pat : null;
     if (pat && pat.setTransform && root.DOMMatrix) {
@@ -982,8 +1035,9 @@ const aoF = cachedGrad(ctx,0,L.far,0,L.far+roadH*0.05,[[0,'rgba(0,0,0,0.18)'],[1
     const top = [205, 200, 188], bot = [158, 153, 143];
     const tints = [null, null, [190, 160, 118, 0.16], [120, 124, 136, 0.18], null];
     const mix = (c, t) => (t ? c.map((v, i) => v * (1 - t[3]) + t[i] * t[3]) : c);
-    return tints.map((t) => [css(mix(top, t)), css(mix(bot, t))]);
+    return tints.map((t) => [css(mix(top, t)), css(mix(bot, t)), mix(top, t), mix(bot, t)]);
   })();
+  let piso = null;
   /** Guarnición, banqueta y la fila de objetos de atrás (antes de los vehículos: sus sombras caen sobre la banqueta). */
   function ground(ctx, S, L, T) {
     const Lt = cur, k = L.k, W = L.W, yC = L.near, yS = L.near + 15 * k, bottom = L.H + Math.max(L.H * 0.6, 240);
@@ -1006,7 +1060,12 @@ const aoF = cachedGrad(ctx,0,L.far,0,L.far+roadH*0.05,[[0,'rgba(0,0,0,0.18)'],[1
     // Banqueta: losetas en perspectiva. Cada junta va de su punto en la guarnición (f chica) a su punto abajo (f grande):
     // al avanzar, las juntas se inclinan como un piso de verdad.
     const SW = WALK[section];
-    ctx.fillStyle = vgrad(ctx, yS, L.H, SW[0], SW[1]); ctx.fillRect(0, yS, W, bottom - yS);
+    if (LZ) {   // V116.4: el mismo degradado, por renglones lisos
+      const m = ctx.getTransform(), a = Math.floor(yS * m.a + m.f), b = Math.ceil(L.H * m.a + m.f), n = Math.max(1, b - a), key = section + '|' + n;
+      if (!piso || piso.clave !== key) { const c = SW[2], d = SW[3]; piso = { clave: key, col: Array.from({ length: n }, (_, i) => c.map((v, j) => Math.round(v + (d[j] - v) * (i + 0.5) / n))) }; }
+      LZ.renglones(ctx, piso.col, 0, a, ctx.canvas.width);
+      if (b < ctx.canvas.height) { ctx.fillStyle = SW[1]; ctx.fillRect(0, L.H - 1, W, bottom - L.H + 1); }
+    } else { ctx.fillStyle = vgrad(ctx, yS, L.H, SW[0], SW[1]); ctx.fillRect(0, yS, W, bottom - yS); }
     const rows = [0, 0.07, 0.18, 0.34, 0.56, 0.86, 1.25];
     const slab = 120, f0 = depthF(0), f1 = depthF(1.25), y0 = yS, y1 = yAt(1.25);
     const nLo = Math.floor(Math.min(camRef - anchor / (k * f0), camRef - anchor / (k * f1)) / slab) - 1;

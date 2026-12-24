@@ -19,7 +19,7 @@
   };
   // V116.4 · Medidas de resolución cuando dibuja el procesador (ver adaptaLigero).
   const LIG = !!(NS.Lienzo && NS.Lienzo.procesador), NIVELES = [1, 0.83, 0.68, 0.55];
-  let nivel = LIG ? +store.get('camion-nivel-dibujo', '1') : 1, techo = 0, lento = 0, holgado = 0, ocupado = 0;
+  let nivel = LIG ? +store.get('camion-nivel-dibujo', '1') : 1, techo = 0, lento = 0, holgado = 0, ocupado = 0, mitad = false, espera60 = 12000, volvio = 0;
   if (!NIVELES[nivel]) nivel = 1;
   const SAVE_KEY = 'camion-v36-save';
   const LEVEL_COUNT = NS.LEVELS.LEVEL_SEQUENCE.length;
@@ -1207,7 +1207,7 @@
   function frame(now) {
     // V116.4 · En una pantalla de 120 Hz el navegador pide 120 cuadros por segundo; la simulación es de 60 y dibujar el
     // doble solo calienta el teléfono y deja la mitad del tiempo para cada cuadro.
-    if (LIG && !MANUAL && now - last < 10 && now > last) { root.requestAnimationFrame(frame); return; }
+    if (LIG && !MANUAL && now - last < (mitad ? 25 : 10) && now > last) { root.requestAnimationFrame(frame); return; }
     if (canal) { inicioCuadro = performance.now(); canal.port2.postMessage(0); }
     if (!(++cuadroN % 16)) checkViewSize();   // V83: giro sin evento resize -> canvas/controles se reacomodan solos. V116.4: preguntar el tamaño obliga al navegador a acomodar la página; basta 4 veces por segundo
     // V78: con Zona Cero abierto, el juego principal no simula ni dibuja detrás del iframe
@@ -1371,15 +1371,28 @@
      buen rato, sin volver en esta sesión a una que ya no aguantó. */
   function adaptaLigero(ms, now) {
     if ((G.state === 'playing' && !chase && !cross && G.world && G.world.t < 2) || ms > 200) { lento = holgado = 0; return; }   // al entrar a un tramo se está cargando
-    if (PERF.ema > 20.5) { lento += ms; holgado = 0; }
+    const apunta = (to) => { PERF.history.push({ t: Math.round(now), from: quality, to, ema: Math.round(PERF.ema * 100) / 100, ocupado: Math.round(ocupado * 10) / 10 }); if (PERF.history.length > 40) PERF.history.shift(); };
+    if (mitad) {   // dibujando un cuadro sí y uno no: regresa a 60 cuando al hilo le sobra tiempo de verdad
+      holgado = ocupado > 0 && ocupado < 11 ? holgado + ms : 0;
+      if (holgado > espera60) { mitad = false; volvio = now; lento = holgado = 0; PERF.ema = 16.667; PERF.cooldown = now + 1500; apunta('60'); }
+      return;
+    }
+    const ultimo = nivel === NIVELES.length - 1;
+    if (PERF.ema > (ultimo ? 23 : 19.6)) { lento += ms; holgado = 0; }
     else if (PERF.ema < 17.8 && ocupado > 0 && ocupado < 8) { holgado += ms; lento = 0; }
     else lento = holgado = 0;
     if (now < PERF.cooldown) return;
+    /* Ni en la medida más ligera alcanza para 60: mejor 30 parejos que brincar entre 30 y 50, que es lo que se siente
+       trabado. Si al volver a 60 no aguanta ni 20 s, la siguiente vez espera el doble antes de intentarlo. */
+    if (ultimo && lento > 2000) {
+      mitad = true; if (volvio && now - volvio < 20000) espera60 = Math.min(120000, espera60 * 2);
+      lento = holgado = 0; apunta('30'); return;
+    }
     let n = nivel;
-    if (lento > 1200) { n = Math.min(NIVELES.length - 1, nivel + (PERF.ema > 32 ? 2 : 1)); if (n !== nivel) techo = Math.max(techo, nivel + 1); }
+    if (lento > 1200) { n = Math.min(NIVELES.length - 1, nivel + (PERF.ema > 28 ? 2 : 1)); if (n !== nivel) techo = Math.max(techo, nivel + 1); }
     else if (holgado > 15000 && nivel > techo) n = nivel - 1;
     if (n === nivel) return;
-    PERF.history.push({ t: Math.round(now), from: quality, to: NIVELES[n], ema: Math.round(PERF.ema * 100) / 100, ocupado: Math.round(ocupado * 10) / 10 }); if (PERF.history.length > 40) PERF.history.shift();
+    apunta(NIVELES[n]);
     nivel = n; quality = NIVELES[n]; lento = holgado = 0; PERF.cooldown = now + 3500;
     R.setQuality(quality); store.set('camion-nivel-dibujo', String(n));
   }

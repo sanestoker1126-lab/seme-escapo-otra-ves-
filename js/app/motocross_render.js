@@ -145,6 +145,7 @@
     }
   };
 
+  const LZ = NS.Lienzo && NS.Lienzo.procesador ? NS.Lienzo : null;   // V116.4: dibuja el procesador (js/app/lienzo.js)
   let canvas = null, ctx = null, shakeMul = 1, fxQual = 1, calmOpt=false, contrastOpt=false;
   const imgCache = new Map();
   const GRAD_CACHE = { ctx: null, skyKey: '', sky: null, sunKey: '', sun: null, gap: null, dirtKey: '', dirt: null, hondoKey: '', hondo: null };
@@ -410,7 +411,7 @@
     return cv;
   }
 
-  function drawSkyAndBackdrop(S, W, H, pal, T, baseGroundScreenY, k) {
+  function drawSkyAndBackdrop(S, W, H, pal, T, baseGroundScreenY, k, hasta = H) {
     syncGradCtx();
     /* V100 · Solo capas verdaderas: el degradado de cielo viejo ya no se pinta debajo del
        panorama (lo tapaba); queda solo como respaldo si el panorama no carga. */
@@ -432,6 +433,15 @@
       const startTile = Math.floor(rawScroll / drawW);
       const startX = -((rawScroll % drawW + drawW) % drawW);
       const yShift = Math.max(-H * 0.06, Math.min(H * 0.02, -S.cam.y * 0.04));
+      if (LZ) {
+        // V116.4 · Siempre sale del mismo tamaño: se guarda ya reducido (con su velo) y se copia solo lo que la tierra no tapa.
+        const e = canvas.width / W, wp = Math.round(drawW * e), hp = Math.round(drawH * e), velo = bg === getImg(BACKDROP) ? [pal.tint, 1] : null, n0 = Math.floor(rawScroll * e / wp);
+        const abajo = Math.min(canvas.height, Math.ceil(hasta * e) + 2);
+        for (let n = n0; ; n++) {
+          const x = Math.round(n * wp - rawScroll * e); if (x >= canvas.width) break;
+          LZ.imagen(ctx, bg, 0, 0, bg.naturalWidth, bg.naturalHeight, x, Math.round(yShift * e), wp, hp, { x0: 0, y0: 0, x1: canvas.width, y1: abajo }, velo, 1, null, ((n % 2) + 2) % 2 === 1);
+        }
+      } else {
       ctx.save();
       ctx.globalAlpha = 1;   // V100: panorama verdadero opaco, sin cielo viejo asomando debajo
       for (let i = 0, x = startX; x < W + drawW; i++, x += drawW) {
@@ -448,6 +458,7 @@
       }
       if (bg === getImg(BACKDROP)) { ctx.fillStyle = pal.tint; ctx.fillRect(0, 0, W, H); }   // V116.3: el cañón y el volcán ya traen su luz
       ctx.restore();
+      }
     } else {
       // Respaldo procedural: sol / luna y siluetas de la Sierra.
       const sx = W * 0.72, sy = H * 0.24;
@@ -810,21 +821,81 @@
   const TINTA = { afternoon: null, sunset: 'rgb(255,222,212)', twilight: 'rgb(214,190,222)' };
   let tierraCv = null, tierraClave = '';
   const conAlfa = (hex, a) => 'rgba(' + parseInt(hex.slice(1, 3), 16) + ',' + parseInt(hex.slice(3, 5), 16) + ',' + parseInt(hex.slice(5, 7), 16) + ',' + a + ')';
+  function tierraTenida(im, TR) {
+    const tinta = TINTA[TR.sky];
+    if (!tinta || typeof document === 'undefined') return im;
+    if (tierraClave !== tinta) {
+      tierraClave = tinta;
+      tierraCv = tierraCv || document.createElement('canvas'); tierraCv.width = im.naturalWidth; tierraCv.height = im.naturalHeight;
+      const x = tierraCv.getContext('2d');
+      x.globalCompositeOperation = 'source-over'; x.drawImage(im, 0, 0);
+      x.globalCompositeOperation = 'multiply'; x.fillStyle = tinta; x.fillRect(0, 0, tierraCv.width, tierraCv.height);
+    }
+    return tierraCv;
+  }
+  /* V116.4 · LA TIERRA POR LOSETAS (cuando dibuja el procesador). Recortar la pintura con la forma de la loma y ponerle
+     encima la sombra de lo hondo y seis brochazos de luz costaba 4 ms por cuadro, más que todo lo demás junto. Nada de eso
+     cambia: se pinta una vez, pegado al mundo, en pedazos de 256 px, y en cada cuadro se copian los que se ven. Al saltar,
+     la cámara se aleja y salen los mismos pedazos, estirados. La sombra de lo hondo, que iba pegada a la pantalla, ahora
+     sigue la altura del terreno. */
+  const LADO = 256, PASO = 12;
+  function tierraPorLosetas(TR, pal, W, H, L, cam, shX, shY) {
+    const im = getImg(TIERRA);
+    if (!LZ || !imgOk(im)) return false;
+    const e = canvas.width / W, K = L.baseK * e, s = L.k / L.baseK, id = TR.lzId || (TR.lzId = 'tierra' + (++tierraSerie));
+    const clave = id + '|' + K.toFixed(4) + '|' + TR.sky + (pal.floodlights && fxQual >= 0.62 ? '|luz' : ''), ox = (shX - cam.x * L.k) * e, oy = (L.groundY + shY + cam.y * L.k) * e;
+    const suelo = (x) => TR.groundY(x);
+    // Altura del terreno sin sus lomas: desde ahí se mide lo hondo.
+    const llano = (x) => { const c = TR.lzLlano || (TR.lzLlano = new Map()), i = Math.round(x / 24); let v = c.get(i); if (v === undefined) { let t = 0, n = 0; for (let d = -264; d <= 264; d += 24) if (!TR.gapAt(i * 24 + d)) { t += suelo(i * 24 + d); n++; } v = n ? t / n : 0; c.set(i, v); } return v; };
+    // De arriba abajo, en px de la capa: dónde empieza y dónde termina la cresta en este pedazo.
+    const cresta = (X, w) => { const c = TR.lzCresta && TR.lzCresta.K === K ? TR.lzCresta : (TR.lzCresta = { K, m: new Map() }), i = Math.round(X / LADO); let v = c.m.get(i); if (!v) { let a = Infinity, b = -Infinity; for (let wx = X / K - 24; wx <= (X + w) / K + 24; wx += PASO) { const y = -suelo(wx) * K; if (y < a) a = y; if (y > b) b = y; } v = [a - 6 * K, b + 8 * K]; c.m.set(i, v); } return v; };
+    const pinta = (x, X, Y, w, h) => {
+      const src = tierraTenida(im, TR), a = Math.floor((X / K - 90) / PASO) * PASO, b = (X + w) / K + 90, pts = [];
+      for (let wx = a; wx <= b; wx += PASO) pts.push([wx, wx * K - X, -suelo(wx) * K - Y]);
+      const linea = (dy, sinZanjas) => { x.beginPath(); let abre = true; for (const [wx, px, py] of pts) { if (sinZanjas && TR.gapAt(wx)) { abre = true; continue; } if (abre) { x.moveTo(px, py + dy); abre = false; } else x.lineTo(px, py + dy); } };
+      x.save();
+      linea(0); x.lineTo(pts[pts.length - 1][1], h + 40); x.lineTo(pts[0][1], h + 40); x.closePath();
+      x.fillStyle = pal.dirtMid; x.fill(); x.clip();
+      const tw = 900 * K, th = tw * im.naturalHeight / im.naturalWidth, y0 = -420 * K - Y;
+      for (let y = y0 + Math.floor(-y0 / th) * th; y < h + 2; y += th) for (let px = Math.floor(X / tw) * tw - X; px < w + 2; px += tw) x.drawImage(src, px, y, tw + 0.6, th + 0.6);
+      // Lo hondo se oscurece, por columnas que siguen la altura del terreno.
+      const alto = Math.round(292 * K), g = x.createLinearGradient(0, 0, 0, alto);
+      g.addColorStop(0, conAlfa(pal.dirtDeep, 0)); g.addColorStop(0.45, conAlfa(pal.dirtDeep, 0.30)); g.addColorStop(1, conAlfa(pal.dirtDeep, 0.78));
+      for (let i = 0; i < pts.length - 1; i++) {
+        const c1 = Math.round(pts[i][1]), c2 = Math.round(pts[i + 1][1]); if (c2 < 0 || c1 > w) continue;
+        const arriba = Math.round(-(llano(pts[i][0] + PASO / 2) + 80) * K - Y);
+        if (arriba < h && arriba + alto > 0) { x.save(); x.translate(0, arriba); x.fillStyle = g; x.fillRect(c1, 0, c2 - c1, alto); x.restore(); }
+        if (arriba + alto < h) { x.fillStyle = conAlfa(pal.dirtDeep, 0.78); x.fillRect(c1, arriba + alto, c2 - c1, h - arriba - alto); }
+      }
+      // La capa de arriba recibe la luz.
+      x.lineJoin = 'round'; x.strokeStyle = conAlfa(pal.dirtTop, 0.072); linea(0);
+      for (const g of [124, 100, 78, 58, 40, 24]) { x.lineWidth = g * K; x.stroke(); }
+      if (pal.floodlights && fxQual >= 0.62) for (let wx = Math.floor((X / K - 420) / 520) * 520; wx <= (X + w) / K + 420; wx += 520) {
+        if (TR.gapAt(wx)) continue;
+        x.save(); x.translate((wx + 160) * K - X, -suelo(wx + 160) * K - Y + 40 * K); x.scale(1, 0.46);
+        const l = x.createRadialGradient(0, 0, 8 * K, 0, 0, 240 * K);
+        l.addColorStop(0, 'rgba(255,214,150,0.22)'); l.addColorStop(0.5, 'rgba(255,214,150,0.09)'); l.addColorStop(1, 'rgba(255,214,150,0)');
+        x.fillStyle = l; x.fillRect(-240 * K, -240 * K, 480 * K, 480 * K); x.restore();
+      }
+      x.restore();
+      // La orilla asoleada y la huella de las llantas.
+      x.lineCap = 'round'; x.lineJoin = 'round';
+      x.strokeStyle = pal.dirtEdge; x.lineWidth = Math.max(3 * e, 7 * K); linea(1.5 * K, true); x.stroke();
+      x.strokeStyle = 'rgba(72,34,14,0.55)'; x.lineWidth = Math.max(1.5 * e, 2.5 * K); linea(6 * K, true); x.stroke();
+    };
+    const orilla = LZ.capa(clave + '|orilla', LADO, LADO, false), honda = LZ.capa(clave + '|honda', LADO, LADO, true);
+    if (!orilla.dentro) {
+      orilla.dentro = (X, Y, w, h) => { const [a, b] = cresta(X, w); return Y + h > a && Y < b; };
+      honda.dentro = (X, Y, w) => Y >= cresta(X, w)[1];
+    }
+    for (const c of [honda, orilla]) LZ.ponA(ctx, c, ox, oy, s, 0, 0, canvas.width, canvas.height, pinta);
+    return true;
+  }
+  let tierraSerie = 0;
   function tierraPintada(S, TR, pal, W, H, sx, sy, k, pts) {
     const im = getImg(TIERRA);
     if (!imgOk(im)) return false;
-    let src = im;
-    const tinta = TINTA[TR.sky];
-    if (tinta && typeof document !== 'undefined') {
-      if (tierraClave !== tinta) {
-        tierraClave = tinta;
-        tierraCv = tierraCv || document.createElement('canvas'); tierraCv.width = im.naturalWidth; tierraCv.height = im.naturalHeight;
-        const x = tierraCv.getContext('2d');
-        x.globalCompositeOperation = 'source-over'; x.drawImage(im, 0, 0);
-        x.globalCompositeOperation = 'multiply'; x.fillStyle = tinta; x.fillRect(0, 0, tierraCv.width, tierraCv.height);
-      }
-      src = tierraCv;
-    }
+    const src = tierraTenida(im, TR);
     let alto = H;
     for (const p of pts) if (p[2] < alto) alto = p[2];
     alto = Math.max(-4, alto);
@@ -848,7 +919,7 @@
     return true;
   }
 
-  function drawTerrain(S, TR, pal, W, H, sx, sy, k, viewX1, viewX2, T) {
+  function drawTerrain(S, TR, pal, W, H, sx, sy, k, viewX1, viewX2, T, porLosetas) {
     const step = 12;
     const xStart = Math.floor(viewX1 / step) * step - step;
     const xEnd = viewX2 + step * 2;
@@ -900,7 +971,9 @@
       if (!started) { ctx.moveTo(x, H + 40); ctx.lineTo(x, y); started = true; }
       else ctx.lineTo(x, y);
     }
+    const yaEsta = porLosetas ? porLosetas() : false;
     if (pts.length) {
+      if (!yaEsta) {
       ctx.lineTo(pts[pts.length - 1][1], H + 40);
       ctx.closePath();
       const dKey = pal.dirtTop + '|' + H;
@@ -1006,6 +1079,7 @@
         if (i === 0 || prevGap) ctx.moveTo(x, y + 6 * k); else ctx.lineTo(x, y + 6 * k);
       }
       ctx.stroke();
+      }
 
       /* V83 · Labio de despegue resaltado (rampa/mega/mesa): el punto exacto donde la
          moto sale volando brilla sobre la cresta. */
@@ -1622,6 +1696,7 @@
     const W = m.W, H = m.H;
     if (S.setView) S.setView(W, H);
     const L = layout(S, W, H);
+    if (LZ) LZ.nuevoCuadro();
     ctx.save();
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = fxQual >= 0.85 ? 'high' : 'medium';
     ctx.setTransform(m.dpr, 0, 0, m.dpr, 0, 0);
@@ -1637,10 +1712,12 @@
     const sy = (wy) => L.groundY + shY - (wy - S.cam.y) * k;
     const viewX1 = S.cam.x - 120 / k, viewX2 = S.cam.x + (W + 140) / k;
 
-    drawSkyAndBackdrop(S, W, H, pal, T, sy(0), k);
+    let hasta = 0;   // hasta dónde se alcanza a ver el cielo
+    if (LZ && !adornosOpt) { for (let wx = viewX1; wx <= viewX2; wx += 24) hasta = Math.max(hasta, sy(TR.groundY(wx))); hasta = Math.min(H, hasta + 12 * k); } else hasta = H;
+    drawSkyAndBackdrop(S, W, H, pal, T, sy(0), k, hasta);
     drawTrackDecor(S, TR, pal, sx, sy, k, viewX1, viewX2, T);
     drawVida102(S, TR, sx, sy, k, viewX1, viewX2, T);   // V102: prop protagonista por pista, tras el terreno
-    drawTerrain(S, TR, pal, W, H, sx, sy, k, viewX1, viewX2, T);
+    drawTerrain(S, TR, pal, W, H, sx, sy, k, viewX1, viewX2, T, LZ && !adornosOpt ? () => tierraPorLosetas(TR, pal, W, H, L, S.cam, shX, shY) : null);
     drawPickups(S, TR, sx, sy, k, viewX1, viewX2, T);
     drawGatesAndObstacles(S, TR, sx, sy, k, viewX1, viewX2, T);
     drawRivals(S, TR, sx, sy, k, viewX1, viewX2, T);

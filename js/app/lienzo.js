@@ -62,6 +62,15 @@
     con.camion = true;
     C2.prototype.drawImage = con;
   }
+  /** ¿Viene sin transparencia? Lo dice el encabezado del archivo. Entonces sus copias se ponen de corrido, sin mezclar con lo
+      de abajo (tres veces más barato). */
+  async function sinAlfa(b) {
+    const d = new Uint8Array(await b.slice(0, 32).arrayBuffer()), t = (i) => String.fromCharCode(d[i], d[i + 1], d[i + 2], d[i + 3]);
+    if (d[0] === 0xff && d[1] === 0xd8) return true;   // JPEG
+    if (t(0) !== 'RIFF' || t(8) !== 'WEBP') return false;
+    const k = t(12);
+    return k === 'VP8 ' || (k === 'VP8X' && !(d[20] & 16)) || (k === 'VP8L' && !(d[24] & 16));
+  }
   /** Descomprime fuera del hilo del juego una imagen ya cargada (las chicas no lo necesitan). Cumple cuando se puede dibujar. */
   async function mapea(im, src) {
     const px = im.naturalWidth * im.naturalHeight;
@@ -69,7 +78,10 @@
     setTimeout(() => { im.espera = false; }, 4000);   // si algo se atora, se dibuja como siempre
     try {
       const r = await root.fetch(src, { cache: 'force-cache' });
-      if (r.ok) { const m = await root.createImageBitmap(await r.blob()); im.mapa = m; im.mapaUso = hora; mapas.add(im); pesoMapas += px * 4; }
+      if (r.ok) {
+        const b = await r.blob(), m = await root.createImageBitmap(b);
+        im.opaca = await sinAlfa(b); im.mapa = m; im.mapaUso = hora; mapas.add(im); pesoMapas += px * 4;
+      }
     } catch (e) { /* sin mapa se dibuja como siempre */ }
     im.espera = false;
     if (pesoMapas > TOPE_MAPAS) for (const v of [...mapas].sort((a, b) => a.mapaUso - b.mapaUso)) { if (pesoMapas <= TOPE_MAPAS * 0.8 || v.mapaUso > hora - 240) break; suelta(v); }
@@ -100,7 +112,7 @@
       dibuja.call(k, src, x, y, aw, ah, 0, 0, nw, nh);
       src = m; x = 0; y = 0; aw = nw; ah = nh;
     }
-    const c = lienzo(w, h), k = c.getContext('2d');
+    const c = lienzo(w, h), k = c.getContext('2d', { alpha: im.opaca !== true });
     k.imageSmoothingEnabled = true; k.imageSmoothingQuality = aw > w * 1.02 ? 'medium' : 'high';
     if (esp) { k.translate(w, 0); k.scale(-1, 1); }
     dibuja.call(k, src, x, y, aw, ah, 0, 0, w, h);
@@ -285,6 +297,7 @@
     x.setTransform(1, 0, 0, 1, 0, 0); if (alfa !== 1) x.globalAlpha = a0 * alfa;
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
       let t = mapa.get(llave(i, j));
+      if (!t && c.dentro && !c.dentro(i * tw, j * th, tw, th)) continue;
       if (!t || !t.lista) t = hazLoseta(c, i, j, pinta, t);
       t.uso = cuadro;
       const X = ox + i * tw, Y = oy + j * th, a = X > x0 ? X : x0, b = Y > y0 ? Y : y0, p = (X + tw < x1 ? X + tw : x1) - a, q = (Y + th < y1 ? Y + th : y1) - b;
@@ -304,6 +317,26 @@
       }
     }
     c.visto = cuadro; c.ox = ox; c.oy = oy;
+  }
+  /** Igual que `pon`, con la capa vista a otra escala: un mundo que se aleja un momento (la moto en el aire) sale de las
+      mismas losetas, estiradas. Las orillas caen en píxeles enteros para que no se note la unión. */
+  function ponA(x, c, ox, oy, s, x0, y0, x1, y1, pinta) {
+    if (Math.abs(s - 1) < 1e-4) { pon(x, c, Math.round(ox), Math.round(oy), x0, y0, x1, y1, pinta); return; }
+    x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(x.canvas.width, x1); y1 = Math.min(x.canvas.height, y1);
+    if (x1 <= x0 || y1 <= y0) return;
+    const { tw, th, mapa } = c, w = tw * s, h = th * s, i0 = Math.floor((x0 - ox) / w), i1 = Math.floor((x1 - 1 - ox) / w), j0 = Math.floor((y0 - oy) / h), j1 = Math.floor((y1 - 1 - oy) / h);
+    const m = x.getTransform(), q = x.imageSmoothingQuality;
+    x.setTransform(1, 0, 0, 1, 0, 0); x.imageSmoothingQuality = 'low';
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      let t = mapa.get(llave(i, j));
+      if (!t && c.dentro && !c.dentro(i * tw, j * th, tw, th)) continue;
+      if (!t || !t.lista) t = hazLoseta(c, i, j, pinta, t);
+      t.uso = cuadro;
+      const X = Math.round(ox + i * w), Y = Math.round(oy + j * h);
+      dibuja.call(x, t.c, 0, 0, tw, th, X, Y, Math.round(ox + (i + 1) * w) - X, Math.round(oy + (j + 1) * h) - Y);
+    }
+    x.imageSmoothingQuality = q; x.setTransform(m);
+    c.visto = cuadro; c.ox = NaN; c.oy = NaN;
   }
   /** ¿Vale la pena preparar esa loseta? `c.dentro(X, Y, w, h)` dice si ahí hay algo que pintar. */
   const falta = (c, i, j) => !c.mapa.has(llave(i, j)) && (!c.dentro || c.dentro(i * c.tw, j * c.th, c.tw, c.th));
@@ -347,6 +380,19 @@
     x.globalAlpha = g; x.setTransform(m);
   }
 
+  /** Renglones de color liso (opacos), de arriba abajo desde y0: `col` es [[r, g, b], …], uno por px. Los iguales van juntos. */
+  function renglones(x, col, x0, y0, x1) {
+    const m = x.getTransform(), H = x.canvas.height, n = col.length;
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    for (let a = 0; a < n;) {
+      const c = col[a]; let b = a + 1;
+      while (b < n && col[b][0] === c[0] && col[b][1] === c[1] && col[b][2] === c[2]) b++;
+      if (y0 + b > 0 && y0 + a < H) { x.fillStyle = 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')'; x.fillRect(x0, y0 + a, x1 - x0, b - a); }
+      a = b;
+    }
+    x.setTransform(m);
+  }
+
   /** Al empezar cada cuadro: abre el presupuesto de dibujos nuevos. */
   function nuevoCuadro() { hora = ++cuadro; gasto = 0; if (bytes > TOPE) limpia(); }
   function vacia() { for (const im of listas) im.lzCopias = null; listas.clear(); capas.clear(); sueltas.clear(); bytes = 0; }
@@ -354,7 +400,7 @@
   NS.Lienzo = {
     MODOS, CLAVE, pedido: PEDIDO, procesador: PROCESADOR, android: ANDROID,
     mapea, suelta, conMapa,
-    prepara, nuevoCuadro, fija, vacia, sello, clava, recorta, capa, pon, tiras, imagen, franjas, dibuja,
+    prepara, nuevoCuadro, fija, vacia, sello, clava, recorta, capa, pon, ponA, tiras, imagen, franjas, renglones, dibuja,
     medidas: () => Object.assign({ mb: Math.round(bytes / 104857.6) / 10, mapas: mapas.size, mapasMB: Math.round(pesoMapas / 1048576), capas: capas.size, modo: PROCESADOR ? 'procesador' : 'grafica' }, cuenta)
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

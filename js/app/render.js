@@ -216,6 +216,7 @@
     cw = Math.max(1, Math.round(vw * dpr));
     ch = Math.max(1, Math.round(vh * dpr));
     // V67: sin reasignar el lienzo si el tamaño no cambia (reasignar borra y cuesta un fotograma entero).
+    if (LIGERO && (canvas.width !== cw || canvas.height !== ch)) olvidaHechos();
     if (canvas.width !== cw) canvas.width = cw;
     if (canvas.height !== ch) canvas.height = ch;
     if (canvas.style.width !== '100%') canvas.style.width = '100%';
@@ -227,6 +228,7 @@
   function enterWorld(id) {
     if (loadedWorld === id) return;
     if (loadedWorld !== null) { if (LZ) for (const im of images.values()) LZ.suelta(im); images.clear(); tinted.clear(); sils.clear(); depthFxCache.clear(); fused.clear(); bgCache.clear(); patchedLayers.clear(); }
+    if (loadedWorld !== null) olvidaHechos();
     loadedWorld = id; clearJumpTrail();
   }
   function entryArt(G) {
@@ -325,6 +327,8 @@
     if (hechosPx > HECHOS_TOPE) limpiaHechos(60);
     return e;
   }
+  /** Cambió el mundo o el tamaño del lienzo: nada de lo guardado a la medida vuelve a servir. */
+  function olvidaHechos() { if (!LZ) return; LZ.vacia(); hechos.clear(); hechosPx = 0; for (const p of selladas) p.lzSello = null; selladas.clear(); }
   function limpiaHechos(cuadros) { for (const [k, e] of hechos) if (e.visto < frameNumber - cuadros) { hechosPx -= e.px; hechos.delete(k); } }
   function hecho(clave, x, y, x1, y1, x2, y2, pinta) {
     const m = lote || (LIGERO && ctx.lzListo ? ctx.getTransform() : null);

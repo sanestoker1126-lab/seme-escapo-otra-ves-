@@ -493,10 +493,20 @@
     const elCache = {}, ctlCache = {};
     const elOf = (id) => elCache[id] || (elCache[id] = $(id));
     const ctlOf = (sel) => ctlCache[sel] || (ctlCache[sel] = document.querySelector(sel));
-    function set(id, v) { if (hudCache[id] !== v) { hudCache[id] = v; elOf(id).textContent = v; } }
+    // V116.4 · Dentro de hud() un mismo renglón se decide dos o tres veces (primero el nivel, luego el contrato, el jefe…):
+    // se apunta el último y se escribe una sola vez. Antes cada vuelta reescribía el texto y el navegador reacomodaba la página.
+    let porEscribir = null;
+    function set(id, v) { if (porEscribir) { porEscribir[id] = v; return; } if (hudCache[id] !== v) { hudCache[id] = v; elOf(id).textContent = v; } }
+    function escribe() { const lote = porEscribir; porEscribir = null; for (const id in lote) set(id, lote[id]); }
+    const texto = (el, v) => { if (el.textContent !== v) el.textContent = v; };
+    const oculta = (el, v) => { if (el.hidden !== v) el.hidden = v; };
     function setHTML(id, v) { if (hudCache[id] !== v) { hudCache[id] = v; elOf(id).innerHTML = v; } }
     function hud(G) {
       if (!G.run) return;
+      porEscribir = {};
+      try { hudDelCuadro(G); } finally { if (porEscribir) escribe(); }
+    }
+    function hudDelCuadro(G) {
       const r = G.run, P = G.P, total = G.world.scenes.length;
       /* V76: el cuarto se nombra por su identidad (fuera «ALCANTARILLA» ×14 y «ZONA SECRETA» genérico). */
       set('hudTramo', G.room ? (G.room.label || G.room.schoolName || 'ZONA ESCONDIDA') : 'TRAMO ' + (G.tramo + 1) + '/' + total);
@@ -520,15 +530,15 @@
         if(down) down.textContent = diving ? 'BUCEAR' : 'BAJAR';
       }
       const arena=G.world.poseidonArena, showBoss=arena&&!G.room&&P.y>=arena.entryY-90&&boss?.kind==='poseidon';
-      const meter=$('poseidonMeter');document.body.classList.toggle('poseidonFight',!!showBoss);if(meter){meter.hidden=!showBoss;if(showBoss){set('poseidonStatus',boss.state==='dizzy'?'¡CONTRAATACA!':boss.state==='windup'?'¡ESQUIVA EL TRIDENTE!':boss.state==='aim'?'¡ESQUIVA LA OLA!':boss.enraged?'FASE II · FURIA DEL MAR':'POSEIDÓN · REY DEL MAR');set('poseidonHp',boss.hp+' / '+boss.maxHp);$('poseidonFill').style.width=(100*boss.hp/boss.maxHp)+'%';}}
+      const meter=$('poseidonMeter');document.body.classList.toggle('poseidonFight',!!showBoss);if(meter){oculta(meter,!showBoss);if(showBoss){set('poseidonStatus',boss.state==='dizzy'?'¡CONTRAATACA!':boss.state==='windup'?'¡ESQUIVA EL TRIDENTE!':boss.state==='aim'?'¡ESQUIVA LA OLA!':boss.enraged?'FASE II · FURIA DEL MAR':'POSEIDÓN · REY DEL MAR');set('poseidonHp',boss.hp+' / '+boss.maxHp);$('poseidonFill').style.width=(100*boss.hp/boss.maxHp)+'%';}}
       updateBossBar(G, !!showBoss);   // V64
-      const itemRow = $('items').closest('.hudItems'); if(itemRow) itemRow.hidden = G.world.totalItems === 0 && !r.keys.size;
+      const itemRow = $('items').closest('.hudItems'); if(itemRow) oculta(itemRow, G.world.totalItems === 0 && !r.keys.size);
       const builderState = G.missionId === 'parafalls' ? r.parafallsBuild : null;
       const builderHud = $('builderHud');
       const buildSite = builderState && builderState.currentSite && !builderState.built.has(builderState.currentSite.id) ? builderState.currentSite : null;
       if (document.body.dataset.builder !== String(!!builderState)) document.body.dataset.builder = String(!!builderState);
       if (builderHud) {
-        builderHud.hidden = !builderState;
+        oculta(builderHud, !builderState);
         if (builderState) {
           const plan = buildSite ? buildSite.label.replace(' BLOX', '') + ' ' + buildSite.cost + ' · BAJAR' : builderState.built.size + '/3 CONSTRUIDAS';
           set('builderHud', 'TABLONES ' + builderState.parts + '/' + builderState.max + ' · ' + plan);
@@ -536,18 +546,19 @@
       }
       const downBtn = ctlOf('.ctl.down');
       const downLabel = downBtn && ctlOf('.ctl.down small');
-      if (downLabel) downLabel.textContent = buildSite ? 'ARMAR' : diving ? 'BUCEAR' : 'BAJAR';
+      if (downLabel) texto(downLabel, buildSite ? 'ARMAR' : diving ? 'BUCEAR' : 'BAJAR');
       if (downBtn) {
         downBtn.classList.toggle('buildReady', !!buildSite);
-        downBtn.setAttribute('aria-label', buildSite ? 'Construir ' + buildSite.label + ' por ' + buildSite.cost + ' tablones' : diving ? 'Bucear' : 'Bajar o entrar');
+        const dice = buildSite ? 'Construir ' + buildSite.label + ' por ' + buildSite.cost + ' tablones' : diving ? 'Bucear' : 'Bajar o entrar';
+        if (downBtn.getAttribute('aria-label') !== dice) downBtn.setAttribute('aria-label', dice);
       }
       const jumpBtn = ctlOf('.ctl.jump');
       const jumpLabel = jumpBtn && ctlOf('.ctl.jump small');
       if (jumpLabel && !document.body.classList.contains('chaseMode')) {
-        jumpLabel.textContent = P.parachute ? 'PLANEAR'
+        texto(jumpLabel, P.parachute ? 'PLANEAR'
           : P.jetpack ? 'PROPULSOR'
           : (G.missionId === 'parafalls' && !P.ground && P.vy > 40 ? 'PARACAÍDAS'
-            : (G.missionId === 'espacial' && !P.ground && P.vy > 40 ? 'JETPACK' : 'SALTAR'));
+            : (G.missionId === 'espacial' && !P.ground && P.vy > 40 ? 'JETPACK' : 'SALTAR')));
         jumpBtn.classList.toggle('largo', jumpLabel.textContent.length > 8);   // V116.3: PARACAÍDAS y PROPULSOR se salían del botón
       }
       const goalLabel = G.world.portal ? 'META: CRUZA EL PORTAL' : worldTheme === 'submarino' ? 'META: LLEGA A LA ESCOTILLA' : worldTheme === 'espacial' ? 'META: LLEGA AL MÓDULO' : 'META: LLEGA AL CAMIÓN';
@@ -590,6 +601,7 @@
           slam: '¡SALTA LAS OLAS!', dizzy: '¡AHORA! · PUÑETAZO BLOX O PISOTÓN', recoil: 'SE PREPARA OTRA VEZ' })[boss.state] ||
           (boss.enraged ? 'FASE II · CUIDADO CON LAS OLAS' : 'VENCE AL GRAN GUARDIÁN · ' + boss.hp + '/' + boss.maxHp));
       }
+      escribe();
       const urgent = !!(cc && !cc.mainDone && cc.main.type === 'contrarreloj' && cc.main.t - cc.t < 10);
       if ($('objective').classList) $('objective').classList.toggle('urgent', urgent);
       const bump = (id) => { const el = $(id); if (el && el.classList) { el.classList.remove('hudBump'); void el.offsetWidth; el.classList.add('hudBump'); } };
@@ -618,7 +630,7 @@
         else if (P.recreo) buffs.push('<span class="hudBuff fever">★ RECREO</span>');
         else if (P.fiestaTapatia) buffs.push('<span class="hudBuff fever">★ FIESTA</span>');
         else if (P.mareaPoseidon) buffs.push('<span class="hudBuff fever">★ MAREA</span>');
-        buffsEl.hidden = !buffs.length;
+        oculta(buffsEl, !buffs.length);
         setHTML('hudBuffs', buffs.join(''));
       }
       set('items', r.items.length + '/' + G.world.totalItems);
