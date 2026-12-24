@@ -21,6 +21,7 @@ import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Looper;
 import android.text.TextUtils;
+import android.view.Display;
 import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
@@ -42,6 +43,7 @@ import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowActivity;
 import org.robolectric.shadows.ShadowAlertDialog;
+import org.robolectric.shadows.ShadowDisplayManager;
 import org.robolectric.shadows.ShadowToast;
 
 import java.io.ByteArrayOutputStream;
@@ -109,8 +111,21 @@ public class MainActivityTest {
         assertEquals(59.94f, MainActivity.refrescoParaJugar(new float[] {119.88f, 59.94f}), 0.01f);
         assertEquals("sin 60 se queda la que haya", 90f, MainActivity.refrescoParaJugar(new float[] {0f, 90f, 120f}), 0.01f);
         assertEquals("menos de 60 no alcanza", 0f, MainActivity.refrescoParaJugar(new float[] {48f, 0f}), 0.01f);
-        float pedido = app.getWindow().getAttributes().preferredRefreshRate, hay = app.getWindowManager().getDefaultDisplay().getRefreshRate();
-        assertEquals(hay >= 59f ? hay : 0f, pedido, 0.01f);   // el teléfono de la prueba trae una sola
+        Display.Mode hoy = app.getWindowManager().getDefaultDisplay().getMode();
+        int w = hoy.getPhysicalWidth(), h = hoy.getPhysicalHeight();
+        assertEquals("en una pantalla de 120, 90 y 60", 60f, refrescoPedido(modo(11, w, h, 120f), modo(12, w, h, 90f), modo(13, w, h, 60f)), 0.01f);
+        assertEquals("si 60 solo está a otra resolución, no se la cambia", 90f, refrescoPedido(modo(11, w, h, 120f), modo(12, w, h, 90f), modo(13, w / 2, h / 2, 60f)), 0.01f);
+        assertEquals("sin lista de refrescos no pide nada", 0f, refrescoPedido(), 0.01f);
+    }
+
+    private static Display.Mode modo(int id, int w, int h, float hz) {
+        return ShadowDisplayManager.ModeBuilder.modeBuilder(id).setWidth(w).setHeight(h).setRefreshRate(hz).build();
+    }
+
+    /** Abre la app en un teléfono con esos refrescos y devuelve el que pidió. */
+    private static float refrescoPedido(Display.Mode... modos) {
+        ShadowDisplayManager.setSupportedModes(Display.DEFAULT_DISPLAY, modos);
+        return Robolectric.buildActivity(MainActivity.class).setup().get().getWindow().getAttributes().preferredRefreshRate;
     }
 
     @Test
