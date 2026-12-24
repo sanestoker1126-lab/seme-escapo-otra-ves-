@@ -51,7 +51,7 @@ test('calma congela el pulso, calidad baja degrada', () => {
   const fn = render.slice(render.indexOf('function drawPatioVivo'), render.indexOf('function backdropUrls'));
   assert(fn.includes('const calm = !!ropt.calm'), 'calma llega al patio');
   assert(fn.includes('const T = calm ? 0 : (G.world.t || 0)'), 'pulso congelado en calma');
-  assert(fn.includes('if (qScale >= 0.62)'), 'sin guirnalda en calidad baja');
+  assert(fn.includes('if (qScale >= 0.62 || horno)'), 'sin guirnalda en calidad baja');
   assert(fn.includes("ctx.globalCompositeOperation = 'screen'"), 'luz tras la ruta, sin piso falso');
 });
 

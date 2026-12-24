@@ -62,6 +62,7 @@
       if (x) { x.scale(res, res); paint(x, w, h); c._u = { w, h }; } else c = null;
     }
     if (cache.size > 48) cache.delete(cache.keys().next().value);
+    if (c) c.fija = true;   // V116.4
     cache.set(key, c);
     return c;
   }

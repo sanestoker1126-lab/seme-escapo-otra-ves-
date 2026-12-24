@@ -165,7 +165,7 @@
     if (typeof Image === 'undefined') return null;
     const im = new Image(); im.src = src; imgCache.set(src, im); return im;
   }
-  const imgOk = (im) => !!(im && im.complete && im.naturalWidth > 0);
+  const imgOk = (im) => !!(im && im.complete && !im.espera && im.naturalWidth > 0);
 
   function init(c) { canvas = c; ctx = c ? c.getContext('2d') : null; }
   /* V116.2 · Adornos dibujados (Opciones): el motivo de la pista, la grada, el arco con cascada, el arco inflable, las

@@ -56,6 +56,7 @@
       if (x) { if(key==='skyline'||key.startsWith('near:')||key.startsWith('mid:')){ for(const ox of [-w,0,w]){x.save();x.translate(ox,0);paint(x,w,h);x.restore();} } else paint(x, w, h); c = cv; }
     }
     if (cache.size > 40) cache.clear();
+    if (c) c.fija = true;   // V116.4: ya no cambia; js/app/lienzo.js puede guardar copias a la medida
     cache.set(key, c);
     return c;
   }
@@ -475,6 +476,59 @@
      imagen propia manda: se procesa UNA vez (desaturada y oscurecida hacia abajo para que Sofía y
      las plataformas se lean) y por cuadro es un solo drawImage con paralaje lento. Lo procedural
      queda como cielo de zona, suelo del pie, ambiente y respaldo completo si la imagen no cargó. */
+  /** V116.4 · Revela la pintura de un tramo (color de su hora, luces y orillas) sobre un lienzo de W × H. Aparte de
+      processedImage para poder hacerlo por tiras: revelar de un golpe 4,6 Mpx congelaba el teléfono al cambiar de tramo. */
+  function revela(x, im, zone, W, H) {
+    /* V90 Colonias: la foto del apagón era la más oscura del juego (entrada lum 51).
+       Solo en este tramo se levanta más y se hornea el resplandor cálido de la colonia
+       (ventanas/faroles sobre el horizonte); el resto de la noche conserva su 1.14. */
+    // V91: la foto de la plaza era la más oscura tras Colonias (entrada lum 56, oscuro 42 %); solo este tramo se levanta.
+    try { x.filter = zone.centroViva ? 'saturate(1.12) brightness(1.01) contrast(1.06)' : zone.apagon ? 'saturate(1.10) brightness(1.72) contrast(1.01)' : zone.plazaViva ? 'saturate(1.12) brightness(1.62) contrast(1.01)' : zone.zapopanViva ? 'saturate(1.10) brightness(1.40) contrast(1.01)' : zone.night ? 'saturate(1.06) brightness(1.22) contrast(1.02)' : 'saturate(1.08) brightness(1.00) contrast(1.04)'; } catch (e) { /* sin filter: el velo de abajo separa igual */ }
+    x.drawImage(im, 0, 0, W, H);
+    try { x.filter = 'none'; } catch (e) {}
+    if (true) {   // V110 pulido total: lift de hora para TODOS los tramos, no solo los *Viva
+      const lift = x.createLinearGradient(0, 0, 0, H);
+      if (zone.centroViva) {                                 // V109 Centro vivo: cielo dorado, cantera rosa y plaza cálida (el panel ya era rico; lo lavaba el proceso de día y el cuerpo invasor)
+        lift.addColorStop(0, 'rgba(110,160,220,0.10)');    // cielo azul de mañana sobre las torres
+        lift.addColorStop(0.40, 'rgba(255,190,120,0.14)'); // hora dorada sobre la cantera rosa
+        lift.addColorStop(0.70, 'rgba(230,130,100,0.12)'); // Degollado/Rotonda cálidos
+        lift.addColorStop(1, 'rgba(160,90,70,0.10)');      // plaza sin velo menta
+      } else if (zone.zapopanViva) {                               // V92 Zapopan vivo: índigo, rosa del anochecer y cálido de la Basílica iluminada
+        lift.addColorStop(0, 'rgba(100,112,205,0.22)');    // cielo índigo vivo, no negro
+        lift.addColorStop(0.42, 'rgba(205,130,150,0.18)'); // rosa del anochecer sobre las torres
+        lift.addColorStop(0.66, 'rgba(255,196,130,0.28)'); // resplandor cálido de la Basílica y los faroles
+        lift.addColorStop(1, 'rgba(165,110,130,0.22)');    // la masa de árboles deja de ser hueco negro
+      } else if (zone.plazaViva) {                                 // V91 plaza viva: índigo, lila de jacaranda y cálido del Degollado/faroles
+        lift.addColorStop(0, 'rgba(105,120,210,0.28)');    // V98 cielo índigo vivo, no negro
+        lift.addColorStop(0.42, 'rgba(170,130,205,0.20)'); // copas de jacaranda en flor
+        lift.addColorStop(0.66, 'rgba(255,190,125,0.33)'); // resplandor cálido de faroles y cantera
+        lift.addColorStop(1, 'rgba(150,105,165,0.27)');    // V98 el tercio bajo deja de ser hueco negro (banda 80-90 % lum 70,2)
+      } else if (zone.apagon) {
+        lift.addColorStop(0, 'rgba(110,124,205,0.28)');    // cielo índigo vivo, no negro
+        lift.addColorStop(0.45, 'rgba(165,125,185,0.16)');
+        lift.addColorStop(0.68, 'rgba(255,182,116,0.34)'); // resplandor cálido de casas/faroles
+        lift.addColorStop(1, 'rgba(150,105,135,0.24)');    // V97 el tercio bajo deja de ser hueco negro (era la banda 80-90 % más oscura tras el HUD)
+      } else if (zone.night) {                               // V110 noche generica viva (barranca/anden): indigo y calido sin lavar la noche
+        lift.addColorStop(0, 'rgba(90,110,190,0.20)');
+        lift.addColorStop(0.55, 'rgba(150,120,170,0.12)');
+        lift.addColorStop(1, 'rgba(255,190,130,0.16)');
+      } else {                                               // V110 dia/anochecer vivo: el proceso viejo desaturaba a 0.78 y oscurecia a 0.92 (Tlaquepaque sat 24, lo mas gris)
+        lift.addColorStop(0, 'rgba(120,170,225,0.10)');    // cielo de la hora
+        lift.addColorStop(0.45, 'rgba(255,195,130,0.13)'); // hora dorada sobre cantera y teja
+        lift.addColorStop(1, 'rgba(230,140,105,0.10)');    // suelo calido, sin velo gris
+      }
+      x.fillStyle = lift; x.fillRect(0, 0, W, H);
+    }
+    // Oscurecer hacia abajo y viñeta lateral: el fondo no compite con la ruta ni promete piso.
+    const g = x.createLinearGradient(0, H * 0.35, 0, H);
+    g.addColorStop(0, 'rgba(18,12,24,0)'); g.addColorStop(1, 'rgba(18,12,24,0.06)');   // V110 menos oscurecimiento al pie en todos los tramos
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    const v = x.createLinearGradient(0, 0, W, 0);
+    const va = (zone.apagon || zone.plazaViva || zone.zapopanViva || zone.centroViva) ? 'rgba(14,10,22,0.04)' : 'rgba(14,10,22,0.08)';
+    v.addColorStop(0, va); v.addColorStop(0.18, 'rgba(14,10,22,0)');
+    v.addColorStop(0.82, 'rgba(14,10,22,0)'); v.addColorStop(1, va);
+    x.fillStyle = v; x.fillRect(0, 0, W, H);
+  }
   const imgCache = new Map();
   function processedImage(im, src, zone) {
     if (!im || !im.naturalWidth) return null;
@@ -490,60 +544,13 @@
       cv.height = Math.max(2, Math.round(im.naturalHeight * scale));
       const x = cv.getContext && cv.getContext('2d');
       if (x) {
-        /* V90 Colonias: la foto del apagón era la más oscura del juego (entrada lum 51).
-           Solo en este tramo se levanta más y se hornea el resplandor cálido de la colonia
-           (ventanas/faroles sobre el horizonte); el resto de la noche conserva su 1.14. */
-        // V91: la foto de la plaza era la más oscura tras Colonias (entrada lum 56, oscuro 42 %); solo este tramo se levanta.
-        try { x.filter = zone.centroViva ? 'saturate(1.12) brightness(1.01) contrast(1.06)' : zone.apagon ? 'saturate(1.10) brightness(1.72) contrast(1.01)' : zone.plazaViva ? 'saturate(1.12) brightness(1.62) contrast(1.01)' : zone.zapopanViva ? 'saturate(1.10) brightness(1.40) contrast(1.01)' : zone.night ? 'saturate(1.06) brightness(1.22) contrast(1.02)' : 'saturate(1.08) brightness(1.00) contrast(1.04)'; } catch (e) { /* sin filter: el velo de abajo separa igual */ }
-        x.drawImage(im, 0, 0, cv.width, cv.height);
-        try { x.filter = 'none'; } catch (e) {}
-        if (true) {   // V110 pulido total: lift de hora para TODOS los tramos, no solo los *Viva
-          const lift = x.createLinearGradient(0, 0, 0, cv.height);
-          if (zone.centroViva) {                                 // V109 Centro vivo: cielo dorado, cantera rosa y plaza cálida (el panel ya era rico; lo lavaba el proceso de día y el cuerpo invasor)
-            lift.addColorStop(0, 'rgba(110,160,220,0.10)');    // cielo azul de mañana sobre las torres
-            lift.addColorStop(0.40, 'rgba(255,190,120,0.14)'); // hora dorada sobre la cantera rosa
-            lift.addColorStop(0.70, 'rgba(230,130,100,0.12)'); // Degollado/Rotonda cálidos
-            lift.addColorStop(1, 'rgba(160,90,70,0.10)');      // plaza sin velo menta
-          } else if (zone.zapopanViva) {                               // V92 Zapopan vivo: índigo, rosa del anochecer y cálido de la Basílica iluminada
-            lift.addColorStop(0, 'rgba(100,112,205,0.22)');    // cielo índigo vivo, no negro
-            lift.addColorStop(0.42, 'rgba(205,130,150,0.18)'); // rosa del anochecer sobre las torres
-            lift.addColorStop(0.66, 'rgba(255,196,130,0.28)'); // resplandor cálido de la Basílica y los faroles
-            lift.addColorStop(1, 'rgba(165,110,130,0.22)');    // la masa de árboles deja de ser hueco negro
-          } else if (zone.plazaViva) {                                 // V91 plaza viva: índigo, lila de jacaranda y cálido del Degollado/faroles
-            lift.addColorStop(0, 'rgba(105,120,210,0.28)');    // V98 cielo índigo vivo, no negro
-            lift.addColorStop(0.42, 'rgba(170,130,205,0.20)'); // copas de jacaranda en flor
-            lift.addColorStop(0.66, 'rgba(255,190,125,0.33)'); // resplandor cálido de faroles y cantera
-            lift.addColorStop(1, 'rgba(150,105,165,0.27)');    // V98 el tercio bajo deja de ser hueco negro (banda 80-90 % lum 70,2)
-          } else if (zone.apagon) {
-            lift.addColorStop(0, 'rgba(110,124,205,0.28)');    // cielo índigo vivo, no negro
-            lift.addColorStop(0.45, 'rgba(165,125,185,0.16)');
-            lift.addColorStop(0.68, 'rgba(255,182,116,0.34)'); // resplandor cálido de casas/faroles
-            lift.addColorStop(1, 'rgba(150,105,135,0.24)');    // V97 el tercio bajo deja de ser hueco negro (era la banda 80-90 % más oscura tras el HUD)
-          } else if (zone.night) {                               // V110 noche generica viva (barranca/anden): indigo y calido sin lavar la noche
-            lift.addColorStop(0, 'rgba(90,110,190,0.20)');
-            lift.addColorStop(0.55, 'rgba(150,120,170,0.12)');
-            lift.addColorStop(1, 'rgba(255,190,130,0.16)');
-          } else {                                               // V110 dia/anochecer vivo: el proceso viejo desaturaba a 0.78 y oscurecia a 0.92 (Tlaquepaque sat 24, lo mas gris)
-            lift.addColorStop(0, 'rgba(120,170,225,0.10)');    // cielo de la hora
-            lift.addColorStop(0.45, 'rgba(255,195,130,0.13)'); // hora dorada sobre cantera y teja
-            lift.addColorStop(1, 'rgba(230,140,105,0.10)');    // suelo calido, sin velo gris
-          }
-          x.fillStyle = lift; x.fillRect(0, 0, cv.width, cv.height);
-        }
-        // Oscurecer hacia abajo y viñeta lateral: el fondo no compite con la ruta ni promete piso.
-        const g = x.createLinearGradient(0, cv.height * 0.35, 0, cv.height);
-        g.addColorStop(0, 'rgba(18,12,24,0)'); g.addColorStop(1, 'rgba(18,12,24,0.06)');   // V110 menos oscurecimiento al pie en todos los tramos
-        x.fillStyle = g; x.fillRect(0, 0, cv.width, cv.height);
-        const v = x.createLinearGradient(0, 0, cv.width, 0);
-        const va = (zone.apagon || zone.plazaViva || zone.zapopanViva || zone.centroViva) ? 'rgba(14,10,22,0.04)' : 'rgba(14,10,22,0.08)';
-        v.addColorStop(0, va); v.addColorStop(0.18, 'rgba(14,10,22,0)');
-        v.addColorStop(0.82, 'rgba(14,10,22,0)'); v.addColorStop(1, va);
-        x.fillStyle = v; x.fillRect(0, 0, cv.width, cv.height);
+        revela(x, im, zone, cv.width, cv.height);
         out = cv;
       }
     }
     // A lo más tres fondos procesados a la vez (el de aquí y los vecinos): a tamaño real pesan 6–18 MB cada uno.
     while (imgCache.size > 2) imgCache.delete(imgCache.keys().next().value);
+    if (out) out.fija = true;   // V116.4
     imgCache.set(key, out);
     return out;
   }
@@ -1162,6 +1169,25 @@
     ctx.globalAlpha = 1;
   }
 
+  /** Dónde cae la pintura de un tramo: cubre la vista con holgura, se mueve poco y con tope. */
+  function encuadre(o, zone, iw, ih, vw, vh, top, prog) {
+    const coverH = vh * 1.22, coverW = Math.max(vw * 1.16, coverH * iw / ih);
+    const drawH = coverW * ih / iw;
+    const slackX = Math.max(0, (coverW - vw) / 2), slackY = Math.max(0, drawH - vh);
+    const focusY = clamp((o.focus == null ? zone.focus || 0.42 : o.focus) * drawH - vh * 0.42, 0, slackY);   // V116.3: `focus` 0 = la parte alta, sin el pie oscuro de la pintura
+    const dy = top - focusY + (prog - 0.5) * slackY * 0.30;
+    const dx = o.camCx - coverW / 2 + clamp(-o.camCx * 0.03, -slackX * 0.6, slackX * 0.6);
+    return { x: dx, y: Math.min(top, Math.max(top - slackY, dy)), w: coverW, h: drawH };
+  }
+  /** V116.4 · La pintura de un tramo y dónde va, para quien la quiera poner por su cuenta (fundidos por rebanadas y tiras ya
+      hechas). null si ese tramo no lleva pintura propia o aún no carga. `solo`: sin nada animado encima. */
+  function pintura(o) {
+    const zone = ZONES[o.sc.id] || (o.zoneId && ZONES[o.zoneId]), im = o.image;
+    if (!zone || zone.own === false || !im || !im.naturalWidth) return null;
+    const vw = Math.max(320, o.view.w), vh = Math.max(320, o.view.h), top = o.camCy - vh / 2, prog = clamp((o.camCy - o.sc.startY) / Math.max(1, o.sc.drawH || vh), 0, 1);
+    return { im, zone, E: encuadre(o, zone, im.naturalWidth, im.naturalHeight, vw, vh, top, prog), revela: (x, W, H) => revela(x, im, zone, W, H), solo: !(zone.apagon || zone.plazaViva || zone.zapopanViva || zone.tunnel || zone.barrancaViva) };
+  }
+
   /** Fondo completo de un tramo de Guadalajara (y especiales Huentitán/Metro L3).
       Devuelve false solo si el id no es de esta escena: render usa su arte. */
   function drawBand(ctx, o) {
@@ -1170,7 +1196,10 @@
     const vw = Math.max(320, o.view.w), vh = Math.max(320, o.view.h);
     const q = o.q == null ? 1 : o.q, alpha = o.alpha == null ? 1 : o.alpha;
     const top = o.camCy - vh / 2, prog = clamp((o.camCy - o.sc.startY) / Math.max(1, o.sc.drawH || vh), 0, 1);
-    const own = zone.own === false ? null : processedImage(o.image, o.imageSrc || o.sc.id, zone);
+    // V116.4: `o.pon` pone la pintura por tiras ya reveladas; entonces aquí no se revela entera.
+    const puesta = !!(o.pon && zone.own !== false && o.image && o.image.naturalWidth && o.pon(pintura(o), o.clips, alpha));
+    const own = zone.own === false ? null : puesta ? o.image : processedImage(o.image, o.imageSrc || o.sc.id, zone);
+    if (puesta && !(zone.apagon || zone.plazaViva || zone.zapopanViva || zone.tunnel || zone.barrancaViva) && o.adornos === false && !(prog > 0.7 && q >= 0.62)) return true;   // nada más va encima
     for (const clip of o.clips) {
       if (clip.x2 <= clip.x1 || clip.y2 <= clip.y1) continue;
       ctx.save();
@@ -1206,22 +1235,18 @@
         ctx.beginPath(); ctx.arc(sunX, sunY, sunR * 0.72, 0, Math.PI * 2); ctx.fill();
       }
       }
-      if (own) {
+      if (puesta) {
+        /* V116.4: la pintura ya está puesta (render.js, por tiras). */
+      } else if (own) {
         /* Imagen propia a cobertura total con paralaje: al bajar por el tramo se revela su parte
            baja (la plaza, el andén, el río) y el hito queda en su foco. Sin espejo: el texto y la
            arquitectura nunca salen al revés; el desplazamiento horizontal es corto y con tope. */
-        const iw = own.width, ih = own.height;
-        const coverH = vh * 1.22, coverW = Math.max(vw * 1.16, coverH * iw / ih);
-        const drawH = coverW * ih / iw;
-        const slackX = Math.max(0, (coverW - vw) / 2), slackY = Math.max(0, drawH - vh);
-        const focusY = clamp((o.focus == null ? zone.focus || 0.42 : o.focus) * drawH - vh * 0.42, 0, slackY);   // V116.3: `focus` 0 = la parte alta, sin el pie oscuro de la pintura
-        const dy = top - focusY + (prog - 0.5) * slackY * 0.30;
-        const dx = o.camCx - coverW / 2 + clamp(-o.camCx * 0.03, -slackX * 0.6, slackX * 0.6);
+        const E = encuadre(o, zone, own.width, own.height, vw, vh, top, prog);
         ctx.globalAlpha = alpha;
         // V116.2: casi a tamaño real (0,7 a 1,6) el bicúbico no se distingue y cuesta el triple; igual que blitCrop en render.js.
-        const esc = Math.abs(ctx.getTransform().a) * coverW / iw, q0 = ctx.imageSmoothingQuality;
+        const esc = Math.abs(ctx.getTransform().a) * E.w / own.width, q0 = ctx.imageSmoothingQuality;
         if (esc > 0.7 && esc < 1.6) ctx.imageSmoothingQuality = 'low';
-        ctx.drawImage(own, dx, Math.min(top, Math.max(top - slackY, dy)), coverW, drawH);
+        ctx.drawImage(own, E.x, E.y, E.w, E.h);
         ctx.imageSmoothingQuality = q0;
         /* V100: fuera el velo interior y el hito procedural fantasma sobre la imagen propia
            (duplicaba el lugar verdadero que ya trae la foto); el velo único que queda es
@@ -2063,6 +2088,7 @@
       let cv=null;
       if(doc&&doc.createElement){cv=doc.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext&&cv.getContext('2d');
         if(x){const st=p.crState;p.crState='';x.translate(-(p.x1-18),-(p.y-up));paintBody(x,G,p,sc,q);p.crState=st;}else cv=null;}
+      if(cv)cv.fija=true;   // V116.4
       e={key,cv,up};bodyCache.set(p,e);bodyPaints++;
     }
     if(!e.cv){paintBody(ctx,G,p,sc,q);return;}
@@ -2093,7 +2119,7 @@
     return n;
   }
 
-  NS.GdlScene = { drawBand, drawForeground, drawPlatformBodies, zones: Object.keys(ZONES), bodyStats:()=>({paints:bodyPaints,draws:bodyDraws}),
+  NS.GdlScene = { drawBand, pintura, drawForeground, drawPlatformBodies, zones: Object.keys(ZONES), bodyStats:()=>({paints:bodyPaints,draws:bodyDraws}),
     bodyDepth: (G, p) => { const below = supportFor(G, p); return below != null && below !== Infinity ? { depth: Math.max(30, below - p.y - 4), reaches: true } : { depth: 170, reaches: false }; },
     zoneInfo: (id) => ZONES[id] ? { hour: ZONES[id].hour, mark: ZONES[id].mark, focus: ZONES[id].focus, night: !!ZONES[id].night, apagon: !!ZONES[id].apagon, plazaViva: !!ZONES[id].plazaViva, zapopanViva: !!ZONES[id].zapopanViva, metroVivo: !!ZONES[id].metroVivo, metroSubterraneo: !!ZONES[id].metroSubterraneo, barrancaViva: !!ZONES[id].barrancaViva, own: ZONES[id].own !== false, tunnel: !!ZONES[id].tunnel, centroViva: !!ZONES[id].centroViva } : null,
     bodyStyle: (id) => BODY_STYLE[id] || null,

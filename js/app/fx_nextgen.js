@@ -58,6 +58,7 @@
       }
     }
     x.putImageData(im, 0, 0);
+    cv.fija = true;   // V116.4
     const r = { cv, a }; hazCv.set(key, r);
     return r;
   }
@@ -75,6 +76,7 @@
     x.fillStyle = g;
     x.fillRect(0, 0, 64, 64);
     if (glowSprites.size > 48) glowSprites.delete(glowSprites.keys().next().value);
+    s.fija = true;   // V116.4
     glowSprites.set(color, s);
     return s;
   }

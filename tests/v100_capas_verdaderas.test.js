@@ -70,7 +70,7 @@ test('Cross y CSS: sin cielo bajo el panorama, sin relieve viejo, sin viñeta du
   assert(!css.includes('#wrap:after'), 'fuera viñeta CSS duplicada');
   assert(scene.includes("fade.addColorStop(1, 'rgba(10,8,18,0)')"), 'fundido del suelo vivo, no banda sólida');
   assert(!scene.includes('function cloudSprite') && !scene.includes('function midSprite'), 'fuera sprites muertos GDL');
-  assert(render.includes('if (ropt.contrast) a *= 0.55;'), 'contraste reduce el velo (estaba en comentario)');
+  assert(render.includes('return ropt.contrast ? a * 0.55 : a;'), 'contraste reduce el velo (estaba en comentario)');
 });
 
 test('geometría, enemigos, economía, par y canon intactos', () => {

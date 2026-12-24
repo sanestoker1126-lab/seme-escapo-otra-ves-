@@ -37,6 +37,7 @@
       const x = c.getContext('2d');
       if (x) paint(x, c.width, c.height); else c = null;
     }
+    if (c) c.fija = true;   // V116.4
     sprites.set(key, c);
     return c;
   }

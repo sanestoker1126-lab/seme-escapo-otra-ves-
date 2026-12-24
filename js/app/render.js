@@ -94,9 +94,10 @@
       im.decoding = 'async';
       im.scenery = /^assets\/(scenes|parallax|backgrounds)\//.test(src);
       if ('fetchPriority' in im) im.fetchPriority = im.scenery ? 'high' : 'auto';
+      im.espera = !!(NS.Lienzo && NS.Lienzo.conMapa);   // V116.4: cargada pero aún sin descomprimir: no cuenta como lista (js/app/lienzo.js)
       im.loaded = new Promise(resolve => {
-        im.addEventListener('load', () => resolve(im.naturalWidth > 0), { once: true });
-        im.addEventListener('error', () => resolve(false), { once: true });
+        im.addEventListener('load', () => { if (!im.espera) { resolve(im.naturalWidth > 0); return; } NS.Lienzo.mapea(im, src).then(() => resolve(im.naturalWidth > 0)); }, { once: true });
+        im.addEventListener('error', () => { im.espera = false; resolve(false); }, { once: true });
       });
       im.src = src;
       images.set(src, im);
@@ -105,11 +106,13 @@
     if (im.scenery) im.usedAt = frameNumber;
     return im;
   }
-  const ready = (im) => !!(im && im.complete && im.naturalWidth > 0);
+  const ready = (im) => !!(im && im.complete && !im.espera && im.naturalWidth > 0);
   function whenLoaded(im) {
     return ready(im) ? Promise.resolve(true) : im.loaded;
   }
 
+  /** V116.4: marca un lienzo auxiliar que ya no cambia, para que js/app/lienzo.js guarde copias a la medida. */
+  const fija = (c) => { if (c) c.fija = true; return c; };
   /* Fondo teñido cacheado (una vez por par archivo+tinte). */
   const tinted = new Map();
   /* `maxW`: ancho máximo del lienzo cacheado. V58.1: los fondos PRO de Guadalajara miden 1536 × 2504; reducirlos UNA vez
@@ -137,7 +140,7 @@
       x.drawImage(im, 0, 0, c.width, c.height);
     }
     if (tinted.size >= 4) tinted.delete(tinted.keys().next().value);
-    tinted.set(key, c);
+    tinted.set(key, fija(c));
     return c;
   }
   // Ancho al que se cachea el fondo de un tramo: 1.6x base o hasta 2.3x en modo 4K / alta densidad para nitidez UHD.
@@ -146,6 +149,8 @@
     return Math.round(Math.max(640, sc.map.width * sc.scale * mul / ((sc.map.art && sc.map.art.length > 1) ? 2 : 1)));
   };
 
+  const LZ = NS.Lienzo;   // V116.4: quién dibuja (procesador o gráfica) y copias a la medida
+  const LIGERO = !!(LZ && LZ.procesador);   // V116.4: el lienzo lo dibuja el procesador; los fondos van por losetas
   let canvas, ctx, dpr = 1, cw = 1, ch = 1, debug = false, qScale = 1;
   // V50 / V65: opciones visuales y pipeline 4K UHD (+ calma y contraste de la línea Sofevi).
   const ropt = { shake: 1, landingRing: true, ninaLook: 'original', quality: 'auto', bloom: true, volumetrics: true, calm: false, contrast: false, adornos: false };
@@ -168,7 +173,7 @@
       const x = c.getContext('2d');
       x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height);
       while (sils.size > 160) sils.delete(sils.keys().next().value); // V115: fuera la mas vieja, no todo el cache
-      sils.set(key, c);
+      sils.set(key, fija(c));
     }
     return c;
   }
@@ -176,6 +181,7 @@
   function init(el) {
     canvas = el;
     ctx = canvas.getContext('2d', { alpha: false });
+    if (LZ) LZ.prepara(ctx);   // V116.4: copias a la medida (js/app/lienzo.js)
     resize();
   }
   function resize() {
@@ -210,7 +216,7 @@
   let loadedWorld = null;
   function enterWorld(id) {
     if (loadedWorld === id) return;
-    if (loadedWorld !== null) { images.clear(); tinted.clear(); sils.clear(); depthFxCache.clear(); fused.clear(); bgCache.clear(); patchedLayers.clear(); }
+    if (loadedWorld !== null) { if (LZ) for (const im of images.values()) LZ.suelta(im); images.clear(); tinted.clear(); sils.clear(); depthFxCache.clear(); fused.clear(); bgCache.clear(); patchedLayers.clear(); }
     loadedWorld = id; clearJumpTrail();
   }
   function entryArt(G) {
@@ -238,7 +244,7 @@
     let completed = 0;
     for (let i = 0; i < urls.length; i += batchSize) {
       const readyBatch = await Promise.all(urls.slice(i, i + batchSize).map(async src => {
-        const im=image(src); const ready = await whenLoaded(im); if(ready&&im.decode){try{await im.decode();}catch(_){}} if(ready){try{tintedImage(src,0xffffff,0);}catch(_){}}
+        const im=image(src); const ready = await whenLoaded(im); if(ready&&im.decode&&!im.mapa){try{await im.decode();}catch(_){}} if(ready){try{tintedImage(src,0xffffff,0);}catch(_){}}
         completed++;
         if (typeof onProgress === 'function') onProgress(completed, urls.length);
         return ready;
@@ -259,7 +265,24 @@
   }
   function fillRR(x, y, w, h, r, color, a = 1) { ctx.globalAlpha = a; ctx.fillStyle = color; rr(x, y, w, h, r); ctx.fill(); ctx.globalAlpha = 1; }
   function fillRect(x, y, w, h, color, a = 1) { ctx.globalAlpha = a; ctx.fillStyle = color; ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1; }
-  function circle(x, y, r, color, a = 1) { ctx.globalAlpha = a; ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, Math.max(0, r), 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; }
+  /* V116.4 · Un punto chico (partícula, foco, burbuja) sale de una imagen ya hecha: trazar un círculo con el procesador
+     cuesta diez veces más. Los grandes y los de la gráfica se siguen trazando. */
+  const puntos = new Map();
+  let escala = 1, MK = 1, MX = 0, MY = 0;   // px del lienzo por unidad del mundo y dónde cae el origen, en este cuadro
+  function punto(x, y, r, color, a) {
+    const q = Math.max(1, Math.round(r * escala * 2)), key = color + q;
+    let c = puntos.get(key);
+    if (!c) {
+      const n = 2 * Math.ceil(q / 2) + 2;
+      c = document.createElement('canvas'); c.width = c.height = n;
+      const k = c.getContext('2d'); k.fillStyle = color; k.beginPath(); k.arc(n / 2, n / 2, q / 2, 0, Math.PI * 2); k.fill();
+      if (puntos.size > 600) puntos.clear();
+      puntos.set(key, c);
+    }
+    const n = c.width / escala;
+    ctx.globalAlpha = a; LZ.dibuja.call(ctx, c, x - n / 2, y - n / 2, n, n); ctx.globalAlpha = 1;
+  }
+  function circle(x, y, r, color, a = 1) { if (LIGERO && ctx.lzListo && r * escala < 9 && r > 0) { punto(x, y, r, color, a); return; } ctx.globalAlpha = a; ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, Math.max(0, r), 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; }
   function ellipse(x, y, rx, ry, color, a = 1) { ctx.globalAlpha = a; ctx.fillStyle = color; ctx.beginPath(); ctx.ellipse(x, y, Math.max(0.01, rx), Math.max(0.01, ry), 0, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; }
   function ring(x, y, rx, ry, color, a, lw) { ctx.globalAlpha = a; ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.beginPath(); ctx.ellipse(x, y, Math.max(0.01, rx), Math.max(0.01, ry), 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; }
   function line(x1, y1, x2, y2, color, a, lw) { ctx.globalAlpha = a; ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.globalAlpha = 1; }
@@ -384,7 +407,7 @@
         c.width = Math.max(1, Math.round(first.naturalWidth / 2)); c.height = Math.max(1, Math.round(first.naturalHeight / 2));
         const x = c.getContext('2d');
         ims.forEach((im, i) => { if (im) { x.globalAlpha = g.layers[i][1]; x.drawImage(im, 0, 0, c.width, c.height); } });
-        return { canvas: c, f: g.f, near: !!g.near, zone: g.zone || null, tile: g.tile || 0, soft: !!g.soft };
+        return { canvas: fija(c), f: g.f, near: !!g.near, zone: g.zone || null, tile: g.tile || 0, soft: !!g.soft };
       }).filter(Boolean);
     });
     return null;
@@ -435,7 +458,9 @@
      espejo (la columna del borde queda junto al borde: no hay corte) y edgeShade la oscurece hacia afuera, para que se
      lea como el final del tramo y no como más camino. Solo el lado que de verdad asoma en pantalla. */
   const paintedWorld = (W) => !!(W.scenes && W.scenes.length && W.scenes.every((S) => depthCfg(S)));
-  const sideOut = (G, l, r) => [l - G.cam.x > 0.5, G.cam.x + G.view.w - r > 0.5];
+  let enLosetas = false;   // V116.4: en este cuadro el mundo pintado salió por losetas (con sus velos ya puestos)
+  let horno = false;   // V116.4: se está pintando una loseta (fija al mundo): los lados van siempre y nada late
+  const sideOut = (G, l, r) => horno ? [true, true] : [l - G.cam.x > 0.5, G.cam.x + G.view.w - r > 0.5];
   function mirrorSides(G, im, A, dx, k, y1, sh, sy, V) {
     const ssx = im.naturalWidth / A.width, ssy = im.naturalHeight / A.pageH, dw = A.width * k, out = sideOut(G, dx, dx + dw);
     for (const side of [-1, 1]) {
@@ -486,7 +511,7 @@
       const r = 8 + rnd(k, 47) * 9;
       puff(x, px + rnd(k, 53) * 8, -3 - rnd(k, 59) * 7 + r * 0.35, r, 0.62 + rnd(k, 61) * 0.25);
     }
-    cloudCv = { c, x1, x2 };
+    cloudCv = { c: fija(c), x1, x2 };
     return cloudCv;
   }
   /* V60.1 · Cielo arriba de la primera lámina de Parafalls. Al empezar, la cámara se asoma ~56 u por encima del dibujo
@@ -530,7 +555,7 @@
     const fade = x.createLinearGradient(0, 0, 0, TOP_ROWS);
     fade.addColorStop(0, 'rgba(0,0,0,1)'); fade.addColorStop(ys(TOP_UP), 'rgba(0,0,0,1)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
     x.fillStyle = fade; x.fillRect(0, 0, TOP_COLS, TOP_ROWS);
-    t = c; topCapCache.set(im, t);
+    t = fija(c); topCapCache.set(im, t);
     return t;
   }
   function drawTopCap(G, sc, cfg, V) {
@@ -639,21 +664,74 @@
       fade.addColorStop(0, 'rgba(6,10,20,0.75)'); fade.addColorStop(1, 'rgba(6,10,20,0)');
       x.fillStyle = fade; x.fillRect(0, 0, 640, 70);
     }
-    depthGroundCache.set(theme, cv);
+    depthGroundCache.set(theme, fija(cv));
     return cv;
   }
   function drawDepthGround(theme, G, x1, y1, x2, y2) {
     const spr = depthGroundSprite(theme);
     if (!spr || x2 <= x1 || y2 <= y1) return;
     ctx.save(); ctx.beginPath(); ctx.rect(x1, y1, x2 - x1, y2 - y1); ctx.clip();
-    const ox = -(((G.cam.x * 0.55) % 640) + 640) % 640;
+    const ox = horno ? -(((x1 % 640) + 640) % 640) + 640 : -(((G.cam.x * 0.55) % 640) + 640) % 640;   // V116.4: en loseta, fijo al mundo
     for (let y = y1; y < y2; y += 320) for (let x = x1 + ox - 640; x < x2; x += 640) ctx.drawImage(spr, x, y);
     ctx.restore();
   }
   function drawDepthArt(G, V) {
     const W = G.world, list = W.scenes.filter((sc) => depthCfg(sc));
     if (!list.length) return false;
+    const last = W.scenes[W.scenes.length - 1];
+    bajoListo = !!depthCfg(last) && !W.schoolMission && !!bajoDe(last) && ropt.depthPages !== false && ready(image(last.map.worldArt.dir + last.map.worldArt.pages[last.map.worldArt.pages.length - 1]));
+    if (mundoPorLosetas(G, V, list)) return true;
+    pintaMundo(G, V, list);
+    /* V100: fuera la capa de ambiente en mosaico (polvo/luciérnagas/plancton) sobre la lámina verdadera; quedan depthFx y DepthLayers. */
+    if (schoolAtNight(W)) gradeNight(V);
+    drawPatioVivo(G, V);   // V96: luz de posada del patio, tras plataformas y personajes
+    return list.length === W.scenes.length;
+  }
+  /* V116.4 · Un mundo pintado (escuela, Submarino, Luna, Cascadas) no cambia mientras se juega: láminas, lados en espejo,
+     sombras, uniones, la noche y las luces del patio van pegados al mundo. Se guarda ya terminado, por losetas, y en cada
+     cuadro solo se copian las que se ven (antes se reescalaba y se volvía a teñir la pantalla entera cada vez: hasta 12 ms). */
+  function mundoPorLosetas(G, V, list) {
+    const W = G.world, m = ctx.getTransform();
+    enLosetas = false;
+    if (!LIGERO || list.length !== W.scenes.length || ropt.depthPages === false || m.b || m.c || !(m.a > 0)) return false;
+    let listas = 0;
+    for (const sc of list) {   // las láminas a la vista (y la que sigue) se piden aquí: así no se sueltan de la memoria
+      if (sc.endY < V.y1 - 2 || sc.startY > V.y2 + 140) continue;
+      const A = sc.map.worldArt, alto = A.pageH * sc.scale * A.px, de = (y) => Math.max(0, Math.min(A.pages.length - 1, Math.floor((y - sc.startY) / alto)));
+      let falta = false;
+      for (let i = de(V.y1); i <= de(V.y2 + 140); i++) if (ready(image(A.dir + A.pages[i]))) listas++; else if (i <= de(V.y2)) falta = true;
+      if (sc.startY <= V.y2 + 2) sc.missingArt = falta;
+    }
+    const k = m.a, clave = 'mundo|' + G.missionId + '|' + W.scenes.map((s) => s.id + s.startY).join() + '|' + k.toFixed(6) + (schoolAtNight(W) ? '|n' : '');
+    LZ.pon(ctx, LZ.capa(clave, 256, 256, true), Math.round(m.e), Math.round(m.f), 0, 0, cw, ch, (x, X, Y, w, h) => {
+      const main = ctx, M = 3; ctx = x; horno = true; faltaLamina = false;
+      try {
+        x.setTransform(k, 0, 0, k, -X, -Y);
+        const v = { x1: (X - M) / k, y1: (Y - M) / k, x2: (X + w + M) / k, y2: (Y + h + M) / k };
+        pintaMundo(G, v, list);
+        if (schoolAtNight(W)) gradeNight(v);
+        drawPatioVivo(G, v);
+        for (const z of W.waters || []) if (z.breach || z.painted) { veloDelMar(z); if (z.sea) hondura(z); }
+      } finally { ctx = main; horno = false; }
+      return !faltaLamina;
+    });
+    enLosetas = true;
+    if (schoolAtNight(W)) LZ.franjas(ctx, 'rgb(4,8,26)', NIGHT_GRADE.sky, 0, 0, m.d * V.y1 + m.f, cw, m.d * (V.y1 + (V.y2 - V.y1) * 0.6) + m.f);
+    return true;
+  }
+  /** El tinte de estar sumergida, según lo hondo (antes teñía la pantalla entera en cada cuadro). */
+  function hondura(z) {
+    const g = ctx.createLinearGradient(0, z.y, 0, z.y + 260);
+    g.addColorStop(0, 'rgba(11,93,120,0.05)'); g.addColorStop(1, 'rgba(11,93,120,0.13)');
+    ctx.fillStyle = g; ctx.fillRect(z.x1, z.y, z.x2 - z.x1, z.y2 - z.y);
+  }
+  let faltaLamina = false;   // a la loseta que se pinta le faltó una lámina: se rehace en el cuadro siguiente
+  function pintaMundo(G, V, list) {
+    const W = G.world;
     const first = W.scenes[0], last = W.scenes[W.scenes.length - 1], B = W.bounds;
+    if (horno) for (const [sc, n, cerca] of [[first, 0, V.y1 < first.startY + 160], [last, -1, V.y2 > last.endY - 160]]) {   // el remate de arriba y lo de abajo salen de la primera y la última lámina
+      const A = cerca && sc.map.worldArt; if (A && !ready(image(A.dir + A.pages[n < 0 ? A.pages.length - 1 : n]))) faltaLamina = true;
+    }
     const c0 = depthCfg(first), c1 = depthCfg(last);
     // Arriba y abajo de las láminas: su propio color de borde (la cámara puede asomarse por encima del inicio).
     // V60.1: con topCap (Parafalls) el remate tapa TOP_UP u arriba de la lámina: el relleno solo hace falta más arriba.
@@ -668,7 +746,6 @@
       ctx.fillStyle = sky; ctx.fillRect(V.x1, V.y1, V.x2 - V.x1, capTop - V.y1 + 1);
       if(W.schoolMission){const A=first.map.worldArt,im=image(A.dir+A.pages[0]),k=first.scale*A.px,dx=first.x0-(A.x0||0)*k;if(ready(im))ctx.drawImage(im,0,0,im.naturalWidth,Math.max(1,im.naturalHeight/A.pageH),dx,V.y1,A.width*k,first.startY-V.y1+1);}
     }
-    bajoListo = !!c1 && !W.schoolMission && !!bajoDe(last) && ropt.depthPages !== false && ready(image(last.map.worldArt.dir + last.map.worldArt.pages[last.map.worldArt.pages.length - 1]));
     if (c1 && V.y2 > last.endY && !bajoListo) { drawDepthGround(last.theme, G, V.x1, last.endY - 1, V.x2, V.y2); }   // V71: suelo texturizado, no banda plana
     for (const sc of list) {
       if (sc.endY < V.y1 - 2 || sc.startY > V.y2 + 2) continue;
@@ -681,7 +758,7 @@
       if (ropt.depthPages !== false) for (let i = from; i <= to; i++) {
         const im = image(A.dir + A.pages[i]);
         if (!ready(im)) {
-          sc.missingArt = true;
+          sc.missingArt = faltaLamina = true;
           const top = Math.max(V.y1, sc.startY + i * dhPage);
           const bottom = Math.min(V.y2, sc.startY + (i + 1) * dhPage);
           if (bottom > top) { drawDepthGround(sc.theme, G, V.x1, top, V.x2, bottom); }   // V71: respaldo texturizado si la lámina no cargó
@@ -722,8 +799,8 @@
         });
         ctx.fillStyle = g; ctx.fillRect(V.x1, yb - 120, V.x2 - V.x1, 270);
       }
-      const groups = ropt.depthFx === false || !cfg.fx.length || A.fxZone === null ? null : depthFx(sc.theme, cfg);
-      if (groups && groups.length && qScale >= 0.78) {   // modo ligero: el arte solo (las capas de ambiente cuestan dibujo)
+      const groups = LIGERO || ropt.depthFx === false || !cfg.fx.length || A.fxZone === null ? null : depthFx(sc.theme, cfg);
+      if (groups && groups.length && qScale >= 0.78 && !horno) {   // modo ligero: el arte solo (las capas de ambiente cuestan dibujo)
         // V58.8.42: `fxZone` (fracciones del alto del tramo) limita el ambiente; en el mar, la franja clara bajo la superficie.
         const fz = A.fxZone || [0, 1], v = G.view, xx1 = Math.max(V.x1, B.x1), xx2 = Math.min(V.x2, B.x2);
         const yy1 = Math.max(V.y1, sc.startY + sc.drawH * fz[0]), yy2 = Math.min(V.y2, sc.startY + sc.drawH * fz[1]);
@@ -771,10 +848,6 @@
         edgeShade(G, l, l + A.width * k, sc === first ? V.y1 : Math.max(V.y1, sc.startY), sc === last ? V.y2 : Math.min(V.y2, sc.endY), V);
       }
     }
-    /* V100: fuera la capa de ambiente en mosaico (polvo/luciérnagas/plancton) sobre la lámina verdadera; quedan depthFx y DepthLayers. */
-    if (schoolAtNight(W)) gradeNight(V);
-    drawPatioVivo(G, V);   // V96: luz de posada del patio, tras plataformas y personajes
-    return list.length === W.scenes.length;
   }
   /* V61 · Horario canónico (posada larga): la escuela se juega de noche, pero sus láminas están pintadas de día. Se
      gradúan aquí («noche americana»: multiplicar por azul y un velo marino), después de las láminas y antes de
@@ -790,6 +863,7 @@
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = NIGHT_GRADE.a; ctx.fillStyle = NIGHT_GRADE.wash; ctx.fillRect(V.x1, V.y1, w, h);
     // Cielo más oscuro arriba del cuadro que abajo: se lee como noche y el piso donde se juega sigue legible.
+    if (horno) { ctx.restore(); return; }   // V116.4: esa parte va con la pantalla, no con el mundo (mundoPorLosetas)
     const gh = Math.max(10, Math.round(h * 0.6));
     const g = cachedDepthGrad('night|' + gh, () => {
       const gr = ctx.createLinearGradient(0, 0, 0, gh);
@@ -813,7 +887,7 @@
     if (!sc) return;
     const y1 = Math.max(V.y1, sc.startY), y2 = Math.min(V.y2, sc.endY);
     if (y2 <= y1) return;
-    const calm = !!ropt.calm;
+    const calm = !!ropt.calm || horno;
     const T = calm ? 0 : (G.world.t || 0);
     ctx.save(); ctx.beginPath(); ctx.rect(V.x1, y1, V.x2 - V.x1, y2 - y1); ctx.clip();
     // reflectores calidos del patio: pozos de luz sobre la fachada, tras la ruta
@@ -832,7 +906,7 @@
       }
     }
     ctx.globalCompositeOperation = 'source-over';
-    if (qScale >= 0.62) {
+    if (qScale >= 0.62 || horno) {
       // guirnalda de focos de la posada cruzando el patio, tras la ruta
       const cols = ['#ffd98a', '#ff9d7a', '#9fe8d8', '#f2b8e6'];
       for (let r = r0; r <= r1; r++) {
@@ -873,7 +947,7 @@
     c.width = ims[0].naturalWidth || ims[0].width; c.height = ims[0].naturalHeight || ims[0].height;
     const x = c.getContext('2d');
     for (const im of ims) x.drawImage(im, 0, 0, c.width, c.height);
-    fused.set(key, c);
+    fused.set(key, fija(c));
     if (fused.size > 8) fused.delete(fused.keys().next().value);
     return c;
   }
@@ -883,6 +957,14 @@
     const x1 = Math.max(dx, clip.x1), y1 = Math.max(dy, clip.y1), x2 = Math.min(dx + dw, clip.x2), y2 = Math.min(dy + dh, clip.y2);
     if (x2 <= x1 || y2 <= y1) return;
     const iw = sw0 || im.naturalWidth || im.width, ih = sh0 || im.naturalHeight || im.height, kx = iw / dw, ky = ih / dh;
+    if (LIGERO && ctx.lzListo) {   // V116.4: la imagen ya a su medida, por tiras; el recorte solo dice qué parte se copia
+      const m = ctx.getTransform();
+      if (!m.b && !m.c && m.a > 0) {
+        LZ.imagen(ctx, im, sx0, sy0, iw, ih, Math.round(m.a * dx + m.e), Math.round(m.d * dy + m.f), Math.round(m.a * dw), Math.round(m.d * dh),
+          { x0: Math.round(m.a * x1 + m.e), y0: Math.round(m.d * y1 + m.f), x1: Math.round(m.a * x2 + m.e), y1: Math.round(m.d * y2 + m.f) }, null, 1, null, !!flip);
+        return;
+      }
+    }
     const sy = sy0 + Math.max(0, (y1 - dy) * ky), sh = Math.min(ih - (sy - sy0), (y2 - y1) * ky);
     const sx = flip ? (dx + dw - x2) * kx : (x1 - dx) * kx, sw = Math.min(iw - sx, (x2 - x1) * kx);
     if (sw <= 0 || sh <= 0) return;
@@ -961,7 +1043,7 @@
       for (let i = 0; i < 9; i++) { const bw = 40 + rnd() * 70, bh = 70 + rnd() * 150; x.fillRect(i * 60 + rnd() * 18, 320 - bh, bw, bh); }
       x.globalAlpha = 1;
     }
-    fallbackCache.set(theme, cv);
+    fallbackCache.set(theme, fija(cv));
     return cv;
   }
   function drawFallbackBand(sc, c, k) {
@@ -997,7 +1079,7 @@
       im.data[k + 3] = 255 * 0.44 * s(i / W / 0.42) * s(j / H / 0.2);
     }
     x.putImageData(im, 0, 0);
-    return (penumbraCv = cv);
+    return (penumbraCv = fija(cv));
   }
   /** La pintura del tramo sigue a los lados en espejo, a la misma escala y sin corte, con la penumbra encima. */
   function drawPanelSides(sc, own, cs) {
@@ -1013,14 +1095,25 @@
   function bandArt(sc, band, layers, camCx, camCy, gdl) {
     // V116.1: `art.byScene` queda en true si la escena de Guadalajara (GdlScene) dibujó la franja; entonces no hay
     // capas del paquete debajo y el horizonte de la V68.1 (medido sobre esas capas) no se dibuja.
+    const pintura = () => {   // V116.4: la pintura del tramo, dónde va y su velo, para ponerla por tiras o por rebanadas
+      const calmo = !!FONDO_CALMO[sc.id] && !ropt.adornos, ar = calmo ? ARENA[sc.id] : null, src = calmo ? ar && ar.src : sc.file, im = src ? image(src) : null;
+      if (!gdl || ropt.adornos || !ready(im) || !NS.GdlScene || !NS.GdlScene.pintura) return null;
+      return NS.GdlScene.pintura({ sc: ar ? { id: ar.zona, startY: band.y1, drawH: band.y2 - band.y1 } : sc, camCx, camCy, view: gdl.view, zoneId: gdl.zoneId, focus: ar ? 0 : null, image: im, imageSrc: src });
+    };
+    const ponPintura = LIGERO && gdl && !ropt.adornos ? (P, clips, alfa) => {
+      if (!P) return false;
+      const vl = [hex(sc.wash), veloDe(sc, gdl)];
+      for (const c of clips) if (!ponTira(P, c, vl, alfa)) return false;
+      art.velo = true; return true;
+    } : null;
     const art = (cs, k = 1) => {
-      art.byScene = false;
+      art.byScene = false; art.velo = false;
       /* V66 · Guadalajara a la hora dorada: solo en esa misión (no por tema: metro/barranca se reusan en
          especiales) la escena procedural sustituye la imagen única oscura. El panel pintado y su overlay
          de los 3 PRO se siguen dibujando encima en drawSceneBands; el metro devuelve false y conserva su
          arte. `ctx` se lee al invocar: en el fundido de unión es el lienzo del reflejo, como antes. */
       const calmo = gdl && !!FONDO_CALMO[sc.id] && !ropt.adornos, ar = calmo ? ARENA[sc.id] : null, src = calmo ? ar && ar.src : sc.file, im = src ? image(src) : null;
-      if (gdl && (!calmo || ready(im)) && NS.GdlScene && NS.GdlScene.drawBand(ctx, { sc: ar ? { id: ar.zona, startY: band.y1, drawH: band.y2 - band.y1 } : sc, band, clips: cs, camCx, camCy, view: gdl.view, t: gdl.t, q: qScale, alpha: k, calm: !!ropt.calm, adornos: !!ropt.adornos, zoneId: gdl.zoneId, focus: ar ? 0 : null, image: ready(im) ? im : null, imageSrc: src })) { art.byScene = true; return; }   // V90 calm
+      if (gdl && (!calmo || ready(im)) && NS.GdlScene && NS.GdlScene.drawBand(ctx, { sc: ar ? { id: ar.zona, startY: band.y1, drawH: band.y2 - band.y1 } : sc, band, clips: cs, camCx, camCy, view: gdl.view, t: gdl.t, q: qScale, alpha: k, calm: !!ropt.calm, adornos: !!ropt.adornos, zoneId: gdl.zoneId, focus: ar ? 0 : null, image: ready(im) ? im : null, imageSrc: src, pon: ponPintura })) { art.byScene = true; return; }   // V90 calm
       let drawn = false;
       if (layers) {
         // Modo ligero: si el bucle ya bajó la resolución (equipo lento), todo el fondo es un solo plano fundido.
@@ -1034,14 +1127,18 @@
       if (!drawn && own && !(sc.artPainted && sc.map.art && sc.map.art.length)) { for (const c of cs) drawBandLayer(own, band, 0.12, camCx, camCy, c); drawn = true; }
       if (!drawn) for (const c of cs) drawFallbackBand(sc, c, k);   // V71: respaldo con textura, nunca color plano silencioso
     };
+    art.pintura = pintura;
     return art;
   }
   /** Velo del tramo: separa la acción del fondo sin apagar el arte (`k` multiplica su opacidad).
       V66: en la misión Guadalajara el velo baja a un tinte cálido mínimo (antes azul 0,28 + shade);
       el metro conserva el suyo. Fuera de esa misión, idéntico a antes. */
+  function veloDe(sc, gdl) {
+    const a = sc.id === 'metro' ? Math.min(0.07, sc.shade * 0.35) : gdl ? Math.min(0.07, sc.shade * 0.8) : sc.theme === 'escuela' ? Math.min(0.12, sc.shade * 0.55) : Math.min(0.42, sc.shade * 0.9 + 0.1);   // V84: la escuela ya trae grado nocturno propio; no apilar otro velo
+    return ropt.contrast ? a * 0.55 : a;   // V100: estaba comido por el comentario; contraste reduce el velo
+  }
   function bandVeil(sc, cs, k = 1, gdl) {
-    let a = sc.id === 'metro' ? Math.min(0.07, sc.shade * 0.35) : gdl ? Math.min(0.07, sc.shade * 0.8) : sc.theme === 'escuela' ? Math.min(0.12, sc.shade * 0.55) : Math.min(0.42, sc.shade * 0.9 + 0.1);   // V84: la escuela ya trae grado nocturno propio; no apilar otro velo
-    if (ropt.contrast) a *= 0.55;   // V100: estaba comido por el comentario; contraste reduce el velo
+    const a = veloDe(sc, gdl);
     for (const c of cs) fillRect(c.x1, c.y1, c.x2 - c.x1, c.y2 - c.y1, hex(sc.wash), a * k);
   }
   /* V59.1.0 · Fundido en la unión de dos franjas (entre dos tramos). Antes, una imagen terminaba en línea recta y la
@@ -1051,7 +1148,32 @@
      no se nota y cuesta la cuarta parte), se recorta con un degradado de opacidad y se compone de un golpe, ampliado al
      píxel más cercano (con tiras eran ~120 llamadas y escalones de brillo). Solo con calidad alta. */
   let fadeCv = null, fadeCx = null;
+  /** V116.4 · Una pintura de la ciudad, por tiras ya reveladas (con su velo puesto), en píxeles enteros. */
+  function ponTira(P, c, velo, alfa = 1) {
+    const m = ctx.getTransform(); if (m.b || m.c) return false;
+    const X = Math.round(m.a * P.E.x + m.e), Y = Math.round(m.d * P.E.y + m.f), iw = P.im.naturalWidth, ih = P.im.naturalHeight;
+    const r = { x0: Math.floor(m.a * c.x1 + m.e), y0: Math.round(m.d * c.y1 + m.f), x1: Math.ceil(m.a * c.x2 + m.e), y1: Math.round(m.d * c.y2 + m.f) };
+    return LZ.imagen(ctx, P.im, 0, 0, iw, ih, X, Y, Math.round(m.a * P.E.w), Math.round(m.d * P.E.h), r, velo, alfa, P.revela);
+  }
+  /** V116.4 · El fundido entre dos pinturas de la ciudad, por rebanadas: la de arriba sigue hacia abajo perdiendo opacidad de
+      5 en 5 px. Antes se pintaba en un lienzo aparte, se recortaba con un degradado y se ponía encima: 3 ms por cuadro y tres
+      pasadas más para la gráfica. Aquí son puras copias. */
+  function fundido(prev, a, F, clip) {
+    const P = prev.art.pintura && prev.art.pintura();
+    if (!P) return false;
+    const m = ctx.getTransform(); if (m.b || m.c) return false;
+    const ya = m.d * a + m.f, alto = m.d * F, y0 = Math.max(0, Math.round(m.d * Math.max(a, clip.y1) + m.f)), y1 = Math.min(ch, Math.round(m.d * Math.min(a + F, clip.y2) + m.f)), vl = [hex(prev.sc.wash), veloDe(prev.sc, prev.gdl)];
+    const paso = Math.max(4, Math.round(alto / 56)), x0 = Math.max(0, Math.floor(m.a * clip.x1 + m.e)), x1 = Math.min(cw, Math.ceil(m.a * clip.x2 + m.e));
+    if (y1 <= y0 || x1 <= x0) return true;
+    const X = Math.round(m.a * P.E.x + m.e), Y = Math.round(m.d * P.E.y + m.f), c = LZ.tiras(P.im, 0, 0, P.im.naturalWidth, P.im.naturalHeight, Math.round(m.a * P.E.w), Math.round(m.d * P.E.h), vl, P.revela);
+    for (let y = y0; y < y1; y += paso) {
+      const t = Math.max(0, Math.min(1, (y + paso / 2 - ya) / alto)), al = 1 - t * t * (3 - 2 * t);
+      if (al > 0.012) LZ.pon(ctx, c, X, Y, x0, y, x1, Math.min(y1, y + paso), c.pinta, al);
+    }
+    return true;
+  }
   function bandCrossfade(prev, a, F, clip) {
+    if (LIGERO && sinEspejo(prev) && fundido(prev, a, Math.min(F, 150), clip)) return;
     const y1 = Math.max(a, clip.y1), y2 = Math.min(a + F, clip.y2), x1 = clip.x1, x2 = clip.x2;
     if (y2 - y1 < 1 || x2 - x1 < 1 || typeof document === 'undefined') return;
     const m = ctx.getTransform();
@@ -1107,7 +1229,7 @@
     const im = image(src);
     if (!ready(im)) return null;
     if (src !== GDL_STRIP || !NS.GdlPaisaje || patchedLayers.has(src)) return im;
-    patchedLayers.set(src, NS.GdlPaisaje.stripSinCatedral(im));
+    patchedLayers.set(src, fija(NS.GdlPaisaje.stripSinCatedral(im)));
     return patchedLayers.get(src) || im;
   }
   const stripPatched = () => !!patchedLayers.get(GDL_STRIP);
@@ -1210,6 +1332,84 @@
     }
   }
 
+  /** El dibujo exacto de la mitad alta de un tramo trazado (y su espejo), con su cornisa, sus rótulos y su sombra. */
+  function pintaPanel(sc, own, V) {
+    for (const r of sc.map.art) {
+      const dx = sc.x0 + r.x * sc.scale, dy = sc.startY + r.y * sc.scale, dw = r.w * sc.scale, dh = r.h * sc.scale;
+      if (!inView(V, dx, dy, dx + dw, dy + dh)) continue;
+      blitCrop(own, dx, dy, dw, dh, r.flip, V);
+      // V58.1 · Capa de cornisas del arte PRO (Guadalajara): pintada en las colisiones reales de este mapa, con el
+      // mismo tinte del fondo. Donde el doble de V58 abrió un corte al centro, la cornisa no se pinta (sería piso falso).
+      const ov = sc.def.overlay ? tintedImage(sc.def.overlay, sc.tint, sceneArtW(sc)) : null;
+      if (ov) {
+        const gaps = (sc.map.seamGaps || []).map((g) => ({ x1: sc.x0 + g.x1 * sc.scale, x2: sc.x0 + g.x2 * sc.scale, y: sc.startY + g.y * sc.scale }))
+          .filter((g) => g.x2 > dx && g.x1 < dx + dw && g.y > dy && g.y < dy + dh);
+        if (gaps.length) {
+          ctx.save(); ctx.beginPath(); ctx.rect(dx, dy, dw, dh);
+          for (const g of gaps) ctx.rect(g.x2, g.y - 40, g.x1 - g.x2, 80);   // sentido contrario: agujero (regla nonzero)
+          ctx.clip();
+        }
+        blitCrop(ov, dx, dy, dw, dh, r.flip, V);
+        if (gaps.length) ctx.restore();
+      }
+      // Rótulos: en la copia espejo se vuelven a pintar al derecho (si no, se leerían al revés).
+      if (r.flip && r.text) {
+        // Los rectángulos están en px del arte original (1 px por unidad de mapa); el lienzo puede estar reducido.
+        const iw = own.naturalWidth || own.width, k = dw / iw, q = iw / r.w;
+        for (const [tx0, ty0, tw0, th0] of r.text) {
+          const tx = tx0 * q, ty = ty0 * q, tw = tw0 * q, th = th0 * q;
+          blitCrop(own, dx + (iw - tx - tw) * k, dy + ty * k, tw * k, th * k, false, V, tx, ty, tw, th);
+        }
+      }
+      if (sc.shade > 0) fillRect(Math.max(dx, V.x1), Math.max(dy, V.y1), Math.min(dx + dw, V.x2) - Math.max(dx, V.x1), Math.min(dy + dh, V.y2) - Math.max(dy, V.y1), hex(sc.wash), sc.shade);
+    }
+  }
+  /* V116.4 · La mitad alta de un tramo trazado, ya terminada: el dibujo, su espejo a los lados con la penumbra, la cornisa,
+     la sombra y —en el primer tramo— el azul del cielo. No cambia mientras se juega y va pegada al mundo, así que se guarda
+     por losetas. El borde de abajo, que se funde con la pintura de la arena, va en una tira aparte con transparencia. */
+  function panelPorLosetas(G, sc, own, split, arriba, V) {
+    const m = ctx.getTransform(), k = m.a, ox = Math.round(m.e), oy = Math.round(m.f), corte = Math.round(k * (split - PIE_FEATHER)), fondo = Math.ceil(k * (split + 2));
+    const clave = 'panel|' + sc.id + '|' + k.toFixed(6) + '|' + sc.x0 + '|' + sc.startY + '|' + arriba, conCielo = arriba < sc.startY, inicio = Math.round(k * sc.startY);
+    const dibujo = (v) => {
+      const r = sc.map.art[0], cy1 = Math.max(v.y1, sc.startY + r.y * sc.scale), cy2 = Math.min(v.y2, split + 2), xl = sc.x0 + 2, xr = sc.x0 + sc.drawW - 2;
+      if (cy2 <= cy1) return;
+      const cs = [];
+      if (v.x1 < xl) cs.push({ x1: v.x1, x2: Math.min(xl, v.x2), y1: cy1, y2: cy2 });
+      if (v.x2 > xr) cs.push({ x1: Math.max(xr, v.x1), x2: v.x2, y1: cy1, y2: cy2 });
+      if (cs.length) drawPanelSides(sc, own, cs);
+      pintaPanel(sc, own, v);
+    };
+    const completo = !sc.def.overlay || !!tintedImage(sc.def.overlay, sc.tint, sceneArtW(sc));   // sin la cornisa aún: se rehace al llegar
+    const pinta = (dy, pie) => (x, X, Y, w, h) => {
+      const main = ctx, y0 = Y + dy, M = 6; ctx = x;
+      try {
+        x.setTransform(k, 0, 0, k, -X, -y0);
+        const v = { x1: (X - M) / k, y1: (y0 - M) / k, x2: (X + w + M) / k, y2: (y0 + h + M) / k };
+        if (conCielo) { if (v.y1 < sc.startY + 20) cieloLiso(sc.startY, v); }
+        else if (inicio >= y0 && inicio < y0 + h) {   // la primera fila, entera: a medio píxel dejaba una rayita de lado a lado
+          x.save(); x.beginPath(); x.rect(v.x1, inicio / k, v.x2 - v.x1, 2 / k); x.clip(); x.translate(0, -1 / k); dibujo({ x1: v.x1, x2: v.x2, y1: v.y1, y2: (inicio + 6) / k }); x.restore();
+        }
+        dibujo(v);
+        if (conCielo && v.y1 < sc.startY + 20 && v.y2 > sc.startY - 2) entradaDelCielo(sc.startY, v);
+        if (pie) {
+          x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'destination-in';
+          const g = x.createLinearGradient(0, k * (split + 2) - y0, 0, corte - y0);
+          g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.4, 'rgba(0,0,0,0.4)'); g.addColorStop(1, 'rgba(0,0,0,1)');
+          x.fillStyle = g; x.fillRect(0, 0, w, h);
+        }
+      } finally { ctx = main; }
+      return completo;
+    };
+    const y0 = (conCielo ? Math.floor(k * Math.max(arriba, V.y1)) : inicio) + oy;
+    LZ.pon(ctx, LZ.capa(clave, 256, 256, true), ox, oy, 0, y0, cw, corte + oy, pinta(0, false));
+    if (corte + oy < ch) LZ.pon(ctx, LZ.capa(clave + '|pie', 256, Math.max(2, fondo - corte), false), ox, corte + oy, 0, corte + oy, cw, fondo + oy, pinta(corte, true));
+  }
+
+  /** ¿El dibujo trazado de este tramo se pone por losetas? (con la cámara derecha y la imagen ya cargada) */
+  function porLosetas(sc) {
+    if (!LIGERO || !sc.artPainted || !sc.map.art || !sc.map.art.length || !conArena(sc) || !sceneSource(sc)) return false;
+    const m = ctx.getTransform(); return !m.b && !m.c && m.a > 0;
+  }
   function drawSceneBands(G, V) {
     const W = G.world, B = W.bounds, v = G.view, camCx = G.cam.x + v.w / 2, camCy = G.cam.y + v.h / 2, T = W.t || 0;
     const n = W.scenes.length;
@@ -1239,6 +1439,7 @@
       let featherBand = null;   // V58.8.39: la franja de la mitad pintada, para fundir después los bordes del panel
       let pie = null;           // V116.3: la pintura de la arena, para fundir el borde de abajo del dibujo
       let topJoin = null;       // V60: la unión con el tramo de arriba, para fundir también el borde alto del dibujo
+      const losa = porLosetas(sc);   // V116.4: el dibujo ya terminado, por losetas
       const hzs = GDL_HORIZON[sc.id];
       for (const [bi, [a, b, layers]] of bands.entries()) {
         const band = { x1: B.x1 - 80, x2: B.x2 + 80, y1: a, y2: b };
@@ -1247,11 +1448,12 @@
         const art = bandArt(sc, band, layers, camCx, camCy, gdl);
         const prev = above; above = { art, sc, y2: b, painted, gdl };
         const lados = painted && conArena(sc);
-        if (traced && bi > 0 && conArena(sc)) pie = (cs) => { art(cs); bandVeil(sc, cs, 1, gdl); };
+        if (losa && lados) { pie = null; if (i > 0 && a === y1) topJoin = { prev, a, fade: Math.min(110, (b - a) * 0.2), gdl }; continue; }   // V116.4: panelPorLosetas
+        if (traced && bi > 0 && conArena(sc) && !losa) pie = (cs) => { art(cs); bandVeil(sc, cs, 1, gdl); };
         if (i > 0 && a === y1) topJoin = { prev, a, fade: Math.min(110, (b - a) * 0.2), gdl };
-        if (b < V.y1 || a > V.y2) continue;
+        if (b < V.y1 || (losa && bi > 0 ? a - PIE_FEATHER - 1 : a) > V.y2) continue;
         // V116.3: cada franja sigue 2 u bajo la siguiente (que se pinta encima); al ras, el suavizado de los dos bordes dejaba una rayita de lado a lado.
-        const clip = { x1: Math.max(V.x1, band.x1), y1: Math.max(V.y1, a), x2: Math.min(V.x2, band.x2), y2: Math.min(V.y2, b + (bi < bands.length - 1 || G.world.scenes[i + 1] ? 2 : 0)) };
+        const clip = { x1: Math.max(V.x1, band.x1), y1: Math.max(V.y1, losa && bi > 0 ? a - PIE_FEATHER - 1 : a), x2: Math.min(V.x2, band.x2), y2: Math.min(V.y2, b + (bi < bands.length - 1 || G.world.scenes[i + 1] ? 2 : 0)) };
         if (clip.x2 <= clip.x1 || clip.y2 <= clip.y1) continue;
         const clips = painted
           ? [{ x1: clip.x1, y1: clip.y1, x2: Math.min(clip.x2, sc.x0 + 2), y2: clip.y2 }, { x1: Math.max(clip.x1, sc.x0 + sc.drawW - 2), y1: clip.y1, x2: clip.x2, y2: clip.y2 }].filter((c) => c.x2 > c.x1)   // V116.3: 2 u bajo la lámina; al ras quedaba una rayita vertical
@@ -1260,7 +1462,7 @@
         // V116.1: solo si la franja salió de las capas del paquete. Con la escena de Guadalajara de la línea 116 (cada
         // tramo con su imagen y sus hitos) los monumentos caían encima de fachadas y de la catedral pintada.
         const hz = hzs && hzs[bi];
-        const paint = lados ? (cs) => drawPanelSides(sc, own, cs) : hz ? (cs) => { art(cs); if (!art.byScene) drawGdlHorizon(sc, hz, band, cs, camCx, camCy, T); bandVeil(sc, cs, 1, gdl); } : (cs) => { art(cs); bandVeil(sc, cs, 1, gdl); };
+        const paint = lados ? (cs) => drawPanelSides(sc, own, cs) : hz ? (cs) => { art(cs); if (!art.byScene) drawGdlHorizon(sc, hz, band, cs, camCx, camCy, T); if (!art.velo) bandVeil(sc, cs, 1, gdl); } : (cs) => { art(cs); if (!art.velo) bandVeil(sc, cs, 1, gdl); };
         paint(clips);
         if (painted && !lados) featherBand = { paint, y1: clip.y1, y2: clip.y2 };   // V116.3: con la pintura seguida a los lados no hay borde que fundir
         // Unión con la franja de arriba (cambio de arte entre tramos o entre mitades).
@@ -1283,35 +1485,8 @@
       }
       // Niveles con arte pintado: la mitad alta muestra el dibujo exacto (y su espejo), porque la colisión se trazó encima.
       if (sc.artPainted && own && sc.map.art) {
-        for (const r of sc.map.art) {
-          const dx = sc.x0 + r.x * sc.scale, dy = sc.startY + r.y * sc.scale, dw = r.w * sc.scale, dh = r.h * sc.scale;
-          if (!inView(V, dx, dy, dx + dw, dy + dh)) continue;
-          blitCrop(own, dx, dy, dw, dh, r.flip, V);
-          // V58.1 · Capa de cornisas del arte PRO (Guadalajara): pintada en las colisiones reales de este mapa, con el
-          // mismo tinte del fondo. Donde el doble de V58 abrió un corte al centro, la cornisa no se pinta (sería piso falso).
-          const ov = sc.def.overlay ? tintedImage(sc.def.overlay, sc.tint, sceneArtW(sc)) : null;
-          if (ov) {
-            const gaps = (sc.map.seamGaps || []).map((g) => ({ x1: sc.x0 + g.x1 * sc.scale, x2: sc.x0 + g.x2 * sc.scale, y: sc.startY + g.y * sc.scale }))
-              .filter((g) => g.x2 > dx && g.x1 < dx + dw && g.y > dy && g.y < dy + dh);
-            if (gaps.length) {
-              ctx.save(); ctx.beginPath(); ctx.rect(dx, dy, dw, dh);
-              for (const g of gaps) ctx.rect(g.x2, g.y - 40, g.x1 - g.x2, 80);   // sentido contrario: agujero (regla nonzero)
-              ctx.clip();
-            }
-            blitCrop(ov, dx, dy, dw, dh, r.flip, V);
-            if (gaps.length) ctx.restore();
-          }
-          // Rótulos: en la copia espejo se vuelven a pintar al derecho (si no, se leerían al revés).
-          if (r.flip && r.text) {
-            // Los rectángulos están en px del arte original (1 px por unidad de mapa); el lienzo puede estar reducido.
-            const iw = own.naturalWidth || own.width, k = dw / iw, q = iw / r.w;
-            for (const [tx0, ty0, tw0, th0] of r.text) {
-              const tx = tx0 * q, ty = ty0 * q, tw = tw0 * q, th = th0 * q;
-              blitCrop(own, dx + (iw - tx - tw) * k, dy + ty * k, tw * k, th * k, false, V, tx, ty, tw, th);
-            }
-          }
-          if (sc.shade > 0) fillRect(Math.max(dx, V.x1), Math.max(dy, V.y1), Math.min(dx + dw, V.x2) - Math.max(dx, V.x1), Math.min(dy + dh, V.y2) - Math.max(dy, V.y1), hex(sc.wash), sc.shade);
-        }
+        if (losa) panelPorLosetas(G, sc, own, split, i === 0 ? y1 : sc.startY, V);
+        else pintaPanel(sc, own, V);
         // V58.8.39: el fondo de los lados entra unos px en el panel con un degradado (antes, un corte recto y duro).
         // Cuesta ~3 ms por cuadro en un equipo sin aceleración: si el bucle bajó la calidad (equipo lento), se omite.
         if (featherBand) {   // V71: costura del panel fundida también en calidad baja
@@ -1323,7 +1498,8 @@
         if (pie && split - PIE_FEATHER < V.y2 && split > V.y1) featherStrip(Math.max(B.x1 - 80, V.x1), Math.min(B.x2 + 80, V.x2), Math.max(split - PIE_FEATHER, V.y1), split + 2, true, pie, PIE_FEATHER);
         // V60: el borde de arriba del primer tramo de Guadalajara también se funde con el cielo (antes, una línea recta
         // entre el atardecer morado de drawBackdrop y el cielo azul del dibujo, a la vista al empezar el mundo).
-        if (i === 0 && conArena(sc)) bancoDeNubes(sc.startY, V, T);   // V116.3: cielo de día y nubes pintadas en lugar de la bruma morada
+        if (i === 0 && losa && V.y1 < sc.startY) nubesDeDia(sc.startY, V, T);
+        if (i === 0 && conArena(sc)) bancoDeNubes(sc.startY, V, T, losa);   // V116.3: cielo de día y nubes pintadas en lugar de la bruma morada
         else if (i === 0 && sc.theme === 'guadalajara') topHaze(sc.startY + sc.map.art[0].y * sc.scale, V, gdl);
         // V60: en los demás tramos de Guadalajara con dibujo trazado (Centro Histórico, Los Portales), el dibujo se pinta
         // después de las franjas y tapaba el fundido con el tramo de arriba: quedaba un corte recto a lo ancho del
@@ -1355,10 +1531,20 @@
      y un banco de nubes cubre la línea donde empieza el dibujo. */
   const NUBES_SRC = 'assets/scenes/guadalajara_pro_v2/nubes_guadalajara.webp';
   const NUBES = [[0, 604, 657, 224], [0, 331, 458, 269], [464, 331, 435, 226]], BANCO = [0, 0, 970, 327];   // [x, y, ancho, alto] en su hoja
-  function cieloDeDia(y0, V, T) {
+  function cieloLiso(y0, V) {
+    if (V.y1 >= y0 + 3) return;
     const g = ctx.createLinearGradient(0, y0 - 300, 0, y0);
     g.addColorStop(0, '#2f86d8'); g.addColorStop(0.6, '#55b0f0'); g.addColorStop(1, '#7fd0ff');
     ctx.fillStyle = g; ctx.fillRect(V.x1, V.y1, V.x2 - V.x1, y0 + 3 - V.y1);
+  }
+  /** La primera línea del dibujo entra desde el cielo, sin corte. */
+  function entradaDelCielo(y0, V) {
+    const g = ctx.createLinearGradient(0, y0, 0, y0 + 14);
+    g.addColorStop(0, '#7fd0ff'); g.addColorStop(1, 'rgba(127,208,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(V.x1, y0 - 1, V.x2 - V.x1, 15);
+  }
+  function cieloDeDia(y0, V, T) { cieloLiso(y0, V); nubesDeDia(y0, V, T); }
+  function nubesDeDia(y0, V, T) {
     const im = image(NUBES_SRC);
     if (!ready(im)) return;
     const cx = (V.x1 + V.x2) / 2, paso = 460, o = cx * 0.35 + (ropt.calm ? 0 : T * 5);   // más lejanas que el dibujo: siguen en parte a la cámara
@@ -1369,11 +1555,9 @@
     }
     ctx.globalAlpha = 1;
   }
-  function bancoDeNubes(y0, V, T) {
+  function bancoDeNubes(y0, V, T, listo) {
     if (V.y1 > y0 + 40) return;
-    const g = ctx.createLinearGradient(0, y0, 0, y0 + 14);   // la primera línea del dibujo entra desde el cielo, sin corte
-    g.addColorStop(0, '#7fd0ff'); g.addColorStop(1, 'rgba(127,208,255,0)');
-    ctx.fillStyle = g; ctx.fillRect(V.x1, y0 - 1, V.x2 - V.x1, 15);
+    if (!listo) entradaDelCielo(y0, V);   // V116.4: `listo`, ya viene en las losetas del dibujo
     const im = image(NUBES_SRC);
     if (!ready(im)) return;
     const [bx, by, bw, bh] = BANCO, w = 540, h = w * bh / bw, paso = w * (1 - 118 / bw), o = ropt.calm ? 0 : Math.sin(T * 0.05) * 30;   // los lados de la hoja vienen fundidos en 118 px: ahí se enciman
@@ -1679,7 +1863,7 @@
 
   function drawBackdrop(G, V) {
     const top = G.world.scenes[0];
-    if (conArena(top) && G.missionId === 'guadalajara') { if (V.y1 < top.startY) cieloDeDia(top.startY, V, G.world.t || 0); }
+    if (conArena(top) && G.missionId === 'guadalajara') { if (V.y1 < top.startY && !porLosetas(top)) cieloDeDia(top.startY, V, G.world.t || 0); }
     else if (top.theme === 'guadalajara' && V.y1 < top.startY) {
       const sky = image('assets/parallax/guadalajara_v584/00_cielo_atardecer.webp');
       const h = top.startY - V.y1;
@@ -1775,7 +1959,7 @@
     const ok = painter(c.getContext('2d'), c.width, c.height);
     if (ok === false) return null; // depende de una imagen que aún no carga: se reintenta
     c._noMirror = sc.bg === 'metro';
-    bgCache.set(sc.bg, c);
+    bgCache.set(sc.bg, fija(c));
     return c;
   }
   /* ---------- Fondos procedurales de los niveles nuevos ---------- */
@@ -2296,7 +2480,7 @@
       x.globalCompositeOperation = 'source-in'; x.fillStyle = '#1c1220'; x.fillRect(0, 0, w, h);
       c.f = f;
       while (wallSils.size > 140) wallSils.delete(wallSils.keys().next().value);
-      wallSils.set(im.src, c);
+      wallSils.set(im.src, fija(c));
     }
     return c;
   }
@@ -2396,7 +2580,7 @@
       mistSprite = document.createElement('canvas'); mistSprite.width = 128; mistSprite.height = 48;
       const x = mistSprite.getContext('2d'), g = x.createRadialGradient(64, 24, 2, 64, 24, 24);
       g.addColorStop(0, 'rgba(218,228,238,1)'); g.addColorStop(0.55, 'rgba(218,228,238,0.45)'); g.addColorStop(1, 'rgba(218,228,238,0)');
-      x.setTransform(2.6, 0, 0, 1, -64 * 1.6, 0); x.fillStyle = g; x.fillRect(0, 0, 128, 48);
+      x.setTransform(2.6, 0, 0, 1, -64 * 1.6, 0); x.fillStyle = g; x.fillRect(0, 0, 128, 48); fija(mistSprite);
     }
     const cy = (V.y1 + V.y2) / 2, cx = (V.x1 + V.x2) / 2;
     const j0 = Math.floor(((V.y1 - cy) / par + cy) / period) - 1, j1 = Math.ceil(((V.y2 - cy) / par + cy) / period) + 1;
@@ -2469,7 +2653,7 @@
       h = document.createElement('canvas'); h.width = Math.ceil(c.width / 2); h.height = Math.ceil(c.height / 2);
       h.getContext('2d').drawImage(c, 0, 0, h.width, h.height);
     }
-    NEAR_ART[kind] = h;
+    NEAR_ART[kind] = fija(h);
     return h;
   }
   const nearSets = new WeakMap();
@@ -3326,7 +3510,7 @@
         fc.setTransform(1, 0, 0, 1, -x0, -y0);
         const main = ctx; ctx = fc;
         try { paintRoomFrame(r, G, idn); } finally { ctx = main; }
-        roomFrameCache.set(key, cv);
+        roomFrameCache.set(key, fija(cv));
         while (roomFrameCache.size > 6) roomFrameCache.delete(roomFrameCache.keys().next().value);
       } catch (e) { cv = null; }
     }
@@ -3362,7 +3546,7 @@
       fc.setTransform(sc, 0, 0, sc, -sc * r.x1, -sc * r.y1);
       const main = ctx; ctx = fc;
       try { paintRoomFrame(r, G, idn); } finally { ctx = main; }
-      roomCombinedCache.set(key, cv);
+      roomCombinedCache.set(key, fija(cv));
       while (roomCombinedCache.size > 6) roomCombinedCache.delete(roomCombinedCache.keys().next().value);
       return cv;
     } catch (e) { return null; }
@@ -3450,9 +3634,22 @@
      textura coincide con la línea de colisión: lo que ves es exactamente donde pisas. */
   const SKIN_DIR = 'assets/platforms/';
   const SKIN_H = { floor: 24, side: 20, stair: 11, moving: 17, crumble: 17, room: 22, plank: 13 };
+  const pieles = new Map();   // plataformas de textura ya armadas, por medida
   function drawSkinned(skin, x1, x2, y, H, alpha = 1, yJit = 0) {
     const meta = NS.ART && NS.ART.SKINS[skin], im = image(SKIN_DIR + skin + '.png');
-    if (!meta || !ready(im)) return false;
+    if (!meta || !ready(im)) { faltaPiel = true; return false; }
+    if (LIGERO && ctx.lzListo && MK === escala) {   // V116.4: las que se mueven, tiemblan o se caen: armadas una vez y puestas de una pieza
+      const M = 4, W = Math.round((x2 - x1) * MK), k = skin + '|' + W + '|' + H + '|' + MK; let c = pieles.get(k);
+      if (!c) {
+        if (pieles.size > 160) pieles.clear();
+        const main = ctx, alto = Math.ceil((H * 1.1 + 12) * MK) + 2 * M; c = LZ.fija(document.createElement('canvas')); c.width = W + Math.ceil(4 * MK) + 2 * M; c.height = alto;
+        c.sube = meta[2] * H / meta[1] * MK + M; ctx = c.getContext('2d');
+        try { ctx.setTransform(MK, 0, 0, MK, M, Math.round(c.sube)); drawSkinned(skin, 0, W / MK, 0, H); } finally { ctx = main; }
+        pieles.set(k, c);
+      }
+      LZ.clava(ctx, c, x1 - M / MK, y + yJit - Math.round(c.sube) / MK, alpha);
+      return true;
+    }
     const sw = meta[0], sh = meta[1], top = meta[2], s = H / sh, w = x2 - x1, dy = y - top * s + yJit;
     ctx.globalAlpha = 0.2 * alpha; ctx.fillStyle = '#000'; ctx.fillRect(x1 + 3, y + 3 + yJit, w, H * 0.72); // sombra de profundidad
     ctx.globalAlpha = alpha;
@@ -3612,6 +3809,134 @@
     }
   }
 
+  /** Una plataforma con todo lo suyo (ménsulas, piel, tablones, lona…). */
+  function pintaPlataforma(p, sc, G, V, T) {
+    if(G.world.schoolMission && p.hidden && p.scene===2 && p.y>G.world.street.y1-390 && p.region==='main'){if(!drawSkinned('concrete',p.x1,p.x2,p.y,20))fillRect(p.x1,p.y,p.x2-p.x1,15,'#817b73');return;}
+    if (p.shore) {
+      if (!drawSkinned('plank', p.x1, p.x2, p.y, 11)) fillRect(p.x1,p.y,p.w,9,'#957147');
+      for (let x = p.x1 + 28; x < p.x2; x += 76) {
+        fillRect(x, p.y + 9, 7, 32, '#735438'); line(x+3,p.y+30,x+24,p.y+9,'#856a46',.95,4);
+      }
+      return;
+    }
+    if (p.hidden && sc && sc.theme === 'guadalajara' && !sc.missingArt) {
+      for (const br of p.brackets || []) {
+        if (br.x < V.x1 - 25 || br.x > V.x2) continue;
+        fillRect(br.x, p.y + 7, 6, br.low - p.y - 7, '#795f52', .94);
+        fillRect(br.x, p.y + 7, 2, br.low - p.y - 7, '#d7b48a', .9);
+        line(br.x + 4, Math.min(br.low - 2,p.y + 29), br.x + 24, p.y + 7,'#8c715b',.94,3);
+      }
+      const tile = sc.id === 'portales' ? 'stone_slim' : 'tiles_a';
+      if (!drawSkinned(tile, p.x1, p.x2, p.y, p.kind === 'stair' ? 6 : 10)) fillRect(p.x1,p.y,p.w,7,'#ad7757');
+      return;
+    }
+    /* V76: repisas pintadas de la estación orbital con filo claro pisable (como V72/V73). */
+    if (p.secret && p.roomIdentity === 'estacion' && p.painted) {
+      fillRect(p.x1, p.y - 1.5, p.x2 - p.x1, 3.4, '#d8fbff', 0.95);
+      fillRect(p.x1, p.y + 2, p.x2 - p.x1, 2, '#5ec8d8', 0.55);
+      line(p.x1 + 6, p.y + 4, p.x1 + 16, p.y + 17, '#9ef7ff', 0.6, 2.4);
+      line(p.x2 - 6, p.y + 4, p.x2 - 16, p.y + 17, '#9ef7ff', 0.6, 2.4);
+      return;
+    }
+    if (p.hidden && !(sc && sc.missingArt)) return; // cornisa pintada en el propio fondo
+    const x = p.x1, y = p.y, w = p.x2 - p.x1, h = p.h || 12;
+    if(p.schoolFurniture&&schoolMaterial(p.schoolFurniture==='archivo'?'wood_shelf':p.schoolFurniture==='laboratorio'?'lab_top':'locker_top',x,y,w,p.drop?9:15)){if(p.drop){line(x+3,y+2,x+w-3,y+2,'#f0d8a0',.6,1);}return;}
+    /* V76: plataforma de cuarto con el material de su identidad (fuera tablón de madera en la Luna). */
+    if (p.roomIdentity && !p.secret) { drawRoomPlatform(p, roomIdentity(p.roomIdentity)); return; }
+    if (p.kind === 'bounce') { if (p.artPainted) drawPaintedBounce(p, G); else if (p.umbrella) drawUmbrella(p, T, G); else drawAwning(p, T); return; }
+    if (p.kind === 'pigeon') { if (p.look) drawLookPlatform(p, T, G); else drawPigeon(p, T); return; }
+    if (p.kind === 'crumble') { drawCrumble(p, T); return; }
+    if (p.kind === 'belt') { drawBelt(p, T); return; }
+    if (p.look === 'losa') { drawLosa(p, T); return; }   // V58.7: losas a flor de agua del santuario secreto
+    if (p.kind === 'thin' && p.look === 'puente-cuerda') {
+      // V116 · Puente de cuerdas de la Barranca: tablones colgando de dos cuerdas con
+      // catenaria, postes en los extremos y balanceo suave (la colisión no se mueve).
+      const sway = Math.sin(T * 1.3 + p.x1 * 0.01) * 2.2;
+      const sag = Math.min(26, w * 0.10);
+      for (const px of [x + 4, x + w - 4]) {
+        fillRect(px - 3, y - 34, 6, 40, '#5c4028');
+        fillRect(px - 5, y - 38, 10, 6, '#7a5639');
+      }
+      ctx.save(); ctx.strokeStyle = '#c9a86a'; ctx.lineWidth = 3;
+      for (const dy of [-30, 2]) {
+        ctx.beginPath(); ctx.moveTo(x + 4, y + dy);
+        ctx.quadraticCurveTo(x + w / 2, y + dy + sag + sway, x + w - 4, y + dy); ctx.stroke();
+      }
+      ctx.restore();
+      const nT = Math.max(4, Math.floor(w / 26));
+      for (let i = 0; i < nT; i++) {
+        const t = (i + 0.5) / nT, u = 1 - t;
+        const px = u * u * (x + 4) + 2 * u * t * (x + w / 2) + t * t * (x + w - 4);
+        const py = u * u * y + 2 * u * t * (y + sag + sway) + t * t * y;
+        fillRR(px - 11, py, 22, 6, 2, i % 2 ? '#8a6238' : '#9a7040');
+        line(px, py - 26 + (sag * 0.4) * Math.sin(t * Math.PI), px, py, '#c9a86a', 0.85, 2);
+      }
+      return;
+    }
+    if (p.kind === 'thin') {
+      // V51: tablón con la misma textura de madera que el resto del arte (tablas de wood_table) + ménsulas.
+      line(x + 8, y + 6, x + 18, y + 22, '#3b2a1d', 0.9, 3);
+      line(x + w - 8, y + 6, x + w - 18, y + 22, '#3b2a1d', 0.9, 3);
+      if (drawSkinned('plank', x, x + w, y, SKIN_H.plank)) return;
+      fillRR(x, y, w, h, 3, '#7a5639');
+      fillRect(x, y, w, 3, '#c49a6c');
+      for (let tx = x + 22; tx < x + w - 6; tx += 26) line(tx, y + 2, tx, y + h - 1, '#3b2a1d', 0.5, 1);
+      return;
+    }
+    const room = p.region !== 'main';
+    const skin = room ? (p.theme === 'alcantarilla' ? 'stone_moss' : 'concrete') : (p.skin || (sc && sc.skin) || (p.theme === 'escuela' ? 'concrete' : 'stone_rocks'));
+    if (p.kind === 'stair') { drawStep(p, skin); return; }
+    if (p.kind === 'moving' && p.look) { drawLookPlatform(p, T, G); drawMoverTelegraph(p, T, G); return; }
+    if (p.kind === 'moving') {
+      if (drawSkinned('hazard', x, x + w, y, SKIN_H.moving)) { line(x + 7, y + SKIN_H.moving + 1, x + w - 7, y + SKIN_H.moving + 1, '#9fffe8', 0.45, 1); drawMoverTelegraph(p, T, G); return; }
+    } else if (drawSkinned(skin, x, x + w, y, room ? SKIN_H.room : p.sector ? SKIN_H.side : SKIN_H.floor)) return;
+    // Respaldo si la textura aún no carga.
+    const school = p.theme === 'escuela' || p.theme === 'sotano';
+    const moving = p.kind === 'moving';
+    const base = school ? (moving ? '#416d70' : '#466078') : (moving ? '#8d5639' : '#584652');
+    const topc = school ? (moving ? '#9ce9b0' : '#d5e5cb') : (moving ? '#ffd38a' : '#e7c18c');
+    fillRR(x + 3, y + h * 0.55, w, h * 0.9, 5, '#03080d', 0.42);
+    fillRR(x, y, w, h, Math.min(5, h * 0.25), base);
+    fillRR(x, y, w, Math.max(3, h * 0.24), 3, topc);
+  }
+  /* V116.4 · Una plataforma quieta es siempre el mismo dibujo: sombra, piel en tres o más pedazos, ménsulas, filo claro y
+     brillo (hasta veinte trazos). Con el lienzo del procesador se guarda entera la primera vez que asoma y de ahí en
+     adelante sale de un golpe. Las que se mueven, rebotan, se rompen o llevan algo animado se siguen dibujando aparte. */
+  const TODO = { x1: -1e9, x2: 1e9, y1: -1e9, y2: 1e9 }, VIVAS = new Set(['bounce', 'pigeon', 'crumble', 'belt', 'moving']);
+  let faltaPiel = false;
+  const selladas = new Set();
+  function plataformaSellada(p, sc, G) {
+    if (debug || VIVAS.has(p.kind) || p.look || p.secret || p.roomIdentity || p.schoolFurniture) return false;
+    if (p.hidden && !p.shore && !(sc && (sc.missingArt || sc.theme === 'guadalajara' || (G.world.schoolMission && p.scene === 2 && p.y > G.world.street.y1 - 390 && p.region === 'main')))) return false;
+    let e = p.lzSello;
+    if (!e || e.k !== MK || e.x1 !== p.x1 || e.x2 !== p.x2 || e.y !== p.y || e.falta !== !!(sc && sc.missingArt) || e.ad !== ropt.adornos) {
+      let bajo = p.y + 48; for (const b of p.brackets || []) bajo = Math.max(bajo, b.low + 3);
+      const X = Math.floor(MK * (p.x1 - 8)), Y = Math.floor(MK * (p.y - 16)), w = Math.ceil(MK * (p.x2 + 28)) - X, h = Math.ceil(MK * bajo) - Y;
+      if (w > 4000 || h > 1600 || w * h > 3e6) return false;
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const main = ctx, x = c.getContext('2d'); ctx = x; faltaPiel = false;
+      try { x.setTransform(MK, 0, 0, MK, -X, -Y); pintaPlataforma(p, sc, G, TODO, 0); if (conFilo(p, G)) pintaFilo(p); if (conBrillo(p, G)) pintaBrillo(p, finishPalette(G), TODO); } finally { ctx = main; }
+      if (faltaPiel) return false;   // la textura aún no llega: directo, y se guarda cuando esté
+      const im = x.getImageData(0, 0, w, h).data; let a = 0, b = h - 1;   // solo los renglones con dibujo
+      const vacio = (j) => { for (let i = j * w * 4 + 3, f = i + w * 4; i < f; i += 4) if (im[i]) return false; return true; };
+      while (a < h && vacio(a)) a++; while (b > a && vacio(b)) b--;
+      let r = null;
+      if (a < h) { r = document.createElement('canvas'); r.width = w; r.height = b - a + 1; LZ.dibuja.call(r.getContext('2d'), c, 0, a, w, b - a + 1, 0, 0, w, b - a + 1); }
+      e = p.lzSello = { k: MK, falta: !!(sc && sc.missingArt), ad: ropt.adornos, x1: p.x1, x2: p.x2, y: p.y, c: r, X, Y: Y + a, w, h: b - a + 1, visto: 0 }; selladas.add(p);
+    }
+    e.visto = frameNumber;
+    if (e.c) LZ.dibuja.call(ctx, e.c, e.X / MK, e.Y / MK, e.w / MK, e.h / MK);
+    return true;
+  }
+  /** Suelta las plataformas que llevan rato sin salir en pantalla. */
+  function limpiaSelladas() { for (const p of selladas) if (!p.lzSello || p.lzSello.visto < frameNumber - 900) { p.lzSello = null; selladas.delete(p); } }
+  const hecha = (p) => !!p.lzSello && p.lzSello.visto === frameNumber;   // en este cuadro ya salió con su filo y su brillo
+  function conFilo(p, G) {
+    // V73: filo también en cornisas pintadas y en andén-refugio/pasarela del Metro;
+    // nunca sobre la vía (ahí el filo prometería piso seguro donde pasa el tren).
+    return !G.room && ['guadalajara', 'metro_l3', 'huentitan'].includes(G.missionId) && !((p.metro && !['anden', 'ledge', 'catwalk'].includes(p.metro)) || p.region !== 'main' || p.kind === 'bounce' || p.kind === 'pigeon');
+  }
+  function pintaFilo(p) { fillRect(p.x1, p.y - 1, p.x2 - p.x1, ropt.adornos ? 3 : 2, '#fff2d8', ropt.adornos ? 0.92 : 0.5); }   // V116.2: brillo fino, no raya blanca
   function drawPlatforms(G, V) {
     const T = G.world.t;
     // V66 · Guadalajara: cuerpos de anclaje bajo cada plataforma (primera pasada, antes de las superficies).
@@ -3621,103 +3946,15 @@
       const sc = p.scene >= 0 ? G.world.scenes[p.scene] : null;
       if (debug && (p.painted || p.hidden)) { line(p.x1, p.y, p.x2, p.y, p.drop ? '#ff44ed' : '#45ff9a', 0.95, 2); if (p.hidden) continue; }
       if (p.metro) continue;   // V64.2: vías, vía muerta, pasarela, andenes y techos de tren los dibuja drawMetro
-      if(G.world.schoolMission && p.hidden && p.scene===2 && p.y>G.world.street.y1-390 && p.region==='main'){if(!drawSkinned('concrete',p.x1,p.x2,p.y,20))fillRect(p.x1,p.y,p.x2-p.x1,15,'#817b73');continue;}
-      if (p.shore) {
-        if (!drawSkinned('plank', p.x1, p.x2, p.y, 11)) fillRect(p.x1,p.y,p.w,9,'#957147');
-        for (let x = p.x1 + 28; x < p.x2; x += 76) {
-          fillRect(x, p.y + 9, 7, 32, '#735438'); line(x+3,p.y+30,x+24,p.y+9,'#856a46',.95,4);
-        }
-        continue;
-      }
-      if (p.hidden && sc && sc.theme === 'guadalajara' && !sc.missingArt) {
-        for (const br of p.brackets || []) {
-          if (br.x < V.x1 - 25 || br.x > V.x2) continue;
-          fillRect(br.x, p.y + 7, 6, br.low - p.y - 7, '#795f52', .94);
-          fillRect(br.x, p.y + 7, 2, br.low - p.y - 7, '#d7b48a', .9);
-          line(br.x + 4, Math.min(br.low - 2,p.y + 29), br.x + 24, p.y + 7,'#8c715b',.94,3);
-        }
-        const tile = sc.id === 'portales' ? 'stone_slim' : 'tiles_a';
-        if (!drawSkinned(tile, p.x1, p.x2, p.y, p.kind === 'stair' ? 6 : 10)) fillRect(p.x1,p.y,p.w,7,'#ad7757');
-        continue;
-      }
-      /* V76: repisas pintadas de la estación orbital con filo claro pisable (como V72/V73). */
-      if (p.secret && p.roomIdentity === 'estacion' && p.painted) {
-        fillRect(p.x1, p.y - 1.5, p.x2 - p.x1, 3.4, '#d8fbff', 0.95);
-        fillRect(p.x1, p.y + 2, p.x2 - p.x1, 2, '#5ec8d8', 0.55);
-        line(p.x1 + 6, p.y + 4, p.x1 + 16, p.y + 17, '#9ef7ff', 0.6, 2.4);
-        line(p.x2 - 6, p.y + 4, p.x2 - 16, p.y + 17, '#9ef7ff', 0.6, 2.4);
-        continue;
-      }
-      if (p.hidden && !(sc && sc.missingArt)) continue; // cornisa pintada en el propio fondo
-      const x = p.x1, y = p.y, w = p.x2 - p.x1, h = p.h || 12;
-      if(p.schoolFurniture&&schoolMaterial(p.schoolFurniture==='archivo'?'wood_shelf':p.schoolFurniture==='laboratorio'?'lab_top':'locker_top',x,y,w,p.drop?9:15)){if(p.drop){line(x+3,y+2,x+w-3,y+2,'#f0d8a0',.6,1);}continue;}
-      /* V76: plataforma de cuarto con el material de su identidad (fuera tablón de madera en la Luna). */
-      if (p.roomIdentity && !p.secret) { drawRoomPlatform(p, roomIdentity(p.roomIdentity)); continue; }
-      if (p.kind === 'bounce') { if (p.artPainted) drawPaintedBounce(p, G); else if (p.umbrella) drawUmbrella(p, T, G); else drawAwning(p, T); continue; }
-      if (p.kind === 'pigeon') { if (p.look) drawLookPlatform(p, T, G); else drawPigeon(p, T); continue; }
-      if (p.kind === 'crumble') { drawCrumble(p, T); continue; }
-      if (p.kind === 'belt') { drawBelt(p, T); continue; }
-      if (p.look === 'losa') { drawLosa(p, T); continue; }   // V58.7: losas a flor de agua del santuario secreto
-      if (p.kind === 'thin' && p.look === 'puente-cuerda') {
-        // V116 · Puente de cuerdas de la Barranca: tablones colgando de dos cuerdas con
-        // catenaria, postes en los extremos y balanceo suave (la colisión no se mueve).
-        const sway = Math.sin(T * 1.3 + p.x1 * 0.01) * 2.2;
-        const sag = Math.min(26, w * 0.10);
-        for (const px of [x + 4, x + w - 4]) {
-          fillRect(px - 3, y - 34, 6, 40, '#5c4028');
-          fillRect(px - 5, y - 38, 10, 6, '#7a5639');
-        }
-        ctx.save(); ctx.strokeStyle = '#c9a86a'; ctx.lineWidth = 3;
-        for (const dy of [-30, 2]) {
-          ctx.beginPath(); ctx.moveTo(x + 4, y + dy);
-          ctx.quadraticCurveTo(x + w / 2, y + dy + sag + sway, x + w - 4, y + dy); ctx.stroke();
-        }
-        ctx.restore();
-        const nT = Math.max(4, Math.floor(w / 26));
-        for (let i = 0; i < nT; i++) {
-          const t = (i + 0.5) / nT, u = 1 - t;
-          const px = u * u * (x + 4) + 2 * u * t * (x + w / 2) + t * t * (x + w - 4);
-          const py = u * u * y + 2 * u * t * (y + sag + sway) + t * t * y;
-          fillRR(px - 11, py, 22, 6, 2, i % 2 ? '#8a6238' : '#9a7040');
-          line(px, py - 26 + (sag * 0.4) * Math.sin(t * Math.PI), px, py, '#c9a86a', 0.85, 2);
-        }
-        continue;
-      }
-      if (p.kind === 'thin') {
-        // V51: tablón con la misma textura de madera que el resto del arte (tablas de wood_table) + ménsulas.
-        line(x + 8, y + 6, x + 18, y + 22, '#3b2a1d', 0.9, 3);
-        line(x + w - 8, y + 6, x + w - 18, y + 22, '#3b2a1d', 0.9, 3);
-        if (drawSkinned('plank', x, x + w, y, SKIN_H.plank)) continue;
-        fillRR(x, y, w, h, 3, '#7a5639');
-        fillRect(x, y, w, 3, '#c49a6c');
-        for (let tx = x + 22; tx < x + w - 6; tx += 26) line(tx, y + 2, tx, y + h - 1, '#3b2a1d', 0.5, 1);
-        continue;
-      }
-      const room = p.region !== 'main';
-      const skin = room ? (p.theme === 'alcantarilla' ? 'stone_moss' : 'concrete') : (p.skin || (sc && sc.skin) || (p.theme === 'escuela' ? 'concrete' : 'stone_rocks'));
-      if (p.kind === 'stair') { drawStep(p, skin); continue; }
-      if (p.kind === 'moving' && p.look) { drawLookPlatform(p, T, G); drawMoverTelegraph(p, T, G); continue; }
-      if (p.kind === 'moving') {
-        if (drawSkinned('hazard', x, x + w, y, SKIN_H.moving)) { line(x + 7, y + SKIN_H.moving + 1, x + w - 7, y + SKIN_H.moving + 1, '#9fffe8', 0.45, 1); drawMoverTelegraph(p, T, G); continue; }
-      } else if (drawSkinned(skin, x, x + w, y, room ? SKIN_H.room : p.sector ? SKIN_H.side : SKIN_H.floor)) continue;
-      // Respaldo si la textura aún no carga.
-      const school = p.theme === 'escuela' || p.theme === 'sotano';
-      const moving = p.kind === 'moving';
-      const base = school ? (moving ? '#416d70' : '#466078') : (moving ? '#8d5639' : '#584652');
-      const topc = school ? (moving ? '#9ce9b0' : '#d5e5cb') : (moving ? '#ffd38a' : '#e7c18c');
-      fillRR(x + 3, y + h * 0.55, w, h * 0.9, 5, '#03080d', 0.42);
-      fillRR(x, y, w, h, Math.min(5, h * 0.25), base);
-      fillRR(x, y, w, Math.max(3, h * 0.24), 3, topc);
+      if (LIGERO && ctx.lzListo && plataformaSellada(p, sc, G)) continue;
+      pintaPlataforma(p, sc, G, V, T);
     }
     /* V72 · Filo claro pisable de 3 px en Guadalajara: con el cuerpo a alfa 0,45, la línea que
        se pisa se lee de un vistazo en teléfono, también de noche. */
     if (['guadalajara', 'metro_l3', 'huentitan'].includes(G.missionId) && !G.room) {
       for (const p of G.world.platforms) {
-        // V73: filo también en cornisas pintadas y en andén-refugio/pasarela del Metro;
-        // nunca sobre la vía (ahí el filo prometería piso seguro donde pasa el tren).
-        if ((p.metro && !['anden', 'ledge', 'catwalk'].includes(p.metro)) || p.region !== 'main' || p.kind === 'bounce' || p.kind === 'pigeon') continue;
-        if (p.y < V.y1 - 10 || p.y > V.y2 + 10 || p.x2 < V.x1 || p.x1 > V.x2) continue;
-        fillRect(p.x1, p.y - 1, p.x2 - p.x1, ropt.adornos ? 3 : 2, '#fff2d8', ropt.adornos ? 0.92 : 0.5);   // V116.2: brillo fino, no raya blanca
+        if (p.y < V.y1 - 10 || p.y > V.y2 + 10 || p.x2 < V.x1 || p.x1 > V.x2 || hecha(p) || !conFilo(p, G)) continue;
+        pintaFilo(p);
       }
     }
     /* V84 · Filo claro pisable en la Escuela (como V72 en Guadalajara): las cornisas estan
@@ -3753,7 +3990,7 @@
       im.data[k] = 255; im.data[k + 1] = 233; im.data[k + 2] = 196; im.data[k + 3] = Math.round(255 * Math.pow(u, 1.3) * Math.exp(-w * w));
     }
     x.putImageData(im, 0, 0);
-    return (walkCv = c);
+    return (walkCv = fija(c));
   }
   function walkGlow(p, P) {
     if (!P) return;
@@ -6560,9 +6797,9 @@
     let c=haloCache.get(rgb); if(c)return c;
     c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
     const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,`rgba(${rgb},1)`);g.addColorStop(.45,`rgba(${rgb},.42)`);g.addColorStop(1,`rgba(${rgb},0)`);
-    x.fillStyle=g;x.fillRect(0,0,128,128); while(haloCache.size>24)haloCache.delete(haloCache.keys().next().value); haloCache.set(rgb,c);return c;
+    x.fillStyle=g;x.fillRect(0,0,128,128); while(haloCache.size>24)haloCache.delete(haloCache.keys().next().value); haloCache.set(rgb,fija(c));return c;
   }
-  function drawHalo(x,y,r,rgb,a){ if(r<=0||a<=0)return; ctx.save();ctx.globalAlpha=Math.min(1,a);ctx.drawImage(haloSprite(rgb),x-r,y-r,r*2,r*2);ctx.restore(); }
+  function drawHalo(x,y,r,rgb,a){ if(r<=0||a<=0)return; if(LIGERO&&ctx.lzListo){LZ.sello(ctx,haloSprite(rgb),x-r,y-r,r*2,r*2,Math.min(1,a));return;} ctx.save();ctx.globalAlpha=Math.min(1,a);ctx.drawImage(haloSprite(rgb),x-r,y-r,r*2,r*2);ctx.restore(); }
   function drawMetroLights(G, T, at, k, alpha=1, M) {
     const W = G.world; M = M || W.metro; if (!M) return;
     const C = metroParts(W, M), TR = NS.Obstacles.TREN;
@@ -6817,12 +7054,33 @@ const glowAt = (x, y, r, rgb, a) => drawHalo(x,y,r,rgb,a*alpha);
     const pulse = 0.5 + 0.5 * Math.sin(T * 4 + (phase || 0));
     drawHalo(x, y, r + 11 + pulse * 3, '255,233,168', 0.5 + pulse * 0.16);
   }
+  /* V116.4 · El cristal late: 14 dibujos (cristal y resplandor juntos) alcanzan para todo su latido. Con el lienzo del
+     procesador se pintan una vez y cada cristal es una sola copia; antes eran dos imágenes reescaladas por cristal, veinte
+     cristales por pantalla. */
+  const LATIDO = 14, cristales = new Map();
+  function cristal(p, T, marino) {
+    const key = (marino ? 'm' : 'c') + MK, f = (((T * 5 + p.phase) / (Math.PI * 2)) % 1 + 1) % 1, i = Math.floor(f * LATIDO);
+    let l = cristales.get(key);
+    if (!l) { if (cristales.size > 3) cristales.clear(); cristales.set(key, l = []); }
+    let c = l[i];
+    if (!c) {
+      const R = Math.ceil(30 * MK), main = ctx, a = (i + 0.5) / LATIDO * Math.PI * 2, k = 1 + Math.sin(a) * 0.13;
+      c = document.createElement('canvas'); c.width = c.height = 2 * R; ctx = c.getContext('2d'); let ok;
+      try { ctx.setTransform(MK, 0, 0, MK, R, R); ctx.imageSmoothingQuality = 'high'; pickupHalo(0, 0, 13 * k, a / 4, 0); ok = marino ? drawAbyssObject(0, 0, 0, 27 * k) : drawPickupPro('gem', 0, 0, 29 * k);   /* si el dibujo del mar aún no llega, no se guarda el otro */ } finally { ctx = main; }
+      if (!ok) return false;
+      l[i] = c;
+    }
+    const R = c.width / 2;
+    LZ.dibuja.call(ctx, c, (Math.round(p.x * MK) - R) / MK, (Math.round(p.y * MK) - R) / MK, c.width / MK, c.width / MK);
+    return true;
+  }
   function drawPickups(G, V, T) {
     for (const p of G.world.pickups) {
       if (p.got || p.x < V.x1 - 30 || p.x > V.x2 + 30 || p.y < V.y1 - 30 || p.y > V.y2 + 30) continue;
       if (p.type === 'gem') {
         const k = 1 + Math.sin(T * 5 + p.phase) * 0.13;
         const marine=G.world.scenes[G.tramo]?.theme==='submarino' && G.world.waters.some(z=>z.sea&&p.y>z.y&&p.y<z.y2&&p.x>=z.x1&&p.x<=z.x2);
+        if (LIGERO && ctx.lzListo && cristal(p, T, marine)) continue;
         if (qScale < .75) pickupHalo(p.x, p.y, 13 * k, T, p.phase);   // con calidad normal el resplandor lo pone drawPickupFinish
         if(marine&&drawAbyssObject(0,p.x,p.y,27*k))continue;
         if(drawPickupPro('gem',p.x,p.y,29*k))continue;
@@ -8028,7 +8286,7 @@ const glowAt = (x, y, r, rgb, a) => drawHalo(x,y,r,rgb,a*alpha);
     }
     x.putImageData(im, 0, 0);
     if (brechas.size > 24) brechas.delete(brechas.keys().next().value);
-    brechas.set(key, cv);
+    brechas.set(key, fija(cv));
     return cv;
   }
   function drawBreach(d, T) {
@@ -8045,6 +8303,11 @@ const glowAt = (x, y, r, rgb, a) => drawHalo(x,y,r,rgb,a*alpha);
     }
   }
 
+  function veloDelMar(z) {
+    let g = waterGrad.get(z);
+    if (!g) { g = ctx.createLinearGradient(0, z.y, 0, z.y2); g.addColorStop(0, 'rgba(120,225,240,0.05)'); g.addColorStop(1, 'rgba(6,42,74,0.16)'); waterGrad.set(z, g); }
+    ctx.fillStyle = g; ctx.fillRect(z.x1, z.y, z.x2 - z.x1, z.y2 - z.y);
+  }
   function drawWaters(G, V, front) {
     const W = G.world, T = W.t;
     for (const z of W.waters || []) {
@@ -8053,9 +8316,7 @@ const glowAt = (x, y, r, rgb, a) => drawHalo(x,y,r,rgb,a*alpha);
       if (!front && (z.breach || z.painted)) {
         // V58.1 · Mar pintado: el arte ya muestra el agua y el fondo (la meseta y sus puentes). Solo un velo tenue y
         // las brechas de los puentes por donde se baja.
-        let g = waterGrad.get(z);
-        if (!g) { g = ctx.createLinearGradient(0, z.y, 0, z.y2); g.addColorStop(0, 'rgba(120,225,240,0.05)'); g.addColorStop(1, 'rgba(6,42,74,0.16)'); waterGrad.set(z, g); }
-        ctx.fillStyle = g; ctx.fillRect(z.x1, z.y, w, h);
+        if (!enLosetas) veloDelMar(z);
         if (z.painted) continue;   // V58.7: el santuario secreto ya pinta su agua
         for (const d of z.drains || []) drawBreach({ x1: d.x1, x2: d.x2, y1: z.y2 - 30, y2: z.y2 }, T);
         for (const b of G.world.breaches || []) if (b.x2 > V.x1 && b.x1 < V.x2 && b.y2 > V.y1 - 40 && b.y1 < V.y2 + 40) drawBreach(b, T);
@@ -8091,16 +8352,18 @@ const glowAt = (x, y, r, rgb, a) => drawHalo(x,y,r,rgb,a*alpha);
       // Delante: tinte translúcido (lo sumergido se ve bajo el agua) y superficie con olas.
       // V58.1: en el mar pintado no hay velo delantero (el arte ya se ve bajo el agua): solo la superficie.
       if (!z.breach && !z.painted) fillRect(z.x1, z.y + 3, w, h - 3, fountain ? '#4fb3d1' : '#1f6f93', fountain ? 0.22 : z.sea ? 0.1 : 0.3);
+      if (z.y > V.y2 + 8 || z.y < V.y1 - 8) continue;   // V116.4: solo el pedazo de superficie que se ve (el mar mide miles de unidades)
+      const u1 = z.x1 + Math.max(0, Math.floor((V.x1 - z.x1) / 6)) * 6, u2 = Math.min(z.x2, V.x2 + 6);
       ctx.globalAlpha = 0.9; ctx.strokeStyle = '#d6f8ff'; ctx.lineWidth = 2; ctx.beginPath();
-      for (let x = z.x1; x <= z.x2; x += 6) {
+      for (let x = u1; x <= u2; x += 6) {
         const yy = z.y + Math.sin(x * 0.07 + T * 2.4) * 1.6 + Math.sin(x * 0.023 - T * 1.3) * 1.2;
-        if (x === z.x1) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+        if (x === u1) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
       }
       ctx.stroke();
       ctx.globalAlpha = 0.35; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.beginPath();
-      for (let x = z.x1; x <= z.x2; x += 6) {
+      for (let x = u1; x <= u2; x += 6) {
         const yy = z.y + 4 + Math.sin(x * 0.05 - T * 1.8) * 1.4;
-        if (x === z.x1) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+        if (x === u1) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
       }
       ctx.stroke(); ctx.globalAlpha = 1;
     }
@@ -8620,7 +8883,7 @@ const glowAt = (x, y, r, rgb, a) => drawHalo(x,y,r,rgb,a*alpha);
     const l = x.createLinearGradient(0, 0, 0, ch);
     l.addColorStop(0, hexA(g.top, g.topA)); l.addColorStop(0.32, hexA(g.top, 0)); l.addColorStop(0.7, hexA(g.bot, 0)); l.addColorStop(1, hexA(g.bot, g.botA));
     x.fillStyle = l; x.fillRect(0, 0, cw, ch);
-    gradeCache = { id, c };
+    gradeCache = { id, c: fija(c) };
     return c;
   }
 
@@ -8690,7 +8953,7 @@ const glowAt = (x, y, r, rgb, a) => drawHalo(x,y,r,rgb,a*alpha);
     if (P && P.dashT > 0 && qScale >= 0.7 && M && !ngBloom) {
       const px = M.a * P.x + M.c * P.y + M.e, py = M.b * P.x + M.d * P.y + M.f;
       const rad = 92 * dpr;   // V115: halo cacheado una vez, no un gradiente por fotograma
-      if (!dashGlow) { dashGlow = document.createElement('canvas'); dashGlow.width = dashGlow.height = 128; const gx = dashGlow.getContext('2d'); const gg = gx.createRadialGradient(64, 64, 0, 64, 64, 64); gg.addColorStop(0, 'rgba(120,230,255,0.20)'); gg.addColorStop(0.55, 'rgba(120,230,255,0.07)'); gg.addColorStop(1, 'rgba(120,230,255,0)'); gx.fillStyle = gg; gx.fillRect(0, 0, 128, 128); }
+      if (!dashGlow) { dashGlow = document.createElement('canvas'); dashGlow.width = dashGlow.height = 128; const gx = dashGlow.getContext('2d'); const gg = gx.createRadialGradient(64, 64, 0, 64, 64, 64); gg.addColorStop(0, 'rgba(120,230,255,0.20)'); gg.addColorStop(0.55, 'rgba(120,230,255,0.07)'); gg.addColorStop(1, 'rgba(120,230,255,0)'); gx.fillStyle = gg; gx.fillRect(0, 0, 128, 128); fija(dashGlow); }
       ctx.globalCompositeOperation = 'lighter';
       ctx.drawImage(dashGlow, px - rad, py - rad, rad * 2, rad * 2);
       ctx.globalCompositeOperation = 'source-over';
@@ -8710,7 +8973,7 @@ const glowAt = (x, y, r, rgb, a) => drawHalo(x,y,r,rgb,a*alpha);
     const z = P.water, sea = !!z.sea;
     const depthU = Math.max(0, P.y - z.y), k = Math.min(1, depthU / 260);
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-    fillRect(0, 0, cw, ch, '#0b5d78', (sea ? 0.05 : 0.1) + k * 0.08);
+    if (!(sea && enLosetas && (z.breach || z.painted))) fillRect(0, 0, cw, ch, '#0b5d78', (sea ? 0.05 : 0.1) + k * 0.08);
     if (qScale >= 0.7) {
       // Rayos: franjas inclinadas desde la superficie (que se ve en pantalla en M.f) que se mecen despacio.
       const surfY = Math.max(-ch * 0.2, Math.min(ch, z.y * M.d + M.f));
@@ -9266,23 +9529,26 @@ const glowAt = (x, y, r, rgb, a) => drawHalo(x,y,r,rgb,a*alpha);
     g.addColorStop(0,a[0]+'10'); g.addColorStop(.5,'#00000000'); g.addColorStop(1,a[1]+'30');
     ctx.fillStyle=g; ctx.fillRect(V.x1,V.y1,w,h);
   }
+  function conBrillo(p,G){return p.region===(G.room?G.room.id:'main')&&!(p.hidden||p.painted||p.artPainted||p.shore||p.schoolFurniture||p.look)&&['normal','solid','floor','thin','stair'].includes(p.kind);}
+  function pintaBrillo(p,a,V){
+    const x=Math.max(p.x1,V.x1), e=Math.min(p.x2,V.x2), w=e-x;
+    if(w<12)return false;
+    fillRect(x,p.y+1,w,2,a[0],.52);
+    if(qScale>=.78)fillRect(x,p.y+5,w,3,a[1],.26);
+    return true;
+  }
   function drawPlatformFinish(G,V) {
     // Only surfaces actually rendered, never hidden background ledges or moving/unstable props.
     const a=finishPalette(G); let n=0;
     for(const p of G.world.platforms){
       if(n>=48)break;
-      if(p.region!==(G.room?G.room.id:'main')||p.hidden||p.painted||p.artPainted||p.shore||p.schoolFurniture||p.look||!['normal','solid','floor','thin','stair'].includes(p.kind))continue;
-      if(p.y<V.y1||p.y>V.y2||p.x2<V.x1||p.x1>V.x2)continue;
-      const x=Math.max(p.x1,V.x1), e=Math.min(p.x2,V.x2), w=e-x;
-      if(w<12)continue;
-      fillRect(x,p.y+1,w,2,a[0],.52);
-      if(qScale>=.78)fillRect(x,p.y+5,w,3,a[1],.26);
-      n++;
+      if(p.y<V.y1||p.y>V.y2||p.x2<V.x1||p.x1>V.x2||hecha(p)||!conBrillo(p,G))continue;
+      if(pintaBrillo(p,a,V))n++;
     }
   }
   function drawPickupFinish(G,V,T){
     const a=finishPalette(G); let n=0;
-    if(qScale<.75)return;
+    if(qScale<.75||LIGERO)return;   // V116.4: con el procesador, el resplandor ya va con el cristal
     for(const p of G.world.pickups){
       if(n>=24)break;
       if(p.got||p.type!=='gem'||p.x<V.x1||p.x>V.x2||p.y<V.y1||p.y>V.y2)continue;
@@ -9305,9 +9571,11 @@ drawHalo(p.x,p.y,rad,hexRgb(a[2]),.55+pulse*.18);
 
   function draw(G, T) {
     frameNumber++; warmNextArt(G);
+    if (LZ) LZ.nuevoCuadro();
+    if (LIGERO && frameNumber % 300 === 0) limpiaSelladas();
     if (frameNumber % 90 === 0) {
       for (const [src, im] of images) {
-        if (im.scenery && im.naturalWidth * im.naturalHeight > 500000 && frameNumber - im.usedAt > 120) images.delete(src);
+        if (im.scenery && im.naturalWidth * im.naturalHeight > 500000 && frameNumber - im.usedAt > 120) { images.delete(src); if (LZ) LZ.suelta(im); }
       }
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -9327,7 +9595,7 @@ drawHalo(p.x,p.y,rad,hexRgb(a[2]),.55+pulse*.18);
     // cabe en V (el recorte sigue valiendo); la inclinación gira alrededor del centro y exige el acercamiento justo
     // para que las esquinas no asomen fuera de la lámina.
     const s25 = school25(G), C25 = s25 ? cam25(G, T) : null;
-    if (C25) {
+    if (C25 && !LIGERO) {   // V116.4: con losetas la escala no cambia; acercar un 4 % obligaba a reescalar toda la pantalla en cada cuadro
       const P = G.P, px = P.x * k0 + ox, py = (P.y - 8) * k0 + oy;
       roll = qScale >= 0.8 ? C25.roll : 0;
       let need = 1;
@@ -9343,19 +9611,21 @@ drawHalo(p.x,p.y,rad,hexRgb(a[2]),.55+pulse*.18);
     {
       const calmZ = !!ropt.calm || !!(REDUCED && REDUCED.matches);
       const sp = G.P ? Math.abs(G.P.vx) : 0;
-      const target = calmZ || qScale < 0.7 || G.room ? 1 : 1 + 0.03 * Math.max(0, Math.min(1, (sp - 380) / 360));
+      const target = calmZ || LIGERO || qScale < 0.7 || G.room ? 1 : 1 + 0.03 * Math.max(0, Math.min(1, (sp - 380) / 360));
       premiumZoom += (target - premiumZoom) * 0.06;
       if (premiumZoom > 1.0015 && !C25) {
         const px = G.P.x * k0 + ox, py = (G.P.y - 8) * k0 + oy, z = premiumZoom;
         k = k0 * z; ox = Math.round(z * ox + (1 - z) * px); oy = Math.round(z * oy + (1 - z) * py);
       }
     }
+    escala = k; MK = k; MX = ox; MY = oy;
     if (roll) { ctx.setTransform(1, 0, 0, 1, cw / 2, ch / 2); ctx.rotate(roll); ctx.transform(k, 0, 0, k, ox - cw / 2, oy - ch / 2); }
     else ctx.setTransform(k, 0, 0, k, ox, oy);
     const WM = ctx.getTransform();   // mundo → pantalla, para los efectos que se dibujan en píxeles de pantalla
     const V = { x1: G.cam.x - 40, x2: G.cam.x + v.w + 40, y1: G.cam.y - 60, y2: G.cam.y + v.h + 60 };
     const W = G.world;
     // V58.1: mar, Luna y escuela son mundos pintados fijos al mundo (DEPTH_ART); el resto, fondos del ancho del mundo.
+    enLosetas = false;
     const depth = !G.room && drawDepthArt(G, V);
     if (!G.room && W.shore && V.y1 < W.scenes[0].startY) {
       const shore = W.shore, im = image(shore.file);
@@ -9447,6 +9717,24 @@ drawHalo(p.x,p.y,rad,hexRgb(a[2]),.55+pulse*.18);
   /* V58.8.24 · Efectos del contrato del tramo (pantalla completa, sobre el mundo):
      noche → oscuridad con la linterna de Sofía; lluvia → gotas diagonales y velo frío;
      viento → rachas de hojas y polvo en la dirección de la ráfaga (y su aviso). */
+  /** V116.4 · La oscuridad con la linterna, ya pintada: el círculo se copia y alrededor va el color parejo de afuera. */
+  let nocheCv = null;
+  function velaNoche(px, py, r) {
+    const R = Math.ceil(r * 1.55), D = 2 * R;
+    if (!nocheCv || nocheCv.r !== r) {
+      nocheCv = document.createElement('canvas'); nocheCv.width = nocheCv.height = D; nocheCv.r = r;
+      const x = nocheCv.getContext('2d'), g = x.createRadialGradient(R, R, r * 0.25, R, R, r * 1.55);
+      g.addColorStop(0, 'rgba(4,6,18,0)'); g.addColorStop(0.55, 'rgba(4,6,18,0.3)'); g.addColorStop(1, 'rgba(3,4,14,0.7)');
+      x.fillStyle = g; x.fillRect(0, 0, D, D);
+    }
+    const X = Math.round(px - R), Y = Math.round(py - R), y1 = Math.max(0, Y), y2 = Math.min(ch, Y + D);
+    LZ.dibuja.call(ctx, nocheCv, X, Y);
+    ctx.fillStyle = 'rgba(3,4,14,0.7)';
+    if (y1 > 0) ctx.fillRect(0, 0, cw, y1);
+    if (y2 < ch) ctx.fillRect(0, y2, cw, ch - y2);
+    if (X > 0) ctx.fillRect(0, y1, X, y2 - y1);
+    if (X + D < cw) ctx.fillRect(X + D, y1, cw - X - D, y2 - y1);
+  }
   function drawContractFx(G, T, M) {
     const c = G.run && G.run.contract;
     if (!c || !c.mod || c.scene !== G.tramo || G.room || G.state === 'menu') return;
@@ -9457,9 +9745,11 @@ drawHalo(p.x,p.y,rad,hexRgb(a[2]),.55+pulse*.18);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (c.mod === 'noche') {
       const r = Math.max(cw, ch) * 0.09 + 185 * k;   // V67: linterna más amplia y velo menos cerrado
+      if (LIGERO) velaNoche(px, py, r); else {
       const g = ctx.createRadialGradient(px, py, r * 0.25, px, py, r * 1.55);
       g.addColorStop(0, 'rgba(4,6,18,0)'); g.addColorStop(0.55, 'rgba(4,6,18,0.3)'); g.addColorStop(1, 'rgba(3,4,14,0.7)');
       ctx.fillStyle = g; ctx.fillRect(0, 0, cw, ch);
+      }
       // Ojos de Luna y Morita brillan en la oscuridad.
       const ag = G.companions && G.companions.agents;
       if (ag) for (const name of ['luna', 'morita']) {
