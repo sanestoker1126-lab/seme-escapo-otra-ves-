@@ -218,6 +218,32 @@
     dibuja.call(x, c, Math.round(m.a * dx + m.e), Math.round(m.d * dy + m.f));
     x.globalAlpha = a0; x.setTransform(m);
   }
+  /** Parte un lienzo ya pintado en los pedazos que de verdad tienen dibujo, para no copiar lo vacío en cada cuadro (una
+      cuerda en diagonal ocupa un rectángulo enorme casi todo vacío). Devuelve [{ c, x, y, w, h }]. */
+  function recorta(c, ancho = 128) {
+    const w = c.width, h = c.height, d = new Uint32Array(c.getContext('2d').getImageData(0, 0, w, h).data.buffer), out = [], n = Math.max(1, Math.round(w / ancho));
+    for (let s = 0; s < n; s++) {
+      const a = Math.round(s * w / n), b = Math.round((s + 1) * w / n);
+      let ini = -1, nada = 0;
+      const cierra = (fin) => {
+        let x0 = b, x1 = a, llena = true;
+        for (let j = ini; j < fin; j++) for (let i = a, k = j * w + a; i < b; i++, k++) {
+          if (d[k]) { if (i < x0) x0 = i; if (i >= x1) x1 = i + 1; }
+        }
+        for (let j = ini; llena && j < fin; j++) for (let k = j * w + x0, f = j * w + x1; k < f; k++) if (d[k] >>> 24 !== 255) { llena = false; break; }
+        const q = lienzo(x1 - x0, fin - ini);
+        dibuja.call(q.getContext('2d', { alpha: !llena }), c, x0, ini, x1 - x0, fin - ini, 0, 0, x1 - x0, fin - ini);   // sin nada translúcido se copia de corrido
+        out.push({ c: q, x: x0, y: ini, w: x1 - x0, h: fin - ini }); ini = -1;
+      };
+      for (let j = 0; j < h; j++) {
+        let hay = false;
+        for (let k = j * w + a, f = j * w + b; k < f; k++) if (d[k]) { hay = true; break; }
+        if (hay) { if (ini < 0) ini = j; nada = 0; } else if (ini >= 0 && ++nada > 10) { cierra(j - nada + 1); nada = 0; }
+      }
+      if (ini >= 0) cierra(h - nada);
+    }
+    return out;
+  }
   /** Prepara el contexto del juego: desde aquí sus drawImage usan las copias. */
   function prepara(x) { if (x && dibuja && !x.lzListo) { x.lzListo = true; x.drawImage = rapido; } return x; }
 
@@ -288,7 +314,7 @@
   let serie = 0;
   function tiras(im, sx, sy, sw, sh, W, H, velo, revela, espejo) {
     const id = im.lzId || (im.lzId = ++serie);
-    const c = capa(id + '|' + sx + '|' + sy + '|' + sw + '|' + sh + '|' + W + '|' + H + (velo ? '|' + velo[0] + velo[1].toFixed(3) : '') + (revela ? '|r' : '') + (espejo ? '|e' : ''), W <= 1700 ? W : 256, 128, im.opaca === true || !!revela);
+    const c = capa(id + '|' + sx + '|' + sy + '|' + sw + '|' + sh + '|' + W + '|' + H + (velo ? '|' + velo[0] + velo[1].toFixed(3) : '') + (revela ? '|r' : '') + (espejo ? '|e' : ''), Math.ceil(W / Math.ceil(W / 1700)), 128, im.opaca === true || !!revela);
     if (!c.pinta) {
       c.dentro = (a, b, w, h) => a < W && b < H && a + w > 0 && b + h > 0;
       c.pinta = (k, a, b, w, h) => {
@@ -328,7 +354,7 @@
   NS.Lienzo = {
     MODOS, CLAVE, pedido: PEDIDO, procesador: PROCESADOR, android: ANDROID,
     mapea, suelta, conMapa,
-    prepara, nuevoCuadro, fija, vacia, sello, clava, capa, pon, tiras, imagen, franjas, dibuja,
+    prepara, nuevoCuadro, fija, vacia, sello, clava, recorta, capa, pon, tiras, imagen, franjas, dibuja,
     medidas: () => Object.assign({ mb: Math.round(bytes / 104857.6) / 10, mapas: mapas.size, mapasMB: Math.round(pesoMapas / 1048576), capas: capas.size, modo: PROCESADOR ? 'procesador' : 'grafica' }, cuenta)
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

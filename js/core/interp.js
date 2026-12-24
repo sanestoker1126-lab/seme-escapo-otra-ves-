@@ -26,6 +26,7 @@
       O[n] = o; K[n] = k; V[n] = v; n++;
     };
     const xy = (o) => { if (o) { put(o, 'x'); put(o, 'y'); } };
+    const movido = (pk) => { if (!pk.got && pk.baseY !== undefined && (pk.x !== pk.baseX || pk.y !== pk.baseY)) xy(pk); };
 
     /** Partida de plataformas: lo que se mueve durante un paso y luego se dibuja. */
     function captureGame(G) {
@@ -46,7 +47,14 @@
       for (const pl of dyn) if (pl.kind === 'moving' || pl.kind === 'pigeon') { put(pl, 'x1'); put(pl, 'x2'); put(pl, 'y'); }
       for (const h of W.hazards || []) if (h.type === 'pot') put(h, 'y'); else if (h.type === 'tren' && h.state === 'pass') put(h, 'x');   // V64.2: el tren (su trompa)
       // Cristales que el imán o Morita están acercando (los demás no se mueven: su vaivén es del dibujo).
-      for (const pk of W.pickups || []) if (!pk.got && pk.baseY !== undefined && (pk.x !== pk.baseX || pk.y !== pk.baseY)) xy(pk);
+      // V116.4: solo se mueven los que rodean a Sofía (imán, fiesta) y los que Morita trae; recorrer los ~1,460 de Guadalajara
+      // en cada cuadro costaba más que mover a Sofía. Se miran las franjas de altura del índice de game.js (±3 × 200 u).
+      const B = W._pk;
+      if (B && W._pkN === (W.pickups || []).length) {
+        const b0 = Math.floor(P.y / 200);
+        for (let b = b0 - 3; b <= b0 + 3; b++) { const l = B.get(b); if (l) for (const pk of l) movido(pk); }
+        if (W._chasing) for (const pk of W._chasing) if (Math.abs(Math.floor(pk.baseY / 200) - b0) > 3) movido(pk);
+      } else for (const pk of W.pickups || []) movido(pk);
     }
 
     /** La Calzada: la moto, el tráfico, los proyectiles, las chispas y los restos (x a lo largo, ly en carriles, z alto). */

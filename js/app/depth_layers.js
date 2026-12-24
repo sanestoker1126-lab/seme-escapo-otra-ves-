@@ -504,7 +504,7 @@
       const ox = (G.cam.x + G.view.w / 2) * 0.7, i1 = Math.floor((V.x1 - ox - 900) / 260), i2 = Math.floor((V.x2 - ox + 200) / 260);
       for (let i = i1; i <= i2; i++) {
         const R = rnd(i, 0, 21);
-        if (R() > 0.62) continue;
+        if (R() > 0.62 || (q < 0.65 && (i & 1))) continue;   // V116.4: con el procesador, la mitad de los rayos
         const x0 = ox + i * 260, x = x0 + R() * 260, w = 40 + R() * 90, len = 900 + R() * 700, lean = 0.28 + R() * 0.12;
         const sway = Math.sin(T * (0.25 + R() * 0.2) + i) * 26, a = (0.06 + R() * 0.07) * (1 - deep);
         const g = c.createLinearGradient(0, surf, 0, surf + len);
@@ -558,9 +558,10 @@
       path(0);
       // Cuerpo de bordes suaves: tres trazos encimados, del más ancho y tenue al más angosto.
       c.strokeStyle = '#6fd0ee'; c.setLineDash([]); c.lineCap = 'round';
-      for (const [wk, ak] of [[26, 0.07], [17, 0.08], [9, 0.1]]) { c.globalAlpha = alpha * ak; c.lineWidth = lw * wk; c.stroke(); }
+      for (const [wk, ak] of q < 0.65 ? [[17, 0.17]] : [[26, 0.07], [17, 0.08], [9, 0.1]]) { c.globalAlpha = alpha * ak; c.lineWidth = lw * wk; c.stroke(); }
       c.strokeStyle = '#d6f8ff'; c.lineWidth = lw;
       for (let s = -1; s <= 1; s++) {
+        if (q < 0.65 && s) continue;   // V116.4: una hebra por cinta en vez de tres
         if (s) path(s * lw * 8);
         c.globalAlpha = alpha * (s ? 0.45 : 0.75); c.setLineDash([70 + R() * 70, 60 + R() * 90]);
         c.lineDashOffset = -dir * T * sp - R() * 400; c.stroke();

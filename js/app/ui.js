@@ -853,6 +853,7 @@
       ninaLook: (v) => ({ original: 'ORIGINAL', rosa: 'ROSA' }[v] || 'ORIGINAL'),
       misiones: (v) => (v === 'opcionales' ? 'OPCIONALES' : 'OBLIGATORIAS'),
       quality: (v) => ({ '4k': '4K ULTRA', alta: 'MÁXIMA', rendimiento: 'RENDIMIENTO', auto: 'AUTOMÁTICA' }[v] || 'AUTOMÁTICA'),   // V65
+      dibujo: (v) => ({ auto: 'AUTOMÁTICO', procesador: 'PROCESADOR', grafica: 'GRÁFICA' }[v] || 'AUTOMÁTICO'),   // V116.4
       cineFx: (v) => (v ? 'SÍ' : 'NO'), hdrBloom: (v) => (v ? 'SÍ' : 'NO'), volumetrics: (v) => (v ? 'SÍ' : 'NO'), adornos: (v) => (v ? 'SÍ' : 'NO'),
       controlHints: (v) => (v ? 'SÍ' : 'NO'), steps: (v) => (v ? 'SÍ' : 'NO'), contrast: (v) => (v ? 'ALTO' : 'NORMAL')   // V63.1 / V65 · contraste (Sofevi)
     };
@@ -1415,7 +1416,7 @@
       if ($('btnShop')) $('btnShop').onclick = () => { cb.click(); if (cb.duck) cb.duck(true); showShop(); };
       if ($('shopBack')) $('shopBack').onclick = () => { (cb.back ? cb.back : cb.click)(); if (cb.duck) cb.duck(false); cb.menu(); };
       $('poptMore').onclick = () => { cb.click(); showOptions('pausePanel'); };
-      $('optBack').onclick = () => { (cb.back ? cb.back : cb.click)(); if (optReturn === 'menu' && cb.duck) cb.duck(false); show(optReturn); };
+      $('optBack').onclick = () => { (cb.back ? cb.back : cb.click)(); if (optReturn === 'menu' && cb.duck) cb.duck(false); show(optReturn); if (optReturn === 'menu' && cb.opcionesListas) cb.opcionesListas(); };
       for (const b of document.querySelectorAll('#optionsPanel [data-opt]')) b.onclick = () => cb.option(b.dataset.opt);
       $('optReset').onclick = () => {
         const now = Date.now();
