@@ -564,13 +564,18 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 24-12-2026 (versión 116.4.0)
     spawnArenaProp() y detonateBarrel(). update(1) es un cuadro de 1/60 s. Mientras GAME.hitStop > 0, update() no avanza.
 
 3. APK DE ANDROID (android/LEEME_ANDROID.txt)
-- Último APK construido: SeMeFueElCamion-v116.3.0.apk (24-12-2026), pedido expresamente. versionCode 1160300, firmado con la misma
-  llave (certificado dedcf0c5): se instala encima del 116.1.1 y del 116.2.0 y conserva la partida.
+- Último APK construido: SeMeFueElCamion-v116.4.0.apk (24-12-2026), con los niveles abiertos y el dibujo ligero. versionCode 1160400,
+  firmado con la misma llave (certificado dedcf0c5): se instala encima de los 116.x anteriores y conserva la partida.
+  104,674,672 bytes (99.8 MB). SHA-256: 8b41bf9381286e8b436ecb629da2d9d0d7d37cf593256d1fd59857d0d51f2a57
+  Construido del commit 102d57a. Revisado por dentro con lo que lleva (840 archivos idénticos al commit): botón ATRÁS 45/45,
+  partida de la 116.3.0 conservada al actualizar y recorrido del juego 19/19 sin fallas. Todo en Chromium: falta en un
+  teléfono real.
+- El anterior: SeMeFueElCamion-v116.3.0.apk (24-12-2026), pedido expresamente. versionCode 1160300.
   104,635,995 bytes (99.8 MB). SHA-256: 751daf8907b71becc88640cd6ad03b1bfa2fa678f2a70a60dd7bdc603f8403cf
   Construido del commit 2c155e6. Revisado por dentro con lo que lleva (839 archivos idénticos al commit): botón ATRÁS 45/45,
   partida de la 116.2.0 conservada al actualizar y recorrido del juego 19/19 sin fallas. Todo en Chromium: falta en un
   teléfono real.
-- El anterior: SeMeFueElCamion-v116.2.0.apk (22-12-2026), que corrige la imagen del 116.1.1. versionCode 1160200.
+- Antes: SeMeFueElCamion-v116.2.0.apk (22-12-2026), que corrige la imagen del 116.1.1. versionCode 1160200.
   101,932,770 bytes (97.2 MB). SHA-256: acb7cb3d896fe38a63f69a33d787950bf84bb79cced2540d7315e99e34a83325
   Construido del commit e0d5ff6 y revisado por dentro con lo que lleva: botón ATRÁS y menús 11/11, niveles 3/3, partida de la
   116.1.1 conservada al actualizar y recorrido del juego 17/17 sin fallas. Todo en Chromium: falta en un teléfono real.
@@ -589,7 +594,7 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 24-12-2026 (versión 116.4.0)
   incluye lo de Puente Grande (récords y mejoras permanentes), lo de Zona Cero ni las opciones: van en otras claves.
 - Para construir hacen falta JDK 17+, el Android SDK en ANDROID_HOME y la llave. El SDK no viene en el contenedor: se
   bajan las «command line tools» de https://dl.google.com/android/repository/ y con su sdkmanager se instalan
-  platform-tools, platforms;android-35 y build-tools;35.0.0. La construcción tarda unos 4 minutos con sus 26 pruebas.
+  platform-tools, platforms;android-35 y build-tools;35.0.0. La construcción tarda unos 4 minutos con sus 27 pruebas.
 - python3 android/construir_apk.py --solo-preparar copia el juego a android/app/src/main/assets/www sin compilar. Esa
   carpeta no se versiona. Con la 116.1.0 copió 806 archivos (101,1 MB; deja fuera 35 sin uso, 52,6 MB), y las 348
   rutas fijas «assets/…» del código quedan dentro.

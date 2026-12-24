@@ -83,9 +83,13 @@ Aquí no se quitó ningún nivel ni modo, y el progreso guardado sirve igual.
    - En Chromium, sobre este mismo contenido, sin fallas: navegador_dibujo 26 revisiones, navegador_menu 68, navegador_controles 92,
      navegador_cross 54, navegador_calidad_puente 52, navegador_zona_cero 87, navegador_actualizacion 5 y el recorrido completo del
      juego (navegador_humo) 19.
+   - App de Android: 27 pruebas sin fallas; la nueva revisa que se pida la pantalla a 60 Hz sin cambiar su resolución. Con el
+     contenido ya dentro del APK se repitieron el botón ATRÁS (45), el recorrido (19) y la actualización desde la 116.3.0.
 
 7. LO QUE FALTA
    - Verlo en el teléfono donde salían los cuadritos. Desde aquí no se puede: la causa es una deducción a partir de las capturas.
      Si volviera a salir algo raro, una captura con Opciones → «Mostrar FPS» encendido trae los datos para saber qué pasó.
    - Puente Grande en modo Asilo: fondo y zombis pintados.
+   - Submarino, La Ciudad Hundida: empujando hacia la orilla derecha del mundo, Sofía queda a medias fuera de la pantalla. Ya
+     pasaba en la 116.3.0.
    - El modelo del teléfono, para afinar con sus medidas.
