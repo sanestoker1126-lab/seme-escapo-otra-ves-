@@ -1,6 +1,8 @@
 /* ¡Se me fue el camión! — prueba de humo en Chromium (V64.2; Cross en V64.3; HUD móvil y La Calzada nueva en V64.4; versión unificada V68).
    Uso:  node tests/navegador_humo.js [adornos]  (necesita Playwright con Chromium; no abre ningún puerto)
    Con «adornos» se juega todo con Opciones → «Adornos dibujados» encendida (V116.2: de fábrica viene apagada).
+   Son unos 8 min de corrido. Por partes, a lo más tres a la vez, unos 4:  node tests/navegador_humo.js parte=1a   (1a, 1b, 23, 4h, 4t o 56)
+   Con ARBOL=<carpeta> revisa otra copia, por ejemplo el contenido de un APK.
    El juego se sirve desde esta carpeta con rutas de Playwright en http://game.local/ (sin servidor local) y se maneja
    con el modo QA (?qa=1&manual=1 → window.CAMION_QA: start, step, draw; en Cross: crossStep, crossDraw).
    Revisa, sin errores de JavaScript ni de consola:
@@ -19,7 +21,9 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
-const ROOT = path.resolve(__dirname, '..'), ADORNOS = process.argv.includes('adornos');
+const ROOT = path.resolve(process.env.ARBOL || path.join(__dirname, '..')), ADORNOS = process.argv.includes('adornos');
+const PARTES = ['1a', '1b', '23', '4h', '4t', '56'], PARTE = (process.argv.find((a) => a.startsWith('parte=')) || '').slice(6), toca = (...p) => !PARTE || p.includes(PARTE);
+if (PARTE && !PARTES.includes(PARTE)) { console.error('no conozco la parte ' + PARTE + ' (hay ' + PARTES.join(', ') + ')'); process.exit(2); }
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.png': 'image/png',
   '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.json': 'application/json',
   '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.csv': 'text/csv', '.woff2': 'font/woff2' };
@@ -58,13 +62,14 @@ async function empezar(page, mision, tramo) {
   const browser = await chromium.launch(systemChromium ? { executablePath: systemChromium, args: ['--no-sandbox'] } : {});
   try {
     // 1) Todos los tramos, en horizontal.
+    if (toca('1a', '1b')) {
     const page = await abrir(browser, { width: 1280, height: 720 }, 1);
     const plan = await page.evaluate(() => {
       const L = CAMION.LEVELS, p = [];
       L.MISSIONS.forEach((M, i) => (M.levels || []).forEach((_, t) => p.push([i, t])));
       for (const k of Object.keys(L.SPECIAL_MISSIONS || {})) if (k !== 'puente_grande') p.push([k, 0]);
       return p;
-    });
+    }).then((p) => p.filter((_, i) => !PARTE || i % 2 === (PARTE === '1a' ? 0 : 1)));
     const conError = [];
     for (const [m, t] of plan) {
       const antes = page.errores.length;
@@ -81,8 +86,10 @@ async function empezar(page, mision, tramo) {
     check(conError.length === 0, plan.length + ' tramos con 90 pasos y dibujo, sin errores' + (conError.length ? ': ' + conError.slice(0, 4).join(' | ') : ''));
     check(page.faltan.size === 0, 'ningún archivo faltante (404)' + (page.faltan.size ? ': ' + [...page.faltan].slice(0, 6).join(', ') : ''));
     await page.context().close();
+    }
 
     // 2) Metro L3 a lo bruto en un teléfono vertical.
+    if (toca('23')) {
     const tel = await abrir(browser, { width: 390, height: 844 }, 2);
     await empezar(tel, 'metro_l3', 0);
     const metroToast = await tel.evaluate(() => {
@@ -109,8 +116,10 @@ async function empezar(page, mision, tramo) {
     check(tel.errores.length === 0, 'Metro L3 jugado a lo bruto 60 s sin errores' + (tel.errores.length ? ': ' + tel.errores.slice(0, 3).join(' | ') : ''));
     check(/pass/.test(r.estados) && /warn/.test(r.estados), 'los trenes avisan y pasan mientras se juega (' + r.estados + '; reintentos ' + r.reintentos + ')');
     await tel.context().close();
+    }
 
     // 3) Cross: cada pista con su desafío, en un teléfono horizontal (aquí el HUD va compacto).
+    if (toca('23')) {
     const moto = await abrir(browser, { width: 844, height: 390 }, 2);
     const nPistas = await moto.evaluate(() => CAMION.Motocross.TRACKS.length);
     const pistas = [];
@@ -157,9 +166,11 @@ async function empezar(page, mision, tramo) {
       nPistas + ' pistas de Cross jugadas 10 s con su desafío (' + pistas.map((p) => p.id + ' ' + p.desafio + ' ' + p.avance).join(' · ') + ')' +
       (moto.errores.length ? ': ' + moto.errores.slice(0, 3).join(' | ') : '') + (malas.length ? ' · revisar: ' + malas.map((p) => p.id).join(', ') : ''));
     await moto.context().close();
+    }
 
     // 4) La Calzada: los cinco tramos en horizontal y en teléfono; luego calidad baja y el dibujo de respaldo.
     for (const [vp, dsf, nombre] of [[{ width: 1280, height: 720 }, 1, 'horizontal'], [{ width: 844, height: 390 }, 2, 'teléfono']]) {
+      if (!toca(dsf === 1 ? '4h' : '4t')) continue;
       const cz = await abrir(browser, vp, dsf);
       const tramos = [];
       for (let t = 0; t < 5; t++) {
@@ -216,6 +227,7 @@ async function empezar(page, mision, tramo) {
     }
 
     // 5) Combate de la V67 (unificado en V68): la patada desvía un proyectil en el juego real y lo cobra.
+    if (toca('56')) {
     const pelea = await abrir(browser, { width: 1280, height: 720 }, 1);
     await pelea.evaluate(() => { const Q = CAMION_QA; Q.opt.cinematics = false; Q.start(0, 0, true); });
     await pelea.waitForTimeout(600);
@@ -236,8 +248,10 @@ async function empezar(page, mision, tramo) {
       'la patada desvía la tinta y suma puntos en el juego real (vx ' + desvio.vx + ', +' + desvio.puntos + ' pts)' +
       (pelea.errores.length ? ': ' + pelea.errores.slice(0, 3).join(' | ') : ''));
     await pelea.context().close();
+    }
 
     // 6) Sofía: Zona Cero en un teléfono horizontal: la calle 3D usa casi todo el alto y el botón de volver no tapa nada.
+    if (toca('56')) {
     const zc = await abrir(browser, { width: 915, height: 412 }, 2);
     // V116.1: Zona Cero se abre tras pasar La Calzada (V77); la partida de prueba la marca como pasada.
     await zc.evaluate(() => { const Q = CAMION_QA; Q.G.save.cleared = Object.assign({}, Q.G.save.cleared, { calzada: 1 }); Q.ui.show('menu'); Q.ui.paintMenu(Q.G, Q.opt); });
@@ -281,6 +295,7 @@ async function empezar(page, mision, tramo) {
       !document.getElementById('menu').hidden);
     check(cerrado, '«← SE ME ESCAPÓ» cierra Zona Cero, descarga la página 3D y vuelve al menú');
     await zc.context().close();
+    }
   } finally {
     await browser.close();
   }

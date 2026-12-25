@@ -28,6 +28,11 @@ REQUISITOS DEL TELÉFONO
 - Android 7.0 (API 24) o más nuevo, con «Android System WebView» (o Chrome) actualizado desde Play Store.
 
 CONSTRUIR
+Corto, en un contenedor de Linux (qué hace cada uno: tests/herramientas/LEEME.txt):
+       bash android/herramientas/instalar_kit.sh
+       bash android/herramientas/construir_con_llave.sh LLAVE_DE_FIRMA_2026-12.zip
+       bash android/herramientas/revisar.sh <apk> <commit> <commit de la versión anterior>
+A mano:
 1. JDK 17 o más nuevo y el Android SDK con platforms;android-35 y build-tools;35.0.0. Pon la carpeta del SDK en
    ANDROID_HOME (el script crea android/local.properties con ella).
 2. La llave de firma (ver FIRMA).

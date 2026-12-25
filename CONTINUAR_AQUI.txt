@@ -1,4 +1,37 @@
-CÓMO SEGUIR EN OTRO CHAT · estado al 24-12-2026 (versión 116.4.0)
+CÓMO SEGUIR EN OTRO CHAT · estado al 25-12-2026 (versión 116.4.0)
+
+0. LO QUE SIGUE: LA RONDA PEDIDA EL 25-12-2026
+- Con sus palabras: «Continuamos en otro chat / Pule más cada nivel i Alos más profesionales i optimos para jugar en celulares de gama
+  baja i Montenero errores de renderizado ni nada de eso». La APK 116.4.0 ya se entregó; no ha dicho todavía cómo le fue con ella.
+- Herramientas para esta ronda: tests/herramientas/LEEME.txt. Primero capturas.cjs con --tel=baja y MIRAR las hojas; velocidad.cjs con
+  --tel=baja para medir contra la 116.4.0 (commit 102d57a).
+- Lo que se vio al hojear los 36 lugares como en un teléfono de gama baja (800 × 360), sin corregir nada todavía:
+  · ERROR SEGURO: al salir de Cascadas del Cielo por el menú, el letrero «TABLONES 0/4» se queda encima en La Calzada y en el Cross (ahí
+    tapa la caja del desafío). Comprobado con los botones de verdad. Causa: #builderHud solo se esconde en updateHud (js/app/ui.js), y esos
+    dos niveles usan su propio marcador. Revisar igual todo lo que solo se esconda ahí.
+  · Pisos pintados de Guadalajara: la sombra es un rectángulo translúcido que se asoma a la derecha y por debajo del dibujo.
+  · Guadalajara tramo 2: arriba a la izquierda hay un piso plano, sin pintar, junto a uno de ladrillo; los picos azules y blancos también
+    son planos.
+  · Muy oscuros para una pantalla barata: Guadalajara tramos 2, 6 y 14 (casi no se distinguen pisos ni enemigos hacia las orillas).
+  · Uniones entre dos pinturas: franja blanca de lado a lado en la entrada de Cascadas 2 y 3; corte entre la plaza y el cielo rosa en
+    Guadalajara 5, y parecido en los tramos 1 y 4.
+  · Letreros encimados sobre Sofía: «¡CUIDADO!», LUNA, MORITA y ALTA TENSIÓN en el mismo lugar. La regla de la V105 es que nada tape el juego.
+  · Cuartos secretos (archivo, almacén, cámara marina, gruta, servicio del metro): dibujados con código, se ven planos junto a los mundos.
+  · Puente Grande: el modo Asilo es plano (piso, fondo, zombis y jefes); en la calle, al minuto 12, sale un guardia hecho de bloques.
+  · Submarino, La Ciudad Hundida: contra la orilla derecha Sofía queda a medias fuera de la pantalla.
+- Punto de partida en gama baja (velocidad.cjs --tel=baja, 9 s por lugar, el hilo 6 veces más lento; 25-12-2026). Es esta computadora frenada,
+  no un teléfono: sirve para comparar.
+                                          116.3.0    116.4.0   (cuadros por segundo; entre paréntesis, cuadros de más de 50 ms)
+    Escuela, primera parada              21,2 (48)   39,4 (5)
+    Guadalajara, primera azotea          10,3 (94)   43,1 (0)
+    Guadalajara, Parque Metropolitano   12,6 (117)   44,6 (1)
+    La Calzada, segundo tramo           14,1 (123)   43,4 (5)
+    Cross, cañón                        13,3 (119)   45,1 (1)
+    Puente Grande, la calle             17,6 (165)   46,0 (2)
+  Para llegar ahí la 116.4.0 dibuja a 778 × 350, su medida más ligera, y en una pantalla de 1600 × 720 eso se ve borroso: falta velocidad
+  para llegar a 60 y para poder subir la nitidez.
+- Sin medir todavía, y en gama baja pesa tanto como la velocidad: cuánta memoria usa cada nivel (un teléfono de 2 GB cierra la app si se
+  pasa), cuánto tarda en abrir, y si los 100 MB del APK se pueden bajar (los atlas a WebP serían unos 10 MB).
 
 1. DÓNDE ESTÁ EL TRABAJO
 - La V116.4.0 (24-12-2026) deja todos los niveles abiertos y cambia cómo se dibuja el juego en Android, en la rama
@@ -490,6 +523,8 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 24-12-2026 (versión 116.4.0)
     con cada CACHE nueva.
 
 2. PRUEBAS
+- Todas las de código a la vez, en unos 10 s: bash tests/herramientas/todo.sh (73). Para medir, comparar y ver los niveles:
+  tests/herramientas/LEEME.txt.
 - Sin navegador:
   · node tests/metro_trains.test.js (22)
   · node tests/physics.test.js (45)
@@ -525,7 +560,8 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 24-12-2026 (versión 116.4.0)
 - Con Chromium: node tests/navegador_actualizacion.js [carpeta de una versión anterior]. En menos de un minuto instala una
   versión anterior, actualiza, compara byte por byte lo guardado para jugar sin conexión y abre el juego sin red. Hay que
   correrla cada vez que se toque sw.js o se cambie un dibujo sin cambiarle el nombre.
-- Con Chromium: node tests/navegador_humo.js. Son 15 comprobaciones y aquí tardó 8,5 min (507 s).
+- Con Chromium: node tests/navegador_humo.js. Son 19 comprobaciones y de corrido tarda 8,5 min; con parte=1a, 1b, 23, 4h, 4t y 56, tres a
+  la vez, unos 4. Con ARBOL=<carpeta> revisa otra copia.
   · Con «adornos» al final (node tests/navegador_humo.js adornos) recorre lo mismo con «Adornos dibujados» encendida.
   · Recorre todos los tramos, juega el Metro L3 a lo bruto, las 3 pistas de Cross y los 5 tramos de La Calzada (también
     con calidad baja y con el dibujo de antes).
@@ -592,9 +628,12 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 24-12-2026 (versión 116.4.0)
   nueva). Para la versión siguiente hay que subir al chat la llave del APK que esté instalado.
 - La partida exportada de la 64.2.0 entra completa en la 116.1.1 (probado con todos sus campos llenos). Exportar NO
   incluye lo de Puente Grande (récords y mejoras permanentes), lo de Zona Cero ni las opciones: van en otras claves.
-- Para construir hacen falta JDK 17+, el Android SDK en ANDROID_HOME y la llave. El SDK no viene en el contenedor: se
-  bajan las «command line tools» de https://dl.google.com/android/repository/ y con su sdkmanager se instalan
-  platform-tools, platforms;android-35 y build-tools;35.0.0. La construcción tarda unos 4 minutos con sus 27 pruebas.
+- PARA CONSTRUIR EL SIGUIENTE (ensayado el 25-12-2026 de principio a fin en una carpeta limpia, unos 3 minutos):
+  1. La persona sube al chat LLAVE_DE_FIRMA_2026-12.zip. Sin ese archivo no se puede actualizar encima del que ya tiene.
+  2. bash android/herramientas/instalar_kit.sh
+  3. Desde una copia del commit:  bash android/herramientas/construir_con_llave.sh <zip>   (27 pruebas; firma sin enseñar la clave)
+  4. bash android/herramientas/revisar.sh <apk> <commit> 102d57a
+  A mano hacen falta JDK 17+, el Android SDK en ANDROID_HOME (platform-tools, platforms;android-35, build-tools;35.0.0) y la llave.
 - python3 android/construir_apk.py --solo-preparar copia el juego a android/app/src/main/assets/www sin compilar. Esa
   carpeta no se versiona. Con la 116.1.0 copió 806 archivos (101,1 MB; deja fuera 35 sin uso, 52,6 MB), y las 348
   rutas fijas «assets/…» del código quedan dentro.

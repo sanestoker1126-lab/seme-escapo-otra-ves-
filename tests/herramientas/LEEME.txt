@@ -1,0 +1,23 @@
+HERRAMIENTAS PARA REVISAR EL JUEGO COMO EN UN TELÉFONO
+
+Funcionan desde cualquier copia del proyecto. Las de Chromium piden Playwright:  export NODE_PATH=$(npm root -g)
+Nada de esto va dentro del juego ni del APK.
+
+AQUÍ (tests/herramientas)
+- todo.sh          todas las pruebas de código a la vez, unos 10 s (los contratos piden antes npm ci).
+- capturas.cjs     todos los niveles en hojas, para verlos con los ojos; con --viejo=<carpeta>, antes y ahora en pares. Un minuto por
+                   versión. En Puente Grande el azar puede cambiar de una versión a otra; en lo demás los pares son el mismo instante.
+- velocidad.cjs    cuadros por segundo con el hilo frenado, la versión vieja y la nueva alternadas. Nunca con otra cosa corriendo.
+- telefono.cjs     lo que comparten. Hay dos teléfonos: medio (919 × 432 a 2,5, freno 3) y baja (800 × 360 a 2, 2 GB, freno 6).
+
+EN android/herramientas
+- instalar_kit.sh          el kit de Android, un minuto. El contenedor de cada chat empieza sin él.
+- construir_con_llave.sh   construye y firma con el zip de la llave, sin enseñar la clave ni dejarla en el repositorio.
+- revisar.sh               todo lo que se le revisa a un APK antes de entregarlo, unos 6 minutos: firma, versión, archivos idénticos al commit,
+                           botón ATRÁS, actualización sobre la versión anterior y recorrido del juego. Usa las tres siguientes.
+- revisa_apk.py, atras.cjs, encima.cjs (y app.cjs, que imita a la app).
+
+LO QUE NO PUEDEN DECIR
+- El freno no imita a un teléfono en particular: sirve para comparar una versión con otra, no para prometer cuadros por segundo.
+- Sin tarjeta gráfica no se ven los errores propios de la gráfica de un teléfono (los cuadritos de la 116.3.0 nunca se pudieron
+  provocar aquí), ni se puede medir Zona Cero, que es 3D.
