@@ -3856,7 +3856,7 @@
     const sw = meta[0], sh = meta[1], top = meta[2], s = H / sh, w = x2 - x1, dy = y - top * s + yJit;
     /* V116.5 · Sombra suave bajo el piso, metida en su ancho y sin orilla. Era un rectángulo translúcido corrido 3 u: se asomaba a la derecha
        y por abajo, y en las escaleras parecía otro escalón. */
-    const so = sombraPiso(); if (so) { ctx.globalAlpha = 0.34 * alpha; ctx.drawImage(so, x1 + 2, y + H * 0.45 + yJit, w - 4, H * 0.95); }
+    const so = sombraPiso(); if (so) { ctx.globalAlpha = 0.34 * alpha; ctx.drawImage(so, x1 + 2, y + H * 0.5 + yJit, w - 4, H * 0.68); }
     ctx.globalAlpha = alpha;
     const cap = Math.min(18, Math.floor(sw * 0.2)), capW = cap * s;
     if (w <= capW * 2 + 6) { ctx.drawImage(im, 0, 0, sw, sh, x1, dy, w, sh * s); ctx.globalAlpha = 1; return true; }

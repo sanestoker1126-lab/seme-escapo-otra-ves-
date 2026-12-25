@@ -30,11 +30,23 @@ sirve igual y todos los niveles siguen abiertos.
      guardia acorazado y el Verdugo ya no son bloques. Son los infectados y jefes de Zona Cero con otros colores; vida, golpes y velocidad no cambiaron.
    - Submarino: Sofía ya no queda a medias fuera de la pantalla en las orillas.
 
-4. MEDIDAS
-   - En revisión: la primera comparación de velocidad con la 116.4.0 no fue concluyente.
+4. MEDIDAS (esta computadora frenada 6 veces, 800 × 360 a 2; sirve para comparar, no es un teléfono)
+   - Velocidad: igual que la 116.4.0. NO quedó más rápida. En el juego corriendo, las dos se turnan al frente según el orden en que se miden, y la
+     misma versión llega a variar de 24 a 37 cuadros por segundo. Por eso se midió también el dibujo de 360 cuadros idénticos (ms por cuadro):
+       lugar                                116.4.0    116.5.0
+       Guadalajara 10 (Metropolitano)         4,21       4,47
+       Escuela, primera parada                3,08       3,03
+       Guadalajara 2 (antes del último retoque)  5,48    5,40
+       Guadalajara 5 (antes del último retoque)  4,79    4,56
+     La 116.4.0 contra sí misma varía hasta 0,3, así que no hay diferencia que se pueda afirmar. Puente Grande, la calle: 43 a 46 contra 38 a 44
+     cuadros por segundo, con una corrida suelta de 19 que no se repitió. Asilo: 48 contra 53 (una sola corrida).
+   - Dónde se va el tiempo: el código del juego es cerca de un tercio; más de la mitad es pasar la imagen a la pantalla, que aquí hace el procesador.
+   - Nitidez: en esa prueba sigue en su medida más ligera (778 × 350). No mejoró.
+   - Memoria: el juego guarda lo mismo que antes. Todo el navegador pide de 110 a 370 MB según el nivel, sobre una página vacía.
+   - Abrir el juego hasta la portada: 2,2 s la 116.4.0 y 2,2 a 2,3 s ésta.
 
 5. PRUEBAS
-   - Código: 73 archivos sin fallas (nueva: v116_5_pulido) y npm test completo.
+   - Código: 74 archivos sin fallas (nueva: v116_5_pulido) y npm test completo.
    - Chromium, sin fallas: navegador_dibujo 26, navegador_menu 68, navegador_cross 54, navegador_calidad_puente 52, navegador_zona_cero 87,
      navegador_actualizacion 5 (desde la 116.4.0) y recorrido completo. navegador_controles 92: una vez falló un empujón de palanca con otras
      pruebas corriendo al mismo tiempo; sola pasó dos de dos.
