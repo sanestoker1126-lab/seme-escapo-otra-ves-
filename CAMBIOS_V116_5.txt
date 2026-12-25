@@ -1,0 +1,45 @@
+V116.5.0 · CADA NIVEL MÁS PULIDO, SIN LETREROS PEGADOS NI ENCIMA
+Fecha: 25-12-2026. Rama: claude/fervent-meitner-hi18hw.
+
+Lo que se pidió, con sus palabras:
+  «Pule más cada nivel i Alos más profesionales i optimos para jugar en celulares de gama baja i Montenero errores de renderizado ni nada de eso»
+
+Se vieron los 36 lugares como en un teléfono de gama baja (800 × 360, 2 GB) antes y después, más los 26 cuartos escondidos. La partida guardada
+sirve igual y todos los niveles siguen abiertos.
+
+1. LETREROS QUE SE QUEDABAN
+   - «TABLONES», la barra del jefe («EL GRAN GUARDIÁN DE LA CASCADA») y el medidor de Poseidón se quedaban encima de La Calzada y el Cross al salir de su
+     nivel. Ahora se quitan al salir (sueltaNivel, en js/app/ui.js), igual que las señales de combo y de una vida.
+
+2. NADA TAPA EL JUEGO (regla de la V105)
+   - En La Calzada ya no cruza la calle una franja con el nombre del jefe: ya está en su barra.
+   - LUNA, MORITA y «¡CUIDADO!» ya no se enciman sobre Sofía; queda el «!» sobre la gata que avisa.
+   - Los avisos de premio y de acto salen dentro de la placa de arriba, no debajo, sobre la acción.
+   - La placa con el nombre del tramo ya no se pone sobre el dibujo (el tramo está en el marcador). «ALTA TENSIÓN» se esconde al estar junto.
+   - Con combo, los puntos ya no se enciman con el nombre del mundo.
+   - Lo de estos puntos que era dibujo del mundo vuelve con Opciones → «Adornos dibujados».
+
+3. DIBUJO
+   - Guadalajara: la sombra de los pisos era un rectángulo que se asomaba; ahora es suave y va debajo. Los toldos para rebotar parecían picos: ahora
+     son toldos. Los picos de verdad son de fierro con la punta roja. Los tramos 2, 6 y 14 (de noche) se ven: la oscuridad de las orillas bajó de 70 a 42 %.
+   - Uniones: la plaza y el cielo se funden en el doble de alto (tramos 1, 4 y 5) y en Cascadas 2 y 3 hay nubes sueltas en vez de una franja blanca.
+   - Cross, Cañón de los Saltos: el fondo se repetía en espejo y juntaba sus dos orillas negras en una mancha. Ahora empalma solo.
+   - Cuartos escondidos: 17 dejan los ladrillos lisos y usan pinturas de su propio lugar con pisos de textura. Los de la escuela, las grutas de Cascadas
+     y las tres zonas secretas ya tenían pintura y quedan igual.
+   - Puente Grande, modo Asilo: pabellón pintado, piso mojado, y zombis y jefes pintados y animados (caminan, avisan, golpean, caen). En la calle, el
+     guardia acorazado y el Verdugo ya no son bloques. Son los infectados y jefes de Zona Cero con otros colores; vida, golpes y velocidad no cambiaron.
+   - Submarino: Sofía ya no queda a medias fuera de la pantalla en las orillas.
+
+4. MEDIDAS
+   - En revisión: la primera comparación de velocidad con la 116.4.0 no fue concluyente.
+
+5. PRUEBAS
+   - Código: 73 archivos sin fallas (nueva: v116_5_pulido) y npm test completo.
+   - Chromium, sin fallas: navegador_dibujo 26, navegador_menu 68, navegador_cross 54, navegador_calidad_puente 52, navegador_zona_cero 87,
+     navegador_actualizacion 5 (desde la 116.4.0) y recorrido completo. navegador_controles 92: una vez falló un empujón de palanca con otras
+     pruebas corriendo al mismo tiempo; sola pasó dos de dos.
+
+6. LO QUE FALTA
+   - Verlo en un teléfono de verdad. Sigue sin confirmarse si con la 116.4.0 se quitaron los cuadritos negros y de colores: aquí no se pueden provocar.
+   - Los tres cuartos de la escuela siguen con su lámina sencilla, y el dron de Puente Grande sigue dibujado con código.
+   - Zona Cero se revisó en pantallas y pruebas, y no se le cambió nada. Es 3D: aquí no se puede medir su velocidad.

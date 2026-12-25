@@ -8,6 +8,7 @@ AQUÍ (tests/herramientas)
 - capturas.cjs     todos los niveles en hojas, para verlos con los ojos; con --viejo=<carpeta>, antes y ahora en pares. Un minuto por
                    versión. En Puente Grande el azar puede cambiar de una versión a otra; en lo demás los pares son el mismo instante.
 - velocidad.cjs    cuadros por segundo con el hilo frenado, la versión vieja y la nueva alternadas. Nunca con otra cosa corriendo.
+- memoria.cjs      memoria de cada nivel y, con «abrir», cuánto tarda en abrir; vieja y nueva. Cambia unos 40 MB o más entre corridas iguales.
 - telefono.cjs     lo que comparten. Hay dos teléfonos: medio (919 × 432 a 2,5, freno 3) y baja (800 × 360 a 2, 2 GB, freno 6).
 
 EN android/herramientas

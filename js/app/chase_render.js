@@ -254,6 +254,7 @@
      deslizándose con su nombre y se desvanece (2 s de reloj real, aunque haya cámara lenta). */
   const CARD = { ref: null, t: 9 };
   function bossCard(S, L, dtReal) {
+    if (!adornos) return;   // V116.5: el nombre ya sale en la barra del jefe; la franja cruzaba la calle justo al empezar la pelea (regla de la V105)
     const b = S.mb && !S.mb.dead ? S.mb : S.boss && !S.boss.dead ? S.boss : null;
     if (b && b !== CARD.ref) { CARD.ref = b; CARD.t = 0; CARD.name = b.name; CARD.sub = b.miniboss ? 'DUELO EN LA CALZADA' : 'JEFE FINAL DE LA CALZADA'; }
     if (CARD.t > 2.2) return;

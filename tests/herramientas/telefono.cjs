@@ -10,7 +10,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
    `freno`: cuántas veces más lento va el hilo del juego. No imita a un teléfono en particular: sirve para comparar una versión con otra. */
 const TELEFONOS = { medio: { viewport: { width: 919, height: 432 }, dsf: 2.5, mem: 8, freno: 3 }, baja: { viewport: { width: 800, height: 360 }, dsf: 2, mem: 2, freno: 6 } };
 
-async function abrir(browser, arbol, { tel = 'medio', query = '?qa=1', pagina = 'Se_Me_Fue_El_Camion.html', guardado = {} } = {}) {
+async function abrir(browser, arbol, { tel = 'medio', query = '?qa=1', pagina = 'Se_Me_Fue_El_Camion.html', guardado = {}, listo = null, frenoAlAbrir = 0 } = {}) {
   const T = TELEFONOS[tel]; if (!T) throw new Error('teléfono desconocido: ' + tel + ' (hay ' + Object.keys(TELEFONOS).join(', ') + ')');
   const R = path.resolve(arbol || RAIZ); if (!fs.existsSync(path.join(R, pagina))) throw new Error('ahí no está el juego: ' + R);
   const ctx = await browser.newContext({ viewport: T.viewport, deviceScaleFactor: T.dsf, hasTouch: true, isMobile: true, serviceWorkers: 'block',
@@ -27,7 +27,9 @@ async function abrir(browser, arbol, { tel = 'medio', query = '?qa=1', pagina = 
   page.on('pageerror', (e) => page.errores.push(String(e && e.message || e).slice(0, 200)));
   page.on('console', (m) => { if (m.type() === 'error') page.errores.push(m.text().slice(0, 200)); });
   const cdp = await ctx.newCDPSession(page); page.frena = (n) => cdp.send('Emulation.setCPUThrottlingRate', { rate: n });
+  if (frenoAlAbrir) await page.frena(frenoAlAbrir);
   await page.goto('https://juego.local/' + pagina + query);
+  if (listo) { await page.waitForFunction(listo, null, { timeout: 90000 }); return page; }
   if (/puente_grande/.test(pagina)) await page.waitForFunction(() => window.PUENTE_QA && Atlas.ready, null, { timeout: 60000 });
   else await page.waitForFunction(() => window.CAMION_QA && CAMION_QA.G, null, { timeout: 60000 });
   return page;

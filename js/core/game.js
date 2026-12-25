@@ -1512,6 +1512,8 @@
         }
       }
       PHY.updateState(P, dt);
+      /* V116.5 · Nadando, Sofía va acostada y mide el triple de ancho: pegada a la orilla del mar quedaba media fuera de la pantalla. */
+      if (P.water && !G.room && G.state === 'playing') { const m = 40, B = G.world.bounds, x = U.clamp(P.x, B.x1 + m, B.x2 - m); if (x !== P.x) { P.x = x; if (P.vx * (x - (B.x1 + B.x2) / 2) > 0) P.vx = 0; } }
       if (G.state !== 'transition') updateCamera(dt, false);
       if (G.waterFx) updateWaterFx(dt);
       let fxw = 0;

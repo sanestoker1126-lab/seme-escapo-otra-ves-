@@ -64,14 +64,14 @@ test('puente, candado, x/7, +50 una vez, guardado separado y descripcion del sel
   assert(main.includes('e.source !== zonaFrame.contentWindow'), 'postMessage sin verificar origen');
   assert(main.includes('min-height:44px') && main.includes('(zones - rewarded) * 50'), 'botón volver/+50');
 });
-test('versión 116.4.0 consistente HTML↔sw↔config↔package', () => {
-  assert(read('js/core/config.js').includes("version: '116.4.0'"), 'config');
-  assert(read('js/core/config.js').includes("build: 'v116-4-0-fluido'"), 'build');
-  assert(read('package.json').includes('"version": "116.4.0"'), 'package');
+test('versión 116.5.0 consistente HTML↔sw↔config↔package', () => {
+  assert(read('js/core/config.js').includes("version: '116.5.0'"), 'config');
+  assert(read('js/core/config.js').includes("build: 'v116-5-0-pulido'"), 'build');
+  assert(read('package.json').includes('"version": "116.5.0"'), 'package');
   const sw = read('sw.js'), html = read('Se_Me_Fue_El_Camion.html');
-  assert(sw.includes("CACHE_PREFIX + '116.4.0'") && sw.includes("'zona_cero.html'"), 'sw caché/zona');
+  assert(sw.includes("CACHE_PREFIX + '116.5.0'") && sw.includes("'zona_cero.html'"), 'sw caché/zona');
   for (const f of ['js/core/config.js', 'js/app/ui.js', 'js/app/main.js', 'js/core/progress.js', 'js/core/game.js', 'css/v65_premium.css']) {
-    assert(html.includes(f + '?v=116.4.0') && sw.includes(f + '?v=116.4.0'), 'desajuste ' + f);
+    assert(html.includes(f + '?v=116.5.0') && sw.includes(f + '?v=116.5.0'), 'desajuste ' + f);
   }
 });
 console.log('\nv113_zona_cero_v52: ' + (n - fail) + '/' + n);

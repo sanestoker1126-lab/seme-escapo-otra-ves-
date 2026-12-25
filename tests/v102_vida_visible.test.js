@@ -74,17 +74,17 @@ test('Puente Grande: reflectores y helicóptero tras las entidades', () => {
   assert(puente.includes('get vida102(){return PG_VIDA102;}'), 'QA puente');
 });
 
-test('geometría, economía, par y canon intactos; versión 116.4.0 consistente', () => {
+test('geometría, economía, par y canon intactos; versión 116.5.0 consistente', () => {
   assert(NS.LEVELS.MISSIONS.length === 5, '5 misiones');
   assert(NS.LEVELS.MISSIONS[1].levels.length === 14, 'Guadalajara 14 tramos');
   assert(NS.Chase.SECTIONS.length === 5, 'Calzada 5 actos');
-  assert(C.version === '116.4.0' && /v116/.test(C.build), 'config ' + C.version + ' ' + C.build);
-  assert(read('package.json').includes('"version": "116.4.0"'), 'package');
-  assert(read('package-lock.json').includes('"version": "116.4.0"'), 'lock');
+  assert(C.version === '116.5.0' && /v116/.test(C.build), 'config ' + C.version + ' ' + C.build);
+  assert(read('package.json').includes('"version": "116.5.0"'), 'package');
+  assert(read('package-lock.json').includes('"version": "116.5.0"'), 'lock');
   const sw = read('sw.js'), html = read('Se_Me_Fue_El_Camion.html');
-  assert(sw.includes("CACHE_PREFIX + '116.4.0'"), 'sw cache');
+  assert(sw.includes("CACHE_PREFIX + '116.5.0'"), 'sw cache');
   for (const f of ['js/app/render.js', 'js/app/chase_render.js', 'js/app/motocross_render.js'])
-    assert(html.includes(f + '?v=116.4.0') && sw.includes(f + '?v=116.4.0'), 'renovado ' + f);
+    assert(html.includes(f + '?v=116.5.0') && sw.includes(f + '?v=116.5.0'), 'renovado ' + f);
   const grab = (txt) => Object.fromEntries([...txt.matchAll(/"?(js\/[^"?]+\.js)\?v=([0-9.]+)"?/g)].map((m) => [m[1], m[2]]));
   const h = grab(html), s = grab(sw);
   for (const f of Object.keys(h)) if (s[f]) assert(h[f] === s[f], 'HTML<->sw ' + f + ' ' + h[f] + '/' + s[f]);

@@ -420,6 +420,16 @@
       if (queue.length && !busy()) queue.shift().fn();
       if (pendingSign && bannerT <= 0 && bossCardT <= 0) { const t = pendingSign; pendingSign = null; signNow(t); }
     }
+    /** V116.5 · Al salir de un nivel se quita todo lo que solo ese nivel pone. La Calzada, el Cross, Puente Grande y Zona Cero no usan hud():
+        la caja de TABLONES, la barra del jefe y el medidor de Poseidón se quedaban encima de ellos. */
+    function sueltaNivel() {
+      for (const id of ['builderHud', 'bossBar', 'poseidonMeter', 'hudBuffs']) { const el = $(id); if (el) el.hidden = true; }
+      barFoe = null; barHp = -1; barDeadAt = 0;
+      document.body.classList.remove('bossBarOn', 'poseidonFight', 'comboOn', 'comboUrgent', 'lowHp', 'catsReady');
+      document.body.dataset.builder = 'false';
+      const abajo = ctlOf('.ctl.down'); if (abajo) abajo.classList.remove('buildReady');
+      hudCache._prevScore = hudCache._prevGems = null;
+    }
     function clearOverlays() {
       toastT = 0; bannerT = 0; bubbleT = 0; cardT = 0; toastPri = -1; toastText = ''; toastQueue.length = 0; queue.length = 0; pendingSign = null;
       bossCardT = 0; bossDownT = 0; if ($('bossCard')) $('bossCard').hidden = true; if ($('bossDown')) $('bossDown').hidden = true;
@@ -1498,7 +1508,7 @@
       }, true);
     })();
 
-    return { STAR_STEP, bossCard, bossDown, showCineCard, achievement, menuNotice, placeToast, showProgress, showCredits, titleProgress, titleReady, show, toast, chapter, sign, itemCard, hurtFlash, tick, clearOverlays, hud, paintMenu, paintOpts, showIntro, showCinematic, showBossCinematic, bossCinematicIndex: kind => BOSS_CINEMATICS[kind]?.saveIndex, showOptions, bossCinematicActive: () => activePanel === 'bossCinematic', activePanel: () => activePanel, showGuide: () => show('guide'), showGameOver, showVictory, showChaseResult, showCrossResult, showShop, setLoading, setPlaying, fmtTime, paintPause, padNav, usingPad, goBack };
+    return { STAR_STEP, bossCard, bossDown, showCineCard, achievement, menuNotice, placeToast, showProgress, showCredits, titleProgress, titleReady, show, toast, chapter, sign, itemCard, hurtFlash, tick, sueltaNivel, clearOverlays, hud, paintMenu, paintOpts, showIntro, showCinematic, showBossCinematic, bossCinematicIndex: kind => BOSS_CINEMATICS[kind]?.saveIndex, showOptions, bossCinematicActive: () => activePanel === 'bossCinematic', activePanel: () => activePanel, showGuide: () => show('guide'), showGameOver, showVictory, showChaseResult, showCrossResult, showShop, setLoading, setPlaying, fmtTime, paintPause, padNav, usingPad, goBack };
   }
 
   NS.UI = { createUI };

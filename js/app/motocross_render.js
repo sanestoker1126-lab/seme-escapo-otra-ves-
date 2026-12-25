@@ -430,7 +430,7 @@
       const drawH = H * 1.08;
       const drawW = drawH * (bg.naturalWidth / bg.naturalHeight);
       const rawScroll = S.cam.x * 0.14;
-      const startTile = Math.floor(rawScroll / drawW);
+      const startTile = Math.floor(rawScroll / drawW), seguida = !!(S.track && S.track.background && S.track.background.seguida) && bg !== getImg(BACKDROP);   // V116.5: el cañón ya empalma solo; en espejo juntaba sus dos orillas oscuras en una mancha negra
       const startX = -((rawScroll % drawW + drawW) % drawW);
       const yShift = Math.max(-H * 0.06, Math.min(H * 0.02, -S.cam.y * 0.04));
       if (LZ) {
@@ -439,13 +439,13 @@
         const abajo = Math.min(canvas.height, Math.ceil(hasta * e) + 2);
         for (let n = n0; ; n++) {
           const x = Math.round(n * wp - rawScroll * e); if (x >= canvas.width) break;
-          LZ.imagen(ctx, bg, 0, 0, bg.naturalWidth, bg.naturalHeight, x, Math.round(yShift * e), wp, hp, { x0: 0, y0: 0, x1: canvas.width, y1: abajo }, velo, 1, null, ((n % 2) + 2) % 2 === 1);
+          LZ.imagen(ctx, bg, 0, 0, bg.naturalWidth, bg.naturalHeight, x, Math.round(yShift * e), wp, hp, { x0: 0, y0: 0, x1: canvas.width, y1: abajo }, velo, 1, null, !seguida && ((n % 2) + 2) % 2 === 1);
         }
       } else {
       ctx.save();
       ctx.globalAlpha = 1;   // V100: panorama verdadero opaco, sin cielo viejo asomando debajo
       for (let i = 0, x = startX; x < W + drawW; i++, x += drawW) {
-        const mirror = (((startTile + i) % 2) + 2) % 2 === 1;
+        const mirror = !seguida && (((startTile + i) % 2) + 2) % 2 === 1;
         if (mirror) {
           ctx.save();
           ctx.translate(x + drawW, 0);

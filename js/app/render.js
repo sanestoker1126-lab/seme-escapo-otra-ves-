@@ -575,8 +575,8 @@
     // Cuerpo de la banda: su borde alto (de -3 a +7 u) queda debajo de los bultos, así no se lee una línea recta.
     const g = x.createLinearGradient(0, -CLOUD_UP, 0, CLOUD_DOWN);
     g.addColorStop(0, 'rgba(236,246,255,0)'); g.addColorStop(st(-3), 'rgba(236,246,255,0)');
-    g.addColorStop(st(7), 'rgba(236,246,255,0.9)'); g.addColorStop(st(20), 'rgba(232,243,255,0.62)');
-    g.addColorStop(st(42), 'rgba(226,239,255,0.3)'); g.addColorStop(st(72), 'rgba(220,235,255,0.1)'); g.addColorStop(1, 'rgba(220,235,255,0)');
+    g.addColorStop(st(7), 'rgba(236,246,255,0.72)'); g.addColorStop(st(20), 'rgba(232,243,255,0.42)');
+    g.addColorStop(st(42), 'rgba(226,239,255,0.18)'); g.addColorStop(st(72), 'rgba(220,235,255,0.06)'); g.addColorStop(1, 'rgba(220,235,255,0)');
     x.fillStyle = g; x.fillRect(x1, -CLOUD_UP, x2 - x1, H);
     // Silueta de nube (V60.1, segunda pasada): bultos grandes que tapan la unión y, encima, bultos chicos de altura y
     // paso irregulares. La cresta sube como mucho ~20 u: el piso pintado de la salida del tramo 1 está a 11 u y sigue
@@ -586,6 +586,11 @@
       if (rnd(k, 43) < 0.22) continue;   // huecos: la cresta baja ahí
       const r = 8 + rnd(k, 47) * 9;
       puff(x, px + rnd(k, 53) * 8, -3 - rnd(k, 59) * 7 + r * 0.35, r, 0.62 + rnd(k, 61) * 0.25);
+    }
+    /* V116.5 · Nubes sueltas de varios tamaños colgando de la unión: la banda pareja se leía como una franja blanca de lado a lado. */
+    for (let k = 0, px = x1 - 40; px < x2; k++, px += 120 + rnd(k, 67) * 170) {
+      const cx = px + 60, cy = 20 + rnd(k, 71) * 34, R = 24 + rnd(k, 73) * 20;
+      for (let j = 0; j < 9; j++) { const u = j / 8 * 2 - 1, q = R * (1 - u * u * 0.62) * (0.8 + rnd(k * 9 + j, 79) * 0.4); puff(x, cx + u * R * 2.3, cy - q * 0.28, q, 0.6); }
     }
     cloudCv = { c: fija(c), x1, x2 };
     return cloudCv;
@@ -1500,7 +1505,7 @@
         if (pie) {
           x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'destination-in';
           const g = x.createLinearGradient(0, k * (split + 2) - y0, 0, corte - y0);
-          g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.4, 'rgba(0,0,0,0.4)'); g.addColorStop(1, 'rgba(0,0,0,1)');
+          for (let i = 0; i <= 8; i++) { const t = i / 8; g.addColorStop(t, 'rgba(0,0,0,' + (t * t * (3 - 2 * t)).toFixed(3) + ')'); }
           x.fillStyle = g; x.fillRect(0, 0, w, h);
         }
       } finally { ctx = main; }
@@ -1692,7 +1697,8 @@
      aparte sobre los PANEL_FEATHER u de borde del panel y se recorta con un degradado (opaco en el borde, transparente
      hacia adentro); luego se compone encima. No repite el arte del panel a los lados (eso dejaría cornisas pintadas que
      parecen pisos), solo suaviza la línea. */
-  const PANEL_FEATHER = 64, PIE_FEATHER = 46;
+  const PANEL_FEATHER = 64, PIE_FEATHER = 96;   // V116.5: el pie se funde en el doble de alto; con 46 se veía el corte entre la plaza y el cielo
+ 
   let featherCv = null, featherCx = null;
   /** `pie` > 0: el borde fundido es el de abajo (y2) y mide `pie` unidades; si no, el de un lado. */
   function featherStrip(x1, x2, y1, y2, fromLeft, paint, pie) {
@@ -2016,7 +2022,7 @@
       /* V100: fuera el velo y los motivos flotantes antiguos (V56) sobre el fondo verdadero; queda solo la placa del tramo. */
       // Identidad independiente por tramo: señal que aparece solo cerca del inicio.
       const plaqueY = sc.startY + 57;
-      if (plaqueY >= y1 - 32 && plaqueY <= y2 + 32) {
+      if (ropt.adornos && plaqueY >= y1 - 32 && plaqueY <= y2 + 32) {   // V116.5: el nombre ya va en el marcador; la placa tapaba enemigos y fondo
         const w = Math.min(218, sc.drawW - 24);
         // V58.8.39: si el poste de la parada (inicio del tramo) cae bajo el letrero, el letrero se recorre a su derecha
         // (antes, el icono verde del camión tapaba el nombre: «ECOS DEL C…»).
@@ -3195,6 +3201,62 @@
      de colisión, las recompensas y los ids no se tocan. */
   const roomBgCache = new Map();
   const roomPlatsCache = new WeakMap();
+  /* V116.5 · Cuartos escondidos con las pinturas de su propio lugar (recorte en píxeles de la imagen: x, y, ancho; el alto sale solo) y pisos
+     de textura. Eran arcos y ladrillos lisos dibujados con código. Mientras la pintura carga se ve lo de antes. */
+  const PV2 = 'assets/scenes/guadalajara_pro_v2/', GN = 'assets/scenes/generated/', CUARTO_PINTADO = {
+    guadalajara: [GN + 'terminal_guadalajara_amanecer.webp', 330, 246, 940], gdl_noche: [GN + 'guadalajara_colonia_noche.webp', 330, 250, 980, 1.5],
+    azoteas: [GN + 'azoteas_colonia.webp', 0, 1560, 1584], centro_historico: [PV2 + 'bg_centro_historico_pro_v2.webp', 0, 1690, 1450],
+    portales: [PV2 + 'bg_portales_pro_v2.webp', 60, 1420, 1200], zapopan: [GN + 'zapopan_basilica_noche.webp', 380, 200, 860, 1.15],
+    arcadas: [PV2 + 'bg_portales_pro_v2.webp', 90, 1880, 1300, 0.85], metro: [GN + 'metro_subterraneo_v116.webp', 90, 50, 1110],
+    mercado_tapatio: [GN + 'mercado_tapatio_amanecer.webp', 250, 300, 720], parque_metropolitano: [GN + 'parque_metropolitano_atardecer.webp', 420, 270, 900],
+    tlaquepaque: [GN + 'tlaquepaque_callejon.webp', 380, 280, 820], anden_tren_ligero: [GN + 'metro_linea3.webp', 0, 1930, 1584],
+    barranca_verde: [GN + 'barranca_verde.webp', 0, 1000, 1824], plaza_jacarandas: [GN + 'plaza_jacarandas_noche.webp', 330, 210, 960, 1.35],
+    submarino_isla: ['assets/parallax/marino/abyss_v7/03_marino_base_abismo.webp', 0, 150, 960], submarino_bosque: ['assets/parallax/marino/abyss_v7/02_marino_base_ciudad.webp', 0, 440, 960],
+    espacial: ['assets/parallax/espacial/depth_v5/background/page_03.webp', 340, 330, 1000]
+  };
+  const cuartoPintado = (id) => { const q = CUARTO_PINTADO[id], im = q && image(q[0]); return im && ready(im) ? q : null; };
+  const PISO_CUARTO = { roca: 'stone_moss', tierra: 'stone_rocks', madera: 'wood_table', barro: 'brick', metal: 'scaffold', azulejo: 'concrete', cantera: 'stone_long', concreto: 'concrete' };
+  const pisoCuarto = (idn) => PISO_CUARTO[idn && idn.plat] || 'concrete';
+  /** Apoyos delgados con volumen, iguales para todos los cuartos pintados. */
+  function posteCuarto(x, y1, y2, idn) {
+    const m = /madera|barro|tierra/.test(idn.plat) ? ['#2c1c12', '#7a5638', '#b98d5e'] : ['#14191f', '#56626e', '#9fb0bc'];
+    fillRect(x - 5, y1, 10, y2 - y1, m[0]); fillRect(x - 3.6, y1, 7.2, y2 - y1, m[1]); fillRect(x - 3.6, y1, 2, y2 - y1, m[2], 0.7);
+    fillRect(x - 8, y2 - 6, 16, 6, m[0]); fillRect(x - 7, y2 - 5, 14, 4, m[1]);
+  }
+  function marcoPintado(r, G, idn) {
+    const piso = pisoCuarto(idn);
+    let plats = roomPlatsCache.get(r);
+    if (!plats) { plats = G.world.platforms.filter((p) => p.region === r.id); roomPlatsCache.set(r, plats); }
+    for (const p of plats) for (const sx of [p.x1 + 16, p.x2 - 16]) if (sx < r.x2 - 104 && !(sx > r.x1 + 360 && sx < r.x1 + 440) && r.y2 - p.y > 40) posteCuarto(sx, p.y + 6, r.y2, idn);
+    fillRect(r.x1 - 60, r.y2 + 6, r.x2 - r.x1 + 120, 60, idn.deep); drawSkinned(piso, r.x1 - 60, r.x2 + 60, r.y2, 30);
+  }
+  function sombraCuarto(r) {   // orilla oscura: se lee como un escondite, no como otro tramo al aire libre
+    const w = r.x2 - r.x1, h = r.y2 - r.y1, cx = (r.x1 + r.x2) / 2, cy = r.y1 + h * 0.58;
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(1, h / w * 1.12);
+    const g = ctx.createRadialGradient(0, 0, w * 0.2, 0, 0, w * 0.62);
+    g.addColorStop(0, 'rgba(8,8,20,0.10)'); g.addColorStop(0.6, 'rgba(8,8,20,0.34)'); g.addColorStop(1, 'rgba(6,6,16,0.82)');
+    ctx.fillStyle = g; ctx.fillRect(-w, -w, 2 * w, 2 * w); ctx.restore();
+  }
+  function cuartoCompleto(r, G, idn) {
+    const q = cuartoPintado(r.identity); if (!q) return false;
+    const k = 1216 / 880, key = 'p|' + r.identity + '|' + r.id;
+    let cv = roomCombinedCache.get(key);
+    if (cv) { roomCombinedCache.delete(key); roomCombinedCache.set(key, cv); }
+    else {
+      cv = document.createElement('canvas'); cv.width = 1216; cv.height = Math.round((r.y2 - r.y1 + 114) * k);
+      const x = cv.getContext('2d'), main = ctx, im = image(q[0]), w = r.x2 - r.x1 + 120, h = r.y2 - r.y1 + 66;
+      ctx = x; faltaPiel = false;
+      try {
+        x.setTransform(k, 0, 0, k, -k * (r.x1 - 60), -k * (r.y1 - 60)); x.fillStyle = idn.deep; x.fillRect(r.x1 - 60, r.y1 - 60, w, h + 60);
+        x.imageSmoothingQuality = 'high'; if (q[4]) x.filter = 'brightness(' + q[4] + ')';
+        x.drawImage(im, q[1], q[2], q[3], q[3] * h / w, r.x1 - 60, r.y1 - 60, w, h); x.filter = 'none';
+        sombraCuarto(r); marcoPintado(r, G, idn);
+      } finally { ctx = main; }
+      if (!faltaPiel) { roomCombinedCache.set(key, fija(cv)); while (roomCombinedCache.size > 3) roomCombinedCache.delete(roomCombinedCache.keys().next().value); }
+    }
+    ctx.drawImage(cv, r.x1 - 60, r.y1 - 60, r.x2 - r.x1 + 120, cv.height / k);
+    return true;
+  }
   const roomIdentity = (id) => (NS.LEVELS && NS.LEVELS.ROOM_IDENTITIES && NS.LEVELS.ROOM_IDENTITIES[id]) || null;
   const ROOM_NATURAL = new Set(['parque_metropolitano', 'barranca_verde', 'plaza_jacarandas',
     'submarino_isla', 'submarino_bosque', 'parafalls_1', 'parafalls_2', 'parafalls_3']);
@@ -3713,9 +3775,9 @@
       drawRoomCombined(r, G, idn, spr, im);
       return;
     }
-    const spr = r.identity ? roomSprite(r.identity) : null;
-    if (spr) {
-      drawRoomCombined(r, G, idn, spr);
+    const hecho5 = !!idn && cuartoCompleto(r, G, idn), spr = !hecho5 && r.identity ? roomSprite(r.identity) : null;
+    if (hecho5 || spr) {
+      if (!hecho5) drawRoomCombined(r, G, idn, spr);
       if (r.identity === 'submarino_isla' || r.identity === 'submarino_bosque') {
         for (let k = 0; k < 12; k++) {   // burbujas que suben en la gruta/cámara marina
           const bx = r.x1 + ((k * 173) % 700) + 30, span = r.y2 - r.y1 - 50;
@@ -3732,6 +3794,7 @@
   /* Plataforma de cuarto con el material de su identidad y filo claro pisable. */
   function drawRoomPlatform(p, idn) {
     const x = p.x1, y = p.y, w = p.x2 - p.x1, h = p.kind === 'thin' ? 9 : 15;
+    if (drawSkinned(pisoCuarto(idn), x, x + w, y, p.kind === 'thin' ? 14 : 20)) { fillRect(x + 2, y - 1, w - 4, 1.6, '#fff2d8', 0.6); return; }
     const plat = idn ? idn.plat : 'concreto', accent = idn ? idn.accent : '#9ce9b0';
     fillRect(x + 3, y + h, w, 5, '#000000', 0.3);
     if (plat === 'roca' || plat === 'tierra') {
@@ -3763,6 +3826,18 @@
   const SKIN_DIR = 'assets/platforms/';
   const SKIN_H = { floor: 24, side: 20, stair: 11, moving: 17, crumble: 17, room: 22, plank: 13 };
   const pieles = new Map();   // plataformas de textura ya armadas, por medida
+  let sombraPisoCv = null;
+  function sombraPiso() {
+    if (sombraPisoCv || typeof document === 'undefined') return sombraPisoCv;
+    const c = document.createElement('canvas'); c.width = 128; c.height = 24;
+    const x = c.getContext('2d'), im = x.createImageData(128, 24);
+    for (let j = 0; j < 24; j++) for (let i = 0; i < 128; i++) {
+      const u = Math.min(1, Math.min(i, 127 - i) / 10), v = 1 - j / 23;
+      im.data[(j * 128 + i) * 4 + 3] = Math.round(255 * u * u * (3 - 2 * u) * v * v);
+    }
+    x.putImageData(im, 0, 0);
+    return (sombraPisoCv = c);
+  }
   function drawSkinned(skin, x1, x2, y, H, alpha = 1, yJit = 0) {
     const meta = NS.ART && NS.ART.SKINS[skin], im = image(SKIN_DIR + skin + '.png');
     if (!meta || !ready(im)) { faltaPiel = true; return false; }
@@ -3779,7 +3854,9 @@
       return true;
     }
     const sw = meta[0], sh = meta[1], top = meta[2], s = H / sh, w = x2 - x1, dy = y - top * s + yJit;
-    ctx.globalAlpha = 0.2 * alpha; ctx.fillStyle = '#000'; ctx.fillRect(x1 + 3, y + 3 + yJit, w, H * 0.72); // sombra de profundidad
+    /* V116.5 · Sombra suave bajo el piso, metida en su ancho y sin orilla. Era un rectángulo translúcido corrido 3 u: se asomaba a la derecha
+       y por abajo, y en las escaleras parecía otro escalón. */
+    const so = sombraPiso(); if (so) { ctx.globalAlpha = 0.34 * alpha; ctx.drawImage(so, x1 + 2, y + H * 0.45 + yJit, w - 4, H * 0.95); }
     ctx.globalAlpha = alpha;
     const cap = Math.min(18, Math.floor(sw * 0.2)), capW = cap * s;
     if (w <= capW * 2 + 6) { ctx.drawImage(im, 0, 0, sw, sh, x1, dy, w, sh * s); ctx.globalAlpha = 1; return true; }
@@ -3903,14 +3980,24 @@
       } else {   // toldo / toldo_mercado / toldo_noche / paraguas
         const cols = look === 'toldo_mercado' ? ['#e08a72', '#f2e2c8'] : look === 'toldo_noche' ? ['#5a6aa8', '#e8e2f2'] : look === 'paraguas' ? ['#8a5aa8', '#c8a8e8'] : ['#c96a72', '#f2e2c8'];
         const n = 6;
-        for (let i = 0; i < n; i++) {
-          ctx.fillStyle = cols[i % 2]; ctx.beginPath();
-          ctx.moveTo(-r + i * 2 * r / n, 0); ctx.lineTo(-r + (i + 1) * 2 * r / n, 0);
-          ctx.lineTo(-r + (i + 0.5) * 2 * r / n, -r * 0.52); ctx.closePath(); ctx.fill();
+        /* V116.5 · Un toldo de lona: antes eran triángulos parados que se leían como picos, y es justo donde conviene caer. */
+        for (const d of [-1, 1]) {
+          line(d * r * 0.86, 0, d * r * 0.86, r * 0.58, '#2a1c16', 1, 4.4); line(d * r * 0.86, 0, d * r * 0.86, r * 0.56, '#7a5638', 1, 2.4);
+          line(d * r * 0.86, r * 0.36, d * r * 0.62, 6, '#2a1c16', 1, 3.2); line(d * r * 0.86, r * 0.36, d * r * 0.62, 6, '#8a6442', 1, 1.6);
         }
-        ctx.fillStyle = '#3b2a20'; ctx.fillRect(-r, -2, 2 * r, 4);
-        line(-r * 0.85, 0, -r * 0.85, r * 0.55, '#3b2a20', 0.9, 2.4);
-        line(r * 0.85, 0, r * 0.85, r * 0.55, '#3b2a20', 0.9, 2.4);
+        const nl = Math.max(6, Math.round(2 * r / 13)), arriba = r * 0.84, yA = -11, yB = 5, yC = 14;
+        const lona = () => { ctx.beginPath(); ctx.moveTo(-arriba, yA); ctx.quadraticCurveTo(0, yA + 4, arriba, yA); ctx.lineTo(r, yB);
+          for (let i = nl; i > 0; i--) { const xa = -r + i * 2 * r / nl, xb = xa - 2 * r / nl; ctx.lineTo(xa, yB + 3); ctx.quadraticCurveTo((xa + xb) / 2, yC + 4, xb, yB + 3); }
+          ctx.closePath(); };
+        ctx.save(); lona(); ctx.clip();
+        for (let i = 0; i < nl; i++) {
+          const u0 = i / nl * 2 - 1, u1 = (i + 1) / nl * 2 - 1;
+          ctx.fillStyle = cols[i % 2]; ctx.beginPath(); ctx.moveTo(u0 * arriba, yA - 2); ctx.lineTo(u1 * arriba + 0.4, yA - 2); ctx.lineTo(u1 * r + 0.4, yB); ctx.lineTo(u1 * r + 0.4, yC + 4); ctx.lineTo(u0 * r, yC + 4); ctx.lineTo(u0 * r, yB); ctx.closePath(); ctx.fill();
+        }
+        const luz = ctx.createLinearGradient(0, yA, 0, yC + 2);
+        luz.addColorStop(0, 'rgba(255,248,220,0.5)'); luz.addColorStop(0.35, 'rgba(255,240,210,0.08)'); luz.addColorStop(0.62, 'rgba(30,12,30,0.12)'); luz.addColorStop(0.66, 'rgba(30,12,30,0.36)'); luz.addColorStop(1, 'rgba(30,12,30,0.16)');
+        ctx.fillStyle = luz; ctx.fillRect(-r - 2, yA - 3, 2 * r + 4, yC - yA + 9); ctx.restore();
+        lona(); ctx.lineJoin = 'round'; ctx.strokeStyle = '#2a1c22'; ctx.lineWidth = 1.7; ctx.stroke();
       }
       });
       picoRebote(cx, p.y - r - 12, 0.45 + 0.35 * Math.sin(t * 6 + p.x1));
@@ -4445,7 +4532,7 @@
 
       const rowY = by + (compact ? 14 : 16);
       const summary = '◈ ' + sc.beaconsLit + '/' + sc.beaconsTotal + '   ◎ ' + sc.ringsGot + '/' + sc.ringsTotal + '   ▣ ' + sc.dropsOpen + '/' + sc.dropsTotal + (mult > 1 ? '   ×' + mult : '');
-      text(summary, bx + bw / 2, rowY, compact ? 10 : 11.5, hyper ? '#fff2a8' : '#e6fbff', 'center', 900);
+      renglonPlaca(RX, summary, bx + bw / 2, rowY, bw - 20, compact ? 10 : 11.5, hyper ? '#fff2a8' : '#e6fbff');
 
       // Barra HYPER BLOX con contraste adaptable al relleno.
       const gx = bx + 12, gy = by + (compact ? 25 : 28), gw = bw - 24, gh = 9;
@@ -4464,19 +4551,6 @@
       }
       text(lbl, bx + bw / 2, gy + 5, 7.6, darkLabel ? '#111d2c' : '#eefbff', 'center', 900);
 
-      // Aviso flotante de acción Obby (aro, baliza, caja, Hyper Blox).
-      if (RX.callout && RX.calloutT > 0) {
-        const a = Math.min(1, RX.calloutT / 0.45);
-        const cy = by + bh + (bajito() ? 13 : 22);
-        ctx.globalAlpha = a;
-        ctx.font = '900 ' + (compact ? 12 : 14) + 'px system-ui,-apple-system,Segoe UI,sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(8,14,24,0.88)';
-        ctx.strokeText(RX.callout.text, W / 2, cy);
-        ctx.fillStyle = RX.callout.color;
-        ctx.fillText(RX.callout.text, W / 2, cy);
-        ctx.globalAlpha = 1;
-      }
     }
 
     // Indicación breve de paracaídas la primera vez que Sofía cae en Parafalls.
@@ -5110,7 +5184,7 @@
 
       const rowY = by + (compact ? 14 : 16);
       const summary = '📚 ' + (S.classesDone | 0) + '/' + ((S.boards && S.boards.length) || 6) + ' · NOTA ' + (S.gradeLabel || 'B') + '   🪅 ' + S.pinatasBroken + '/' + S.pinatas.length + '   🗄 ' + S.lockersOpened + '/' + S.lockers.length + (S.streak > 1 ? '   ×' + S.streak : '');
-      text(summary, bx + bw / 2, rowY, compact ? 9.2 : 10.6, recOn ? '#fff2a8' : '#fff5f9', 'center', 900);
+      renglonPlaca(S, summary, bx + bw / 2, rowY, bw - 20, compact ? 9.2 : 10.6, recOn ? '#fff2a8' : '#fff5f9');
 
       // Barra ¡HORA DEL RECREO!
       const gx = bx + 12, gy = by + (compact ? 26 : 29), gw = bw - 24, gh = 10;
@@ -5127,18 +5201,6 @@
       }
       text(lbl, bx + bw / 2, gy + 5.2, 7.6, darkLabel ? '#1b0f1e' : '#fff7fb', 'center', 900);
 
-      if (S.callout && S.calloutT > 0) {
-        const a = Math.min(1, S.calloutT / 0.45);
-        const cy = by + bh + (bajito() ? 13 : 22);
-        ctx.globalAlpha = a;
-        ctx.font = '900 ' + (compact ? 11.5 : 13.5) + 'px system-ui,-apple-system,Segoe UI,sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(8,14,24,0.88)';
-        ctx.strokeText(S.callout, W / 2, cy);
-        ctx.fillStyle = S.calloutColor || '#ffd84d';
-        ctx.fillText(S.callout, W / 2, cy);
-        ctx.globalAlpha = 1;
-      }
     }
     ctx.restore();
   }
@@ -5492,12 +5554,18 @@
   }
   /** Las seis placas de misión. Esperan a que se retiren las barras de cine del arranque (las tapaban a la mitad). */
   /* V116.4 · Con el procesador, las placas se trazan en su propio lienzo diez veces por segundo (son cuentas y barras) y en los
-     demás cuadros solo se copian. Con un aviso encendido se trazan directo, para que se apague parejo. */
+     demás cuadros solo se copian. */
+  /** V116.5 · El aviso de un premio («ARO DEL CIELO», «ACTO II»…) ocupa unos instantes el primer renglón de la placa, del tamaño que quepa.
+      Antes salía aparte, debajo, encima de lo que se estaba jugando (regla de la V105). */
+  function renglonPlaca(R, resumen, x, y, ancho, tam, color) {
+    if (!R.callout || !(R.calloutT > 0)) { text(resumen, x, y, tam, color, 'center', 900); return; }
+    const t = String(R.callout.text || R.callout); ctx.font = '900 ' + tam + 'px system-ui,-apple-system,Segoe UI,sans-serif';
+    text(t, x, y, Math.min(tam, tam * ancho / Math.max(1, ctx.measureText(t).width)), R.callout.color || R.calloutColor || '#ffe27a', 'center', 900);
+  }
   let placasCv = null, placasCx = null, placasP = [], placasF = '', placasEn = 0;
-  const conAviso = (R) => { for (const k of ['guadalajaraTapatio', 'escuelaPosada', 'submarinoAbisal', 'parafallsRoblox']) { const q = R[k]; if (q && q.callout && q.calloutT > 0) return true; } return false; };
   function drawPlacas(G, T) {
     if (ropt.cine !== false && G.run && G.state === 'playing' && G.run.t < 1.5) return;
-    if (!LIGERO || !ctx.lzListo || !G.run || conAviso(G.run)) { trazaPlacas(G, T); return; }
+    if (!LIGERO || !ctx.lzListo || !G.run) { trazaPlacas(G, T); return; }
     const f = [cw, ch, dpr, G.missionId, G.tramo, G.state, !!G.room, bannerShown(), jefeArriba()].join(), nueva = f !== placasF, alto = Math.ceil(ch * 0.55);
     if (nueva || frameNumber - placasEn >= 6 || frameNumber < placasEn) {
       if (!placasCv) { placasCv = document.createElement('canvas'); placasCx = placasCv.getContext('2d'); }
@@ -5547,7 +5615,7 @@
 
       const rowY = by + (compact ? 14 : 16);
       const summary = 'RUTA 6  ·  🥤 ' + D.stallsGot + '/' + D.stalls.length + '   🎺 ' + D.mariachisPlayed + '/' + D.mariachis.length + '   🚏 ' + D.stopsChecked + '/' + D.stops.length + (D.cratesSmashed ? '   🍊 ' + D.cratesSmashed : '') + (D.streak > 1 ? '   ×' + D.streak : '');
-      text(summary, bx + bw / 2, rowY, compact ? 9.6 : 11, fiestaOn ? '#fff2a8' : '#f5edff', 'center', 900);
+      renglonPlaca(D, summary, bx + bw / 2, rowY, bw - 20, compact ? 9.6 : 11, fiestaOn ? '#fff2a8' : '#f5edff');
 
       const gx = bx + 12, gy = by + (compact ? 26 : 29), gw = bw - 24, gh = 10;
       fillRR(gx, gy, gw, gh, 5, 'rgba(255,255,255,0.16)');
@@ -5563,18 +5631,6 @@
       }
       text(lbl, bx + bw / 2, gy + 5.2, 7.6, darkLabel ? '#1b0d28' : '#faf5ff', 'center', 900);
 
-      if (D.callout && D.calloutT > 0) {
-        const a = Math.min(1, D.calloutT / 0.45);
-        const cy = by + bh + (bajito() ? 13 : 22) + (hmHudOn(G) && !bannerShown() ? (bajito() ? 31 : compact ? 32 : 52) : 0);   // V64.2: debajo del recuadro de Huentitán/Metro
-        ctx.globalAlpha = a;
-        ctx.font = '900 ' + (compact ? 11.5 : 13.5) + 'px system-ui,-apple-system,Segoe UI,sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(8,10,24,0.88)';
-        ctx.strokeText(D.callout, W / 2, cy);
-        ctx.fillStyle = D.calloutColor || '#fde047';
-        ctx.fillText(D.callout, W / 2, cy);
-        ctx.globalAlpha = 1;
-      }
     }
     ctx.restore();
   }
@@ -5761,7 +5817,7 @@
 
       const rowY = by + (compact ? 14 : 16);
       const summary = '🦪 ' + M.pearlsGot + '/' + M.pearls.length + '   🫧 ' + M.ringsHit + '/' + M.rings.length + '   💰 ' + M.chestsOpened + '/' + M.chests.length + (M.conchesBlown ? '   🐚 ' + M.conchesBlown : '') + (M.streak > 1 ? '   ×' + M.streak : '');
-      text(summary, bx + bw / 2, rowY, compact ? 9.6 : 11, mareaOn ? '#fff2a8' : '#e0f2fe', 'center', 900);
+      renglonPlaca(M, summary, bx + bw / 2, rowY, bw - 20, compact ? 9.6 : 11, mareaOn ? '#fff2a8' : '#e0f2fe');
 
       const gx = bx + 12, gy = by + (compact ? 26 : 29), gw = bw - 24, gh = 10;
       fillRR(gx, gy, gw, gh, 5, 'rgba(255,255,255,0.16)');
@@ -5777,18 +5833,6 @@
       }
       text(lbl, bx + bw / 2, gy + 5.2, 7.6, darkLabel ? '#082032' : '#f0f9ff', 'center', 900);
 
-      if (M.callout && M.calloutT > 0) {
-        const a = Math.min(1, M.calloutT / 0.45);
-        const cy = by + bh + (bajito() ? 13 : 22);
-        ctx.globalAlpha = a;
-        ctx.font = '900 ' + (compact ? 11.5 : 13.5) + 'px system-ui,-apple-system,Segoe UI,sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(6,16,28,0.88)';
-        ctx.strokeText(M.callout, W / 2, cy);
-        ctx.fillStyle = M.calloutColor || '#7dd3fc';
-        ctx.fillText(M.callout, W / 2, cy);
-        ctx.globalAlpha = 1;
-      }
     }
     ctx.restore();
   }
@@ -7263,11 +7307,17 @@ const glowAt = (x, y, r, rgb, a) => drawHalo(x,y,r,rgb,a*alpha);
         circle(h.x1 + (h.x2 - h.x1) * 0.3, h.y - 10, 2.2 + tw, '#ffffff', 0.35 + 0.4 * tw);
         circle(h.x1 + (h.x2 - h.x1) * 0.72, h.y - 7, 1.6 + (1 - tw), '#ffffff', 0.3 + 0.4 * (1 - tw));
       } else if (h.type === 'spikes') {
-        const n = Math.max(2, Math.round((h.x2 - h.x1) / 13));
-        const sw = (h.x2 - h.x1) / n;
-        ellipse((h.x1 + h.x2) / 2, h.y + 1, (h.x2 - h.x1) / 2 + 4, 4, '#06111b', 0.5);
-        for (let i = 0; i < n; i++) tri(h.x1 + i * sw, h.y, h.x1 + (i + 0.5) * sw, h.y - h.h, h.x1 + (i + 1) * sw, h.y, '#ff6b69');
-        fillRect(h.x1, h.y - 3, h.x2 - h.x1, 3, '#ffb4a0', 0.7);
+        /* V116.5 · Picos de fierro con la punta al rojo: eran triángulos lisos. Mismo ancho y alto, que es lo que lastima. */
+        const w = h.x2 - h.x1, n = Math.max(2, Math.round(w / 13)), sw = w / n, H = h.h;
+        hecho('picos|' + w.toFixed(1) + '|' + H, h.x1, h.y, -6, -H - 3, w + 6, 6, () => {
+          ellipse(w / 2, 1, w / 2 + 4, 4, '#06111b', 0.5);
+          for (let i = 0; i < n; i++) {
+            const a = i * sw, m = a + sw / 2, b = a + sw;
+            tri(a - 0.6, 0, m, -H - 1.6, b + 0.6, 0, '#1a1018'); tri(a + 1, 0, m, -H, m, 0, '#d9dfe8'); tri(m, 0, m, -H, b - 1, 0, '#7d8798');
+            const u = 0.46, y = -H * (1 - u); tri(m - sw / 2 * u + 0.5, y, m, -H, m, y, '#ff8a78'); tri(m, y, m, -H, m + sw / 2 * u - 0.5, y, '#d8323c');
+          }
+          fillRR(-3, -3.4, w + 6, 5.4, 2, '#241c26'); fillRect(-2, -3, w + 4, 1.4, '#8c93a6', 0.9);
+        });
       } else if (h.type === 'spark') {
         const on = h.state === 'on', warn = h.state === 'warn';
         // Postes claros, placa de aviso amarilla y cable con contorno: legible sobre el arte oscuro.
@@ -7275,7 +7325,7 @@ const glowAt = (x, y, r, rgb, a) => drawHalo(x,y,r,rgb,a*alpha);
         line(h.x2 + 6, h.y - 34, h.x2, h.y - 1, '#8a96a0', 1, 3);
         tri(h.x1 - 15, h.y - 24, h.x1 + 3, h.y - 24, h.x1 - 6, h.y - 40, '#ffd35a');
         text('!', h.x1 - 6, h.y - 29, 9, '#1a1a1a');
-        if (h.x2 - h.x1 > 64) {   // V72 cable de noche: se lee el peligro antes de tocarlo
+        if (h.x2 - h.x1 > 64 && Math.abs(G.P.x - (h.x1 + h.x2) / 2) > 95) {   // V72 cable de noche: se lee el peligro antes de tocarlo
           fillRR((h.x1 + h.x2) / 2 - 34, h.y - 44, 68, 13, 3, warn && Math.floor(T * 8) % 2 ? '#c2183a' : '#7a1f3d', 0.95);
           text('⚡ ALTA TENSIÓN', (h.x1 + h.x2) / 2, h.y - 37.5, 7.5, '#fff2d8', 'center', 900);
         }
@@ -7395,6 +7445,7 @@ const glowAt = (x, y, r, rgb, a) => drawHalo(x,y,r,rgb,a*alpha);
 
   /* V67 · Etiqueta con fondo oscuro: LUNA/MORITA/¡CUIDADO! se leen sobre cualquier fondo y no se pisan. */
   function pillLabel(txt, x, y, color, size) {
+    if (!ropt.adornos) return;   // V116.5: LUNA, MORITA y «¡CUIDADO!» se encimaban sobre Sofía; queda el «!» arriba de la gata que avisa, y su sonido
     if (LIGERO && ctx.lzListo && letrero(txt, x, y, size || 7, color, 'center', 900, (size || 7) * 0.21)) return;
     ctx.font = '900 ' + (size || 7) + 'px system-ui,-apple-system,Segoe UI,sans-serif';
     // V116.2: contorno oscuro en las letras en vez de una caja casi negra (se lee igual y no tapa el dibujo).
@@ -10008,12 +10059,12 @@ drawHalo(p.x,p.y,rad,hexRgb(a[2]),.55+pulse*.18);
     if (!nocheCv || nocheCv.r !== r) {
       nocheCv = document.createElement('canvas'); nocheCv.width = nocheCv.height = D; nocheCv.r = r;
       const x = nocheCv.getContext('2d'), g = x.createRadialGradient(R, R, r * 0.25, R, R, r * 1.55);
-      g.addColorStop(0, 'rgba(4,6,18,0)'); g.addColorStop(0.55, 'rgba(4,6,18,0.3)'); g.addColorStop(1, 'rgba(3,4,14,0.7)');
+      g.addColorStop(0, 'rgba(4,6,18,0)'); g.addColorStop(0.55, 'rgba(8,11,30,0.14)'); g.addColorStop(1, 'rgba(8,10,28,0.42)');
       x.fillStyle = g; x.fillRect(0, 0, D, D);
     }
     const X = Math.round(px - R), Y = Math.round(py - R), y1 = Math.max(0, Y), y2 = Math.min(ch, Y + D);
     LZ.dibuja.call(ctx, nocheCv, X, Y);
-    ctx.fillStyle = 'rgba(3,4,14,0.7)';
+    ctx.fillStyle = 'rgba(8,10,28,0.42)';
     if (y1 > 0) ctx.fillRect(0, 0, cw, y1);
     if (y2 < ch) ctx.fillRect(0, y2, cw, ch - y2);
     if (X > 0) ctx.fillRect(0, y1, X, y2 - y1);
@@ -10031,7 +10082,7 @@ drawHalo(p.x,p.y,rad,hexRgb(a[2]),.55+pulse*.18);
       const r = Math.max(cw, ch) * 0.09 + 185 * k;   // V67: linterna más amplia y velo menos cerrado
       if (LIGERO) velaNoche(px, py, r); else {
       const g = ctx.createRadialGradient(px, py, r * 0.25, px, py, r * 1.55);
-      g.addColorStop(0, 'rgba(4,6,18,0)'); g.addColorStop(0.55, 'rgba(4,6,18,0.3)'); g.addColorStop(1, 'rgba(3,4,14,0.7)');
+      g.addColorStop(0, 'rgba(4,6,18,0)'); g.addColorStop(0.55, 'rgba(8,11,30,0.14)'); g.addColorStop(1, 'rgba(8,10,28,0.42)');
       ctx.fillStyle = g; ctx.fillRect(0, 0, cw, ch);
       }
       // Ojos de Luna y Morita brillan en la oscuridad.

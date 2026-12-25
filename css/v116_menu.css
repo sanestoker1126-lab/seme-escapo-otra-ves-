@@ -258,3 +258,6 @@ body.contrast #menu #start,body.contrast #menu .tramo.sel{color:#000!important}
 body.contrast #menu.menu :is(.tramo:not(.sel),.chip,.menuFoot .opt,.menuStat){background:#020914;border-color:#fff}
 body.contrast #menu.menu #missions .mission:nth-child(n){border-color:#fff}
 @media(prefers-reduced-motion:reduce){#menu.menu::before{animation:none!important}}
+
+/* V116.5 · Con combo encendido, el renglón de puntos necesita todo su ancho: el nombre del mundo se encimaba. */
+body.playing.comboOn #hud #hudWorld{visibility:hidden}

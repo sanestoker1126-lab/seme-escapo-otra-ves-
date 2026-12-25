@@ -1,37 +1,13 @@
-CÓMO SEGUIR EN OTRO CHAT · estado al 25-12-2026 (versión 116.4.0)
+CÓMO SEGUIR EN OTRO CHAT · estado al 25-12-2026 (versión 116.5.0)
 
-0. LO QUE SIGUE: LA RONDA PEDIDA EL 25-12-2026
-- Con sus palabras: «Continuamos en otro chat / Pule más cada nivel i Alos más profesionales i optimos para jugar en celulares de gama
-  baja i Montenero errores de renderizado ni nada de eso». La APK 116.4.0 ya se entregó; no ha dicho todavía cómo le fue con ella.
-- Herramientas para esta ronda: tests/herramientas/LEEME.txt. Primero capturas.cjs con --tel=baja y MIRAR las hojas; velocidad.cjs con
-  --tel=baja para medir contra la 116.4.0 (commit 102d57a).
-- Lo que se vio al hojear los 36 lugares como en un teléfono de gama baja (800 × 360), sin corregir nada todavía:
-  · ERROR SEGURO: al salir de Cascadas del Cielo por el menú, el letrero «TABLONES 0/4» se queda encima en La Calzada y en el Cross (ahí
-    tapa la caja del desafío). Comprobado con los botones de verdad. Causa: #builderHud solo se esconde en updateHud (js/app/ui.js), y esos
-    dos niveles usan su propio marcador. Revisar igual todo lo que solo se esconda ahí.
-  · Pisos pintados de Guadalajara: la sombra es un rectángulo translúcido que se asoma a la derecha y por debajo del dibujo.
-  · Guadalajara tramo 2: arriba a la izquierda hay un piso plano, sin pintar, junto a uno de ladrillo; los picos azules y blancos también
-    son planos.
-  · Muy oscuros para una pantalla barata: Guadalajara tramos 2, 6 y 14 (casi no se distinguen pisos ni enemigos hacia las orillas).
-  · Uniones entre dos pinturas: franja blanca de lado a lado en la entrada de Cascadas 2 y 3; corte entre la plaza y el cielo rosa en
-    Guadalajara 5, y parecido en los tramos 1 y 4.
-  · Letreros encimados sobre Sofía: «¡CUIDADO!», LUNA, MORITA y ALTA TENSIÓN en el mismo lugar. La regla de la V105 es que nada tape el juego.
-  · Cuartos secretos (archivo, almacén, cámara marina, gruta, servicio del metro): dibujados con código, se ven planos junto a los mundos.
-  · Puente Grande: el modo Asilo es plano (piso, fondo, zombis y jefes); en la calle, al minuto 12, sale un guardia hecho de bloques.
-  · Submarino, La Ciudad Hundida: contra la orilla derecha Sofía queda a medias fuera de la pantalla.
-- Punto de partida en gama baja (velocidad.cjs --tel=baja, 9 s por lugar, el hilo 6 veces más lento; 25-12-2026). Es esta computadora frenada,
-  no un teléfono: sirve para comparar.
-                                          116.3.0    116.4.0   (cuadros por segundo; entre paréntesis, cuadros de más de 50 ms)
-    Escuela, primera parada              21,2 (48)   39,4 (5)
-    Guadalajara, primera azotea          10,3 (94)   43,1 (0)
-    Guadalajara, Parque Metropolitano   12,6 (117)   44,6 (1)
-    La Calzada, segundo tramo           14,1 (123)   43,4 (5)
-    Cross, cañón                        13,3 (119)   45,1 (1)
-    Puente Grande, la calle             17,6 (165)   46,0 (2)
-  Para llegar ahí la 116.4.0 dibuja a 778 × 350, su medida más ligera, y en una pantalla de 1600 × 720 eso se ve borroso: falta velocidad
-  para llegar a 60 y para poder subir la nitidez.
-- Sin medir todavía, y en gama baja pesa tanto como la velocidad: cuánta memoria usa cada nivel (un teléfono de 2 GB cierra la app si se
-  pasa), cuánto tarda en abrir, y si los 100 MB del APK se pueden bajar (los atlas a WebP serían unos 10 MB).
+0. LO ÚLTIMO: LA V116.5.0 (25-12-2026)
+- Se pidió pulir cada nivel para gama baja y sin errores de dibujo. Qué se hizo, medidas y lo que falta: CAMBIOS_V116_5.txt.
+  · Al agregar algo al marcador que solo use un nivel, sumarlo a sueltaNivel() (js/app/ui.js) o se quedará encima de La Calzada y el Cross.
+  · Cuartos escondidos: CUARTO_PINTADO, en js/app/render.js (imagen y recorte por lugar).
+  · Asilo: pgAsiloPintado y assets/puente_grande/enemies/atlas_asilo.webp (celdas de 112 × 100, 14 por renglón: caminar 6, aviso 2, golpe 2,
+    herida 1, caer 3). Salió de los infectados y jefes incrustados en zona_cero.html, volteados y con otros colores.
+  · Memoria y tiempo de abrir: node tests/herramientas/memoria.cjs. Varía unos 40 MB o más entre corridas iguales: repetir antes de creerle.
+- Falta: el APK 116.5.0 (pide LLAVE_DE_FIRMA_2026-12.zip) y saber cómo se ve en el teléfono de la persona.
 
 1. DÓNDE ESTÁ EL TRABAJO
 - La V116.4.0 (24-12-2026) deja todos los niveles abiertos y cambia cómo se dibuja el juego en Android, en la rama

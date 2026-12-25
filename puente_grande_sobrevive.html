@@ -28,7 +28,7 @@
   @media (prefers-reduced-motion:reduce) { #rotate-hint .rot-phone, #rotate-hint .rot-phone:after { animation:none; } }
   :root{--pg-ctl:1;--pg-text:1}
 </style>
-<link rel="stylesheet" href="css/puente_grande.css?v=116.4.0">
+<link rel="stylesheet" href="css/puente_grande.css?v=116.5.0">
 </head>
 <body>
 <canvas id="game"></canvas>
@@ -54,9 +54,9 @@
   <small>El juego sigue esperando</small>
   <button class="rot-back" id="rotBack" type="button">← VOLVER A MISIONES</button>
 </div>
-<script src="js/app/lienzo.js?v=116.4.0"></script>
+<script src="js/app/lienzo.js?v=116.5.0"></script>
 <script src="js/app/spatial_grid.js?v=116.0.0"></script>
-<script src="js/app/puente_mando.js?v=116.4.0"></script>
+<script src="js/app/puente_mando.js?v=116.5.0"></script>
 <script>
 'use strict';
 // ═════════════════════════════════════════════════════════════════════════════
@@ -199,6 +199,23 @@ window.PUENTE_QA = PG_QA ? {vida112: { mural: 'agave-sol', alambre: true, garita
 
 // ── ATLAS ────────────────────────────────────────────────────────────────────
 const MAN = {"player":{"img":"atlas_nina_inline","anims":{"idle":{"frames":[[0,0,240,240],[240,0,240,240],[480,0,240,240],[720,0,240,240]],"fps":5,"loop":true},"walk":{"frames":[[0,240,240,240],[240,240,240,240],[480,240,240,240],[720,240,240,240]],"fps":11,"loop":true},"run":{"frames":[[0,480,240,240],[240,480,240,240],[480,480,240,240],[720,480,240,240]],"fps":14,"loop":true},"fast_run":{"frames":[[0,720,240,240],[240,720,240,240],[480,720,240,240],[720,720,240,240]],"fps":16,"loop":true},"jump":{"frames":[[960,0,240,240],[1200,0,240,240],[1440,0,240,240],[1680,0,240,240]],"fps":12,"loop":false},"fall":{"frames":[[960,240,240,240],[1200,240,240,240],[1440,240,240,240],[1680,240,240,240]],"fps":9,"loop":true},"dash":{"frames":[[960,480,240,240],[1200,480,240,240],[1440,480,240,240],[1680,480,240,240]],"fps":14,"loop":true},"climb_wallslide":{"frames":[[960,720,240,240],[1200,720,240,240],[1440,720,240,240],[1680,720,240,240]],"fps":8,"loop":true},"punch":{"frames":[[0,960,240,240],[240,960,240,240],[480,960,240,240],[720,960,240,240]],"fps":18,"loop":false},"kick":{"frames":[[0,1200,240,240],[240,1200,240,240],[480,1200,240,240],[720,1200,240,240]],"fps":18,"loop":false},"combo":{"frames":[[0,1440,240,240],[240,1440,240,240],[480,1440,240,240],[720,1440,240,240]],"fps":18,"loop":false},"shoot":{"frames":[[0,1680,240,240],[240,1680,240,240],[480,1680,240,240],[720,1680,240,240]],"fps":16,"loop":true},"hurt":{"frames":[[960,960,240,240],[1200,960,240,240],[1440,960,240,240],[1680,960,240,240]],"fps":12,"loop":false},"defeated":{"frames":[[960,1200,240,240],[1200,1200,240,240],[1440,1200,240,240],[1680,1200,240,240]],"fps":8,"loop":false},"recovery":{"frames":[[960,1440,240,240],[1200,1440,240,240],[1440,1440,240,240],[1680,1440,240,240]],"fps":8,"loop":false},"crouch":{"frames":[[960,1680,240,240],[1200,1680,240,240],[1440,1680,240,240],[1680,1680,240,240]],"fps":8,"loop":true},"wallslide":{"frames":[[960,720,240,240],[1200,720,240,240],[1440,720,240,240],[1680,720,240,240]],"fps":8,"loop":true},"climb":{"frames":[[960,720,240,240],[1200,720,240,240],[1440,720,240,240],[1680,720,240,240]],"fps":8,"loop":true},"attack":{"frames":[[0,960,240,240],[240,960,240,240],[480,960,240,240],[720,960,240,240]],"fps":18,"loop":false},"pound":{"frames":[[0,1440,240,240],[240,1440,240,240],[480,1440,240,240],[720,1440,240,240]],"fps":12,"loop":false},"dead":{"frames":[[960,1200,240,240],[1200,1200,240,240],[1440,1200,240,240],[1680,1200,240,240]],"fps":8,"loop":false}}},"cjng":{"img":"atlas_enem2","anims":{"idle":{"frames":[[245,154,71,104],[318,154,71,104],[391,154,71,104],[464,154,73,104],[539,154,71,104]],"fps":6,"loop":true},"walk":{"frames":[[612,154,69,104],[683,154,74,104],[759,154,74,104],[835,154,73,104],[910,154,63,104],[86,306,64,104]],"fps":10,"loop":true},"run":{"frames":[[240,306,100,104],[342,306,99,104],[443,306,90,104],[535,306,77,104],[108,836,104,102],[214,941,104,94],[614,306,85,104]],"fps":14,"loop":true},"shoot":{"frames":[[701,306,100,104],[638,1124,104,43],[744,941,104,83]],"fps":12,"loop":true},"hurt":{"frames":[[870,730,78,103],[803,306,80,104]],"fps":10,"loop":false},"dead":{"frames":[[638,1039,104,67],[320,1124,104,53],[2,1189,104,42],[744,1124,104,43]],"fps":7,"loop":false}}},"muni":{"img":"atlas_enem2","anims":{"idle":{"frames":[[885,306,62,104],[949,306,61,104],[2,412,62,104],[66,412,62,104],[130,412,63,104]],"fps":6,"loop":true},"walk":{"frames":[[195,412,67,104],[264,412,65,104],[331,412,67,104],[400,412,67,104],[469,412,67,104],[610,412,66,104],[678,412,66,104]],"fps":10,"loop":true},"run":{"frames":[[746,412,76,104],[824,412,84,104],[910,412,83,104],[2,518,84,104],[88,518,83,104],[173,518,72,104],[247,518,75,104],[324,518,77,104]],"fps":14,"loop":true},"shoot":{"frames":[[403,518,95,104],[850,941,103,83],[2,1039,104,83],[500,518,97,104]],"fps":12,"loop":true},"hurt":{"frames":[[599,518,76,104],[677,518,82,104],[761,518,82,104],[638,836,104,99]],"fps":10,"loop":false},"dead":{"frames":[[532,1124,104,51],[850,1124,104,43],[108,1189,104,39],[214,1189,104,39],[320,1189,104,29]],"fps":7,"loop":false}}},"band":{"img":"atlas_enem2","anims":{"idle":{"frames":[[845,518,97,104],[2,624,87,104]],"fps":6,"loop":true},"walk":{"frames":[[214,836,104,102],[850,836,104,96]],"fps":10,"loop":true},"shoot":{"frames":[[850,1039,104,63],[2,1124,104,63]],"fps":12,"loop":true},"hurt":{"frames":[[320,836,104,102]],"fps":10,"loop":false},"dead":{"frames":[[426,1189,104,26]],"fps":7,"loop":false},"run":{"frames":[[91,624,104,104]],"fps":14,"loop":true}}},"parca":{"img":"atlas_enem2","anims":{"idle":{"frames":[[532,941,104,92],[197,624,89,104],[288,624,71,104],[361,624,68,104]],"fps":6,"loop":true},"walk":{"frames":[[320,941,104,94],[426,941,104,94],[426,836,104,100]],"fps":10,"loop":true},"attack":{"frames":[[108,1124,104,62],[532,1039,104,70],[214,1124,104,57],[320,1039,104,72]],"fps":12,"loop":false},"cast":{"frames":[[485,624,64,104],[2,941,104,96],[551,624,99,104],[652,624,94,104]],"fps":10,"loop":true},"hurt":{"frames":[[744,836,104,99],[532,836,104,100],[638,941,104,89]],"fps":10,"loop":false},"dead":{"frames":[[108,1039,104,76],[426,1039,104,72],[214,1039,104,74],[426,1124,104,52]],"fps":7,"loop":false}}},"cerdo":{"img":"atlas_enem2","anims":{"idle":{"frames":[[748,624,76,104],[826,624,74,104],[902,624,64,104],[2,730,80,104],[84,730,74,104]],"fps":6,"loop":true},"walk":{"frames":[[160,730,96,104],[258,730,66,104],[326,730,84,104]],"fps":10,"loop":true}}},"rata":{"img":"atlas_enem2","anims":{"idle":{"frames":[[412,730,56,104],[470,730,54,104],[526,730,56,104],[584,730,53,104]],"fps":6,"loop":true},"walk":{"frames":[[639,730,56,104],[697,730,58,104],[757,730,55,104],[814,730,54,104]],"fps":10,"loop":true}}},"troca":{"img":"atlas_enem2","anims":{"idle":{"frames":[[2,2,87,150],[91,2,90,150],[183,2,126,150],[311,2,95,150]],"fps":6,"loop":true},"shoot":{"frames":[[408,2,80,150],[490,2,89,150],[581,2,80,150],[663,2,81,150]],"fps":12,"loop":true},"wreck":{"frames":[[746,2,86,150],[834,2,86,150],[2,154,107,150],[111,154,132,138]],"fps":1,"loop":true}}},"citypx":{"img":"atlas_city2","anims":{"tinaco":{"frames":[[2,2,163,200]],"fps":1,"loop":true},"aire_ac":{"frames":[[589,204,200,163]],"fps":1,"loop":true},"antena":{"frames":[[167,2,165,200]],"fps":1,"loop":true},"ventila":{"frames":[[334,2,139,200]],"fps":1,"loop":true},"puerta_azotea":{"frames":[[475,2,59,200]],"fps":1,"loop":true},"escalera_metal":{"frames":[[406,204,181,179]],"fps":1,"loop":true},"muro_bloque":{"frames":[[116,1114,200,106]],"fps":1,"loop":true},"cono":{"frames":[[755,2,124,193]],"fps":1,"loop":true},"valla_policia":{"frames":[[506,395,200,132]],"fps":1,"loop":true},"block_cemento":{"frames":[[2,395,200,141]],"fps":1,"loop":true},"tambo":{"frames":[[536,2,133,200]],"fps":1,"loop":true},"basura":{"frames":[[708,395,200,132]],"fps":1,"loop":true},"caja_madera":{"frames":[[2,204,200,189]],"fps":1,"loop":true},"cofre":{"frames":[[204,204,200,180]],"fps":1,"loop":true},"reja_alambre":{"frames":[[791,204,200,143]],"fps":1,"loop":true},"poste_luz":{"frames":[[671,2,82,200]],"fps":1,"loop":true},"patrulla_sedan":{"frames":[[2,538,300,118]],"fps":1,"loop":true},"troca_cjng":{"frames":[[204,395,300,140]],"fps":1,"loop":true}}},"fed":{"img":"atlas_city2","anims":{"idle":{"frames":[[304,538,56,112],[362,538,57,112],[421,538,56,112],[479,538,56,112]],"fps":5,"loop":true},"walk":{"frames":[[537,538,64,112],[603,538,72,112],[677,538,79,112],[758,538,77,112],[428,1000,75,111],[837,538,78,112]],"fps":10,"loop":true},"attack":{"frames":[[917,538,73,112],[2,1326,112,91],[116,1225,112,97]],"fps":14,"loop":false},"shoot":{"frames":[[344,1326,112,89],[2,658,109,112],[113,658,103,112]],"fps":12,"loop":true},"block":{"frames":[[218,658,80,112],[505,1000,92,111]],"fps":4,"loop":true},"jump":{"frames":[[300,658,86,112]],"fps":8,"loop":false},"hurt":{"frames":[[388,658,85,112],[686,1225,112,95]],"fps":10,"loop":false},"dead":{"frames":[[800,1326,112,76],[800,1419,112,27]],"fps":7,"loop":false}}},"diablo":{"img":"atlas_city2","anims":{"idle":{"frames":[[475,658,57,112],[534,658,57,112],[593,658,64,112],[659,658,56,112]],"fps":5,"loop":true},"walk":{"frames":[[717,658,84,112],[803,658,79,112],[884,658,82,112]],"fps":10,"loop":true},"attack":{"frames":[[2,772,110,112],[545,1114,112,104],[230,1225,112,97],[2,1225,112,99]],"fps":14,"loop":false},"kick":{"frames":[[599,1000,111,111],[114,772,111,112]],"fps":14,"loop":false},"hurt":{"frames":[[227,772,92,112],[321,772,96,112]],"fps":10,"loop":false},"block":{"frames":[[2,1114,112,109],[419,772,90,112]],"fps":4,"loop":true},"jump":{"frames":[[511,772,94,112],[607,772,92,112]],"fps":8,"loop":false},"cast":{"frames":[[701,772,106,112],[2,1419,112,72],[116,1419,112,68],[344,1419,112,55]],"fps":10,"loop":true}}},"biker":{"img":"atlas_city2","anims":{"idle":{"frames":[[809,772,56,112],[867,772,58,112],[927,772,57,112],[2,886,55,112]],"fps":5,"loop":true},"walk":{"frames":[[59,886,73,112],[134,886,69,112],[205,886,70,112]],"fps":10,"loop":true},"attack":{"frames":[[277,886,86,112],[800,1225,112,95],[458,1225,112,96],[773,1114,112,100]],"fps":14,"loop":false},"kick":{"frames":[[365,886,99,112],[466,886,95,112]],"fps":14,"loop":false},"jump":{"frames":[[563,886,85,112],[344,1225,112,97]],"fps":8,"loop":false},"hurt":{"frames":[[650,886,84,112],[736,886,95,112]],"fps":10,"loop":false},"shoot":{"frames":[[458,1326,112,85],[572,1326,112,83]],"fps":12,"loop":true},"cast":{"frames":[[318,1114,112,105],[230,1419,112,58]],"fps":10,"loop":true}}},"mach":{"img":"atlas_city2","anims":{"idle":{"frames":[[833,886,51,112],[886,886,51,112],[939,886,48,112],[2,1000,55,112]],"fps":5,"loop":true},"walk":{"frames":[[712,1000,73,111],[787,1000,84,111]],"fps":10,"loop":true},"attack":{"frames":[[59,1000,80,112],[116,1326,112,91],[887,1114,112,100],[432,1114,111,105]],"fps":14,"loop":false},"shoot":{"frames":[[230,1326,112,91],[572,1225,112,96]],"fps":12,"loop":true},"jump":{"frames":[[141,1000,100,112],[686,1326,112,80]],"fps":8,"loop":false},"hurt":{"frames":[[243,1000,70,112],[659,1114,112,102]],"fps":10,"loop":false},"dead":{"frames":[[873,1000,100,111],[458,1419,112,52],[315,1000,111,112],[572,1419,112,50],[686,1419,112,31],[2,1493,112,25]],"fps":7,"loop":false}}},"parallax4":{"img":"atlas_parallax4","anims":{"far":{"frames":[[0,0,1280,588]],"fps":1,"loop":true},"mid":{"frames":[[0,590,1280,449]],"fps":1,"loop":true},"street":{"frames":[[0,1041,1280,563]],"fps":1,"loop":true}}},"roadtex":{"img":"atlas_road","anims":{"banqueta":{"frames":[[0,0,736,205]],"fps":1,"loop":true},"asfalto":{"frames":[[0,207,372,327]],"fps":1,"loop":true},"cruce":{"frames":[[0,536,148,327]],"fps":1,"loop":true}}},"props2":{"img":"atlas_props2","anims":{"semaforo_full":{"frames":[[2,2,115,340]],"fps":1,"loop":true},"torre_fuego":{"frames":[[119,2,150,340]],"fps":1,"loop":true},"poste_senales":{"frames":[[271,2,196,340]],"fps":1,"loop":true},"poste_senales_b":{"frames":[[469,2,129,340]],"fps":1,"loop":true},"rascacielos":{"frames":[[600,2,76,340]],"fps":1,"loop":true},"explosion_hongo":{"frames":[[678,2,340,328]],"fps":1,"loop":true},"explosion_naranja":{"frames":[[2,344,340,323]],"fps":1,"loop":true},"pemex_totem":{"frames":[[344,344,181,310]],"fps":1,"loop":true},"fachada_balcones":{"frames":[[527,344,340,249]],"fps":1,"loop":true},"explosion_escombro":{"frames":[[2,669,273,229]],"fps":1,"loop":true},"pemex_techo":{"frames":[[277,669,340,228]],"fps":1,"loop":true},"luces_patrulla":{"frames":[[619,669,340,191]],"fps":1,"loop":true},"casa_a":{"frames":[[2,900,63,152]],"fps":1,"loop":true},"casa_b":{"frames":[[67,900,70,143]],"fps":1,"loop":true},"ladrillo_rojo":{"frames":[[139,900,140,140]],"fps":1,"loop":true},"oxxo_tienda":{"frames":[[281,900,340,138]],"fps":1,"loop":true},"ladrillo_oscuro":{"frames":[[623,900,136,136]],"fps":1,"loop":true},"ladrillo_tile":{"frames":[[761,900,128,128]],"fps":1,"loop":true},"ladrillo_tile_oscuro":{"frames":[[891,900,128,128]],"fps":1,"loop":true},"muro_piedra":{"frames":[[2,1054,340,45]],"fps":1,"loop":true}}},"powers":{"img":"atlas_powers","anims":{"dash_burst":{"frames":[[2,2,332,119],[336,2,80,148],[418,2,75,148],[495,2,207,151]],"fps":16,"loop":false},"vortex":{"frames":[[704,2,258,148],[2,155,250,117]],"fps":10,"loop":true},"blue_pillar":{"frames":[[254,155,79,149]],"fps":8,"loop":false},"fireball":{"frames":[[335,155,48,44],[385,155,56,63]],"fps":12,"loop":true},"fire_tornado":{"frames":[[443,155,57,46],[502,155,55,62],[559,155,34,68],[595,155,49,69]],"fps":12,"loop":true},"fire_throw":{"frames":[[646,155,44,69],[692,155,52,68]],"fps":10,"loop":false},"fire_pillar":{"frames":[[746,155,39,68],[787,155,48,68]],"fps":8,"loop":true}}}};
+/* V116.5 · Los zombis y jefes del Asilo, el guardia acorazado y el Verdugo llevan arte pintado y animado (los infectados y jefes de Zona Cero,
+   vestidos para el penal). Eran figuras de rectángulos. Celdas de 112 × 100; `esc` y `pie` las ponen a la altura y al piso de siempre. */
+const pgAnimaAsilo = r => { const c = (a, b) => Array.from({ length: b - a }, (_, i) => [(a + i) * 112, r * 100, 112, 100]);
+  return { walk: { frames: c(0, 6), fps: 9, loop: true }, idle: { frames: c(0, 1), fps: 4, loop: true }, aviso: { frames: c(6, 8), fps: 7, loop: true }, golpe: { frames: c(8, 10), fps: 9, loop: true }, hurt: { frames: c(10, 11), fps: 8, loop: true }, dead: { frames: c(11, 14), fps: 9, loop: false } }; };
+Object.assign(MAN, {
+  zombi_cam: { img: 'atlas_asilo', esc: 1.247, pie: 0.05, anims: pgAnimaAsilo(0) },
+  zombi_corr: { img: 'atlas_asilo', esc: 1.327, pie: 0.05, anims: pgAnimaAsilo(1) },
+  zombi_escup: { img: 'atlas_asilo', esc: 1.247, pie: 0.05, anims: pgAnimaAsilo(2) },
+  zombi_enfermero: { img: 'atlas_asilo', esc: 1.247, pie: 0.05, anims: pgAnimaAsilo(3) },
+  zombi_abom: { img: 'atlas_asilo', esc: 1.149, pie: 0.05, anims: pgAnimaAsilo(4) },
+  bruto: { img: 'atlas_asilo', esc: 1.2, pie: 0.05, anims: pgAnimaAsilo(5) },
+  el_carnicero: { img: 'atlas_asilo', esc: 1.2, pie: 0.05, anims: pgAnimaAsilo(6) },
+  madre_asilo: { img: 'atlas_asilo', esc: 1.087, pie: 0.05, anims: pgAnimaAsilo(7) },
+  el_nigromante: { img: 'atlas_asilo', esc: 1.205, pie: 0.05, anims: pgAnimaAsilo(8) },
+  rey_ceniza: { img: 'atlas_asilo', esc: 1.083, pie: 0.05, anims: pgAnimaAsilo(9) },
+  verdugo: { img: 'atlas_asilo', esc: 1.181, pie: 0.05, anims: pgAnimaAsilo(10) },
+});
 /* V116.3 · Aliados con su arte pintado (las láminas de la historia). «shoot» no corre sola: cada tiro escoge su cuadro. */
 Object.assign(MAN, {
   stoker: { img: 'aliados', anims: { idle: { fps: 2, loop: true, frames: [[0,0,174,242]] },
@@ -215,6 +232,7 @@ const PATHS = {
   aliados:        'assets/puente_grande/player/aliados.webp',
   atlas_player2:  'assets/puente_grande/player/atlas_player.webp',
   atlas_enem2:    'assets/puente_grande/enemies/atlas_enem2.webp',
+  atlas_asilo:    'assets/puente_grande/enemies/atlas_asilo.webp',
   atlas_city2:    'assets/puente_grande/props/atlas_city2.webp',
   atlas_props2:   'assets/puente_grande/props/atlas_props2.webp',
   atlas_powers:   'assets/puente_grande/fx/atlas_powers.webp',
@@ -35873,7 +35891,8 @@ const Atlas = {
   // dibuja anclado al centro-inferior (cx, by), altura h
   draw(g, a, t, cx, by, h, flip, alpha) {
     if (!this.has(g, a)) return false;
-    const f = this.frame(g, a, t);
+    const f = this.frame(g, a, t), M = MAN[g];
+    if (M.esc) { h *= M.esc; by += h * M.pie; }
     const s = h / f[3], w = f[2] * s;
     CX.save();
     if (alpha !== undefined) CX.globalAlpha = alpha;
@@ -35896,6 +35915,7 @@ const Atlas = {
       x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, f[2], f[3]);
       this.siluetas.set(clave, LZ ? LZ.fija(m) : m);
     }
+    if (MAN[g].esc) { h *= MAN[g].esc; by += h * MAN[g].pie; }
     const w = f[2] * h / f[3];
     CX.save(); CX.globalCompositeOperation = 'lighter'; CX.globalAlpha = alpha;
     if (flip) { CX.translate(cx, 0); CX.scale(-1, 1); CX.translate(-cx, 0); }
@@ -37671,6 +37691,53 @@ function pgAsiloCielo(mood) {   // el degradado de la noche, la luna y su neblin
     CX.fillStyle = haze; CX.fillRect(0, 0, W, H * 0.72);
   }
 }
+/* V116.5 · El Asilo pintado: el pabellón del penal al fondo (su pared de frente, en espejo una sí y una no) y piso de concreto mojado con el
+   reflejo de sus lámparas. Era un cielo liso, cajas negras y una cuadrícula. Lo de antes queda de respaldo si falta la pintura. */
+const PG_PAB = { x: 352, w: 556, piso: 402 };
+const pgPabK = () => Math.max(.52, Math.min(.86, pgVista().pie0 / 262));
+function pgAsiloMuro() {   // con el horizonte en 0
+  const im = pgArte('pabellon'), k = pgPabK(), tw = PG_PAB.w * k, alto = PG_PAB.piso * k;
+  CX.fillStyle = '#070a18'; CX.fillRect(0, -H, W, H + 14);
+  for (let n = Math.floor(cam.x / tw); n * tw - cam.x < W; n++) {
+    const x = n * tw - cam.x;
+    if (pgVuelta(n, 2) === 0) CX.drawImage(im, PG_PAB.x, 0, PG_PAB.w, PG_PAB.piso, x, 12 - alto, tw + .5, alto);
+    else { CX.save(); CX.translate(x + tw, 0); CX.scale(-1, 1); CX.drawImage(im, PG_PAB.x, 0, PG_PAB.w, PG_PAB.piso, 0, 12 - alto, tw + .5, alto); CX.restore(); }
+  }
+}
+function pgAsiloSuelo(fin, hasta) {
+  const t = pgMakeTiles().banqueta, tw = 300, th = 82, pw = PG_PAB.w * pgPabK();
+  CX.fillStyle = '#23263c'; CX.fillRect(0, 12, W, fin);
+  if (t) for (let j = 0; 12 + j * th < fin; j++) for (let i = Math.floor(cam.x / tw); i * tw - cam.x < W; i++) {
+    CX.save(); CX.translate(i * tw - cam.x + (i & 1 ? tw : 0), 12 + j * th + (j & 1 ? th : 0)); CX.scale(i & 1 ? -1 : 1, j & 1 ? -1 : 1); CX.drawImage(t, 0, 0, tw + .5, th + .5); CX.restore();
+  }
+  CX.fillStyle = 'rgba(16,18,54,.5)'; CX.fillRect(0, 12, W, fin);
+  for (let n = Math.floor(cam.x / pw) - 1; n * pw - cam.x < W + pw; n++) {   // la luz de cada puerta y de cada reflector, tirada en el piso
+    const c = n * pw - cam.x + pw * .5;
+    pgBrillo(c, 44, 74, 40, '#3f9bff', .5); pgBrillo(c, 120, 46, 90, '#2f7be0', .26);
+    pgBrillo(n * pw - cam.x, 70, 90, 62, '#9a4be0', .34);
+  }
+  const g = CX.createLinearGradient(0, 12, 0, hasta); g.addColorStop(0, 'rgba(6,8,24,.5)'); g.addColorStop(.18, 'rgba(6,8,24,.1)'); g.addColorStop(1, 'rgba(6,8,24,.12)');
+  CX.fillStyle = g; CX.fillRect(0, 12, W, fin);
+}
+function pgAsiloPintado(horizon) {
+  if (!pgArte('pabellon')) return false;
+  const fin = H - pgVista().pie0 + 12 + H;
+  if (!PG_PROC) { CX.save(); CX.translate(0, horizon); pgAsiloMuro(); pgAsiloSuelo(fin, H); CX.restore(); return true; }
+  const m = CX.getTransform(), ox = Math.round(m.e - cam.x * PG_S), oy = Math.round(m.f + horizon * PG_S);
+  LZ.pon(CX, LZ.capa('asilo-pintado|' + CV.width + '|' + H, 256, 256), ox, oy, 0, 0, CV.width, CV.height, (k, X, Y, w) => pgEnLoseta(k, X, Y, w, () => { pgAsiloMuro(); pgAsiloSuelo(fin, H); }));
+  return true;
+}
+/* Lo que hay tirado en el pabellón, con los objetos pintados de la calle. */
+const PG_ASILO_COSAS = { tomb: ['block_cemento', 24], stretcher: ['cofre', 34], brazier: ['tambo', 44] };
+function pgAsiloCosas(sx, sy) {
+  for (const pr of ASILO_PROPS) {
+    const px = sx(pr.x), py = sy(pr.y), [n, h] = PG_ASILO_COSAS[pr.kind];
+    if (px < -120 || px > W + 120 || py < -90 || py > H + 90) continue;
+    pgSuave(px, py + 2, 24, 6, '0,0,0', .5);
+    if (pr.kind === 'brazier') pgLuz(px, py - h, 46, '#ff8a2a', .5 + Math.sin(GAME.tick * .17 + pr.seed) * .14);
+    Atlas.draw('citypx', n, 0, px, py + 3, h);
+  }
+}
 function drawAsiloBackdrop(horizon, mood) {
   if (PG_PROC) {   // V116.4: se pinta una vez (la neblina, cada vez que sube un poco) y luego solo se copia lo que se ve
     const n = Math.round(mood * 25);
@@ -37739,8 +37806,7 @@ function drawWorld() {
   const vista = pgVista(), horizon = vista.pie0 - 12 - cam.y * vista.f;   // V116.3: el muro sube y baja con la calle
   const gy0 = horizon;   // borde superior de la arena en pantalla
   if (isAsh) {   // V116.1: modo Asilo con su propio fondo; la calle V75 sigue igual en el modo Calle
-    drawAsiloBackdrop(horizon, mood);
-    drawAsiloFloor(gy0);
+    if (!pgAsiloPintado(horizon)) { drawAsiloBackdrop(horizon, mood); drawAsiloFloor(gy0); }
   } else {
     pgDrawBackdrop(horizon, mood, progress);
     if (!PG_PROC) pgDrawFloor(gy0);   // con el procesador ya va en la calle hecha
@@ -37750,7 +37816,7 @@ function drawWorld() {
   // proyeccion: mundo (x,y) -> pantalla; la y de la arena se mide desde el pie del muro
   const sy = wy => vista.pie0 + (wy - cam.y) * vista.f;
   const sx = wx => wx - cam.x;
-  if (isAsh) { if (PG_PROC || ADAPTIVE.quality >= 0.70) drawAsiloProps(sx, sy); }
+  if (isAsh) { if (pgArte('pabellon')) pgAsiloCosas(sx, sy); else if (PG_PROC || ADAPTIVE.quality >= 0.70) drawAsiloProps(sx, sy); }
   else if (PG_PROC) { if (GAME.state !== 'TITLE') drawApocalypseWrecks(sx, sy, 'fuego'); }   // los coches y lo demás ya van en la calle
   else {
     if (GAME.state !== 'TITLE' && ADAPTIVE.quality >= 0.70) drawApocalypseWrecks(sx, sy);
@@ -38251,7 +38317,7 @@ function pgDrawSalto(e, sx, sy) {
   pgDrawCuerpo(e, 0, 0, e.h * (e.boss ? 1.15 : 1), ash ? t : 1);
   CX.restore();
 }
-function pgEsMuneco(e) { return e.kind === 'dron' || e.kind === 'bruto' || e.kind === 'verdugo' || (e.kind && (e.kind.startsWith('zombi_') || e.kind === 'el_carnicero' || e.kind === 'madre_asilo' || e.kind === 'el_nigromante' || e.kind === 'rey_ceniza')); }
+function pgEsMuneco(e) { return !Atlas.has(e.g, 'walk') && (e.kind === 'dron' || e.kind === 'bruto' || e.kind === 'verdugo' || (e.kind && (e.kind.startsWith('zombi_') || /^(el_carnicero|madre_asilo|el_nigromante|rey_ceniza)$/.test(e.kind)))); }   // el dibujo con código, solo si falta la pintura
 function pgDrawCuerpo(e, px, py, hh, alpha) {
   if (pgEsMuneco(e)) return drawCustomEnemy(e, px, py, hh, alpha);
   Atlas.draw(e.g, MAN[e.g] && MAN[e.g].anims.jump ? 'jump' : MAN[e.g] && MAN[e.g].anims.walk ? 'walk' : 'idle', e.animT, px, py, hh, e.face < 0, alpha);
@@ -38276,6 +38342,7 @@ function drawEnemy(e, sx, sy) {
   } else if (e.hitT > 0) {
     anim = MAN[e.g] && MAN[e.g].anims.hurt ? 'hurt' : 'walk';
   }
+  if (anim === 'walk' && MAN[e.g] && MAN[e.g].esc) { if (e.chargeWindup > 0) anim = 'aviso'; else if (Math.hypot(P.x - e.x, P.y - e.y) < e.r + 34) anim = 'golpe'; }
   if (!MAN[e.g] || !MAN[e.g].anims[anim]) anim = 'idle';
   const hh = e.h * (e.boss ? 1.15 : 1);
   /* V75 · La embestida se anuncia 0,5 s antes con «!» (V116.1: también los dos jefes del Asilo que embisten;
@@ -38373,6 +38440,6 @@ requestAnimationFrame(loop);
 pgAvisa('puente_grande_ready', { salida: true });   // «salida»: esta página trae sus propios botones para volver
 console.log('%c PUENTE GRANDE: SOBREVIVE — BUILD S2 · ADAPTIVE QA ', 'background:#c9a227;color:#111;font-weight:bold');
 </script>
-<script src="js/app/puente_ui.js?v=116.4.0"></script>
+<script src="js/app/puente_ui.js?v=116.5.0"></script>
 </body>
 </html>

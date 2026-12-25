@@ -214,7 +214,7 @@
     document.body.classList.toggle('crossMode', mode === 'cross');
   }
   function startChase(section, skipIntro) {
-    audio.ensure();
+    audio.ensure(); ui.sueltaNivel();
     exitCross();
     const practice = !!opt.freeSelect;
     const go = () => {
@@ -292,7 +292,7 @@
   function startCross(trackIndex) {
     if (!NS.Motocross || !MXR) return;
     crossCinePending = [];
-    audio.ensure();
+    audio.ensure(); ui.sueltaNivel();
     exitChase();
     const practice = !!opt.freeSelect;
     input.releaseAll(); ui.clearOverlays();
@@ -595,7 +595,7 @@
   /** `zona` (0 a 6): la parada elegida en el menú; sin ella, la página abre en la primera zona que falta liberar. */
   function openZonaCero(zona) {
     if (!zonaUnlocked()) { ui.toast('🔒 PASA LA CALZADA · ATRÁPAME PARA ABRIR ZONA CERO', 4, 2.6); return; }
-    input.releaseAll(); ui.clearOverlays(); audio.stop(); R.libera();
+    input.releaseAll(); ui.clearOverlays(); ui.sueltaNivel(); audio.stop(); R.libera();
     if (zonaOverlay) zonaOverlay.remove();
     const ov = document.createElement('div');
     ov.id = 'zonaCeroOverlay';
@@ -681,7 +681,7 @@
     audio.ensure();
     if (mission === 'zona_cero') { openZonaCero(tramo); return; }
     if (mission === 'puente_grande') {
-      input.releaseAll(); ui.clearOverlays(); audio.stop(); R.libera();
+      input.releaseAll(); ui.clearOverlays(); ui.sueltaNivel(); audio.stop(); R.libera();
       survive = true;
       if (NS.IntegratedSurvive) { NS.IntegratedSurvive.skipArrival = !opt.cinematics || store.get('camion-puente-grande-arrival', '0') === '1'; NS.IntegratedSurvive.options = { adornos: opt.adornos ? 1 : 0, dificultad: opt.difficulty, shake: opt.shake, botones: opt.ctlSize, zurdos: opt.lefty?1:0, texto: opt.textSize, musica: opt.musicVol, efectos: opt.sfxVol, vib: opt.vib?1:0, calm: calm()?1:0, contraste: opt.contrast?1:0, calidad: opt.quality === 'rendimiento' ? 'rendimiento' : opt.quality === 'auto' || uhdFactory ? 'auto' : 'alta' }; }
       if (opt.cinematics && store.get('camion-puente-grande-arrival', '0') !== '1') store.set('camion-puente-grande-arrival', '1');
@@ -863,7 +863,7 @@
     // V60: volver de un panel del menú (guía, logros…) no corta la música; volver de una partida sí la cambia.
     const fromPlay = !!chase || !!cross || survive || G.state !== 'menu';
     if (fromPlay) audio.stop();
-    input.releaseAll(); ui.clearOverlays();
+    input.releaseAll(); ui.clearOverlays(); ui.sueltaNivel();
     // V60: guarda los contadores de la partida (tiempo jugado, enemigos…); en práctica G.save no cambió.
     if (G.run && !G.run.practice) store.set(SAVE_KEY, JSON.stringify(G.save));
     exitChase();

@@ -113,7 +113,7 @@
       subtitle: 'Atardecer en el cañón · rampas dobles, zanjas profundas y grandes vuelos',
       length: 8800,
       sky: 'sunset',
-      background: { kind: 'panorama+procedural', layers: ['panorama', 'motivo-pista', 'relieve'], src: 'assets/motocross/pista_canon.webp', motif: 'canon', parallax: 0.14, coverage: 'full', fallback: 'procedural-cache' },
+      background: { kind: 'panorama+procedural', layers: ['panorama', 'motivo-pista', 'relieve'], src: 'assets/motocross/pista_canon.webp', seguida: true, motif: 'canon', parallax: 0.14, coverage: 'full', fallback: 'procedural-cache' },
       parScore: 6200,
       parTime: 14,   // V70 par medido (solo-gas 15,35 · con nitro+trucos 11,12; antes 17)
       mission: { id: 'perfect-landings', label: 'LOGRA 3 ATERRIZAJES PERFECTOS', metric: 'perfects', target: 3, bonus: 800 },
