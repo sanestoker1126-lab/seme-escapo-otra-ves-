@@ -68,13 +68,13 @@
     cinematics: readOpt('cinematics', true), fps: readOpt('fps', false),
     ninaLook: readOpt('ninaLook', 'original'),
     misiones: readOpt('misiones', 'obligatorias'),
-    quality: readOpt('quality', (typeof navigator !== 'undefined' && (navigator.maxTouchPoints || 0) > 0) ? 'auto' : '4k'),
+    quality: readOpt('quality', 'auto'),
     cineFx: readOpt('cineFx', true), hdrBloom: readOpt('hdrBloom', true), volumetrics: readOpt('volumetrics', true),
     controlHints: readOpt('controlHints', true), steps: readOpt('steps', true), contrast: readOpt('contrast', false)
   };
-  // V116.1.1 · El 4K de fábrica (computadora) no lo eligió nadie: si el equipo no lo sostiene, pasa solo a AUTOMÁTICA
-  // (ver adaptQuality). En cuanto el jugador toca «Calidad gráfica», su elección manda y ya no se cambia sola.
-  let uhdFactory = opt.quality === '4k' && store.get('camion-opt-quality', null) === null, uhdSlowMs = 0;
+  // V116.1.2 · De fábrica, AUTOMÁTICA en todos los equipos. En computadora era 4K sin que nadie lo eligiera: 3840×2160 en
+  // cada cuadro, hasta 160 MB solo en lienzos. En una tarjeta integrada eso llena la memoria de video, y ahí aparecen los
+  // fallos de imagen (estática, colores rotos). El 4K sigue en Opciones, para quien lo elija.
   const contractMode = () => (opt.misiones === 'opcionales' ? 'opcional' : true);
   if (!C.difficulty[opt.difficulty]) opt.difficulty = 'normal';
   Object.defineProperty(opt, 'music', { get: () => opt.musicVol > 0, enumerable: false });
@@ -462,7 +462,6 @@
     const cur = opt[k], i = list.indexOf(cur);
     const next = list[(i + 1) % list.length];
     opt[k] = next;
-    if (k === 'quality') uhdFactory = false;
     if (k === 'difficulty') { store.set('camion-opt-diff', next); G.difficulty = next; }
     else store.set('camion-opt-' + k, typeof next === 'boolean' ? (next ? '1' : '0') : String(next));
     if (k === 'musicVol') { if (opt.music && (G.state === 'playing' || G.state === 'transition')) audio.start(); else if (!opt.music) audio.stop(); }
@@ -542,9 +541,19 @@
      avisa por postMessage al salir y cuando libera una zona nueva: +50 ◆ por zona, una sola vez por zona. */
   const zonaUnlocked = () => !!G.save && ((G.save.cleared && G.save.cleared.calzada > 0) || (G.save.chase && G.save.chase.wins > 0));
   let zonaOverlay = null, zonaFrame = null, zonaRewardMsg = '';
+  let gfxPending = false;
+  function restartGfx() {
+    gfxPending = false;
+    if (G.run && !G.run.practice) store.set(SAVE_KEY, JSON.stringify(G.save));
+    if (opt.quality === '4k') store.set('camion-opt-quality', 'auto');
+    let last = 0;
+    try { last = +sessionStorage.getItem('camion-gfx-reinicio') || 0; sessionStorage.setItem('camion-gfx-reinicio', String(Date.now())); } catch (_) { return; }
+    if (Date.now() - last > 60000) root.location.reload();
+  }
   function closeZonaCero() {
     if (zonaOverlay) { zonaOverlay.remove(); zonaOverlay = null; zonaFrame = null; }
     document.body.classList.remove('zonaCeroOn');
+    if (gfxPending) { restartGfx(); return; }
     ui.paintMenu(G, opt); ui.show('menu');
     if (!titleOn) menuMusic();
     if (zonaRewardMsg) { ui.toast(zonaRewardMsg, 3, 3.2); zonaRewardMsg = ''; }
@@ -624,7 +633,7 @@
     if (mission === 'puente_grande') {
       input.releaseAll(); ui.clearOverlays(); audio.stop();
       survive = true;
-      if (NS.IntegratedSurvive) { NS.IntegratedSurvive.skipArrival = !opt.cinematics || store.get('camion-puente-grande-arrival', '0') === '1'; NS.IntegratedSurvive.options = { dificultad: opt.difficulty, shake: opt.shake, botones: opt.ctlSize, zurdos: opt.lefty?1:0, texto: opt.textSize, musica: opt.musicVol, efectos: opt.sfxVol, vib: opt.vib?1:0, calm: calm()?1:0, contraste: opt.contrast?1:0, calidad: opt.quality === 'rendimiento' ? 'rendimiento' : opt.quality === 'auto' || uhdFactory ? 'auto' : 'alta' }; }
+      if (NS.IntegratedSurvive) { NS.IntegratedSurvive.skipArrival = !opt.cinematics || store.get('camion-puente-grande-arrival', '0') === '1'; NS.IntegratedSurvive.options = { dificultad: opt.difficulty, shake: opt.shake, botones: opt.ctlSize, zurdos: opt.lefty?1:0, texto: opt.textSize, musica: opt.musicVol, efectos: opt.sfxVol, vib: opt.vib?1:0, calm: calm()?1:0, contraste: opt.contrast?1:0, calidad: opt.quality === 'rendimiento' ? 'rendimiento' : opt.quality === 'auto' ? 'auto' : 'alta' }; }
       if (opt.cinematics && store.get('camion-puente-grande-arrival', '0') !== '1') store.set('camion-puente-grande-arrival', '1');
       if (NS.IntegratedSurvive) NS.IntegratedSurvive.open();
       return;
@@ -808,6 +817,7 @@
       survive = false;
       if (NS.IntegratedSurvive) NS.IntegratedSurvive.close();
     }
+    if (gfxPending) { restartGfx(); return; }
     if (audio.setDuck) audio.setDuck(false);
     if (G.world) { G.state = 'menu'; }
     ui.paintMenu(G, opt); ui.show('menu');
@@ -1299,18 +1309,6 @@
       if (MXR && MXR.setOptions) MXR.setOptions({ fx: quality });
       if (cross && cross.setFxQuality) cross.setFxQuality(quality, calm());
     }
-    // V116.1.1 · 3 s seguidos por debajo de 45 FPS con el 4K de fábrica: no es un tropiezo de carga, es que no alcanza.
-    // Se guarda, para no repetir esos segundos lentos cada vez que se abre el juego. Sin aviso sobre el juego (V107).
-    if (uhdFactory && opt.quality === '4k') {
-      uhdSlowMs = PERF.ema > 22 ? uhdSlowMs + ms : 0;
-      if (uhdSlowMs > 3000) {
-        uhdFactory = false; opt.quality = 'auto'; store.set('camion-opt-quality', 'auto');
-        PERF.history.push({ t: Math.round(now), from: '4k', to: 'auto', ema: Math.round(PERF.ema * 100) / 100 });
-        PERF.slow = 0; PERF.fast = 0; PERF.cooldown = now + 1500;
-        applyOptions(); ui.paintOpts(opt);
-      }
-      return;
-    }
     if (opt.quality !== 'auto') return;   // V62 · calidad fija elegida en Opciones: no se toca sola
     // V65: a 60 Hz el fotograma dura 16,7 ms por vsync; exigir EMA < 13 para subir calidad hacía imposible
     // recuperarla en pantallas de 60 Hz (bajaba y ya no volvía). Ahora «rápido» es sostener el ritmo de 60.
@@ -1393,6 +1391,20 @@
     else if (!chase && !cross && (G.state === 'playing' || G.state === 'transition')) { G.pause(); audio.pause(); showPause(); paused = true; }
     document.body.classList.remove('padOn'); if (input.pad) input.pad.active = false;   // los botones táctiles vuelven
     ui.toast(paused ? 'MANDO DESCONECTADO · JUEGO EN PAUSA' : 'MANDO DESCONECTADO', 3, 3);
+  });
+  /* V116.1.2 · Si el sistema le quita la memoria de video al juego (pasa al volver de otra app o con la tarjeta saturada),
+     el navegador devuelve los lienzos VACÍOS: el principal se repinta, pero los dibujos ya preparados (fondos, siluetas,
+     luces) quedan en blanco o rotos hasta recargar. Aquí: pausa al perderlo y, al recuperarlo, el juego se abre de nuevo
+     en el menú con el progreso guardado, y deja el 4K si estaba puesto. Dentro de Zona Cero o Puente Grande se espera a
+     que salgan. No más de una recarga por minuto, para no quedar dando vueltas. */
+  canvas.addEventListener('contextlost', () => {
+    input.releaseAll();
+    if (cross && cross.state === 'playing') { cross.state = 'paused'; showPause(); }
+    else if (chase && chase.state === 'playing') { chase.state = 'paused'; showPause(); }
+    else if (!chase && !cross && (G.state === 'playing' || G.state === 'transition')) { G.pause(); showPause(); }
+  });
+  canvas.addEventListener('contextrestored', () => {
+    if (zonaOverlay || survive) gfxPending = true; else restartGfx();
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {

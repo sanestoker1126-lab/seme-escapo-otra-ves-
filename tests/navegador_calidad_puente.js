@@ -1,7 +1,7 @@
 /* ¡Se me fue el camión! — calidad gráfica y Puente Grande en Chromium (V116.1.1). Tarda menos de un minuto.
    Uso:  node tests/navegador_calidad_puente.js            (necesita Playwright con Chromium; no abre ningún puerto)
    Cuida lo que se arregló en la V116.1.1:
-   · el 4K de fábrica baja solo a AUTOMÁTICA si el equipo no lo sostiene, y el 4K que eligió el jugador no se toca;
+   · de fábrica la calidad es AUTOMÁTICA (V116.1.2) y baja sola en un equipo lento; el 4K que eligió el jugador no se toca;
    · ningún ajuste de calidad enseña un cuadro negro (niveles, La Calzada, Cross y Puente Grande);
    · Puente Grande se dibuja al tamaño real de la pantalla, ajusta su calidad para quien juega (no solo con ?qa=1) y
      obedece la opción «Calidad gráfica» del menú;
@@ -78,10 +78,10 @@ const calidad = (page) => page.evaluate(() => ({ opcion: CAMION_QA.opt.quality, 
 async function pruebas4K(browser) {
   let page = await juego(browser, {}, 'nivel');
   const antes = await calidad(page), v = await page.evaluate(vigilar, { lienzo: 'game', ms: 9000, listo: 2 }), d = await calidad(page);
-  check(antes.opcion === '4k' && antes.guardada === null, '4K de fábrica en computadora: ' + JSON.stringify(antes));
-  check(d.opcion === 'auto' && d.guardada === 'auto' && d.jugando, 'equipo lento: el 4K de fábrica pasa solo a AUTOMÁTICA y se guarda · ' + JSON.stringify(d));
+  check(antes.opcion === 'auto' && antes.guardada === null, 'AUTOMÁTICA de fábrica en computadora: ' + JSON.stringify(antes));
+  check(d.opcion === 'auto' && d.nivel < 1 && d.jugando, 'equipo lento: AUTOMÁTICA baja la resolución · ' + JSON.stringify(d));
   check(v.cambios >= 1 && v.negros === 0 && !d.aviso, 'ese cambio no enseña cuadro negro ni aviso sobre el juego · ' + JSON.stringify(v));
-  check(page.errores.length === 0, '4K de fábrica sin errores: ' + (page.errores[0] || 'ninguno'));
+  check(page.errores.length === 0, 'calidad de fábrica sin errores: ' + (page.errores[0] || 'ninguno'));
   await page.context().close();
   page = await juego(browser, { 'camion-opt-quality': '4k' }, 'nivel');
   await page.waitForTimeout(6000);
@@ -234,7 +234,7 @@ async function pruebasMenu(browser) {
     for (let i = 0; i < 4; i++) { boton.click(); out.push([CAMION_QA.opt.quality, pide()]); }
     return out;
   });
-  const espera = { '4k de fábrica': 'auto', auto: 'auto', alta: 'alta', rendimiento: 'rendimiento', '4k': 'alta' };
+  const espera = { 'auto de fábrica': 'auto', auto: 'auto', alta: 'alta', rendimiento: 'rendimiento', '4k': 'alta' };
   check(r.length === 5 && r.every(([k, v]) => espera[k] === v), 'el menú le pasa a Puente Grande la calidad elegida · ' + r.map((x) => x.join(' → ')).join(' · '));
   await page.context().close();
 }

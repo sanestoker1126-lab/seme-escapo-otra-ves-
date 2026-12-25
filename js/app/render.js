@@ -191,7 +191,7 @@
       // V67 (línea Sofevi): presupuesto de píxeles también en escritorio retina (antes sin tope: 2.5× en 4K).
       // MÁXIMA conserva el supersampling 1.5× de la V65 en escritorio, dentro de ese presupuesto.
       const mem = root.navigator.deviceMemory || 4;
-      const pixels = touch ? (mem > 4 ? 2000000 : 1000000) : (mem > 4 ? 3500000 : 2000000);
+      const pixels = touch ? (mem > 4 ? 2000000 : 1000000) : (mem > 4 ? 3500000 : 2073600);   // V116.1.2: 1920×1080 exactos; con 2000000 salía a 1886×1061, borroso
       const density = Math.min(2, Math.sqrt(pixels / (vw * vh)));
       const want = touch ? nativeDpr : Math.max(nativeDpr, ropt.quality === 'alta' ? 1.5 : 1);
       dpr = Math.max(touch ? .65 : .55, Math.min(want, density) * qScale); // V68: escritorio también reduce píxeles

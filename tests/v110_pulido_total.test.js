@@ -25,11 +25,11 @@ ok(/mul: '#8b9cc9'/.test(chase) && /vig: 0\.33/.test(chase) && /0\.52 \* w/.test
   'noche de La Calzada mas legible, estelas y charcos visibles');
 ok(/V110 estratos legibles/.test(cross) && /V110 surcos de llanta/.test(cross),
   'tierra del Cross con estratos, surcos y matas legibles');
-ok(/version: '116\.1\.1'/.test(cfg) && /v116-1-1-union-v68-1/.test(cfg), 'version 116.1.1');
-ok(html.includes('js/app/guadalajara_scene.js?v=116.1.1') && sw.includes('js/app/guadalajara_scene.js?v=116.1.1')
-  && html.includes('js/app/chase_scene.js?v=116.1.1') && sw.includes('js/app/chase_scene.js?v=116.1.1')
-  && html.includes('js/app/motocross_render.js?v=116.1.1') && sw.includes('js/app/motocross_render.js?v=116.1.1'),
+ok(/version: '116\.1\.2'/.test(cfg) && /v116-1-2-union-v68-1/.test(cfg), 'version 116.1.2');
+ok(html.includes('js/app/guadalajara_scene.js?v=116.1.2') && sw.includes('js/app/guadalajara_scene.js?v=116.1.2')
+  && html.includes('js/app/chase_scene.js?v=116.1.2') && sw.includes('js/app/chase_scene.js?v=116.1.2')
+  && html.includes('js/app/motocross_render.js?v=116.1.2') && sw.includes('js/app/motocross_render.js?v=116.1.2'),
   'guadalajara_scene, chase_scene y motocross_render renovados HTML<->sw');
-ok(sw.includes("CACHE_PREFIX + '116.1.1'"), 'sw cache 116.1.1');
+ok(sw.includes("CACHE_PREFIX + '116.1.2'"), 'sw cache 116.1.2');
 console.log(`v110_pulido_total: ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

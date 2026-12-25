@@ -20,12 +20,12 @@ test('drawBand V71: imagen propia principal, sin papel tapiz de fachadas a todo 
   assert(s.includes('drawTile(ctx, groundSprite(zone.ground)'), 'suelo de zona cacheado');
   assert(s.includes('zone.night'), 'noche real por zona');
 });
-test('versión 116.1.1 consistente (V75)', () => {
-  assert(read('js/core/config.js').includes("version: '116.1.1'"), 'config');
-  assert(read('package.json').includes('"version": "116.1.1"'), 'package');
-  assert(read('sw.js').includes("CACHE_PREFIX + '116.1.1'"), 'sw cache');
+test('versión 116.1.2 consistente (V75)', () => {
+  assert(read('js/core/config.js').includes("version: '116.1.2'"), 'config');
+  assert(read('package.json').includes('"version": "116.1.2"'), 'package');
+  assert(read('sw.js').includes("CACHE_PREFIX + '116.1.2'"), 'sw cache');
   const html = read('Se_Me_Fue_El_Camion.html'), sw = read('sw.js');
-  for (const f of ['js/core/config.js?v=116.1.1', 'js/app/guadalajara_scene.js?v=116.1.1']) {
+  for (const f of ['js/core/config.js?v=116.1.2', 'js/app/guadalajara_scene.js?v=116.1.2']) {
     assert(html.includes(f), 'html ' + f); assert(sw.includes(f), 'sw ' + f);
   }
 });

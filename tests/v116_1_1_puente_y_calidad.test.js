@@ -56,9 +56,9 @@ ok(!/Atlas\.draw\('powers', 'fire/.test(puente) && /function pgBolaFuego/.test(p
 ok((puente.match(/Atlas\.flash\(/g) || []).length === 2 && !/fillRect\(px - 16, py - 56, 32, 56\)/.test(puente) && !/fillRect\(px - e\.h\*0\.3, py - hh/.test(puente), 'el golpe ilumina la figura, no un rectángulo');
 
 /* 4 · Calidad gráfica */
-ok(puente.includes("enabled: PG_OPTS.calidad === 'auto'") && /calidad:\['auto','alta','rendimiento'\]/.test(bridge) && /uhdFactory \? 'auto' : 'alta'/.test(main), 'Puente Grande sigue la opción «Calidad gráfica»');
+ok(puente.includes("enabled: PG_OPTS.calidad === 'auto'") && /calidad:\['auto','alta','rendimiento'\]/.test(bridge) && /opt\.quality === 'auto' \? 'auto' : 'alta'/.test(main), 'Puente Grande sigue la opción «Calidad gráfica»');
 ok(!/image-rendering:pixelated/.test(puente.slice(0, puente.indexOf('const MAN = '))) && puente.includes('* cssW / W)) * ADAPTIVE.quality'), 'Puente Grande se dibuja al tamaño de la pantalla');
-ok(/let uhdFactory = opt\.quality === '4k' && store\.get\('camion-opt-quality', null\) === null/.test(main) && /if \(k === 'quality'\) uhdFactory = false;/.test(main), 'el 4K de fábrica puede bajar solo; el elegido no');
+ok(main.includes("quality: readOpt('quality', 'auto')") && !main.includes('uhdFactory'), 'de fábrica la calidad es AUTOMÁTICA; el 4K solo si alguien lo elige (V116.1.2)');
 { const i = main.indexOf('adaptQuality(frameElapsed, now);   // V116.1.1: antes de dibujar'), j = main.indexOf('R.draw(', i); ok(i > 0 && j > i, 'la calidad se ajusta antes de dibujar'); }
 
 /* 5 · Actualización: el service worker pregunta al servidor en vez de repetir la copia vieja del navegador */

@@ -1,6 +1,15 @@
-CÓMO SEGUIR EN OTRO CHAT · estado al 22-12-2026 (versión 116.1.1)
+CÓMO SEGUIR EN OTRO CHAT · estado al 25-12-2026 (versión 116.1.2)
 
 1. DÓNDE ESTÁ EL TRABAJO
+- La V116.1.2 (25-12-2026) está en la rama claude/admiring-lamport-v63trj, un commit encima de la principal (V116.1.1).
+  Resuelve el pendiente de la V113 (AGACHADA/SEÑALAR sobre MARCA/TIEMPO en Zona Cero) y la barra del jefe encima de los
+  botones. Qué, por qué y medidas: CAMBIOS_V116_1_2.txt.
+  · Si se sincroniza otra vez Zona Cero con la página suelta, hay que conservar tres cosas: #eliteHud dentro de .hud, el
+    <style> «V116.1.2» y el orden del texto de eliteName. tests/v116_1_2_zona_cero_hud.test.js cuida las dos primeras.
+    Y los arreglos de imagen: highp en los sombreadores, profundidad de 24 bits con NEAR=2, pow() recortados y los avisos
+    webglcontextlost/webglcontextrestored. También los cuida esa prueba.
+  · Pantalla con estática o verdosa: lo de Zona Cero se reprodujo y se corrigió; el verde completo NO se reprodujo. Falta que
+    lo confirme quien lo vio (foto, nivel, equipo y navegador). El 4K ya no es de fábrica: ahora es AUTOMÁTICA.
 - La V116.1.1 (22-12-2026) es el repaso de la unión, en la misma rama: Puente Grande (vida de enemigos, golpes, nitidez y
   dibujos), calidad gráfica automática y actualización sin dibujos viejos. Qué, por qué y medidas: CAMBIOS_V116_1_1.txt.
   · Dificultad de Puente Grande: las tablas WAVES, WAVES_ASH y la vida de los jefes en ETYPES. Los valores de antes están
@@ -471,6 +480,8 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 22-12-2026 (versión 116.1.1)
   · npm test: contratos de TypeScript, Cross, Zona Cero (5) y combate (11);
   · npm run build: la versión empaquetada en dist/, que no se versiona.
   Para jugar no hace falta npm.
+- Con Chromium, muy rápida (10 s): node tests/navegador_zona_cero_hud.js [carpeta de capturas]. Son 53 comprobaciones: mide
+  los botones y el marcador de Zona Cero en 17 pantallas. Hay que correrla si se toca el marcador, los botones o un texto.
 - Con Chromium, rápida (medio minuto): node tests/navegador_calidad_puente.js. Son 46 comprobaciones de calidad gráfica,
   Puente Grande y el menú. Provoca la lentitud a propósito, así que no depende del equipo.
 - Con Chromium: node tests/navegador_actualizacion.js [carpeta de una versión anterior]. En menos de un minuto instala una
@@ -523,13 +534,13 @@ CÓMO SEGUIR EN OTRO CHAT · estado al 22-12-2026 (versión 116.1.1)
 - Último APK construido: SeMeFueElCamion-v64.2.0.apk. Pesa 91,6 MB y su certificado empieza con 782bb18d.
   SHA-256: e16298171597201d36719e42a6ba1a602709dda940d849763f8ead098e2b44c9
   No trae nada de lo que llegó después: desafíos de Cross, La Calzada nueva, Zona Cero, lo de la 68 ni lo de la 116.
-  El siguiente sería el 116.1.1, con versionCode 1160101.
+  El siguiente sería el 116.1.2, con versionCode 1160102.
 - python3 android/construir_apk.py --solo-preparar copia el juego a android/app/src/main/assets/www sin compilar. Esa
   carpeta no se versiona. Con la 116.1.0 copió 806 archivos (101,1 MB; deja fuera 35 sin uso, 52,6 MB), y las 348
   rutas fijas «assets/…» del código quedan dentro.
 
 4. PREGUNTAS QUE SIGUEN SIN RESPUESTA
-- ¿Subir la 116.1.1 a seme-escapo-otra-ves.ai.studio, que estaba en la 67.0.0?
+- ¿Subir la 116.1.2 a seme-escapo-otra-ves.ai.studio, que estaba en la 67.0.0?
 - ¿Subir la línea 116 a Sofevi-toxic? Llegó en zips; desde aquí solo se subió esta unión.
 - APK: por la regla de Viridiana, solo al final. Hacen falta la llave y el SDK.
 - ¿Cambiar a Sofía por el arte nuevo del zip?

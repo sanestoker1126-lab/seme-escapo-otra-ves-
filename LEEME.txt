@@ -1,4 +1,4 @@
-¡SE ME FUE EL CAMIÓN! · versión 116.1.1 · UNA SOLA VERSIÓN (68.1 + 116)
+¡SE ME FUE EL CAMIÓN! · versión 116.1.2 · UNA SOLA VERSIÓN (68.1 + 116)
 
 CÓMO JUGAR
 - En la computadora: abre una terminal en esta carpeta y escribe
@@ -16,6 +16,14 @@ CÓMO JUGAR
 - Una vez abierto con conexión, el juego queda guardado y se puede jugar sin internet.
   El juego guarda todo (progreso, récords, mejoras y logros) en este navegador y este dispositivo. La app de Android
   guarda aparte: para pasar tu partida usa Opciones → Exportar en un lado e Importar en el otro.
+
+QUÉ HAY DE NUEVO EN V116.1.2 · ZONA CERO EN EL TELÉFONO E IMAGEN
+- El marcador y la barra del jefe ya no se montan sobre los botones de Sofía, ni con el teléfono acostado ni en vertical.
+- La barra del jefe dice primero si trae ESCUDO o está ENFURECIDO, para que se lea aunque el nombre no quepa.
+- Zona Cero: las sombras y marcas del piso ya no salen rotas ni con franjas («estática») en teléfonos.
+- La calidad viene en AUTOMÁTICA también en computadora; el 4K se elige en Opciones.
+- Si el equipo pierde la memoria de video, el juego se recupera en vez de quedarse con la imagen dañada.
+- Detalle y medidas: CAMBIOS_V116_1_2.txt.
 
 QUÉ HAY DE NUEVO EN V116.1.1 · PUENTE GRANDE Y CALIDAD GRÁFICA
 - Puente Grande: Sobrevive

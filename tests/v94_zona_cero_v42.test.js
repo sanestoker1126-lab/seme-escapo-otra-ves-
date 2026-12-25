@@ -53,13 +53,13 @@ test('puente V77 intacto, candado y descripción del selector con backgrounds nu
   assert(main.includes('e.source !== zonaFrame.contentWindow'), 'postMessage sin verificar origen');
   assert(main.includes('min-height:44px'), 'botón volver 44px');
 });
-test('versión 116.1.1 consistente HTML↔sw', () => {
-  assert(read('js/core/config.js').includes("version: '116.1.1'"), 'config');
-  assert(read('package.json').includes('"version": "116.1.1"'), 'package');
+test('versión 116.1.2 consistente HTML↔sw', () => {
+  assert(read('js/core/config.js').includes("version: '116.1.2'"), 'config');
+  assert(read('package.json').includes('"version": "116.1.2"'), 'package');
   const sw = read('sw.js'), html = read('Se_Me_Fue_El_Camion.html');
-  assert(sw.includes("CACHE_PREFIX + '116.1.1'") && sw.includes("'zona_cero.html'"), 'sw caché/zona');
+  assert(sw.includes("CACHE_PREFIX + '116.1.2'") && sw.includes("'zona_cero.html'"), 'sw caché/zona');
   for (const f of ['js/core/config.js', 'js/app/ui.js', 'js/app/main.js', 'js/core/progress.js', 'js/core/game.js', 'css/v65_premium.css']) {
-    assert(html.includes(f + '?v=116.1.1') && sw.includes(f + '?v=116.1.1'), 'desajuste ' + f);
+    assert(html.includes(f + '?v=116.1.2') && sw.includes(f + '?v=116.1.2'), 'desajuste ' + f);
   }
 });
 console.log('\nv94_zona_cero_v42: ' + (n - fail) + '/' + n);

@@ -1,0 +1,60 @@
+V116.1.2 · ZONA CERO EN EL TELÉFONO E IMAGEN ROTA («ESTÁTICA»)
+Fecha: 25-12-2026. Rama: claude/admiring-lamport-v63trj.
+
+Motivo: «Continua». La V113 dejó anotado como siguiente trabajo que en horizontal los botones AGACHADA y SEÑALAR se montaban
+sobre MARCA y TIEMPO. Al medirlo salió algo mayor: la barra del jefe tapaba botones en casi todos los teléfonos.
+
+1. QUÉ PASABA (medido sobre la V116.1.1)
+   - En 640×360 y 568×320 los botones quedaban encima del marcador, también en juego normal.
+   - La barra del jefe tenía un lugar fijo (a 94 px del borde de la calle en horizontal, a 162 en vertical) sin importar
+     cuánto midiera el marcador: se montaba en él o en los botones. Los botones sí respondían al toque; el problema era ver.
+
+2. QUÉ CAMBIÓ (zona_cero.html)
+   - La barra del jefe vive dentro del marcador, en su propio renglón: si el marcador crece, ella baja.
+   - Horizontal (500 px de alto o menos): marcador más compacto (letra de 10,5 px, la que ya se usaba en vertical) y la
+     barra cabe entre la palanca y los botones.
+   - Horizontal con 700 px de ancho o menos: no se muestran PUNTOS ni MEJORA, como ya pasaba en vertical.
+   - Horizontal con 350 px de alto o menos (por ejemplo, con la barra del navegador puesta): los botones van en dos
+     renglones y el golpe pasa a la izquierda de FUEGO. Con más altura los botones siguen donde estaban.
+   - Vertical chico (560 de ancho y 700 de alto, o menos): renglones más bajos y los 4 botones de acción de 58 a 48 px.
+   - En esas pantallas chicas el nombre de la zona se esconde mientras vive el jefe.
+   - La barra dice primero el estado: «⚠ 🛡️ ESCUDO · NOMBRE» o «⚠ 🔥 ENFURECIDO · NOMBRE». Antes iba al final y, con un nombre
+     largo, sería lo primero en cortarse. Esto vale también en computadora.
+   - No se tocó la partida: ni daño, ni vida, ni velocidades, ni progreso.
+
+3. PRUEBAS
+   - tests/navegador_zona_cero_hud.js (nueva, Chromium, 53): 17 pantallas, de 568×320 a 932×430 y de 360×560 a 412×915, cada
+     una con marcador normal, con los textos más largos y con jefe; más un jefe de verdad. Con el zona_cero.html de la
+     V116.1.1 y las mismas pantallas y textos, 22 de 52 fallaban; ahora ninguna.
+   - tests/v116_1_2_zona_cero_hud.test.js (nueva, 9, va en npm test).
+   - npm test y npm run build sin fallas; qa_v113 10 de 10 (con QA_EXPECT=116.1.2); navegador_calidad_puente 46 de 46;
+     navegador_actualizacion 5 de 5 desde la 116.1.1; navegador_humo 15 de 15.
+
+   - tests/navegador_imagen.js (nueva, 10): se le quita la imagen a los tres modos y se revisa que vuelvan. En Zona Cero la
+     pérdida es de verdad; en los niveles y Puente Grande se disparan los avisos del navegador, que no deja provocarla.
+
+4. PANTALLA CON «ESTÁTICA» O VERDOSA
+   Pedido: que no haya errores que hagan que la pantalla tenga estática y se vea verdosa.
+   Reproducido y corregido (Zona Cero):
+   - Muchos teléfonos hacen las cuentas «mediump» con 16 bits; una computadora no, y por eso ahí casi no se veía.
+     Simulando 16 bits, las sombras y marcas del piso salían rotas en jirones. Posiciones y texturas van ahora en highp.
+   - Aun con precisión completa había franjas de peine en el piso: profundidad de 16 bits y plano cercano a 0,5.
+     Ahora 24 bits (con respaldo de 16) y plano cercano a 2.
+   - Dos pow() podían recibir un número negativo, cuyo resultado no está definido (puede dar puntos de color).
+   Protección agregada (posible causa, NO reproducida):
+   - En computadora el juego venía en 4K de fábrica: medido, de 42 a 160 MB en lienzos contra 11 a 96 en AUTOMÁTICA. Ahora
+     viene en AUTOMÁTICA; el 4K sigue en Opciones y quien ya lo eligió lo conserva. En AUTOMÁTICA, Full HD se dibuja a
+     1920×1080 exactos (antes 1886×1061, estirado).
+   - Si el sistema se lleva la memoria de video: los niveles quedan en pausa y el juego se abre de nuevo en el menú (el
+     tramo a medias se pierde; el progreso guardado no) y pasa de 4K a AUTOMÁTICA; Zona Cero se vuelve a abrir en su
+     menú; Puente Grande rehace sus dibujos y sigue la ronda.
+   - Zona Cero ya no pide un suavizado que gastaba memoria sin verse.
+   Lo que NO se encontró: en 34 tramos de los niveles, dibujados en Chromium sin tarjeta de video, no apareció estática ni un
+   verde anormal. El verde completo no se reprodujo. Si sigue, hace falta una foto, el nivel, el equipo y el navegador.
+
+5. LO QUE FALTA
+   - Verlo en un teléfono de verdad. Es Chromium emulando teléfonos, y las letras del sistema cambian los anchos.
+   - No se midieron teléfonos con muesca (el margen seguro angosta la calle).
+   - Los casos «textos más largos» juntan a propósito cosas que casi nunca coinciden (incluye los rótulos de contrarreloj):
+     son el peor caso, no lo normal.
+   - No se generó APK (regla de Viridiana: hasta el final).

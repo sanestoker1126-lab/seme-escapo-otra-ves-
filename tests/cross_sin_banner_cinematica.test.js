@@ -21,9 +21,9 @@ ok((main.match(/crossCinePending = \[\];/g) || []).length >= 4, 'cola limpia al 
 ok(main.includes("const crossCineActive = () => !!(MXR && MXR.cinematicActive && MXR.cinematicActive());"),
   'sin cinemática activa no se difiere nada (segunda entrada / cinemáticas off / calma intactas)');
 // Sin bump de versión; caché renovada para que el cambio llegue
-ok(read('js/core/config.js').includes("version: '116.1.1'"), 'versión 116.1.1 (corrección incluida en el bump V88)');
-ok(sw.includes("CACHE_PREFIX + '116.1.1'"), 'CACHE del SW 116.1.1 incluye la corrección');
-ok(html.includes('js/app/main.js?v=116.1.1') && sw.includes('"js/app/main.js?v=116.1.1"'), 'main.js renovado HTML↔sw');
+ok(read('js/core/config.js').includes("version: '116.1.2'"), 'versión 116.1.2 (corrección incluida en el bump V88)');
+ok(sw.includes("CACHE_PREFIX + '116.1.2'"), 'CACHE del SW 116.1.2 incluye la corrección');
+ok(html.includes('js/app/main.js?v=116.1.2') && sw.includes('"js/app/main.js?v=116.1.2"'), 'main.js renovado HTML↔sw');
 
 // Lógica de fases: diferir en flashback, seguir difiriendo en llegada, soltar en gameplay
 globalThis.window = globalThis;

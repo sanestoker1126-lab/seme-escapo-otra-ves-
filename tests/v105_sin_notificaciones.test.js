@@ -21,6 +21,6 @@ ok(!/ui\.toast\(text, 2, 6\)/.test(main) && !/FOE_TIPS\[e\.foe\.kind\]/.test(mai
 ok(/helpVisible = false/.test(mx) && /const src = \[\]; \/\/ V107/.test(mx), 'Cross sin ayuda ni callouts (V107)');
 ok(/\.big-banner\{display:none!important\}/.test(zc), 'Zona Cero sin banner grande');
 ok(/function sofiaSay\(ev,opts\)\{opts=opts\|\|\{\};if\(state==='play'\)return false;/.test(zc), 'Zona Cero sin frase slim en juego (V107)');
-ok(/version: '116\.1\.1'/.test(cfg), 'version 116.1.1');
+ok(/version: '116\.1\.2'/.test(cfg), 'version 116.1.2');
 console.log(`v105_sin_notificaciones: ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

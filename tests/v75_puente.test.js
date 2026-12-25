@@ -115,18 +115,18 @@ test('declaración de fondo verdadera y atlas en el precache', () => {
   assert(sw.includes('...PUENTE_ART'), 'PUENTE_ART no entra en PRECACHE');
 });
 
-test('versión 116.1.1 consistente y HTML↔sw sin desajustes', () => {
-  assert(read('js/core/config.js').includes("version: '116.1.1'"), 'config');
-  assert(read('package.json').includes('"version": "116.1.1"'), 'package');
-  assert((read('package-lock.json').match(/"version": "116\.1\.1"/g) || []).length >= 2, 'lock');
+test('versión 116.1.2 consistente y HTML↔sw sin desajustes', () => {
+  assert(read('js/core/config.js').includes("version: '116.1.2'"), 'config');
+  assert(read('package.json').includes('"version": "116.1.2"'), 'package');
+  assert((read('package-lock.json').match(/"version": "116\.1\.2"/g) || []).length >= 2, 'lock');
   const sw = read('sw.js'), html = read('Se_Me_Fue_El_Camion.html');
-  assert(sw.includes("CACHE_PREFIX + '116.1.1'"), 'sw cache');
+  assert(sw.includes("CACHE_PREFIX + '116.1.2'"), 'sw cache');
   const h = Object.fromEntries([...html.matchAll(/(js\/[^"?]+|css\/[^"?]+)\?v=([^"]+)/g)].map((m) => [m[1], m[2]]));
   const code = sw.match(/const CODE=\[(.*?)\];/)[1];
   const s = Object.fromEntries([...code.matchAll(/"([^"?]+)\?v=([^"]+)"/g)].map((m) => [m[1], m[2]]));
   const bad = Object.keys(h).filter((k) => k in s && h[k] !== s[k]);
   assert(bad.length === 0, 'desajustes ?v=: ' + bad.join(','));
-  assert(h['js/core/config.js'] === '116.1.1' && h['js/core/levels.js'] === '116.1.1', '?v= de lo tocado');   // V116.1: levels.js cambia en la unión
+  assert(h['js/core/config.js'] === '116.1.2' && h['js/core/levels.js'] === '116.1.2', '?v= de lo tocado');   // V116.1: levels.js cambia en la unión
   /* Android deriva versionName/versionCode de config.js: 76.0.0 → 760000. */
   assert(read('android/app/build.gradle').includes('js/core/config.js'), 'Android deriva de config');
 });

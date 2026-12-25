@@ -142,6 +142,10 @@ function resize() {
   applyRotateHint(ah > aw * 1.02);
 }
 window.addEventListener('resize', resize); resize();
+/* V116.1.2 · Si el sistema se lleva la memoria de video, los dibujos preparados vuelven vacíos: se hacen otra vez. La
+   partida queda en pausa y sigue donde iba. */
+CV.addEventListener('contextlost', () => { if (typeof GAME !== 'undefined' && GAME.state === 'PLAY') { GAME.state = 'PAUSE'; AC.pauseMusic(); } });
+CV.addEventListener('contextrestored', () => { PG_TILES = null; PG_SKY = null; PG_BOLAS = null; TITLE_WORLD_CACHE = null; Atlas.siluetas.clear(); resize(); });
 function pgOverlay() {
   if (!ADAPTIVE.metrics || ADAPTIVE.overlay) return;
   ADAPTIVE.overlay = document.createElement('pre'); ADAPTIVE.overlay.style.cssText = 'position:fixed;z-index:20;left:6px;top:6px;margin:0;padding:6px 8px;background:rgba(0,0,0,.78);color:#9ff;font:11px/1.35 monospace;pointer-events:none;border:1px solid rgba(150,240,255,.45)'; document.body.appendChild(ADAPTIVE.overlay);

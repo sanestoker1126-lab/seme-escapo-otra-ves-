@@ -59,10 +59,10 @@ test('fondos propios del nivel en selector, entrada y desbloqueo', () => {
   assert(main.includes('assets/zona_cero/entrada_arcos.webp'), 'entrada sin fondo');
   assert(main.includes('assets/zona_cero/desbloqueo_minerva.webp'), 'desbloqueo sin fondo');
 });
-test('logro y versión 116.1.1 consistente HTML↔sw', () => {
+test('logro y versión 116.1.2 consistente HTML↔sw', () => {
   assert(NS.Progress.ACHIEVEMENTS.some(a => a.id === 'zona_cero'), 'sin logro Zona Cero');
-  assert(NS.CONFIG.version === '116.1.1', 'config no es 116.1.1');
-  assert(sw.includes("CACHE_PREFIX + '116.1.1'") && sw.includes("'zona_cero.html'"), 'sw sin caché/zona_cero');
+  assert(NS.CONFIG.version === '116.1.2', 'config no es 116.1.2');
+  assert(sw.includes("CACHE_PREFIX + '116.1.2'") && sw.includes("'zona_cero.html'"), 'sw sin caché/zona_cero');
   for (const f of ['js/core/config.js', 'js/app/ui.js', 'js/app/main.js', 'js/core/progress.js', 'js/core/game.js', 'css/v65_premium.css']) {
     const m = html.match(new RegExp(f.replace(/\//g, '\\/') + '\\?v=([0-9.]+)'));
     assert(m && sw.includes(f + '?v=' + m[1]), 'desajuste HTML↔sw en ' + f);

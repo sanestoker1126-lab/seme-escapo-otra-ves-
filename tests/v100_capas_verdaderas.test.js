@@ -83,12 +83,12 @@ test('geometría, enemigos, economía, par y canon intactos', () => {
   assert(GS.zoneInfo('plaza_jacarandas').night === true, 'Plaza sigue noche');
 });
 
-test('versión 116.1.1 consistente y HTML<->sw sin desajustes', () => {
-  assert(C.version === '116.1.1' && /v116/.test(C.build), 'config ' + C.version + ' ' + C.build);
-  assert(read('package.json').includes('"version": "116.1.1"'), 'package');
-  assert(read('package-lock.json').includes('"version": "116.1.1"'), 'lock');
+test('versión 116.1.2 consistente y HTML<->sw sin desajustes', () => {
+  assert(C.version === '116.1.2' && /v116/.test(C.build), 'config ' + C.version + ' ' + C.build);
+  assert(read('package.json').includes('"version": "116.1.2"'), 'package');
+  assert(read('package-lock.json').includes('"version": "116.1.2"'), 'lock');
   const sw = read('sw.js'), html = read('Se_Me_Fue_El_Camion.html');
-  assert(sw.includes("CACHE_PREFIX + '116.1.1'"), 'sw cache');
+  assert(sw.includes("CACHE_PREFIX + '116.1.2'"), 'sw cache');
   const grab = (txt) => Object.fromEntries([...txt.matchAll(/"?(js\/[^"?]+\.js)\?v=([0-9.]+)"?/g)].map((m) => [m[1], m[2]]));
   const h = grab(html), s = grab(sw);
   for (const f of Object.keys(h)) if (s[f]) assert(h[f] === s[f], 'HTML<->sw ' + f + ' ' + h[f] + '/' + s[f]);
