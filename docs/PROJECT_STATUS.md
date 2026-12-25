@@ -1,4 +1,4 @@
-# Estado del proyecto · 2026-12-24 (12.ª entrega)
+# Estado del proyecto · 2026-12-24 (13.ª entrega)
 
 Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Android `versionName 2026.12.15b`
 (`versionCode 4`). Entrada del juego: `game.html` (`index.html` es una copia idéntica para AI Studio).
@@ -31,6 +31,10 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
   nocturno en bucle en `patio_verde` y `penal_puente_grande`. Interruptores, escenarios y volumen del ambiente en
   `data/sonidos_extra.json`. Con esto se usan los 27 efectos del paquete. Arreglado de paso: el saturador de impactos
   dejaba −41.5 dB de componente continua en la salida aunque no sonara nada (ahora 0 exacto).
+- **Agarres con guion y golpes de peso (13.ª entrega, a petición, «como los de Clark y Ralf»):** los 41 tienen dos agarres normales distintos,
+  llave de comando, súper agarre y remate en el piso (16 coreografías); ráfaga de puños al machacar, puño en picada desde el salto y, con →↘↓↙← + Patada,
+  embestida (19 ligeros) o puñetazo cargado (20 pesados; Tobi y El Rabaneli conservan el suyo). En el teléfono, botón **LLAVE**. El rival cargado se dibuja con
+  sus propios cuadros de caído, girados: **provisional**. Fuentes: `tools/agarres_guiones.py`, `tools/agarres.py`, `tools/golpes_ralf.py`.
 - **Más movimientos (12.ª entrega, a petición):** 221 golpes nuevos con dibujos propios, cadenas de 4 toques, golpes de cerca, Especial con
   dirección y 8 especiales nuevos. En una ronda se ven 10.4 golpes con dibujo distinto (antes 5.9). Fuente: `tools/golpes_propios.py`.
 - **Estados completos (12.ª entrega, a petición):** guardia de pie, rodar, recibir de pie, al cuerpo y agachado, caer, levantarse, mareo,
@@ -58,7 +62,7 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
 - **Sin tirón a 80 % y dibujo al mismo ritmo (8.ª entrega, solo dibujo):** con velocidad < 100 % se dibuja entre el paso
   anterior y el actual (luchadores, proyectiles y cámara; la simulación recupera sus valores exactos antes de seguir), y
   partículas, resorte de cámara y efectos de pantalla corren a la velocidad del combate (`timeK`). A 100 %, todo igual.
-- **Reto Bluetooth entre versiones (8.ª entrega; protocolo 5 desde la 12.ª):** protocolo `VERSION = 3` (la barra de 3 cargas cambió la simulación y
+- **Reto Bluetooth entre versiones (8.ª entrega; protocolo 6 desde la 13.ª):** protocolo `VERSION = 3` (la barra de 3 cargas cambió la simulación y
   seguía en 2); aviso de versión distinta **visible en la sala** (antes solo en consola); el anfitrión manda 100 % si el
   otro teléfono no tiene «Velocidad del combate».
 - **Respuesta de los golpes (10.ª entrega, a petición):** los golpes de quien juega salen al apretar (sin la preparación
@@ -79,9 +83,16 @@ Rama: `puente-grande-leyendas-de-presos-26`. Edición Consolidada + King, Androi
   - Números en `data/config.json` → `render.quality`; detalle en `docs/CHANGELOG.md`. No son gráficos de consola: eso
     pide arte nuevo.
 
-## Pruebas (salida real en `qa/runs/2026-12-24/`; 11.ª entrega en `qa/runs/2026-12-22c/`; 10.ª entrega en `qa/runs/2026-12-22b/`; 9.ª entrega en `qa/runs/2026-12-22/`; 8.ª entrega en `qa/runs/2026-12-21d/`; 7.ª entrega en `qa/runs/2026-12-21c/`; 6.ª en `qa/runs/2026-12-21b/`; anteriores en `qa/runs/2026-12-21/`, `…20d/`, `…20c/`, `…20b/` y `qa/runs/2026-12-20/`)
+## Pruebas (salida real en `qa/runs/2026-12-24b/`; 12.ª entrega en `qa/runs/2026-12-24/`; 11.ª entrega en `qa/runs/2026-12-22c/`; 10.ª entrega en `qa/runs/2026-12-22b/`; 9.ª entrega en `qa/runs/2026-12-22/`; 8.ª entrega en `qa/runs/2026-12-21d/`; 7.ª entrega en `qa/runs/2026-12-21c/`; 6.ª en `qa/runs/2026-12-21b/`; anteriores en `qa/runs/2026-12-21/`, `…20d/`, `…20c/`, `…20b/` y `qa/runs/2026-12-20/`)
 | Suite | Resultado |
 |---|---|
+| `correr_todo --completo --navegador` (27 suites + 7 en Chromium, 13.ª entrega) | 33 de 34 a la primera; la que falló (`respuesta_test`) exigía que Fácil no tuviera ningún ajuste y esta entrega lo suaviza: se corrigió esa comprobación, no el juego, y pasó (`qa/runs/2026-12-24b/RESUMEN.txt`) |
+| `agarres_test` (nueva, 13.ª entrega: motor real, los 41) | OK · 328 agarres por los dos lados, 78 contra la pared, zafarse, a quién se agarra, K.O., remate, costo, ráfaga según el ritmo, picada, embestida y cargado, 699 golpes con una chispa y un sonido cada uno, uso de la CPU |
+| `mutar_agarres.py` (13.ª entrega) | OK · 40 de 40 errores metidos a propósito detectados (`mutantes_agarres.txt`) |
+| `agarres_navegador` (nueva, Chromium real, teléfono simulado) | OK · los 41 agarran y son agarrados con su dibujo; con el dedo: LLAVE, ← + LLAVE, zafarse y machacar; botones en 16 pantallas |
+| Equilibrio, 41 × 41 en Difícil con peleas no usadas en el ajuste (`equilibrio.txt`, 13.ª) | 1 de 41 fuera de 40–60 % (El Mecánico 38.1; de 38.1 a 58.1 %) |
+| Dificultad (`dificultad.txt`, 13.ª; IA contra IA) | principiante en Fácil 79 %, medio en Normal 72 %, medio en Difícil 29 %, bueno en Difícil 80 % |
+| APK (raíz, debug), 13.ª entrega (`qa/runs/2026-12-24b/apk.txt`) | OK · compila sin red, misma firma y versión, 786 archivos en `assets/` iguales a los del proyecto. **No probado en un teléfono** |
 | `correr_todo --completo --navegador` (26 suites + 6 en Chromium, 12.ª entrega) | OK · las 32 pasan (`qa/runs/2026-12-24/RESUMEN.txt`; `navegador_humo` 190 s, `estilos_test` completo 143 s) |
 | `variedad_test` (nueva, 12.ª entrega: datos y motor real con los 41 y los trajes) | OK · dibujos por botón, cadenas de 4 que conectan enteras (también en la esquina y contra la guardia), su daño en Comandos, alcance real, toques lentos, ↓/→/cerca, Especial con dirección, los 8 especiales nuevos, cada estado con su dibujo |
 | `mutar_variedad.py` (12.ª entrega) | OK · 28 de 28 errores metidos a propósito detectados (`mutantes_variedad.txt`) |

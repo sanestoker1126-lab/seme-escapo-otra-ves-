@@ -1,0 +1,23 @@
+$ node tools/agarres_navegador.mjs --capturas qa/runs/2026-12-24b/capturas
+=== 1) LOS 41 AGARRAN Y SON AGARRADOS ===
+OK    41 luchadores, dos agarres cada uno, todos en los dos papeles: se dibujan los dos a media llave y nadie queda girado (12 s)
+
+=== 2) CON EL DEDO EN EL TELÉFONO ===
+OK    un toque en LLAVE agarra (azoton)
+OK    con la palanca atrás, LLAVE hace el otro agarre (golpiza)
+OK    de lejos, LLAVE da el puño de siempre
+OK    si te agarran, LLAVE te zafa, aunque el toque dure menos de un cuadro (TECH y TECH)
+OK    machacando P con el dedo sale la ráfaga (toque 14, uno cada 10.0 cuadros de juego)
+
+=== 3) LOS BOTONES CABEN Y NO SE TOCAN ===
+OK    8 botones y la palanca en 16 casos: dentro de la pantalla y sin encimarse
+
+=== 4) COMANDOS EN EL TELÉFONO ===
+OK    enseña LLAVE y ← + LLAVE con su daño (AzotónLLAVE35 · Golpiza← +LLAVE35)
+
+=== 5) CONSOLA ===
+OK    sin errores de consola, excepciones ni archivos faltantes
+
+TODO OK — agarres y golpes de peso en Chromium
+
+EXIT=0 · 43.5 s

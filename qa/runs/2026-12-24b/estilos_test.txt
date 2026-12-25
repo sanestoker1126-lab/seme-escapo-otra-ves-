@@ -1,0 +1,35 @@
+$ node tools/estilos_test.mjs 
+OK    los 41 luchadores tienen un estilo válido
+OK    cada frase citada como fuente está tal cual en su expediente
+OK    el id de cada char.json coincide con el del elenco (la IA busca el estilo por defs.id)
+OK    la ronda 1 empieza con el encuentro (176 + 75 cuadros)
+OK    durante el encuentro la CPU no hace nada y nadie se mueve en la simulación
+OK    sin botones dura exactamente 251 cuadros (251)
+OK    la cámara presenta a J1, a J2 y vuelve al encuadre abierto
+OK    un botón en el cuadro 30 lo salta a la presentación normal (105 cuadros en total)
+OK    sin encuentro (Entrenamiento) la ronda empieza como antes
+OK    config.encounter.enabled = false lo apaga
+OK    un botón en el primer cuadro no lo salta (skipAfter)
+
+estilo          peleas  dist.media  acercarse  cubrirse  saltos  agarres/min  bajos/min  ataques/min  rondas x tiempo  victorias
+Equilibrado       640         87   30.8 %   16.9 %     7.5         1.44       4.81         48.9    0.0 %         51 %
+Presión           640         85   30.6 %   16.4 %     8.6         2.28       8.27         50.7    0.0 %         64 %
+Contragolpe       640         86   21.4 %   23.6 %     4.3         1.36       4.52         45.1    0.0 %         66 %
+Media distancia   640         89   21.3 %   15.3 %     5.8         1.22       5.51         52.3    0.0 %         68 %
+Potencia          640         85   28.6 %   18.2 %     3.9         3.01       6.26         45.8    0.0 %         52 %
+Velocidad         640         86   31.6 %   16.2 %     9.9         1.40       6.94         51.9    0.0 %         61 %
+Impredecible      640         86   31.6 %   15.9 %    10.3         2.08       8.07         50.7    0.0 %         68 %
+
+OK    Presión pelea más pegada y ataca más que Equilibrado
+OK    Contragolpe se cubre más y ataca menos que Equilibrado
+OK    Media distancia se acerca mucho menos (21.3 % vs 30.8 %) y no pelea más pegada que Equilibrado (88.5 vs 86.7 px)
+OK    Velocidad salta más que Equilibrado
+OK    Impredecible salta más y tira más golpes bajos que Equilibrado
+OK    Potencia agarra más que Equilibrado
+OK    equilibrio: ningún estilo gana 25 puntos más o menos que Equilibrado
+OK    ningún estilo termina más de 1 de cada 4 rondas por tiempo
+OK    determinismo: misma semilla = mismo MatchState (con estilos y encuentro)
+
+TODO OK
+
+EXIT=0 · 192.6 s

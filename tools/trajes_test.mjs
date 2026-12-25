@@ -37,7 +37,7 @@ for (const c of conTraje) for (const t of c.trajes) {
     if (!a.cell) continue;
     const s = pngSize(f); if (a.sha256 && a.sha256 !== s.sha) errA.push(g + ": sha256 distinto");
     const cap = a.columns * a.rows; if (s.w !== a.columns * a.cell.w || s.h !== a.rows * a.cell.h) errA.push(g + ": tamaño de hoja");
-    for (const [k, cl] of Object.entries(T.clips)) if (cl.atlas === g && cl.frames.some(i => i < 0 || i >= cap)) errA.push(k + ": cuadro fuera de la hoja");
+    for (const [k, cl] of Object.entries(T.clips)) if (cl.frames.some((i, j) => ((cl.hojas && cl.hojas[j]) || cl.atlas) === g && (i < 0 || i >= cap))) errA.push(k + ": cuadro fuera de la hoja");
   }
   ok(!errA.length, `${n}: hojas existentes, sha256 y cuadros válidos${errA.length ? " — " + errA.join("; ") : ""}`);
   const fileOf = (C, dir, k) => path.normalize(path.join(dir, C.atlases[C.clips[k].atlas].file));

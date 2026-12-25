@@ -1,0 +1,11 @@
+# APK debug, 13.ª entrega (agarres con guion, remate en el piso, ráfaga, puño bomba, botón LLAVE, protocolo de red 6). Copia limpia del proyecto:
+#   ANDROID_HOME=<sdk> ./gradlew --no-daemon --offline assembleDebug   (Gradle 9.3.1, AGP 9.1.1, build-tools 36.0.0)
+BUILD SUCCESSFUL in 42s
+34 actionable tasks: 4 executed, 30 up-to-date
+
+package: name='mx.legendofpresos.juego' versionCode='4' versionName='2026.12.15b' compileSdkVersion='35'
+tamaño: 131815753 bytes
+sha256: d3c93d8ecd57e4b9c75e215af79481f56fb9a1baa12d0788ab954898e8223c35
+Signer #1 certificate SHA-256 digest: 584ad3135452b8a4564e35abb7be3a9899ba0533b1b37e8c333504bb19ea5ee0
+assets/: 786 entradas (las mismas que la 12.ª: los agarres usan cuadros que ya estaban); distintas del proyecto: 0; sin origen: 0
+NO probado en un teléfono (no hay dispositivo ni ADB en este entorno).

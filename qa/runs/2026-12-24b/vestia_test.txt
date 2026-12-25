@@ -1,0 +1,39 @@
+$ node tools/vestia_test.mjs 
+OK    Vestía una sola vez por ronda (moves: modo_vestia)
+OK    queda transformada
+OK    letrero, evento y estallido (ev round,super,vestia)
+OK    MAX sin transformar -> Vestía (moves: modo_vestia)
+OK    MAX ya transformada y barra llena -> Arcano Oculto (moves: dm_oculto)
+OK    MAX transformada con 2 cargas: sin Arcano (cuesta 3) (moves: embestida_cuernos)
+OK    barra llena + Especial, transformada -> Arcano (moves: dm_oculto)
+OK    barra llena + Súper SIN transformar -> su súper (no el Arcano) (moves: super_festiva)
+OK    determinismo (misma entrada = mismo MatchState)
+OK    con más de la mitad de la vida (151/300) no se transforma
+OK    a la mitad exacta (150/300) arranca sola en el primer paso libre, invencible 80 pasos
+OK    queda transformada, sin gastar barra, con 1 carga de regalo (barra 100) y una sola vez
+OK    presentación propia: súper + rugido, sin coro del Arcano (super,vestia)
+OK    cambia en el cuadro 10 del dibujo: 50 pasos tras la pausa (esperado 50 ± 2)
+OK    si cae a la mitad en el aire, espera a pisar el suelo
+OK    si la mitad llega por un golpe, primero termina de recibirlo y luego se transforma
+OK    golpeada a media transformación (HITSTUN): conserva el Modo Vestía y no lo repite
+OK    si ya se transformó con el comando, a media vida no se repite
+OK    ronda 2: empieza normal y se vuelve a transformar a media vida
+OK    las garras de la transformación hacen el mismo daño que antes (38 y 38)
+OK    en Modo Vestía pega en el aire (j_punch, j_kick)
+OK    la patada voladora conecta al caer sobre el rival (daño 15)
+OK    el zarpazo aéreo también conecta (daño 13)
+OK    zarpazo: chispa (light) y sonido (light) en el paso del golpe
+OK    patada: chispa (light) y sonido (light) en el paso del golpe
+OK    en su forma normal cada botón saca su golpe de salto propio (j_salto, j_patada); los del Modo Vestía no salen
+OK    vestiaAuto:false -> no se transforma sola
+OK    vestiaAuto:false -> en el aire, ninguno de los golpes del Modo Vestía
+OK    vestiaAuto:false -> con el comando queda transformada al TERMINAR el golpe, como antes
+OK    CPU contra CPU: 12 peleas terminan; Sofi llegó a media vida 26 rondas y se transformó 26
+OK    pelea completa determinista (misma semilla = mismo estado final)
+OK    equipos (Sofi sola contra tres): termina en la ronda 1, transformaciones 1
+OK    hoja 1408×1408 = 8×8 celdas y su SHA-256 es el de los datos
+OK    43 clips de Modo Vestía; el cuadro mayor (61) cabe en la hoja
+OK    datos: media vida (0.5); los golpes aéreos del modo, solo en airVestia
+TODO OK
+
+EXIT=0 · 3.3 s

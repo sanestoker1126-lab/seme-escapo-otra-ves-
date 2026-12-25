@@ -174,7 +174,7 @@
       };
       const clips = {};
       for (const [name, c] of Object.entries(charDef.clips)){
-        clips[name] = c.frames.map(fr => cut(c.atlas, fr));
+        clips[name] = c.frames.map((fr, i) => cut((c.hojas && c.hojas[i]) || c.atlas, fr));   // hojas: un clip puede juntar celdas de varias hojas suyas
       }
       const anchor = baseAnchor;
       // retrato de filiación para el HUD: rect en pixeles del atlas, precalculado en datos (tools/build_portraits.py)

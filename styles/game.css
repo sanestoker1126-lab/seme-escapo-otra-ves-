@@ -387,6 +387,7 @@ button{font-family:inherit}
 .pgtouch .pg-btn.mini b{font-size:calc(11px*var(--tk))} .pgtouch .pg-btn.mini small{display:none}
 .pgtouch .b-max {--c:#f43f5e;--x:24px;--y:32px}
 .pgtouch .b-roll{--c:#38bdf8;--x:190px;--y:38px}
+.pgtouch .b-llave{--c:#e8dcc2;--x:190px;--y:86px}
 @media (min-width:1000px) and (pointer:fine){ #pad{--ta:.45} }
 /* en táctil: sin "Cajas" (depuración: tecla F o Entrenamiento); Pausa como icono en la esquina, fuera de la arena */
 @media (pointer:coarse){

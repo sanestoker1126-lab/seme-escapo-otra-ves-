@@ -15,7 +15,7 @@ for (const s of ['pg_rng', 'pg_cinematics', 'pg_sim', 'pg_ai']) vm.runInContext(
 const { PGSim, PGAI } = sb, cfg = J('data/config.json'); if (cfg.encounter) cfg.encounter.enabled = false;
 const ro = J('data/roster.json').characters.filter((c) => c.status === 'playable'), D = {}; for (const c of ro) D[c.id] = J(c.dir + c.char);
 const ids = op('--ids', '') ? op('--ids', '').split(',') : ro.map((c) => c.id), N = +op('--semillas', 2), RIV = ['tobi', 'calavera', 'gordo', 'nadia'], S = 30 * 60;
-const dib = (d, m) => { const k = d.moves[m] && d.moves[m].clip, c = d.clips[k]; return c ? (c.atlas || 'base') + ':' + JSON.stringify(c.frames) : m; };
+const dib = (d, m) => { const k = d.moves[m] && d.moves[m].clip, c = d.clips[k]; return c ? (c.hojas ? JSON.stringify(c.hojas) : c.atlas || 'base') + ':' + JSON.stringify(c.frames) : m; };
 const rng = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const idle = () => ({ x: 0, up: false, down: false, block: false });
 // el dedo: camina hacia el rival; de cerca, ráfagas de 2 a 5 toques al MISMO botón (así se juega en el teléfono), con → a ratos

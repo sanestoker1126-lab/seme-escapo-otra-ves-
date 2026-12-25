@@ -116,7 +116,9 @@ async function fight(p1, p2, seed, maxSteps) {
     const evs = m.events.map(e => e && e.t).filter(Boolean);
     const hitEvs = evs.filter(e => HIT_EV.has(e));
     const dmg = m.round === round0 && m.fighters.some((f, i) => f.hp < hp0[i]);
-    const grabStarts = m.fighters.filter((f, i) => f.state === "THROWN" && st0[i] !== "THROWN").length;
+    // agarre que empieza: THROWN; o los dos se agarran en el mismo paso y se zafan ahí mismo (TECH sin haber pasado por THROWN, 13.ª)
+    const alAgarrar = m.fighters.filter((f, i) => f.state === "THROWN" && st0[i] !== "THROWN").length, zafan = m.fighters.every((f, i) => f.state === "TECH" && st0[i] !== "TECH" && st0[i] !== "THROWN" && st0[i] !== "THROW") ? 1 : 0;
+    const grabStarts = alAgarrar + zafan;
     T.grabStarts += grabStarts;
     // 1) daño => chispa + sonido en el mismo paso
     if (dmg) {

@@ -1,0 +1,89 @@
+$ node tools/agarres_test.mjs 
+=== A) DATOS ===
+OK    los 41 traen 4 agarres, remate, ráfaga y puño bomba, con sus dibujos
+OK    los dos agarres normales son distintos y ninguno de los 4 repite coreografía
+OK    todos con nombre
+OK    los 41 tienen dibujo para los 5 papeles de agarrado
+OK    16 coreografías, todas en uso
+OK    3 trajes: pelean igual que el original y traen sus dibujos
+OK    en cada coreografía los golpes suman el 100 % del daño y caen antes de soltar
+
+=== B) LOS 164 AGARRES, POR LOS DOS LADOS ===
+OK    328 agarres empiezan, terminan y los dos vuelven a pelear (el más largo, 4.0 s)
+OK    todos quitan vida acorde con lo que dicen
+OK    los azotones lo dejan en el piso y los demás lo mandan volando
+OK    al soltar, ninguno queda girado, corrido ni delante del otro
+OK    sin posiciones imposibles
+OK    en cada cuadro los dos tienen un dibujo que existe
+
+=== C) CONTRA LA PARED ===
+OK    78 agarres pegados a las dos paredes: los dos quedan dentro (40 a 920 px)
+
+=== D) ZAFARSE ===
+OK    GUARD + Puño o Patada en los primeros 7 cuadros suelta los dos agarres normales
+OK    pasada esa ventana ya no
+OK    de la llave de comando y del súper agarre no se zafa nadie, ni machacando todo el rato
+OK    apretar Puño sin la guardia no zafa
+OK    quien se zafa no pierde vida y los dos quedan listos
+
+=== E) A QUIÉN SE AGARRA ===
+OK    con ←, GUARD + Puño da el segundo agarre en los 41, también si el botón llega 6 cuadros tarde
+OK    sin ← no alcanza más que antes, con → es el primero, y de más lejos no agarra
+OK    se agarra a quien se cubre, a quien está agachado y a quien rueda (sí:BLOCK, sí:CROUCH, sí:ROLL)
+OK    no se agarra a quien salta, está tirado o recibe un golpe (no:JUMP, no:KNOCKDOWN, no:HITSTUN)
+OK    la llave de comando sí entra tras un golpe (combo), pero tampoco levanta a un caído (sí:HITSTUN, no:KNOCKDOWN)
+OK    mientras dura el agarre nada más los toca
+OK    a 130 px el súper agarre no agarra a distancia
+
+=== F) K.O. DENTRO DE UN AGARRE ===
+OK    41 K.O. con agarre: solo el último golpe lo da, la coreografía termina y la ronda se cierra
+OK    Sofi ya en Modo Vestía también se deja agarrar, por los cuatro
+
+=== G) REMATE EN EL PISO ===
+OK    Puño o Patada tras un azotón: un remate y solo uno; si lo mandó volando, no hay (164 casos)
+OK    sin apretar nada no sale
+
+=== H) COSTO ===
+OK    normal gratis; llave 1 carga; súper agarre 2 (true,0 · true,0 · true,0)
+OK    con 99 no hay llave y con 199 no hay súper agarre
+OK    la llave lejos del rival no agarra
+OK    quien paga más carga pega más: normal < llave < súper en los 41
+
+=== I) RÁFAGA MACHACANDO PUÑO ===
+OK    machacando sale en los 41, conecta varios puños y el remate lo manda volando
+OK    sale en los 41 a 8.0, 6.0, 4.8 toques por segundo y en ninguno a 3.7 y 3.0: 41/41/41 · 0/0
+OK    a ritmo tranquilo sale la cadena de golpes distintos, no la ráfaga
+OK    al dejar de machacar se corta con el remate
+OK    los puños de en medio llevan chispa chica (0.5 0.5 0.5 0.5 0.5 0.5 0.62)
+OK    machacar no pega más que encadenar con calma: 44 contra 46 (mediana de los 41)
+OK    de lejos no toca a nadie
+OK    machacar Patada no da la ráfaga de puños
+
+=== J) PUÑO BOMBA (Especial en el aire) ===
+OK    en los 41 sale con 1 carga y pega al que está enfrente
+OK    aterriza, se endereza y sigue peleando
+OK    cae de arriba: agachado no se cubre (−31), de pie sí (−0)
+OK    sin una carga completa no sale ni cobra
+OK    la sacudida del piso no llega a 128 px
+OK    cuanto más alto, más lejos cae: 168 px desde la cima de un salto y 103 a 30 px del piso
+
+=== K) EMBESTIDA A PUÑETAZOS Y PUÑETAZO CARGADO (→↘↓↙← + Patada) ===
+OK    salen con su comando, cuestan una carga y conectan: 19 embestidas y 20 puñetazos cargados (tobi y pocheche conservan el suyo)
+OK    pegan a un brazo de distancia, sin meterse dentro del rival
+OK    el cargado avisa (24 cuadros) y rompe guardias (62 de guardia)
+
+=== L) CHISPA Y SONIDO POR GOLPE ===
+OK    699 golpes dentro de agarres: cada uno con una chispa y un sonido, de cuerpo o de piso según toca
+
+=== M) LA CPU LOS USA ===
+      por luchador y ronda en Normal: command_grab 0.15 · remate_piso 0.23 · super_agarre 0.01 · throw 0.47 · throw2 0.39 · embestida_punos 0.13 · punetazo_cargado 0.01 · puno_bomba 0.04 · rafaga_punos 0.67
+OK    agarra más o menos una vez por ronda, sin abusar
+OK    remata en el piso, usa la llave de comando, el puño bomba y la ráfaga
+OK    se zafa a veces, no siempre (48 de 221)
+
+=== N) DETERMINISMO ===
+OK    dos corridas iguales dan la misma pelea (9d90cf676be8)
+
+TODO OK — agarres con guion y golpes de peso
+
+EXIT=0 · 8.2 s

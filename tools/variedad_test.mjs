@@ -14,7 +14,7 @@ const { PGSim } = sb, cfg = J("data/config.json"), TA = J("data/activation_taunt
 const play = J("data/roster.json").characters.filter((c) => c.status === "playable"), D = {}, T = {};
 for (const c of play) { D[c.id] = J(c.dir + c.char); for (const t of c.trajes || []) T[c.id + "+" + t.id] = J(t.dir + t.char); }
 const ids = Object.keys(D), todos = Object.assign({}, D, T), N = (o) => Object.assign({ x: 0, up: false, down: false, block: false }, o || {});
-const cel = (d, k, i) => { const c = d.clips[k]; return (c.atlas || "base") + ":" + c.frames[Math.min(i == null ? 1e9 : i, c.frames.length - 1)]; };
+const cel = (d, k, i) => { const c = d.clips[k], j = Math.min(i == null ? 1e9 : i, c.frames.length - 1); return ((c.hojas && c.hojas[j]) || c.atlas || "base") + ":" + c.frames[j]; };
 const impacto = (d, m) => { const v = d.moves[m], a = v.activeIdx || (v.hitFrames && [v.hitFrames[0], v.hitFrames[v.hitFrames.length - 1]]) || [1, 1]; return cel(d, v.clip, a[1]); };
 const listas = (d) => [d.inputs, d.inputs.vestia].filter(Boolean);
 function pelea(id, dist, { met = 0, rival = "tobi", patch, def, riv, humano = true } = {}) { const c = structuredClone(cfg); if (patch) patch(c); const defs = [Object.assign({}, def || D[id], { autoTransform: null }), riv || D[rival]], m = PGSim.createMatch(7, c, { human: [humano, false] });
@@ -29,7 +29,7 @@ console.log("=== A) CUÁNTOS DIBUJOS DISTINTOS ENSEÑAN PUÑO Y PATADA ===");
   ok(!rep.length && !corta.length, `las cadenas de Puño y de Patada traen 4 golpes, cada uno con otro dibujo al pegar${lista(rep.concat(corta))}`); }
 { const f = []; for (const id in todos) { const d = todos[id], ve = (x, k) => { if (typeof x === "string" && !["motion", "button"].includes(k) && !d.moves[x]) f.push(`${id}: ${x}`); else if (x && typeof x === "object") for (const j in x) ve(x[j], Array.isArray(x) ? k : j); }; ve(d.inputs, ""); }
   for (const id in todos) { const d = todos[id]; for (const [k, v] of Object.entries(d.moves)) { const c = v.clip && d.clips[v.clip]; if (v.clip && !c) f.push(`${id}.${k} sin clip`); else if (c && v.activeIdx && v.activeIdx[1] >= c.frames.length) f.push(`${id}.${k} activeIdx`); }
-    for (const [k, c] of Object.entries(d.clips)) { const a = d.atlases[c.atlas || "base"]; if (!a || Math.max(...c.frames) >= a.columns * a.rows) f.push(`${id}/${k} cuadro fuera de la hoja`); } }
+    for (const [k, c] of Object.entries(d.clips)) if (c.frames.some((n, j) => { const a = d.atlases[(c.hojas && c.hojas[j]) || c.atlas || "base"]; return !a || n >= a.columns * a.rows; })) f.push(`${id}/${k} cuadro fuera de la hoja`); }
   ok(!f.length, `todo botón apunta a un golpe que existe y todo cuadro está dentro de su hoja (${Object.keys(todos).length} fichas)${lista(f)}`); }
 { const f = []; for (const id in todos) { const d = todos[id], S = new Set(), ve = (x) => { if (typeof x === "string") S.add(x); else if (x && typeof x === "object") Object.values(x).forEach(ve); }; ve(d.inputs); for (const [k, v] of Object.entries(d.moves)) if (v._propios && !S.has(k)) f.push(`${id}.${k}`); }
   ok(!f.length, `ningún golpe nuevo se quedó sin botón${lista(f)}`); }

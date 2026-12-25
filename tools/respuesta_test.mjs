@@ -27,7 +27,8 @@ console.log("=== A) DATOS ===");
   ok(!!H && H.light === 0 && H.heavy === 0 && H.air === 0, "tempo.human: ligeros, fuertes y aéreos de la persona sin preparación extra");
   ok(!!H && H.special === 0.25 && H.super === 0.25, "tempo.human: en especiales y súpers queda un cuarto (la pose se alcanza a ver)");
   ok(["light", "heavy", "special", "super", "air"].every(k => cfg.tempo[k] && cfg.tempo[k].mul > 1), "la preparación de la CPU (tempo) sigue: se quitó solo a quien juega");
-  ok(!!V && !V["1"] && V["2"].react > 1 && V["3"].aggro > 1, "ai.vsHuman: Normal y Difícil compensadas; Fácil no");
+  const facil = (V && V["1"]) || {}, suave = (k) => facil[k] == null || facil[k] <= 1;   // Fácil puede agarrar menos (13.ª entrega), nunca atacar ni cubrirse más
+  ok(!!V && Object.keys(facil).every(suave) && facil.react == null && facil.aggro == null && V["2"].react > 1 && V["3"].aggro > 1, "ai.vsHuman: Normal y Difícil compensadas; Fácil no se endurece en nada");
   ok(q.default === "auto" && Q.isAuto(cfg, "auto") && !Q.isAuto(cfg, "alta") && !Q.isAuto(cfg, "ahorro"), "calidad de fábrica: Automática (las otras no se mueven solas hacia arriba)");
   ok(canon(q.auto) === canon(Q.AUTO), "parámetros de Automática iguales en config y código");
   ok(typeof cfg.render.warmMpx === "number" && cfg.render.warmMpx > 0 && cfg.render.warmMpx <= 24, `precalentado: tope ${cfg.render.warmMpx} Mpx (${cfg.render.warmMpx * 4} MB de memoria de video)`);

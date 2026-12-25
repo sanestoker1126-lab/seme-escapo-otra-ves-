@@ -274,21 +274,23 @@ def char_json(cells, rows, atlas_sha):
         "_doc": "Súper del Modo Vestía: golpea el piso (transform_charge_06/07) y la columna de energía recorre el piso (efectos 35-37). " + TOOL +
                 ". Tiempos, daño y velocidad: DISEÑO. TODO: VERIFICAR jugando."}
     new = ["garra_voladora", "embestida_bestial", "onda_garras", "remolino_carmesi", "zarpazo_vestia", "furia_vestia"]
+    luegos = {"_agarres", "_ralf"}
     for n in ("punch", "kick", "heavy_punch", "heavy_kick"):
         ci = [q for q in M[n]["cancelInto"] if q not in new]
-        M[n]["cancelInto"] = ci + new
+        M[n]["cancelInto"] = [q for q in ci if not luegos & set(M[q])] + new + [q for q in ci if luegos & set(M[q])]   # tools/agarres.py y golpes_ralf.py corren después
     for n in ("embestida_cuernos", "seq_1", "seq_2", "seq_3"):
         if n in M and M[n].get("cancelInto") is not None:
             ci = [q for q in M[n]["cancelInto"] if q != "furia_vestia"]
             M[n]["cancelInto"] = ci + (["furia_vestia"] if "super_festiva" in ci else [])
     I = c["inputs"]
     normales = {g: v for g, v in (I.get("vestia") or {}).items() if g in ("crouch", "near", "forwardClose", "chain")}   # los pone tools/golpes_propios.py
+    luego = {g: [x for x in (I.get("vestia") or {}).get(g, []) if "_agarres" in x or "_ralf" in x] for g in ("specials", "supers")}   # tools/agarres.py y golpes_ralf.py
     I["vestia"] = {
         "specials": [{"motion": "qcf", "button": "punch", "move": "garra_voladora"}, {"motion": "qcf", "button": "kick", "move": "embestida_bestial"},
                      {"motion": "qcb", "button": "punch", "move": "onda_garras"}, {"motion": "qcb", "button": "kick", "move": "remolino_carmesi"},
                      {"motion": "dp", "button": "punch", "move": "zarpazo_vestia"}, {"motion": "dp", "button": "kick", "move": "embestida_cuernos"},
-                     {"motion": "hcb", "button": "punch", "move": "seq_1"}],
-        "supers": [{"motion": "qcf2", "button": "punch", "move": "furia_vestia"}], **normales}
+                     {"motion": "hcb", "button": "punch", "move": "seq_1"}] + luego["specials"],
+        "supers": [{"motion": "qcf2", "button": "punch", "move": "furia_vestia"}] + luego["supers"], **normales}
     A = c["autoTransform"]
     A["charges"] = 1
     A["_docCharges"] = ("2026-12-22: al transformarse sola gana 1 carga (la barra solo se llena pegando, y a media vida casi nunca quedaba una: no podía "

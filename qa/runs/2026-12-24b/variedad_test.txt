@@ -1,0 +1,30 @@
+$ node tools/variedad_test.mjs 
+=== A) CUÁNTOS DIBUJOS DISTINTOS ENSEÑAN PUÑO Y PATADA ===
+OK    con dos botones, entre 7 (personaje_08) y 16 (sofi) golpes con dibujo propio; mediana 10
+OK    las cadenas de Puño y de Patada traen 4 golpes, cada uno con otro dibujo al pegar
+OK    todo botón apunta a un golpe que existe y todo cuadro está dentro de su hoja (44 fichas)
+OK    ningún golpe nuevo se quedó sin botón
+
+=== B) LA CADENA, LA DIRECCIÓN Y LA DISTANCIA CAMBIAN EL GOLPE ===
+OK    cuatro toques seguidos al mismo botón, pegados: 4.0 dibujos distintos de media; con la cadena apagada, 1.0
+OK    la diferencia la hace la cadena (control)
+OK    y los cuatro golpes conectan: 82 de 82 cadenas pegados y 82 de 82 a 60 px (antes de escoger el que llega: 46)
+OK    también en la esquina 82 de 82, contra la guardia 82 de 82, en Modo Vestía 2 de 2
+OK    el daño de la cadena que enseña la pantalla Comandos es el del combate (82 de 82 comparadas)
+OK    el alcance que calcula el juego es el que tiene el golpe, ±8 px, en los 38 que avanzan (antes 5-24 px de más)
+OK    con toques lentos (el golpe ya terminó) la cadena sigue: 4.0 dibujos distintos de media
+OK    a media cadena, ↓ + botón saca el golpe agachado (30 de 30 que lo tienen)
+OK    pegados sale el golpe de cerca y de lejos el normal (39 golpes de cerca)
+OK    Especial con →, ↓ o ← da ataques distintos: 33 de 41 luchadores tienen dos o más
+OK    los 8 especiales armados con los cuadros encontrados salen con su comando y pegan a 90 px
+
+=== C) CADA ESTADO CON SU DIBUJO ===
+OK    los 41 y los trajes tienen guardia de pie, rodar, paso atrás, golpeado de pie y agachado, caída, tirado, levantarse, mareo, victoria, correr y caminar
+OK    nadie se dibuja tirado en el piso cuando está de pie o agachado
+OK    al activar un especial o súper nadie se dibuja levantándose del piso
+OK    la rodada gira (antes era un solo cuadro del salto, congelado)
+OK    golpeado agachado mide 118 px y no 96: puños y patadas de pie que le pasan por encima, 0; con 96 px, 32
+
+TODO OK
+
+EXIT=0 · 2.1 s

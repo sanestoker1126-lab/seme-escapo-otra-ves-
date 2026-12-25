@@ -2,6 +2,45 @@
 
 Formato: lo más reciente arriba. Solo se anota lo comprobado con archivos o pruebas; lo no verificado lleva `TODO: VERIFICAR`.
 
+## 2026-12-24b (13.ª entrega) · Agarres como los de Clark y golpes de peso como los de Ralf
+
+Pedido: «También añade agarres como los de Clark de KOF y también golpes en estilos de pelea como los de Ralf, también de KOF».
+Son movimientos propios con nombres genéricos de lucha: no hay arte, audio ni nombres de KOF. Resultados en `qa/runs/2026-12-24b/`.
+
+### 1. Agarres de verdad, en los 41
+Antes 29 de 41 compartían el mismo agarre y 12 no tenían ninguno; ninguno de ellos cargaba ni azotaba al rival.
+- Cada luchador trae ahora **dos agarres normales distintos, una llave de comando, un súper agarre y un remate en el piso**, repartidos por su estilo
+  entre 16 coreografías (azotón, suplex, martinete, gigante, quebradora, huracarrana, rodillazos…): lo carga, lo gira, lo azota y pega varias veces.
+- **Cómo:** botón **LLAVE** del teléfono (nuevo) o GUARD + Puño; con ← o GUARD + Patada, el segundo. ← + Especial = llave (1 carga). ← + Súper = súper
+  agarre (2). Puño o Patada con el rival azotado = remate. De lejos sale el golpe de siempre.
+- Al que agarran con uno normal se zafa con LLAVE en los primeros 7 cuadros; de las llaves que cuestan, no. La rodada ya se puede agarrar y a quien va por el aire ya
+  no (antes se le bajaba de golpe). Contra la pared los dos quedan dentro del escenario. El K.O. cae en el último golpe, no a media llave.
+- **Provisional:** nadie tiene dibujos de «ser cargado»; se usan sus propios cuadros de caído, girados. La Sofi y La Bichota van encogidas.
+- Todos comparten la misma base de daño por tipo de agarre; lo que cambia es la coreografía y el poder de cada quien.
+
+### 2. Golpes de peso, en los 41
+- **Ráfaga de puños** al machacar Puño junto al rival: desde ≈5 toques por segundo sale siempre; a menos de 4, nunca. Sigue mientras machaques.
+- **Puño en picada**: Especial en el aire (1 carga). No se cubre agachado; al caer sacude el piso.
+- →↘↓↙← + Patada (1 carga): 19 ligeros **embisten a puñetazos** y 20 pesados sueltan un **puñetazo cargado**. Tobi y El Rabaneli conservan el suyo.
+- Los puños de en medio sacan una chispa chica, para no tapar la pelea.
+
+### 3. En el teléfono
+- **Botón LLAVE**: un dedo solo pulsa un botón a la vez y GUARD + Puño pedía dos. Con ← se perdonan 16 px, los pasos que das mientras llega el pulgar.
+- Un toque más corto que un cuadro ya cuenta también como guardia.
+- Con los botones al tamaño máximo y el teléfono parado quedaban encima de la palanca (venía de antes): ahora se ajustan al ancho.
+
+### 4. CPU y equilibrio
+- La CPU agarra, remata, machaca, cae en picada y a veces se zafa. Agarres por luchador y ronda, CPU contra CPU: Fácil 0.75, Normal 1.0, Difícil 0.9.
+- Contra una persona agarra la mitad en Fácil y el 60 % en Normal, porque con los agarres quedaba más dura. Jugador simulado, 12.ª → 13.ª: principiante en Fácil
+  80 → 79 %, medio en Normal 68 → 72 %, medio en Difícil 16 → 29 %, bueno en Difícil 80 → 80 %.
+- Daños retocados en 12 luchadores (−16 % a +11 %). En Difícil, con peleas no usadas en el ajuste, 1 de 41 fuera de 40–60 % (El Mecánico, 38 %).
+- Reto Bluetooth: `VERSION = 6`. Los dos teléfonos necesitan esta APK.
+
+### 5. Pruebas
+`tools/agarres_test.mjs` (los 164 agarres por los dos lados, paredes, zafarse, K.O., remate, costo, ráfaga, picada, una chispa y un sonido por golpe, CPU) detecta
+40 de 40 errores metidos a propósito. `tools/agarres_navegador.mjs` (Chromium real) toca LLAVE con el dedo, hace agarrar a los 41 y revisa los botones en 16 pantallas.
+**No probado en un teléfono.**
+
 ## 2026-12-24 (12.ª entrega) · Más movimientos por luchador, estados completos y los cuadros que estaban en el Drive
 
 Pedidos: «que tengan más movimientos cada personaje, porque solo se ve que dan dos o tres diferentes» y «revisa el drive para ver si

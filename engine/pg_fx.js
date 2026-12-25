@@ -574,9 +574,27 @@
           else if (k === "clash"){ P.sparks(x, y, d, 24, { v0: 5, v1: 12, c0: 0xffffff, c1: 0xffcf4d, g: 0.12, s: 3.4 });
             P.ring(x, y, 10, 64, 0xffe9a0, 16); P.glow(x, y, 130, 0xfff2b0, 9); edge(0xffcf4d, 0.35); punch(0.038, x, y); }
           else if (k === "fizzle"){ P.embers(x, y, 6, 0xffffff, { c1: 0x6fbfff, slow: 0.5 }); }
+          else if (k === "grab" && fx.piso === 0){   // AGARRE CON GUION: puño, codo o rodilla al agarrado: chispa corta en el sitio (sin estrellas ni grietas)
+            P.sparks(x, y, d, fx.fuerte ? 13 : 7, { cone: 1.1, v0: 3, v1: fx.fuerte ? 9 : 7, c0: 0xffffff, c1: pal[1], g: 0.16, s: fx.fuerte ? 3.2 : 2.6, l0: 7, l1: fx.fuerte ? 17 : 13 });
+            P.bleed(x, y, d, fx.fuerte ? 0.45 : 0.14, G); punch(fx.fuerte ? 0.03 : 0.012, x, y); }
+          else if (k === "grab" && fx.piso){         // AZOTÓN: polvo, piedras y grieta en el piso; el más fuerte (boom) levanta más
+            P.sparks(x, G - 6, d, fx.boom ? 12 : 6, { lift: 0.9, cone: 1.3, v0: 2.5, v1: fx.boom ? 8 : 5.5, c0: pal[0], c1: pal[1], g: 0.2 });
+            P.groundCrack(x, G, !!(fx.boom || fx.fuerte)); P.dust(x, G, fx.boom ? 9 : 4, 0, !!fx.boom); if (fx.boom) P.shards(x, G - 6, d, 6, 0xc2b7a6, G);
+            ev.thud = Math.max(ev.thud, fx.boom ? 1.15 : 0.8); punch(fx.boom ? 0.055 : 0.035, x, G - 30); }
           else if (k === "grab"){ P.sparks(x, y, d, 10, { v0: 2.5, v1: 6, c0: pal[0], c1: pal[1], g: 0.15 });
             for (let s = 0; s < P.n(6); s++) P.spawn({ tex: "star", x, y: y - 10, vx: R(-3.2, 3.2), vy: R(-4.5, -1.5), ay: 0.16, life: R(20, 32), s0: R(8, 14), s1: 3, c0: 0xffe27a, vr: R(-0.2, 0.2) });
             P.groundCrack(x, G, false); ev.thud = Math.max(ev.thud, 0.7); punch(0.035, x, y); }
+          else if (fx.chico){   // cada puño de una RÁFAGA propia: chispa corta, sin destello ni anillo (no tapa la pelea); el remate lleva la suya completa
+            resolveImpactProfile(fx, match, defs, this.seqTrack, true);
+            P.sparks(x, y, d, 7, { cone: 1.0, v0: 3.2, v1: 7.5, c0: 0xffffff, c1: pal[1], g: 0.16, s: 2.6, l0: 7, l1: 13 });
+            P.bleed(x, y, d, 0.12, G); punch(0.010, x, y); }
+          else if (fx.seco){   // PUÑETAZO DE PESO (estilo Ralf, mv.seco): estrella corta, chispas disparadas y polvo a los pies; sin bola de luz encima de los dos
+            const prof = resolveImpactProfile(fx, match, defs, this.seqTrack, true), fu = Math.min(1.5, 1 + 0.08 * Math.min((fx.combo || 1) - 1, 6));
+            P.impactMark(x, y, d, 0.5, pal[1]);
+            P.sparks(x, y, d, 22, { cone: 0.62, v0: 6, v1: 15 * fu, c0: 0xffffff, c1: pal[1], g: 0.13, s: 3.4, l0: 8, l1: 19 });
+            P.bleed(x, y, d, 0.9 * fu, G); P.dust(x + d * 14, G, 5, d, false);
+            this.stats.reinforcedHits++; if (prof.isFlurry && prof.isFinal) this.stats.flurryFinishers++; this.stats.lastProfile = prof;
+            ev.thud = Math.max(ev.thud, 0.75); punch(0.05, x, y); }
           else {
             const prof = resolveImpactProfile(fx, match, defs, this.seqTrack, true);
             const sup = k === "super" || prof.isSuper || prof.isHidden;

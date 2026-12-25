@@ -2,7 +2,7 @@
    - Joystick FLOTANTE (aparece donde apoyas el pulgar en la mitad izquierda) o FIJO. 8 direcciones por sectores de 45°
      con histéresis: un ↓↘→ o →↓↘ sale limpio aunque el pulgar tiemble en el borde entre dos sectores.
    - Botones en ARCO estilo arcade: Puño (A), Patada (B), Especial (C), Súper (D) + Guardia grande junto al pulgar,
-     y atajos MAX (Puño+Especial) y ROD (rodada = Puño+Patada) arriba.
+     y atajos MAX (Puño+Especial), ROD (rodada = Puño+Patada) y LLAVE (agarre = Guardia+Puño; con ← el otro agarre; también zafa).
    - DESLIZAR: un dedo que pasa de un botón a otro pulsa el nuevo (encadenar golpes sin levantar el pulgar).
    - Ajustes (data en PGStore): tamaño, opacidad, joystick flotante/fijo, zurdo, etiquetas P/K o A/B/C/D, zona muerta.
    - Avisa el espacio que ocupan (evento "pgtouch:insets") para que el render deje la arena ENTRE los controles.
@@ -15,12 +15,12 @@
 
   // acción -> acciones del controlador que pulsa (un botón puede pulsar dos a la vez: llegan en el mismo cuadro, dentro
   // de la ventana de simultaneidad del simulador, config.timing.simulWindow)
-  var COMBO = { roll: ["punch", "kick"], max: ["punch", "special"] };
+  var COMBO = { roll: ["punch", "kick"], max: ["punch", "special"], llave: ["block", "punch"] };   // llave (13.ª): un dedo = un botón, y GUARD + Puño pedía dos
   var LABELS = {
-    classic: { punch: "P", kick: "K", special: "ESP", super: "SÚP", block: "GUARD", max: "MAX", roll: "ROD" },
-    arcade:  { punch: "A", kick: "B", special: "C",   super: "D",   block: "GUARD", max: "MAX", roll: "ROD" }
+    classic: { punch: "P", kick: "K", special: "ESP", super: "SÚP", block: "GUARD", max: "MAX", roll: "ROD", llave: "LLAVE" },
+    arcade:  { punch: "A", kick: "B", special: "C",   super: "D",   block: "GUARD", max: "MAX", roll: "ROD", llave: "LLAVE" }
   };
-  var SUB = { punch: "puño", kick: "patada", special: "especial", super: "súper", max: "A+C", roll: "A+B" };
+  var SUB = { punch: "puño", kick: "patada", special: "especial", super: "súper", max: "A+C", roll: "A+B", llave: "agarre" };
 
   var PGTouch = {
     mount: function (root, controller, opts) {
@@ -36,7 +36,9 @@
       var floating = pref("touchStick", "float") !== "fixed";
       var lefty = !!pref("touchLefty", false);
       var lab = LABELS[pref("touchLayout", "classic") === "arcade" ? "arcade" : "classic"];
-      root.style.setProperty("--tk", scale);
+      // el tamaño elegido, salvo que no quepa a lo ancho (teléfono parado): los botones quedaban encima de la palanca (13.ª)
+      function fit() { root.style.setProperty("--tk", preview ? scale : Math.min(scale, Math.max(0.7, (window.innerWidth - 30) / 318))); }
+      fit();
       root.style.setProperty("--ta", alpha);
       root.classList.toggle("lefty", lefty);
 
@@ -56,7 +58,8 @@
         { act: "special", cls: "b-sp" },
         { act: "super",   cls: "b-su" },
         { act: "max",     cls: "b-max mini" },
-        { act: "roll",    cls: "b-roll mini" }
+        { act: "roll",    cls: "b-roll mini" },
+        { act: "llave",   cls: "b-llave mini" }
       ];
       var btns = [];
       defs.forEach(function (d) {
@@ -150,7 +153,7 @@
       if (!preview) {
         PGTouch._cb = {}; PGTouch._cs = -1;                   // botones que avisan de la carga (ver charge)
         btns.forEach(function (b) { if (b.dataset.act === "special" || b.dataset.act === "super" || b.dataset.act === "max") PGTouch._cb[b.dataset.act] = b; });
-        var relayout = function () { requestAnimationFrame(function () { requestAnimationFrame(function () { if (sid === null) rest(); insets(); }); }); };
+        var relayout = function () { requestAnimationFrame(function () { requestAnimationFrame(function () { fit(); if (sid === null) rest(); insets(); }); }); };
         window.addEventListener("resize", relayout); window.addEventListener("orientationchange", relayout);
         PGTouch._winOff = function () { window.removeEventListener("resize", relayout); window.removeEventListener("orientationchange", relayout); };
         relayout();

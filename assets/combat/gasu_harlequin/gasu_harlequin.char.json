@@ -964,6 +964,247 @@
       ],
       "loop": false,
       "_doc": "tools/golpes_propios.py: celdas de su propia hoja"
+    },
+    "ll_toma": {
+      "atlas": "base",
+      "fps": 14,
+      "frames": [
+        36
+      ],
+      "loop": false,
+      "centro": [
+        -1,
+        74
+      ],
+      "_doc": "tools/agarres.py: papel «toma» de un agarre, celda de su propia hoja"
+    },
+    "ll_carga": {
+      "atlas": "aabbc_golpes",
+      "fps": 14,
+      "frames": [
+        21
+      ],
+      "loop": false,
+      "centro": [
+        12,
+        73
+      ],
+      "_doc": "tools/agarres.py: papel «carga» de un agarre, celda de su propia hoja"
+    },
+    "ll_azota": {
+      "atlas": "base",
+      "fps": 14,
+      "frames": [
+        22
+      ],
+      "loop": false,
+      "centro": [
+        0,
+        54
+      ],
+      "_doc": "tools/agarres.py: papel «azota» de un agarre, celda de su propia hoja"
+    },
+    "ll_salta": {
+      "atlas": "base",
+      "fps": 14,
+      "frames": [
+        28
+      ],
+      "loop": false,
+      "centro": [
+        -1,
+        78
+      ],
+      "_doc": "tools/agarres.py: papel «salta» de un agarre, celda de su propia hoja"
+    },
+    "ll_cae": {
+      "atlas": "aabbc_golpes",
+      "fps": 14,
+      "frames": [
+        14
+      ],
+      "loop": false,
+      "centro": [
+        -3,
+        76
+      ],
+      "_doc": "tools/agarres.py: papel «cae» de un agarre, celda de su propia hoja"
+    },
+    "ll_rodilla": {
+      "atlas": "aabbc_golpes",
+      "fps": 14,
+      "frames": [
+        4
+      ],
+      "loop": false,
+      "centro": [
+        13,
+        67
+      ],
+      "_doc": "tools/agarres.py: papel «rodilla» de un agarre, celda de su propia hoja"
+    },
+    "ll_puno1": {
+      "atlas": "aabbc_golpes",
+      "fps": 14,
+      "frames": [
+        2
+      ],
+      "loop": false,
+      "centro": [
+        15,
+        65
+      ],
+      "_doc": "tools/agarres.py: papel «puno1» de un agarre, celda de su propia hoja"
+    },
+    "ll_puno2": {
+      "atlas": "aabbc_golpes",
+      "fps": 14,
+      "frames": [
+        8
+      ],
+      "loop": false,
+      "centro": [
+        21,
+        65
+      ],
+      "_doc": "tools/agarres.py: papel «puno2» de un agarre, celda de su propia hoja"
+    },
+    "ll_puno3": {
+      "atlas": "aabbc_golpes",
+      "fps": 14,
+      "frames": [
+        26
+      ],
+      "loop": false,
+      "centro": [
+        15,
+        60
+      ],
+      "_doc": "tools/agarres.py: papel «puno3» de un agarre, celda de su propia hoja"
+    },
+    "ll_embiste": {
+      "atlas": "base",
+      "fps": 14,
+      "frames": [
+        14
+      ],
+      "loop": false,
+      "centro": [
+        -1,
+        73
+      ],
+      "_doc": "tools/agarres.py: papel «embiste» de un agarre, celda de su propia hoja"
+    },
+    "ll_bola": {
+      "atlas": "cuadros",
+      "fps": 14,
+      "frames": [
+        2
+      ],
+      "loop": false,
+      "centro": [
+        0,
+        55
+      ],
+      "_doc": "tools/agarres.py: papel «bola» de un agarre, celda de su propia hoja"
+    },
+    "ll_presa": {
+      "atlas": "base",
+      "fps": 14,
+      "frames": [
+        61
+      ],
+      "loop": false,
+      "centro": [
+        -1,
+        34
+      ],
+      "giro": 90,
+      "_doc": "tools/agarres.py: papel «presa» de un agarre, celda de su propia hoja (tendido; giro 90 = de pie)"
+    },
+    "ralf_rafaga_punos": {
+      "atlas": "base",
+      "fps": 14,
+      "frames": [
+        5,
+        2,
+        8,
+        2,
+        8,
+        2,
+        8,
+        2,
+        26,
+        26,
+        5
+      ],
+      "loop": false,
+      "hojas": [
+        "base",
+        "aabbc_golpes",
+        "aabbc_golpes",
+        "aabbc_golpes",
+        "aabbc_golpes",
+        "aabbc_golpes",
+        "aabbc_golpes",
+        "aabbc_golpes",
+        "aabbc_golpes",
+        "aabbc_golpes",
+        "base"
+      ],
+      "_doc": "tools/golpes_ralf.py: idle · puno1 · puno2 · puno1 · puno2 · puno1 · puno2 · puno1 · puno3 · puno3 · idle"
+    },
+    "ralf_puno_bomba": {
+      "atlas": "base",
+      "fps": 14,
+      "frames": [
+        28,
+        26,
+        22,
+        22,
+        5
+      ],
+      "loop": false,
+      "hojas": [
+        "base",
+        "aabbc_golpes",
+        "base",
+        "base",
+        "base"
+      ],
+      "centro": [
+        15,
+        60
+      ],
+      "_doc": "tools/golpes_ralf.py: salta · puno3 · azota · azota · idle"
+    },
+    "ralf_embestida_punos": {
+      "atlas": "base",
+      "fps": 14,
+      "frames": [
+        14,
+        2,
+        8,
+        2,
+        8,
+        2,
+        26,
+        26,
+        5
+      ],
+      "loop": false,
+      "hojas": [
+        "base",
+        "aabbc_golpes",
+        "aabbc_golpes",
+        "aabbc_golpes",
+        "aabbc_golpes",
+        "aabbc_golpes",
+        "aabbc_golpes",
+        "aabbc_golpes",
+        "base"
+      ],
+      "_doc": "tools/golpes_ralf.py: embiste · puno1 · puno2 · puno1 · puno2 · puno1 · puno3 · puno3 · idle"
     }
   },
   "inputs": {
@@ -1003,6 +1244,18 @@
         "motion": "qcb",
         "button": "punch",
         "move": "seq_1"
+      },
+      {
+        "motion": "hcb",
+        "button": "kick",
+        "move": "embestida_punos",
+        "_ralf": 1
+      },
+      {
+        "motion": "hcf",
+        "button": "kick",
+        "move": "command_grab",
+        "_agarres": 1
       }
     ],
     "supers": [
@@ -1010,6 +1263,12 @@
         "motion": "qcf2",
         "button": "punch",
         "move": "impacto_final"
+      },
+      {
+        "motion": "hcf",
+        "button": "punch",
+        "move": "super_agarre",
+        "_agarres": 1
       }
     ],
     "hidden": [
@@ -1039,7 +1298,11 @@
         "rodillazo_salto",
         "barrida_libre"
       ]
-    }
+    },
+    "mash": {
+      "punch": "rafaga_punos"
+    },
+    "airSpecial": "puno_bomba"
   },
   "moves": {
     "punch": {
@@ -1066,7 +1329,10 @@
         "proyectil_fuego",
         "ascendente_fuego",
         "barrida",
-        "impacto_final"
+        "impacto_final",
+        "command_grab",
+        "super_agarre",
+        "embestida_punos"
       ],
       "clip": "aabbc_A",
       "activeIdx": [
@@ -1107,7 +1373,10 @@
         "proyectil_fuego",
         "ascendente_fuego",
         "barrida",
-        "impacto_final"
+        "impacto_final",
+        "command_grab",
+        "super_agarre",
+        "embestida_punos"
       ],
       "clip": "aabbc_B",
       "activeIdx": [
@@ -1149,7 +1418,10 @@
         "barrida",
         "impacto_final",
         "seq_1",
-        "dm_oculto"
+        "dm_oculto",
+        "command_grab",
+        "super_agarre",
+        "embestida_punos"
       ],
       "clip": "aabbc_C",
       "activeIdx": [
@@ -1191,7 +1463,10 @@
         "barrida",
         "impacto_final",
         "seq_1",
-        "dm_oculto"
+        "dm_oculto",
+        "command_grab",
+        "super_agarre",
+        "embestida_punos"
       ],
       "clip": "aabbc_D",
       "activeIdx": [
@@ -1274,16 +1549,15 @@
     },
     "throw": {
       "type": "throw",
-      "clip": "front_grab",
+      "clip": "ll_toma",
       "range": 70,
       "damage": 30,
-      "tossX": 8,
-      "tossY": -11,
-      "tossFrame": 2,
-      "hold": 42,
       "hitstop": 10,
-      "name": "Agarre",
-      "nameSrc": "generico"
+      "name": "Volcada de cadera",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "_agarres": "tools/agarres.py: DISEÑO, TODO: VERIFICAR jugando",
+      "guion": "cadera",
+      "sigue": "remate_piso"
     },
     "proyectil_fuego": {
       "name": "Proyectil de fuego",
@@ -1448,7 +1722,10 @@
         "proyectil_fuego",
         "ascendente_fuego",
         "barrida",
-        "impacto_final"
+        "impacto_final",
+        "command_grab",
+        "super_agarre",
+        "embestida_punos"
       ],
       "crouch": true,
       "clip": "aabbc_2A",
@@ -1489,7 +1766,10 @@
         "proyectil_fuego",
         "ascendente_fuego",
         "barrida",
-        "impacto_final"
+        "impacto_final",
+        "command_grab",
+        "super_agarre",
+        "embestida_punos"
       ],
       "crouch": true,
       "clip": "aabbc_2B",
@@ -1801,7 +2081,10 @@
         "barrida",
         "impacto_final",
         "seq_1",
-        "dm_oculto"
+        "dm_oculto",
+        "command_grab",
+        "super_agarre",
+        "embestida_punos"
       ],
       "name": "Rodillazo saltado",
       "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
@@ -1847,7 +2130,10 @@
         "barrida",
         "impacto_final",
         "seq_1",
-        "dm_oculto"
+        "dm_oculto",
+        "command_grab",
+        "super_agarre",
+        "embestida_punos"
       ],
       "name": "Rodillazo",
       "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
@@ -1888,7 +2174,10 @@
         "barrida",
         "impacto_final",
         "seq_1",
-        "dm_oculto"
+        "dm_oculto",
+        "command_grab",
+        "super_agarre",
+        "embestida_punos"
       ],
       "name": "Gancho alto",
       "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
@@ -1929,7 +2218,10 @@
         "barrida",
         "impacto_final",
         "seq_1",
-        "dm_oculto"
+        "dm_oculto",
+        "command_grab",
+        "super_agarre",
+        "embestida_punos"
       ],
       "name": "Patada volada",
       "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
@@ -1975,6 +2267,214 @@
       "knockdown": true,
       "crouch": true,
       "_propios": "tools/golpes_propios.py: mismo dibujo y caja que «Barrida» (barrida), con fuerza de golpe normal. Clase barrida. DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "throw2": {
+      "clip": "ll_toma",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "_agarres": "tools/agarres.py: DISEÑO, TODO: VERIFICAR jugando",
+      "type": "throw",
+      "guion": "rodillazos",
+      "range": 70,
+      "damage": 30,
+      "hitstop": 10,
+      "name": "Rodillazos"
+    },
+    "command_grab": {
+      "type": "command_grab",
+      "clip": "ll_toma",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "_agarres": "tools/agarres.py: DISEÑO, TODO: VERIFICAR jugando",
+      "guion": "rodillo",
+      "range": 86,
+      "damage": 40,
+      "hitstop": 13,
+      "cinematic": {
+        "kind": "grab",
+        "zoom": 1.45,
+        "freeze": 22,
+        "dur": 40
+      },
+      "special": true,
+      "name": "Rodillo",
+      "sigue": "remate_piso"
+    },
+    "super_agarre": {
+      "clip": "ll_toma",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "_agarres": "tools/agarres.py: DISEÑO, TODO: VERIFICAR jugando",
+      "type": "command_grab",
+      "super": true,
+      "guion": "rafaga",
+      "range": 88,
+      "damage": 60,
+      "hitstop": 16,
+      "cinematic": {
+        "kind": "super",
+        "zoom": 1.8,
+        "freeze": 44,
+        "dur": 72
+      },
+      "name": "Ráfaga al caído"
+    },
+    "remate_piso": {
+      "clip": "ll_toma",
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "_agarres": "tools/agarres.py: DISEÑO, TODO: VERIFICAR jugando",
+      "type": "remate",
+      "guion": "rodillazo",
+      "range": 0,
+      "damage": 8,
+      "hitstop": 9,
+      "meterGain": 0,
+      "name": "Rodilla al piso"
+    },
+    "rafaga_punos": {
+      "clip": "ralf_rafaga_punos",
+      "frames": {
+        "startup": 5,
+        "active": 40,
+        "recovery": 18
+      },
+      "activeIdx": [
+        1,
+        8
+      ],
+      "rafaga": {
+        "hits": 8,
+        "medio": 0.6
+      },
+      "mash": {
+        "min": 3,
+        "gap": 16
+      },
+      "hitbox": {
+        "x": 12,
+        "y": -124,
+        "w": 74,
+        "h": 74
+      },
+      "guardType": "high",
+      "damage": 40,
+      "guardDamage": 26,
+      "hitstun": 18,
+      "blockstun": 11,
+      "hitstop": 10,
+      "pushHit": 9,
+      "pushBlock": 3,
+      "pushY": -7,
+      "launcher": true,
+      "advance": 1.3,
+      "advanceFrames": [
+        1,
+        8
+      ],
+      "cancelInto": [
+        "impacto_final",
+        "dm_oculto"
+      ],
+      "cancelFrames": [
+        6,
+        47
+      ],
+      "name": "Ráfaga de puños",
+      "seco": 0.62,
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "_ralf": "tools/golpes_ralf.py: DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "puno_bomba": {
+      "clip": "ralf_puno_bomba",
+      "air": true,
+      "special": true,
+      "noTaunt": true,
+      "frames": {
+        "startup": 8,
+        "active": 44,
+        "recovery": 18
+      },
+      "activeIdx": [
+        1,
+        1
+      ],
+      "rafaga": 0,
+      "picada": {
+        "vx": 7.5,
+        "vy": 11,
+        "giro": 38,
+        "onda": 58,
+        "shake": 9
+      },
+      "hitbox": {
+        "x": 2,
+        "y": -104,
+        "w": 58,
+        "h": 84
+      },
+      "guardType": "overhead",
+      "damage": 26,
+      "guardDamage": 24,
+      "hitstun": 22,
+      "blockstun": 15,
+      "hitstop": 11,
+      "pushHit": 6,
+      "pushBlock": 4,
+      "pushY": -7,
+      "launcher": true,
+      "cancelInto": [],
+      "name": "Puño bomba",
+      "seco": 0.62,
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "_ralf": "tools/golpes_ralf.py: DISEÑO, TODO: VERIFICAR jugando"
+    },
+    "embestida_punos": {
+      "clip": "ralf_embestida_punos",
+      "special": true,
+      "noTaunt": true,
+      "frames": {
+        "startup": 9,
+        "active": 30,
+        "recovery": 18
+      },
+      "activeIdx": [
+        1,
+        6
+      ],
+      "rafaga": {
+        "hits": 6,
+        "medio": 0.6
+      },
+      "hitbox": {
+        "x": 12,
+        "y": -124,
+        "w": 74,
+        "h": 74
+      },
+      "guardType": "high",
+      "damage": 34,
+      "guardDamage": 24,
+      "hitstun": 20,
+      "blockstun": 13,
+      "hitstop": 10,
+      "pushHit": 9,
+      "pushBlock": 4,
+      "pushY": -8,
+      "launcher": true,
+      "advance": 8.5,
+      "advanceFrames": [
+        0,
+        4
+      ],
+      "cancelInto": [
+        "impacto_final",
+        "dm_oculto"
+      ],
+      "cancelFrames": [
+        10,
+        41
+      ],
+      "name": "Embestida a puñetazos",
+      "seco": 0.62,
+      "nameSrc": "generico (TODO: VERIFICAR con el usuario)",
+      "_ralf": "tools/golpes_ralf.py: DISEÑO, TODO: VERIFICAR jugando"
     }
   },
   "style": {
@@ -2826,6 +3326,23 @@
         34,
         35
       ]
+    }
+  },
+  "_antesAgarres": {
+    "moves": {
+      "throw": {
+        "type": "throw",
+        "clip": "front_grab",
+        "range": 70,
+        "damage": 30,
+        "tossX": 8,
+        "tossY": -11,
+        "tossFrame": 2,
+        "hold": 42,
+        "hitstop": 10,
+        "name": "Agarre",
+        "nameSrc": "generico"
+      }
     }
   }
 }

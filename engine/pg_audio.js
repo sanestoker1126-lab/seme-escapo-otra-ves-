@@ -842,7 +842,7 @@
       isLauncher: isLauncher,
       heavy: !!(fx && fx.heavy) || kind === "heavy" || kind === "crush",
       dmg: (fx && fx.dmg) ? fx.dmg : ((mv && mv.damage) ? mv.damage : 0),
-      fxKind: (fx && fx.kind) ? String(fx.kind) : "",
+      fxKind: (fx && fx.kind) ? (fx.kind === "grab" && fx.piso === 0 ? "agarrado" : String(fx.kind)) : "",   // golpe dentro del agarre ≠ azotón
       moveLabel: (mv && mv.name) ? String(mv.name) : "",
       isSpecialMove: !!(mv && mv.special),
       pan: pan
@@ -1783,7 +1783,7 @@
             }
           }
         }
-        if (st === "THROW" && prev !== "THROW" && spacedOk(sd, "fuerte")) playVoice(s, "fuerte", f);
+        if (st === "THROW" && prev !== "THROW") { var ld = f._throw && f._throw.def, lv = ld && ld.super ? "super" : ld && ld.type === "command_grab" ? "esp" : "fuerte"; if (spacedOk(sd, lv)) playVoice(s, lv, f); }
         // activación del Modo MAX: la burla del personaje (solo bancos que la tienen)
         if (st === "MAXACT" && prev !== "MAXACT" && spacedOk(sd, "burla")) playVoice(s, "burla", f);
         if (ATTACK_STATES[st]) {

@@ -43,7 +43,10 @@
   const CLIP_FALLBACK = { down:"damage_fall", hurt:"damage_fall", recovery_pose:"idle", victory_pose:"idle", dizzy:["hurt","idle"],
     walk_back:"walk", backdash:"jump_mobility", guard_stand:"crouch_guard", hurt_crouch:"damage_fall",
     // 2026-12-24: la rodada con su propio dibujo (antes: el primer cuadro del salto, congelado) y el golpe al cuerpo distinto del golpe a la cabeza
-    roll:"jump_mobility", hurt_body:["hurt","damage_fall"] };
+    roll:"jump_mobility", hurt_body:["hurt","damage_fall"],
+    // 13.ª: papeles de un agarre con guion para quien no traiga el suyo (ponRol busca antes ll_<papel>)
+    presa:["hurt","damage_fall"], bola:["roll","jump_mobility"], toma:["front_grab","idle"], carga:["front_grab","idle"], azota:["crouch_guard","idle"],
+    rodilla:["front_grab","idle"], salta:["jump_mobility","idle"], cae:["jump_mobility","idle"] };
   function clipOf(f, name){ const dd=STEP_DEFS&&STEP_DEFS[f.side]; if(!dd || dd.clips[name]) return name;
     const fb=CLIP_FALLBACK[name]; if(!fb) return name; if(typeof fb==="string") return fb;
     for(let i=0;i<fb.length;i++) if(dd.clips[fb[i]]) return fb[i]; return fb[fb.length-1]; }
@@ -73,6 +76,8 @@
       airHeld:0,                                                             // cuadros extra que lleva sostenido el impacto de su golpe de salto (timing.airHold)
       runX:0, runN:0, runGap:0, runRe:0, cmdDn:0, dnX:0,                   // dirección sostenida (sin bajar): lado, cuadros, cuadros suelta, ¿sale de otro comando? · cuadros que lleva abajo y su lado
       ledX:0, ledN:0, ledGap:0, ledRe:0, ledDiag:0, ledMid:0, prsDn:0,     // lo que había justo antes del último ↓ (ver trackLead) y cuadros que llevaba abajo al pulsar Puño o Patada (0 = de pie)
+      mash:0, mashQ:0, mashOk:0, piso:0,                                             // RÁFAGA: cuánto lleva machacando Puño y cuadros desde la última vez · PICADA: ¿ya tocó el piso?
+      rot:0, piv:0, frente:0,                                              // AGARRE CON GUION: giro del dibujo en grados, sobre qué punto (0 pies · 1 el centro de su dibujo · 70 x,y−70 es el centro de su cuerpo) y ¿va delante del otro?
       struck:{}, dirHist:[], tapHist:[]
     };
   }
@@ -175,7 +180,14 @@
     const dF = defs && defs.specialFlurry;
     if(dF) return dF.enabled===false ? null : dF;
     return CFG.specialFlurry; }
+  // RÁFAGA PROPIA (13.ª, 2026-12-24, a petición: «golpes en estilos de pelea como los de Ralf de KOF»): el movimiento dice cuántos golpes da en su
+  // fase activa (mv.rafaga = {hits, medio}), un dibujo por golpe. rafaga: 0 = un golpe único, aunque sea especial (no se le reparte en varios)
+  const RAF_CACHE = new WeakMap();
   function flurryOf(mv, defs){
+    if(mv && mv.rafaga!=null){ if(!mv.rafaga) return null; let r=RAF_CACHE.get(mv);
+      if(!r){ const A=mv.frames.active, N=mv.rafaga.hits;
+        r={ hits:N, origHits:1, active:A, extraActive:0, noMelee:false, gap:Math.max(3,Math.ceil(A/N)), midShare:mv.rafaga.medio!=null?mv.rafaga.medio:0.62, midPushMul:0.12, midHitstopMax:4, midShakeMul:0.5, midStunPad:9 }; RAF_CACHE.set(mv,r); }
+      return r; }
     const F=flurryCfgOf(defs); if(!F || !mv) return null;
     if(!(mv.special || mv.super || mv.hidden)) return null;
     if(mv.transformsInto || mv.type==="throw" || mv.type==="command_grab") return null;
@@ -503,6 +515,8 @@
   // activo + medio cuerpo del rival; un proyectil llega hasta donde muere. Solo sirve para elegir qué sale con el botón.
   // body = true: solo lo que alcanza el cuerpo (un golpe que además lanza, con su proyectil ya en pantalla)
   const REACH_CACHE = new WeakMap(), BODY_CACHE = new WeakMap();
+  // cuánto avanza una PICADA antes de tocar el piso: baja en diagonal desde donde está (alto = lo que le falta; sin él, la cima de un salto normal)
+  function picadaAvance(mv, alto){ const Q=mv.picada, P=CFG.physics; return Q.vx*(alto!=null?Math.max(0,alto):P.jumpNormal*P.jumpNormal/(2*P.gravity))/Q.vy; }
   function reachOf(defs, name, body){
     const W0=body?BODY_CACHE:REACH_CACHE; let C=W0.get(defs); if(!C){ C=Object.create(null); W0.set(defs,C); }
     if(C[name]!=null) return C[name];
@@ -511,7 +525,7 @@
     if(mv.type==='throw'||mv.type==='command_grab') r = mv.range||CFG.grab.range;
     else if(mv.spawns && !body){ const p=mv.spawns; r = (p.offsetX||40) + (p.speed||CFG.projectile.defaultSpeed)*(p.life||CFG.projectile.defaultLife) + p.hitbox.w/2; }
     else if(mv.hitbox && !isShot(mv)){
-      r = mv.hitbox.x + mv.hitbox.w + CFG.hurtbox.w/2;
+      r = mv.hitbox.x + mv.hitbox.w + CFG.hurtbox.w/2; if(mv.picada) r+=picadaAvance(mv);
       if(mv.advance && clip){ const paso=mv.advance*CFG.physics.friction;   // physics() frena antes de mover: sin esto el alcance salía 5-24 px largo (medido el 2026-12-24)
         const last=(mv.hitFrames&&mv.hitFrames.length)?mv.hitFrames[mv.hitFrames.length-1]:clip.frames.length-1, af=mv.advanceFrames||[0,last];
         if(mv.frames){ const S0=mv.frames.startup; r+=paso*rushFrames(mv,clip,tempoAddOf(name,mv,!!mv.air,defs));
@@ -545,6 +559,8 @@
   // aire; la pulsación queda guardada (holdFrames) y la siguiente bola sale en cuanto la primera pega o muere.
   // only: lista permitida (cancelInto del golpe en curso) al encadenar.
   function specialByButton(f, opp, defs, match, only, dir){
+    // EN EL AIRE (13.ª): su especial aéreo (inputs.airSpecial). Con la barra llena no: esa pulsación espera al piso para el oculto
+    if(!f.grounded){ const a=(inputsOf(defs,f)||{}).airSpecial; return (a && !only && defs.moves[a] && !f.airAtkUsed && affordable(f,defs,a) && !(fullBar(f) && pickHiddenFull(f,defs))) ? a : null; }
     const L=inputsOf(defs,f).specials||[], dist=opp?Math.abs(opp.x-f.x):0, log=f.espLog||[], want=dir?espRoles(defs,f)[dir]:null;
     const cae=opp && !opp.grounded && (opp.state===S.JUMP||opp.state===S.AIR_ATTACK) && dist<120;
     let best=null, bestK=Infinity, dirN=null, dirK=Infinity, first=null, shot=null, far=null, farR=-1, wait=false;
@@ -582,8 +598,15 @@
       best=sp.move; bestRank=rk; }
     return best;
   }
-  function pickSuper(f, defs, opp){
-    const L=inputsOf(defs,f).supers||[];
+  function esLlave(mv){ return !!mv && (mv.type==='throw'||mv.type==='command_grab'); }
+  function pickSuper(f, defs, opp, inp){
+    // SÚPER AGARRE (13.ª): con el rival al alcance de la mano, el botón Súper da el agarre o el golpe, el que lleve más tiempo sin salir; con ←
+    // siempre el agarre y con → siempre el golpe. Por comando sale el que se pidió. Lejos no estorba: queda fuera de la lista
+    const L0=inputsOf(defs,f).supers||[], G=L0.find(s=>esLlave(defs.moves[s.move])), L=G?L0.filter(s=>s!==G):L0;
+    if(G && affordable(f,defs,G.move) && canGrab(f,opp,defs.moves[G.move])){
+      const lado=inp && inp.x ? ((inp.x>0)===(f.facing>0)?1:-1) : 0, log=f.espLog, otro=L.find(s=>defs.moves[s.move] && affordable(f,defs,s.move) && !(defs.moves[s.move].transformsInto && f.transformed));
+      const pide=L.some(s=>s.motion && affordable(f,defs,s.move) && matchMotion(f,s.motion));
+      if(!pide && (lado<0 || !otro || (!lado && log.lastIndexOf(G.move)<=log.lastIndexOf(otro.move)))) return G.move; }
     let sup=L.find(s=>defs.moves[s.move] && affordable(f,defs,s.move) && (!s.motion||matchMotion(f,s.motion)));
     // botón Súper SOLO, sin comando (2026-12-21, con la barra por cargas): como el botón Especial, sale el primer súper que
     // se pueda pagar. Antes todos los súpers pedían su comando (↓↘→↓↘→) también con el botón Súper y el botón solo no hacía nada.
@@ -608,6 +631,7 @@
       (In.specials||[]).concat(V.specials||[]).forEach(function(s){ R[s.move]='special'; });
       (In.supers||[]).concat(V.supers||[]).forEach(function(s){ R[s.move]='super'; });
       (In.hidden||[]).concat(V.hidden||[]).forEach(function(s){ R[s.move]='hidden'; });
+      [In.airSpecial,V.airSpecial].forEach(function(n){ if(n) R[n]='special'; });
       ROLE_CACHE.set(defs,R); }
     return R;
   }
@@ -630,11 +654,13 @@
   }
   // Estilo de pelea por personaje: override de física por `defs.style` (si no, config global)
   function PH(defs, key){ return (defs && defs.style && defs.style[key]!=null) ? defs.style[key] : CFG.physics[key]; }
-  function pickSuperByButton(f, defs, inp){
+  function pickSuperByButton(f, defs, inp, opp){
     var list=(inputsOf(defs,f)||{}).supers||[];
     for(var i=0;i<list.length;i++){ var s=list[i];
       var pressed = s.button==='punch'?inp.punchPress : s.button==='kick'?inp.kickPress : s.button==='special'?inp.specialPress : false;
-      if(pressed && (!s.motion||matchMotion(f,s.motion)) && defs.moves[s.move] && affordable(f,defs,s.move)) return s.move;
+      if(pressed && (!s.motion||matchMotion(f,s.motion)) && defs.moves[s.move] && affordable(f,defs,s.move)){
+        if(esLlave(defs.moves[s.move]) && (longDoubt(f,s.motion) || !canGrab(f,opp,defs.moves[s.move]))) continue;   // una llave que no alcanza no se traga el cuarto de círculo
+        return s.move; }
     }
     return null;
   }
@@ -696,19 +722,21 @@
   }
 
   // ---------- agarres / llaves ----------
-  function canGrab(f, opp, mv){
+  function canGrab(f, opp, mv, mas){
     var command = mv && mv.type==='command_grab';
-    var range = (mv&&mv.range) || CFG.grab.range;
+    var range = ((mv&&mv.range) || CFG.grab.range) + (mas||0);
     if(!opp || Math.abs(opp.x-f.x) > range) return false;
-    if(opp.state===S.KO || opp.state===S.KNOCKDOWN || opp.state===S.WAKEUP || opp.invuln>0) return false;
+    if(!f.grounded || !opp.grounded) return false;                       // 13.ª: nadie agarra a quien va por el aire (antes sí, y lo bajaba de golpe)
+    if(opp.state===S.KO || opp.state===S.KNOCKDOWN || opp.state===S.WAKEUP || (opp.invuln>0 && opp.state!==S.ROLL)) return false;   // la rodada esquiva golpes, no agarres (KOF)
     var noGrab=[S.HITSTUN,S.LAUNCHED,S.THROWN,S.THROW,S.BLOCKSTUN];
     if(!command && noGrab.indexOf(opp.state)>=0) return false;          // normal: no agarra en stun/bloqueo
     if(command && [S.THROWN,S.THROW].indexOf(opp.state)>=0) return false;
     return true;
   }
-  function tryGrab(f, opp, match, mv){
-    if(!canGrab(f,opp,mv)) return false;
+  function tryGrab(f, opp, match, mv, mas){
+    if(!canGrab(f,opp,mv,mas)) return false;
     var command = mv && mv.type==='command_grab';
+    if(guionDe(mv)) return startGuion(f, opp, match, mv);
     f.state=S.THROW; f.stateFrame=0; f.clip=(mv&&mv.clip)||'front_grab'; f.clipTime=0; f.move=null; clearBuffer(f);
     f._throw={ def: mv||{}, tossed:false, minT: command?0:CFG.grab.techWindow };
     opp.state=S.THROWN; opp.stateFrame=0; opp.clip='damage_fall'; opp.clipTime=0;
@@ -718,10 +746,88 @@
     if(command && mv && mv.cinematic && global.PGCinematics) PGCinematics.trigger(match,f,typeof mv.cinematic==='object'?mv.cinematic:{kind:'grab'});
     return true;
   }
-  function advThrowState(f, opp, defs, match){
+  // ---------- AGARRES CON GUION (13.ª, 2026-12-24, a petición: «añade agarres como los de Clark de KOF») ----------
+  // Antes los 29 agarres eran el mismo: sujetar 42 px y aventar; el rival no se levantaba ni giraba. Ahora un agarre es un GUION
+  // (config.grab.guiones[mv.guion]) y cada luchador pone SUS dibujos (clips ll_<papel> de su char.json, tools/agarres.py):
+  //   n = cuadros en total · a = pista del que agarra · v = pista del agarrado · g = impactos · fin = cuándo y cómo lo suelta
+  //   clave = [cuadro, papel, x, y, giro, delante, ritmo]: x hacia adelante desde el punto de agarre; y = altura de los pies (a) o del CENTRO
+  //   del cuerpo (v); giro en grados (+ = hacia adelante); ritmo "i" acelera, "o" frena. Papel con "-" delante: mirando al otro lado.
+  //   g = [cuadro, parte del daño, "g" golpe al cuerpo | "p" contra el piso | "x" contra el piso con estallido]. Solo el último puede dar el K.O.
+  //   fin = [cuadro, "piso"] queda tendido · [cuadro, "vuela", vx, vy] sale volando
+  // Mientras dura, los dos son intocables y no giran por su cuenta; pegado a la pared, el guion entero se corre hacia adentro.
+  const CUERPO=70, GA={ rol:"", t0:0, x:0, y:0, r:0, z:0 }, GV={ rol:"", t0:0, x:0, y:0, r:0, z:0 }, GUION_LIM=new WeakMap();
+  function guionDe(mv){ const L=CFG.grab && CFG.grab.guiones; return (mv && mv.guion && L && L[mv.guion]) || null; }
+  function pista(K, t, o){
+    let i=0; while(i<K.length-1 && K[i+1][0]<=t) i++;
+    const a=K[i], b=K[i+1]||a; let u=b===a ? 0 : (t-a[0])/(b[0]-a[0]); if(u<0) u=0;
+    u = b[6]==="i" ? u*u : b[6]==="o" ? 1-(1-u)*(1-u) : u;
+    o.rol=a[1]; o.t0=a[0]; o.x=a[2]+(b[2]-a[2])*u; o.y=a[3]+(b[3]-a[3])*u; o.r=a[4]+(b[4]-a[4])*u; o.z=a[5]|0; return o; }
+  function guionLim(G){ let L=GUION_LIM.get(G); if(L) return L; L=[0,0];
+    [G.a,G.v].forEach(function(K){ K.forEach(function(k){ L[0]=Math.min(L[0],k[2]); L[1]=Math.max(L[1],k[2]); }); }); GUION_LIM.set(G,L); return L; }
+  function ponRol(f, rol, t, dir){   // dibujo y lado de un papel: su clip ll_<papel> si lo trae; si no, el clip del motor con ese nombre
+    const al=rol.charAt(0)==="-", r=al?rol.slice(1):rol, dd=STEP_DEFS&&STEP_DEFS[f.side], c=(dd && dd.clips["ll_"+r]) ? "ll_"+r : clipOf(f,r);
+    f.facing=al?-dir:dir; f.clip=c; f.clipTime=t; }
+  function startGuion(f, opp, match, mv){
+    const G=guionDe(mv), dir=opp.x>=f.x?1:-1, command=mv.type!=='throw', V0=G.v[0], W=CFG.arena.W, wl=CFG.arena.wall, L=guionLim(G);
+    let x0=opp.x-dir*V0[2];                                              // el punto de agarre lo pone el RIVAL: el que agarra se le echa encima
+    if(mv.type==='remate') x0=opp.x;
+    const a=dir>0?x0+L[0]:x0-L[1], b=dir>0?x0+L[1]:x0-L[0], sx=a<wl?wl-a:b>W-wl?W-wl-b:0;
+    f.state=S.THROW; f.stateFrame=0; f.move=null; f.contact=false; f.crouch=false; f.vx=f.vy=0; clearBuffer(f);
+    f._throw={ def:mv, g:mv.guion, t:0, dir:dir, x0:x0, sx:sx, fx:f.x-x0, vx:opp.x-x0, gi:0, out:false, tossed:false, seg:0 };
+    opp.state=S.THROWN; opp.stateFrame=0; opp.move=null; opp.contact=false; opp.crouch=false; opp.grabbedBy=f.side; opp.hitstun=9999; opp.blockstun=0;
+    opp.vx=opp.vy=0; opp.grounded=true; opp.taken++; opp.techWin=command?0:CFG.grab.techWindow; clearBuffer(opp);
+    match.events.push({t:'heavy'});
+    if(mv.cinematic && global.PGCinematics) PGCinematics.trigger(match,f,typeof mv.cinematic==='object'?mv.cinematic:{kind:'grab'});
+    ponGuion(f, opp, G);
+    return true; }
+  // coloca a los dos según el cuadro t del guion
+  function ponGuion(f, opp, G){
+    const T=f._throw, dir=T.dir, q=Math.min(1, T.t/(G.arr||6)), base=T.x0+T.sx*q, y0=CFG.arena.ground; pista(G.a,T.t,GA);
+    const bola=GA.rol.indexOf("bola")>=0; ponRol(f, GA.rol, T.t-GA.t0, dir);   // hecho bola, su y también es la del centro
+    f.x=base+dir*GA.x+(T.fx-dir*G.a[0][2])*(1-q); f.y=y0-GA.y+(bola?CUERPO:0); f.rot=GA.r*dir; f.piv=bola?CUERPO:G.piv?1:0;
+    if(T.out) return;
+    pista(G.v,T.t,GV); ponRol(opp, GV.rol, T.t-GV.t0, -dir); opp.x=base+dir*GV.x+(T.vx-dir*G.v[0][2])*(1-q); opp.y=y0+CUERPO-GV.y; opp.rot=GV.r*dir; opp.piv=CUERPO;
+    opp.frente=GV.z; f.frente=GV.z?0:1; }
+  function golpeGuion(f, opp, match, G, i, ko){
+    const T=f._throw, mv=T.def, H=G.g[i], last=i===G.g.length-1, C=CFG.grab, piso=H[2]!=="g"; let quita=0;
+    if(!ko){
+      const tot=(mv.damage!=null?mv.damage:C.damage)*(f.maxMode?CFG.max.throwDamageMul:1)*moveCap(mv,f.side)*dmgMul(match,f.side)*charBal(f.side,opp.side);
+      const dmg=quita=Math.max(1,Math.round(tot*H[1])), min=CFG.fighters.minHp||0;
+      opp.hp=Math.max(last?min:Math.max(1,min), opp.hp-dmg); addStun(opp, dmg*CFG.stun.throwMul*(mv.super?CFG.stun.superMul:1)/CFG.stun.mul);
+      f.comboCount++; f.comboDamage+=dmg; f.comboTimer=CFG.timing.comboReset;
+      if(last) f.meter=Math.min(f.maxMeter, f.meter+(mv.meterGain!=null?mv.meterGain:C.meterGain)); }
+    const fuerte=last||H[2]==="x";
+    match.hitstop=Math.max(match.hitstop, fuerte?(mv.hitstop||C.hitstop):(C.midHitstop||5)); match.shake=Math.max(match.shake, H[2]==="x"?(C.boomShake||12):fuerte?C.shake:(C.midShake||4));
+    const enPiso=GV.rol==="down", hx=opp.x-(piso||enPiso?0:T.dir*8), hy=piso?CFG.arena.ground-8:enPiso?CFG.arena.ground-26:opp.y-CUERPO-(GA.rol.indexOf("puno")===0?26:0);   // al puño, a la altura del pecho
+    pushFx(match,{t:'hit',x:hx,y:hy,kind:'grab',anim:mv.hitAnim||null,facing:T.dir,life:mv.hitLife||C.sparkLife,owner:-1,piso:piso?1:0,boom:H[2]==="x"?1:0,fuerte:fuerte?1:0,side:f.side,combo:f.comboCount,dmg:quita});
+    match.events.push({t:fuerte||piso?'heavy':'light'}); if(piso) match.events.push({t:'down'});
+    if(!ko && opp.hp<=0) onKO(match,f.side,true); }
+  // suelta al agarrado: tendido (con un rebote corto) o volando
+  function sueltaGuion(f, opp, match, G){
+    const T=f._throw, F=G.fin, lado=opp.facing, dir=T.dir, ko=opp.hp<=0; T.out=T.tossed=true;
+    opp.rot=0; opp.piv=0; opp.grabbedBy=-1; opp.techWin=0; opp.juggle=0; opp.stateFrame=0; opp.clipTime=0;
+    if(F[1]==="piso"){ const K=STEP_DEFS[opp.side].clips, P=(opp.transformed && K.ll_presa_vestia)||K.ll_presa, c=P && (P.tendido||P.centro); if(c) opp.x-=c[0]*(opp.transformed?1.15:1)*lado;   // el dibujo tendido queda donde lo dejó el azotón
+      opp.y=CFG.arena.ground; opp.state=ko?S.KO:S.KNOCKDOWN; opp.clip=clipOf(opp,"down"); opp.facing=lado; opp.hitstun=ko?9999:0;
+      opp.downT=CFG.knockdown.downFrames+(CFG.grab.downExtra||0); opp.hardKd=false; opp.ukemiT=0; opp.grounded=false; opp.vy=-(CFG.grab.bounce||3); opp.vx=(opp.x>=f.x?1:-1)*1.2; }
+    else { opp.y=Math.min(opp.y, CFG.arena.ground); opp.state=ko?S.KO:S.LAUNCHED; opp.clip='damage_fall'; opp.grounded=false; opp.vx=dir*(F[2]||8); opp.vy=F[3]||-8; opp.hitstun=ko?9999:CFG.grab.tossHitstun; opp.hardKd=!!CFG.knockdown.hardOnThrow; }
+  }
+  // un cuadro del guion. ko = la ronda ya terminó: el movimiento se completa sin quitar más vida
+  function advGuion(f, opp, match, ko, inp){
+    const T=f._throw, G=guionDe(T.def); T.t++;
+    // REMATE EN EL PISO: Puño o Patada tras el azotón, con el rival todavía tendido
+    if(T.out && !ko && T.def.sigue && !T.seg && inp && (inp.punchPress||inp.kickPress||f.bufP>0||f.bufK>0) && T.t>=G.fin[0]+2 && opp.state===S.KNOCKDOWN && opp.hp>0){
+      const r=STEP_DEFS[f.side].moves[T.def.sigue]; if(r && guionDe(r)){ startGuion(f,opp,match,r); return; } }
+    ponGuion(f, opp, G);
+    f.invuln=2; if(!T.out) opp.invuln=2;                                // nada los toca (tampoco una bola) hasta que acaba
+    while(T.gi<G.g.length && T.t>=G.g[T.gi][0]) golpeGuion(f,opp,match,G,T.gi++,ko||opp.hp<=0);
+    if(!T.out && T.t>=G.fin[0]) sueltaGuion(f,opp,match,G);
+    if(T.t>=G.n){ f._throw=null; f.rot=0; f.piv=0; f.frente=0; opp.frente=0; f.y=CFG.arena.ground; f.invuln=0; setState(f,S.IDLE); } }
+
+  function advThrowState(f, opp, defs, match, inp){
+    if(f._throw && f._throw.g){ advGuion(f, opp, match, false, inp); return; }
     var clip=defs.clips[f.clip]||defs.clips.front_grab||defs.clips.idle; f.clipTime++;
     var idx=clipIndex(clip,f.clipTime), d=(f._throw&&f._throw.def)||{};
-    var tossFrame = d.tossFrame!=null?d.tossFrame:4;
+    var tossFrame = Math.min(d.tossFrame!=null?d.tossFrame:4, clip.frames.length-1);   // sin guiones en la config, un clip corto no lo deja trabado
     if(opp.state===S.THROWN){ opp.x=f.x+f.facing*((d.hold!=null?d.hold:42)); opp.y=CFG.arena.ground; opp.facing=-f.facing; }
     // nunca se lanza antes de que termine la ventana de escape (antes: con clips de 1 frame el lanzamiento era instantáneo)
     if(f._throw && !f._throw.tossed && idx>=tossFrame && f.stateFrame>(f._throw.minT||0)){
@@ -787,7 +893,7 @@
     if(normal){ f.chainN++; f.chainUsed.push(name); }
     f.chainT=0;
     { const K=CFG.chain, i=f.chainN-1; f.chainMul = (chained && K && K.damage) ? (K.damage[Math.min(i,K.damage.length-1)]||1) : 1;
-      f.chainKo = !!(chained && K && f.chainN>=(K.max||4)); f.chainEnd = f.chainKo || !!(normal && (mv.knockdown || mv.launcher || mv.hardKnockdown));   // el que ya derriba también cierra la cadena
+      f.chainKo = !!(chained && K && f.chainN>=(K.max||4)); f.chainEnd = f.chainKo || !!(normal && (mv.knockdown || mv.launcher || mv.hardKnockdown || mv.mash));   // el que ya derriba también cierra la cadena
       f.stepIn=0; if(chained && K && mv.frames){ const falta=chainGap(f,defs,name,oppF,f.rushK>1?tempoAddOf(name,mv,air,defs):(f.tempoAdd||0)); if(falta>0) f.stepIn=Math.min(falta,K.stepMax||0)/Math.max(1,mv.frames.startup+(f.tempoAdd||0)); } }
     f.move=name; f.moveFrame=0; f.clip=mv.clip; f.clipTime=0; f.contact=false; clearBuffer(f);
     // GOLPE DE COMANDO (adelante + botón, inputs.forward): ese "adelante" ya se usó. Se vacía el historial de direcciones
@@ -796,6 +902,7 @@
     if(!air && isCommandNormal(defs,name)){ f.dirHist.length=0; f.runN=0; }
     f.state = mv.super?S.SUPER : mv.special?S.SPECIAL : air?S.AIR_ATTACK : S.ATTACK;
     f.stateFrame=0; f.hitId=0; f.struck={}; // nuevo golpe limpia su propio registro de impactos del defensor se maneja por hitId
+    f.piso=0; f.rot=0; f.piv=0; if(mv.mash) f.mash=f.mashOk=0;
     f._fxIdx=-1; f._hitIdx=-1; f._spawned=false;   // FX por frame del clip (mv.fx[].at) se emiten al ENTRAR a cada índice · proyectil aún no lanzado
     if(air){ f.airAtkUsed=true; f.airHeld=0; }
     if(mv.invuln) f.invuln=Math.max(f.invuln, (mv.invulnFrames||0) + (f.tempoAdd||0));   // la invencibilidad cubre también el arranque alargado
@@ -987,7 +1094,7 @@
     // transformada (Modo Vestía de Sofi): el move puede declarar otra chispa (hitAnimVestia). Solo cambia el DIBUJO del FX.
     const vfx = att.transformed && mv.hitAnimVestia;
     pushFx(match,{t:'hit',x:ix,y:iy,kind:hk,anim:vfx?mv.hitAnimVestia:(mv.hitAnim||null),h:vfx?0:(mv.hitH||0),facing:fdir,life:mv.hitLife||(mv.super?H.sparkLife.super:H.sparkLife.normal),owner:-1,
-      combo:atk.comboCount, side:att.side, heavy:!!heavy, dmg});   // conteo del combo para el marcador de impacto (dibujo)
+      combo:atk.comboCount, side:att.side, heavy:!!heavy, dmg, chico:(flMid && mv.rafaga)?1:0, seco:mv.seco?1:0, scale:(flMid && mv.rafaga)?0.5:(mv.seco||1)});   // conteo del combo para el marcador de impacto (dibujo)
     match.events.push({t:tk});
     if(def.hp<=0){ def.state=S.KO; def.hitstun=9999; def.clip=koClip(def); def.clipTime=0; onKO(match, att.side, true); }   // el K.O. siempre cae (nunca se queda en `hurt`)
     return true;
@@ -1138,6 +1245,7 @@
   function throwTech(g, f, match){
     const T=CFG.grab;
     g._throw=null; f.grabbedBy=-1; f.techWin=0;
+    [g,f].forEach(function(q){ q.rot=0; q.piv=0; q.frente=0; q.y=CFG.arena.ground; q.vy=0; q.grounded=true; q.invuln=0; });
     setState(g,S.TECH); setState(f,S.TECH); g.clip=clipOf(g,"backdash"); f.clip=clipOf(f,"backdash");   // los dos se separan hacia atrás
     g.vx=-g.facing*CFG.knockdown.techSpeed*0.6; f.vx=-f.facing*CFG.knockdown.techSpeed*0.6;
     g.invuln=Math.max(g.invuln,T.techInvuln); f.invuln=Math.max(f.invuln,T.techInvuln);
@@ -1164,6 +1272,7 @@
   function koAnim(f){ f.clipTime++; if(f.grounded && f.clip==="damage_fall"){ const dd=STEP_DEFS&&STEP_DEFS[f.side], c=dd&&dd.clips.damage_fall;
     if(c && clipDone(c,f.clipTime)){ f.clip=clipOf(f,"down"); f.clipTime=0; } } }
   function pushApart(a,b){ const min=CFG.hurtbox.w*0.8, d=b.x-a.x;
+    if((a._throw && a._throw.g) || (b._throw && b._throw.g)) return;     // en un agarre con guion la distancia la pone el guion
     if(Math.abs(d)<min && a.grounded && b.grounded){ const ov=(min-Math.abs(d)), s=d>=0?1:-1;
       const wl=CFG.arena.wall, W=CFG.arena.W;
       if(CFG.corner && CFG.corner.enabled){
@@ -1197,6 +1306,9 @@
       // tras winPoseDelay frames el ganador hace su pose de victoria (estado WIN, clip victory_pose)
       const since = CFG.timing.koFreeze - match.phaseT + 1, rw = match.roundWinner;   // frames de K.O. contando este (= lo que lee el render)
       for(let i=0;i<2;i++){ const f=match.fighters[i];
+        if(f.state===S.THROW && f._throw && f._throw.g){ advGuion(f, match.fighters[1-i], match, true, null); continue; }   // termina su agarre
+        if(f.state===S.THROWN && f.grabbedBy>=0){ const g=match.fighters[f.grabbedBy]; if(g._throw && g._throw.g) continue; }
+        if(f.state===S.KNOCKDOWN){ f.clipTime++; physics(f); continue; }
         if(f.state===S.KO){ koAnim(f); physics(f); continue; }
         if(i===rw && f.state!==S.WIN && f.grounded && since>=(CFG.timing.winPoseDelay||0)){ setState(f,S.WIN); f.vx=0; }
         if(f.state===S.WIN){ f.clipTime++; physics(f); continue; }          // la pose se reproduce una vez y se queda
@@ -1212,7 +1324,8 @@
 
     match.frame++; if(match.timer>0) match.timer--;
     const [f0,f1]=match.fighters;
-    f0.facing = f0.x<=f1.x?1:-1; f1.facing = f1.x<f0.x?1:-1;
+    // el que está tendido no se da la vuelta porque el otro cambie de lado (13.ª): gira al levantarse
+    if(f0.state!==S.KNOCKDOWN) f0.facing = f0.x<=f1.x?1:-1; if(f1.state!==S.KNOCKDOWN) f1.facing = f1.x<f0.x?1:-1;
 
     for(let i=0;i<2;i++){
       const f=match.fighters[i], opp=match.fighters[1-i], defs=defsList[i], inp=normInput(inputs[i], f, match);
@@ -1259,9 +1372,9 @@
       if(f.state===S.THROWN){
         if(f.grabbedBy<0 || match.fighters[f.grabbedBy].state!==S.THROW){ setState(f,S.IDLE); f.grabbedBy=-1; continue; }
         // ESCAPE de agarre: Guardia+Puño dentro de la ventana (solo agarres normales; también resuelve agarre contra agarre)
-        if(f.techWin>0){ f.techWin--; if(inp.block && inp.punchPress){ throwTech(match.fighters[f.grabbedBy], f, match); } }
+        if(f.techWin>0){ f.techWin--; if(inp.block && (inp.punchPress||inp.kickPress)){ throwTech(match.fighters[f.grabbedBy], f, match); } }
         continue; }
-      if(f.state===S.THROW){ advThrowState(f, opp, defs, match); continue; }
+      if(f.state===S.THROW){ advThrowState(f, opp, defs, match, inp); continue; }
       if(f.state===S.TECH){ if(f.stateFrame>=CFG.knockdown.techFrames) recover(f); f.vx*=0.9; advClip(f,defs); physics(f); continue; }
       if(f.state===S.MAXACT){ if(f.stateFrame>=CFG.max.activateFrames) setState(f,S.IDLE); f.vx*=0.85; physics(f); continue; }
       if(f.state===S.ROLL){ rollStep(f); if(f.clip==="roll") f.clipTime++; physics(f); continue; }
@@ -1294,13 +1407,20 @@
           idx=clipIndex(clip,f.clipTime);
           hitNow = !!(mv.hitFrames && mv.hitFrames.indexOf(idx)>=0); finished = clipDone(clip,f.clipTime);
         }
+        // RÁFAGA: dura mientras sigan machacando (al menos mash.min golpes); al soltar, el remate
+        if(mv.mash && fl && f.mashQ>(mv.mash.gap||16)){ const S0=mv.frames.startup, ult=S0+Math.floor((fl.hits-1)*fl.active/fl.hits);
+          if(f.moveFrame>S0+Math.floor((mv.mash.min||3)*fl.active/fl.hits) && f.moveFrame<ult) f.tempoT+=ult-f.moveFrame; }
+        // PICADA (mv.picada = {vx, vy, onda}): se detiene un instante en el aire y baja en diagonal con el puño por delante
+        if(mv.picada && !f.grounded){ const Q=mv.picada, g=CFG.physics.gravity;
+          if(f.moveFrame<=mv.frames.startup){ f.vx*=0.75; f.vy=-g-0.4; } else { f.vx=f.facing*(f.contact?2:Q.vx); f.vy=Q.vy-g; f.rot=(Q.giro||0)*f.facing; f.piv=1; } }
         if(idx!==f._fxIdx){ f._fxIdx=idx; if(mv.fx) emitMoveFx(f,mv,idx,match); if(mv.hidden || (defs.hiddenParticles && defs.hiddenParticles.move===f.move)) emitHiddenParticleFx(f,defs,idx,match); }
         let camina=0;   // avance propio de este cuadro (px/cuadro)
         if(mv.advance){ const af=mv.advanceFrames||[0, mv.hitFrames&&mv.hitFrames.length?mv.hitFrames[mv.hitFrames.length-1]:clip.frames.length-1];
           if(idx>=af[0] && idx<=af[1]){
             const extraRush = fl && !fl.noMelee && mv.frames && f.moveFrame > mv.frames.startup + mv.frames.active;
             const rk = (mv.frames && f.moveFrame<=mv.frames.startup) ? (f.rushK||1) : 1;
-            f.vx = f.facing * (extraRush ? (Math.abs(opp.x - f.x) > 48 ? Math.min(mv.advance, 1.5) : 0.6) : mv.advance*rk); camina=f.vx*f.facing;
+            f.vx = f.facing * (extraRush ? (Math.abs(opp.x - f.x) > 48 ? Math.min(mv.advance, 1.5) : 0.6) : (opp.grounded && (mv.tope||(mv.rafaga?66:0))>Math.abs(opp.x-f.x)) ? Math.min(mv.advance,mv.tope?0.4:1.2) : mv.advance*rk);   // la ráfaga que corre y el puñetazo cargado (tope) no se le enciman: pegan a un brazo de distancia
+            camina=f.vx*f.facing;
           } else if(f.rushK>1 && mv.frames && f.moveFrame===mv.frames.startup+1) f.vx/=f.rushK;   // al terminar el arranque resbala lo de siempre
         }
         if(f.stepIn>0 && mv.frames){ if(f.moveFrame<=mv.frames.startup) f.vx=Math.max(f.vx*f.facing, camina+f.stepIn/CFG.physics.friction)*f.facing; else if(f.moveFrame===mv.frames.startup+1) f.vx*=0.4; }   // cadena: da el paso que falta
@@ -1325,6 +1445,9 @@
         // 2) a comando normal/especial en cancelInto
         // 3) a siguiente etapa de ESPECIAL SECUENCIAL (mv.seqNext, estilo Rekka de 2 y 3 impactos)
         const pressedNow=attackButton(inp), nb=pressedNow || (f.bufP>0?"punch":f.bufK>0?"kick":null);
+        // RÁFAGA: el puño ya pasó y no tocó a nadie; si lo están machacando, lo que sigue es la ráfaga
+        if(nb==="punch" && f.state===S.ATTACK && f.grounded && !f.contact && !mv.mash && mv.frames && f.moveFrame>mv.frames.startup+mv.frames.active){ const r=mashMove(f,defs,opp,inp);
+          if(r){ setState(f,S.IDLE); f.move=null; tryStartMove(f,r,defs,match); physics(f); continue; } }
         const sc = superCancelOf(f,defs,mv,nb,inp);
         if(sc) tryStartMove(f,sc,defs,match);
         else {
@@ -1337,7 +1460,9 @@
             }
             // CADENA DE TOQUES: el golpe ya se vio (terminó su impacto) y conectó -> sigue el que toca, no el mismo otra vez
             if(!canceled && f.contact && (!mv.frames || f.moveFrame>=mv.frames.startup+(!fl && mv.hitFrames && mv.hitFrames.length===1 ? Math.min(mv.frames.active,3) : mv.frames.active))){   // un solo impacto: no espera a que se apague la caja (el puño de Cachorro la deja 15 cuadros)
-              const ch=chainNext(f,defs,nb,nxt,opp); if(ch) canceled = tryStartMove(f,ch,defs,match,false,true); }
+              // apretando con ritmo sigue la cadena (cuatro golpes distintos); MACHACANDO, desde el 2.º lo que sigue es la ráfaga
+              const rf=nb==="punch" && !mv.mash && chainOpen(f) && f.chainN>=(CFG.mash.chainFrom||2) ? mashMove(f,defs,opp,inp) : null;
+              const ch=rf || chainNext(f,defs,nb,nxt,opp); if(ch) canceled = tryStartMove(f,ch,defs,match,false,true); }
           }
           // BOTÓN ESPECIAL durante un golpe normal que CONECTÓ (2026-12-22c): encadena como el comando ↓↘→. Antes el botón solo
           // valía de pie y sin hacer nada: apretado durante el golpe se perdía. Con la barra llena se guarda para el oculto.
@@ -1351,6 +1476,13 @@
           }
         }
         physics(f);
+        // PICADA: al tocar el piso revienta: sacudida, polvo y un golpe corto alrededor para quien no recibió el puño
+        if(mv.picada && f.grounded && !f.piso){ f.piso=1; f.vx=0; f.rot=0; f.piv=0; const Q=mv.picada, fin=mv.frames.startup+mv.frames.active;
+          if(f.moveFrame<fin) f.tempoT+=fin-f.moveFrame;
+          match.shake=Math.max(match.shake,Q.shake||9); match.events.push({t:'heavy'}); match.events.push({t:'down'});
+          pushFx(match,{t:'hit',x:f.x+f.facing*22,y:CFG.arena.ground-8,kind:'grab',facing:f.facing,life:CFG.grab.sparkLife,owner:-1,piso:1,boom:1,side:f.side});
+          if(!f.contact && opp.grounded && Math.abs(opp.x-f.x-f.facing*22)<=(Q.onda||58)){ const P=PENDING[i]; if(!f.hitId) f.hitId=match.nextHitId++;
+            P.on=true; P.mv=mv; P.hitId=f.hitId; P.name=f.move; P.flurry=null; P.ix=(f.x+opp.x)/2; P.iy=CFG.arena.ground-50; } }
         // TRANSFORMACIÓN: en el cuadro donde el dibujo cambia (mv.transformFrame) o, si no lo trae, al terminar. Antes siempre al
         // terminar: si la golpeaban después de cambiar de ropa, volvía a su forma normal y perdía el modo toda la ronda.
         if(mv.transformsInto && !f.transformed && (finished || (mv.transformFrame!=null && !match.vestiaOld && idx>=mv.transformFrame))){ f.transformed=true;
@@ -1374,7 +1506,9 @@
       applyBuffer(f, inp);
       // AGARRE normal: Guardia+Puño en corto. Solo si el personaje trae su move de agarre en datos (moves.throw): sin arte
       // de agarre (o si el rival está lejos) no se finge con otro clip: sale el puño.
-      if(f.grounded && inp.block && inp.punchPress && defs.moves && defs.moves.throw){ if(tryGrab(f,opp,match,defs.moves.throw)) continue; }
+      // GUARD+Patada, o ← + GUARD+Puño (el botón LLAVE del teléfono con la palanca atrás): su segundo agarre (13.ª, moves.throw2), también en corto; de lejos sale el golpe de siempre.
+      // Con ← ya vas un par de pasos atrás cuando llega el botón: grab.back px más de alcance, o en el teléfono casi nunca saldría
+      if(f.grounded && inp.block && (inp.punchPress||inp.kickPress) && defs.moves){ const at=inp.x*f.facing<0, ag=defs.moves[(inp.punchPress && !at)?'throw':'throw2']; if(ag && tryGrab(f,opp,match,ag,at?(CFG.grab.back||0):0)) continue; }
       // MAX (Puño+Especial con barra) y rodada (Puño+Patada), con ventana de simultaneidad
       if(f.grounded && twoButton(f, match, inp)) continue;
       // bloqueo. EL ATAQUE LE GANA A LA GUARDIA (2026-12-22c), como en KOF: aquí la guardia es un botón y, con él sostenido, Puño, Patada,
@@ -1456,9 +1590,9 @@
     // carga y entonces ya no quedaban las 3 que cuesta: desde que hay cargas, ese comando daba un especial o una patada en los 41
     if(f.maxMode || fullBar(f)){ const h=pickHidden(f,defs,inp); if(h && tryStartMove(f,h,defs,match)) return true; }
     // súper por COMANDO (botón+motion, p.ej. qcf2+Puño) — se revisa antes que los especiales simples
-    { const sc=pickSuperByButton(f,defs,inp); if(sc && tryStartMove(f,sc,defs,match)) return true; }
+    { const sc=pickSuperByButton(f,defs,inp,opp); if(sc && tryStartMove(f,sc,defs,match)) return true; }
     // súper por botón dedicado
-    if(inp.superPress){ const s=pickSuper(f,defs,opp); if(s && tryStartMove(f,s,defs,match)) return true; }
+    if(inp.superPress){ const s=pickSuper(f,defs,opp,inp); if(s && tryStartMove(f,s,defs,match)){ espUsed(f,s); return true; } }
     // especial por botón dedicado (el del teléfono): lo elige specialByButton según la distancia y lo que el personaje sepa hacer
     if(inp.specialPress){ const sp=specialByButton(f,opp,defs,match,null,f.bufSd); if(sp && tryStartMove(f,sp,defs,match)){ espUsed(f,sp); return true; } }
     // AVISO: una PERSONA apretó Especial o Súper y no le alcanza la barra (letrero del HUD; antes el botón no hacía nada y no
@@ -1482,6 +1616,7 @@
     // 2026-12-13: golpe AGACHADO (abajo + botón), solo si el personaje trae su arte en datos (inputs.crouch)
     const cr=In.crouch;
     if(cr && cr[button] && inp && inp.down) return cr[button];
+    if(button==="punch" && (!(f.chainT>0) || f.chainN>=(CFG.mash.chainFrom||2))){ const r=mashMove(f,defs,opp,inp); if(r) return r; }
     // normal de dirección (KOF: golpe de comando): ADELANTE + botón, si el personaje lo trae en datos (inputs.forward)
     const fw=In.forward;
     if(fw && fw[button] && inp && inp.x!==0 && (inp.x>0)===(f.facing>0) && !inp.down){
@@ -1494,6 +1629,13 @@
     return (In.grounded&&In.grounded[button]) || null;
   }
   function attackButton(inp){ return inp.punchPress?"punch":inp.kickPress?"kick":null; }
+  // MACHACAR PUÑO (13.ª, config.mash): cada pulsación llena una cubeta que se vacía sola, así que solo rebosa apretando seguido (desde unas 5 veces por
+  // segundo). Da la RÁFAGA del luchador (inputs.mash): al aire en cuanto rebosa; pegando, después de dos golpes de la cadena (mash.chainFrom)
+  // La pulsación que la hace rebosar queda marcada mashOk cuadros: si espera en el buffer a que acabe el golpe anterior, sale la ráfaga y no un puño suelto.
+  function machaca(f){ const M=CFG.mash; f.mashQ=0; if(!M) return; f.mash=Math.min(M.max||60, f.mash+(M.press||12)); if(f.mash>=(M.need||30)) f.mashOk=M.hold||10; }
+  function mashMove(f, defs, opp, inp){ const M=CFG.mash, In=inputsOf(defs,f)||{}, n=M && M.enabled!==false && In.mash && In.mash.punch;
+    if(!n || !defs.moves[n] || !f.grounded || !(f.mashOk>0) || (inp && inp.down)) return null;
+    return (!opp || opp.state===S.KNOCKDOWN || opp.state===S.WAKEUP || opp.state===S.THROWN || opp.state===S.KO) ? null : n; }
 
   // SALTO en dos tiempos (KOF): pre-salto en el suelo y despegue. Durante el pre-salto: soltar ARRIBA = salto corto.
   function jump(f, inp, defs){
@@ -1572,6 +1714,7 @@
     out.punchPress=!!i.punchPress; out.kickPress=!!i.kickPress; out.specialPress=!!i.specialPress; out.superPress=!!i.superPress;
     out._xEdge = x!==0 && x!==prev;
     f._prevX=x;
+    if(out.punchPress) machaca(f); else { if(f.mash>0) f.mash--; if(f.mashQ<99) f.mashQ++; if(f.mashOk>0) f.mashOk--; }
     f.agP = out.punchPress ? 0 : Math.min(99, f.agP+1); f.agK = out.kickPress ? 0 : Math.min(99, f.agK+1); f.agS = out.specialPress ? 0 : Math.min(99, f.agS+1);
     const N=CFG.timing.inputBufferFrames||0, NS=holdFrames(f, match);
     f.bufP = out.punchPress ? N : Math.max(0,f.bufP-1); f.bufK = out.kickPress ? N : Math.max(0,f.bufK-1);
@@ -1590,7 +1733,8 @@
   // entrada durante un congelamiento: guarda pulsaciones (sin que el buffer caduque mientras dura) y cambios de dirección
   function freezeInput(f, raw, match){
     const i=raw||{}, N=CFG.timing.inputBufferFrames||0, NS=holdFrames(f, match);
-    if(i.punchPress){ f.bufP=N; f.agP=0; } if(i.kickPress){ f.bufK=N; f.agK=0; }
+    if(i.punchPress){ f.bufP=N; f.agP=0; machaca(f); } else if(f.mash>0) f.mash--;   // el ritmo de las pulsaciones se mide igual dentro del congelamiento de cada golpe
+    if(i.kickPress){ f.bufK=N; f.agK=0; }
     if(i.specialPress){ f.bufS=NS; f.agS=0; f.bufSd=espDir(f, i.x||0, !!i.down); } if(i.superPress) f.bufU=NS;
     if(i.punchPress || i.kickPress){ f.bufX = i.x||0; f.prsDn = i.down ? f.cmdDn+1 : 0; }
     const x=i.x||0, dn=!!i.down, dh=f.dirHist, last=dh[dh.length-1];
@@ -1630,7 +1774,8 @@
     "hurtbox":{"w":46,"h":140,"crouchH":96,"crouchHitH":118,"airH":112},
     "fighters":{"startX":[320,640],"hp":300,"minHp":0},
     "projectile":{"defaultSpeed":7.5,"defaultLife":70,"max":6,"maxPerOwner":1},
-    "grab":{"range":70,"damage":30,"tossX":8,"tossY":-10,"hold":42,"meterGain":16,"tossHitstun":22,"hitstop":10,"shake":7,"sparkLife":14,"techWindow":7,"techInvuln":6},
+    "grab":{"range":70,"back":16,"damage":30,"tossX":8,"tossY":-10,"hold":42,"meterGain":16,"tossHitstun":22,"hitstop":10,"shake":7,"sparkLife":14,"techWindow":7,"techInvuln":6,"midHitstop":5,"boomShake":12,"midShake":4,"downExtra":0,"bounce":3},
+    "mash":{"enabled":true,"chainFrom":2,"press":13,"need":28,"hold":10,"max":60},
     "cinematic":{"freeze":46,"dur":74,"zoom":1.85,"dim":0.58,"inFrames":12,"outFrames":18,"focusAbove":150,"ease":0.15,"dimDecay":0.8,"flashDecay":0.82},
     "camera":{"follow":true,"maxZoom":1.18,"near":150,"far":430,"ease":0.1},
     "render":{"targetFrameH":180,"roundFade":18},
@@ -1661,6 +1806,7 @@
     wouldDash:function(f,x,cfg){ const c=CFG; if(cfg) CFG=cfg; try{ return wouldDash(f,x); } finally { CFG=c; } },
     cmdPause:function(f,cfg){ const c=CFG; if(cfg) CFG=cfg; try{ return cmdPause(f); } finally { CFG=c; } },
     reachOf:function(defs,name,cfg){ const c=CFG; if(cfg) CFG=cfg; try{ return reachOf(defs,name); } finally { CFG=c; } },
+    picadaReach:function(mv,alto,cfg){ const c=CFG; if(cfg) CFG=cfg; try{ return mv.hitbox.x+mv.hitbox.w+CFG.hurtbox.w/2+picadaAvance(mv,alto); } finally { CFG=c; } },
     chainDamage:function(defs,L,k,cfg){ const c=CFG; if(cfg) CFG=cfg; try{ return chainDamage(defs,L,k||1); } finally { CFG=c; } },
     specialByButton:function(f,opp,defs,match,only,dir){ const c=CFG; CFG=(match&&match.cfg)||c; try{ return specialByButton(f,opp,defs,match,only||null,dir||null); } finally { CFG=c; } },
     clipFrameIndex:clipIndex, hurtboxOf, hitboxOf,

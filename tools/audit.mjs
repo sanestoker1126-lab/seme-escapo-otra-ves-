@@ -86,8 +86,9 @@ for (const c of roster.characters) {
   for (const [cn, cl] of Object.entries(def.clips)) {
     const at = def.atlases[cl.atlas];
     if (!at) { P("CLIP", `${c.id}.${cn}: atlas '${cl.atlas}' no existe`); continue; }
-    const cap = (at.columns || 1) * (at.rows || 1);
-    const bad = (cl.frames || []).filter(i => !(Number.isInteger(i) && i >= 0 && i < cap));
+    const cap = (at.columns || 1) * (at.rows || 1), capDe = (j) => { const a = cl.hojas ? def.atlases[cl.hojas[j]] : at; return a ? (a.columns || 1) * (a.rows || 1) : 0; };   // hojas: celdas de varias hojas en un clip
+    if (cl.hojas && cl.hojas.length !== (cl.frames || []).length) P("CLIP", `${c.id}.${cn}: hojas y cuadros no miden lo mismo`);
+    const bad = (cl.frames || []).filter((i, j) => !(Number.isInteger(i) && i >= 0 && i < capDe(j)));
     if (!cl.frames || !cl.frames.length) P("CLIP", `${c.id}.${cn}: sin cuadros`);
     if (bad.length) P("CLIP", `${c.id}.${cn}: cuadros fuera del atlas ${cl.atlas} (${cap}): ${bad.slice(0, 5)}`);
   }

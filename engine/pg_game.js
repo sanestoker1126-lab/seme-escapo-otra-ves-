@@ -617,7 +617,7 @@
   function lerpPut(L, n, o, k){ if (o && typeof o[k] === "number"){ L.o[n] = o; L.k[n] = k; L.p[n] = o[k]; return n + 1; } return n; }
   function lerpBegin(L, m){   // antes de un paso: valores "anteriores" (en el búfer de reserva; el activo queda intacto)
     var n = 0, F = (m && m.fighters) || [], cam = m && m.camera, P = (m && m.projectiles) || [], i;
-    for (i = 0; i < F.length; i++){ n = lerpPut(L, n, F[i], "x"); n = lerpPut(L, n, F[i], "y"); }
+    for (i = 0; i < F.length; i++){ n = lerpPut(L, n, F[i], "x"); n = lerpPut(L, n, F[i], "y"); n = lerpPut(L, n, F[i], "rot"); }
     if (cam){ n = lerpPut(L, n, cam, "x"); n = lerpPut(L, n, cam, "y"); n = lerpPut(L, n, cam, "zoom");
       if (cam.f){ n = lerpPut(L, n, cam.f, "x"); n = lerpPut(L, n, cam.f, "y"); n = lerpPut(L, n, cam.f, "zoom"); } }
     for (i = 0; i < P.length; i++){ n = lerpPut(L, n, P[i], "x"); n = lerpPut(L, n, P[i], "y"); }

@@ -165,7 +165,7 @@ console.log("\n=== E) RELOJ DEL DIBUJO (renderizador real) ===");
 
 console.log("\n=== F) RETO BLUETOOTH ENTRE VERSIONES (código) ===");
 {
-  ok(/var VERSION = 5;/.test(net), "protocolo 5 (las cadenas, los golpes nuevos y los daños de 2026-12-24 cambian la simulación)");
+  ok(/var VERSION = 6;/.test(net), "protocolo 6 (los agarres con guion, la ráfaga y los golpes nuevos de 2026-12-24b cambian la simulación)");
   // 2026-12-22b: los mismos mensajes llevan además qk:1 (sabe simular la respuesta rápida de los golpes y a Sofi a media vida)
   ok((fe.match(/PGNet\.send\(\{ t: "pick", id: [^}]*, sp: 1, qk: 1 \}\)/g) || []).length === 3 && /PGNet\.send\(\{ t: "ready", on: L\.ready\[me\], id: L\.pick\[me\], sp: 1, qk: 1 \}\)/.test(fe) && /PGNet\.send\(\{ t: "hi", sp: 1, qk: 1 \}\)/.test(fe),
     "este teléfono anuncia sp:1 y qk:1 en todos sus pick, ready y hi");

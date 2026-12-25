@@ -38,6 +38,8 @@
     "test:acabado-navegador": "node tools/acabado_navegador.mjs",
     "test:distancia": "node tools/distancia_test.mjs",
     "test:distancia-navegador": "node tools/distancia_navegador.mjs",
+    "test:agarres": "node tools/agarres_test.mjs",
+    "test:agarres-navegador": "node tools/agarres_navegador.mjs",
     "test:pantallas": "node tools/pantallas_navegador.mjs",
     "equilibrio": "node tools/equilibrio.mjs",
     "audio": "python3 tools/build_audio_index.py",

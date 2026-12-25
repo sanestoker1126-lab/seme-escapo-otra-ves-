@@ -167,6 +167,7 @@ console.log("=== 1) COBERTURA GLOBAL EN LOS 41 PERSONAJES JUGABLES ===");
   let grabsExcluded = 0, grabsLeaked = 0;
   let transformsExcluded = 0, transformsLeaked = 0;
   let legacySkipped = [];
+  const unicos = {}, propias = {}, propiaMal = [];
   const countsByType = { special: 0, seq: 0, super: 0, hidden: 0, projectile: 0 };
 
   for (const ch of roster.characters) {
@@ -183,6 +184,9 @@ console.log("=== 1) COBERTURA GLOBAL EN LOS 41 PERSONAJES JUGABLES ===");
         if (fl === null) grabsExcluded++; else grabsLeaked++;
         continue;
       }
+      // 13.ª (estilo Ralf): mv.rafaga = 0 es un golpe ÚNICO a propósito (puñetazo cargado, puño bomba); con {hits} trae su PROPIA ráfaga
+      if (mv.rafaga === 0) { unicos[name] = (unicos[name] || 0) + 1; if (fl !== null) propiaMal.push(`${ch.id}.${name}`); continue; }
+      if (mv.rafaga) { propias[name] = (propias[name] || 0) + 1; if (!fl || fl.hits !== mv.rafaga.hits || fl.hits < 2) propiaMal.push(`${ch.id}.${name}`); if (!mv.special) continue; }
       if (!(mv.special || mv.super || mv.hidden)) {
         if (fl === null) normalsExcluded++; else normalsLeaked++;
         continue;
@@ -207,6 +211,8 @@ console.log("=== 1) COBERTURA GLOBAL EN LOS 41 PERSONAJES JUGABLES ===");
   ok(playableCount === 41, `roster jugable auditado: ${playableCount}/41 personajes`);
   ok(upgradedTotal === eligibleTotal && eligibleTotal >= 350,
     `cobertura specialFlurry: ${upgradedTotal}/${eligibleTotal} movimientos elegibles (special=${countsByType.special}, seq=${countsByType.seq}, super=${countsByType.super}, hidden=${countsByType.hidden}, proj=${countsByType.projectile})`);
+  ok(unicos.puno_bomba === 41 && unicos.punetazo_cargado === 20 && propias.rafaga_punos === 41 && propias.embestida_punos === 19 && !propiaMal.length,
+    `golpes estilo Ralf: únicos ${JSON.stringify(unicos)} · ráfaga propia ${JSON.stringify(propias)}${propiaMal.length ? " -> " + propiaMal.slice(0, 5).join(", ") : ""}`);
   ok(normalsLeaked === 0 && grabsLeaked === 0 && transformsLeaked === 0,
     `exclusiones limpias: normales=${normalsExcluded}, grabs=${grabsExcluded}, transform=${transformsExcluded} (0 fugas)`);
   console.log(`INFO  movimientos legacy sin mv.frames omitidos intencionalmente (${legacySkipped.length}): ${legacySkipped.join(", ")}`);

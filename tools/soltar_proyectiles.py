@@ -458,7 +458,8 @@ def main():
         if d in NUEVOS:
             S = c["inputs"]["specials"]
             S[:] = [s for s in S if s["move"] != g["m"]]
-            S.append({"motion": g["motion"], "button": g["boton"], "move": g["m"]})
+            i = next((i for i, s in enumerate(S) if "_agarres" in s or "_ralf" in s), len(S))   # antes de lo que ponen agarres.py y golpes_ralf.py
+            S.insert(i, {"motion": g["motion"], "button": g["boton"], "move": g["m"]})
             for k in ("punch", "kick", "heavy_punch", "heavy_kick"):
                 L0 = M[k]["cancelInto"]
                 if g["m"] not in L0:

@@ -782,6 +782,8 @@ def aplica(cid, path, q):
             mv["hitbox"] = hb
         mv["_arreglo"] = "%s: impacto en el cuadro que pega%s%s. El original está en _antesPropios" % (TOOL, " y caja medida ahí" if r["mide"] else "", ", clip más corto" if r["cells"] else "")
     previos = {k: v for k, v in d["moves"].items()}
+    # lo que agregan después tools/agarres.py y golpes_ralf.py va siempre al final de las listas
+    luego = {"super_agarre"} | {k for k, v in previos.items() if "_ralf" in v} | (set() if "command_grab" in (d.get("_antesAgarres") or {}).get("moves", {}) else {"command_grab"})
     for mid, mq in q["moves"].items():
         if mid in d["moves"]:
             sys.exit("%s: ya existe un golpe %s" % (cid, mid))
@@ -790,10 +792,13 @@ def aplica(cid, path, q):
             mo, bo = mq["entrada"]
             if any(x["motion"] == mo and x["button"] == bo for x in I["specials"]):
                 sys.exit("%s.%s: %s+%s ya tiene especial" % (cid, mid, mo, bo))
-            I["specials"].append({"motion": mo, "button": bo, "move": mid})
+            i = next((i for i, x in enumerate(I["specials"]) if "_agarres" in x or "_ralf" in x), len(I["specials"]))   # antes de los que ponen agarres.py y golpes_ralf.py
+            I["specials"].insert(i, {"motion": mo, "button": bo, "move": mid})
             for v in d["moves"].values():                                     # se encadena desde lo mismo que el especial del que copia
                 if mq["como"] in (v.get("cancelInto") or []) and mid not in v["cancelInto"]:
-                    v["cancelInto"] = v["cancelInto"] + [mid]
+                    L = v["cancelInto"]
+                    j = next((j for j, x in enumerate(L) if x in luego), len(L))
+                    v["cancelInto"] = L[:j] + [mid] + L[j:]
     del d["_cancel"]
     guarda = {}
     for k, m in (q.get("inputs") or {}).items():

@@ -1,0 +1,41 @@
+OK           rc=0     34.5 s  distancia_test             TODO OK — ataques a distancia y botón Especial
+OK           rc=0      2.1 s  variedad_test              TODO OK
+OK           rc=0      8.2 s  agarres_test               TODO OK — agarres con guion y golpes de peso
+OK           rc=0      9.7 s  audit                      PROBLEMAS: 0
+OK           rc=0      3.3 s  vestia_test                TODO OK
+OK           rc=0      0.2 s  golpes_nuevos_test         TODO OK
+OK           rc=0      1.7 s  trajes_test                TODO OK
+OK           rc=0      0.2 s  tempo_test                 TODO OK
+OK           rc=0    192.6 s  estilos_test               TODO OK
+OK           rc=0      0.4 s  tobi_combo_test            TODO OK
+OK           rc=0      0.4 s  toker_combo_test           TODO OK
+OK           rc=0      0.6 s  special_flurry_test        TODO OK — ráfagas multigolpe y doble duración validadas
+OK           rc=0      0.3 s  sequence_audio_test        TODO OK — audio dinámico de secuencias activas validado
+OK           rc=0      0.8 s  max_aura_taunts_test       TODO OK — brillo MAX ceñido al cuerpo y burlas de activación verificadas
+OK           rc=0      2.2 s  cache_uncaught_test        ALL CACHE & UNCAUGHT CHECKS PASSED.
+OK           rc=0      0.5 s  impact_vfx_test            TODO OK — partículas explosivas y de impacto cinemáticas validadas
+OK           rc=0     11.5 s  voces_test                 TODO OK
+OK           rc=0      0.2 s  musica_test                TODO OK
+OK           rc=0      5.6 s  chispa_sonido_test         TODO OK
+OK           rc=0     18.0 s  voces_v2_test              TODO OK
+OK           rc=0     27.6 s  efectos_v2_test            TODO OK
+OK           rc=0      6.9 s  barra_cargas_test          TODO OK
+OK           rc=0      0.1 s  resplandor_test            TODO OK — resplandores reducibles sin tocar la simulación
+OK           rc=0      0.4 s  velocidad_test             TODO OK — velocidad del combate y número sobre el rival
+OK           rc=0      0.6 s  suavizado_test             TODO OK — suavizado, reloj del dibujo y velocidad en el Reto Bluetooth
+OK           rc=0      2.3 s  acabado_test               TODO OK — calidad gráfica (nitidez, red de seguridad con memoria, luz de escenario, sombra
+FALLO        rc=1      2.4 s  respuesta_test             FALLAS: 1
+OK           rc=0    191.3 s  navegador_humo --capturas qa/runs/2026-12-24b/capturas TODO OK — el juego arranca y pelea en Chromium real
+OK           rc=0     65.3 s  reto_bt_navegador          TODO OK — Reto Bluetooth entre versiones (dos pestañas)
+OK           rc=0     70.5 s  acabado_navegador --capturas qa/runs/2026-12-24b/capturas TODO OK — calidad gráfica en Chromium real: nitidez, luz de escenario, Ahorro, red de segu
+OK           rc=0     30.2 s  respuesta_navegador --capturas qa/runs/2026-12-24b/capturas TODO OK
+OK           rc=0     22.8 s  distancia_navegador --capturas qa/runs/2026-12-24b/capturas TODO OK — ataques a distancia en Chromium
+OK           rc=0     27.7 s  pantallas_navegador        RESULTADO: TODO OK
+OK           rc=0     43.5 s  agarres_navegador --capturas qa/runs/2026-12-24b/capturas TODO OK — agarres y golpes de peso en Chromium
+
+Node v22.23.5 · 2026-12-25T06:06:41.480Z
+1 SUITE(S) FALLARON
+
+NOTA: la corrida completa dio 33 de 34. La que falló, respuesta_test, tenía una comprobación vieja: exigía que Fácil no tuviera NINGÚN
+ajuste en ai.vsHuman, y esta entrega le puso uno que la suaviza (agarra la mitad). Se corrigió la comprobación (ahora exige que Fácil no se
+endurezca en nada), no el juego, y se repitió esa suite sola: TODO OK (respuesta_test.txt). Las otras 33 no cambiaron.

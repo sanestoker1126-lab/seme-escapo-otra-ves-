@@ -73,8 +73,11 @@ ok(M.gainBlock === 0 && M.hiddenOnFull === true && M.maxCost === ST && cfg.guard
   ok(P.log.moves[0] === "super" && at === 0, `súper por comando con 2 cargas: sale y cobra 2 (${P.log.moves.join(",")}, barra ${at})`); }
 { const P = arena(); P.f.meter = 2 * ST - 1; P.cmd("qcf2", "punchPress", 2);
   ok(!P.log.moves.includes("super"), `súper con ${2 * ST - 1}: no sale (${P.log.moves.join(",")})`); }
-{ const P = arena(); P.f.meter = 2 * ST; const at = P.cmd(null, "superPress", 2);
+{ const P = arena("tobi", "mateo", 160); P.f.meter = 2 * ST; const at = P.cmd(null, "superPress", 2);
   ok(P.log.moves[0] === "super" && at === 0, `botón Súper solo (sin comando) con 2 cargas: su súper (${P.log.moves.join(",")}, barra ${at})`); }
+// 13.ª: pegado al rival el botón Súper alterna el agarre y el golpe; con ← siempre el agarre y con → siempre el golpe
+{ const uso = (lado) => { const P = arena("tobi", "mateo", 60), v = []; for (let k = 0; k < 2; k++) { P.f.x = 400; P.o.x = 460; P.f.hp = P.o.hp = 300; P.f.meter = 2 * ST; P.step(lado ? { x: lado } : {}); P.step(Object.assign({ superPress: true }, lado ? { x: lado } : {})); for (let i = 0; i < 6 && !P.f.move && !P.f._throw; i++) P.step({}); v.push((P.f._throw ? "agarre" : P.f.move || "nada") + ":" + P.f.meter); P.hold(200); P.hold(120); } return v.join(" "); };
+  const a = uso(0), b = uso(-1), c = uso(1); ok(a === "agarre:0 super:0" && b === "agarre:0 agarre:0" && c === "super:0 super:0", `Súper pegado al rival: solo «${a}» · con ← «${b}» · con → «${c}» (2 cargas cada uno)`); }
 { const P = arena("tobi", "mateo", 60); P.f.meter = ST; P.cmd("hcf", "kickPress", 0); const st = P.f.state, mt = P.f.meter; P.hold(90);
   ok(st === "THROW" && mt === 0, `llave de comando que AGARRA: cobra 1 carga (${st}, barra ${mt})`); }
 { const P = arena("tobi", "mateo", 300); P.f.meter = ST; P.cmd("hcf", "kickPress", 4);

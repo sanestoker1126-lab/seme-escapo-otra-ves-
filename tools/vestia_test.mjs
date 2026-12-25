@@ -124,7 +124,7 @@ ok(r.f.transformed && r.log.fin === null, "vestiaAuto:false -> con el comando qu
 // 10 · datos contra la hoja
 { const c = def("sofi"), A = c.atlases.vestia_real, dir = root + "assets/combat/sofi/", b = fs.readFileSync(dir + A.file), w = b.readUInt32BE(16), h = b.readUInt32BE(20);
   ok(w === A.columns * A.cell.w && h === A.rows * A.cell.h && crypto.createHash("sha256").update(b).digest("hex") === A.sha256, `hoja ${w}×${h} = ${A.columns}×${A.rows} celdas y su SHA-256 es el de los datos`);
-  const cv = Object.entries(c.clips).filter(([, x]) => x.atlas === "vestia_real"), max = Math.max(...cv.flatMap(([, x]) => x.frames));
+  const cv = Object.entries(c.clips).filter(([, x]) => (x.hojas || [x.atlas]).includes("vestia_real")), max = Math.max(...cv.flatMap(([, x]) => x.frames.filter((n, j) => ((x.hojas && x.hojas[j]) || x.atlas) === "vestia_real")));
   ok(max < A.columns * A.rows && ["guard_stand_vestia", "dizzy_vestia", "atk_airp_vestia", "atk_airk_vestia"].every(k => c.clips[k]), `${cv.length} clips de Modo Vestía; el cuadro mayor (${max}) cabe en la hoja`);
   ok(c.autoTransform.hpBelow === 0.5 && c.autoTransform.move === "modo_vestia" && c.inputs.airVestia.punch === "j_punch" && c.inputs.airVestia.kick === "j_kick" && JSON.stringify(c.inputs.air) === '{"punch":"j_salto","kick":"j_patada"}', "datos: media vida (0.5); los golpes aéreos del modo, solo en airVestia"); }
 console.log(fails ? `FALLAS: ${fails}` : "TODO OK"); process.exit(fails ? 1 : 0);

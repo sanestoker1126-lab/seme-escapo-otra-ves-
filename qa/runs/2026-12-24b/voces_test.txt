@@ -1,0 +1,32 @@
+$ node tools/voces_test.mjs 
+OK    data/voices.json cargado
+OK    variantes de golpe cargadas desde audio-index.json (light 4, heavy 4)
+OK    tobi vs calavera: la pelea termina (rondas 3, marcador 1-2)
+OK    tobi vs calavera: watch()/events() no cambian el match durante la llamada (0 cambios)
+OK    tobi vs calavera: misma huella del combate con y sin audio (c94cd3cd9457)
+OK    tobi vs calavera: gritos de ataque (atk 26, fuerte 36, esp 11, super 1)
+OK    tobi vs calavera: voces de dolor (13 + 30)
+OK    tobi vs calavera: grito de K.O. (2 + 1 al perder la pelea)
+OK    tobi vs calavera: anunciador en 3 rondas (round1 1, round2 1, round3 1, fight 3, ko 3, dblko 0, timeover 0)
+OK    tobi (h_punos) y calavera (m_grito_a) gritan con su propio banco (29 / 63; comunes 28)
+OK    tobi vs calavera: ninguna voz de un banco ajeno ()
+OK    tobi vs calavera: golpes con muestra real (170 golpes; tipos light/heavy/head/block/down, todos con su archivo; 13 archivos distintos)
+OK    valentina_niebla vs garravas: la pelea termina (rondas 3, marcador 2-1)
+OK    valentina_niebla vs garravas: watch()/events() no cambian el match durante la llamada (0 cambios)
+OK    valentina_niebla vs garravas: misma huella del combate con y sin audio (73de9cc56623)
+OK    valentina_niebla vs garravas: gritos de ataque (atk 32, fuerte 62, esp 5, super 1)
+OK    valentina_niebla vs garravas: voces de dolor (15 + 34)
+OK    valentina_niebla vs garravas: grito de K.O. (2 + 1 al perder la pelea)
+OK    valentina_niebla vs garravas: anunciador en 3 rondas (round1 1, round2 1, round3 1, fight 3, ko 3, dblko 0, timeover 0)
+OK    valentina_niebla (m_grito_b) y garravas (h_grito_c) gritan con su propio banco (86 / 39; comunes 27)
+OK    valentina_niebla vs garravas: ninguna voz de un banco ajeno ()
+OK    valentina_niebla vs garravas: golpes con muestra real (178 golpes; tipos light/heavy/head/block/down, todos con su archivo; 13 archivos distintos)
+OK    tiempo agotado: el anunciador dice "Time over" (2)
+OK    doble K.O.: el anunciador dice "Double K.O."
+OK    los 43 personajes tienen banco de voz válido y archivos en disco e índice
+OK    cero peticiones a archivos inexistentes (129 peticiones)
+OK    consola limpia ()
+
+TODO OK
+
+EXIT=0 · 11.5 s

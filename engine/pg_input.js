@@ -62,7 +62,7 @@
       const h=this.held, p=this._pressed;
       const snap={
         x:(h.left?-1:0)+(h.right?1:0),
-        down:!!h.down, block:!!h.block, up:!!h.up,     // up = ARRIBA mantenido (salto corto si se suelta en el pre-salto)
+        down:!!h.down, block:!!(h.block||p.block), up:!!h.up,     // up = ARRIBA mantenido (salto corto si se suelta en el pre-salto)
         upPress:!!p.up, punchPress:!!p.punch, kickPress:!!p.kick,
         specialPress:!!p.special, superPress:!!p.super
       };

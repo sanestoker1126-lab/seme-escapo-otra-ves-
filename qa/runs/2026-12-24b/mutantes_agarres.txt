@@ -1,0 +1,44 @@
+# 40 errores metidos a propósito en el motor, los datos y las pantallas: ¿los detecta tools/agarres_test.mjs? (qa/runs/2026-12-24b/mutar_agarres.py)
+OK    sin errores metidos la prueba pasa []
+OK    detecta: no hay ventana para zafarse | FALLA GUARD + Puño o Patada en los primeros 7 cuadros suelta los dos agarres normales
+OK    detecta: de la llave de comando también se zafan | FALLA de la llave de comando y del súper agarre no se zafa nadie, ni machacando todo el rato
+OK    detecta: se agarra a quien va por el aire | FALLA no se agarra a quien salta, está tirado o recibe un golpe (sí:JUMP, no:KNOCKDOWN, no:HITSTUN)
+OK    detecta: la rodada se escapa del agarre | FALLA se agarra a quien se cubre, a quien está agachado y a quien rueda (sí:BLOCK, sí:CROUCH, no:ROLL)
+OK    detecta: se agarra desde cualquier distancia | FALLA sin ← no alcanza más que antes, con → es el primero, y de más lejos no agarra
+OK    detecta: contra la pared se salen del escenario | FALLA 78 agarres pegados a las dos paredes: los dos quedan dentro (40 a 920 px) -> azoton 1 en 860: 940; azoton -1 en 100: 20; sup
+OK    detecta: el K.O. cae a mitad del agarre | FALLA 41 K.O. con agarre: solo el último golpe lo da, la coreografía termina y la ronda se cierra -> wasirris.throw2: K.O. a mitad
+OK    detecta: el agarre no quita vida | FALLA todos quitan vida acorde con lo que dicen -> personaje_08.throw 0 (dice 30); personaje_08.throw (izq.) 0 (dice 30); personaj
+OK    detecta: queda girado al soltarlo | FALLA al soltar, ninguno queda girado, corrido ni delante del otro -> personaje_08.throw; personaje_08.throw (izq.); personaje_08.
+OK    detecta: el remate sale solo | FALLA Puño o Patada tras un azotón: un remate y solo uno; si lo mandó volando, no hay (164 casos) -> personaje_08.throw (piso): 1 
+OK    detecta: el remate no sale nunca | FALLA Puño o Patada tras un azotón: un remate y solo uno; si lo mandó volando, no hay (164 casos) -> personaje_08.throw (piso): 0 
+OK    detecta: a media llave otro golpe los toca | FALLA mientras dura el agarre nada más los toca -> throw cuadro 2; throw cuadro 3; throw cuadro 4; throw cuadro 5 (y 365 más)
+OK    detecta: los golpes del agarre no sacan chispa | FALLA 699 golpes dentro de agarres: cada uno con una chispa y un sonido, de cuerpo o de piso según toca -> personaje_08.throw golp
+OK    detecta: los golpes del agarre no suenan | FALLA 699 golpes dentro de agarres: cada uno con una chispa y un sonido, de cuerpo o de piso según toca -> personaje_08.throw golp
+OK    detecta: el azotón se dibuja como golpe al cuerpo | FALLA 699 golpes dentro de agarres: cada uno con una chispa y un sonido, de cuerpo o de piso según toca -> personaje_08.throw golp
+OK    detecta: un ritmo tranquilo cuenta como machacar | FALLA sale en los 41 a 8.0, 6.0, 4.8 toques por segundo y en ninguno a 3.7 y 3.0: 41/41/41 · 41/36
+OK    detecta: la pulsación guardada no cuenta para la ráfaga | FALLA machacando sale en los 41, conecta varios puños y el remate lo manda volando -> personaje_08 punch>recto>patada_saltada>azot
+OK    detecta: la ráfaga sigue aunque se deje de machacar | FALLA al dejar de machacar se corta con el remate -> valentina_niebla 134 contra 134; regente 134 contra 134; cartel 134 contra 13
+OK    detecta: la ráfaga sale también machacando Patada | FALLA machacar Patada no da la ráfaga de puños
+OK    detecta: cada puño de la ráfaga con chispa grande | FALLA los puños de en medio llevan chispa chica (1 1 1 1 1 1 1)
+OK    detecta: el puño bomba sale gratis | FALLA en los 41 sale con 1 carga y pega al que está enfrente -> personaje_08 puno_bomba barra 100 quita 19; wasirris puno_bomba ba
+OK    detecta: el puño bomba no gira de vuelta al caer | FALLA aterriza, se endereza y sigue peleando -> personaje_08 IDLE giro 38; wasirris IDLE giro 38; valentina_niebla IDLE giro 38; d
+OK    detecta: el puño bomba se cubre agachado | FALLA cae de arriba: agachado no se cubre (−0), de pie sí (−0)
+OK    detecta: el puñetazo cargado se mete dentro del rival | FALLA pegan a un brazo de distancia, sin meterse dentro del rival -> personaje_08 28; wasirris 37; valentina_niebla 37; diego_canc
+OK    detecta: la CPU no agarra nunca | FALLA agarra más o menos una vez por ronda, sin abusar
+OK    detecta: la CPU se zafa siempre | FALLA se zafa a veces, no siempre (209 de 412)
+OK    detecta: la CPU no remata en el piso | FALLA remata en el piso, usa la llave de comando, el puño bomba y la ráfaga
+OK    detecta: la CPU no usa la ráfaga | FALLA remata en el piso, usa la llave de comando, el puño bomba y la ráfaga
+OK    detecta: a uno le falta el segundo agarre | FALLA los 41 traen 4 agarres, remate, ráfaga y puño bomba, con sus dibujos -> tobi: falta throw2
+OK    detecta: los dos agarres normales son el mismo | FALLA los dos agarres normales son distintos y ninguno de los 4 repite coreografía -> mateo; mateo repite
+OK    detecta: un papel con una celda que no existe | FALLA los 41 traen 4 agarres, remate, ráfaga y puño bomba, con sus dibujos -> cadena.ll_toma: celda 9999
+OK    detecta: un cuerpo encogido sin medidas | FALLA los 41 traen 4 agarres, remate, ráfaga y puño bomba, con sus dibujos -> sofi.ll_presa: sin medidas para no hundirse ni salta
+OK    detecta: la llave cuesta lo mismo que nada | FALLA normal gratis; llave 1 carga; súper agarre 2 (true,0 · true,100 · true,200)
+OK    detecta: una coreografía pega de más | FALLA en cada coreografía los golpes suman el 100 % del daño y caen antes de soltar -> suplex
+OK    detecta: una coreografía suelta antes del golpe | FALLA en cada coreografía los golpes suman el 100 % del daño y caen antes de soltar -> azoton
+OK    detecta: la llave normal pega más que la de comando | FALLA quien paga más carga pega más: normal < llave < súper en los 41 -> gordo
+OK    detecta: con ← no se perdonan los pasos atrás | FALLA con ←, GUARD + Puño da el segundo agarre en los 41, también si el botón llega 6 cuadros tarde -> personaje_08 1 a los 3: ATT
+OK    detecta: con ← sale el mismo agarre de siempre | FALLA con ←, GUARD + Puño da el segundo agarre en los 41, también si el botón llega 6 cuadros tarde -> personaje_08 1 a los 0: azo
+OK    detecta: el alcance de más vale también sin ← | FALLA sin ← no alcanza más que antes, con → es el primero, y de más lejos no agarra
+OK    detecta: un traje con otros golpes | FALLA 3 trajes: pelean igual que el original y traen sus dibujos -> chimuelo/oscuro
+40 de 40 errores detectados
+fin

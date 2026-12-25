@@ -87,6 +87,7 @@ console.log("\n=== 2) RESOLUCIÓN EN SIMULACIÓN 60 HZ (ESPECIAL, SÚPER, OCULTO
     const mv = dAtt.moves[moveName], I = PGSim.inputsOf(dAtt, { transformed: !!mv_(dAtt, moveName).requiresTransformed }) || {};   // transformada: sus propias listas
     const spec = [].concat(I.hidden || [], I.supers || [], I.specials || []).find(s => s.move === moveName) || {};
     const m = spec.motion, b = spec.button || (mv.hidden ? "kick" : mv.super ? "punch" : "special");
+    if (I.airSpecial === moveName) return [{ x: 1, up: true, upPress: true }, ...Array.from({ length: 12 }, () => ({ x: 1, up: true })), { specialPress: true }];   // 13.ª: en el aire
     const btn = b === "kick" ? { kickPress: true } : b === "special" ? { specialPress: true } : b === "super" ? { superPress: true } : { punchPress: true };
     if (m === "qcb2") return [{ down: true }, { x: -1 }, { down: true }, { x: -1, ...btn }];
     if (m === "qcf2") return [{ down: true }, { x: 1 }, { down: true }, { x: 1, ...btn }];
@@ -140,7 +141,7 @@ console.log("\n=== 2) RESOLUCIÓN EN SIMULACIÓN 60 HZ (ESPECIAL, SÚPER, OCULTO
     // 2026-12-22c: los golpes con dibujo propio de carga (mv.noTaunt: la bola creciendo en la mano, la garra levantada) lo enseñan a él, no la burla
     for (const [n, mv] of Object.entries(d.moves)) if (mv.noTaunt) { ntAll++; const r = runTest(n, mv.super ? "super" : "special"); if (r.went && r.count === 0) ntOk++; else ntBad.push(`${ch.id}.${n}`); }
   }
-  ok(ntAll >= 19 && ntOk === ntAll, `los ${ntOk}/${ntAll} golpes con dibujo de carga propio (noTaunt) lo enseñan en vez de la burla${ntBad.length ? ": fallan " + ntBad.join(", ") : ""}`);
+  ok(ntAll >= 100 && ntOk === ntAll, `los ${ntOk}/${ntAll} golpes con dibujo de carga propio (noTaunt) lo enseñan en vez de la burla${ntBad.length ? ": fallan " + ntBad.join(", ") : ""}`);
   ok(spOk === 41 && spActiveLeak === 0, `especiales disparan animación de burla (>=2 cuadros) en ${spOk}/41 personajes y se apagan al entrar en fase activa (fugas=${spActiveLeak})`);
   ok(supOk === 41, `súpers disparan animación de alardeo (>=2 cuadros) durante superFreeze en ${supOk}/41 personajes`);
   ok(hidOk === 41, `ocultos MAX disparan animación de alardeo (>=2 cuadros) durante superFreeze en ${hidOk}/41 personajes`);

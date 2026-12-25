@@ -18,6 +18,9 @@
   const BANNER_END = { ko:0, time:1, double:2, draw:3 }, BANNER_CAUSE = ["K.O.", "Tiempo", "Doble K.O.", "Tiempo"];
 
   const ATTACKING = Object.freeze({ ATTACK:1, AIR_ATTACK:1, SPECIAL:1, SUPER:1, THROW:1, MAXACT:1 });
+  // golpe al cuerpo dentro de un agarre con guion (piso: 0): su chispa es la de un golpe; contra el piso, la del impacto en la tierra
+  const tipoChispa=fx=>fx.kind==='grab' && fx.piso===0 ? (fx.fuerte?'heavy':'light') : fx.kind;
+  const CENTRO=[0,70];   // centro de un cuerpo de pie (px sobre los pies) para los dibujos sin clip.centro
   // FX procedurales que son manchas de luz grandes: su opacidad sigue a "Resplandores" (guardia y choque quedan igual)
   const GLOW_PROC = Object.freeze({ angelic_burst:1, angelic_feathers:1, seq_flash:1, hidden_particle:1, max:1 });
   // ---- ACABADO (2026-12-22 · Opciones › Pantalla › "Calidad gráfica"; engine/pg_quality.js). Solo dibujo. ----
@@ -374,6 +377,14 @@ void main(void){
       const spr=this.sprites[i];
       if(tex){ spr.texture=tex; const an=tex.pgAnchor||ch.anchor; if(an) spr.anchor.set(an.x,an.y); } // pie en el suelo (baseline)
       spr.x=f.x+this._encDx[i]; spr.y=f.y;
+      // AGARRE CON GUION (13.ª): el cuerpo gira sobre f.piv (0 = sus pies · 1 = el centro de su dibujo · 70 = x, y−70 es el centro del cuerpo).
+      // clip.centro = [x, y] del centro del dibujo respecto a los pies · clip.giro = cuánto hay que girarlo para que quede "de pie" (uno acostado: 90)
+      const gir=this._gir||(this._gir=[0,0]); gir[i]=0;
+      if((f.state==="THROW"||f.state==="THROWN"||(f.state==="SPECIAL" && f.rot)) && (f.piv||f.rot||def.giro)){
+        const lado=f.facing>=0?1:-1, z=f.transformed?1.15:1, c=def.centro||CENTRO, propio=f.piv||def.giro, a=propio?c[0]*z*lado:0, p=propio?c[1]*z:0;
+        const cx=f.piv>1?f.x:f.x+a, th=(f.rot+(def.giro||0)*lado)*Math.PI/180, C=Math.cos(th), Z=Math.sin(th); let cy=f.piv>1?f.y-f.piv:f.y-p;
+        if(def.medio) cy=Math.min(cy, A().GROUND-(Math.abs(C)*def.medio[1]+Math.abs(Z)*def.medio[0])*z*0.85);   // un cuerpo encogido no se hunde en el piso (clip.medio = media anchura y media altura)
+        gir[i]=th; spr.x=cx-(a*C+p*Z)+this._encDx[i]; spr.y=cy-(a*Z-p*C); }
       // VIBRACIÓN DEL GOLPEADO durante la pausa de impacto (hitstop): el que recibe tiembla en su sitio, el que pega queda
       // congelado en la pose de impacto. Solo dibujo (la x de la simulación no cambia) y determinista (paridad del hitstop).
       const HS=this._hs, HK=this._hitShake;
@@ -423,11 +434,12 @@ void main(void){
       // uno: así el golpe nunca queda tapado por el cuerpo del que lo recibe (antes J2 iba siempre encima de J1)
       for(let i=0;i<2;i++){ const st=match.fighters[i].state, a=ATTACKING[st]===1;
         if(a && !this._wasAtk[i]) this._front=i; this._wasAtk[i]=a; }
+      for(let i=0;i<2;i++){ const T=match.fighters[i]._throw; if(T && T.g) this._front = match.fighters[1-i].frente ? 1-i : i; }   // en un agarre lo dice su guion
       if((this.world.getChildIndex(this.sprites[1])>this.world.getChildIndex(this.sprites[0])) !== (this._front===1))
         this.world.swapChildren(this.sprites[0], this.sprites[1]);
       // MAREADO: vaivén lento desde los pies (el ancla está en el piso) — legible aunque el personaje no tenga clip de mareo
       const tk=match.tick||0;
-      for(let i=0;i<2;i++){ const f=match.fighters[i]; this.sprites[i].rotation = f.state==="DIZZY" ? Math.sin(tk*0.11+i*1.7)*0.05 : 0; }
+      for(let i=0;i<2;i++){ const f=match.fighters[i]; this.sprites[i].rotation = f.state==="DIZZY" ? Math.sin(tk*0.11+i*1.7)*0.05 : this._gir[i]; }
       this.stage.update(match.tick||0, cEff || cam);     // parallax suave con la cámara dinámica
       // Partículas físicas: cámara lenta dramática durante el hitstop para acentuar el peso del golpe
       if(this.fxPart){
@@ -441,7 +453,7 @@ void main(void){
         if(!wa){ r.visible=false; continue; }
         const sp=this.sprites[i], f=match.fighters[i], lift=Math.max(0,GROUND-f.y), k=Math.max(0,1-lift/170);
         r.visible = k>0.02; if(!r.visible) continue;
-        r.texture=sp.texture; r.anchor.set(sp.anchor.x, sp.anchor.y); r.x=sp.x; r.y=GROUND+lift;
+        r.texture=sp.texture; r.anchor.set(sp.anchor.x, sp.anchor.y); r.x=sp.x; r.y=GROUND+(this._gir[i] ? GROUND-sp.y : lift);
         r.scale.x=sp.scale.x; r.scale.y=-sp.scale.y*0.92; r.rotation=-sp.rotation; r.tint=sp.tint; r.alpha=wa*k; }
       // --- POOL de Graphics y silueta de aura (sin crear basura por frame; DoD §8). Init perezoso. ---
       if(!this._pool){
@@ -470,7 +482,7 @@ void main(void){
       // sombra de silueta (Calidad Alta/Media): se desvanece al saltar; se inclina lejos de la luz calculada en _gfxUpdate
       { const on = !!(this.gfx && this.gfx.sil && this._qC), S = on ? this._qC.sil : null;
         for(let i=0;i<2;i++){ const s=this.silSh[i], sp=this.sprites[i], f=match.fighters[i];
-          const lift=Math.max(0,GROUND-f.y), k = (on && sp.texture && sp.texture!==PIXI.Texture.EMPTY) ? Math.max(0, 1-lift/S.fade) : 0;
+          const lift=Math.max(0,GROUND-f.y), k = (on && sp.texture && sp.texture!==PIXI.Texture.EMPTY) ? Math.max(0, 1-lift/S.fade)*Math.max(0, Math.cos(this._gir[i])) : 0;   // de cabeza o acostado en el aire no hay silueta que valga
           s.visible = k>0.02; if(!s.visible) continue;
           const dx = this._rimQ[i].dx;
           s.texture=sp.texture; s.anchor.set(sp.anchor.x, sp.anchor.y); s.x=sp.x; s.y=GROUND;
@@ -513,10 +525,11 @@ void main(void){
           setSh(shells[5],  0, -rise * 0.5, 1.015, 0xffffff, baseA * 0.48);
         }
         // Estelas (Afterimages / Sombras de velocidad KOF — 5 ecos con aditivo en Súpers, Ocultos y Remates ×3)
-        const showTrail = !!(isHid || isSup || isSeq || f.state==="SPECIAL" || f.state==="ROLL" || f.state==="DASH" || f.maxMode);
+        const raf = !!(mv && mv.rafaga && (f.state==="ATTACK" || f.state==="SPECIAL"));   // RÁFAGA: se ven los puños anteriores, sin tinte ni brillo
+        const showTrail = !!(raf || isHid || isSup || isSeq || f.state==="SPECIAL" || f.state==="ROLL" || f.state==="DASH" || f.maxMode);
         const H = this._hist[i], T = this.trails[i];
         if ((match.hitstop||0) === 0 && (match.superFreeze||0) === 0 && sp.texture){
-          H.unshift({ tex:sp.texture, x:sp.x, y:sp.y, sx:sp.scale.x, sy:sp.scale.y, ax:sp.anchor.x, ay:sp.anchor.y });
+          H.unshift({ tex:sp.texture, r:sp.rotation, x:sp.x, y:sp.y, sx:sp.scale.x, sy:sp.scale.y, ax:sp.anchor.x, ay:sp.anchor.y });
           if (H.length > 11) H.length = 11;
         }
         const addTrail = isHid || isSup || (mv && mv.seqStage >= 3);
@@ -527,13 +540,14 @@ void main(void){
           const tr = T[k], hIdx = (k + 1) * 2;
           if (!showTrail || !H[hIdx]){ tr.visible = false; continue; }
           const snap = H[hIdx];
-          if (minD > 0 && cur && Math.abs(snap.x - cur.x) + Math.abs(snap.y - cur.y) < minD){ tr.visible = false; continue; }
+          if (raf ? (k > 2 || snap.tex === sp.texture) : (minD > 0 && cur && Math.abs(snap.x - cur.x) + Math.abs(snap.y - cur.y) < minD)){ tr.visible = false; continue; }
           tr.visible = true; tr.texture = snap.tex;
           tr.anchor.set(snap.ax, snap.ay);
-          tr.x = snap.x; tr.y = snap.y;
+          tr.x = snap.x; tr.y = snap.y; tr.rotation = snap.r||0;
           tr.scale.set(snap.sx, snap.sy);
           tr.blendMode = addTrail ? "add" : "normal";
           tr.alpha = (0.46 - k * 0.08) * Math.max(0.35, this.fxK) * (0.5 + 0.5 * this.glowK);
+          if (raf){ tr.blendMode = "normal"; tr.tint = 0xffffff; tr.alpha = 0.42 - k * 0.1; continue; }
           tr.tint = isTr ? (k % 2 === 0 ? 0xb44dff : 0xff4fd8) : isHid ? (k % 2 === 0 ? 0xfff4b8 : 0x88f0ff)
                   : isSup ? (k % 2 === 0 ? 0xff3855 : 0xffb840)
                   : isSeq ? (k % 2 === 0 ? 0xffc44d : 0xff2a3c)
@@ -631,7 +645,7 @@ void main(void){
       return (al && L.anims[al[p.anim]]) || L.anims[p.anim] || null; }
     _fxAnim(fx){ const L=this.fxLib; if(!L) return null;
       if(fx.anim && L.anims[fx.anim]) return L.anims[fx.anim];
-      if(fx.t==='hit'){ const hs=L.hitsparks[fx.kind]; if(hs && hs.anim && L.anims[hs.anim]) return L.anims[hs.anim]; }
+      if(fx.t==='hit'){ const hs=L.hitsparks[tipoChispa(fx)]; if(hs && hs.anim && L.anims[hs.anim]) return L.anims[hs.anim]; }
       return null; }
     _placeFx(spr, A, fx, match){
       const n=A.tex.length, life0=fx.life0||fx.life, age=life0-fx.life;
@@ -639,7 +653,7 @@ void main(void){
       let x=fx.x, y=fx.y, face=fx.facing||1;
       if(fx.owner>=0){ const F=match.fighters[fx.owner]; face=F.facing; x=F.x+face*(fx.ox||0); y=F.y+(fx.oy||0); }
       // alto objetivo: el del FX (h), el del hitspark por tipo, o el de la anim
-      let H=A.h; if(fx.h) H=fx.h; else if(fx.t==='hit' && !fx.anim){ const hs=this.fxLib.hitsparks[fx.kind]; if(hs&&hs.h) H=hs.h; }
+      let H=A.h; if(fx.h) H=fx.h; else if(fx.t==='hit' && !fx.anim){ const hs=this.fxLib.hitsparks[tipoChispa(fx)]; if(hs&&hs.h) H=hs.h; }
       const sc=A.scales[idx]*(H/A.h)*(fx.scale||1), an=A.anchors[idx];
       spr.texture=A.tex[idx]; spr.anchor.set(an[0],an[1]); spr.x=x; spr.y=y;
       spr.scale.set(face<0?-sc:sc, sc);
@@ -985,12 +999,13 @@ void main(void){
       let cut="", cutSub="", cutActor=-1, cutKind="";
       if(match.cinematic){
         const a=match.cinematic.actor, f=F[a], def=this.chars[a]&&this.chars[a].def;
-        const mv=def&&f&&f.move&&def.moves[f.move];
+        const llave=f&&f.state==="THROW"&&f._throw&&f._throw.def, mv=llave||(def&&f&&f.move&&def.moves[f.move]);
         const isTr = !!(mv && mv.transformsInto), isHid = !isTr && (!!(mv && mv.hidden) || match.cinematic.kind==="hidden");
         cutActor = a; cutKind = isTr ? "transform" : isHid ? "hidden" : (match.cinematic.kind||"super");
         cut = (mv&&mv.name) ? mv.name.toUpperCase() : (cutKind==='grab' ? "LLAVE DE COMANDO" : isHid ? "ARCANO OCULTO" : "SÚPER ESPECIAL");
         cutSub = isTr ? "★ TRANSFORMACIÓN · " + this.names[a].toUpperCase() + " ★"
                : isHid ? "★ ARCANO OCULTO CELESTIAL · " + this.names[a].toUpperCase() + " ★"
+               : llave && mv.super ? "⚡ SÚPER AGARRE · " + this.names[a].toUpperCase() + " ⚡"
                : cutKind==='grab' ? "✦ LLAVE DE COMANDO · " + this.names[a].toUpperCase() + " ✦"
                : "⚡ SÚPER ESPECIAL · " + this.names[a].toUpperCase() + " ⚡";
       }

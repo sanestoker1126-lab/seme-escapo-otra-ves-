@@ -216,7 +216,8 @@
     var mv = Object.keys(def.moves).map(function(k){ return def.moves[k]; }), t = [];
     if (mv.some(function(m){ return m.spawns; })) t.push(["proj", "Arrojadizo"]);
     if (mv.some(function(m){ return m.invuln && m.launcher && !m.super; })) t.push(["anti", "Antiaéreo"]);
-    if (mv.some(function(m){ return m.type === "command_grab"; })) t.push(["grab", "Llave de comando"]);
+    var sg = def.moves.super_agarre;                                                          // los 41 tienen llave de comando desde la 13.ª: el rasgo es de los que cargan y azotan de más
+    if (sg ? sg.guion === "castigo" : mv.some(function(m){ return m.type === "command_grab"; })) t.push(["grab", "Especialista en agarres"]);
     if (mv.some(function(m){ return m.special && m.guardType === "low"; })) t.push(["low", "Golpe bajo"]);
     if (mv.some(function(m){ return m.seqNext; })) t.push(["seq", "Secuencia 3 etapas"]);
     if ((def.inputs.hidden || []).length) t.push(["hid", "Arcano oculto con la barra llena"]);
@@ -267,16 +268,23 @@
     var key = ch.dir + ch.char + "|" + clipName;
     return clipCache[key] || (clipCache[key] = clipFrames0(ch, def, clipName).catch(function(e){ delete clipCache[key]; throw e; }));
   }
+  // cada cuadro lleva su hoja y su ancla ([x, y, ancho, alto, imagen, ancla]): un clip puede juntar celdas de varias hojas (clip.hojas)
   function clipFrames0(ch, def, clipName){
-    var clip = def.clips[clipName] || def.clips.idle, a = def.atlases[clip.atlas];
-    var cw = (a.cell && a.cell.w) || def.frameSize.w, chh = (a.cell && a.cell.h) || def.frameSize.h;
+    var clip = def.clips[clipName] || def.clips.idle, H = clip.hojas, L = {};
+    (H || [clip.atlas]).forEach(function(k){ L[k] = null; });
+    return Promise.all(Object.keys(L).map(function(k){ return clipSheet(ch, def, k).then(function(f){ L[k] = f; }); })).then(function(){
+      var rects = clip.frames.map(function(fr, i){ return L[H ? H[i] : clip.atlas](fr); });
+      return { fps: clip.fps || 8, loop: clip.loop !== false, rects: rects };
+    });
+  }
+  function clipSheet(ch, def, key){
+    var a = def.atlases[key], cw = (a.cell && a.cell.w) || def.frameSize.w, chh = (a.cell && a.cell.h) || def.frameSize.h;
     var anchor = a.anchor || def.anchor || { x: 0.5, y: 1 };
     var rectsP = a.coordsFile ? fetch(ch.dir + a.coordsFile, { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(cj){
       var m = {}; (cj.frames || []).forEach(function(f){ m[f.frame] = [f.x, f.y, f.width != null ? f.width : f.x2 - f.x, f.height != null ? f.height : f.y2 - f.y]; }); return m; }) : Promise.resolve(null);
     return Promise.all([loadImg(ch.dir + a.file), rectsP]).then(function(res){
       var img = res[0], rects = res[1];
-      return { img: img, fps: clip.fps || 8, loop: clip.loop !== false, anchor: anchor,
-        rects: clip.frames.map(function(fr){ return (rects && rects[fr]) || [(fr % a.columns) * cw, Math.floor(fr / a.columns) * chh, cw, chh]; }) };
+      return function(fr){ var r = (rects && rects[fr]) || [(fr % a.columns) * cw, Math.floor(fr / a.columns) * chh, cw, chh]; return [r[0], r[1], r[2], r[3], img, anchor]; };
     });
   }
 
@@ -334,7 +342,7 @@
     var w = r[2] * s, h = r[3] * s, fx = cv.width * 0.5, fy = cv.height * (this.opts.foot || 0.97);
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
     g.save(); g.translate(fx, fy); if (this.flip) g.scale(-1, 1);
-    g.drawImage(D.img, r[0], r[1], r[2], r[3], -w * D.anchor.x, -h * D.anchor.y, w, h);
+    g.drawImage(r[4], r[0], r[1], r[2], r[3], -w * r[5].x, -h * r[5].y, w, h);
     g.restore();
   };
 
@@ -392,7 +400,7 @@
       var r = D.rects[idx]; if (!r || !this.bodyH) return;
       var s = (cv.height * 0.92) / this.bodyH, w = r[2] * s, h = r[3] * s;
       g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
-      g.drawImage(D.img, r[0], r[1], r[2], r[3], cv.width * 0.5 - w * D.anchor.x, cv.height * 0.99 - h * D.anchor.y, w, h);
+      g.drawImage(r[4], r[0], r[1], r[2], r[3], cv.width * 0.5 - w * r[5].x, cv.height * 0.99 - h * r[5].y, w, h);
     };
     function tick(t){
       raf = 0; var any = false;
@@ -578,7 +586,7 @@
     g.translate(fx, fy);
     if (A.flip) g.scale(-1, 1);
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
-    g.drawImage(D.img, r[0], r[1], r[2], r[3], -w * D.anchor.x, -h * D.anchor.y, w, h);
+    g.drawImage(r[4], r[0], r[1], r[2], r[3], -w * r[5].x, -h * r[5].y, w, h);
     g.restore();
   };
   CineDirector.prototype.draw = function(now, idx, localRatio, cutFlash){
@@ -2143,8 +2151,9 @@
     var dev = device(), tac = dev === "tactil", pad = tac ? PGTouch.labels() : null, BP = btnName("punch"), BK = btnName("kick"), BS = btnName("special"), BU = btnName("super");
     if (gcTxt) gcTxt = gcTxt.replace("P+K", tac ? pad.roll : "P+K");
     var maxTxt = "<span>Modo MAX: " + (tac ? pad.max : "P+SP") + (MC ? " (" + cg(MC.maxCost) + ")" : "") + "</span>";
+    var GU = tac ? pad.block : "Guardia";
     // los botones que tiene delante quien juega (pantalla, mando o teclado)
-    var sys = tac ? [["Mover, ↑ saltar, ↓ agacharse", "Palanca"], ["Puño", BP], ["Patada", BK], ["Especial", BS], ["Súper", BU], ["Guardia", pad.block]]
+    var sys = tac ? [["Mover, ↑ saltar, ↓ agacharse", "Palanca"], ["Puño", BP], ["Patada", BK], ["Especial", BS], ["Súper", BU], ["Guardia", pad.block], ["Agarre, o zafarte", pad.llave]]
       : dev === "mando" ? [["Mover, ↑ saltar, ↓ agacharse", "Cruceta"], ["Puño (P)", "A"], ["Patada (K)", "B"], ["Especial (SP)", "X"], ["Súper (SÚ)", "Y"], ["Guardia", "Gatillo"]]
       : [["Mover", keyName(km.left[0]) + keyName(km.right[0])], ["Saltar", keyName(km.up[0])], ["Agacharse", keyName(km.down[0])], ["Puño (P)", keyName(km.punch[0])],
          ["Patada (K)", keyName(km.kick[0])], ["Especial (SP)", keyName(km.special[0])], ["Súper (SÚ)", keyName(km.super[0])], ["Guardia", keyName(km.block[0])]];
@@ -2153,7 +2162,7 @@
       '<button class="pgb" id="c-next" aria-label="Luchador siguiente">►</button></div>' +
       '<div class="pg-sys">' + sys.map(function(x){ return "<span>" + key(x[1]) + " " + x[0] + "</span>"; }).join("") +
       '<span>Dash: adelante ×2</span><span>Retroceso: atrás ×2</span><span>Súper salto: abajo → arriba</span><span>Salto corto: toca arriba</span><span>Rodada: ' + (tac ? pad.roll : "P+K") + '</span><span>Recuperación al caer: ' + (tac ? pad.roll : "P+K") +
-      '</span><span>Agarre / escape: ' + (tac ? pad.block : "Guardia") + '+' + BP + '</span>' + gcTxt + barTxt + maxTxt + '<span>Mareado: machaca botones</span></div>' +
+      '</span><span>Agarres de cerca: ' + GU + '+' + BP + ' y ' + GU + '+' + BK + '</span><span>Zafarte: lo mismo, al momento de que te agarran</span>' + gcTxt + barTxt + maxTxt + '<span>Mareado: machaca botones</span></div>' +
       '<div class="pg-cmd-table" id="c-list"><p class="pg-empty">Cargando movimientos…</p></div><div class="pg-row"><button class="pgb" id="c-back">Volver</button></div>';
     scr.appendChild(main); this._hints(scr, ["nav", "ok", "back"]);
     setMug(main.querySelector(".pg-mug"), ch);
@@ -2214,13 +2223,22 @@
         if (fc.punch) nline(null, ade + key(BP), fc.punch, "de cerca"); if (fc.kick) nline(null, ade + key(BK), fc.kick, "de cerca");
         [["punch", BP], ["kick", BK]].forEach(function(b){ var L = (ch[b[0]] || []).filter(function(n){ return def.moves[n]; }); if (L.length < 2) return;
           rows.push('<div class="pg-cmd-row"><span class="pg-cmd-nm">' + L.map(function(n){ return esc(moveLabel(n, def.moves[n])); }).join(" · ") + ' <i class="pg-cmd-tag">cadena de ' + L.length + '</i></span><span class="pg-cmd-in">' + L.map(function(){ return key(b[1]); }).join("") + '</span><span class="pg-cmd-dm">' + dmgCadena(L) + '</span></div>'); }); }
+      // AGARRES CON GUION, REMATE y RÁFAGA (13.ª): los nombres y el daño salen de los datos del luchador
+      function fila(nm, extra, keys, d){ rows.push('<div class="pg-cmd-row"><span class="pg-cmd-nm">' + esc(nm) + (extra ? ' <i class="pg-cmd-tag">' + extra + '</i>' : '') + '</span><span class="pg-cmd-in">' + keys + '</span><span class="pg-cmd-dm">' + d + '</span></div>'); }
+      function agarres(){ var M = def.moves, T = M.throw, S = M.super_agarre, R = M.remate_piso, C = M.command_grab; if (!T) return; grp("Agarres (pegado al rival)");
+        fila(T.name || "Agarre", "", tac ? key(pad.llave) : key(GU) + "+" + key(BP), dmg(T, "throw")); if (M.throw2) fila(M.throw2.name, "", tac ? "<span>←</span> +" + key(pad.llave) : key(GU) + "+" + key(BK), dmg(M.throw2, "throw2"));
+        if (C && MC) fila(moveLabel("command_grab", C), cg(MC.cost.special), '<span>←</span> +' + key(BS), dmg(C, "command_grab"));
+        if (S && MC) fila(moveLabel("super_agarre", S), cg(MC.cost.super), '<span>←</span> +' + key(BU), dmg(S, "super_agarre"));
+        if (R) fila(R.name, "con el rival tirado por tu agarre", key(BP) + "<span>o</span>" + key(BK), dmg(R, "remate_piso")); }
+      function rafaga(I){ var n = I.mash && I.mash.punch, mv = n && def.moves[n]; if (mv) fila(moveLabel(n, mv), "machaca", key(BP) + key(BP) + key(BP) + "<span>…</span>", dmg(mv, n)); }
       if (MC && (def.inputs.specials || []).length){ grp("Botón Especial, sin comando (" + cg(MC.cost.special) + ")"); solo(false); }
       grp("Normales");
       nline("Puño", key(BP), "punch"); nline("Patada", key(BK), "kick");
       if (fw.punch) nline(null, '<span>→</span> +' + key(BP), fw.punch);
       if (fw.kick) nline(null, '<span>→</span> +' + key(BK), fw.kick);
-      otros(def.inputs);
-      aereo(def.inputs.air);
+      otros(def.inputs); rafaga(def.inputs);
+      aereo(def.inputs.air); var bo = def.inputs.airSpecial, bm = bo && def.moves[bo]; if (bm) fila(moveLabel(bo, bm), "en el aire" + (MC ? " · " + cg(MC.cost.special) : ""), "<span>↑</span> " + key(BS), dmg(bm, bo));
+      agarres();
       grp(MC ? "Especiales (" + cg(MC.cost.special) + ")" : "Especiales"); (def.inputs.specials || []).forEach(line);
       if (def.moves.seq_2 || def.moves.seq_3){
         grp("Secuencia Encadenada (durante el especial inicial)");
@@ -2239,7 +2257,6 @@
         if ((IV.supers || []).length){ grp("En " + tn + " · Súpers" + (MC ? " (" + cg(MC.cost.super) + ")" : "")); IV.supers.forEach(line); }
         if ((IV.hidden || []).length){ grp("En " + tn + " · Arcanos Ocultos" + (MC ? " (" + cg(MC.cost.hidden) + ")" : "")); IV.hidden.forEach(line); }
         inMode = false; }
-      grp("Agarres"); if (def.moves.throw) rows.push('<div class="pg-cmd-row"><span class="pg-cmd-nm">Agarre</span><span class="pg-cmd-in">' + key(tac ? pad.block : "Guardia") + "+" + key(BP) + '</span><span class="pg-cmd-dm">' + def.moves.throw.damage + '</span></div>');
       var host = main.querySelector("#c-list"); if (host) host.innerHTML = rows.join("");
     }).catch(function(e){ var h = main.querySelector("#c-list"); if (h) h.innerHTML = '<p class="pg-empty">' + esc(e.message) + '</p>'; });
     this._armFocus("#c-back");

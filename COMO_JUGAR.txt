@@ -109,7 +109,23 @@ Los de cada luchador están en Pausa > Comandos.
 
 GUARDIA: mantén el botón para cubrirte (con Abajo, de los golpes
 bajos). Si aprietas un golpe con la Guardia puesta, sale el golpe.
-Guardia + Golpe pegado al rival = agarre (los que lo tienen).
+
+AGARRES (pegado al rival; los 41 los tienen, no se pueden cubrir)
+  Teléfono: botón LLAVE ............... un agarre
+            atrás + LLAVE ............. otro distinto
+  Teclado:  Guardia + Golpe / Guardia + Patada
+  Atrás + Especial .................... llave de comando (1 carga)
+  Atrás + Súper ....................... súper agarre (2 cargas)
+  Golpe o Patada con el rival azotado . remate en el piso
+  ¿Te agarran? LLAVE (o Guardia + Golpe) al instante te zafa de los
+  dos primeros. No se agarra a quien está en el aire. Rodar no libra.
+
+GOLPES DE PESO (los 41)
+  Machacar Golpe pegado al rival (unos 5 toques por segundo) ......
+      ráfaga de puños; sigue mientras machaques.
+  Saltar y Especial ... cae en picada con el puño (1 carga).
+  →↘↓↙← + Patada ..... los ligeros embisten a puñetazos; los pesados
+      sueltan un puñetazo cargado (1 carga).
 
 GOLPES EN EL AIRE: salta y Golpe o Patada, al caer sobre el rival.
 
